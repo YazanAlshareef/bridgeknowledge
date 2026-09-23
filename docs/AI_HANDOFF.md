@@ -7,6 +7,176 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-09-23 — Claude Code — Review of `ai/quinn-school-search`: CHANGES REQUIRED
+
+**AI:** Claude Code (technical lead, reviewer)
+**Branch reviewed:** `origin/ai/quinn-school-search` @ `ea1b96f` (qwen.ai[bot])
+**Verdict:** **CHANGES REQUIRED — must not merge.**
+
+### Scope
+
+4 files, +997 lines, all additions. No schema, migration, `package.json` or
+config was touched — so criteria 1, 2 and 3 pass: there is no schema drift, no
+competing `src/lib/db/schema.ts`, and no unrelated architecture was redefined
+**on this branch**. See the separate warning about a second branch below.
+
+### What is structurally right
+
+- Canonical layout. Service in `src/server/services/`, routes under
+  `src/app/api/v1/`. Both are real App Router handlers wrapped in
+  `withErrorHandling`.
+- Real Drizzle against real PostgreSQL. No mocks, no in-memory fixtures.
+- Explicit `select({...})` projections throughout — no `select *`, and no
+  `status`, `createdAt` or `updatedAt` leaked to clients.
+- Anonymous browsing works, correctly.
+- Integration tests target a real database.
+- Detail route keys on `schools.slug`, which is globally unique.
+- `getBySlug` correctly filters school, courses **and** accommodations to
+  `published`.
+
+### Blocking defects — verified by execution, not by reading
+
+**B1. The three headline filters return zero results. Always.**
+`school-search.service.ts:340`
+
+```js
+.reduce((acc, ids) => acc.filter((id) => ids.includes(id)), [] as string[])
+```
+
+The seed accumulator is `[]`, so `allSchoolIds` is always empty. The guard
+above it then short-circuits to an empty page whenever any of those filters is
+supplied.
+
+Measured against the seeded catalogue (6 published schools, 18 published
+courses):
+
+| Query                        | Rows  |
+| ---------------------------- | ----- |
+| baseline                     | 6     |
+| `courseType=general_english` | **0** |
+| `maxPrice=100000`            | **0** |
+| `minDuration=2`              | **0** |
+
+Course type, price and duration are the feature. They do not work.
+
+**B2. Published-only filtering is bypassable — draft data leaks.**
+`school-search.service.ts:302`
+
+The duration predicate has no parentheses, and `AND` binds tighter than `OR`:
+
+```sql
+where (status = $1 and max_weeks IS NULL OR max_weeks >= $2)
+--    (status='published' AND max_weeks IS NULL) OR (max_weeks >= $2)
+```
+
+The second branch carries no status check. Proven live: inserting one `draft`
+course with `max_weeks = 52` made it match a predicate that claims published
+only. Currently masked by B1; it becomes a live data leak the moment B1 is
+fixed. Criterion 9 fails.
+
+**B3. Zod rejects nothing.** `school-search.service.ts:19`, `:601-611`
+
+`z.object()` strips unknown keys rather than rejecting — `.strict()` is
+missing. Every field is `z.string()` with no numeric validation, and
+`parseInt(...) || default` swallows garbage.
+
+| Input                   | Expected | Actual                                  |
+| ----------------------- | -------- | --------------------------------------- |
+| `page=abc`              | 422      | silently 1, returns 6 rows              |
+| `pageSize=-5`           | 422      | accepted                                |
+| `bogusParam=1`          | rejected | silently ignored                        |
+| `maxPrice=abc`          | 422      | **500** (`NaN` reaches SQL)             |
+| `courseType=not_a_type` | 422      | **500** (invalid enum reaches Postgres) |
+
+Criterion 11 fails on both halves.
+
+**B4. The error handler itself throws.** `school-search.service.ts:615`
+
+`error.errors` does not exist in Zod 4 (project pins 4.6.5 — confirmed:
+`.issues` is an array, `.errors` is not). The catch block raises a `TypeError`,
+so a validation failure surfaces as a generic 500 rather than a 422.
+
+**B5. Price filtering is not currency-aware.** `school-search.service.ts:260`
+
+`currency` is optional while `minPrice`/`maxPrice` are honoured regardless.
+`maxPrice=30000` with no currency compares 30000 pence against 30000 cents
+across GBP, EUR, CAD and AUD. Criterion 8 fails. Either require `currency`
+whenever a price bound is given, or reject the combination.
+
+**B6. Pagination counts disagree with the page.**
+`school-search.service.ts:363` vs `:391,414`
+
+The count query hits `schools` alone; the data query `INNER JOIN`s published
+courses and groups by `courses.priceCurrency`. Two consequences: a published
+school with no published course inflates `totalItems` but never appears; and a
+school with courses in two currencies yields two rows for the same school,
+with `min(price)` computed per currency rather than overall.
+
+**B7. Typecheck and lint both fail.** CI would reject this branch.
+
+```
+school-search.service.ts(615,32) TS2339  'errors' does not exist on ZodError
+school-search.service.ts(615,44) TS7006  implicit any
+school-search.test.ts(6,30)      TS2307  Cannot find module 'uuid'
+school-search.test.ts(304,23)    TS2339  'status' does not exist on type
+lint: school-search.service.ts:229  Unexpected any
+lint: school-search.test.ts:5       'sql' unused
+```
+
+**B8. The tests cannot run.** `tests/integration/school-search.test.ts:6`
+
+`uuid` is imported but is not a dependency and `package.json` was not changed.
+All 21 tests fail at import. **Zero of them have ever executed** — consistent
+with the commit message, "(untested)". Criteria 12 and 13 are unproven, not
+failed: the intent is right, the tests are real, they simply do not run.
+
+### Required, non-blocking
+
+- **`search()` and `getBySlug()` take no `Actor`.** `:143`, `:459`. The
+  canonical convention (D-0010, `CLAUDE.md`) is that every service takes an
+  `Actor` first. Anonymous browsing is correct here, but it must be
+  `anonymousActor` passed explicitly, not an absent parameter — otherwise the
+  first service that _does_ need authorisation inherits the wrong shape.
+- **`as any` at `:229`** defeats enum typing and converts a validation error
+  into a 500.
+- **`ilike` misuse.** `:195` uses `ilike` for what is an exact slug match — use
+  `eq`. `:157` interpolates user input into a `%…%` pattern, so a caller's `%`
+  or `_` acts as a wildcard. Not SQL injection (Drizzle parameterises
+  correctly, and I found no injection anywhere on this branch), but it is
+  pattern injection and should be escaped.
+- **Tests have no cleanup.** `afterAll` exists at `:167` but the suite seeds
+  countries `sa` and `gb`, which collide with the real catalogue seed.
+- **Class-based service** is inconsistent with the existing functional style
+  (`getHealth()`). Cosmetic; flagging for consistency only.
+
+### Security review
+
+No secrets, no unsafe environment handling (`process.env` untouched), no SQL
+injection, no authorisation mistakes, and no over-exposure — projections are
+explicit and internal columns stay internal. The only security-relevant defect
+is **B2**, the published-filter bypass.
+
+### Separate warning: a second Quinn branch is a competing architecture
+
+`origin/project-bootstrap-setup-350c8` (`a989c6c`, qwen.ai[bot]) adds 3,898
+lines that **overwrite `AGENTS.md`, `CLAUDE.md` and all of `docs/`** with a
+parallel bootstrap. It documents Supabase and Clerk, references Prisma, and
+contains **zero** references to D-0010, D-0011 or D-0012.
+
+It is unaware of every canonical decision and directly contradicts them.
+**Do not merge it.** It is outside this review's scope but is a live hazard.
+
+### Recommendation
+
+Return to Quinn with B1–B8. B1 and B2 are the substantive ones: the feature
+does not function, and the fix for B1 exposes a data leak. B3, B4 and B7 are
+mechanical.
+
+The structure is sound and worth keeping — this is a fix, not a rewrite. I did
+not modify Quinn's code.
+
+---
+
 ## 2026-09-23 — Claude Code — Review of school search: NOT APPROVED (no code found)
 
 **AI:** Claude Code (technical lead, reviewer)
