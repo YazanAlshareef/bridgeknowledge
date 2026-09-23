@@ -51,6 +51,11 @@ else.
 - 8 integration (real Postgres)
 - 3 end-to-end (real Chromium, production build)
 
+**CI** — all four GitHub Actions jobs passed on their first real run
+([run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286)): static checks, migrations + schema-drift guard,
+integration tests against a service-container Postgres, end-to-end in Chromium,
+and the secret check.
+
 **Documentation** — all files in `docs/` exist and describe reality.
 
 ---
@@ -82,8 +87,8 @@ logic. No Arabic or RTL.
 
 **Not deployed.** No hosting, domain or production database.
 
-**CI has never run.** The workflow is written and its YAML validates, but the
-first push will be its first real execution. Expect to fix something.
+**(Resolved.)** CI was untested at the time of writing; it has since run and
+all four jobs passed on the first execution — see [run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286).
 
 ---
 

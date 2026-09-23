@@ -118,9 +118,10 @@ Everything below was **executed**, not estimated.
 
 ### Remaining problems
 
-**CI has never run on GitHub.** The workflow is written and its YAML validates,
-but the first push is its first real execution. Expect to fix something —
-likely an action version or the Playwright install step.
+**CI has run and passed.** All four jobs succeeded on the first execution
+([run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286)) — static checks, migrations plus the schema-drift guard,
+integration tests against a service-container Postgres, end-to-end with a
+freshly installed Chromium, and the secret check. Nothing needed fixing.
 
 **The authorisation model is tested but not reachable.** Nothing constructs an
 `Actor` from a request. The predicates are correct in isolation; they are not

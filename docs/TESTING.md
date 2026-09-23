@@ -157,5 +157,7 @@ The schema-drift check is worth calling out: it regenerates migrations and
 fails if the result differs from what was committed. That closes the most
 likely database mistake — editing the schema and forgetting the migration.
 
-> **Note:** CI has been written and validated as YAML but has **not yet run on
-> GitHub**. The first push will be its first real execution.
+All four jobs passed on their first real execution — see
+[run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286). The end-to-end job installs Chromium from scratch and both
+database jobs use a Postgres 16 service container, so CI does not depend on
+anything preinstalled on the runner.
