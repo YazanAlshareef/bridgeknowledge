@@ -41,7 +41,9 @@ Nothing. The bootstrap is finished and handed off.
 
 ## Blocked
 
-All of these are blocked on **D-0006, the authentication provider decision**:
+**D-0006 is closed** — the provider is chosen (D-0011: Better Auth,
+self-hosted). These now depend on authentication being _implemented_, not
+decided:
 
 - [ ] Registration for the four public roles
 - [ ] Login, logout, session refresh
@@ -79,22 +81,54 @@ nothing and will reasonably build a stack from scratch. That is how conflicting
 architectures get created. Nothing below is safe to start until `main` carries
 the canonical architecture.
 
-Then answer one question that constrains the auth and hosting decisions:
-**does Bridge Knowledge need Saudi data residency?**
+The residency question is now answered (D-0012) and needs no input from you
+to proceed. Two things do need you, before real users exist:
 
-### Task 1 — Claude: choose the authentication provider
+- **Saudi-qualified legal review.** D-0012 is an engineering assessment, not
+  legal advice. Confirm the transfer mechanism, the SCC template and the rules
+  covering minors.
+- **A transactional email provider**, needed for verification and password
+  reset. It will process personal data, so it falls under the same transfer
+  analysis.
 
-Close **D-0006**. It blocks most of the backlog.
+### Task 1 — Quinn: authentication, starting with a spike
 
-Deliverable: a decision record naming the provider, with the migration path for
-`users.auth_subject`, the session and refresh model, and how a native client
-obtains and refreshes a credential.
+The provider is decided (**D-0011**: Better Auth, self-hosted). Build it.
 
-Binding constraint: **the credential must work for Android and iOS, not only a
-browser cookie.** That rules out cookie-session-first web libraries as the
-primary mechanism.
+**Step 0 — spike before you build.** Nothing about Better Auth is yet proven in
+this repository. Prove, in a throwaway branch:
 
-Do not write the implementation — that is Quinn's.
+1. The Drizzle adapter generates its tables into a migration cleanly.
+2. Email/password sign-up and sign-in work.
+3. **The bearer-token round-trip works** — sign in, receive the token in a
+   response header, call a protected `/api/v1/` route with
+   `Authorization: Bearer …`, get a verified subject back.
+
+If (3) does not work, stop and report. It is the constraint the whole decision
+rests on, and it is better to find that out in a spike than after the build.
+
+**Then build, in order:**
+
+1. `actorFromRequest()` in `src/server/auth/` — **the only code in the system
+   that parses a credential.** Bearer header or cookie → verified subject →
+   `users` row by `auth_subject` → load `schoolIds` and `guardedStudentIds`
+   (**active guardianships only**) → `Actor`. Any failure returns the anonymous
+   actor, never a partial one.
+2. Registration for the four public roles. **`admin` must not be publicly
+   registerable** — see `PUBLIC_REGISTRATION_ROLES`.
+3. Login, logout, session revocation.
+4. **Rate limiting on sign-in, registration and password reset. Not optional,
+   and not a follow-up task.** Self-hosting means no provider absorbs
+   credential stuffing for us.
+5. Tests: the refusal cases, not just the happy path. An expired session, a
+   revoked session, a bearer token for a deleted user, a `pending_verification`
+   account attempting a protected action.
+
+**Do not** add a password hash column to `users`. Better Auth owns its own
+tables; they join to ours on `auth_subject` and nothing else.
+
+**Do not** introduce a second authorisation model. Better Auth answers "who is
+this?"; the existing `Actor` predicates keep answering "what may they do?".
 
 ### Task 2 — Quinn: school search, end to end
 
@@ -186,7 +220,8 @@ Ordered. The first item unblocks the most.
 **Security hardening** — must land with authentication, not after it
 
 - [ ] Zod request validation on every route
-- [ ] Rate limiting across auth, upload, messaging and search
+- [ ] Rate limiting across upload, messaging and search
+      (auth rate limiting ships **with** Task 1, not here)
 - [ ] CSRF protection
 - [ ] Content-Security-Policy via middleware (needs a per-request nonce)
 - [ ] HSTS at the edge, once deployed
@@ -207,7 +242,9 @@ Ordered. The first item unblocks the most.
 
 **Platform**
 
-- [ ] Decide on Saudi data residency — it narrows hosting materially
+- [x] Decide on Saudi data residency — settled in D-0012
+- [ ] Choose the hosting platform (D-0009), consistent with D-0012
+- [ ] Choose a transactional email provider (needed by Task 1)
 - [ ] Staging environment
 - [ ] Backups with a **tested** restore
 - [ ] Error tracking and uptime monitoring

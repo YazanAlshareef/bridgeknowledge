@@ -8,6 +8,254 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0012 — Data residency posture: host outside the Kingdom, stay portable
+
+**Status:** Accepted
+**Date:** 2026-09-23
+**Partially resolves:** D-0009 (deployment target)
+
+### The question
+
+Does Bridge Knowledge require Saudi data residency, and does that constrain
+authentication and hosting?
+
+### Findings
+
+**1. PDPL binds us regardless of where we host or incorporate.**
+
+Article 2(1) applies the law to processing the personal data of individuals
+residing in the Kingdom "by any means from any party outside the Kingdom."
+Reporting on the provision is consistent that there is no establishment test,
+no targeting test of the kind the GDPR uses, and no meaningful de minimis
+threshold. Bridge Knowledge is therefore in scope from its first Saudi user.
+
+**2. PDPL does not mandate localisation.** Article 2(1) sets where the law
+applies, not where data must physically sit. Transfer outside the Kingdom is
+permitted where safeguards are in place. The August 2024 Regulation on Personal
+Data Transfer Outside the Kingdom, and the February 2025 Risk Assessment
+Guideline, set out the mechanism.
+
+**3. But no adequacy list has been published.** SDAIA has the power to deem a
+country adequate and, as of the sources reviewed, has not published such a
+list. In practice the route is Standard Contractual Clauses or Binding Common
+Rules plus a documented transfer risk assessment.
+
+**4. Passports and national IDs are _regular_ personal data under PDPL**, not
+"sensitive data" — that category covers racial/ethnic origin, religious or
+political belief, criminal data, biometric and genetic data, health data, and
+unknown parentage. This matters because the stricter transfer constraints
+attach to sensitive data. It does **not** reduce our operational duty of care
+over passport scans; it changes which legal bar applies.
+
+**5. In-Kingdom managed infrastructure is only now arriving.** AWS has
+announced its first Saudi region (`me-central-2`) with a December 2026 target.
+Reporting on whether it has already launched is contradictory. No mainstream
+managed authentication provider reviewed offers a Saudi region today.
+
+### Decision
+
+**Do not host in Saudi Arabia for the MVP. Host near the Gulf, transfer under
+SCCs, and keep the architecture residency-portable.**
+
+Concretely:
+
+- Host the application and database in a region with good Gulf latency — a
+  Gulf-adjacent region (UAE or Bahrain) or the EU. The final choice belongs to
+  D-0009 and is deliberately left open.
+- Treat every deployment as a cross-border transfer requiring SCCs and a
+  documented transfer risk assessment.
+- Choose infrastructure that could be moved in-Kingdom later without
+  re-platforming. This is why D-0011 rejects providers that hold identity data
+  outside our own database.
+
+### Reasoning
+
+Residency is not currently a legal requirement, so paying the cost of
+in-Kingdom hosting now would buy compliance we already have by other means. But
+residency is a plausible _future_ requirement — a school partner, a PIF-linked
+customer, or a change in SDAIA policy could impose it.
+
+The asymmetry decides it. Deferring residency is cheap **if the architecture
+stays portable**. It is ruinous if identity data has meanwhile been handed to a
+provider that cannot host in-Kingdom, because credentials generally cannot be
+exported from a managed identity service. So the posture is: defer the
+hosting location, but refuse any dependency that would make the deferral
+irreversible.
+
+### Revisit when
+
+Any one of: AWS `me-central-2` reaches general availability; a partner or
+regulator requires in-Kingdom storage; SDAIA publishes an adequacy list;
+or Saudi user volume makes latency or compliance cost material.
+
+### Limitations of this record
+
+**This is an engineering assessment, not legal advice, and nobody here is a
+lawyer.** Several primary legal sources were unreachable from this environment
+and the findings rest on secondary legal commentary. Before processing real
+user data, have Saudi-qualified counsel confirm: the transfer mechanism, the
+SCC template, the risk assessment format, and whether any sector-specific rule
+applies to education or to minors.
+
+**Minors are in scope** — parents arrange courses for children. Confirm the
+consent and guardian-verification requirements specifically.
+
+---
+
+## D-0011 — Authentication: Better Auth, self-hosted on our own Postgres
+
+**Status:** Accepted
+**Date:** 2026-09-23
+**Supersedes:** D-0006 (authentication provider deferred)
+
+### Decision
+
+**Better Auth** (`better-auth`, MIT, v1.7.5), self-hosted, storing identity in
+the project's own PostgreSQL database through the existing Drizzle adapter.
+
+Not Clerk. Not Auth0. Not Supabase Auth. Not Firebase. Not Cognito.
+
+### Why
+
+**1. It satisfies the binding constraint from D-0010.** The credential must
+work for native Android and iOS, not only a browser cookie. Better Auth
+publishes `@better-auth/expo` (v1.7.5, matching the core version) which
+persists the session token in `expo-secure-store`, and a bearer-token plugin
+that returns the session token in a response header for non-browser clients.
+The native path is a documented, supported integration rather than something we
+would have to invent.
+
+**2. It is the only option that leaves D-0012 reversible.** Identity lives in
+our Postgres, in our schema, under our migrations. Where the data resides is
+then purely a consequence of where we host — a decision we can change. Every
+managed alternative reviewed holds identity outside our database with no Saudi
+region, which would convert a deferred residency decision into an irreversible
+one.
+
+**3. Lowest exit cost in every direction.** This is the argument that decides
+it. If Better Auth disappoints — too young, a security problem, an abandoned
+project — we still own the tables. Migrating off it is a schema and code
+exercise. Migrating off a managed identity provider means migrating
+credentials, which is frequently impossible because password hashes are not
+exportable. The cheapest mistake to recover from is the right one to make under
+uncertainty.
+
+**4. It fits the stack exactly.** TypeScript, framework-agnostic core, first
+class Drizzle adapter, Postgres. It does not fight D-0010's rule that business
+logic stays framework-agnostic in `src/server/`.
+
+**5. It leaves our authorisation model alone.** Bridge Knowledge already has a
+tested `Actor` model with five roles, guardianship rules and per-application
+access predicates. We need authentication — "who is this?" — not a second,
+competing authorisation system. Better Auth answers identity and hands us a
+verified subject; the existing predicates keep answering "what may they do?".
+A provider with an opinionated RBAC layer would create two sources of truth for
+the same question.
+
+**6. Cost.** MIT-licensed and self-hosted, so cost scales with our
+infrastructure rather than per monthly active user. Relevant for a marketplace
+whose registered users heavily outnumber its paying transactions.
+
+### Rejected alternatives
+
+| Option                 | Why not                                                                                                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Clerk**              | Best DX of the group, but identity lives with Clerk, no Saudi region, and the exit is migration-led. Worst residency position of the options considered.                                                                 |
+| **Auth0 / Okta**       | Mature and capable, but heavyweight for an MVP, costly as users grow, and still no Saudi region.                                                                                                                         |
+| **Supabase Auth**      | Solid and Postgres-native, but we already run our own Postgres with Drizzle. Adopting it means either migrating the database into Supabase or running two Postgres systems. No Middle East region in the published list. |
+| **Firebase Auth**      | Weak fit with a relational Postgres model; limited residency control.                                                                                                                                                    |
+| **AWS Cognito**        | The only option with a credible future Saudi region, but poor developer experience, and `me-central-2` is not confirmed generally available. Reconsider only if in-Kingdom hosting becomes mandatory.                    |
+| **Auth.js / NextAuth** | Cookie-and-web-first. Exactly the shape D-0010 rules out for native clients.                                                                                                                                             |
+| **Build our own**      | Never. Password hashing, session rotation and account recovery are solved problems where mistakes are severe.                                                                                                            |
+
+### Native mobile authentication path
+
+1. The app signs in against `/api/v1/auth/*` on our own server.
+2. `@better-auth/expo` stores the returned session token in
+   `expo-secure-store` — Keychain on iOS, Keystore-backed storage on Android.
+3. Subsequent API calls send the token as a bearer credential rather than a
+   cookie.
+4. OAuth providers use the system browser plus a deep link back into the app.
+5. The same `/api/v1/` surface serves web and mobile. **No mobile-specific
+   backend is built.** This is the D-0010 test — could an Android app call
+   this? — satisfied by construction.
+
+### Server-side verification approach
+
+Verification happens in **one place**: a new `actorFromRequest()` in
+`src/server/auth/`. It is the only code that touches a credential.
+
+Flow, per request:
+
+1. Read the credential — bearer header for native and API clients, cookie for
+   the browser.
+2. Resolve it to a verified subject via Better Auth's session handling.
+3. Look up the local `users` row by `auth_subject`.
+4. Load the actor's `schoolIds` (from `school_memberships`) and
+   `guardedStudentIds` (from `guardianships`, **active links only**).
+5. Return the `Actor`. On any failure, return the anonymous actor — never a
+   partially populated one.
+
+Two rules that must not be bent:
+
+- **`actorFromRequest()` is the only place a credential is parsed.** No route
+  and no service reads a header or a cookie.
+- **Sessions are database-backed and revocable.** We deliberately do not start
+  with stateless long-lived JWTs. A platform holding minors' passport scans
+  must be able to terminate a session immediately. Stateless tokens cannot be
+  revoked before they expire. If read throughput later justifies short-lived
+  JWTs with a JWKS endpoint, that is an optimisation to be recorded as its own
+  decision — not a starting assumption.
+
+### Sensitive document workflows
+
+Unchanged by this decision, and worth restating because it is the highest-risk
+surface: a signed URL for a passport scan is minted only after
+`actorFromRequest()` yields an actor that passes the document access check, and
+every issue is written to `document_access_log`. Authentication establishes
+identity; it does not by itself authorise a document read.
+
+### Important limitations — stated plainly
+
+1. **Better Auth is young.** First published September 2024. v1.7.5 is past a
+   stable 1.0 and actively maintained (latest release 2026‑09‑14), with
+   reported adoption around 150,000 weekly downloads and 15,000+ GitHub stars.
+   That is real traction, but it is not Auth0's track record. For a platform
+   handling minors' identity documents this is a genuine risk, accepted because
+   the exit cost is low — we own the tables.
+
+2. **We own operational security.** The library handles hashing, sessions and
+   token issuance. It does not handle our rate limiting, our brute-force
+   protection, our secret rotation, or our deployment. Those are now on our
+   backlog and are not optional before launch.
+
+3. **We own the abuse surface.** No managed provider is absorbing credential
+   stuffing on our behalf. Rate limiting on sign-in, registration and password
+   reset must ship **with** authentication, not after it.
+
+4. **Email delivery is a separate unchosen dependency.** Verification and
+   password reset need a transactional email provider. That provider will
+   process personal data and is therefore also in scope for D-0012's transfer
+   analysis. Not chosen here.
+
+5. **Not yet validated in this repository.** No Better Auth code has been
+   written. The native path, the Drizzle adapter and the bearer plugin are
+   documented capabilities verified against the npm registry and vendor
+   documentation — not yet proven in our codebase. Quinn's first task is a
+   spike that proves the token round-trip before the full build.
+
+### Schema consequences
+
+`users.auth_subject` already exists, is nullable and uniquely indexed — it will
+hold Better Auth's user id. There is deliberately no password hash column in
+`users`; Better Auth manages its own tables via its Drizzle adapter, and those
+tables are generated into a migration like any other schema change.
+
+Our `users` table stays the application's identity record. Better Auth's tables
+are the credential store. They are joined by `auth_subject` and nothing else.
+
+---
+
 ## D-0010 — Canonical architecture, and rulings on contested choices
 
 **Status:** Accepted
@@ -175,8 +423,11 @@ schema does not need to change when it is.
 
 ## D-0006 — Authentication provider deferred
 
-**Status:** Open
+**Status:** SUPERSEDED by D-0011 (2026-09-23)
 **Date:** 2026-09-23
+
+> Retained for the reasoning that led to the constraint. The provider is now
+> chosen: Better Auth, self-hosted. See D-0011.
 
 **Decision.** Authentication is not implemented and no provider is chosen. The
 schema is provider-neutral: `users.auth_subject` holds an opaque subject

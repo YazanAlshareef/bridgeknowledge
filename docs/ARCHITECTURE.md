@@ -169,23 +169,81 @@ Full entity documentation: `docs/DATABASE.md`.
 
 ## Authentication
 
-**Not implemented.** See `docs/DECISIONS.md` D-0006.
+**Provider chosen, not yet implemented.** Ratified in `docs/DECISIONS.md`
+**D-0011**: **Better Auth**, self-hosted, storing identity in our own Postgres
+via the existing Drizzle adapter.
 
-The schema is provider-neutral: `users.auth_subject` holds the opaque subject
-identifier from whichever provider is chosen. No password hash column exists,
-and none should be added without an explicit decision.
+Not Clerk, Auth0, Supabase Auth, Firebase or Cognito — each holds identity
+outside our database with no Saudi region, which would make the deferred
+residency decision (D-0012) irreversible.
 
-Requirements the eventual choice must satisfy:
+### Why self-hosted
 
-- Issues a credential a native mobile client can hold and refresh.
-- Supports email/password plus at least one social provider.
-- Allows the server to derive a verified user identity per request.
+Three requirements pointed the same way:
+
+- The credential must work for **native Android and iOS**, not only a browser
+  cookie. `@better-auth/expo` stores the session token in `expo-secure-store`
+  and a bearer plugin serves non-browser clients.
+- Identity data must be **movable**, because whether we ever host in-Kingdom is
+  an open question. Data in our own Postgres makes residency a hosting choice.
+- The **exit cost must stay low**. If Better Auth disappoints we still own the
+  tables; migrating off a managed provider means migrating credentials, which
+  is often impossible.
+
+### Credential model
+
+Sessions are **database-backed and revocable**. We deliberately do not begin
+with long-lived stateless JWTs: a platform holding minors' passport scans must
+be able to terminate a session immediately, and a stateless token cannot be
+revoked before it expires.
+
+Short-lived JWTs with a JWKS endpoint remain available as a later optimisation
+if read throughput justifies it. That would be its own decision record, not a
+starting assumption.
+
+### Server-side verification
+
+One function, `actorFromRequest()` in `src/server/auth/`, is **the only code in
+the system that parses a credential**. No route and no service reads a header
+or a cookie.
+
+```
+request
+  → read credential      bearer header (native/API) or cookie (browser)
+  → resolve to subject   via Better Auth session handling
+  → load users row       by auth_subject
+  → load scope           schoolIds, guardedStudentIds (ACTIVE guardianships only)
+  → Actor
+```
+
+Any failure returns the anonymous actor. Never a partially populated one.
+
+This is the missing link between the tested authorisation model and a real
+request — everything else in `src/server/auth/` already exists.
+
+### Schema
+
+`users.auth_subject` (nullable, uniquely indexed) holds the Better Auth user
+id. There is deliberately **no password hash column** in `users`: Better Auth
+owns its own tables through its Drizzle adapter, generated into migrations like
+any other schema change.
+
+`users` stays the application's identity record; Better Auth's tables are the
+credential store. They join on `auth_subject` and nothing else.
+
+### Not yet validated here
+
+No Better Auth code exists in this repository. The Drizzle adapter, bearer
+plugin and Expo integration are documented capabilities verified against the
+npm registry — not yet proven in our codebase. The first implementation task is
+a spike proving the token round-trip.
 
 ## Authorisation
 
 Enforced server-side, in two layers:
 
-1. **Application layer** — pure predicates in `src/server/auth/`, unit tested.
+1. **Application layer** — pure predicates in `src/server/auth/`, unit tested,
+   fed by the `Actor` that `actorFromRequest()` builds.
    `canAccessStudent`, `canAdministerSchool`, `canAccessApplication`, plus the
    status-transition rules in `src/server/domain/application-status.ts`.
 2. **Database layer** — constraints today; row-level security is planned but
@@ -224,8 +282,39 @@ government approvals, and no copy may imply otherwise.
 
 ## Deployment
 
-**Nothing is deployed.** There is no hosting account, domain, or production
-database. See `docs/DECISIONS.md` D-0009.
+**Nothing is deployed.** No hosting account, domain or production database.
+Platform choice remains open (D-0009).
+
+### Data residency posture (D-0012)
+
+Saudi Arabia's PDPL applies to Bridge Knowledge **regardless of where it is
+hosted or incorporated** — it reaches any party outside the Kingdom processing
+a Saudi resident's personal data, with no targeting test and no meaningful de
+minimis.
+
+It does **not**, however, mandate storing that data in the Kingdom. Transfer
+abroad is permitted with safeguards. Since no SDAIA adequacy list has been
+published, the practical route is Standard Contractual Clauses plus a
+documented transfer risk assessment.
+
+The posture is therefore:
+
+- **Host outside the Kingdom for the MVP** — a Gulf-adjacent region (UAE or
+  Bahrain) or the EU. Final choice belongs to D-0009.
+- **Treat every deployment as a cross-border transfer** needing SCCs and a risk
+  assessment.
+- **Keep it portable.** No dependency may hold personal data somewhere that
+  cannot follow us in-Kingdom later. This is precisely why D-0011 rejects
+  managed identity providers.
+
+Revisit when AWS `me-central-2` reaches general availability, a partner or
+regulator requires in-Kingdom storage, or SDAIA publishes an adequacy list.
+
+> This is an engineering assessment, not legal advice. Have Saudi-qualified
+> counsel confirm the transfer mechanism and the rules covering minors before
+> real user data is processed.
+
+### Runtime requirements
 
 The application builds as a standard Next.js app and needs a Postgres 15+
 instance. `GET /api/v1/health` returns 200 when the database is reachable and
