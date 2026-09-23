@@ -1,0 +1,236 @@
+# Database
+
+Last reviewed: 2026-09-23
+
+PostgreSQL 16 (15+ required — the shortlist uniqueness constraint uses
+`NULLS NOT DISTINCT`, added in 15). Accessed via Drizzle ORM.
+
+**Status: the schema exists and the migration applies cleanly.** 22 tables, 16
+enum types, 15 check constraints. Verified locally and covered by
+`tests/integration/schema-constraints.test.ts`.
+
+## Conventions
+
+| Rule                                                 | Why                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------ |
+| UUID primary keys, `defaultRandom()`                 | No enumerable IDs in URLs; safe to generate client- or server-side |
+| `timestamptz` everywhere                             | The audience spans several time zones                              |
+| Money as `integer` minor units + ISO 4217 `char(3)`  | Floats lose money. 24000 GBP minor = £240.00                       |
+| Percentages as basis points                          | 1000 = 10%, no rounding ambiguity                                  |
+| Country codes ISO 3166-1 alpha-2, lowercase          | Stable, and matches URL slugs                                      |
+| Soft delete via `deleted_at` where retention matters | Regulatory retention vs. user erasure                              |
+| Append-only audit tables                             | Decisions must be explainable months later                         |
+
+Enum types are generated from the arrays in `src/server/domain/enums.ts`, so
+the TypeScript vocabulary and the Postgres type cannot drift.
+
+## Entities
+
+### Identity
+
+**`users`** — one row per account. Holds **no credentials**. `auth_subject` is
+the opaque identifier from the eventual auth provider.
+
+- `email` is unique **case-insensitively** (`unique index on lower(email))`.
+  `Foo@x.com` and `foo@x.com` are the same account.
+- `role`: `student | parent | school | agent | admin`. `admin` is internal and
+  is excluded from `PUBLIC_REGISTRATION_ROLES`.
+- `status`: `pending_verification | active | suspended | deactivated`.
+
+**`student_profiles`**, **`parent_profiles`**, **`agent_profiles`** — role
+detail, keyed 1:1 by `user_id`. Split from `users` so that a school user's row
+carries no unused personal fields, and so sensitive fields (date of birth,
+nationality) sit in one place.
+
+**`guardianships`** — the explicit parent-to-child link.
+
+This is the **only** basis on which a parent may read a student's record.
+
+- `status` must be `active` before it grants anything. `pending` grants nothing.
+  This prevents an unverified adult from claiming access to a learner.
+- `verified_by_user_id` / `verified_at` record who confirmed the link.
+- Check constraint `guardianships_distinct_parties` — nobody is their own
+  guardian.
+- Unique on `(guardian_user_id, student_user_id)`.
+
+### Catalogue
+
+**`countries`** — PK is the ISO code. `name_ar` present for Arabic UI.
+
+**`cities`** — unique on `(country_code, slug)`, so `/gb/london` and
+`/ca/london` can coexist.
+
+**`schools`** — `status` is `draft | published | archived`; only `published`
+should ever be publicly visible. `accreditations` is a text array of claimed
+bodies — these are claims, not verified facts, and the UI must not present
+them as platform-verified.
+
+**`school_memberships`** — links a school-role user to the school it may
+administer. **This is the authorisation basis for every school-side write.** A
+school user has no authority over any school it is not a member of.
+`membership_role` is constrained to `owner | staff`.
+
+**`courses`** — `unique(school_id, slug)`. Constraints:
+
+- `courses_price_non_negative`
+- `courses_week_range_valid` — `min_weeks >= 1` and `max_weeks >= min_weeks`
+
+Indexed on `(price_currency, price_amount_minor)` for price filtering.
+
+**`accommodations`** — per school. Constraints:
+
+- `accommodations_price_non_negative`
+- `accommodations_gender_exclusive` — a room cannot be both female-only and
+  male-only
+- unique on `(school_id, name)` — also what makes seeding idempotent
+
+**`shortlist_items`** — saved schools/courses. Unique on
+`(user_id, school_id, course_id)` **with `NULLS NOT DISTINCT`**, so saving a
+school without a specific course deduplicates correctly. Without that modifier
+two NULLs compare as distinct and duplicates slip through.
+
+### Applications
+
+**`applications`** — the core record.
+
+Relationships: `student_user_id`, `created_by_user_id` (a parent applying for a
+child is recorded, not substituted), `parent_user_id`,
+`assigned_agent_user_id`, `school_id`, `course_id`, `accommodation_id`,
+`promotion_code_id`.
+
+`quoted_total_minor` / `quoted_currency` capture the price **at submission**,
+so a later catalogue edit cannot silently change what the family was quoted.
+
+`current_stage` tracks the nine-stage journey independently of `status`.
+
+**`application_status_events`** — append-only audit trail. Never updated,
+never deleted. Records `from_status`, `to_status`, `actor_user_id`, `note`.
+This is what makes a decision defensible later.
+
+**`application_journey_steps`** — per-application progress through
+`discovery | application | acceptance | visa | accommodation | flight |
+pre_departure | arrival | study`. Unique on `(application_id, stage)`.
+
+Stages such as `flight` are modelled from day one even though fulfilment is
+manual or simulated, so real providers attach later without reshaping data.
+
+#### Status transitions
+
+Statuses are **not** freely writable. Allowed transitions and the roles
+permitted to drive them live in `src/server/domain/application-status.ts` and
+are unit tested. Notable rules:
+
+- `draft -> enrolled` is impossible; review cannot be skipped.
+- A student cannot issue their own offer.
+- A school cannot accept an offer on the applicant's behalf.
+- `enrolled`, `rejected`, `withdrawn`, `cancelled` are terminal.
+
+### Documents
+
+**`documents`** — metadata only. File bytes live in **private** object storage.
+
+- `storage_key` is opaque and unique. It must not be sufficient on its own to
+  fetch a passport scan.
+- `owner_user_id` is the person the document is _about_ (the data subject under
+  PDPL); `uploaded_by_user_id` may be a parent or agent.
+- `checksum_sha256` for dedupe and tamper detection.
+- `documents_size_positive` check.
+
+**`document_access_log`** — append-only. Every signed-URL issue and every
+download is recorded, with a truncated IP prefix. Without this there is no way
+to answer "who looked at this passport?" after an incident.
+
+### Messaging
+
+**`conversations`**, **`conversation_participants`**, **`messages`**.
+
+Participation is **explicit**. Being a school user does not grant access to
+every thread involving that school — a row in `conversation_participants` does.
+
+Messages are soft-deleted so a removed message still shows as removed rather
+than vanishing from a thread.
+
+### Promotions
+
+**`promotion_codes`** — configurable data, deliberately not hardcoded UI logic,
+so marketing can add a code without a deploy and finance can see redemptions.
+
+Constraints:
+
+- `promotion_codes_code_unique` on `upper(code)` — codes are case-insensitive
+- `promotion_codes_value_positive`
+- `promotion_codes_percentage_bounded` — a percentage cannot exceed 10000 bp
+  (100%), which would otherwise produce a negative price
+- `promotion_codes_fixed_needs_currency` — a fixed discount is
+  currency-specific
+- `promotion_codes_redemptions_bounded`
+- `promotion_codes_validity_ordered` — a window cannot end before it starts
+
+Family discounts are represented by `is_family_discount` + `min_siblings`. The
+flag marks intent; the rule is evaluated server-side.
+
+**`promotion_redemptions`** — append-only. Unique on `application_id`, which
+enforces **one promotion per application at the database level**, so a race
+between two concurrent requests cannot stack discounts.
+
+## Roles and permissions
+
+Authorisation currently lives in the application layer
+(`src/server/auth/`), enforced server-side and unit tested.
+
+| Role    | Scope                                                                                                |
+| ------- | ---------------------------------------------------------------------------------------------------- |
+| student | own record, own applications                                                                         |
+| parent  | own record; a student's only via an **active** guardianship, or by being named on the application    |
+| school  | applications to their own schools; read + status transitions, never edits to the applicant's profile |
+| agent   | only applications where they are the assigned agent                                                  |
+| admin   | everything; internal only                                                                            |
+
+## Security policies
+
+**Row-level security is NOT implemented.** See `docs/DECISIONS.md` D-0008.
+
+Currently the database enforces _integrity_ (constraints, foreign keys,
+uniqueness) and the application enforces _access_. RLS as a defence-in-depth
+second layer is planned but not written. Do not describe this system as having
+RLS.
+
+## Migration strategy
+
+Schema is defined in TypeScript; SQL is generated and committed.
+
+```bash
+# 1. edit src/server/db/schema/*.ts
+pnpm db:generate     # writes drizzle/NNNN_*.sql
+# 2. review the generated SQL — do not skip this
+pnpm db:migrate      # apply
+```
+
+Rules:
+
+- Generated SQL is committed and reviewed. CI regenerates and fails if the
+  schema changed without a matching migration.
+- Never hand-edit an applied migration. Add a new one.
+- Never use `drizzle-kit push` against a shared or production database.
+- Never alter production data manually as a substitute for a migration.
+- Destructive changes go in two steps: add and backfill, then remove in a later
+  release, so a rollback does not lose data.
+
+Current migrations:
+
+| File                              | Contents                                                       |
+| --------------------------------- | -------------------------------------------------------------- |
+| `drizzle/0000_initial_schema.sql` | Full initial schema: 22 tables, 16 enums, 15 check constraints |
+
+## Seeding
+
+`pnpm db:seed` loads catalogue reference data: 6 countries, 8 cities, 6
+schools, 18 courses, 12 accommodation options, 3 promotion codes.
+
+Verified idempotent — running it twice produces the same row counts.
+
+The seed creates **no user accounts**, because authentication is not
+implemented and a seeded account with no auth record would be misleading.
+
+Schools and prices in the seed are **invented for development**. They are not
+real businesses and the figures are not real quotes.

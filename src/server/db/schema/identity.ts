@@ -1,0 +1,190 @@
+import { relations, sql } from "drizzle-orm";
+import {
+  check,
+  date,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+import {
+  cefrLevelEnum,
+  guardianRelationshipEnum,
+  guardianshipStatusEnum,
+  userRoleEnum,
+  userStatusEnum,
+} from "./enums";
+
+/**
+ * Platform accounts.
+ *
+ * Credentials are NOT stored here. `authSubject` is the opaque identifier
+ * issued by the authentication provider; this table holds only the
+ * application-level identity and role. See docs/DECISIONS.md D-0006 for the
+ * open auth-provider decision.
+ */
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Provider subject claim. Null until the account completes sign-up. */
+    authSubject: text("auth_subject"),
+    email: text("email").notNull(),
+    role: userRoleEnum("role").notNull(),
+    status: userStatusEnum("status").notNull().default("pending_verification"),
+    /** Preferred UI language. The GCC audience needs Arabic as a first option. */
+    preferredLocale: text("preferred_locale").notNull().default("en"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    /** Soft delete. Retained rows must be scrubbed by the erasure job. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [
+    // Case-insensitive uniqueness: Foo@x.com and foo@x.com are one account.
+    uniqueIndex("users_email_unique").on(sql`lower(${table.email})`),
+    uniqueIndex("users_auth_subject_unique").on(table.authSubject),
+    index("users_role_idx").on(table.role),
+  ],
+);
+
+/** Learner details. One row per user whose role is `student`. */
+export const studentProfiles = pgTable("student_profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  /**
+   * Collected only when a course or visa step requires it, not at sign-up.
+   * Minimising personal data is a PDPL obligation — see docs/SECURITY.md.
+   */
+  dateOfBirth: date("date_of_birth"),
+  /** ISO 3166-1 alpha-2. */
+  nationalityCode: text("nationality_code"),
+  residenceCountryCode: text("residence_country_code"),
+  phone: text("phone"),
+  currentEnglishLevel: cefrLevelEnum("current_english_level"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/** Parent or guardian details. One row per user whose role is `parent`. */
+export const parentProfiles = pgTable("parent_profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  phone: text("phone"),
+  residenceCountryCode: text("residence_country_code"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/** Counsellor / agency details. One row per user whose role is `agent`. */
+export const agentProfiles = pgTable("agent_profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  fullName: text("full_name").notNull(),
+  agencyName: text("agency_name"),
+  phone: text("phone"),
+  countryCode: text("country_code"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
+ * Explicit parent-to-child relationship.
+ *
+ * This table is the ONLY basis on which a parent may read a student's data.
+ * A link grants nothing until `status` is `active`, which prevents an
+ * unverified adult from claiming access to a learner's record.
+ */
+export const guardianships = pgTable(
+  "guardianships",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    guardianUserId: uuid("guardian_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    studentUserId: uuid("student_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    relationship: guardianRelationshipEnum("relationship")
+      .notNull()
+      .default("parent"),
+    status: guardianshipStatusEnum("status").notNull().default("pending"),
+    /** Who confirmed the link, and when. Kept for auditability. */
+    verifiedByUserId: uuid("verified_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("guardianships_pair_unique").on(
+      table.guardianUserId,
+      table.studentUserId,
+    ),
+    index("guardianships_student_idx").on(table.studentUserId),
+    check(
+      "guardianships_distinct_parties",
+      sql`${table.guardianUserId} <> ${table.studentUserId}`,
+    ),
+  ],
+);
+
+export const usersRelations = relations(users, ({ one, many }) => ({
+  studentProfile: one(studentProfiles, {
+    fields: [users.id],
+    references: [studentProfiles.userId],
+  }),
+  parentProfile: one(parentProfiles, {
+    fields: [users.id],
+    references: [parentProfiles.userId],
+  }),
+  agentProfile: one(agentProfiles, {
+    fields: [users.id],
+    references: [agentProfiles.userId],
+  }),
+  guardianOf: many(guardianships, { relationName: "guardian" }),
+  guardedBy: many(guardianships, { relationName: "student" }),
+}));
+
+export const guardianshipsRelations = relations(guardianships, ({ one }) => ({
+  guardian: one(users, {
+    fields: [guardianships.guardianUserId],
+    references: [users.id],
+    relationName: "guardian",
+  }),
+  student: one(users, {
+    fields: [guardianships.studentUserId],
+    references: [users.id],
+    relationName: "student",
+  }),
+}));

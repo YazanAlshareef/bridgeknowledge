@@ -1,0 +1,6 @@
+# Native/postinstall build scripts are blocked by default in pnpm 10.
+# Only allow the ones the toolchain genuinely needs.
+onlyBuiltDependencies:
+  - esbuild
+  - "@tailwindcss/oxide"
+  - unrs-resolver

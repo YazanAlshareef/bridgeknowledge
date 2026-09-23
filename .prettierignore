@@ -1,0 +1,8 @@
+.next
+node_modules
+pnpm-lock.yaml
+coverage
+drizzle/**/*.sql
+drizzle/meta
+playwright-report
+test-results

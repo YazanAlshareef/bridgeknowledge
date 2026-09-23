@@ -1,0 +1,253 @@
+# Project state
+
+**Updated:** 2026-09-23 by Claude Code
+**Stage:** Foundation complete and audited. No user-facing features.
+**Canonical architecture:** ratified in `docs/DECISIONS.md` D-0010.
+**Canonical branch:** `main` — but see the audit below, `main` is still empty.
+
+Read this before starting work. It describes what is _actually_ true, not what
+is planned.
+
+---
+
+## Multi-agent audit — 2026-09-23
+
+A reconciliation was requested on the assumption that Quinn, Claude and Gemini
+had landed conflicting architectures. **They had not.** The audit is recorded
+here so it does not have to be repeated.
+
+### Evidence
+
+| Check                       | Result                                               |
+| --------------------------- | ---------------------------------------------------- |
+| Branches on the remote      | 2: `main`, `claude/bridge-knowledge-setup-gzkex6`    |
+| Pull requests, ever         | 0                                                    |
+| Tags / stashes / other refs | none                                                 |
+| Commit authors              | Yazan Alshareef (initial commit), Claude (5 commits) |
+| Commits by Quinn            | **0**                                                |
+| Commits by Gemini           | **0**                                                |
+| Contents of `main`          | `README.md`, `.gitattributes` only                   |
+
+Scans for every contested stack found nothing. `vite` appears zero times as a
+word — all 12 file matches are the substring inside "Vitest". `prisma` appears
+twice, both in `DECISIONS.md` describing it as the _rejected_ alternative.
+`supabase`, `firebase`, `clerk`, `next-auth`, `mongoose`, `sequelize`,
+`typeorm` and `knex`: zero occurrences.
+
+### Conclusion
+
+**There were no architectural conflicts to reconcile.** One agent has written
+code. The contested choices were ruled on pre-emptively in D-0010 instead, so
+the answer exists before the conflict does.
+
+### The real coordination risk this audit found
+
+**`main` is an empty stub.** Every working file sits on an unmerged branch.
+
+An agent that clones this repository and looks at `main` sees a one-line
+README and nothing else. The rational response to that is to build a stack from
+scratch — which is precisely how the Vite-versus-Next and Prisma-versus-Drizzle
+conflicts this audit went looking for would actually get created.
+
+The documentation is not the mitigation, because `main` does not contain the
+documentation either.
+
+**Merging this branch into `main` is the single highest-value action available
+and it should happen before another agent starts work.** It is not done here
+only because the instruction was not to merge.
+
+---
+
+## One-paragraph summary
+
+The repository was empty. It now contains a verified development foundation: a
+Next.js 16 + TypeScript app, a 22-table PostgreSQL schema with a migration that
+applies cleanly, an authorisation model that is unit tested, an idempotent seed,
+50 passing tests across three suites, and CI. There is **no authentication**, and
+therefore no registration, login, search, applications, documents, messaging or
+dashboards. The next decision — the auth provider — blocks nearly everything
+else.
+
+---
+
+## What works (verified by running it)
+
+**Toolchain**
+
+- `pnpm dev`, `pnpm build`, `pnpm start` all work. Production build succeeds.
+- `pnpm lint`, `pnpm typecheck`, `pnpm format:check` all clean.
+- ESLint boundary rules verified to actually fire by deliberately violating
+  them — not assumed.
+
+**Database**
+
+- PostgreSQL schema: 22 tables, 16 enum types, 15 check constraints.
+- `drizzle/0000_initial_schema.sql` applies cleanly to an empty database.
+- `pnpm db:seed` loads 6 countries, 8 cities, 6 schools, 18 courses, 12
+  accommodation options, 3 promotion codes. **Verified idempotent** — ran it
+  twice, row counts identical.
+- 8 integration tests confirm the database rejects bad data by named
+  constraint.
+
+**Application**
+
+- Placeholder homepage renders and is covered by a browser test.
+- `GET /api/v1/health` connects to Postgres and returns `{"data":{"status":"ok",...}}`.
+  Returns 503 when the database is unreachable.
+
+**Tests** — 50 total, all passing
+
+- 39 unit (state machine, authorisation predicates, env validation)
+- 8 integration (real Postgres)
+- 3 end-to-end (real Chromium, production build)
+
+**CI** — all four GitHub Actions jobs passed on their first real run
+([run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286)): static checks, migrations + schema-drift guard,
+integration tests against a service-container Postgres, end-to-end in Chromium,
+and the secret check.
+
+**Documentation** — all files in `docs/` exist and describe reality.
+
+---
+
+## What does NOT work
+
+Be precise about this section. Everything below is genuinely absent.
+
+**Authentication — nothing at all.**
+No registration, no login, no sessions, no password handling, no email
+verification. `users.auth_subject` exists but nothing populates it.
+
+**Authorisation is designed but not reachable.**
+The `Actor` type, the predicates and 39 unit tests exist. **Nothing constructs
+an `Actor` from an HTTP request.** The model is correct and tested in
+isolation; it is not yet protecting anything.
+
+**No product features.**
+No school search, filtering, comparison or shortlisting UI. No application
+creation or status UI. No document upload — no storage provider chosen. No
+messaging UI. No agent, school or admin dashboard. No promotion redemption
+logic. No Arabic or RTL.
+
+**Only one API route exists** (`/api/v1/health`). No services beyond
+`health.service.ts`.
+
+**Audit tables are empty by design.** `application_status_events` and
+`document_access_log` exist; no code writes to them yet.
+
+**Not deployed.** No hosting, domain or production database.
+
+**(Resolved.)** CI was untested at the time of writing; it has since run and
+all four jobs passed on the first execution — see [run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286).
+
+---
+
+## Current architecture
+
+TypeScript 5.9 · Next.js 16.3 (App Router) · React 19.2 · Tailwind CSS 4.3 ·
+PostgreSQL 16 · Drizzle ORM 0.45 · Zod 4.6 · Vitest 5 · Playwright 1.63 ·
+pnpm 10.33 · Node 22.
+
+```
+src/app/         Next.js routes and pages (thin)
+src/components/  Presentational React
+src/server/      Portable business logic — MAY NOT import next or react
+  ├─ domain/     Enums, state machines (pure)
+  ├─ db/         Drizzle schema + connection
+  ├─ auth/       Actor type + authorisation predicates
+  ├─ services/   Business operations (Actor is always the first argument)
+  └─ http/       AppError -> HTTP status (the only status-code file)
+```
+
+The `src/server` boundary is enforced by ESLint and fails CI. It exists because
+the brief requires future mobile apps to reuse this backend, which Server
+Actions cannot support. See `docs/DECISIONS.md` D-0002.
+
+Full detail: `docs/ARCHITECTURE.md`.
+
+---
+
+## Known bugs
+
+None known. That reflects how little user-facing code exists, not unusual
+quality.
+
+Two environment notes that cost time and are worth knowing:
+
+1. `tsc --noEmit` cannot use Next's generated `LayoutProps`/`PageProps` globals
+   without a prior build. Type page and layout props explicitly.
+2. Drizzle wraps driver errors — a Postgres constraint name is on the **cause
+   chain**, not the top-level message.
+
+---
+
+## Security considerations
+
+**Enforced now:** secrets excluded from git with a CI check; `process.env`
+readable only in `src/lib/env.ts` (ESLint); env errors never echo values;
+unexpected errors never leak internals to clients; database integrity
+constraints; baseline security headers (verified as served) with
+`X-Powered-By` disabled.
+
+**Open risk — not built:** authentication, session management, rate limiting,
+CSRF protection, file upload validation, row-level security,
+Content-Security-Policy, request input validation, and anything writing to the audit tables.
+
+There is no authenticated attack surface today because there is no
+authentication. That stops being true the moment auth lands, and these gaps
+must close with it.
+
+Full detail: `docs/SECURITY.md`.
+
+---
+
+## Database state
+
+Schema applied and seeded **locally only**. No shared or production database
+exists. One migration: `0000_initial_schema`.
+
+CI fails if the schema changes without a committed migration.
+
+Full detail: `docs/DATABASE.md`.
+
+---
+
+## Deployment state
+
+Nothing deployed. No platform chosen — `docs/DECISIONS.md` D-0009.
+
+An open question for the owner: **does Bridge Knowledge need Saudi data
+residency?** This materially narrows hosting options and should be settled
+before the platform is chosen.
+
+---
+
+## Current task
+
+Complete. Foundation established, verified and documented.
+
+## Recommended next task
+
+**Decide the authentication provider (D-0006), then implement registration and
+login.**
+
+This is the bottleneck. Applications, dashboards, documents, messaging and the
+required end-to-end journey test all depend on it.
+
+The decision has one hard constraint that splits the obvious options: the
+credential must work for a **native mobile client**, not only a browser cookie.
+Cookie-centric web session libraries make native clients awkward; token-issuing
+managed providers do not.
+
+Suggested sequence once decided:
+
+1. Wire the provider; populate `users.auth_subject` on first sign-in.
+2. Implement `actorFromRequest()` — the missing link between a request and the
+   tested authorisation model.
+3. Registration for the four public roles (`admin` excluded).
+4. Login, logout, session refresh.
+5. Rate limiting on auth endpoints before anything ships.
+6. Then school search — it is the largest feature that does **not** need auth,
+   so it can proceed in parallel if two agents are working.
+
+See `docs/TASKS.md` for the full backlog.
