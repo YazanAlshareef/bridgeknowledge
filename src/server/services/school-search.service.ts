@@ -57,6 +57,14 @@ const schoolSearchParamsSchema = z
 
 type SchoolSearchQuery = z.infer<typeof schoolSearchParamsSchema>;
 
+/**
+ * One price entry per currency the school has published courses in.
+ */
+export interface SchoolPriceEntry {
+  currency: string;
+  lowestPriceMinor: number;
+}
+
 export interface SchoolSearchResult {
   id: string;
   slug: string;
@@ -76,10 +84,13 @@ export interface SchoolSearchResult {
   summary: string | null;
   accreditations: string[];
   yearFounded: number | null;
-  /** Lowest price among active courses (in minor units) */
-  lowestPriceMinor: number | null;
-  priceCurrency: string | null;
-  /** Number of active courses */
+  /**
+   * Lowest published-course price per currency, sorted by currency code.
+   * Amounts are minor units within their own currency and are never compared
+   * or combined across currencies.
+   */
+  prices: SchoolPriceEntry[];
+  /** Total published courses for the school, counted once. */
   activeCourseCount: number;
 }
 
@@ -147,7 +158,15 @@ export interface PaginatedResult<T> {
 export class SchoolSearchService {
   /**
    * Search for published schools with optional filters.
-   * Returns only schools with at least one published course.
+   * Returns exactly ONE row per school, and only schools that have at least
+   * one published course. The same WHERE clause drives both the count query
+   * and the data query, so `totalItems` always equals the number of rows you
+   * get when paging through all results.
+   *
+   * Price handling: a school may offer courses in several currencies. There
+   * is no exchange-rate service, so amounts are never compared or aggregated
+   * across currencies. `prices` lists the lowest published price PER CURRENCY
+   * over ALL of the school's published courses, sorted by currency code.
    *
    * @param actor  Who is making the request. The public school catalogue is
    *               deliberately readable by anonymous visitors — school and
@@ -166,237 +185,111 @@ export class SchoolSearchService {
     // because only `published` records are ever returned here.
     void actor;
 
-    // Validate and parse parameters
     const parsed = this.validateParams(params);
 
     const pageSize = parsed.pageSize;
     const page = parsed.page;
     const offset = (page - 1) * pageSize;
 
-    // Build WHERE conditions for published schools
-    const whereConditions = [eq(schools.status, "published" as PublicationStatus)];
+    // All filters are combined into ONE shared WHERE clause over `schools`.
+    // The same clause drives both the count query and the data query, so
+    // totalItems always equals the number of rows you get by paging through
+    // all results. Course-level criteria use EXISTS subqueries, which cannot
+    // duplicate a school no matter how many matching courses it has.
+    const conditions = [eq(schools.status, "published" satisfies PublicationStatus)];
 
-    // Name filter
     if (parsed.name) {
-      whereConditions.push(ilike(schools.name, `%${parsed.name}%`));
+      conditions.push(ilike(schools.name, `%${parsed.name}%`));
     }
 
-    // Country filter (join through cities)
+    // Country filter (school -> city -> country relationship).
     if (parsed.country) {
-      const countryCondition = eq(countries.code, parsed.country.toLowerCase());
-      const cityCountryJoin = eq(cities.countryCode, countries.code);
-      const schoolCityJoin = eq(schools.cityId, cities.id);
-
-      const countrySchools = await db()
-        .select({ schoolId: schools.id })
-        .from(schools)
-        .innerJoin(cities, schoolCityJoin)
-        .innerJoin(countries, cityCountryJoin)
-        .where(countryCondition);
-
-      if (countrySchools.length === 0) {
-        return {
-          data: [],
-          pagination: {
-            currentPage: page,
-            totalPages: 0,
-            totalItems: 0,
-            itemsPerPage: pageSize,
-          },
-        };
-      }
-
-      whereConditions.push(
-        inArray(
-          schools.id,
-          countrySchools.map((s) => s.schoolId),
-        ),
+      conditions.push(
+        sql`exists (select 1 from ${cities}
+                      inner join ${countries} on ${eq(cities.countryCode, countries.code)}
+                     where ${eq(cities.id, schools.cityId)}
+                       and ${eq(countries.code, parsed.country.toLowerCase())})`,
       );
     }
 
-    // City filter (by slug)
+    // City filter (by slug).
     if (parsed.city) {
-      const cityCondition = ilike(cities.slug, parsed.city.toLowerCase());
-      const schoolCityJoin = eq(schools.cityId, cities.id);
-
-      const citySchools = await db()
-        .select({ schoolId: schools.id })
-        .from(schools)
-        .innerJoin(cities, schoolCityJoin)
-        .where(cityCondition);
-
-      if (citySchools.length === 0) {
-        return {
-          data: [],
-          pagination: {
-            currentPage: page,
-            totalPages: 0,
-            totalItems: 0,
-            itemsPerPage: pageSize,
-          },
-        };
-      }
-
-      whereConditions.push(
-        inArray(
-          schools.id,
-          citySchools.map((s) => s.schoolId),
-        ),
+      conditions.push(
+        sql`exists (select 1 from ${cities}
+                     where ${eq(cities.id, schools.cityId)}
+                       and ${ilike(cities.slug, parsed.city.toLowerCase())})`,
       );
     }
 
-    // Course type filter - requires joining with courses.
-    // `courseType` is validated against the canonical COURSE_TYPES enum by Zod,
-    // so it is safe to compare directly against the Postgres enum column.
-    let courseFilteredSchoolIds: string[] | undefined;
+    // Course-level filters. Each restricts to schools having at least one
+    // PUBLISHED course satisfying ALL of the requested course criteria.
+    const courseConditions = [];
+
     if (parsed.courseType) {
-      const courseCondition = and(
-        eq(courses.status, "published" as PublicationStatus),
-        eq(courses.courseType, parsed.courseType satisfies CourseType),
+      // Validated against the canonical COURSE_TYPES enum by Zod, so it is
+      // safe to compare directly against the Postgres enum column.
+      courseConditions.push(eq(courses.courseType, parsed.courseType satisfies CourseType));
+    }
+
+    // Currency filters on its own: a school qualifies if it has at least one
+    // published course priced in that currency, even without price bounds.
+    if (parsed.currency) {
+      courseConditions.push(eq(courses.priceCurrency, parsed.currency.toUpperCase()));
+    }
+
+    // Price bounds apply WITHIN the requested currency only (Zod requires
+    // currency whenever a price bound is present). Amounts are never compared
+    // across currencies.
+    if (parsed.minPrice !== undefined) {
+      courseConditions.push(gte(courses.priceAmountMinor, parsed.minPrice));
+    }
+    if (parsed.maxPrice !== undefined) {
+      courseConditions.push(lte(courses.priceAmountMinor, parsed.maxPrice));
+    }
+
+    // Duration overlap: the course can accommodate the requested window.
+    if (parsed.minDuration !== undefined) {
+      courseConditions.push(
+        sql`${courses.maxWeeks} IS NULL OR ${courses.maxWeeks} >= ${parsed.minDuration}`,
       );
-
-      const courseSchools = await db()
-        .selectDistinct({ schoolId: courses.schoolId })
-        .from(courses)
-        .where(courseCondition);
-
-      if (courseSchools.length === 0) {
-        return {
-          data: [],
-          pagination: {
-            currentPage: page,
-            totalPages: 0,
-            totalItems: 0,
-            itemsPerPage: pageSize,
-          },
-        };
-      }
-
-      courseFilteredSchoolIds = courseSchools.map((c) => c.schoolId);
+    }
+    if (parsed.maxDuration !== undefined) {
+      courseConditions.push(sql`${courses.minWeeks} <= ${parsed.maxDuration}`);
     }
 
-    // Price filter - requires checking courses table for matching prices
-    let priceFilteredSchoolIds: string[] | undefined;
-    if (parsed.minPrice !== undefined || parsed.maxPrice !== undefined) {
-      const priceConditions = [
-        eq(courses.status, "published" as PublicationStatus),
-      ];
+    // Baseline: every catalogue entry needs at least one published course —
+    // a published school with zero published courses is neither returned nor
+    // counted. With extra course criteria, it needs one course satisfying all
+    // of them.
+    conditions.push(
+      sql`exists (select 1 from ${courses} where ${and(
+        eq(courses.status, "published" satisfies PublicationStatus),
+        eq(courses.schoolId, schools.id),
+        ...courseConditions,
+      )})`,
+    );
 
-      if (parsed.currency) {
-        priceConditions.push(eq(courses.priceCurrency, parsed.currency.toUpperCase()));
-      }
+    const whereClause = and(...conditions);
 
-      if (parsed.minPrice !== undefined) {
-        priceConditions.push(gte(courses.priceAmountMinor, parsed.minPrice));
-      }
-
-      if (parsed.maxPrice !== undefined) {
-        priceConditions.push(lte(courses.priceAmountMinor, parsed.maxPrice));
-      }
-
-      const priceSchools = await db()
-        .selectDistinct({ schoolId: courses.schoolId })
-        .from(courses)
-        .where(and(...priceConditions));
-
-      if (priceSchools.length === 0) {
-        return {
-          data: [],
-          pagination: {
-            currentPage: page,
-            totalPages: 0,
-            totalItems: 0,
-            itemsPerPage: pageSize,
-          },
-        };
-      }
-
-      priceFilteredSchoolIds = priceSchools.map((c) => c.schoolId);
-    }
-
-    // Duration filter - check courses minWeeks/maxWeeks
-    let durationFilteredSchoolIds: string[] | undefined;
-    if (parsed.minDuration !== undefined || parsed.maxDuration !== undefined) {
-      const durationConditions = [
-        eq(courses.status, "published" as PublicationStatus),
-      ];
-
-      if (parsed.minDuration !== undefined) {
-        // School matches if it has courses where maxWeeks >= minDuration
-        // (the course can accommodate the minimum duration requested)
-        durationConditions.push(
-          sql`${courses.maxWeeks} IS NULL OR ${courses.maxWeeks} >= ${parsed.minDuration}`,
-        );
-      }
-
-      if (parsed.maxDuration !== undefined) {
-        // School matches if it has courses where minWeeks <= maxDuration
-        durationConditions.push(
-          sql`${courses.minWeeks} <= ${parsed.maxDuration}`,
-        );
-      }
-
-      const durationSchools = await db()
-        .selectDistinct({ schoolId: courses.schoolId })
-        .from(courses)
-        .where(and(...durationConditions));
-
-      if (durationSchools.length === 0) {
-        return {
-          data: [],
-          pagination: {
-            currentPage: page,
-            totalPages: 0,
-            totalItems: 0,
-            itemsPerPage: pageSize,
-          },
-        };
-      }
-
-      durationFilteredSchoolIds = durationSchools.map((c) => c.schoolId);
-    }
-
-    // Combine all ID-based filters
-    const allSchoolIds = [
-      courseFilteredSchoolIds,
-      priceFilteredSchoolIds,
-      durationFilteredSchoolIds,
-    ]
-      .filter((ids): ids is string[] => ids !== undefined)
-      .reduce((acc, ids) => acc.filter((id) => ids.includes(id)), [] as string[]);
-
-    // If we have combined filters that result in no schools, return early
-    if (
-      (courseFilteredSchoolIds || priceFilteredSchoolIds || durationFilteredSchoolIds) &&
-      allSchoolIds.length === 0
-    ) {
-      return {
-        data: [],
-        pagination: {
-          currentPage: page,
-          totalPages: 0,
-          totalItems: 0,
-          itemsPerPage: pageSize,
-        },
-      };
-    }
-
-    // Add combined ID filter to WHERE conditions
-    if (allSchoolIds.length > 0) {
-      whereConditions.push(inArray(schools.id, allSchoolIds));
-    }
-
-    // Get total count
+    // Count: one row per qualifying school.
     const countResult = await db()
       .select({ count: sql<number>`count(*)` })
       .from(schools)
-      .where(and(...whereConditions));
+      .where(whereClause);
 
     const totalItems = Number(countResult[0]?.count ?? 0);
     const totalPages = Math.ceil(totalItems / pageSize);
 
-    // Fetch schools with related data and aggregated course info
-    const schoolResults = await db()
+    if (totalItems === 0) {
+      return {
+        data: [],
+        pagination: { currentPage: page, totalPages: 0, totalItems: 0, itemsPerPage: pageSize },
+      };
+    }
+
+    // Data: exactly one row per school. No join fan-out onto courses — the
+    // published-course count lives in a correlated subquery.
+    const schoolRows = await db()
       .select({
         id: schools.id,
         slug: schools.slug,
@@ -405,45 +298,55 @@ export class SchoolSearchService {
         accreditations: schools.accreditations,
         yearFounded: schools.yearFounded,
         cityId: schools.cityId,
-        countryCode: cities.countryCode,
         cityNameEn: cities.nameEn,
         cityNameAr: cities.nameAr,
         citySlug: cities.slug,
+        countryCode: countries.code,
         countryNameEn: countries.nameEn,
         countryNameAr: countries.nameAr,
         countrySlug: countries.slug,
-        // Aggregated course data
-        lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(Number),
-        priceCurrency: courses.priceCurrency,
-        activeCourseCount: sql<number>`count(${courses.id})`.mapWith(Number),
+        activeCourseCount: sql<number>`(
+          select count(*)::int from ${courses}
+           where ${eq(courses.schoolId, schools.id)}
+             and ${eq(courses.status, "published" satisfies PublicationStatus)}
+        )`.mapWith(Number),
       })
       .from(schools)
       .innerJoin(cities, eq(schools.cityId, cities.id))
       .innerJoin(countries, eq(cities.countryCode, countries.code))
-      .innerJoin(courses, and(eq(courses.schoolId, schools.id), eq(courses.status, "published" as PublicationStatus)))
-      .where(and(...whereConditions))
-      .groupBy(
-        schools.id,
-        schools.slug,
-        schools.name,
-        schools.summary,
-        schools.accreditations,
-        schools.yearFounded,
-        schools.cityId,
-        cities.countryCode,
-        cities.nameEn,
-        cities.nameAr,
-        cities.slug,
-        countries.nameEn,
-        countries.nameAr,
-        countries.slug,
-        courses.priceCurrency,
-      )
+      .where(whereClause)
+      .orderBy(schools.name, schools.id)
       .limit(pageSize)
       .offset(offset);
 
-    // Transform results
-    const data: SchoolSearchResult[] = schoolResults.map((row) => ({
+    // Per-currency lowest prices for the schools on this page only. Grouping
+    // happens here — never in the main query — so a school teaching in two
+    // currencies yields ONE row with TWO price entries. Amounts stay grouped
+    // by currency and are never combined across currencies.
+    const pageSchoolIds = schoolRows.map((r) => r.id);
+    const priceRows = await db()
+      .select({
+        schoolId: courses.schoolId,
+        currency: courses.priceCurrency,
+        lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(Number),
+      })
+      .from(courses)
+      .where(
+        and(
+          eq(courses.status, "published" satisfies PublicationStatus),
+          inArray(courses.schoolId, pageSchoolIds),
+        ),
+      )
+      .groupBy(courses.schoolId, courses.priceCurrency);
+
+    const pricesBySchool = new Map<string, SchoolPriceEntry[]>();
+    for (const row of priceRows) {
+      const list = pricesBySchool.get(row.schoolId) ?? [];
+      list.push({ currency: row.currency, lowestPriceMinor: row.lowestPriceMinor });
+      pricesBySchool.set(row.schoolId, list);
+    }
+
+    const data: SchoolSearchResult[] = schoolRows.map((row) => ({
       id: row.id,
       slug: row.slug,
       name: row.name,
@@ -462,8 +365,10 @@ export class SchoolSearchService {
       summary: row.summary,
       accreditations: row.accreditations ?? [],
       yearFounded: row.yearFounded,
-      lowestPriceMinor: row.lowestPriceMinor,
-      priceCurrency: row.priceCurrency,
+      // Sorted by currency code so output is deterministic.
+      prices: (pricesBySchool.get(row.id) ?? []).sort((a, b) =>
+        a.currency.localeCompare(b.currency),
+      ),
       activeCourseCount: Number(row.activeCourseCount),
     }));
 

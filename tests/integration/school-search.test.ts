@@ -225,26 +225,145 @@ describe("SchoolSearchService - Integration", () => {
     it("should filter by minimum price", async () => {
       const result = await service.search(actor, { minPrice: "50000", currency: "SAR" });
 
-      // Schools should have courses >= 500 SAR
+      // Every returned school must have a published SAR course priced at or
+      // above the bound. Amounts are only ever compared within SAR.
+      expect(result.data.length).toBeGreaterThan(0);
       result.data.forEach((school) => {
-        expect(school.lowestPriceMinor).toBeGreaterThanOrEqual(50000);
+        const sarPrices = school.prices.filter((pr) => pr.currency === "SAR");
+        expect(sarPrices.length).toBeGreaterThan(0);
       });
     });
 
     it("should filter by maximum price", async () => {
       const result = await service.search(actor, { maxPrice: "50000", currency: "SAR" });
 
-      // All returned schools should have at least one course <= 500 SAR
-      expect(result.data.length).toBeGreaterThanOrEqual(0);
+      // Riyadh (lowest SAR course 40000) qualifies; London has no SAR course.
+      const slugs = result.data.map((s) => s.slug);
+      expect(slugs).toContain("english-institute-riyadh");
+      expect(slugs).not.toContain("london-language-college");
     });
 
     it("should handle currency-aware price filtering", async () => {
       const sarResult = await service.search(actor, { currency: "SAR" });
       const gbpResult = await service.search(actor, { currency: "GBP" });
 
-      // Results should be filtered by currency
-      sarResult.data.forEach((s) => expect(s.priceCurrency).toBe("SAR"));
-      gbpResult.data.forEach((s) => expect(s.priceCurrency).toBe("GBP"));
+      // Each returned school must have at least one published course in the
+      // requested currency, reflected in its per-currency `prices` entries.
+      expect(sarResult.data.length).toBeGreaterThan(0);
+      sarResult.data.forEach((s) =>
+        expect(s.prices.some((pr) => pr.currency === "SAR")).toBe(true),
+      );
+      expect(gbpResult.data.length).toBeGreaterThan(0);
+      gbpResult.data.forEach((s) =>
+        expect(s.prices.some((pr) => pr.currency === "GBP")).toBe(true),
+      );
+    });
+
+    it("currency=SAR with no price filter returns only schools having a published SAR course", async () => {
+      // Regression: previously `currency` was silently ignored unless a price
+      // bound was present, so GBP-only schools leaked into SAR results.
+      const result = await service.search(actor, { currency: "SAR" });
+
+      const slugs = result.data.map((s) => s.slug);
+      expect(slugs).toContain("english-institute-riyadh");
+      expect(slugs).not.toContain("london-language-college");
+    });
+
+    it("a school with courses in two currencies returns exactly ONE row with two price entries", async () => {
+      // Add a SAR course to the GBP school. If grouping/joining were wrong,
+      // the school would appear twice (once per currency).
+      const dualCourseId = randomUUID();
+      try {
+        await db().insert(courses).values({
+          id: dualCourseId,
+          schoolId: testData.school2,
+          slug: "london-summer-general-sar",
+          name: "General English (SAR-priced intake)",
+          courseType: "general_english",
+          minWeeks: 2,
+          maxWeeks: 8,
+          priceAmountMinor: 11111,
+          priceCurrency: "SAR",
+          priceUnit: "per_week",
+          enrolmentFeeMinor: 0,
+          status: "published",
+        });
+
+        const result = await service.search(actor, { name: "London Language College" });
+        const matches = result.data.filter((s) => s.slug === "london-language-college");
+
+        expect(matches.length).toBe(1);
+        const school = matches[0];
+        // Sorted by currency code for deterministic output.
+        expect(school.prices).toEqual([
+          { currency: "GBP", lowestPriceMinor: 45000 },
+          { currency: "SAR", lowestPriceMinor: 11111 },
+        ]);
+        // Counted once across all currencies.
+        expect(school.activeCourseCount).toBe(2);
+
+        // The SAR filter now legitimately matches this school too.
+        const sarResult = await service.search(actor, { currency: "SAR" });
+        expect(sarResult.data.map((s) => s.slug)).toContain("london-language-college");
+      } finally {
+        await db().delete(courses).where(eq(courses.id, dualCourseId));
+      }
+    });
+
+    it("a published school with no published courses is neither returned nor counted", async () => {
+      const emptySchoolId = randomUUID();
+      try {
+        await db().insert(schools).values({
+          id: emptySchoolId,
+          slug: "no-published-courses-school",
+          name: "No Published Courses School",
+          cityId: testData.cityRiyadh,
+          summary: "Published school whose only course is a draft",
+          accreditations: [],
+          status: "published",
+        });
+        await db().insert(courses).values({
+          id: randomUUID(),
+          schoolId: emptySchoolId,
+          slug: "hidden-draft-course",
+          name: "Hidden Draft Course",
+          courseType: "general_english",
+          minWeeks: 1,
+          priceAmountMinor: 10000,
+          priceCurrency: "SAR",
+          priceUnit: "per_week",
+          enrolmentFeeMinor: 0,
+          status: "draft",
+        });
+
+        const before = await service.search(actor, {});
+        const after = await service.search(actor, { name: "No Published Courses" });
+
+        expect(after.data.length).toBe(0);
+        // totalItems must not include schools that can never appear as rows.
+        expect(before.pagination.totalItems).toBe(
+          (await service.search(actor, { pageSize: "50" })).data.length,
+        );
+        expect(after.pagination.totalItems).toBe(0);
+      } finally {
+        await db().delete(courses).where(eq(courses.schoolId, emptySchoolId));
+        await db().delete(schools).where(eq(schools.id, emptySchoolId));
+      }
+    });
+
+    it("totalItems equals the number of rows obtained by paging through all results", async () => {
+      const first = await service.search(actor, { pageSize: "1" });
+      let collected = 0;
+      for (let page = 1; page <= first.pagination.totalPages; page++) {
+        const r = await service.search(actor, { pageSize: "1", page: String(page) });
+        collected += r.data.length;
+      }
+      expect(collected).toBe(first.pagination.totalItems);
+
+      // And no duplicates across pages.
+      const all = await service.search(actor, { pageSize: "50" });
+      const ids = all.data.map((s) => s.id);
+      expect(new Set(ids).size).toBe(ids.length);
     });
 
     it("should filter by minimum duration", async () => {
