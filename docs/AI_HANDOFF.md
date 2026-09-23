@@ -7,6 +7,107 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-09-23 — Claude Code — Review of school search: NOT APPROVED (no code found)
+
+**AI:** Claude Code (technical lead, reviewer)
+**Verdict:** **Cannot approve.** There is nothing to review.
+
+### What I was asked to review
+
+Quinn's school-search implementation, before merge, against thirteen
+structural criteria — with particular attention to Quinn's own admission that
+assumptions were made about the database schema and that mocks were used.
+
+### What I found
+
+**No school-search implementation exists in this repository.** Not on a branch,
+not in a pull request, not in the working tree, not in any unreachable object.
+
+Evidence, gathered against the remote rather than from any summary:
+
+| Check                                          | Result                                                                      |
+| ---------------------------------------------- | --------------------------------------------------------------------------- |
+| Remote branches                                | 2: `main`, `claude/bridge-knowledge-setup-gzkex6`                           |
+| Branch matching `ai/quinn-*`                   | **none**                                                                    |
+| Pull requests (all states)                     | 2 — both from the Claude branch                                             |
+| Commits authored by Quinn                      | **0**                                                                       |
+| Files matching `*school*` / `*search*`         | **none**                                                                    |
+| `schoolSearch` / `searchSchools` in any commit | only in `docs/TASKS.md`, which is the task _assignment_                     |
+| Services present                               | `health.service.ts` only                                                    |
+| API routes present                             | `/api/v1/health` only                                                       |
+| Working tree                                   | clean                                                                       |
+| Stashes / worktrees / dangling commits         | none relevant — dangling blobs are old doc drafts and deleted scaffold SVGs |
+
+`main` now carries the bootstrap and D-0010 (PR #1 merged). PR #2, the
+authentication and residency decisions, is still open.
+
+### What this means
+
+**Quinn's summary exists. Quinn's code does not.** The instruction to inspect
+the source rather than the summary was the right instruction, and it is exactly
+what surfaced the gap: a report of completed work with no commit behind it.
+
+Most likely the work was produced in a session and never committed or pushed.
+Ephemeral agent containers are reclaimed, so unpushed work is simply gone.
+
+**Nothing was approved, and no review criteria were marked satisfied.**
+Approving unseen code would be worse than useless — it would put a reviewer's
+signature on something that may not exist.
+
+### On Quinn's self-reported caveats
+
+Quinn's own flags — schema assumptions and mocks — are precisely the two things
+that would have failed this review. They are worth stating now, because they
+predict where the next attempt will break:
+
+- **Mocked data.** Criterion 4 forbids fake in-memory data backing production
+  behaviour, and criterion 11 requires real database tests. A service returning
+  hand-written arrays is not an implementation of search; it is a fixture.
+- **Assumed schema.** The schema is committed and knowable. There was no need
+  to assume. Assumptions here produce code that compiles against nothing.
+
+### Pre-merge acceptance criteria for the next attempt
+
+Grounded in the actual committed schema, not a guess at it. The likely traps:
+
+1. **`schools` has no price column.** Price lives on `courses`
+   (`price_amount_minor`, `price_currency`, `price_unit`). A price filter that
+   reads from `schools` cannot work.
+2. **`schools` has no country column.** Country is reached through
+   `cities.country_code`. Country filtering requires a join through `cities`.
+3. **Duration is a range**, `courses.min_weeks` / `max_weeks` — not one field.
+4. **Published-only means both levels.** `schools.status = 'published'` AND
+   `courses.status = 'published'`. A published school may hold draft courses,
+   and those must not leak.
+5. **Cross-currency price filtering is meaningless without conversion.** Schools
+   quote GBP, EUR, CAD and AUD. A `priceMax` that ignores `price_currency`
+   compares 24000 fils to 24000 pence and is a real bug, not a rounding issue.
+6. **Course slugs are unique per school**, not globally — `unique(school_id,
+slug)`. The detail route must key on `schools.slug`, which is globally
+   unique.
+7. **`accreditations` is a text array of school-supplied claims.** It must not
+   be surfaced as platform-verified.
+8. **Pagination needs a hard server-side maximum**, enforced in the service, not
+   merely defaulted in the route.
+9. **Zod must reject unknown values**, not silently ignore them.
+10. **`GET /api/v1/schools` and `/api/v1/schools/[slug]`** must exist and be
+    reachable, with logic in `src/server/services/`, per D-0010. An Android
+    client must be able to call them.
+
+Integration tests must run against the seeded catalogue, and at least one must
+prove a `draft` school or course is not returned to an anonymous caller.
+
+### Recommended next action
+
+Ask Quinn to push the branch. If the work no longer exists, it needs rebuilding
+against the committed schema — and Quinn should read
+`src/server/db/schema/catalog.ts` first rather than assuming its shape.
+
+Re-review when there is a branch. Merging PR #2 would also give Quinn the
+authentication decision as context.
+
+---
+
 ## 2026-09-23 — Claude Code — Authentication provider and data residency
 
 **AI:** Claude Code (technical lead)
