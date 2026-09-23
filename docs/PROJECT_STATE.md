@@ -4,6 +4,7 @@
 **Stage:** Foundation complete and audited. No user-facing features.
 **Canonical architecture:** ratified in `docs/DECISIONS.md` D-0010.
 **Authentication:** Better Auth, self-hosted (D-0011) — chosen, not implemented.
+**Agent roles:** redistributed by verification capability (D-0013).
 **Data residency:** host outside the Kingdom, stay portable (D-0012).
 **Canonical branch:** `main` — but see the audit below, `main` is still empty.
 
@@ -59,6 +60,65 @@ and it should happen before another agent starts work.** It is not done here
 only because the instruction was not to merge.
 
 ---
+
+## Agent roles — changed 2026-09-23 (D-0013)
+
+Lanes are now assigned by **what an agent can verify**, not by what it can
+write.
+
+| Agent           | Lane                                                                                        | May merge?              |
+| --------------- | ------------------------------------------------------------------------------------------- | ----------------------- |
+| **Claude Code** | Builder and integrator — services, routes, schema, migrations, security, running the suites | **Yes**                 |
+| **Gemini**      | Visual design only; presentational components receiving data as props                       | No                      |
+| **Quinn**       | Bounded fix lists, isolated changes, added tests. Reviews as **findings only**              | No, and may not approve |
+
+The build lane moved to Claude Code because Claude Code sessions have
+repository access and a real PostgreSQL, and are therefore the only ones that
+can take a change from written to verified in a single pass. Quinn's sandbox
+has no Docker and no database; Gemini's has no notion of this backend at all.
+
+Two supporting rules now apply (`AGENTS.md` sections 12 and 13): an agent that
+cannot run the code it reviews reports findings rather than approvals, and no
+change reaches `main` without a **fresh** Claude Code session reviewing the
+pushed branch — a builder may not review its own work.
+
+The full evidence is in `docs/DECISIONS.md` D-0013. Neither agent is being
+demoted for incompetence; the lanes were wrong.
+
+## School search — pushed, reviewed, changes required
+
+`ai/quinn-school-search` @ **`ea1b96f`**. **Not merged. Not mergeable as it
+stands.**
+
+Structurally sound — canonical layout, real Drizzle against real PostgreSQL, no
+mocks, no schema drift, explicit projections, anonymous browsing correct, and
+no secrets, SQL injection or authorisation mistakes.
+
+Verified by execution against PostgreSQL 16:
+
+- **0 of 19 integration tests executed** — the suite crashes on import because
+  `uuid` is imported but never added to `package.json`.
+- 4 typecheck errors, 2 lint errors. CI would reject the branch.
+- Course-type, price and duration filters return **zero rows** against 6
+  published schools: the filter intersection seeds its accumulator with an
+  empty array.
+- The duration predicate omits parentheses, so `AND` binding tighter than `OR`
+  strips the status check off one branch. A draft course was confirmed to pass
+  a filter claiming published-only. Currently masked by the bug above — which
+  means fixing the feature is what opens the leak.
+- Price filtering compares amounts across different currencies.
+- Zod strips unknown parameters instead of rejecting them, and the error
+  handler reads `.errors`, which does not exist in Zod 4, so validation
+  failures surface as 500s.
+
+The structure is worth keeping; this is a fix, not a rewrite. Under D-0013 the
+fix list goes to Quinn as a numbered defect list, and a Claude Code session
+verifies each fix against a real database.
+
+Separately: **`project-bootstrap-setup-350c8` must not be merged.** It
+overwrites `AGENTS.md`, `CLAUDE.md` and all of `docs/` with a parallel
+bootstrap documenting Supabase and Clerk, with no reference to D-0010, D-0011
+or D-0012.
 
 ## One-paragraph summary
 
