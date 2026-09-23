@@ -25,6 +25,25 @@ because the identity _will_ change.
 <div className="bg-[#f6f7f9] text-[#5a6472]">
 ```
 
+### A Tailwind v4 trap worth knowing
+
+The v3 shorthand `rounded-[--radius-token]` **compiles silently to invalid
+CSS** in v4 — you get `border-radius:--radius-token`, no error, and no rounded
+corners. Lint, typecheck and the build all pass.
+
+Use the theme namespace. A token named `--radius-token` under `@theme inline`
+generates the utility `rounded-token`:
+
+```tsx
+// Yes
+<div className="rounded-token">
+
+// No — silently produces invalid CSS in Tailwind v4
+<div className="rounded-[--radius-token]">
+```
+
+After adding a token, confirm it in the compiled CSS rather than assuming.
+
 ## Current tokens
 
 ### Colour

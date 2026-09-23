@@ -23,7 +23,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex h-11 items-center justify-center rounded-[--radius-token] px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed",
+        "rounded-token inline-flex h-11 items-center justify-center px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed",
         VARIANT_CLASSES[variant],
         className,
       )}

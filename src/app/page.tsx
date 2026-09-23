@@ -51,7 +51,7 @@ export default function HomePage() {
             {JOURNEY_STAGES.map((stage, index) => (
               <li
                 key={stage}
-                className="border-border-subtle bg-surface-muted flex items-center gap-2 rounded-[--radius-token] border px-3 py-2 text-sm"
+                className="border-border-subtle bg-surface-muted rounded-token flex items-center gap-2 border px-3 py-2 text-sm"
               >
                 <span className="text-ink-muted tabular-nums">
                   {String(index + 1).padStart(2, "0")}
@@ -62,7 +62,7 @@ export default function HomePage() {
           </ol>
         </section>
 
-        <p className="border-border-subtle bg-surface-muted text-ink-muted mt-16 max-w-2xl rounded-[--radius-token] border p-4 text-sm">
+        <p className="border-border-subtle bg-surface-muted text-ink-muted rounded-token mt-16 max-w-2xl border p-4 text-sm">
           <strong className="text-ink font-semibold">
             Development preview.
           </strong>{" "}
