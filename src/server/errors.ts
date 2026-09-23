@@ -1,0 +1,49 @@
+/**
+ * Domain errors.
+ *
+ * Services throw these; the HTTP layer maps them to status codes. Keeping the
+ * mapping out of the services is what lets the same service back a native
+ * mobile client later without dragging HTTP semantics into the domain.
+ */
+
+export type AppErrorCode =
+  | "unauthenticated"
+  | "forbidden"
+  | "not_found"
+  | "validation_failed"
+  | "conflict"
+  | "rate_limited"
+  | "internal";
+
+export class AppError extends Error {
+  readonly code: AppErrorCode;
+  /** Safe to show a user. Never put internal detail or PII here. */
+  readonly publicMessage: string;
+  readonly details?: unknown;
+
+  constructor(
+    code: AppErrorCode,
+    publicMessage: string,
+    options?: { details?: unknown; cause?: unknown },
+  ) {
+    super(publicMessage, { cause: options?.cause });
+    this.name = "AppError";
+    this.code = code;
+    this.publicMessage = publicMessage;
+    this.details = options?.details;
+  }
+}
+
+export const unauthenticated = (message = "Authentication is required.") =>
+  new AppError("unauthenticated", message);
+
+export const forbidden = (message = "You do not have access to this.") =>
+  new AppError("forbidden", message);
+
+export const notFound = (message = "Not found.") =>
+  new AppError("not_found", message);
+
+export const validationFailed = (message: string, details?: unknown) =>
+  new AppError("validation_failed", message, { details });
+
+export const conflict = (message: string) => new AppError("conflict", message);

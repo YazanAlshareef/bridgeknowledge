@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/**
+ * Design tokens.
+ *
+ * These are a NEUTRAL STARTING POINT, not the final Bridge Knowledge brand.
+ * The visual identity is still open — see docs/DESIGN_SYSTEM.md. Change values
+ * here rather than sprinkling literal colours through components.
+ */
+:root {
+  /* Surfaces */
+  --bk-surface: #ffffff;
+  --bk-surface-muted: #f6f7f9;
+  --bk-surface-raised: #ffffff;
+  --bk-border: #e3e6ea;
+
+  /* Text */
+  --bk-text: #14181f;
+  --bk-text-muted: #5a6472;
+  --bk-text-inverted: #ffffff;
+
+  /* Brand — placeholder teal. Replace when the identity is decided. */
+  --bk-primary: #0f766e;
+  --bk-primary-hover: #0c5f58;
+  --bk-primary-subtle: #e6f4f2;
+
+  /* Status */
+  --bk-success: #197a4b;
+  --bk-warning: #9a6207;
+  --bk-danger: #b4232b;
+
+  /* Spacing scale, in rem. Keep layout on these steps. */
+  --bk-space-1: 0.25rem;
+  --bk-space-2: 0.5rem;
+  --bk-space-3: 0.75rem;
+  --bk-space-4: 1rem;
+  --bk-space-6: 1.5rem;
+  --bk-space-8: 2rem;
+  --bk-space-12: 3rem;
+
+  --bk-radius: 0.625rem;
+  --bk-radius-lg: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bk-surface: #0e1116;
+    --bk-surface-muted: #151a21;
+    --bk-surface-raised: #1a2029;
+    --bk-border: #2a323d;
+
+    --bk-text: #eef1f5;
+    --bk-text-muted: #9aa5b4;
+
+    --bk-primary: #2dd4bf;
+    --bk-primary-hover: #5eead4;
+    --bk-primary-subtle: #12302d;
+
+    --bk-success: #4ade80;
+    --bk-warning: #fbbf24;
+    --bk-danger: #f87171;
+  }
+}
+
+/* Expose the tokens to Tailwind utilities (bg-surface, text-muted, ...). */
+@theme inline {
+  --color-surface: var(--bk-surface);
+  --color-surface-muted: var(--bk-surface-muted);
+  --color-surface-raised: var(--bk-surface-raised);
+  --color-border-subtle: var(--bk-border);
+
+  --color-ink: var(--bk-text);
+  --color-ink-muted: var(--bk-text-muted);
+  --color-ink-inverted: var(--bk-text-inverted);
+
+  --color-primary: var(--bk-primary);
+  --color-primary-hover: var(--bk-primary-hover);
+  --color-primary-subtle: var(--bk-primary-subtle);
+
+  --color-success: var(--bk-success);
+  --color-warning: var(--bk-warning);
+  --color-danger: var(--bk-danger);
+
+  --radius-token: var(--bk-radius);
+  --radius-token-lg: var(--bk-radius-lg);
+
+  /*
+   * System font stack. Deliberately NOT a webfont: the build must not depend
+   * on a network fetch, and the Arabic fallbacks matter for the GCC audience.
+   */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+}
+
+body {
+  background: var(--bk-surface);
+  color: var(--bk-text);
+  font-family: var(--font-sans);
+}
+
+/* Never remove focus rings; keyboard users need them. */
+:focus-visible {
+  outline: 2px solid var(--bk-primary);
+  outline-offset: 2px;
+}

@@ -1,2 +1,118 @@
-# bridgeknowledge
+# Bridge Knowledge
 
+A platform for people in the GCC who want to study English at English language
+colleges and language schools — covering the whole journey, from first search
+to first day of class, not just a school listing.
+
+> **Status: foundation.** The development environment, database schema,
+> authorisation model, tests and CI are in place and verified. There is **no
+> authentication yet**, and therefore no registration, search, applications,
+> documents, messaging or dashboards. See
+> [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) for an honest account.
+
+---
+
+## Quick start
+
+Requires **Node 22+**, **pnpm 10+**, and **PostgreSQL 15+** (15 is a hard
+minimum — the schema uses `NULLS NOT DISTINCT`).
+
+```bash
+pnpm install
+
+# Start a local database (or point DATABASE_URL at your own Postgres)
+docker compose up -d
+
+cp .env.example .env.local
+
+pnpm db:migrate      # create the schema
+pnpm db:seed         # load catalogue sample data
+
+pnpm dev             # http://localhost:3000
+```
+
+Check it is wired up:
+
+```bash
+curl http://localhost:3000/api/v1/health
+# {"data":{"status":"ok","checks":{"database":{"status":"ok","latencyMs":2}}}}
+```
+
+## Commands
+
+| Command                     | Purpose                                                                     |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                  | Development server                                                          |
+| `pnpm build` / `pnpm start` | Production build and serve                                                  |
+| **`pnpm verify`**           | **format + lint + typecheck + unit tests + build.** Run before every commit |
+| `pnpm test`                 | Unit tests (no database needed)                                             |
+| `pnpm test:integration`     | Integration tests (needs Postgres)                                          |
+| `pnpm test:e2e`             | Browser tests against the production build                                  |
+| `pnpm lint` / `pnpm format` | Lint / format                                                               |
+| `pnpm typecheck`            | `tsc --noEmit`                                                              |
+| `pnpm db:generate`          | Schema change → SQL migration (commit the result)                           |
+| `pnpm db:migrate`           | Apply migrations                                                            |
+| `pnpm db:seed`              | Load catalogue data (idempotent)                                            |
+| `pnpm db:studio`            | Browse the database                                                         |
+
+## Environment
+
+Copy `.env.example` to `.env.local`. Never commit a real credential — CI fails
+if any `.env` file becomes tracked.
+
+`process.env` is readable in exactly one file, `src/lib/env.ts`, where every
+variable is validated. ESLint enforces this so a secret cannot reach a browser
+bundle by accident.
+
+## Architecture in one picture
+
+```
+src/app/         Next.js routes and pages — thin adapters
+src/components/  Presentational React
+src/server/      Portable business logic — MAY NOT import next or react
+  ├─ domain/     Enums and state machines (pure, no I/O)
+  ├─ db/         Drizzle schema and connection
+  ├─ auth/       Actor type and authorisation predicates
+  ├─ services/   Business operations (Actor is always the first argument)
+  └─ http/       AppError → HTTP status (the only status-code file)
+```
+
+**Why the `src/server` boundary exists:** the product needs Android and iOS
+apps later, reusing this backend. Native clients cannot invoke a Next.js Server
+Action, so business logic cannot live there without forcing a rewrite to ship
+mobile. The boundary is enforced by ESLint and fails CI — see
+[`docs/DECISIONS.md`](docs/DECISIONS.md) D-0002.
+
+## Documentation
+
+| Document                                         | Contents                                                 |
+| ------------------------------------------------ | -------------------------------------------------------- |
+| [`AGENTS.md`](AGENTS.md)                         | **Rules for every AI working on this repo. Read first.** |
+| [`CLAUDE.md`](CLAUDE.md)                         | Claude Code specifics                                    |
+| [`docs/PROJECT.md`](docs/PROJECT.md)             | Product vision, audience, scope                          |
+| [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) | What works and what does not, honestly                   |
+| [`docs/AI_HANDOFF.md`](docs/AI_HANDOFF.md)       | Handoff log between AIs                                  |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)   | System design                                            |
+| [`docs/DATABASE.md`](docs/DATABASE.md)           | Entities, constraints, migrations                        |
+| [`docs/SECURITY.md`](docs/SECURITY.md)           | Security posture and open risk                           |
+| [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Tokens, components, accessibility                        |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md)         | Decisions with rationale                                 |
+| [`docs/TASKS.md`](docs/TASKS.md)                 | Backlog                                                  |
+| [`docs/TESTING.md`](docs/TESTING.md)             | Test strategy and results                                |
+
+## Contributing
+
+This repository is worked on by a human developer and three AIs (Quinn / Qwen
+Coder, Claude Code, Google AI Studio / Gemini). GitHub is the shared memory —
+if a decision is not recorded here, it does not exist.
+
+Branches: `ai/quinn-<feature>`, `ai/claude-<feature>`, `ai/gemini-<feature>`.
+`main` is protected; use pull requests. Full rules in
+[`AGENTS.md`](AGENTS.md).
+
+## A note on what this platform is
+
+Bridge Knowledge is an independent platform. It is **not** a government
+authority, and it does **not** grant visas or issue government approvals. It
+helps people navigate those processes. School accreditations shown in the
+product are claims supplied by schools unless explicitly verified.
