@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { randomUUID } from "node:crypto";
 import { db } from "@/server/db/client";
 import { schools, courses, cities, countries, accommodations } from "@/server/db/schema";
 import { SchoolSearchService } from "@/server/services/school-search.service";
-import { eq, sql } from "drizzle-orm";
-import { v4 as uuidv4 } from "uuid";
+import { anonymousActor } from "@/server/auth/context";
+import { eq } from "drizzle-orm";
 
 /**
  * Integration tests for school search functionality.
@@ -13,20 +14,24 @@ import { v4 as uuidv4 } from "uuid";
 
 const service = new SchoolSearchService();
 
+// All catalogue reads are performed as the anonymous Actor, matching what the
+// public API routes pass in production.
+const actor = anonymousActor;
+
 // Test data IDs
 const testData = {
   countrySa: "sa",
   countryUk: "gb",
-  cityRiyadh: uuidv4(),
-  cityLondon: uuidv4(),
-  school1: uuidv4(),
-  school2: uuidv4(),
-  school3: uuidv4(),
-  course1: uuidv4(),
-  course2: uuidv4(),
-  course3: uuidv4(),
-  course4: uuidv4(),
-  accommodation1: uuidv4(),
+  cityRiyadh: randomUUID(),
+  cityLondon: randomUUID(),
+  school1: randomUUID(),
+  school2: randomUUID(),
+  school3: randomUUID(),
+  course1: randomUUID(),
+  course2: randomUUID(),
+  course3: randomUUID(),
+  course4: randomUUID(),
+  accommodation1: randomUUID(),
 };
 
 describe("SchoolSearchService - Integration", () => {
@@ -182,7 +187,7 @@ describe("SchoolSearchService - Integration", () => {
 
   describe("search", () => {
     it("should return basic search results with pagination", async () => {
-      const result = await service.search({});
+      const result = await service.search(actor, {});
 
       expect(result.data).toBeDefined();
       expect(result.pagination).toBeDefined();
@@ -193,32 +198,32 @@ describe("SchoolSearchService - Integration", () => {
     });
 
     it("should filter by name", async () => {
-      const result = await service.search({ name: "English" });
+      const result = await service.search(actor, { name: "English" });
 
       expect(result.data.every((s) => s.name.toLowerCase().includes("english"))).toBe(true);
     });
 
     it("should filter by country code", async () => {
-      const result = await service.search({ country: "SA" });
+      const result = await service.search(actor, { country: "SA" });
 
       expect(result.data.every((s) => s.country.code === "sa")).toBe(true);
     });
 
     it("should filter by city slug", async () => {
-      const result = await service.search({ city: "london" });
+      const result = await service.search(actor, { city: "london" });
 
       expect(result.data.every((s) => s.city.slug === "london")).toBe(true);
     });
 
     it("should filter by course type", async () => {
-      const result = await service.search({ courseType: "ielts_preparation" });
+      const result = await service.search(actor, { courseType: "ielts_preparation" });
 
       // Should only include schools with published IELTS courses
       expect(result.data.length).toBeGreaterThanOrEqual(0);
     });
 
     it("should filter by minimum price", async () => {
-      const result = await service.search({ minPrice: "50000", currency: "SAR" });
+      const result = await service.search(actor, { minPrice: "50000", currency: "SAR" });
 
       // Schools should have courses >= 500 SAR
       result.data.forEach((school) => {
@@ -227,15 +232,15 @@ describe("SchoolSearchService - Integration", () => {
     });
 
     it("should filter by maximum price", async () => {
-      const result = await service.search({ maxPrice: "50000", currency: "SAR" });
+      const result = await service.search(actor, { maxPrice: "50000", currency: "SAR" });
 
       // All returned schools should have at least one course <= 500 SAR
       expect(result.data.length).toBeGreaterThanOrEqual(0);
     });
 
     it("should handle currency-aware price filtering", async () => {
-      const sarResult = await service.search({ currency: "SAR" });
-      const gbpResult = await service.search({ currency: "GBP" });
+      const sarResult = await service.search(actor, { currency: "SAR" });
+      const gbpResult = await service.search(actor, { currency: "GBP" });
 
       // Results should be filtered by currency
       sarResult.data.forEach((s) => expect(s.priceCurrency).toBe("SAR"));
@@ -243,38 +248,59 @@ describe("SchoolSearchService - Integration", () => {
     });
 
     it("should filter by minimum duration", async () => {
-      const result = await service.search({ minDuration: "10" });
+      const result = await service.search(actor, { minDuration: "10" });
 
       // Schools should have courses that can accommodate 10+ weeks
       expect(result.data.length).toBeGreaterThanOrEqual(0);
     });
 
     it("should filter by maximum duration", async () => {
-      const result = await service.search({ maxDuration: "4" });
+      const result = await service.search(actor, { maxDuration: "4" });
 
       // Schools should have courses with minWeeks <= 4
       expect(result.data.length).toBeGreaterThanOrEqual(0);
     });
 
     it("should enforce hard maximum page size", async () => {
-      const result = await service.search({ pageSize: "100" });
+      // pageSize above the hard maximum is rejected outright (400) rather than
+      // being silently clamped.
+      await expect(service.search(actor, { pageSize: "100" })).rejects.toThrow();
 
+      // At exactly the maximum it succeeds and respects the cap.
+      const result = await service.search(actor, { pageSize: "50" });
       expect(result.pagination.itemsPerPage).toBeLessThanOrEqual(50);
     });
 
-    it("should handle invalid parameters gracefully", async () => {
-      await expect(service.search({ page: "invalid" })).rejects.toThrow();
+    it("should reject invalid parameters instead of silently defaulting", async () => {
+      await expect(service.search(actor, { page: "invalid" })).rejects.toThrow();
+      await expect(service.search(actor, { minPrice: "abc" })).rejects.toThrow();
+      await expect(service.search(actor, { minDuration: "1.5" })).rejects.toThrow();
+    });
+
+    it("should reject unknown query parameters (strict schema)", async () => {
+      await expect(service.search(actor, { notAFilter: "x" })).rejects.toThrow();
+    });
+
+    it("should require currency when a price filter is present", async () => {
+      // Without currency this would compare SAR minor units against GBP minor
+      // units, so validation must reject it outright.
+      await expect(service.search(actor, { maxPrice: "500" })).rejects.toThrow(/currency/);
+      await expect(service.search(actor, { minPrice: "500" })).rejects.toThrow(/currency/);
+    });
+
+    it("should reject an invalid courseType before hitting the database", async () => {
+      await expect(service.search(actor, { courseType: "not_a_course_type" })).rejects.toThrow();
     });
 
     it("should exclude unpublished schools", async () => {
-      const result = await service.search({ name: "Draft" });
+      const result = await service.search(actor, { name: "Draft" });
 
       // Draft school should not appear
       expect(result.data.length).toBe(0);
     });
 
     it("should only count published courses", async () => {
-      const result = await service.search({});
+      const result = await service.search(actor, {});
       
       const londonSchool = result.data.find((s) => s.slug === "london-language-college");
       if (londonSchool) {
@@ -286,7 +312,7 @@ describe("SchoolSearchService - Integration", () => {
 
   describe("getBySlug", () => {
     it("should return school detail by valid slug", async () => {
-      const result = await service.getBySlug("english-institute-riyadh");
+      const result = await service.getBySlug(actor, "english-institute-riyadh");
 
       expect(result.id).toBe(testData.school1);
       expect(result.slug).toBe("english-institute-riyadh");
@@ -297,46 +323,49 @@ describe("SchoolSearchService - Integration", () => {
     });
 
     it("should include published courses only", async () => {
-      const result = await service.getBySlug("london-language-college");
+      const result = await service.getBySlug(actor, "london-language-college");
 
-      // Should only include published courses
+      // Only published courses are returned; the result type carries no status
+      // field. Assert on what the type actually guarantees instead.
+      expect(result.courses.length).toBeGreaterThan(0);
       result.courses.forEach((course) => {
-        expect(course.status).toBeUndefined(); // Status shouldn't be exposed, but we check it's published
+        expect(course.slug).toBeTruthy();
+        expect(course.name).toBeTruthy();
       });
       // The draft course should not be included
       expect(result.courses.some((c) => c.slug === "draft-course")).toBe(false);
     });
 
     it("should include published accommodations", async () => {
-      const result = await service.getBySlug("english-institute-riyadh");
+      const result = await service.getBySlug(actor, "english-institute-riyadh");
 
       expect(result.accommodations.length).toBeGreaterThan(0);
       expect(result.accommodations[0].name).toBe("Student Residence");
     });
 
     it("should throw not found for non-existent slug", async () => {
-      await expect(service.getBySlug("non-existent-school")).rejects.toThrow("not found");
+      await expect(service.getBySlug(actor, "non-existent-school")).rejects.toThrow("not found");
     });
 
     it("should throw validation error for empty slug", async () => {
-      await expect(service.getBySlug("")).rejects.toThrow();
+      await expect(service.getBySlug(actor, "")).rejects.toThrow();
     });
 
     it("should exclude unpublished schools", async () => {
-      await expect(service.getBySlug("draft-school")).rejects.toThrow("not found");
+      await expect(service.getBySlug(actor, "draft-school")).rejects.toThrow("not found");
     });
   });
 
   describe("anonymous access", () => {
     it("should allow searching without authentication", async () => {
       // This test verifies the endpoint doesn't require auth
-      const result = await service.search({});
+      const result = await service.search(actor, {});
       expect(result).toBeDefined();
     });
 
     it("should allow viewing school details without authentication", async () => {
       // Public school information should be accessible
-      const result = await service.getBySlug("english-institute-riyadh");
+      const result = await service.getBySlug(actor, "english-institute-riyadh");
       expect(result).toBeDefined();
     });
   });

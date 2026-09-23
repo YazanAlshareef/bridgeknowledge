@@ -1,4 +1,5 @@
 import { jsonOk, withErrorHandling } from "@/server/http/responses";
+import { anonymousActor } from "@/server/auth/context";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 
 /** Depends on a live database connection, so it must never be prerendered. */
@@ -15,6 +16,8 @@ export const GET = withErrorHandling(async (request: Request) => {
     params[key] = value;
   }
 
-  const result = await schoolSearchService.search(params);
+  // Public catalogue endpoint: anonymous access is allowed by design.
+  // The service takes an explicit Actor — see SchoolSearchService.search.
+  const result = await schoolSearchService.search(anonymousActor, params);
   return jsonOk(result);
 });

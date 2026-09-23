@@ -8,41 +8,54 @@ import {
   countries,
   accommodations,
 } from "@/server/db/schema";
-import type { PublicationStatus } from "@/server/domain/enums";
+import type { CourseType, PublicationStatus } from "@/server/domain/enums";
+import { COURSE_TYPES } from "@/server/domain/enums";
+import { type Actor } from "@/server/auth/context";
 import { notFound, validationFailed } from "@/server/errors";
 import { z } from "zod";
+
+/** Hard maximum page size enforced server-side (also a Zod upper bound). */
+const MAX_PAGE_SIZE = 50;
+const DEFAULT_PAGE_SIZE = 20;
 
 /**
  * School search query parameters with strict Zod validation.
  * All filtering is server-side; published schools only.
+ *
+ * - `.strict()` rejects unknown query parameters outright.
+ * - Numeric parameters are coerced and validated as bounded integers, so
+ *   garbage like `page=abc` returns a 400 instead of silently becoming 1.
+ * - `currency` is REQUIRED whenever `minPrice` or `maxPrice` is present:
+ *   prices are stored in per-currency minor units and there is no exchange
+ *   rate service yet, so comparing amounts without an explicit currency would
+ *   compare SAR minor units against GBP minor units.
  */
-const schoolSearchParamsSchema = z.object({
-  page: z.string().optional().default("1"),
-  pageSize: z.string().optional().default("20"),
-  name: z.string().optional(),
-  country: z.string().optional(),
-  city: z.string().optional(),
-  courseType: z.string().optional(),
-  minPrice: z.string().optional(),
-  maxPrice: z.string().optional(),
-  currency: z.string().length(3).optional(),
-  minDuration: z.string().optional(),
-  maxDuration: z.string().optional(),
-});
+const MIN_PAGE_SIZE = 1;
+const MAX_PAGES = 10_000;
+const MAX_PRICE_MINOR = 1_000_000_000; // 10 million in major units — sanity bound
+const MAX_DURATION_WEEKS = 520; // 10 years — sanity bound
 
-export interface SchoolSearchParams {
-  page?: number;
-  pageSize?: number;
-  name?: string;
-  country?: string;
-  city?: string;
-  courseType?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  currency?: string;
-  minDuration?: number;
-  maxDuration?: number;
-}
+const schoolSearchParamsSchema = z
+  .object({
+    page: z.coerce.number().int().min(1).max(MAX_PAGES).default(1),
+    pageSize: z.coerce.number().int().min(MIN_PAGE_SIZE).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+    name: z.string().min(1).max(200).optional(),
+    country: z.string().length(2).optional(),
+    city: z.string().min(1).max(100).optional(),
+    courseType: z.enum(COURSE_TYPES).optional(),
+    minPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
+    maxPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
+    currency: z.string().length(3).optional(),
+    minDuration: z.coerce.number().int().min(1).max(MAX_DURATION_WEEKS).optional(),
+    maxDuration: z.coerce.number().int().min(1).max(MAX_DURATION_WEEKS).optional(),
+  })
+  .strict()
+  .refine((p) => (p.minPrice === undefined && p.maxPrice === undefined) || p.currency !== undefined, {
+    message: "currency is required when minPrice or maxPrice is provided",
+    path: ["currency"],
+  });
+
+type SchoolSearchQuery = z.infer<typeof schoolSearchParamsSchema>;
 
 export interface SchoolSearchResult {
   id: string;
@@ -131,22 +144,33 @@ export interface PaginatedResult<T> {
   };
 }
 
-/** Hard maximum page size enforced server-side */
-const MAX_PAGE_SIZE = 50;
-const DEFAULT_PAGE_SIZE = 20;
-
 export class SchoolSearchService {
   /**
    * Search for published schools with optional filters.
    * Returns only schools with at least one published course.
+   *
+   * @param actor  Who is making the request. The public school catalogue is
+   *               deliberately readable by anonymous visitors — school and
+   *               course listings are marketing content that must be visible
+   *               before a user registers. Only `published`/`active` records
+   *               are ever returned, so no privileged data leaks to anonymous
+   *               callers. Draft/archived content requires an authenticated
+   *               school/admin surface, which is not this endpoint.
    */
-  async search(params: unknown): Promise<PaginatedResult<SchoolSearchResult>> {
+  async search(
+    actor: Actor,
+    params: unknown,
+  ): Promise<PaginatedResult<SchoolSearchResult>> {
+    // Public catalogue: anonymous access is allowed by design — see the
+    // rationale on this method's doc comment. No ownership check applies
+    // because only `published` records are ever returned here.
+    void actor;
+
     // Validate and parse parameters
     const parsed = this.validateParams(params);
 
-    // Enforce hard maximum page size
-    const pageSize = Math.min(parsed.pageSize ?? DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
-    const page = Math.max(1, parsed.page ?? 1);
+    const pageSize = parsed.pageSize;
+    const page = parsed.page;
     const offset = (page - 1) * pageSize;
 
     // Build WHERE conditions for published schools
@@ -221,12 +245,14 @@ export class SchoolSearchService {
       );
     }
 
-    // Course type filter - requires joining with courses
+    // Course type filter - requires joining with courses.
+    // `courseType` is validated against the canonical COURSE_TYPES enum by Zod,
+    // so it is safe to compare directly against the Postgres enum column.
     let courseFilteredSchoolIds: string[] | undefined;
     if (parsed.courseType) {
       const courseCondition = and(
         eq(courses.status, "published" as PublicationStatus),
-        eq(courses.courseType, parsed.courseType as any),
+        eq(courses.courseType, parsed.courseType satisfies CourseType),
       );
 
       const courseSchools = await db()
@@ -455,8 +481,17 @@ export class SchoolSearchService {
   /**
    * Get detailed information about a specific school by its slug.
    * Only returns published schools with their published courses.
+   *
+   * @param actor  Who is making the request. Same rationale as `search`:
+   *               published school pages are public catalogue content, so an
+   *               anonymous Actor is allowed. Draft/archived schools return
+   *               404 regardless of Actor here; privileged access will live
+   *               on dedicated school/admin surfaces.
    */
-  async getBySlug(slug: string): Promise<SchoolDetailResult> {
+  async getBySlug(actor: Actor, slug: string): Promise<SchoolDetailResult> {
+    // Public catalogue: any Actor (including anonymous) may read it.
+    void actor;
+
     if (!slug || slug.trim().length === 0) {
       throw validationFailed("School slug is required");
     }
@@ -593,26 +628,14 @@ export class SchoolSearchService {
     };
   }
 
-  private validateParams(params: unknown): SchoolSearchParams {
+  private validateParams(params: unknown): SchoolSearchQuery {
     try {
-      const validated = schoolSearchParamsSchema.parse(params);
-
-      return {
-        page: parseInt(validated.page, 10) || 1,
-        pageSize: parseInt(validated.pageSize, 10) || DEFAULT_PAGE_SIZE,
-        name: validated.name,
-        country: validated.country,
-        city: validated.city,
-        courseType: validated.courseType,
-        minPrice: validated.minPrice ? parseInt(validated.minPrice, 10) : undefined,
-        maxPrice: validated.maxPrice ? parseInt(validated.maxPrice, 10) : undefined,
-        currency: validated.currency,
-        minDuration: validated.minDuration ? parseInt(validated.minDuration, 10) : undefined,
-        maxDuration: validated.maxDuration ? parseInt(validated.maxDuration, 10) : undefined,
-      };
+      return schoolSearchParamsSchema.parse(params);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        const messages = error.errors.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ");
+        const messages = error.issues
+          .map((issue: z.ZodIssue) => `${issue.path.join(".")}: ${issue.message}`)
+          .join("; ");
         throw validationFailed(`Invalid search parameters: ${messages}`);
       }
       throw validationFailed("Invalid search parameters");
