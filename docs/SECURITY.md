@@ -15,7 +15,7 @@ description.
 | Authorisation model            | Designed, unit tested, **not wired to any request** |
 | Database integrity constraints | Implemented                                         |
 | Error leakage protection       | Implemented                                         |
-| Authentication                 | **Not built**                                       |
+| Authentication                 | Provider chosen (D-0011); **not built**             |
 | Session management             | **Not built**                                       |
 | Rate limiting                  | **Not built**                                       |
 | File upload handling           | **Not built**                                       |
@@ -53,7 +53,19 @@ Rules for everyone:
 
 ## Authentication
 
-**Not built.** Provider decision open — `docs/DECISIONS.md` D-0006.
+**Provider chosen, not built.** `docs/DECISIONS.md` **D-0011** — Better Auth,
+self-hosted on our own Postgres.
+
+Security consequences of self-hosting, stated plainly: no managed provider is
+absorbing credential-stuffing traffic on our behalf, and we own rate limiting,
+brute-force protection, secret rotation and deployment hardening. **Rate
+limiting on sign-in, registration and password reset must ship _with_
+authentication, not after it.**
+
+Sessions are database-backed and revocable by design. We deliberately do not
+start with long-lived stateless JWTs: a platform holding minors' passport scans
+must be able to terminate a session immediately, and a stateless token cannot
+be revoked before it expires.
 
 Requirements for whatever is chosen:
 

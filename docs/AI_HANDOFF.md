@@ -7,6 +7,118 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-09-23 — Claude Code — Authentication provider and data residency
+
+**AI:** Claude Code (technical lead)
+**Branch:** `claude/bridge-knowledge-setup-gzkex6`
+
+### Task
+
+Choose the authentication provider and settle whether Saudi data residency is
+required. Record the decisions. Do not implement.
+
+### Decisions
+
+**D-0011 — Better Auth, self-hosted on our own Postgres.** Supersedes D-0006.
+
+**D-0012 — Host outside the Kingdom for the MVP, stay portable.** Partially
+resolves D-0009.
+
+### How the research was done
+
+This turned on verifiable current facts, so I researched rather than answering
+from memory. Findings and their limits:
+
+- **PDPL scope** — Article 2(1) reaches any party outside the Kingdom
+  processing a Saudi resident's data, with no targeting test and no meaningful
+  de minimis. We are in scope from the first Saudi user, wherever we host.
+- **No localisation mandate** — transfer is permitted with safeguards (August
+  2024 Transfer Regulation; February 2025 Risk Assessment Guideline). No SDAIA
+  adequacy list published, so SCCs are the practical route.
+- **Passports and national IDs are _regular_ personal data**, not "sensitive
+  data" under PDPL. That changes which legal bar applies; it does not reduce
+  our duty of care.
+- **Better Auth** — verified against the npm registry directly: `better-auth`
+  v1.7.5, MIT, published 2026‑09‑14; `@better-auth/expo` v1.7.5.
+- **AWS Saudi region** `me-central-2` — announced for December 2026, with
+  contradictory reporting on whether it has already launched.
+
+**Verification limits, stated honestly:** several primary legal sources
+(kslaw.com, recordinglaw.com) and vendor docs (supabase.com, better-auth.com)
+were blocked by this environment's egress proxy. The legal findings rest on
+secondary legal commentary. D-0012 carries an explicit caveat that it is an
+engineering assessment and needs Saudi-qualified counsel before real data.
+
+### The reasoning that actually decided it
+
+Not developer experience — Clerk wins that comfortably.
+
+**Exit cost under uncertainty.** Identity migration is the most painful
+migration in software, because password hashes generally cannot be exported
+from a managed provider. Residency is not required today but plausibly becomes
+required later, and no managed auth provider reviewed has a Saudi region.
+
+Choosing a managed provider would convert a deferred, reversible decision into
+an irreversible one. Better Auth keeps identity in our Postgres, so residency
+becomes a hosting choice — and if Better Auth itself disappoints, we still own
+the tables. It is the cheapest mistake to recover from in every direction.
+
+The native-mobile constraint from D-0010 was the entry filter, not the
+tiebreaker: `@better-auth/expo` plus the bearer plugin satisfies it, and so
+would Clerk or Auth0.
+
+### Files changed
+
+Documentation only. No source file was modified — nothing was implemented.
+
+| File                    | Change                                                                     |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `docs/DECISIONS.md`     | **New D-0011** (auth) and **D-0012** (residency); D-0006 marked superseded |
+| `docs/ARCHITECTURE.md`  | Authentication section rewritten; deployment gains a residency posture     |
+| `docs/PROJECT_STATE.md` | Auth status corrected; residency question marked resolved                  |
+| `docs/SECURITY.md`      | Self-hosting security consequences; auth row updated                       |
+| `docs/TASKS.md`         | Auth unblocked and reassigned to Quinn, spike-first                        |
+| `docs/AI_HANDOFF.md`    | This entry                                                                 |
+
+### Remaining problems
+
+1. **Nothing is validated in this repository.** No Better Auth code exists. The
+   Drizzle adapter, bearer plugin and Expo integration are documented
+   capabilities verified against npm and vendor docs — not proven here. This is
+   why Task 1 starts with a spike.
+2. **Better Auth is young** — first published September 2024. Real traction
+   (~150k weekly downloads, 15k+ stars) but not Auth0's track record. Accepted
+   because the exit cost is low, not because the risk is zero.
+3. **We now own the abuse surface.** No provider absorbs credential stuffing
+   for us. Rate limiting must ship with authentication.
+4. **Email provider unchosen.** Verification and password reset need one, and
+   it falls under the same transfer analysis as everything else.
+5. **Legal review outstanding.** D-0012 is engineering judgement, not advice.
+
+### Things the next AI should know
+
+1. **`actorFromRequest()` will be the only code that parses a credential.** No
+   route, no service, no component reads a header or a cookie. If you find
+   yourself about to, you are doing it wrong.
+2. **Sessions are database-backed and revocable on purpose.** Do not "optimise"
+   to long-lived stateless JWTs. A platform holding minors' passport scans must
+   be able to kill a session now. Short-lived JWTs plus JWKS are a legitimate
+   later optimisation — as their own decision record.
+3. **Do not add a password hash column to `users`.** Better Auth owns its
+   tables; they join to ours on `auth_subject` and nothing else.
+4. **Do not introduce a second authorisation model.** Better Auth answers "who
+   is this?"; the existing `Actor` predicates answer "what may they do?".
+5. **`admin` must never be publicly registerable** — see
+   `PUBLIC_REGISTRATION_ROLES`.
+
+### Recommended next action
+
+Merge to `main` (still not done — Task 0). Then Quinn runs the authentication
+spike before building, and school search proceeds in parallel since it needs no
+auth.
+
+---
+
 ## 2026-09-23 — Claude Code — Multi-agent audit and canonical architecture
 
 **AI:** Claude Code (technical lead)

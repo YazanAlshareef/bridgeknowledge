@@ -3,6 +3,8 @@
 **Updated:** 2026-09-23 by Claude Code
 **Stage:** Foundation complete and audited. No user-facing features.
 **Canonical architecture:** ratified in `docs/DECISIONS.md` D-0010.
+**Authentication:** Better Auth, self-hosted (D-0011) — chosen, not implemented.
+**Data residency:** host outside the Kingdom, stay portable (D-0012).
 **Canonical branch:** `main` — but see the audit below, `main` is still empty.
 
 Read this before starting work. It describes what is _actually_ true, not what
@@ -114,9 +116,15 @@ and the secret check.
 
 Be precise about this section. Everything below is genuinely absent.
 
-**Authentication — nothing at all.**
-No registration, no login, no sessions, no password handling, no email
-verification. `users.auth_subject` exists but nothing populates it.
+**Authentication — provider chosen, nothing built.**
+Better Auth is now ratified (D-0011) but **no Better Auth code exists in this
+repository**. No registration, no login, no sessions, no password handling, no
+email verification. `users.auth_subject` exists but nothing populates it.
+
+The Drizzle adapter, bearer plugin and Expo integration were verified against
+the npm registry (`better-auth` v1.7.5, `@better-auth/expo` v1.7.5, MIT) and
+vendor documentation — **not** yet proven in our codebase. The first
+implementation task is a spike proving the token round-trip.
 
 **Authorisation is designed but not reachable.**
 The `Actor` type, the predicates and 39 unit tests exist. **Nothing constructs
@@ -135,7 +143,9 @@ logic. No Arabic or RTL.
 **Audit tables are empty by design.** `application_status_events` and
 `document_access_log` exist; no code writes to them yet.
 
-**Not deployed.** No hosting, domain or production database.
+**Not deployed.** No hosting, domain or production database. Residency
+posture is settled (D-0012: host outside the Kingdom under SCCs, stay
+portable); the specific platform is still open (D-0009).
 
 **(Resolved.)** CI was untested at the time of writing; it has since run and
 all four jobs passed on the first execution — see [run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286).
@@ -216,9 +226,16 @@ Full detail: `docs/DATABASE.md`.
 
 Nothing deployed. No platform chosen — `docs/DECISIONS.md` D-0009.
 
-An open question for the owner: **does Bridge Knowledge need Saudi data
-residency?** This materially narrows hosting options and should be settled
-before the platform is chosen.
+**Resolved (D-0012).** Saudi data residency is _not_ currently required. PDPL
+binds us wherever we host — it has no targeting test and no meaningful de
+minimis — but it does not mandate in-Kingdom storage. Transfer abroad is
+permitted under Standard Contractual Clauses plus a documented risk
+assessment, which is the practical route since SDAIA has published no adequacy
+list.
+
+So: host outside the Kingdom for the MVP, and keep every dependency portable so
+the decision stays reversible. This is an engineering assessment, not legal
+advice — see the limitations in D-0012.
 
 ---
 
@@ -228,19 +245,16 @@ Complete. Foundation established, verified and documented.
 
 ## Recommended next task
 
-**Decide the authentication provider (D-0006), then implement registration and
-login.**
+**Implement authentication.** The provider decision is closed (D-0011: Better
+Auth, self-hosted); what remains is building it.
 
 This is the bottleneck. Applications, dashboards, documents, messaging and the
 required end-to-end journey test all depend on it.
 
-The decision has one hard constraint that splits the obvious options: the
-credential must work for a **native mobile client**, not only a browser cookie.
-Cookie-centric web session libraries make native clients awkward; token-issuing
-managed providers do not.
+Suggested sequence:
 
-Suggested sequence once decided:
-
+0. **Spike first.** Prove the Better Auth + Drizzle + bearer-token round-trip
+   before building on it. Nothing here is yet validated in this codebase.
 1. Wire the provider; populate `users.auth_subject` on first sign-in.
 2. Implement `actorFromRequest()` — the missing link between a request and the
    tested authorisation model.
