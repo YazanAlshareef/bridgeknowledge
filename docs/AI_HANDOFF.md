@@ -134,6 +134,12 @@ yet protecting anything. `actorFromRequest()` is the missing link.
 database enforces integrity; the application enforces access. The second layer
 is planned (D-0008), not built.
 
+**`docker compose up -d` was never actually executed.** The sandbox I worked in
+had no Docker daemon, so I verified the database against a local Postgres 16
+install instead. `docker compose config` resolves cleanly and its credentials
+match `.env.example`, but the container has not been launched. If it fails on a
+real machine, that is why — and any Postgres 15+ works as a substitute.
+
 **No product features.** No search, applications, documents, messaging,
 dashboards, Arabic or RTL.
 
