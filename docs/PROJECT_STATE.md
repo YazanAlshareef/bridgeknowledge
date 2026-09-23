@@ -1,10 +1,60 @@
 # Project state
 
 **Updated:** 2026-09-23 by Claude Code
-**Stage:** Foundation complete. No user-facing features.
+**Stage:** Foundation complete and audited. No user-facing features.
+**Canonical architecture:** ratified in `docs/DECISIONS.md` D-0010.
+**Canonical branch:** `main` — but see the audit below, `main` is still empty.
 
 Read this before starting work. It describes what is _actually_ true, not what
 is planned.
+
+---
+
+## Multi-agent audit — 2026-09-23
+
+A reconciliation was requested on the assumption that Quinn, Claude and Gemini
+had landed conflicting architectures. **They had not.** The audit is recorded
+here so it does not have to be repeated.
+
+### Evidence
+
+| Check                       | Result                                               |
+| --------------------------- | ---------------------------------------------------- |
+| Branches on the remote      | 2: `main`, `claude/bridge-knowledge-setup-gzkex6`    |
+| Pull requests, ever         | 0                                                    |
+| Tags / stashes / other refs | none                                                 |
+| Commit authors              | Yazan Alshareef (initial commit), Claude (5 commits) |
+| Commits by Quinn            | **0**                                                |
+| Commits by Gemini           | **0**                                                |
+| Contents of `main`          | `README.md`, `.gitattributes` only                   |
+
+Scans for every contested stack found nothing. `vite` appears zero times as a
+word — all 12 file matches are the substring inside "Vitest". `prisma` appears
+twice, both in `DECISIONS.md` describing it as the _rejected_ alternative.
+`supabase`, `firebase`, `clerk`, `next-auth`, `mongoose`, `sequelize`,
+`typeorm` and `knex`: zero occurrences.
+
+### Conclusion
+
+**There were no architectural conflicts to reconcile.** One agent has written
+code. The contested choices were ruled on pre-emptively in D-0010 instead, so
+the answer exists before the conflict does.
+
+### The real coordination risk this audit found
+
+**`main` is an empty stub.** Every working file sits on an unmerged branch.
+
+An agent that clones this repository and looks at `main` sees a one-line
+README and nothing else. The rational response to that is to build a stack from
+scratch — which is precisely how the Vite-versus-Next and Prisma-versus-Drizzle
+conflicts this audit went looking for would actually get created.
+
+The documentation is not the mitigation, because `main` does not contain the
+documentation either.
+
+**Merging this branch into `main` is the single highest-value action available
+and it should happen before another agent starts work.** It is not done here
+only because the instruction was not to merge.
 
 ---
 

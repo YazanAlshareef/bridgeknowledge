@@ -7,6 +7,103 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-09-23 — Claude Code — Multi-agent audit and canonical architecture
+
+**AI:** Claude Code (technical lead)
+**Branch:** `claude/bridge-knowledge-setup-gzkex6`
+
+### Task
+
+Audit the repository across all agents and branches, reconcile conflicting
+architectures, and establish one canonical stack.
+
+### The finding, stated plainly
+
+**There were no conflicting architectures, because only one agent has ever
+committed to this repository.**
+
+Verified against the remote, not from memory or a previous summary: two
+branches, zero pull requests ever, no tags or stashes, and every commit
+authored by either Yazan (the initial commit) or Claude. Quinn: zero commits.
+Gemini: zero commits.
+
+Scans for each contested stack found nothing. Every `vite` match is the
+substring inside "Vitest". Both `prisma` matches are in `DECISIONS.md`
+describing it as the rejected alternative. `supabase`, `firebase`, `clerk`,
+`next-auth`, `mongoose`, `sequelize`, `typeorm`, `knex`: zero.
+
+I did not write a reconciliation of conflicts that do not exist. The useful
+part of the request — one unambiguous architecture with per-agent rules — was
+delivered instead, as pre-emptive rulings.
+
+### The risk the audit actually surfaced
+
+**`main` is an empty stub.** One README, one `.gitattributes`. Every working
+file, including all documentation, sits on an unmerged branch.
+
+An agent cloning this repository sees nothing on `main` and will reasonably
+build a stack from scratch. That is the mechanism by which the conflicts this
+audit went looking for would genuinely be created. The documentation cannot
+prevent it, because the documentation is not on `main` either.
+
+**Merging is the highest-value action available.** Not done here only because
+the instruction was not to merge.
+
+### What changed
+
+Documentation only. No source file was modified, because the architecture did
+not need changing — it needed stating unambiguously.
+
+| File                    | Change                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| `docs/DECISIONS.md`     | **New D-0010** — canonical architecture, rulings on every contested choice          |
+| `AGENTS.md`             | New canonical table; new "Who does what" lanes for Quinn, Gemini and Claude         |
+| `CLAUDE.md`             | Canonical pointer; Claude's lane; mobile-reachability added to the review checklist |
+| `docs/ARCHITECTURE.md`  | Canonical-status header                                                             |
+| `docs/PROJECT_STATE.md` | Full audit evidence and the `main`-is-empty risk                                    |
+| `docs/TASKS.md`         | One assigned next task per agent                                                    |
+| `docs/AI_HANDOFF.md`    | This entry                                                                          |
+
+### Decisions made
+
+Recorded in full in D-0010. The one worth repeating:
+
+**Next.js over Vite + React.** The case for Vite is real — an SPA physically
+cannot hide business logic in a server component, so the API boundary enforces
+itself. It loses on a product requirement rather than a technical preference:
+Bridge Knowledge is discovery-led, and school and city pages must be
+indexable by a family searching from Riyadh. An SPA indexes poorly.
+
+The cost is acknowledged rather than waved away. Next.js makes it easy to put
+business logic where a native client cannot reach it. Lint catches the import
+boundary; only review catches a business rule written into a page.
+
+### Tests run
+
+Documentation-only change, so the full gate was run to confirm nothing
+regressed, not to validate new behaviour. Results in the summary below.
+
+### Things the next AI should know
+
+1. **Do not re-open D-0010's settled rulings** without superseding the record.
+   Building an alternative alongside it is the specific failure mode all of
+   this exists to prevent.
+2. **The mobile test decides whether work is finished:** could an Android app
+   call this? If a capability is only reachable by rendering a page or invoking
+   a server action, it is not done.
+3. **Gemini's AI Studio output is visual input only.** It may scaffold Vite, a
+   different router, or its own data layer. Take the design, never the stack.
+4. **Auth is still the bottleneck** (D-0006) and is now assigned to Claude.
+
+### Recommended next action
+
+Merge this branch into `main` first — see `docs/TASKS.md` Task 0. Then the
+three assigned tasks can run in parallel: Claude closes the auth decision,
+Quinn builds school search (needs no auth), Gemini designs the discovery
+surface.
+
+---
+
 ## 2026-09-23 — Claude Code — Project bootstrap
 
 **AI:** Claude Code (technical lead)

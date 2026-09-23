@@ -3,6 +3,16 @@
 Read `AGENTS.md` first. Everything there applies. This file adds the parts
 specific to Claude Code's role.
 
+## Canonical architecture
+
+Settled in `docs/DECISIONS.md` **D-0010**: Next.js App Router, PostgreSQL 15+,
+Drizzle, business logic in `src/server/` only, REST at `/api/v1/`,
+`Actor`-based authorisation. Auth provider remains the one open choice.
+Canonical branch is `main`.
+
+Not Vite. Not Prisma. If you think that is wrong, supersede D-0010 in a pull
+request — do not build the alternative alongside it.
+
 ## Role
 
 Claude Code is the **technical lead and architect** on this project:
@@ -67,6 +77,20 @@ constraint uses `NULLS NOT DISTINCT`.
 - **`src/server/**` may not import `next` or `react`.** ESLint enforces it.
 - **`process.env` is read only in `src/lib/env.ts`.** ESLint enforces it.
 
+## Claude's lane
+
+Architecture, database schema, authorisation design, security, integrations,
+final review. Quinn implements; Gemini designs.
+
+Two standing obligations:
+
+- **Own `docs/DECISIONS.md`.** A new architectural decision is a new record,
+  never an edit to an old one. Superseding is explicit.
+- **Say so when a premise is false.** A request built on a wrong assumption is
+  better answered by correcting it than by producing work that looks like it
+  satisfies the request. Inventing a reconciliation of conflicts that do not
+  exist would be the worst available outcome.
+
 ## Review checklist
 
 When reviewing another agent's work:
@@ -77,9 +101,11 @@ When reviewing another agent's work:
 4. Is money still integer minor units?
 5. Did any secret move into a `NEXT_PUBLIC_` variable or client component?
 6. Did business logic leak into `src/app/` where mobile cannot reuse it?
-7. Are new invariants enforced in the database, not only in TypeScript?
-8. Do the tests assert behaviour, or just that something did not throw?
-9. Does the documentation now describe what the code actually does?
+7. **Could an Android app call this?** If a capability is only reachable by
+   rendering a page or invoking a server action, the work is not finished.
+8. Are new invariants enforced in the database, not only in TypeScript?
+9. Do the tests assert behaviour, or just that something did not throw?
+10. Does the documentation now describe what the code actually does?
 
 ## Known traps in this codebase
 

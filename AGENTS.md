@@ -7,6 +7,42 @@ Read this before you touch anything.
 
 ---
 
+## 0. Canonical architecture — settled, do not re-litigate
+
+Ratified in `docs/DECISIONS.md` **D-0010**. If you were about to choose any of
+these, it is already chosen.
+
+|                  | Canonical                                             |
+| ---------------- | ----------------------------------------------------- |
+| Canonical branch | **`main`**                                            |
+| Language         | TypeScript, strict                                    |
+| Web framework    | **Next.js, App Router** — not Vite + React            |
+| Styling          | Tailwind CSS v4 + CSS custom-property tokens          |
+| Database         | **PostgreSQL 15+**                                    |
+| ORM              | **Drizzle** — not Prisma                              |
+| Migrations       | drizzle-kit, generated SQL committed                  |
+| Business logic   | **`src/server/` only**                                |
+| API              | **REST at `/api/v1/`**                                |
+| Authorisation    | Application layer, `Actor`-based                      |
+| Auth provider    | **Still open** — must work for native mobile (D-0006) |
+| Testing          | Vitest (unit + integration), Playwright (e2e)         |
+| Package manager  | pnpm, Node 22                                         |
+
+**The one test that decides whether a change is finished:**
+
+> Could an Android app call this?
+
+If a capability is only reachable by rendering a page or invoking a server
+action, the answer is no and the work is incomplete. This is the whole reason
+the architecture is shaped the way it is.
+
+If you think a ruling above is wrong, open a pull request that supersedes
+D-0010 with your reasoning. Do **not** build the alternative alongside it. Two
+architectures in one repository is the failure mode all of this exists to
+prevent.
+
+---
+
 ## 1. The repository is the source of truth
 
 GitHub is the shared memory of this project. Another AI cannot see your
@@ -161,3 +197,77 @@ developer, Claude Code and Google AI Studio.
 - Build reusable components in `src/components/ui/`.
 - Do not copy Edvoy, Masiratna, LSI or any other site. They are references for
   product patterns only. Bridge Knowledge needs its own identity.
+
+---
+
+## 11. Who does what
+
+Three agents work here. The lanes exist so two agents cannot solve the same
+problem two different ways.
+
+### Quinn (Qwen Coder) — implementation
+
+**Owns:** services, API routes, database queries, migrations, tests, bug
+fixes, refactors, TypeScript and build errors.
+
+**Works in:** `src/server/services/`, `src/server/db/`, `src/app/api/`,
+`tests/`, `drizzle/`.
+
+**Rules:**
+
+- Business logic goes in `src/server/services/`. A route handler parses the
+  request, calls a service, and maps the result. Nothing else.
+- Every service takes an `Actor` as its first argument and checks authorisation
+  itself. Never trust the caller to have checked.
+- A schema change requires `pnpm db:generate` and the committed SQL. CI fails
+  otherwise.
+- Write the refusal tests, not just the happy path. An authorisation layer that
+  lets the right people in and also the wrong people passes every happy-path
+  test.
+- Do not redefine architecture. If a task seems to require it, stop and say so
+  in the pull request.
+
+### Gemini (Google AI Studio) — product and UI
+
+**Owns:** visual design, layout, component design, copy, interaction and
+responsive behaviour, RTL and Arabic presentation.
+
+**Works in:** `src/app/**/page.tsx`, `src/components/`, `src/app/globals.css`.
+
+**Rules:**
+
+- Propose colour and type changes as **token values** in `globals.css`, not as
+  hard-coded classes in components. A palette expressed as tokens can be
+  adopted in minutes; one scattered through components cannot.
+- Components never query the database and never import from `@/server/db`.
+  ESLint blocks it.
+- If a design needs data the API does not expose, say so in the pull request.
+  Do not reach around the API to get it.
+- **Do not change the stack.** AI Studio may scaffold Vite, a different router,
+  or its own data layer. That output is a starting point for _visual ideas
+  only_. Porting its architecture into this repository is the specific thing
+  D-0010 forbids.
+- Do not restructure `src/server/`. Frontend work should never need to.
+
+### Claude Code — architecture, security, review
+
+**Owns:** architecture, the database schema, authorisation design, security,
+integrations, and final review.
+
+**Rules:**
+
+- Claude's output is not automatically correct. Quinn and the human developer
+  should challenge it.
+- Reviews against the checklist in `CLAUDE.md`.
+- Owns `docs/DECISIONS.md`. A new architectural decision is a new record, not
+  an edit to an old one.
+- Should say plainly when a request rests on a false premise, rather than
+  producing work that appears to satisfy it.
+
+### Shared, regardless of agent
+
+- Branches: `ai/quinn-*`, `ai/gemini-*`, `ai/claude-*`.
+- Run `pnpm verify` before every commit.
+- Update `docs/PROJECT_STATE.md`, `docs/AI_HANDOFF.md` and `docs/TASKS.md`
+  when you finish meaningful work.
+- Never claim something works that you did not run.

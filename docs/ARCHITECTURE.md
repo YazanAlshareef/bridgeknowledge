@@ -2,6 +2,15 @@
 
 Last reviewed: 2026-09-23
 
+## Canonical status
+
+This document describes **the one canonical architecture**, ratified in
+`docs/DECISIONS.md` D-0010. Canonical branch: `main`.
+
+No competing architecture exists in this repository, and none may be
+introduced. An agent who disagrees with a ruling should supersede D-0010 in a
+pull request rather than build an alternative alongside it.
+
 ## Technology choices
 
 | Layer                  | Choice                                 | Version           |

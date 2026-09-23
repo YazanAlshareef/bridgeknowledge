@@ -65,7 +65,84 @@ Blocked on **D-0009, the deployment decision**:
 
 ---
 
-## Next
+## Next — assigned
+
+Ordered by what unblocks the most. One task each; do not pick up another
+agent's lane.
+
+### Task 0 — human developer (blocks everything)
+
+**Merge `claude/bridge-knowledge-setup-gzkex6` into `main`.**
+
+`main` is currently an empty stub. Any agent that clones this repository sees
+nothing and will reasonably build a stack from scratch. That is how conflicting
+architectures get created. Nothing below is safe to start until `main` carries
+the canonical architecture.
+
+Then answer one question that constrains the auth and hosting decisions:
+**does Bridge Knowledge need Saudi data residency?**
+
+### Task 1 — Claude: choose the authentication provider
+
+Close **D-0006**. It blocks most of the backlog.
+
+Deliverable: a decision record naming the provider, with the migration path for
+`users.auth_subject`, the session and refresh model, and how a native client
+obtains and refreshes a credential.
+
+Binding constraint: **the credential must work for Android and iOS, not only a
+browser cookie.** That rules out cookie-session-first web libraries as the
+primary mechanism.
+
+Do not write the implementation — that is Quinn's.
+
+### Task 2 — Quinn: school search, end to end
+
+Chosen because it is **the largest feature that needs no authentication**, so
+it can proceed in parallel with the auth decision.
+
+Deliverable:
+
+1. `src/server/services/school-search.service.ts` — takes an `Actor`
+   (anonymous is valid here), filters by country, city, course type, price
+   range and duration. Paginated, with a hard maximum page size.
+2. `GET /api/v1/schools` and `GET /api/v1/schools/[slug]` — thin route
+   handlers over that service.
+3. Zod schemas validating every query parameter. Reject unknown values rather
+   than ignoring them.
+4. Unit tests for the filter logic; integration tests against the seeded
+   catalogue.
+
+Rules: published schools and courses only — never return `draft` or `archived`
+to an anonymous caller. Prices stay integer minor units; do not convert
+currencies. No UI — that is Gemini's.
+
+### Task 3 — Gemini: design the discovery surface
+
+Deliverable, as designs plus components in `src/components/ui/`:
+
+1. School search results — card or row, price, city, course types,
+   accreditation claims.
+2. Filter panel — country, city, course type, price, duration. Must work on a
+   phone.
+3. School detail page layout — courses, accommodation, about.
+4. Empty, loading and error states. These are part of the design, not
+   afterthoughts.
+
+Rules:
+
+- Token values in `globals.css`. No hard-coded colours in components.
+- Use logical CSS properties (`ms-*`, `me-*`, `ps-*`, `pe-*`) now. Arabic and
+  RTL are a core requirement and retrofitting them is painful.
+- Accreditations are **claims supplied by schools**. Do not design a UI that
+  presents them as platform-verified.
+- Seeded schools and prices are invented. Do not present them as real.
+- **Do not import an AI Studio scaffold.** Visual ideas only — its stack
+  choices are exactly what D-0010 forbids.
+
+---
+
+## Next — backlog order after the above
 
 Ordered. The first item unblocks the most.
 

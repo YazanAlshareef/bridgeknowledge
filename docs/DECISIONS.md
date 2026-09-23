@@ -8,6 +8,113 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0010 — Canonical architecture, and rulings on contested choices
+
+**Status:** Accepted
+**Date:** 2026-09-23
+**Supersedes:** nothing. Consolidates D-0001 through D-0009.
+
+### Why this record exists
+
+A multi-agent audit was requested on the assumption that Quinn, Claude and
+Gemini had landed conflicting architectures. **The audit found no conflict,
+because only one agent has ever committed to this repository.** Full evidence
+in `docs/PROJECT_STATE.md`.
+
+So this is not a reconciliation of past work. It is a set of **binding
+rulings made in advance**, so that the next agent to open the repository finds
+the answer already written instead of choosing for themselves. Every option
+below was contested in the request; each is now settled.
+
+### The rulings
+
+| Question                | Ruling                                         | Status  |
+| ----------------------- | ---------------------------------------------- | ------- |
+| Web framework           | **Next.js (App Router)**                       | Settled |
+| Frontend build          | Next's own toolchain. **Not Vite + React SPA** | Settled |
+| Database                | **PostgreSQL 15+**                             | Settled |
+| ORM                     | **Drizzle**. Not Prisma                        | Settled |
+| Business logic location | **`src/server/` only**                         | Settled |
+| API                     | **Versioned REST at `/api/v1/`**               | Settled |
+| Authorisation           | **Application layer, `Actor`-based**           | Settled |
+| RLS                     | Deferred as a second layer (D-0008)            | Open    |
+| Auth provider           | **Not chosen** — constrained below             | Open    |
+| Canonical branch        | `main`, once this branch merges                | Settled |
+
+### Next.js over Vite + React — the actual reasoning
+
+This deserves a real argument rather than "it is what exists".
+
+**The case for Vite + React is genuine.** An SPA cannot render on the server,
+so it is physically incapable of hiding business logic in a server component.
+The API boundary enforces itself. It would also make the web client and a
+future React Native client structurally identical — both are pure API
+consumers. That is a real architectural benefit and it is the strongest
+argument against the choice made here.
+
+**It loses on a product requirement, not a technical preference.** Bridge
+Knowledge is discovery-led. Destination, city, school and course pages are the
+top of the funnel — a family in Riyadh searching for English schools in London
+has to be able to find us. An SPA renders that content client-side and indexes
+poorly. Server rendering of the discovery surface is a commercial requirement
+for this product in a way it would not be for, say, an internal dashboard.
+
+**The cost of this choice is acknowledged, not waved away.** Next.js makes it
+easy to put business logic in a server component or server action, where a
+native client can never reach it. That is the single most likely way this
+architecture degrades. It is mitigated by two things and neither is optional:
+
+1. The ESLint boundary that stops `src/server/**` importing `next` or `react`.
+2. The rule that pages and routes call services — they never query the
+   database directly and never hold business rules.
+
+Lint enforces the first. Only review enforces the second. Treat a pull request
+that puts a business rule in `src/app/` as a defect, however small it looks.
+
+### Drizzle over Prisma
+
+Settled in D-0001 and restated here because it was contested. Drizzle's schema
+is plain TypeScript, its migrations are reviewable SQL, and it ships no
+separate engine binary. The schema, one migration and eight integration tests
+already depend on it. Prisma is a fine tool; switching now would cost the
+entire data layer and buy nothing this product needs.
+
+### Authentication — the one genuinely open choice
+
+Deliberately still open (D-0006), with one binding constraint that removes most
+of the argument:
+
+> The credential must be usable by a native Android and iOS client, not only a
+> browser cookie.
+
+That single constraint rules out cookie-session-first web libraries as the
+primary mechanism. Whatever is chosen must issue a bearer token the mobile apps
+can hold and refresh, and the server must be able to derive a verified user
+identity per request from it.
+
+`users.auth_subject` is provider-neutral and there is no password hash column.
+Do not add one without superseding this record.
+
+### Mobile readiness — the test to apply
+
+Before merging anything, ask: **could an Android app call this?**
+
+If a capability is only reachable by rendering a page or invoking a server
+action, the answer is no, and the work is not finished. Every user-facing
+capability must be reachable through `/api/v1/`.
+
+### Consequences
+
+- The frontend choice is **reversible at moderate cost**; the service layer is
+  framework-agnostic, so replacing Next.js later would not touch business
+  logic. This is why the decision is safe to make now.
+- The data layer choice is **expensive to reverse**. Treat it as fixed.
+- Two architectures must never coexist. An agent who believes a ruling here is
+  wrong should open a pull request that supersedes this record with reasoning —
+  not build the alternative alongside it.
+
+---
+
 ## D-0009 — Deployment target deferred
 
 **Status:** Open
