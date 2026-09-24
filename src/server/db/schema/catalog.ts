@@ -65,6 +65,15 @@ export const schools = pgTable(
     /** Accreditation bodies, e.g. British Council, IALC. Claims, not proof. */
     accreditations: text("accreditations").array().notNull().default([]),
     yearFounded: integer("year_founded"),
+    /**
+     * The single lead photograph, denormalised onto the school so that a list
+     * of sixty search results needs no join to the gallery. "Exactly one" is a
+     * column; a `is_cover` flag on `school_images` would need a partial unique
+     * index to say the same thing and could still be satisfied by zero rows.
+     */
+    coverImageUrl: text("cover_image_url"),
+    /** Alt text for the cover. Required whenever a cover is set — see the check. */
+    coverImageAlt: text("cover_image_alt"),
     status: publicationStatusEnum("status").notNull().default("draft"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -76,6 +85,81 @@ export const schools = pgTable(
   (table) => [
     index("schools_city_idx").on(table.cityId),
     index("schools_status_idx").on(table.status),
+    // An image a screen reader cannot announce is not an accessible image, and
+    // alt text that is optional is alt text that does not get written. The
+    // database, not a form validator, is what makes that non-negotiable.
+    check(
+      "schools_cover_image_alt_required",
+      // `cover_image_alt is not null` is not redundant. A CHECK passes when its
+      // expression evaluates to NULL, and `length(btrim(null)) > 0` is NULL —
+      // so without the explicit null test a cover with no alt text slips
+      // straight through. Verified by tests/integration/schema-constraints.
+      sql`(${table.coverImageUrl} is null and ${table.coverImageAlt} is null) or (${table.coverImageUrl} is not null and ${table.coverImageAlt} is not null and length(btrim(${table.coverImageAlt})) > 0)`,
+    ),
+  ],
+);
+
+/**
+ * A school's photo gallery.
+ *
+ * ## Why a table rather than a jsonb column on `schools`
+ *
+ * A gallery entry is a record with structure — a URL, alt text, a caption and
+ * a place in an order — not an opaque blob, and four things follow from that:
+ *
+ * 1. **Invariants are enforceable.** `alt` can be NOT NULL and non-blank. The
+ *    equivalent inside a jsonb array is a trigger or nothing, and in practice
+ *    it is nothing (see the review checklist: invariants belong in the
+ *    database, not only in TypeScript).
+ * 2. **One image changes with one UPDATE.** Reordering or re-captioning inside
+ *    a jsonb array means reading the whole array, editing it in the
+ *    application and writing it back — a lost update the moment two school
+ *    staff edit the gallery at once.
+ * 3. **It matches every other one-to-many here.** Courses and accommodation
+ *    are tables. A gallery that is a column would be the odd one out for no
+ *    gain.
+ * 4. **Images grow attributes.** Credit and licence for a photographer's work,
+ *    a moderation status, dimensions for layout stability. Each of those is a
+ *    column here and a migration script over every row there.
+ *
+ * The cost is one join on the detail page, which is why the cover image — the
+ * only image a *list* needs — stays denormalised on `schools`.
+ */
+export const schoolImages = pgTable(
+  "school_images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    /** Describes the photograph for screen readers. Never blank. */
+    alt: text("alt").notNull(),
+    /** Visible caption. Optional — unlike alt text, it is decoration. */
+    caption: text("caption"),
+    /**
+     * Ascending display order. Deliberately NOT unique per school: a unique
+     * constraint would make reordering a gallery impossible without deferring
+     * it, since the swap passes through a duplicate. Ties break on `id`.
+     */
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("school_images_school_position_idx").on(
+      table.schoolId,
+      table.position,
+    ),
+    // A school cannot list the same photograph twice; also what makes the
+    // image seed idempotent, matching the accommodations convention.
+    uniqueIndex("school_images_school_url_unique").on(
+      table.schoolId,
+      table.url,
+    ),
+    check("school_images_alt_not_blank", sql`length(btrim(${table.alt})) > 0`),
+    check("school_images_position_non_negative", sql`${table.position} >= 0`),
   ],
 );
 
@@ -254,7 +338,15 @@ export const schoolsRelations = relations(schools, ({ one, many }) => ({
   city: one(cities, { fields: [schools.cityId], references: [cities.id] }),
   courses: many(courses),
   accommodations: many(accommodations),
+  images: many(schoolImages),
   memberships: many(schoolMemberships),
+}));
+
+export const schoolImagesRelations = relations(schoolImages, ({ one }) => ({
+  school: one(schools, {
+    fields: [schoolImages.schoolId],
+    references: [schools.id],
+  }),
 }));
 
 export const coursesRelations = relations(courses, ({ one }) => ({
