@@ -113,6 +113,31 @@ export type {
   AccommodationSummary,
 };
 
+/**
+ * Lowest amount per currency, sorted by currency code.
+ *
+ * The sort makes the output deterministic between requests. Nothing here
+ * compares or combines amounts ACROSS currencies, because there is no
+ * exchange rate in this system and the minor units differ per currency —
+ * a Kuwaiti dinar is 1000 fils, a Saudi riyal 100 halalas.
+ */
+function lowestPerCurrency(
+  rows: readonly { priceCurrency: string; priceAmountMinor: number }[],
+): SchoolPriceEntry[] {
+  const lowest = new Map<string, number>();
+
+  for (const row of rows) {
+    const current = lowest.get(row.priceCurrency);
+    if (current === undefined || row.priceAmountMinor < current) {
+      lowest.set(row.priceCurrency, row.priceAmountMinor);
+    }
+  }
+
+  return [...lowest.entries()]
+    .map(([currency, lowestPriceMinor]) => ({ currency, lowestPriceMinor }))
+    .sort((a, b) => a.currency.localeCompare(b.currency));
+}
+
 export class SchoolSearchService {
   /**
    * Search for published schools with optional filters.
@@ -514,6 +539,10 @@ export class SchoolSearchService {
       yearFounded: school.yearFounded,
       coverImageUrl: school.coverImageUrl,
       coverImageAlt: school.coverImageAlt,
+      // Derived from the courses already fetched above — no second query, and
+      // the same rule as search: one entry per currency, never a comparison
+      // between them.
+      prices: lowestPerCurrency(courseResults),
       images: imageResults satisfies SchoolImage[],
       courses: courseResults.map((c) => ({
         id: c.id,

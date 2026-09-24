@@ -68,6 +68,7 @@ const REQUIRED_DETAIL_KEYS: Record<keyof SchoolDetailResult, true> = {
   yearFounded: true,
   coverImageUrl: true,
   coverImageAlt: true,
+  prices: true,
   images: true,
   courses: true,
   accommodations: true,

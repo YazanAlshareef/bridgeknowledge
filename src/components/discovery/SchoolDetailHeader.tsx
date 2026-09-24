@@ -1,8 +1,8 @@
-import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
 
 import { AccreditationLine, MetaLine } from "./meta-line";
+import { PriceList } from "./price-list";
 
 export interface SchoolDetailHeaderProps {
   school: SchoolDetailResult;
@@ -39,14 +39,6 @@ export function SchoolDetailHeader({
     school.country.nameEn,
     school.country.nameAr,
   );
-  const lowestCourse = school.courses.reduce<
-    (typeof school.courses)[number] | null
-  >((lowest, course) => {
-    if (!lowest || course.priceAmountMinor < lowest.priceAmountMinor)
-      return course;
-    return lowest;
-  }, null);
-
   return (
     <header
       dir={direction(locale)}
@@ -147,13 +139,13 @@ export function SchoolDetailHeader({
             <span className="text-ink-muted block text-sm">
               {isAr ? "الرسوم تبدأ من" : "Tuition from"}
             </span>
-            <p className="text-ink mt-1 text-xl font-bold tabular-nums">
-              {formatMoney(
-                lowestCourse?.priceAmountMinor,
-                lowestCourse?.priceCurrency,
-                locale,
-              )}
-            </p>
+            {/*
+              One line per currency, from the service. This deliberately does
+              NOT reduce over `courses` to find a single cheapest price: that
+              comparison runs across currencies, and whichever currency loses
+              it disappears from the page.
+            */}
+            <PriceList prices={school.prices} locale={locale} />
             <span className="text-ink-muted mt-2 block text-sm">
               {isAr
                 ? `${school.courses.length} دورة متاحة`
