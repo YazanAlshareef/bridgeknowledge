@@ -51,6 +51,15 @@
 
     --bk-text: #eef1f5;
     --bk-text-muted: #9aa5b4;
+    /*
+     * "Inverted" means the opposite of the usual text colour for the surface
+     * it sits on, not "white". In dark mode --bk-primary is a light teal, so
+     * a label on it has to be DARK. Leaving this inheriting #ffffff from
+     * :root put a primary button's text at 1.86:1 — effectively unreadable —
+     * and 1.48:1 on hover. A dark teal rather than flat black so it belongs
+     * to the brand: 8.92:1 on primary, 11.22:1 on primary-hover.
+     */
+    --bk-text-inverted: #04231f;
 
     --bk-primary: #2dd4bf;
     --bk-primary-hover: #5eead4;
