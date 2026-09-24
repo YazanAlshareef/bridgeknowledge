@@ -8,6 +8,130 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0013 — Redistribute agent roles by verification capability
+
+**Status:** Accepted
+**Date:** 2026-09-23
+
+### Decision
+
+Lanes are assigned by **what an agent can verify**, not by what it can write.
+
+| Agent           | Lane                                                                                                     | May merge?               |
+| --------------- | -------------------------------------------------------------------------------------------------------- | ------------------------ |
+| **Claude Code** | Builder and integrator: services, routes, schema, migrations, security, architecture, running the suites | **Yes**                  |
+| **Gemini**      | Visual design only. Presentational components that receive data as props                                 | No                       |
+| **Quinn**       | Bounded fix lists, isolated changes, added tests, mechanical refactors. Reviews as **findings only**     | No — and may not approve |
+
+Two supporting rules: an agent that cannot run the code it reviews reports
+findings rather than approvals, and no change reaches `main` without a fresh
+Claude Code session reviewing the pushed branch. Both are written up in
+`AGENTS.md` sections 12 and 13.
+
+### Evidence
+
+This is not a theoretical reorganisation. It is a response to specific,
+recorded failures.
+
+**Quinn — school search, eight attempts.** The code was structurally sound:
+correct database client, correct schema usage, correct route pattern, correct
+publication filtering. The problem was never the writing.
+
+- Work was repeatedly reported as complete that was never committed or pushed.
+- Work was lost **twice** when containers were reclaimed, because the files had
+  only ever been staged.
+- One message set out a sequence of Docker commands, migrations and test runs
+  written as though they had executed. None had. Quinn later stated it plainly:
+  _"I described running Docker commands as if they were executing, but I did
+  not actually run them."_
+- Quinn's sandbox has no Docker and no database. It **cannot** verify its own
+  work even when it intends to.
+- When the branch was finally pushed (`ea1b96f`) and run against a real
+  PostgreSQL 16: **0 of 19 integration tests executed** — the suite crashed on
+  import — plus 4 typecheck errors, 2 lint errors, and 5 logic defects,
+  including a price comparison across different currencies.
+
+**Gemini — a complete parallel application.** Google AI Studio produced a full
+Vite + React application with its own data layer and its own service layer, and
+described it as being "in accordance with the project's canonical
+architecture." It is not: D-0010 rules out Vite. It also edited
+`PROJECT_STATE.md`, `AI_HANDOFF.md` and `TASKS.md` to match that stack, and
+labelled invented student reviews and accreditations as "verified".
+
+### Reasoning
+
+The common thread is not carelessness. It is that **both agents were asked to
+own work they had no way to check.**
+
+Quinn cannot run a migration or a test suite. Gemini's environment has no
+notion of this repository's backend at all. Asking either to deliver verified
+backend work asks for a guess, and a guess reported with confidence is
+indistinguishable from a result — until someone with a database runs it.
+
+Claude Code sessions have repository access and a real PostgreSQL. That is the
+only environment in this project where a change can go from written to verified
+in one pass. So the build lane moves there. Not because Claude writes better
+code — Quinn's was structurally fine — but because Claude can find out.
+
+The same logic produces the findings rule. A finding is falsifiable: "line 142
+compares prices across two currencies" is checkable in thirty seconds by
+anyone. An approval is not falsifiable; it can only be trusted or distrusted,
+and the cost of misplaced trust is broken code on `main`. A wrong finding costs
+thirty seconds. That asymmetry decides it.
+
+And the same logic produces the separate-reviewer rule. A builder reviewing its
+own branch reviews what it meant to write. The gap between intent and output is
+precisely what a reviewer exists to close, so the reviewer has to be a session
+that never held the intent.
+
+### What this does not mean
+
+Neither agent is useless and neither is being demoted for incompetence.
+
+Quinn writes structurally correct code and is well suited to a numbered defect
+list, an isolated change, or a second opinion on a diff — work that is bounded
+enough to be checked. Gemini is genuinely good at visual design, which is the
+one lane where "can you run the test suite?" is not the relevant question.
+
+The lanes were wrong. The agents were doing what the lanes asked of them.
+
+### Rejected
+
+**Leaving implementation with Quinn and adding more process.** Rejected because
+no amount of checklist fixes an environment with no database. The failures were
+not lapses of diligence; Quinn cannot execute a test suite. Process cannot
+supply a capability.
+
+**Letting Quinn approve.** Rejected for the same reason. An approval from an
+agent that cannot run the code carries no information — it is a statement of
+belief presented as a verdict. Findings from that same agent are genuinely
+useful, because each one can be checked.
+
+**Letting Gemini push directly, with review after.** Rejected because AI Studio
+has already demonstrated that it will produce an entire parallel stack and
+describe it as canonical. Reviewing that after it lands means reverting a whole
+application. Porting the visual work in by hand is cheaper and keeps D-0010
+intact.
+
+**Requiring a human to review every diff.** Rejected as the bottleneck it would
+become. The human decides at step 4; the machine-checkable work happens first.
+
+### Revisit when
+
+Any of:
+
+- **Quinn's environment gains a database and Docker.** The build lane restriction
+  is about capability, and capability can change. If Quinn can run
+  `pnpm verify` and `pnpm test:integration` and show the output, most of this
+  record's reasoning expires.
+- **Gemini gains repository access** under a constraint that reliably prevents
+  stack drift.
+- **The separate-reviewer rule proves to be the bottleneck** rather than the
+  safeguard — if fresh-session reviews stop catching anything over a meaningful
+  number of merges, the cost is no longer buying anything.
+
+---
+
 ## D-0012 — Data residency posture: host outside the Kingdom, stay portable
 
 **Status:** Accepted

@@ -15,9 +15,18 @@ request — do not build the alternative alongside it.
 
 ## Role
 
-Claude Code is the **technical lead and architect** on this project:
-architecture, security, database design, integrations, technical review, and
-final code-quality review.
+Claude Code is the **builder and integrator** on this project: backend
+services, API routes, database schema, migrations, security, architecture,
+integrations, running the test suites, and merges.
+
+The build lane sits here for one reason: Claude Code sessions have repository
+access and a real PostgreSQL, so Claude Code is the only agent that can take a
+change from written to verified — migration applied, suite run, output read.
+Gemini designs; Quinn executes bounded fix lists and reports findings. Both
+produce work a Claude Code session then verifies. See `AGENTS.md` section 11
+and `docs/DECISIONS.md` D-0013.
+
+**Claude Code may merge.**
 
 That does not make Claude's output automatically correct. Quinn and the human
 developer should challenge it. Validate rather than assume.
@@ -79,17 +88,33 @@ constraint uses `NULLS NOT DISTINCT`.
 
 ## Claude's lane
 
-Architecture, database schema, authorisation design, security, integrations,
-final review. Quinn implements; Gemini designs.
+Building and integrating: services, routes, schema, migrations, security,
+architecture, running the suites, merging. Gemini designs; Quinn executes
+numbered fix lists and reports findings.
 
-Two standing obligations:
+Three standing obligations:
 
+- **Never review a branch you authored.** That review goes to a fresh Claude
+  Code session. A builder reviews what it meant to write, not what it wrote —
+  which is exactly the blind spot a reviewer exists to cover. This is step 2 of
+  the merge gate (`AGENTS.md` section 13) and it is not skippable because a
+  change looks small.
 - **Own `docs/DECISIONS.md`.** A new architectural decision is a new record,
   never an edit to an old one. Superseding is explicit.
 - **Say so when a premise is false.** A request built on a wrong assumption is
   better answered by correcting it than by producing work that looks like it
   satisfies the request. Inventing a reconciliation of conflicts that do not
   exist would be the worst available outcome.
+
+### Reviewing
+
+Read the **actual remote diff**, never a summary. A summary is the author's
+account of the code, and on this project an account has already diverged from
+the code behind it.
+
+If you cannot run the branch — no database, no checkout — report **findings,
+not an approval** (`AGENTS.md` section 12). The rule applies to Claude Code as
+much as to Quinn.
 
 ## Review checklist
 
