@@ -7,6 +7,56 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-09-24 — Claude Code — Session hook installs plugins and third-party skills
+
+**AI:** Claude Code (builder and integrator)
+**Branch:** `claude/session-hook-plugins`
+
+A cloud session gets a fresh container, so plugins installed by hand vanish
+with it. The session-start hook now reinstalls them, which makes the set
+reproducible for anyone who opens a session on this repository.
+
+Five marketplaces, seven plugins, two plain skill repositories. `claude-council`
+is deliberately excluded — it needs API keys for five external providers and
+does nothing without them.
+
+### Non-fatal by design, and tested that way
+
+The hook exists to make the database usable. A GitHub outage or a renamed
+repository must not cost a session that would otherwise be fine, so every
+failure in this block warns and continues. The `ERR` trap is switched off for
+the duration and restored afterwards.
+
+That is a claim about failure behaviour, so it was tested rather than asserted:
+a non-existent plugin and a non-existent skill repository were injected, the
+hook run, and both produced a warning while every real entry still installed
+and the hook exited 0. Cold run and second run both exit 0; the skill step
+reports "already installed" on the second.
+
+### What the next AI should know
+
+1. **Plugins take effect in the NEXT session, skills immediately.** Plugins are
+   read at session start; a skill dropped into `~/.claude/skills/` is picked up
+   straight away. The hook says so in its own output, because the difference
+   is confusing when you are looking for a plugin that just installed.
+
+2. **Two plugins now hold `PreToolUse` hooks** — `headroom` and `claude-guard`.
+   Those run before every tool call. Neither has been audited here.
+
+3. **Two plugins hold `Stop` hooks** — `claude-taskmaster` and, when enabled,
+   `claude-council`. `unlazy` ships one too, uninstalled. More than one thing
+   deciding when a turn ends is worth testing deliberately before trusting it
+   on long work.
+
+4. **Roughly 3.1k tokens are added to every session** by the enabled set,
+   before anything is invoked.
+
+5. This pins the repository's startup to five third-party GitHub repositories.
+   The human developer asked for all of them after the trade-off was put to
+   them. `claude plugin disable <name>` reverses any of it.
+
+---
+
 ## 2026-09-24 — Claude Code — School search and discovery UI reconciled
 
 **AI:** Claude Code (builder and integrator)

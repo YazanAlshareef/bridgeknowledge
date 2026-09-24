@@ -45,6 +45,8 @@ readonly PROJECT_DIR
 step() { printf '\n[session-start] %s\n' "$*" >&2; }
 info() { printf '[session-start]   %s\n' "$*" >&2; }
 
+warn() { printf '[session-start]   ! %s\n' "$*" >&2; }
+
 die() {
   printf '\n' >&2
   printf '========================================================================\n' >&2
@@ -240,6 +242,102 @@ run_migrations() {
   info "Migrations applied."
 }
 
+# --- 6. Plugins and third-party skills ----------------------------------
+#
+# A cloud session gets a fresh container, so anything installed by hand is
+# gone the next time one starts. These are reinstalled here instead.
+#
+# DELIBERATELY NON-FATAL. The database work above is what this hook exists
+# for; a GitHub outage or a renamed repository must not cost you a session
+# that would otherwise be fine. Every failure here warns and moves on.
+
+readonly PLUGIN_MARKETPLACES=(
+  "obra/superpowers"
+  "headroomlabs-ai/headroom"
+  "nextlevelbuilder/ui-ux-pro-max-skill"
+  "hex/claude-marketplace"
+  "rebelytics/one-skill-to-rule-them-all"
+)
+
+# claude-council is deliberately absent: it needs API keys for five external
+# providers and does nothing without them.
+readonly PLUGINS=(
+  "superpowers@superpowers-dev"
+  "ui-ux-pro-max@ui-ux-pro-max-skill"
+  "headroom@headroom-marketplace"
+  "claude-guard@hex-plugins"
+  "claude-taskmaster@hex-plugins"
+  "claude-release@hex-plugins"
+  "task-observer@one-skill-to-rule-them-all"
+)
+
+# Plain skill repositories — no marketplace manifest, so `plugin install`
+# cannot reach them. Format: "<repo> <path within repo> <installed name>".
+readonly SKILL_REPOS=(
+  "Leonxlnx/unlazy . unlazy"
+  "vercel-labs/skills skills/find-skills find-skills"
+)
+
+readonly SKILLS_DIR="${HOME}/.claude/skills"
+
+install_plugins() {
+  step "Installing plugins and third-party skills"
+
+  if ! command -v claude >/dev/null 2>&1; then
+    warn "The claude CLI is not on PATH — skipping plugins."
+    return 0
+  fi
+
+  # The ERR trap would turn any failure below into a dead session. Off for
+  # this block only; restored on the way out.
+  trap - ERR
+
+  local m p
+  for m in "${PLUGIN_MARKETPLACES[@]}"; do
+    if timeout 180 claude plugin marketplace add "$m" >/dev/null 2>&1; then
+      info "marketplace: $m"
+    else
+      # Already present is the common case and is not a problem.
+      info "marketplace: $m (already added, or unreachable)"
+    fi
+  done
+
+  for p in "${PLUGINS[@]}"; do
+    if timeout 300 claude plugin install "$p" >/dev/null 2>&1; then
+      info "plugin: $p"
+    else
+      warn "plugin: $p FAILED — continuing without it."
+    fi
+  done
+
+  mkdir -p "$SKILLS_DIR"
+  local entry repo subpath name tmp
+  for entry in "${SKILL_REPOS[@]}"; do
+    read -r repo subpath name <<<"$entry"
+
+    if [ -d "${SKILLS_DIR}/${name}" ]; then
+      info "skill: $name (already installed)"
+      continue
+    fi
+
+    tmp="$(mktemp -d)"
+    if timeout 180 git clone --depth 1 --quiet "https://github.com/${repo}" "$tmp" 2>/dev/null \
+      && [ -f "${tmp}/${subpath}/SKILL.md" ]; then
+      cp -r "${tmp}/${subpath}" "${SKILLS_DIR}/${name}"
+      # History, tests and research notes are dead weight in a skill folder.
+      rm -rf "${SKILLS_DIR}/${name}/.git" "${SKILLS_DIR}/${name}/tests" \
+        "${SKILLS_DIR}/${name}/research"
+      info "skill: $name"
+    else
+      warn "skill: $name FAILED — continuing without it."
+    fi
+    rm -rf "$tmp"
+  done
+
+  trap 'on_error $LINENO' ERR
+  info "Plugins take effect in the NEXT session; skills are available immediately."
+}
+
 # --- Run ----------------------------------------------------------------
 
 start_postgres
@@ -247,5 +345,6 @@ provision_database
 ensure_env_local
 install_dependencies
 run_migrations
+install_plugins
 
 step "Ready. \`pnpm test:integration\` will now run against ${DB_HOST}:${DB_PORT}/${DB_NAME}."
