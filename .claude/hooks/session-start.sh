@@ -1,0 +1,251 @@
+#!/usr/bin/env bash
+#
+# SessionStart hook — Bridge Knowledge
+#
+# Brings a fresh Claude Code on the web container to the point where
+# `pnpm test:integration` works without anyone starting a database by hand:
+#
+#   1. start the pre-installed PostgreSQL 16 cluster (no Docker in the web
+#      container, so docker-compose.yml is not an option there)
+#   2. create the role and database that .env.example points at
+#   3. copy .env.example to .env.local if it is not already there
+#   4. pnpm install
+#   5. pnpm db:migrate
+#
+# Every step is idempotent, and the script never touches a PostgreSQL that is
+# already accepting connections — it uses it as-is.
+#
+# It is deliberately noisy on failure. A half-configured container that looks
+# healthy is worse than one that stops and says why.
+
+# -E so the ERR trap fires inside functions too, not just at the top level.
+set -Eeuo pipefail
+
+# --- Credentials --------------------------------------------------------
+# These mirror .env.example and docker-compose.yml. They are local-only
+# development values and are not secrets; see the header of .env.example.
+readonly DB_ROLE="bridgeknowledge"
+readonly DB_PASSWORD="local_dev_only"
+readonly DB_NAME="bridgeknowledge"
+readonly DB_HOST="127.0.0.1"
+readonly DB_PORT="5432"
+
+readonly PG_VERSION="16"
+readonly PG_CLUSTER="main"
+readonly PG_BIN="/usr/lib/postgresql/${PG_VERSION}/bin"
+
+PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+readonly PROJECT_DIR
+
+# --- Output -------------------------------------------------------------
+# Everything goes to stderr. A SessionStart hook's stdout is reserved for the
+# JSON control channel, and writing prose there is how a hook ends up silently
+# ignored.
+
+step() { printf '\n[session-start] %s\n' "$*" >&2; }
+info() { printf '[session-start]   %s\n' "$*" >&2; }
+
+die() {
+  printf '\n' >&2
+  printf '========================================================================\n' >&2
+  printf 'SESSION START HOOK FAILED\n' >&2
+  printf '========================================================================\n' >&2
+  printf '%s\n' "$*" >&2
+  printf '\n' >&2
+  printf 'The container is NOT ready. `pnpm test:integration` will fail until\n' >&2
+  printf 'this is resolved. Re-run manually to reproduce:\n' >&2
+  printf '\n' >&2
+  printf '  CLAUDE_CODE_REMOTE=true ./.claude/hooks/session-start.sh\n' >&2
+  printf '========================================================================\n' >&2
+  exit 1
+}
+
+on_error() {
+  local exit_code=$? line=$1
+  die "Unhandled failure at ${BASH_SOURCE[0]}:${line} (exit ${exit_code}).
+Command: ${BASH_COMMAND}"
+}
+trap 'on_error $LINENO' ERR
+
+# --- Guards -------------------------------------------------------------
+# CI provisions its own PostgreSQL service and its own environment. Running
+# this there would fight the workflow rather than help it.
+if [ -n "${CI:-}" ] || [ -n "${GITHUB_ACTIONS:-}" ]; then
+  info "CI detected — nothing to do."
+  exit 0
+fi
+
+# Only the web container is ours to set up. A developer's own machine has its
+# own PostgreSQL, its own ports and its own .env.local, and this script has no
+# business reaching into any of them. Set BK_SESSION_HOOK_FORCE=1 to opt in.
+if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ] && [ "${BK_SESSION_HOOK_FORCE:-}" != "1" ]; then
+  info "Not a Claude Code on the web session — skipping."
+  info "Run with BK_SESSION_HOOK_FORCE=1 to force it locally."
+  exit 0
+fi
+
+cd "$PROJECT_DIR"
+
+# --- 1. PostgreSQL ------------------------------------------------------
+
+postgres_is_up() {
+  pg_isready --host="$DB_HOST" --port="$DB_PORT" --quiet 2>/dev/null
+}
+
+start_postgres() {
+  step "Starting PostgreSQL ${PG_VERSION}"
+
+  if postgres_is_up; then
+    info "Already accepting connections on ${DB_HOST}:${DB_PORT} — leaving it alone."
+    return 0
+  fi
+
+  [ -d "$PG_BIN" ] || die "PostgreSQL ${PG_VERSION} is not installed at ${PG_BIN}.
+This hook expects the pre-installed server in the Claude Code web image.
+On a machine without it, start your own PostgreSQL 15+ on ${DB_HOST}:${DB_PORT}
+(\`docker compose up -d\` does this) before opening a session."
+
+  command -v pg_ctlcluster >/dev/null 2>&1 \
+    || die "pg_ctlcluster is missing, so the Debian cluster tools are not available.
+Cannot start PostgreSQL ${PG_VERSION} automatically."
+
+  # `pg_createcluster` initialises the data directory. The image ships a
+  # cluster already, so this is a fallback rather than the normal path.
+  if ! pg_lsclusters --no-header 2>/dev/null | awk '{print $1, $2}' \
+    | grep -qx "${PG_VERSION} ${PG_CLUSTER}"; then
+    info "No ${PG_VERSION}/${PG_CLUSTER} cluster — creating it."
+    pg_createcluster --port="$DB_PORT" "$PG_VERSION" "$PG_CLUSTER" >&2
+  fi
+
+  info "Starting cluster ${PG_VERSION}/${PG_CLUSTER}."
+  # `start` on a running cluster exits non-zero, which the ERR trap would turn
+  # into a failure; we already know it is down.
+  pg_ctlcluster "$PG_VERSION" "$PG_CLUSTER" start >&2
+
+  # pg_ctlcluster returns before the server finishes recovery.
+  local waited=0
+  while ! postgres_is_up; do
+    [ "$waited" -lt 30 ] || die "PostgreSQL did not accept connections within 30s.
+Cluster log: /var/log/postgresql/postgresql-${PG_VERSION}-${PG_CLUSTER}.log"
+    sleep 1
+    waited=$((waited + 1))
+  done
+
+  info "Accepting connections on ${DB_HOST}:${DB_PORT}."
+}
+
+# --- 2. Role and database ----------------------------------------------
+
+# psql as a superuser over the local socket. As root that means becoming the
+# `postgres` OS user, which peer authentication maps to the superuser.
+psql_super() {
+  if [ "$(id -u)" -eq 0 ]; then
+    runuser -u postgres -- psql --no-psqlrc --port="$DB_PORT" "$@"
+  else
+    psql --no-psqlrc --port="$DB_PORT" --username=postgres --dbname=postgres "$@"
+  fi
+}
+
+app_can_connect() {
+  PGPASSWORD="$DB_PASSWORD" psql --no-psqlrc \
+    --host="$DB_HOST" --port="$DB_PORT" \
+    --username="$DB_ROLE" --dbname="$DB_NAME" \
+    --quiet --tuples-only --command='SELECT 1' >/dev/null 2>&1
+}
+
+provision_database() {
+  step "Provisioning role '${DB_ROLE}' and database '${DB_NAME}'"
+
+  if app_can_connect; then
+    info "Role and database already usable — nothing to create."
+    return 0
+  fi
+
+  command -v runuser >/dev/null 2>&1 || [ "$(id -u)" -ne 0 ] \
+    || die "runuser is not available, so this script cannot reach PostgreSQL as a superuser."
+
+  psql_super --quiet --command="SELECT 1" >/dev/null 2>&1 \
+    || die "Cannot connect to PostgreSQL as a superuser on port ${DB_PORT}.
+A PostgreSQL is running there, but this script has no administrative access to
+it, so it will not guess. Create the role and database by hand:
+
+  CREATE ROLE ${DB_ROLE} LOGIN PASSWORD '${DB_PASSWORD}';
+  CREATE DATABASE ${DB_NAME} OWNER ${DB_ROLE};"
+
+  # CREATE ROLE has no IF NOT EXISTS. An existing role is left untouched
+  # rather than having its password reset underneath whoever else uses it.
+  if [ "$(psql_super --tuples-only --no-align \
+    --command="SELECT 1 FROM pg_roles WHERE rolname = '${DB_ROLE}'")" != "1" ]; then
+    info "Creating role '${DB_ROLE}'."
+    psql_super --quiet --command="CREATE ROLE ${DB_ROLE} LOGIN PASSWORD '${DB_PASSWORD}'" >&2
+  else
+    info "Role '${DB_ROLE}' already exists."
+  fi
+
+  if [ "$(psql_super --tuples-only --no-align \
+    --command="SELECT 1 FROM pg_database WHERE datname = '${DB_NAME}'")" != "1" ]; then
+    info "Creating database '${DB_NAME}'."
+    psql_super --quiet --command="CREATE DATABASE ${DB_NAME} OWNER ${DB_ROLE}" >&2
+  else
+    info "Database '${DB_NAME}' already exists."
+  fi
+
+  app_can_connect || die "Created the role and database, but '${DB_ROLE}' still cannot connect to
+'${DB_NAME}' on ${DB_HOST}:${DB_PORT}.
+
+The most likely cause is a pre-existing role of the same name with a different
+password, which this script will not overwrite. Fix it with:
+
+  ALTER ROLE ${DB_ROLE} WITH LOGIN PASSWORD '${DB_PASSWORD}';"
+
+  info "Role and database ready."
+}
+
+# --- 3. .env.local ------------------------------------------------------
+
+ensure_env_local() {
+  step "Checking .env.local"
+
+  if [ -f .env.local ]; then
+    info ".env.local exists — left as-is."
+    return 0
+  fi
+
+  [ -f .env.example ] || die ".env.example is missing, so .env.local cannot be created."
+
+  cp .env.example .env.local
+  info "Copied .env.example to .env.local."
+}
+
+# --- 4. Dependencies ----------------------------------------------------
+
+install_dependencies() {
+  step "Installing dependencies"
+
+  command -v pnpm >/dev/null 2>&1 \
+    || die "pnpm is not on PATH. This project pins pnpm via packageManager in package.json;
+enable it with \`corepack enable\`."
+
+  # Not --frozen-lockfile: the container image is cached after this hook runs,
+  # so a warm install is the common case and should stay cheap.
+  pnpm install >&2
+  info "Dependencies installed."
+}
+
+# --- 5. Migrations ------------------------------------------------------
+
+run_migrations() {
+  step "Applying migrations"
+  pnpm db:migrate >&2
+  info "Migrations applied."
+}
+
+# --- Run ----------------------------------------------------------------
+
+start_postgres
+provision_database
+ensure_env_local
+install_dependencies
+run_migrations
+
+step "Ready. \`pnpm test:integration\` will now run against ${DB_HOST}:${DB_PORT}/${DB_NAME}."
