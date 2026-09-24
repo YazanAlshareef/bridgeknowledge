@@ -85,40 +85,35 @@ pushed branch — a builder may not review its own work.
 The full evidence is in `docs/DECISIONS.md` D-0013. Neither agent is being
 demoted for incompetence; the lanes were wrong.
 
-## School search and discovery UI — fixed, awaiting review
+## School search and discovery UI — merged
 
-`claude/reconcile-price-shape`. Merges `claude/discovery-components` and
-`ai/quinn-school-search` and fixes what the combination exposed. **Not merged**
-— written by a Claude Code session, so it needs review by a different one
-(`AGENTS.md` section 13).
+On `main`. The first user-facing feature in the repository.
 
-Verified by execution against PostgreSQL 16:
+- `GET /api/v1/schools` — search with filters for name, country, city, course
+  type, price, currency and duration; pagination with a hard server-side cap.
+- `GET /api/v1/schools/[slug]` — school detail with published courses,
+  accommodations, a cover image and a gallery.
+- Ten presentational components under `src/components/discovery/`, receiving
+  all data as props.
+- School images in the schema, with alt text required by a check constraint.
+- Per-currency prices: a school prices in as many currencies as it offers, and
+  nothing in the system compares amounts across them.
 
-- `pnpm verify` passes — format, lint, typecheck, 62 unit tests, build.
-- `pnpm test:integration` passes **52/52** on a clean database and again on a
-  seeded one, twice in a row.
-- `SchoolCard` rendered and its markup asserted, not read.
+**Verified on `main` by execution:** `pnpm verify` exit 0 (format, lint,
+typecheck, 62 unit tests, build); `pnpm test:integration` 52/52 against
+PostgreSQL 16, on a clean database and again on a seeded one.
 
-Three defects were found only by running the merged tree, and each had passed
-every check on its own branch:
+Three defects were found only by merging the two branches together, each of
+which had passed every check in isolation. They are recorded in
+`docs/AI_HANDOFF.md`; the one worth repeating here is that an unparenthesised
+`OR` in the duration filter detached its predicate from the surrounding
+conjunction and returned a school whose only course was a **draft**. That is a
+publication-status bypass, and it survived two prior reviews because nothing
+had run the query against a database that contained such a school.
 
-- **One shape, two definitions.** `SchoolSearchResult` existed in both
-  `school-search.types.ts` (`lowestPriceMinor`) and the service (`prices[]`).
-  The UI imported one, the API returned the other, and every price would have
-  rendered blank with a fully green build. There is now one definition.
-  Unifying it also revealed that search never selected the cover image and the
-  detail endpoint never fetched the gallery.
-- **A publication-status bypass.** `minDuration` interpolated
-  `maxWeeks IS NULL OR maxWeeks >= n` without parentheses. AND binds tighter
-  than OR, so the second branch escaped the conjunction and dropped both the
-  published check and the school match. A school whose only course was a draft
-  was returned. Fixed, with a regression test confirmed to fail without the fix.
-- **The integration suite could not run in CI.** Its fixture reused `gb/london`
-  and `sa/riyadh`, which the seed already owns, and `onConflictDoNothing()`
-  swallowed the collision. CI seeds before it tests, so 29 tests never ran
-  there. Fixtures now use ISO user-assigned country codes and `bk-test-` slugs.
-
-Quinn's service structure was kept throughout. This was a fix, not a rewrite.
+**Still not authenticated.** These endpoints are public by design — a
+catalogue must be browsable before registration — and every query filters to
+`published`. Nothing else is reachable.
 
 Separately: **`project-bootstrap-setup-350c8` must not be merged.** It
 overwrites `AGENTS.md`, `CLAUDE.md` and all of `docs/` with a parallel

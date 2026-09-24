@@ -6,6 +6,11 @@
 
 ## Completed
 
+- [x] **School search and discovery UI** — service, `GET /api/v1/schools`,
+      `GET /api/v1/schools/[slug]`, ten presentational components, school
+      images with required alt text, per-currency prices. 52 integration tests
+      against real PostgreSQL, clean and seeded.
+
 **Project bootstrap** (Claude Code, 2026-09-23)
 
 - [x] Inspected the repository; preserved the existing `README.md` and `.gitattributes`
@@ -35,10 +40,9 @@
 
 ## In progress
 
-- [ ] **School search and discovery UI** — `claude/reconcile-price-shape`.
-      Service, both API routes, the discovery components, school images and
-      per-currency prices. Green on a clean and a seeded database. Waiting on
-      review by a Claude Code session other than the one that wrote it.
+Nothing. School search and the discovery UI are merged; authentication is the
+next piece of work and it is a decision already made (D-0011), not a blocked
+one.
 
 ---
 
