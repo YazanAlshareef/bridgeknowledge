@@ -1,0 +1,549 @@
+import { and, eq, gte, ilike, inArray, lte, sql } from "drizzle-orm";
+
+import { db } from "@/server/db/client";
+import {
+  schools,
+  courses,
+  cities,
+  countries,
+  accommodations,
+} from "@/server/db/schema";
+import type { CourseType, PublicationStatus } from "@/server/domain/enums";
+import { COURSE_TYPES } from "@/server/domain/enums";
+import { type Actor } from "@/server/auth/context";
+import { notFound, validationFailed } from "@/server/errors";
+import { z } from "zod";
+
+/** Hard maximum page size enforced server-side (also a Zod upper bound). */
+const MAX_PAGE_SIZE = 50;
+const DEFAULT_PAGE_SIZE = 20;
+
+/**
+ * School search query parameters with strict Zod validation.
+ * All filtering is server-side; published schools only.
+ *
+ * - `.strict()` rejects unknown query parameters outright.
+ * - Numeric parameters are coerced and validated as bounded integers, so
+ *   garbage like `page=abc` returns a 400 instead of silently becoming 1.
+ * - `currency` is REQUIRED whenever `minPrice` or `maxPrice` is present:
+ *   prices are stored in per-currency minor units and there is no exchange
+ *   rate service yet, so comparing amounts without an explicit currency would
+ *   compare SAR minor units against GBP minor units.
+ */
+const MIN_PAGE_SIZE = 1;
+const MAX_PAGES = 10_000;
+const MAX_PRICE_MINOR = 1_000_000_000; // 10 million in major units — sanity bound
+const MAX_DURATION_WEEKS = 520; // 10 years — sanity bound
+
+const schoolSearchParamsSchema = z
+  .object({
+    page: z.coerce.number().int().min(1).max(MAX_PAGES).default(1),
+    pageSize: z.coerce.number().int().min(MIN_PAGE_SIZE).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+    name: z.string().min(1).max(200).optional(),
+    country: z.string().length(2).optional(),
+    city: z.string().min(1).max(100).optional(),
+    courseType: z.enum(COURSE_TYPES).optional(),
+    minPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
+    maxPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
+    currency: z.string().length(3).optional(),
+    minDuration: z.coerce.number().int().min(1).max(MAX_DURATION_WEEKS).optional(),
+    maxDuration: z.coerce.number().int().min(1).max(MAX_DURATION_WEEKS).optional(),
+  })
+  .strict()
+  .refine((p) => (p.minPrice === undefined && p.maxPrice === undefined) || p.currency !== undefined, {
+    message: "currency is required when minPrice or maxPrice is provided",
+    path: ["currency"],
+  });
+
+type SchoolSearchQuery = z.infer<typeof schoolSearchParamsSchema>;
+
+/**
+ * One price entry per currency the school has published courses in.
+ */
+export interface SchoolPriceEntry {
+  currency: string;
+  lowestPriceMinor: number;
+}
+
+export interface SchoolSearchResult {
+  id: string;
+  slug: string;
+  name: string;
+  city: {
+    id: string;
+    nameEn: string | null;
+    nameAr: string | null;
+    slug: string;
+  };
+  country: {
+    code: string;
+    nameEn: string;
+    nameAr: string | null;
+    slug: string;
+  };
+  summary: string | null;
+  accreditations: string[];
+  yearFounded: number | null;
+  /**
+   * Lowest published-course price per currency, sorted by currency code.
+   * Amounts are minor units within their own currency and are never compared
+   * or combined across currencies.
+   */
+  prices: SchoolPriceEntry[];
+  /** Total published courses for the school, counted once. */
+  activeCourseCount: number;
+}
+
+export interface SchoolDetailResult {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  websiteUrl: string | null;
+  city: {
+    id: string;
+    nameEn: string | null;
+    nameAr: string | null;
+    slug: string;
+  };
+  country: {
+    code: string;
+    nameEn: string;
+    nameAr: string | null;
+    slug: string;
+  };
+  summary: string | null;
+  accreditations: string[];
+  yearFounded: number | null;
+  courses: Array<{
+    id: string;
+    slug: string;
+    name: string;
+    courseType: string;
+    description: string | null;
+    lessonsPerWeek: number | null;
+    minWeeks: number;
+    maxWeeks: number | null;
+    minAge: number | null;
+    maxAge: number | null;
+    minEnglishLevel: string | null;
+    priceAmountMinor: number;
+    priceCurrency: string;
+    priceUnit: string;
+    enrolmentFeeMinor: number;
+  }>;
+  accommodations: Array<{
+    id: string;
+    name: string;
+    accommodationType: string;
+    description: string | null;
+    priceAmountMinor: number;
+    priceCurrency: string;
+    priceUnit: string;
+    isFemaleOnly: boolean;
+    isMaleOnly: boolean;
+  }>;
+}
+
+export interface PaginatedResult<T> {
+  data: T[];
+  pagination: {
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    itemsPerPage: number;
+  };
+}
+
+export class SchoolSearchService {
+  /**
+   * Search for published schools with optional filters.
+   * Returns exactly ONE row per school, and only schools that have at least
+   * one published course. The same WHERE clause drives both the count query
+   * and the data query, so `totalItems` always equals the number of rows you
+   * get when paging through all results.
+   *
+   * Price handling: a school may offer courses in several currencies. There
+   * is no exchange-rate service, so amounts are never compared or aggregated
+   * across currencies. `prices` lists the lowest published price PER CURRENCY
+   * over ALL of the school's published courses, sorted by currency code.
+   *
+   * @param actor  Who is making the request. The public school catalogue is
+   *               deliberately readable by anonymous visitors — school and
+   *               course listings are marketing content that must be visible
+   *               before a user registers. Only `published`/`active` records
+   *               are ever returned, so no privileged data leaks to anonymous
+   *               callers. Draft/archived content requires an authenticated
+   *               school/admin surface, which is not this endpoint.
+   */
+  async search(
+    actor: Actor,
+    params: unknown,
+  ): Promise<PaginatedResult<SchoolSearchResult>> {
+    // Public catalogue: anonymous access is allowed by design — see the
+    // rationale on this method's doc comment. No ownership check applies
+    // because only `published` records are ever returned here.
+    void actor;
+
+    const parsed = this.validateParams(params);
+
+    const pageSize = parsed.pageSize;
+    const page = parsed.page;
+    const offset = (page - 1) * pageSize;
+
+    // All filters are combined into ONE shared WHERE clause over `schools`.
+    // The same clause drives both the count query and the data query, so
+    // totalItems always equals the number of rows you get by paging through
+    // all results. Course-level criteria use EXISTS subqueries, which cannot
+    // duplicate a school no matter how many matching courses it has.
+    const conditions = [eq(schools.status, "published" satisfies PublicationStatus)];
+
+    if (parsed.name) {
+      conditions.push(ilike(schools.name, `%${parsed.name}%`));
+    }
+
+    // Country filter (school -> city -> country relationship).
+    if (parsed.country) {
+      conditions.push(
+        sql`exists (select 1 from ${cities}
+                      inner join ${countries} on ${eq(cities.countryCode, countries.code)}
+                     where ${eq(cities.id, schools.cityId)}
+                       and ${eq(countries.code, parsed.country.toLowerCase())})`,
+      );
+    }
+
+    // City filter (by slug).
+    if (parsed.city) {
+      conditions.push(
+        sql`exists (select 1 from ${cities}
+                     where ${eq(cities.id, schools.cityId)}
+                       and ${ilike(cities.slug, parsed.city.toLowerCase())})`,
+      );
+    }
+
+    // Course-level filters. Each restricts to schools having at least one
+    // PUBLISHED course satisfying ALL of the requested course criteria.
+    const courseConditions = [];
+
+    if (parsed.courseType) {
+      // Validated against the canonical COURSE_TYPES enum by Zod, so it is
+      // safe to compare directly against the Postgres enum column.
+      courseConditions.push(eq(courses.courseType, parsed.courseType satisfies CourseType));
+    }
+
+    // Currency filters on its own: a school qualifies if it has at least one
+    // published course priced in that currency, even without price bounds.
+    if (parsed.currency) {
+      courseConditions.push(eq(courses.priceCurrency, parsed.currency.toUpperCase()));
+    }
+
+    // Price bounds apply WITHIN the requested currency only (Zod requires
+    // currency whenever a price bound is present). Amounts are never compared
+    // across currencies.
+    if (parsed.minPrice !== undefined) {
+      courseConditions.push(gte(courses.priceAmountMinor, parsed.minPrice));
+    }
+    if (parsed.maxPrice !== undefined) {
+      courseConditions.push(lte(courses.priceAmountMinor, parsed.maxPrice));
+    }
+
+    // Duration overlap: the course can accommodate the requested window.
+    if (parsed.minDuration !== undefined) {
+      courseConditions.push(
+        sql`${courses.maxWeeks} IS NULL OR ${courses.maxWeeks} >= ${parsed.minDuration}`,
+      );
+    }
+    if (parsed.maxDuration !== undefined) {
+      courseConditions.push(sql`${courses.minWeeks} <= ${parsed.maxDuration}`);
+    }
+
+    // Baseline: every catalogue entry needs at least one published course —
+    // a published school with zero published courses is neither returned nor
+    // counted. With extra course criteria, it needs one course satisfying all
+    // of them.
+    conditions.push(
+      sql`exists (select 1 from ${courses} where ${and(
+        eq(courses.status, "published" satisfies PublicationStatus),
+        eq(courses.schoolId, schools.id),
+        ...courseConditions,
+      )})`,
+    );
+
+    const whereClause = and(...conditions);
+
+    // Count: one row per qualifying school.
+    const countResult = await db()
+      .select({ count: sql<number>`count(*)` })
+      .from(schools)
+      .where(whereClause);
+
+    const totalItems = Number(countResult[0]?.count ?? 0);
+    const totalPages = Math.ceil(totalItems / pageSize);
+
+    if (totalItems === 0) {
+      return {
+        data: [],
+        pagination: { currentPage: page, totalPages: 0, totalItems: 0, itemsPerPage: pageSize },
+      };
+    }
+
+    // Data: exactly one row per school. No join fan-out onto courses — the
+    // published-course count lives in a correlated subquery.
+    const schoolRows = await db()
+      .select({
+        id: schools.id,
+        slug: schools.slug,
+        name: schools.name,
+        summary: schools.summary,
+        accreditations: schools.accreditations,
+        yearFounded: schools.yearFounded,
+        cityId: schools.cityId,
+        cityNameEn: cities.nameEn,
+        cityNameAr: cities.nameAr,
+        citySlug: cities.slug,
+        countryCode: countries.code,
+        countryNameEn: countries.nameEn,
+        countryNameAr: countries.nameAr,
+        countrySlug: countries.slug,
+        activeCourseCount: sql<number>`(
+          select count(*)::int from ${courses}
+           where ${eq(courses.schoolId, schools.id)}
+             and ${eq(courses.status, "published" satisfies PublicationStatus)}
+        )`.mapWith(Number),
+      })
+      .from(schools)
+      .innerJoin(cities, eq(schools.cityId, cities.id))
+      .innerJoin(countries, eq(cities.countryCode, countries.code))
+      .where(whereClause)
+      .orderBy(schools.name, schools.id)
+      .limit(pageSize)
+      .offset(offset);
+
+    // Per-currency lowest prices for the schools on this page only. Grouping
+    // happens here — never in the main query — so a school teaching in two
+    // currencies yields ONE row with TWO price entries. Amounts stay grouped
+    // by currency and are never combined across currencies.
+    const pageSchoolIds = schoolRows.map((r) => r.id);
+    const priceRows = await db()
+      .select({
+        schoolId: courses.schoolId,
+        currency: courses.priceCurrency,
+        lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(Number),
+      })
+      .from(courses)
+      .where(
+        and(
+          eq(courses.status, "published" satisfies PublicationStatus),
+          inArray(courses.schoolId, pageSchoolIds),
+        ),
+      )
+      .groupBy(courses.schoolId, courses.priceCurrency);
+
+    const pricesBySchool = new Map<string, SchoolPriceEntry[]>();
+    for (const row of priceRows) {
+      const list = pricesBySchool.get(row.schoolId) ?? [];
+      list.push({ currency: row.currency, lowestPriceMinor: row.lowestPriceMinor });
+      pricesBySchool.set(row.schoolId, list);
+    }
+
+    const data: SchoolSearchResult[] = schoolRows.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      city: {
+        id: row.cityId,
+        nameEn: row.cityNameEn,
+        nameAr: row.cityNameAr,
+        slug: row.citySlug,
+      },
+      country: {
+        code: row.countryCode,
+        nameEn: row.countryNameEn,
+        nameAr: row.countryNameAr,
+        slug: row.countrySlug,
+      },
+      summary: row.summary,
+      accreditations: row.accreditations ?? [],
+      yearFounded: row.yearFounded,
+      // Sorted by currency code so output is deterministic.
+      prices: (pricesBySchool.get(row.id) ?? []).sort((a, b) =>
+        a.currency.localeCompare(b.currency),
+      ),
+      activeCourseCount: Number(row.activeCourseCount),
+    }));
+
+    return {
+      data,
+      pagination: {
+        currentPage: page,
+        totalPages,
+        totalItems,
+        itemsPerPage: pageSize,
+      },
+    };
+  }
+
+  /**
+   * Get detailed information about a specific school by its slug.
+   * Only returns published schools with their published courses.
+   *
+   * @param actor  Who is making the request. Same rationale as `search`:
+   *               published school pages are public catalogue content, so an
+   *               anonymous Actor is allowed. Draft/archived schools return
+   *               404 regardless of Actor here; privileged access will live
+   *               on dedicated school/admin surfaces.
+   */
+  async getBySlug(actor: Actor, slug: string): Promise<SchoolDetailResult> {
+    // Public catalogue: any Actor (including anonymous) may read it.
+    void actor;
+
+    if (!slug || slug.trim().length === 0) {
+      throw validationFailed("School slug is required");
+    }
+
+    // Fetch school with city and country
+    const schoolResult = await db()
+      .select({
+        id: schools.id,
+        slug: schools.slug,
+        name: schools.name,
+        description: schools.description,
+        websiteUrl: schools.websiteUrl,
+        summary: schools.summary,
+        accreditations: schools.accreditations,
+        yearFounded: schools.yearFounded,
+        cityId: schools.cityId,
+        countryCode: cities.countryCode,
+        cityNameEn: cities.nameEn,
+        cityNameAr: cities.nameAr,
+        citySlug: cities.slug,
+        countryNameEn: countries.nameEn,
+        countryNameAr: countries.nameAr,
+        countrySlug: countries.slug,
+      })
+      .from(schools)
+      .innerJoin(cities, eq(schools.cityId, cities.id))
+      .innerJoin(countries, eq(cities.countryCode, countries.code))
+      .where(and(eq(schools.slug, slug), eq(schools.status, "published" as PublicationStatus)))
+      .limit(1);
+
+    if (schoolResult.length === 0) {
+      throw notFound(`School "${slug}" not found`);
+    }
+
+    const school = schoolResult[0];
+
+    // Fetch published courses for this school
+    const courseResults = await db()
+      .select({
+        id: courses.id,
+        slug: courses.slug,
+        name: courses.name,
+        courseType: courses.courseType,
+        description: courses.description,
+        lessonsPerWeek: courses.lessonsPerWeek,
+        minWeeks: courses.minWeeks,
+        maxWeeks: courses.maxWeeks,
+        minAge: courses.minAge,
+        maxAge: courses.maxAge,
+        minEnglishLevel: courses.minEnglishLevel,
+        priceAmountMinor: courses.priceAmountMinor,
+        priceCurrency: courses.priceCurrency,
+        priceUnit: courses.priceUnit,
+        enrolmentFeeMinor: courses.enrolmentFeeMinor,
+      })
+      .from(courses)
+      .where(
+        and(
+          eq(courses.schoolId, school.id),
+          eq(courses.status, "published" as PublicationStatus),
+        ),
+      );
+
+    // Fetch published accommodations for this school
+    const accommodationResults = await db()
+      .select({
+        id: accommodations.id,
+        name: accommodations.name,
+        accommodationType: accommodations.accommodationType,
+        description: accommodations.description,
+        priceAmountMinor: accommodations.priceAmountMinor,
+        priceCurrency: accommodations.priceCurrency,
+        priceUnit: accommodations.priceUnit,
+        isFemaleOnly: accommodations.isFemaleOnly,
+        isMaleOnly: accommodations.isMaleOnly,
+      })
+      .from(accommodations)
+      .where(
+        and(
+          eq(accommodations.schoolId, school.id),
+          eq(accommodations.status, "published" as PublicationStatus),
+        ),
+      );
+
+    return {
+      id: school.id,
+      slug: school.slug,
+      name: school.name,
+      description: school.description,
+      websiteUrl: school.websiteUrl,
+      city: {
+        id: school.cityId,
+        nameEn: school.cityNameEn,
+        nameAr: school.cityNameAr,
+        slug: school.citySlug,
+      },
+      country: {
+        code: school.countryCode,
+        nameEn: school.countryNameEn,
+        nameAr: school.countryNameAr,
+        slug: school.countrySlug,
+      },
+      summary: school.summary,
+      accreditations: school.accreditations ?? [],
+      yearFounded: school.yearFounded,
+      courses: courseResults.map((c) => ({
+        id: c.id,
+        slug: c.slug,
+        name: c.name,
+        courseType: c.courseType,
+        description: c.description,
+        lessonsPerWeek: c.lessonsPerWeek,
+        minWeeks: c.minWeeks,
+        maxWeeks: c.maxWeeks,
+        minAge: c.minAge,
+        maxAge: c.maxAge,
+        minEnglishLevel: c.minEnglishLevel,
+        priceAmountMinor: c.priceAmountMinor,
+        priceCurrency: c.priceCurrency,
+        priceUnit: c.priceUnit,
+        enrolmentFeeMinor: c.enrolmentFeeMinor,
+      })),
+      accommodations: accommodationResults.map((a) => ({
+        id: a.id,
+        name: a.name,
+        accommodationType: a.accommodationType,
+        description: a.description,
+        priceAmountMinor: a.priceAmountMinor,
+        priceCurrency: a.priceCurrency,
+        priceUnit: a.priceUnit,
+        isFemaleOnly: a.isFemaleOnly,
+        isMaleOnly: a.isMaleOnly,
+      })),
+    };
+  }
+
+  private validateParams(params: unknown): SchoolSearchQuery {
+    try {
+      return schoolSearchParamsSchema.parse(params);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const messages = error.issues
+          .map((issue: z.ZodIssue) => `${issue.path.join(".")}: ${issue.message}`)
+          .join("; ");
+        throw validationFailed(`Invalid search parameters: ${messages}`);
+      }
+      throw validationFailed("Invalid search parameters");
+    }
+  }
+}
