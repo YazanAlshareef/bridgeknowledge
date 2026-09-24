@@ -143,6 +143,32 @@ Beyond spacing:
   locale. Do not concatenate a currency symbol onto a string.
 - Do not assume Arabic text is shorter or longer than English. Let containers
   grow; avoid fixed widths sized to an English string.
+- **Never give a card a fixed height.** Use `flex flex-col justify-between` and
+  let it size to its content. The same sentence in Arabic commonly runs wider
+  than its English source, so a height tuned to English truncates or overflows
+  in RTL. This is the single most common way a layout that looked fine in
+  review breaks for half the audience.
+
+## 4a. Two details that look like styling and are not
+
+Both of these have been undone by accident before, because each looks like a
+cosmetic choice a developer is free to tidy up. Neither is.
+
+**Prices carry `tabular-nums`.** Proportional digits have different widths, so
+a column of prices goes jagged and stops being scannable the moment the digits
+differ — which is always. `tabular-nums` forces even advance widths and the
+column lines up. It belongs on every rendered amount: cards, course rows,
+accommodation rows and the comparison table. Removing it does not look broken
+in a screenshot of one card; it looks broken in a list of ten.
+
+**Metadata rows separate with a middot, not with pills.** "London · United
+Kingdom · Est. 1998" is one scannable line. The same four facts as rounded
+chips is four boxes competing with the school name, and it is the single
+clearest visual tell of a generated interface — see section 7. Chips also
+break the line badly in RTL, where the separator has to sit on the other side.
+`MetaLine` exists for this; use it rather than hand-rolling a row. The
+separators are `aria-hidden`, because a screen reader announcing "middot"
+between every fact is worse than a pause.
 
 ## 5. Copy — these are compliance rules, not tone
 
