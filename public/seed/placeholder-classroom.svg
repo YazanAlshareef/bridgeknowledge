@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Placeholder image. Not a real photograph.">
+  <title>Placeholder image — not a real photograph</title>
+  <defs>
+    <pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="16" stroke="#a8a89c" stroke-width="1.5" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="#eaeae4"/>
+  <rect width="1200" height="800" fill="url(#hatch)"/>
+  <rect x="24" y="24" width="1152" height="752" fill="none" stroke="#a8a89c" stroke-width="3" stroke-dasharray="14 10"/>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle" fill="#63635a">
+    <text x="600" y="368" font-size="64" font-weight="700" letter-spacing="10">PLACEHOLDER</text>
+    <text x="600" y="428" font-size="30" font-weight="500" letter-spacing="3">Classroom</text>
+    <text x="600" y="492" font-size="24" opacity="0.85">Development seed data — not a real photograph</text>
+    <text x="600" y="530" font-size="24" opacity="0.85">of a real school</text>
+  </g>
+</svg>
