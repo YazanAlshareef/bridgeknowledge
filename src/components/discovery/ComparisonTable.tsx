@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { formatMoney } from "@/lib/format-money";
+import { PriceList } from "./price-list";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
@@ -54,11 +54,9 @@ export function ComparisonTable({
   }> = [
     {
       label: isAr ? "الرسوم تبدأ من" : "Starting tuition",
-      render: (school) => (
-        <span className="text-ink font-semibold tabular-nums">
-          {formatMoney(school.lowestPriceMinor, school.priceCurrency, locale)}
-        </span>
-      ),
+      // One line per currency. Columns are never compared numerically — see
+      // PriceList, and the note at the top of this file.
+      render: (school) => <PriceList prices={school.prices} locale={locale} />,
     },
     {
       label: isAr ? "الدورات المتاحة" : "Active courses",

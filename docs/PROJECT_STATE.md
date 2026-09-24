@@ -85,40 +85,47 @@ pushed branch — a builder may not review its own work.
 The full evidence is in `docs/DECISIONS.md` D-0013. Neither agent is being
 demoted for incompetence; the lanes were wrong.
 
-## School search — pushed, reviewed, changes required
+## School search and discovery UI — fixed, awaiting review
 
-`ai/quinn-school-search` @ **`ea1b96f`**. **Not merged. Not mergeable as it
-stands.**
-
-Structurally sound — canonical layout, real Drizzle against real PostgreSQL, no
-mocks, no schema drift, explicit projections, anonymous browsing correct, and
-no secrets, SQL injection or authorisation mistakes.
+`claude/reconcile-price-shape`. Merges `claude/discovery-components` and
+`ai/quinn-school-search` and fixes what the combination exposed. **Not merged**
+— written by a Claude Code session, so it needs review by a different one
+(`AGENTS.md` section 13).
 
 Verified by execution against PostgreSQL 16:
 
-- **0 of 19 integration tests executed** — the suite crashes on import because
-  `uuid` is imported but never added to `package.json`.
-- 4 typecheck errors, 2 lint errors. CI would reject the branch.
-- Course-type, price and duration filters return **zero rows** against 6
-  published schools: the filter intersection seeds its accumulator with an
-  empty array.
-- The duration predicate omits parentheses, so `AND` binding tighter than `OR`
-  strips the status check off one branch. A draft course was confirmed to pass
-  a filter claiming published-only. Currently masked by the bug above — which
-  means fixing the feature is what opens the leak.
-- Price filtering compares amounts across different currencies.
-- Zod strips unknown parameters instead of rejecting them, and the error
-  handler reads `.errors`, which does not exist in Zod 4, so validation
-  failures surface as 500s.
+- `pnpm verify` passes — format, lint, typecheck, 62 unit tests, build.
+- `pnpm test:integration` passes **52/52** on a clean database and again on a
+  seeded one, twice in a row.
+- `SchoolCard` rendered and its markup asserted, not read.
 
-The structure is worth keeping; this is a fix, not a rewrite. Under D-0013 the
-fix list goes to Quinn as a numbered defect list, and a Claude Code session
-verifies each fix against a real database.
+Three defects were found only by running the merged tree, and each had passed
+every check on its own branch:
+
+- **One shape, two definitions.** `SchoolSearchResult` existed in both
+  `school-search.types.ts` (`lowestPriceMinor`) and the service (`prices[]`).
+  The UI imported one, the API returned the other, and every price would have
+  rendered blank with a fully green build. There is now one definition.
+  Unifying it also revealed that search never selected the cover image and the
+  detail endpoint never fetched the gallery.
+- **A publication-status bypass.** `minDuration` interpolated
+  `maxWeeks IS NULL OR maxWeeks >= n` without parentheses. AND binds tighter
+  than OR, so the second branch escaped the conjunction and dropped both the
+  published check and the school match. A school whose only course was a draft
+  was returned. Fixed, with a regression test confirmed to fail without the fix.
+- **The integration suite could not run in CI.** Its fixture reused `gb/london`
+  and `sa/riyadh`, which the seed already owns, and `onConflictDoNothing()`
+  swallowed the collision. CI seeds before it tests, so 29 tests never ran
+  there. Fixtures now use ISO user-assigned country codes and `bk-test-` slugs.
+
+Quinn's service structure was kept throughout. This was a fix, not a rewrite.
 
 Separately: **`project-bootstrap-setup-350c8` must not be merged.** It
 overwrites `AGENTS.md`, `CLAUDE.md` and all of `docs/` with a parallel
 bootstrap documenting Supabase and Clerk, with no reference to D-0010, D-0011
 or D-0012.
+
+---
 
 ## One-paragraph summary
 

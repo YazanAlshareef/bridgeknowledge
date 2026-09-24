@@ -70,6 +70,19 @@ export interface SchoolImage {
   position: number;
 }
 
+/**
+ * The lowest published-course price in one currency.
+ *
+ * `lowestPriceMinor` is an integer in that currency's own minor unit — and
+ * minor units differ: a Kuwaiti dinar is 1000 fils, a Saudi riyal 100 halalas.
+ * Format with `formatMoney`, which derives the exponent from the currency
+ * code. Never do arithmetic between two entries.
+ */
+export interface SchoolPriceEntry {
+  currency: string;
+  lowestPriceMinor: number;
+}
+
 /** A school as it appears in list, grid and comparison views. */
 export interface SchoolSearchResult {
   id: string;
@@ -84,10 +97,21 @@ export interface SchoolSearchResult {
    */
   accreditations: string[];
   yearFounded: number | null;
-  /** Lowest price among the school's published courses, in minor units. */
-  lowestPriceMinor: number | null;
-  /** ISO 4217 code that `lowestPriceMinor` is denominated in. */
-  priceCurrency: string | null;
+  /**
+   * Lowest published-course price, one entry per currency the school prices
+   * in, sorted by currency code.
+   *
+   * This is a list rather than a single amount because a school may price
+   * courses in more than one currency, and there is no exchange-rate service:
+   * 24000 pence cannot be compared with 11111 halalas. Collapsing them to one
+   * "lowest price" would silently pick a winner across currencies. Render each
+   * entry on its own; never sum, compare or sort across currencies.
+   *
+   * Empty only if the school has no published course, and such a school is
+   * never returned by search at all.
+   */
+  prices: SchoolPriceEntry[];
+  /** Total published courses, counted once across all currencies. */
   activeCourseCount: number;
   /** Single lead photograph. Null until the school uploads one. */
   coverImageUrl: string | null;

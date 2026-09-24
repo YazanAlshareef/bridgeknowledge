@@ -7,12 +7,25 @@ import {
   cities,
   countries,
   accommodations,
+  schoolImages,
 } from "@/server/db/schema";
 import type { CourseType, PublicationStatus } from "@/server/domain/enums";
 import { COURSE_TYPES } from "@/server/domain/enums";
 import { type Actor } from "@/server/auth/context";
 import { notFound, validationFailed } from "@/server/errors";
 import { z } from "zod";
+
+import type {
+  AccommodationSummary,
+  CityRef,
+  CountryRef,
+  CourseSummary,
+  PaginatedResult,
+  SchoolDetailResult,
+  SchoolImage,
+  SchoolPriceEntry,
+  SchoolSearchResult,
+} from "./school-search.types";
 
 /** Hard maximum page size enforced server-side (also a Zod upper bound). */
 const MAX_PAGE_SIZE = 50;
@@ -38,7 +51,12 @@ const MAX_DURATION_WEEKS = 520; // 10 years — sanity bound
 const schoolSearchParamsSchema = z
   .object({
     page: z.coerce.number().int().min(1).max(MAX_PAGES).default(1),
-    pageSize: z.coerce.number().int().min(MIN_PAGE_SIZE).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+    pageSize: z.coerce
+      .number()
+      .int()
+      .min(MIN_PAGE_SIZE)
+      .max(MAX_PAGE_SIZE)
+      .default(DEFAULT_PAGE_SIZE),
     name: z.string().min(1).max(200).optional(),
     country: z.string().length(2).optional(),
     city: z.string().min(1).max(100).optional(),
@@ -46,114 +64,54 @@ const schoolSearchParamsSchema = z
     minPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
     maxPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
     currency: z.string().length(3).optional(),
-    minDuration: z.coerce.number().int().min(1).max(MAX_DURATION_WEEKS).optional(),
-    maxDuration: z.coerce.number().int().min(1).max(MAX_DURATION_WEEKS).optional(),
+    minDuration: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_DURATION_WEEKS)
+      .optional(),
+    maxDuration: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_DURATION_WEEKS)
+      .optional(),
   })
   .strict()
-  .refine((p) => (p.minPrice === undefined && p.maxPrice === undefined) || p.currency !== undefined, {
-    message: "currency is required when minPrice or maxPrice is provided",
-    path: ["currency"],
-  });
+  .refine(
+    (p) =>
+      (p.minPrice === undefined && p.maxPrice === undefined) ||
+      p.currency !== undefined,
+    {
+      message: "currency is required when minPrice or maxPrice is provided",
+      path: ["currency"],
+    },
+  );
 
 type SchoolSearchQuery = z.infer<typeof schoolSearchParamsSchema>;
 
-/**
- * One price entry per currency the school has published courses in.
+/*
+ * The shapes this service returns live in ./school-search.types.ts and are
+ * re-exported here for callers that already import from the service.
+ *
+ * They are DEFINED there, not here, because the UI imports them too and two
+ * copies of one shape drift apart silently: typecheck compares each side
+ * against its own copy and passes while the rendered page is wrong. That
+ * happened on this endpoint - the service returned `prices` while the card
+ * read `lowestPriceMinor`, and every price rendered blank with a green
+ * build. See the guard in tests/unit/school-search-contract.test.ts.
  */
-export interface SchoolPriceEntry {
-  currency: string;
-  lowestPriceMinor: number;
-}
-
-export interface SchoolSearchResult {
-  id: string;
-  slug: string;
-  name: string;
-  city: {
-    id: string;
-    nameEn: string | null;
-    nameAr: string | null;
-    slug: string;
-  };
-  country: {
-    code: string;
-    nameEn: string;
-    nameAr: string | null;
-    slug: string;
-  };
-  summary: string | null;
-  accreditations: string[];
-  yearFounded: number | null;
-  /**
-   * Lowest published-course price per currency, sorted by currency code.
-   * Amounts are minor units within their own currency and are never compared
-   * or combined across currencies.
-   */
-  prices: SchoolPriceEntry[];
-  /** Total published courses for the school, counted once. */
-  activeCourseCount: number;
-}
-
-export interface SchoolDetailResult {
-  id: string;
-  slug: string;
-  name: string;
-  description: string | null;
-  websiteUrl: string | null;
-  city: {
-    id: string;
-    nameEn: string | null;
-    nameAr: string | null;
-    slug: string;
-  };
-  country: {
-    code: string;
-    nameEn: string;
-    nameAr: string | null;
-    slug: string;
-  };
-  summary: string | null;
-  accreditations: string[];
-  yearFounded: number | null;
-  courses: Array<{
-    id: string;
-    slug: string;
-    name: string;
-    courseType: string;
-    description: string | null;
-    lessonsPerWeek: number | null;
-    minWeeks: number;
-    maxWeeks: number | null;
-    minAge: number | null;
-    maxAge: number | null;
-    minEnglishLevel: string | null;
-    priceAmountMinor: number;
-    priceCurrency: string;
-    priceUnit: string;
-    enrolmentFeeMinor: number;
-  }>;
-  accommodations: Array<{
-    id: string;
-    name: string;
-    accommodationType: string;
-    description: string | null;
-    priceAmountMinor: number;
-    priceCurrency: string;
-    priceUnit: string;
-    isFemaleOnly: boolean;
-    isMaleOnly: boolean;
-  }>;
-}
-
-export interface PaginatedResult<T> {
-  data: T[];
-  pagination: {
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-    itemsPerPage: number;
-  };
-}
+export type {
+  SchoolPriceEntry,
+  SchoolSearchResult,
+  SchoolDetailResult,
+  PaginatedResult,
+  CityRef,
+  CountryRef,
+  SchoolImage,
+  CourseSummary,
+  AccommodationSummary,
+};
 
 export class SchoolSearchService {
   /**
@@ -196,7 +154,9 @@ export class SchoolSearchService {
     // totalItems always equals the number of rows you get by paging through
     // all results. Course-level criteria use EXISTS subqueries, which cannot
     // duplicate a school no matter how many matching courses it has.
-    const conditions = [eq(schools.status, "published" satisfies PublicationStatus)];
+    const conditions = [
+      eq(schools.status, "published" satisfies PublicationStatus),
+    ];
 
     if (parsed.name) {
       conditions.push(ilike(schools.name, `%${parsed.name}%`));
@@ -228,13 +188,17 @@ export class SchoolSearchService {
     if (parsed.courseType) {
       // Validated against the canonical COURSE_TYPES enum by Zod, so it is
       // safe to compare directly against the Postgres enum column.
-      courseConditions.push(eq(courses.courseType, parsed.courseType satisfies CourseType));
+      courseConditions.push(
+        eq(courses.courseType, parsed.courseType satisfies CourseType),
+      );
     }
 
     // Currency filters on its own: a school qualifies if it has at least one
     // published course priced in that currency, even without price bounds.
     if (parsed.currency) {
-      courseConditions.push(eq(courses.priceCurrency, parsed.currency.toUpperCase()));
+      courseConditions.push(
+        eq(courses.priceCurrency, parsed.currency.toUpperCase()),
+      );
     }
 
     // Price bounds apply WITHIN the requested currency only (Zod requires
@@ -249,8 +213,16 @@ export class SchoolSearchService {
 
     // Duration overlap: the course can accommodate the requested window.
     if (parsed.minDuration !== undefined) {
+      // The parentheses are load-bearing. Without them SQL binds AND tighter
+      // than OR, so this fragment escapes the surrounding conjunction and the
+      // EXISTS subquery reads as
+      //   (published AND this school AND maxWeeks IS NULL) OR maxWeeks >= n
+      // whose second branch drops BOTH the published check and the school
+      // match. A school whose only course is a draft was confirmed to be
+      // returned by minDuration. Regression test: "does not let a draft course
+      // satisfy a duration filter".
       courseConditions.push(
-        sql`${courses.maxWeeks} IS NULL OR ${courses.maxWeeks} >= ${parsed.minDuration}`,
+        sql`(${courses.maxWeeks} IS NULL OR ${courses.maxWeeks} >= ${parsed.minDuration})`,
       );
     }
     if (parsed.maxDuration !== undefined) {
@@ -283,7 +255,12 @@ export class SchoolSearchService {
     if (totalItems === 0) {
       return {
         data: [],
-        pagination: { currentPage: page, totalPages: 0, totalItems: 0, itemsPerPage: pageSize },
+        pagination: {
+          currentPage: page,
+          totalPages: 0,
+          totalItems: 0,
+          itemsPerPage: pageSize,
+        },
       };
     }
 
@@ -297,6 +274,8 @@ export class SchoolSearchService {
         summary: schools.summary,
         accreditations: schools.accreditations,
         yearFounded: schools.yearFounded,
+        coverImageUrl: schools.coverImageUrl,
+        coverImageAlt: schools.coverImageAlt,
         cityId: schools.cityId,
         cityNameEn: cities.nameEn,
         cityNameAr: cities.nameAr,
@@ -328,7 +307,9 @@ export class SchoolSearchService {
       .select({
         schoolId: courses.schoolId,
         currency: courses.priceCurrency,
-        lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(Number),
+        lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(
+          Number,
+        ),
       })
       .from(courses)
       .where(
@@ -342,7 +323,10 @@ export class SchoolSearchService {
     const pricesBySchool = new Map<string, SchoolPriceEntry[]>();
     for (const row of priceRows) {
       const list = pricesBySchool.get(row.schoolId) ?? [];
-      list.push({ currency: row.currency, lowestPriceMinor: row.lowestPriceMinor });
+      list.push({
+        currency: row.currency,
+        lowestPriceMinor: row.lowestPriceMinor,
+      });
       pricesBySchool.set(row.schoolId, list);
     }
 
@@ -365,6 +349,10 @@ export class SchoolSearchService {
       summary: row.summary,
       accreditations: row.accreditations ?? [],
       yearFounded: row.yearFounded,
+      // A check constraint guarantees url and alt are both set or both null,
+      // so a card can never render an image a screen reader cannot describe.
+      coverImageUrl: row.coverImageUrl,
+      coverImageAlt: row.coverImageAlt,
       // Sorted by currency code so output is deterministic.
       prices: (pricesBySchool.get(row.id) ?? []).sort((a, b) =>
         a.currency.localeCompare(b.currency),
@@ -412,6 +400,8 @@ export class SchoolSearchService {
         summary: schools.summary,
         accreditations: schools.accreditations,
         yearFounded: schools.yearFounded,
+        coverImageUrl: schools.coverImageUrl,
+        coverImageAlt: schools.coverImageAlt,
         cityId: schools.cityId,
         countryCode: cities.countryCode,
         cityNameEn: cities.nameEn,
@@ -424,7 +414,12 @@ export class SchoolSearchService {
       .from(schools)
       .innerJoin(cities, eq(schools.cityId, cities.id))
       .innerJoin(countries, eq(cities.countryCode, countries.code))
-      .where(and(eq(schools.slug, slug), eq(schools.status, "published" as PublicationStatus)))
+      .where(
+        and(
+          eq(schools.slug, slug),
+          eq(schools.status, "published" as PublicationStatus),
+        ),
+      )
       .limit(1);
 
     if (schoolResult.length === 0) {
@@ -481,6 +476,21 @@ export class SchoolSearchService {
         ),
       );
 
+    // Gallery, ordered for display. `position` is deliberately not unique per
+    // school (reordering would be impossible if it were), so `id` breaks ties
+    // and keeps the order stable between requests.
+    const imageResults = await db()
+      .select({
+        id: schoolImages.id,
+        url: schoolImages.url,
+        alt: schoolImages.alt,
+        caption: schoolImages.caption,
+        position: schoolImages.position,
+      })
+      .from(schoolImages)
+      .where(eq(schoolImages.schoolId, school.id))
+      .orderBy(schoolImages.position, schoolImages.id);
+
     return {
       id: school.id,
       slug: school.slug,
@@ -502,6 +512,9 @@ export class SchoolSearchService {
       summary: school.summary,
       accreditations: school.accreditations ?? [],
       yearFounded: school.yearFounded,
+      coverImageUrl: school.coverImageUrl,
+      coverImageAlt: school.coverImageAlt,
+      images: imageResults satisfies SchoolImage[],
       courses: courseResults.map((c) => ({
         id: c.id,
         slug: c.slug,
@@ -539,7 +552,9 @@ export class SchoolSearchService {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const messages = error.issues
-          .map((issue: z.ZodIssue) => `${issue.path.join(".")}: ${issue.message}`)
+          .map(
+            (issue: z.ZodIssue) => `${issue.path.join(".")}: ${issue.message}`,
+          )
           .join("; ");
         throw validationFailed(`Invalid search parameters: ${messages}`);
       }

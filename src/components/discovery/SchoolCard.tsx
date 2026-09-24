@@ -1,9 +1,9 @@
 import { cn } from "@/lib/cn";
-import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
 import { AccreditationLine, MetaLine } from "./meta-line";
+import { PriceList } from "./price-list";
 
 export interface SchoolCardProps {
   school: SchoolSearchResult;
@@ -170,13 +170,7 @@ export function SchoolCard({
             <span className="text-ink-muted block text-sm">
               {isAr ? "تبدأ من" : "From"}
             </span>
-            <p className="text-ink text-base font-semibold tabular-nums">
-              {formatMoney(
-                school.lowestPriceMinor,
-                school.priceCurrency,
-                locale,
-              )}
-            </p>
+            <PriceList prices={school.prices} locale={locale} />
             <span className="text-ink-muted block text-sm">
               {isAr
                 ? `${school.activeCourseCount} دورة متاحة`

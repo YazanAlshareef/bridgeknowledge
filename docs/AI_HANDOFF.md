@@ -7,6 +7,119 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-09-24 — Claude Code — School search and discovery UI reconciled
+
+**AI:** Claude Code (builder and integrator)
+**Branch:** `claude/reconcile-price-shape`
+
+Merged `claude/discovery-components` and `ai/quinn-school-search` and fixed
+what the merge exposed. Both branches were individually green. Together they
+were broken, and git said nothing — the conflict was semantic.
+
+### The shape split
+
+There were two `SchoolSearchResult` interfaces: one in
+`school-search.types.ts` with `lowestPriceMinor` + `priceCurrency`, one in
+`school-search.service.ts` with `prices: SchoolPriceEntry[]`. `SchoolCard` and
+`ComparisonTable` imported the first; the API returned the second.
+
+`tsc`, ESLint, 58 unit tests and 46 integration tests all passed. Every price
+on every card would have rendered blank, because each side was correct against
+its own copy of the type and nothing compared the two.
+
+`school-search.types.ts` is now the only definition. The service imports it and
+re-exports it, so a mismatch is a compile error rather than a blank space on a
+page. Unifying them immediately surfaced two further breaks that had been
+hidden the same way: the search query never selected `coverImageUrl` or
+`coverImageAlt`, and the detail endpoint never fetched the gallery at all.
+
+### A publication-status bypass
+
+`minDuration` built this predicate:
+
+```
+maxWeeks IS NULL OR maxWeeks >= n
+```
+
+with no parentheses. SQL binds `AND` tighter than `OR`, so inside the EXISTS
+subquery it read as
+
+```
+(published AND this school AND maxWeeks IS NULL) OR maxWeeks >= n
+```
+
+and the second branch dropped **both** the published check and the school
+match. A school whose only course was a draft was returned by a duration
+filter. Confirmed by building exactly that school and searching for it.
+
+This is a publication-status bypass, not a cosmetic filter bug. Fixed by
+parenthesising. `tests/integration/school-search.test.ts` now has a regression
+test, and that test was confirmed to fail when the parentheses are removed —
+the fix and the test were each checked against the other.
+
+### Integration tests could not run in CI
+
+The fixture created country `gb` with city `london` and `sa` with `riyadh`.
+The seed already has `gb/london`, `gb/manchester`, `gb/brighton` and
+`sa/riyadh`, and `cities` is unique on `(country_code, slug)`. With
+`onConflictDoNothing()` the rows were silently skipped, the fixture's UUIDs
+never existed, and every school insert failed its foreign key. Cleanup then
+tried to delete countries that seeded cities still referenced.
+
+CI runs `pnpm db:seed` immediately before `pnpm test:integration`, so 29 of the
+tests never ran there.
+
+Fixture identifiers now use ISO 3166-1 user-assigned country codes (`qq`, `zz`,
+`xa`) and `bk-test-` slugs, which no catalogue row can collide with.
+`onConflictDoNothing()` is gone from the fixtures — a collision is a bug in the
+setup and must fail loudly. Cleanup deletes only rows the suite created, by the
+ids it generated.
+
+### Things the next AI should know
+
+1. **Two copies of one type is how this project breaks.** Typecheck compares
+   each side against its own copy and passes. If a shape crosses the
+   service/UI boundary, it is defined once and imported, never restated.
+   `tests/integration/school-search-contract.test.ts` enforces this: a
+   `Record<keyof T, true>` stops compiling when a field is added, and the
+   runtime half then demands the service actually returns it.
+
+2. **Unit tests only matched `tests/unit/**/*.test.ts`.** A `.test.tsx` file
+   was silently skipped and the run stayed green. The pattern now covers both.
+   A test that does not run is worse than no test, because it looks like
+   coverage.
+
+3. **Parenthesise every raw `sql` fragment containing `OR`.** Drizzle's `and()`
+   does not add parentheses around an interpolated fragment. The bypass above
+   is what that costs.
+
+4. **Run `pnpm format` before `pnpm verify`.** `format:check` is the first gate
+   and four files failed it on arrival, including one never touched here.
+
+5. **Prove a test fails without its fix.** Both the duration bypass and the
+   render test were checked that way. This project has already shipped a suite
+   that ran zero of its own tests.
+
+### Verification
+
+`pnpm verify` passes: format, lint, typecheck, 62 unit tests, build.
+`pnpm test:integration` passes 52/52 against PostgreSQL 16 on a **clean**
+database and again on a **seeded** one — CI's exact sequence — and twice in a
+row, which proves the fixtures clean up after themselves.
+
+`SchoolCard` is rendered and its markup asserted in
+`tests/unit/school-card-render.test.tsx`: `£240.00` from 24000 GBP minor units,
+`KWD 250.000` from 250000 (three decimals, not two), two lines for a
+dual-currency school, and no `<img>` without alt text. Not inspected as code —
+rendered and read.
+
+### Not done
+
+Branch not merged. Written by Claude Code, so under `AGENTS.md` section 13 it
+needs a review by a **different** Claude Code session before it reaches `main`.
+
+---
+
 ## 2026-09-23 — Claude Code — Review of school search: NOT APPROVED (no code found)
 
 **AI:** Claude Code (technical lead, reviewer)

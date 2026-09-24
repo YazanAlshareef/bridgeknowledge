@@ -35,7 +35,10 @@
 
 ## In progress
 
-Nothing. The bootstrap is finished and handed off.
+- [ ] **School search and discovery UI** — `claude/reconcile-price-shape`.
+      Service, both API routes, the discovery components, school images and
+      per-currency prices. Green on a clean and a seeded database. Waiting on
+      review by a Claude Code session other than the one that wrote it.
 
 ---
 
