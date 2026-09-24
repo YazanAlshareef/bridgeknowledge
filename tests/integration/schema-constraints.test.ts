@@ -221,3 +221,163 @@ describe("school_memberships", () => {
     );
   });
 });
+
+/** Creates the country/city/school chain the image tests need. */
+async function insertSchoolFixture(): Promise<string> {
+  const cityId = randomUUID();
+  const schoolId = randomUUID();
+
+  await database.execute(
+    sql`insert into countries (code, name_en, slug)
+        values (${TEST_COUNTRY_CODE}, 'Testland', ${`testland-${cityId}`})
+        on conflict (code) do nothing`,
+  );
+  await database.execute(
+    sql`insert into cities (id, country_code, name_en, slug)
+        values (${cityId}, ${TEST_COUNTRY_CODE}, 'Testville', ${`testville-${cityId}`})`,
+  );
+  await database.execute(
+    sql`insert into schools (id, name, city_id, slug)
+        values (${schoolId}, 'Test School', ${cityId}, ${`test-school-${schoolId}`})`,
+  );
+
+  return schoolId;
+}
+
+describe("schools cover image", () => {
+  it("refuses a cover image with no alt text", async () => {
+    const schoolId = await insertSchoolFixture();
+
+    // The trap this guards: a CHECK passes when its expression is NULL, and
+    // `length(btrim(null)) > 0` is NULL. Without an explicit `is not null` test
+    // in the constraint, this statement succeeds and the school ships an
+    // undescribed image.
+    await expectRejected(
+      () =>
+        database.execute(
+          sql`update schools set cover_image_url = '/seed/placeholder-campus.svg'
+              where id = ${schoolId}`,
+        ),
+      "schools_cover_image_alt_required",
+    );
+  });
+
+  it("refuses alt text that is only whitespace", async () => {
+    const schoolId = await insertSchoolFixture();
+
+    await expectRejected(
+      () =>
+        database.execute(
+          sql`update schools
+              set cover_image_url = '/seed/placeholder-campus.svg',
+                  cover_image_alt = '   '
+              where id = ${schoolId}`,
+        ),
+      "schools_cover_image_alt_required",
+    );
+  });
+
+  it("refuses alt text with no image to describe", async () => {
+    const schoolId = await insertSchoolFixture();
+
+    await expectRejected(
+      () =>
+        database.execute(
+          sql`update schools set cover_image_alt = 'orphaned'
+              where id = ${schoolId}`,
+        ),
+      "schools_cover_image_alt_required",
+    );
+  });
+
+  it("accepts a cover image that has alt text", async () => {
+    const schoolId = await insertSchoolFixture();
+
+    await database.execute(
+      sql`update schools
+          set cover_image_url = '/seed/placeholder-campus.svg',
+              cover_image_alt = 'Placeholder image standing in for a photograph.'
+          where id = ${schoolId}`,
+    );
+
+    const rows = await database.execute(
+      sql`select cover_image_alt from schools where id = ${schoolId}`,
+    );
+    expect(rows[0]?.cover_image_alt).toBe(
+      "Placeholder image standing in for a photograph.",
+    );
+  });
+});
+
+describe("school_images", () => {
+  it("refuses a gallery image with blank alt text", async () => {
+    const schoolId = await insertSchoolFixture();
+
+    await expectRejected(
+      () =>
+        database.execute(
+          sql`insert into school_images (school_id, url, alt)
+              values (${schoolId}, '/seed/placeholder-campus.svg', '  ')`,
+        ),
+      "school_images_alt_not_blank",
+    );
+  });
+
+  it("refuses a negative position", async () => {
+    const schoolId = await insertSchoolFixture();
+
+    await expectRejected(
+      () =>
+        database.execute(
+          sql`insert into school_images (school_id, url, alt, position)
+              values (${schoolId}, '/seed/placeholder-campus.svg', 'Alt text', -1)`,
+        ),
+      "school_images_position_non_negative",
+    );
+  });
+
+  it("refuses the same photograph twice for one school", async () => {
+    const schoolId = await insertSchoolFixture();
+
+    const insertImage = () =>
+      database.execute(
+        sql`insert into school_images (school_id, url, alt)
+            values (${schoolId}, '/seed/placeholder-campus.svg', 'Alt text')`,
+      );
+
+    await insertImage();
+    await expectRejected(insertImage, "school_images_school_url_unique");
+  });
+
+  it("allows two images to share a position, so a gallery can be reordered", async () => {
+    const schoolId = await insertSchoolFixture();
+
+    // A unique (school_id, position) would make a swap impossible without
+    // deferring the constraint, because the swap passes through a duplicate.
+    await database.execute(
+      sql`insert into school_images (school_id, url, alt, position) values
+          (${schoolId}, '/seed/placeholder-campus.svg', 'First', 0),
+          (${schoolId}, '/seed/placeholder-city.svg', 'Second', 0)`,
+    );
+
+    const rows = await database.execute(
+      sql`select count(*)::int as count from school_images where school_id = ${schoolId}`,
+    );
+    expect(rows[0]?.count).toBe(2);
+  });
+
+  it("removes a school's images when the school is deleted", async () => {
+    const schoolId = await insertSchoolFixture();
+
+    await database.execute(
+      sql`insert into school_images (school_id, url, alt)
+          values (${schoolId}, '/seed/placeholder-campus.svg', 'Alt text')`,
+    );
+    await database.execute(sql`delete from schools where id = ${schoolId}`);
+
+    const rows = await database.execute(
+      sql`select count(*)::int as count from school_images where school_id = ${schoolId}`,
+    );
+    expect(rows[0]?.count).toBe(0);
+  });
+});

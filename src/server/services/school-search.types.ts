@@ -1,0 +1,183 @@
+/**
+ * The school discovery API contract — ONE definition, used by both sides.
+ *
+ * ## Why this file exists
+ *
+ * The discovery components arrived from the design environment carrying their
+ * own `src/types/api.ts`, a hand-written restatement of these same shapes.
+ * Two declarations of one contract drift: the copy said `city.nameEn: string`
+ * where the database column is nullable, and said `lessonsPerWeek: number`
+ * where the column is `integer` with no NOT NULL. Components built against the
+ * optimistic copy would have rendered "null lessons/wk" the first time a school
+ * left the field empty. That duplicate is deleted; this file replaces it.
+ *
+ * Components import from here directly. That direction is allowed: the ESLint
+ * portability boundary forbids `src/server/**` importing UI, not UI importing
+ * the contract. These are types only — no runtime value crosses the boundary,
+ * so nothing here can pull the database client into a client bundle.
+ *
+ * ## RECONCILIATION REQUIRED when `ai/quinn-school-search` merges
+ *
+ * That branch's `school-search.service.ts` declares `SchoolSearchResult` and
+ * `SchoolDetailResult` inline. It is not on `main` yet, so this file cannot
+ * import from it. On merge, do NOT keep both:
+ *
+ *   1. Delete the two interfaces from `school-search.service.ts`.
+ *   2. Have it `import type { SchoolSearchResult, SchoolDetailResult } from
+ *      "./school-search.types"` and re-export them if callers expect them there.
+ *   3. `PaginatedResult` is declared in both places identically — keep this one.
+ *
+ * Every field below matches that branch's declarations EXCEPT the image fields,
+ * which are new (see docs/DECISIONS.md D-0011) and which the service does not
+ * yet select. That is deliberate: the service will fail `pnpm typecheck` on
+ * merge until it selects them, which is the correct failure. Silently making
+ * them optional would ship school pages with no photographs.
+ */
+
+/** A school's city, as returned by the discovery endpoints. */
+export interface CityRef {
+  id: string;
+  /** Nullable: `cities.name_en` is NOT NULL, but the join is typed defensively. */
+  nameEn: string | null;
+  /** Nullable: `cities.name_ar` has no NOT NULL constraint. */
+  nameAr: string | null;
+  slug: string;
+}
+
+/** A school's country. `code` is ISO 3166-1 alpha-2, lowercase. */
+export interface CountryRef {
+  code: string;
+  nameEn: string;
+  /** Nullable: `countries.name_ar` has no NOT NULL constraint. */
+  nameAr: string | null;
+  slug: string;
+}
+
+/**
+ * One gallery photograph for a school.
+ *
+ * `alt` is NOT NULL in the database on purpose — an image a screen reader
+ * cannot describe is not an accessible image, and making alt text optional is
+ * how galleries end up undescribed. See docs/DECISIONS.md D-0011.
+ */
+export interface SchoolImage {
+  id: string;
+  url: string;
+  alt: string;
+  /** Caption shown under the image. Optional; alt text is not. */
+  caption: string | null;
+  /** Ascending display order within the school's gallery. */
+  position: number;
+}
+
+/**
+ * The lowest published-course price in one currency.
+ *
+ * `lowestPriceMinor` is an integer in that currency's own minor unit — and
+ * minor units differ: a Kuwaiti dinar is 1000 fils, a Saudi riyal 100 halalas.
+ * Format with `formatMoney`, which derives the exponent from the currency
+ * code. Never do arithmetic between two entries.
+ */
+export interface SchoolPriceEntry {
+  currency: string;
+  lowestPriceMinor: number;
+}
+
+/** A school as it appears in list, grid and comparison views. */
+export interface SchoolSearchResult {
+  id: string;
+  slug: string;
+  name: string;
+  city: CityRef;
+  country: CountryRef;
+  summary: string | null;
+  /**
+   * Bodies the school SAYS it is accredited by. These are claims, never
+   * platform-verified facts, and the UI must not present them as verified.
+   */
+  accreditations: string[];
+  yearFounded: number | null;
+  /**
+   * Lowest published-course price, one entry per currency the school prices
+   * in, sorted by currency code.
+   *
+   * This is a list rather than a single amount because a school may price
+   * courses in more than one currency, and there is no exchange-rate service:
+   * 24000 pence cannot be compared with 11111 halalas. Collapsing them to one
+   * "lowest price" would silently pick a winner across currencies. Render each
+   * entry on its own; never sum, compare or sort across currencies.
+   *
+   * Empty only if the school has no published course, and such a school is
+   * never returned by search at all.
+   */
+  prices: SchoolPriceEntry[];
+  /** Total published courses, counted once across all currencies. */
+  activeCourseCount: number;
+  /** Single lead photograph. Null until the school uploads one. */
+  coverImageUrl: string | null;
+  /** Required whenever `coverImageUrl` is set; enforced by a check constraint. */
+  coverImageAlt: string | null;
+}
+
+/** One published course, as returned by the school detail endpoint. */
+export interface CourseSummary {
+  id: string;
+  slug: string;
+  name: string;
+  courseType: string;
+  description: string | null;
+  lessonsPerWeek: number | null;
+  minWeeks: number;
+  maxWeeks: number | null;
+  minAge: number | null;
+  maxAge: number | null;
+  minEnglishLevel: string | null;
+  priceAmountMinor: number;
+  priceCurrency: string;
+  priceUnit: string;
+  enrolmentFeeMinor: number;
+}
+
+/** One published accommodation option. */
+export interface AccommodationSummary {
+  id: string;
+  name: string;
+  accommodationType: string;
+  description: string | null;
+  priceAmountMinor: number;
+  priceCurrency: string;
+  priceUnit: string;
+  isFemaleOnly: boolean;
+  isMaleOnly: boolean;
+}
+
+/** A school detail page: everything in the list view plus its catalogue. */
+export interface SchoolDetailResult {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  websiteUrl: string | null;
+  city: CityRef;
+  country: CountryRef;
+  summary: string | null;
+  accreditations: string[];
+  yearFounded: number | null;
+  coverImageUrl: string | null;
+  coverImageAlt: string | null;
+  /** Gallery, already sorted by `position` ascending. */
+  images: SchoolImage[];
+  courses: CourseSummary[];
+  accommodations: AccommodationSummary[];
+}
+
+/** Envelope for any paginated list endpoint. */
+export interface PaginatedResult<T> {
+  data: T[];
+  pagination: {
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    itemsPerPage: number;
+  };
+}

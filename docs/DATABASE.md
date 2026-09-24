@@ -63,7 +63,27 @@ This is the **only** basis on which a parent may read a student's record.
 **`schools`** — `status` is `draft | published | archived`; only `published`
 should ever be publicly visible. `accreditations` is a text array of claimed
 bodies — these are claims, not verified facts, and the UI must not present
-them as platform-verified.
+them as platform-verified. `cover_image_url` / `cover_image_alt` hold the
+single lead photograph shown in list and grid views; `schools_cover_image_alt_required`
+enforces that a cover image is never saved without non-blank alt text
+(explicitly `is not null`, not just `length(btrim(...)) > 0` — that expression
+alone evaluates to `NULL`, and a `CHECK` **passes** on `NULL`, so the null test
+has to be written out or an undescribed image slips straight through).
+
+**`school_images`** — a school's photo gallery, one row per photograph. A
+table rather than a `jsonb` array on `schools`, for the same reasons
+`courses` and `accommodations` are tables and not arrays: `alt` can be
+`NOT NULL` and non-blank at the database level; reordering or re-captioning
+one photo is a single-row `UPDATE` instead of a read-modify-write of an
+entire array (a lost update the moment two school staff edit the gallery at
+once); and a gallery entry is a record that will grow attributes (photo
+credit, moderation status, dimensions) the way `courses` did, not a blob.
+`position` orders the gallery ascending and is **not** unique per school —
+a unique `(school_id, position)` would make reordering impossible without
+deferring the constraint, since a swap passes through a duplicate position.
+Unique on `(school_id, url)`, matching the `accommodations` convention of
+making a school's list idempotent to reseed. `ON DELETE CASCADE` from
+`schools`.
 
 **`school_memberships`** — links a school-role user to the school it may
 administer. **This is the authorisation basis for every school-side write.** A
@@ -225,7 +245,8 @@ Current migrations:
 ## Seeding
 
 `pnpm db:seed` loads catalogue reference data: 6 countries, 8 cities, 6
-schools, 18 courses, 12 accommodation options, 3 promotion codes.
+schools, 18 courses, 12 accommodation options, 24 gallery images (a cover plus
+a four-image gallery per school), 3 promotion codes.
 
 Verified idempotent — running it twice produces the same row counts.
 
@@ -233,4 +254,9 @@ The seed creates **no user accounts**, because authentication is not
 implemented and a seeded account with no auth record would be misleading.
 
 Schools and prices in the seed are **invented for development**. They are not
-real businesses and the figures are not real quotes.
+real businesses and the figures are not real quotes. The same rule covers the
+images: every seeded photograph is a generated SVG placeholder under
+`public/seed/`, and the artwork itself renders the words "PLACEHOLDER — not a
+real photograph" so a screenshot cannot be mistaken for a real campus. Alt
+text names the placeholder rather than describing a building, since there is
+no building to describe.
