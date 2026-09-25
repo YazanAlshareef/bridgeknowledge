@@ -49,6 +49,13 @@ pnpm db:seed             # idempotent catalogue seed
 pnpm db:studio           # browse the database
 ```
 
+**If you changed anything under `src/app/`, run `pnpm test:e2e` too.**
+Neither `verify` nor `verify:all` runs it, and CI does — in a separate job,
+after you push. Renaming a heading on the homepage broke an end-to-end test
+that looked the section up by its accessible name, and nothing local caught
+it. If this sandbox's Chromium does not match the pinned Playwright build:
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium pnpm test:e2e`.
+
 **`pnpm verify` alone is not proof the backend works.** It deliberately needs
 no database, which means it never runs a single test against
 `src/server/services/` — where every price, filter and authorisation rule
