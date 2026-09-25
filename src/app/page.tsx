@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { Container } from "@/components/ui/container";
+import { HeroVisual } from "@/components/visual/HeroVisual";
+import { Reveal } from "@/components/visual/Reveal";
 import { anonymousActor } from "@/server/auth/context";
 import { JOURNEY_STAGES } from "@/server/domain/enums";
 import { DestinationsService } from "@/server/services/destinations.service";
@@ -77,90 +79,105 @@ export default async function HomePage() {
         JavaScript loads and produces a linkable result.
       */}
       <Container className="py-12 sm:py-16">
-        <div className="max-w-3xl">
-          <p className="text-primary text-sm font-medium tracking-wide uppercase">
-            Bridge Knowledge
-          </p>
-          <h1 className="text-ink mt-3 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
-            Study English abroad, without guessing your way through it.
-          </h1>
-          <p className="text-ink-muted mt-5 text-lg leading-relaxed">
-            Compare English language schools, apply in a few steps, and follow
-            every stage afterwards — from your offer to your first day of class.
-          </p>
-        </div>
-
-        <form
-          action="/schools"
-          method="get"
-          className="border-border-subtle bg-surface-raised rounded-token-lg mt-8 border p-4 sm:p-5"
-        >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="min-w-0 flex-1">
-              <label
-                htmlFor="home-search-name"
-                className="text-ink mb-1 block text-sm font-medium"
-              >
-                Search by school name
-              </label>
-              <input
-                id="home-search-name"
-                name="name"
-                type="search"
-                placeholder="e.g. Kaplan"
-                className="border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token w-full border px-3 py-2 text-base focus:outline-none"
-              />
-            </div>
-
-            <div className="min-w-0 sm:w-56">
-              <label
-                htmlFor="home-search-country"
-                className="text-ink mb-1 block text-sm font-medium"
-              >
-                Destination
-              </label>
-              <select
-                id="home-search-country"
-                name="country"
-                defaultValue=""
-                className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token w-full border px-3 py-2 text-base focus:outline-none"
-              >
-                <option value="">All destinations</option>
-                {catalogue.countries.map((country) => (
-                  <option key={country.code} value={country.code}>
-                    {country.nameEn}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button
-              type="submit"
-              className="bg-primary text-ink-inverted hover:bg-primary-hover rounded-token px-5 py-2 text-base font-semibold"
-            >
-              Search
-            </button>
-          </div>
-        </form>
-
         {/*
-          A real count from the catalogue, or nothing. An approximate or
-          rounded-up figure here would be an invented number, which
-          docs/SECURITY.md forbids and which this project has no reason to
-          need.
+          Copy, search and the decorative panel on one row. The panel is
+          LAST in the source order so a screen reader and the HTML parser
+          both reach the headline and the search box before it.
         */}
-        {totalSchools > 0 && (
-          <p className="text-ink-muted mt-3 text-sm">
-            <span className="text-ink font-semibold tabular-nums">
-              {totalSchools}
-            </span>{" "}
-            {totalSchools === 1 ? "school" : "schools"} listed across{" "}
-            <span className="text-ink font-semibold tabular-nums">
-              {catalogue.countries.length}
-            </span>{" "}
-            {catalogue.countries.length === 1 ? "destination" : "destinations"}.
-          </p>
-        )}
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <p className="text-primary text-sm font-medium tracking-wide uppercase">
+              Bridge Knowledge
+            </p>
+            <h1 className="text-ink mt-3 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+              Study English abroad, without guessing your way through it.
+            </h1>
+            <p className="text-ink-muted mt-5 text-lg leading-relaxed">
+              Compare English language schools, apply in a few steps, and follow
+              every stage afterwards — from your offer to your first day of
+              class.
+            </p>
+
+            <form
+              action="/schools"
+              method="get"
+              className="border-border-subtle bg-surface-raised rounded-token-lg mt-8 border p-4 sm:p-5"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div className="min-w-0 flex-1">
+                  <label
+                    htmlFor="home-search-name"
+                    className="text-ink mb-1 block text-sm font-medium"
+                  >
+                    Search by school name
+                  </label>
+                  <input
+                    id="home-search-name"
+                    name="name"
+                    type="search"
+                    placeholder="e.g. Kaplan"
+                    className="border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token w-full border px-3 py-2 text-base focus:outline-none"
+                  />
+                </div>
+
+                <div className="min-w-0 sm:w-56">
+                  <label
+                    htmlFor="home-search-country"
+                    className="text-ink mb-1 block text-sm font-medium"
+                  >
+                    Destination
+                  </label>
+                  <select
+                    id="home-search-country"
+                    name="country"
+                    defaultValue=""
+                    className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token w-full border px-3 py-2 text-base focus:outline-none"
+                  >
+                    <option value="">All destinations</option>
+                    {catalogue.countries.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {country.nameEn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="submit"
+                  className="bg-primary text-ink-inverted hover:bg-primary-hover rounded-token px-5 py-2 text-base font-semibold"
+                >
+                  Search
+                </button>
+              </div>
+            </form>
+
+            {/*
+            A real count from the catalogue, or nothing. An approximate or
+            rounded-up figure here would be an invented number, which
+            docs/SECURITY.md forbids and which this project has no reason to
+            need.
+          */}
+            {totalSchools > 0 && (
+              <p className="text-ink-muted mt-3 text-sm">
+                <span className="text-ink font-semibold tabular-nums">
+                  {totalSchools}
+                </span>{" "}
+                {totalSchools === 1 ? "school" : "schools"} listed across{" "}
+                <span className="text-ink font-semibold tabular-nums">
+                  {catalogue.countries.length}
+                </span>{" "}
+                {catalogue.countries.length === 1
+                  ? "destination"
+                  : "destinations"}
+                .
+              </p>
+            )}
+          </div>
+
+          <div className="min-w-0 lg:h-full lg:min-h-[24rem]">
+            <HeroVisual />
+          </div>
+        </div>
       </Container>
 
       {catalogue.countries.length > 0 && (
@@ -179,30 +196,34 @@ export default async function HomePage() {
               identical card. The number is the information; the box is not.
             */}
             <ul className="border-border-subtle divide-border-subtle mt-4 divide-y border-y">
-              {catalogue.countries.map((country) => (
+              {catalogue.countries.map((country, index) => (
                 <li key={country.code}>
-                  <Link
-                    href={`/schools?country=${country.code}`}
-                    className="hover:bg-surface-muted -mx-2 flex items-baseline justify-between gap-4 px-2 py-4"
-                  >
-                    <span className="min-w-0">
-                      <span className="text-ink block font-medium">
-                        {country.nameEn}
+                  {/* Capped so a long list never leaves the last row waiting
+                      seconds for its turn. */}
+                  <Reveal delay={Math.min(index, 5) * 0.05}>
+                    <Link
+                      href={`/schools?country=${country.code}`}
+                      className="hover:bg-surface-muted -mx-2 flex items-baseline justify-between gap-4 px-2 py-4"
+                    >
+                      <span className="min-w-0">
+                        <span className="text-ink block font-medium">
+                          {country.nameEn}
+                        </span>
+                        <span className="text-ink-muted mt-0.5 block text-sm">
+                          {country.cities
+                            .slice(0, 4)
+                            .map((city) => city.nameEn)
+                            .join(" · ")}
+                          {country.cities.length > 4 &&
+                            ` · +${country.cities.length - 4} more`}
+                        </span>
                       </span>
-                      <span className="text-ink-muted mt-0.5 block text-sm">
-                        {country.cities
-                          .slice(0, 4)
-                          .map((city) => city.nameEn)
-                          .join(" · ")}
-                        {country.cities.length > 4 &&
-                          ` · +${country.cities.length - 4} more`}
+                      <span className="text-ink-muted shrink-0 text-sm tabular-nums">
+                        {country.schoolCount}{" "}
+                        {country.schoolCount === 1 ? "school" : "schools"}
                       </span>
-                    </span>
-                    <span className="text-ink-muted shrink-0 text-sm tabular-nums">
-                      {country.schoolCount}{" "}
-                      {country.schoolCount === 1 ? "school" : "schools"}
-                    </span>
-                  </Link>
+                    </Link>
+                  </Reveal>
                 </li>
               ))}
             </ul>
@@ -226,21 +247,26 @@ export default async function HomePage() {
 
           <ol className="mt-6 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {JOURNEY_STAGES.map((stage, index) => (
-              <li key={stage} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="text-ink-muted border-border-subtle rounded-token flex h-7 w-7 shrink-0 items-center justify-center border text-xs tabular-nums"
+              <li key={stage}>
+                <Reveal
+                  delay={Math.min(index, 5) * 0.05}
+                  className="flex gap-3"
                 >
-                  {index + 1}
-                </span>
-                <span className="min-w-0">
-                  <span className="text-ink block font-medium">
-                    {STAGES[stage].label}
+                  <span
+                    aria-hidden="true"
+                    className="text-ink-muted border-border-subtle rounded-token flex h-7 w-7 shrink-0 items-center justify-center border text-xs tabular-nums"
+                  >
+                    {index + 1}
                   </span>
-                  <span className="text-ink-muted mt-0.5 block text-sm leading-relaxed">
-                    {STAGES[stage].detail}
+                  <span className="min-w-0">
+                    <span className="text-ink block font-medium">
+                      {STAGES[stage].label}
+                    </span>
+                    <span className="text-ink-muted mt-0.5 block text-sm leading-relaxed">
+                      {STAGES[stage].detail}
+                    </span>
                   </span>
-                </span>
+                </Reveal>
               </li>
             ))}
           </ol>

@@ -8,6 +8,157 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0016 — Visual direction: deep teal, a contoured hero, and a motion budget
+
+**Status:** Accepted
+**Date:** 2026-09-25
+
+### Decision
+
+The placeholder token scaffold becomes a real identity:
+
+- **Primary `#0c5f57`**, a deep teal-green, with `#08453f` for hover and
+  `#e2f0ee` as the subtle tint. Dark mode gets its own chosen values, not
+  inversions.
+- **Accent `#8a5600`**, a dark gold, for the few places that need emphasis
+  away from the primary. It is not a second brand colour.
+- **System font stack retained.** D-0001 forbids a build-time webfont fetch
+  and requires Arabic fallbacks; neither has changed.
+- **Motion**: CSS transitions driven by a small `IntersectionObserver`, inside
+  a `prefers-reduced-motion: no-preference` guard.
+- **One WebGL panel** in the hero, hand-written, dynamically imported, desktop
+  and full-motion only.
+
+### Reason
+
+Teal-green reads as institutional rather than playful, which matters when the
+audience is families committing serious money to a child's education abroad. A
+startup palette undercuts that. Green also sits comfortably in a Gulf context
+without resorting to pastiche.
+
+The `ui-ux-pro-max` dataset was consulted and **largely rejected**. Its
+"Educational App" palette is indigo `#4F46E5` — squarely the violet family the
+project's own design standard rules out as the clearest tell of a generated
+interface. Its typography table hands out Google Fonts `@import` lines, which
+D-0001 forbids outright. Advisory data loses to the project's rules.
+
+Every foreground/background pair is measured against WCAG AA in both colour
+schemes by `tests/unit/design-tokens-contrast.test.ts`, which fails the build
+rather than letting an unreadable pair ship. The lowest pair is 5.35:1.
+
+### On the hero, and why not three.js
+
+three.js is roughly 150KB gzipped before a single shader is written. For one
+decorative panel, on a page whose job is to start a school search, for an
+audience largely on mid-range phones over mobile data, that is a bad trade.
+The panel is about 80 lines of GLSL and adds nothing to the dependency tree.
+
+The first version of the shader was a lit surface with a strong radial
+falloff. Rendered, it was a soft green blob — the "centred gradient blob" the
+design standard names explicitly. It was replaced with topographic contour
+lines over the lit field, which read as maps and route-finding, which is what
+the product actually does.
+
+### Consequences
+
+- The identity is a one-file change: every value is a token in `globals.css`.
+- A new colour token must be added to `:root`, given a deliberate dark value,
+  exposed in `@theme inline`, AND added to the contrast test's pair list. A
+  pair that is rendered but not listed is simply unmeasured — which is how a
+  primary button's label reached 1.86:1.
+- The WebGL panel is decorative and `aria-hidden`. No text sits on it, so no
+  contrast pair depends on which frame is on screen.
+- Motion must never be the only thing that makes content appear. The reveal
+  component applies its hidden state from JavaScript, after confirming an
+  observer exists, so content is visible by default. Hiding in CSS and
+  revealing in JS is the obvious way round and it is wrong — a screenshot
+  caught nine journey steps rendering as blank space that way.
+
+---
+
+## D-0015 — Indicative SAR pricing
+
+**Status:** Proposed — NOT accepted, and not implemented
+**Date:** 2026-09-25
+
+### The request
+
+Show prices in Saudi riyals. The audience is largely Saudi, and a family
+budgeting in riyals should not have to convert pounds in their head.
+
+### Why it is not simply a default
+
+`currency` in the search API is not a display setting. It is a **filter**: it
+restricts results to schools with a published course _billed_ in that
+currency, and doubles as the axis for a price sort. The catalogue bills in
+GBP, EUR, AUD and CAD — correctly, because a London school charges in pounds.
+**No course is priced in SAR.** Defaulting the filter to SAR would render an
+empty search page on every load.
+
+What is actually wanted is currency **conversion**, which this system cannot
+do honestly today: there is no exchange-rate service, and inventing a rate
+attaches a fabricated number to a real course price that a family may budget
+against. `docs/SECURITY.md` forbids exactly that class of invented figure.
+
+### What accepting this would require
+
+1. A **named rate source**, recorded here, with its licensing terms.
+2. A **fetch-and-cache policy** with an explicit staleness bound, and defined
+   behaviour when the rate is older than that bound or cannot be fetched.
+3. A **visible label** on every converted figure: indicative, not a quote.
+4. A hard rule that the **binding amount is always the school's own
+   currency** — conversions never reach an application's `quoted_total_minor`,
+   which is captured at submission in the billing currency.
+5. Never comparing or sorting converted amounts against billed ones.
+
+### Until then
+
+The search page names the currency it is filtering and sorting by, on screen,
+and states that amounts are never converted. See D-0014.
+
+---
+
+## D-0014 — Currency is a filter and a sort axis, not a preference
+
+**Status:** Accepted
+**Date:** 2026-09-25
+
+### Decision
+
+A price sort **requires** an explicit currency, enforced in the Zod schema and
+re-stated as a guard inside the service. The search page's "Prices in" control
+offers only currencies the catalogue actually bills in, sourced from
+`GET /api/v1/destinations`. Choosing a price sort fills the currency in rather
+than letting the request fail, and the page says what it did:
+
+> Sorted by price in GBP, showing only schools that price in GBP. Amounts are
+> never converted between currencies.
+
+### Reason
+
+This is the same incomparability that already governs `minPrice`/`maxPrice`
+under D-0005. 9000 pence and 9000 halalas are not on one axis, so "cheapest
+first" has no answer until a currency is named. Guessing one — taking each
+school's lowest amount whatever its currency — would order the list by an
+accident of how many minor units a currency happens to have, and the result
+would look plausible, which is worse than an error.
+
+Choosing a price sort also silently narrows the results, because the currency
+acts as a filter. Saying so on screen is the difference between a filter and a
+disappearance.
+
+### Consequences
+
+- The currency control is always visible while a price sort is active, so
+  nobody concludes that two prices were compared when they were not.
+- `GET /api/v1/destinations` must only ever offer options that return results;
+  an integration test walks the whole catalogue asserting that every offered
+  country, city and currency returns at least one school.
+- Cross-currency browsing without a price sort still works: `sort=name` needs
+  no currency and shows every school, each with its own prices.
+
+---
+
 ## D-0013 — Redistribute agent roles by verification capability
 
 **Status:** Accepted
