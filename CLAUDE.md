@@ -38,6 +38,7 @@ pnpm install
 pnpm dev                 # http://localhost:3000
 
 pnpm verify              # format:check + lint + typecheck + test + build
+pnpm verify:all          # verify + integration — run this before pushing
 pnpm test                # unit tests (no database needed)
 pnpm test:integration    # requires a running Postgres
 pnpm test:e2e            # builds and serves, then drives a browser
@@ -47,6 +48,13 @@ pnpm db:migrate          # apply migrations
 pnpm db:seed             # idempotent catalogue seed
 pnpm db:studio           # browse the database
 ```
+
+**`pnpm verify` alone is not proof the backend works.** It deliberately needs
+no database, which means it never runs a single test against
+`src/server/services/` — where every price, filter and authorisation rule
+lives. A green `verify` on a branch that breaks school search is entirely
+possible. CI catches it in a separate `database` job, but that is after you
+push. Run `pnpm verify:all` before pushing and find out first.
 
 A local database is needed for the integration and e2e suites:
 

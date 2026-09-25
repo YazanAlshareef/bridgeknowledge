@@ -22,7 +22,9 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/integration/**/*.test.ts"],
+    // `{ts,tsx}` for the same reason as the unit config: a pattern that
+    // quietly skips a file produces a green run that proves nothing.
+    include: ["tests/integration/**/*.test.{ts,tsx}"],
     // These share one database; running files in parallel would cross-talk.
     fileParallelism: false,
     hookTimeout: 30_000,

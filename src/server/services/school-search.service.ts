@@ -1,4 +1,4 @@
-import { and, eq, gte, ilike, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, gte, ilike, inArray, lte, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/server/db/client";
 import {
@@ -26,6 +26,16 @@ import type {
   SchoolPriceEntry,
   SchoolSearchResult,
 } from "./school-search.types";
+
+/**
+ * The only publication status this service ever reads.
+ *
+ * It appeared at eight sites under two different idioms (`satisfies` and
+ * `as`), which is eight chances to typo a status into a string that compiles
+ * and silently widens what the public catalogue returns. One constant, typed
+ * once.
+ */
+const PUBLISHED = "published" satisfies PublicationStatus;
 
 /** Hard maximum page size enforced server-side (also a Zod upper bound). */
 const MAX_PAGE_SIZE = 50;
@@ -174,6 +184,227 @@ function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
+/**
+ * City and country references, built from the columns both queries select.
+ *
+ * `search` and `getBySlug` each carried a byte-identical copy of this block.
+ * Two copies of one mapping drift: a field added to `CityRef` gets filled in
+ * on the page a developer happened to be looking at and left null on the
+ * other, and nothing fails.
+ */
+function toCityRef(row: {
+  cityId: string;
+  cityNameEn: string;
+  cityNameAr: string | null;
+  citySlug: string;
+}): CityRef {
+  return {
+    id: row.cityId,
+    nameEn: row.cityNameEn,
+    nameAr: row.cityNameAr,
+    slug: row.citySlug,
+  };
+}
+
+function toCountryRef(row: {
+  countryCode: string;
+  countryNameEn: string;
+  countryNameAr: string | null;
+  countrySlug: string;
+}): CountryRef {
+  return {
+    code: row.countryCode,
+    nameEn: row.countryNameEn,
+    nameAr: row.countryNameAr,
+    slug: row.countrySlug,
+  };
+}
+
+/**
+ * The full WHERE clause for a school search.
+ *
+ * ONE clause drives both the count query and the data query. If they ever
+ * diverge, `totalItems` stops matching the number of rows you get by paging
+ * through all results — a paginator that lies about its own length.
+ *
+ * Course-level criteria go in an EXISTS subquery rather than a join, because
+ * a join fans out: a school with three matching courses would come back three
+ * times and be counted three times. That bug shipped on this endpoint once.
+ */
+function buildSchoolConditions(params: SchoolSearchQuery): SQL[] {
+  // All filters are combined into ONE shared WHERE clause over `schools`.
+  // The same clause drives both the count query and the data query, so
+  // totalItems always equals the number of rows you get by paging through
+  // all results. Course-level criteria use EXISTS subqueries, which cannot
+  // duplicate a school no matter how many matching courses it has.
+  const conditions: SQL[] = [eq(schools.status, PUBLISHED)];
+
+  if (params.name) {
+    conditions.push(ilike(schools.name, `%${escapeLike(params.name)}%`));
+  }
+
+  // Country filter (school -> city -> country relationship).
+  if (params.country) {
+    conditions.push(
+      sql`exists (select 1 from ${cities}
+                    inner join ${countries} on ${eq(cities.countryCode, countries.code)}
+                   where ${eq(cities.id, schools.cityId)}
+                     and ${eq(countries.code, params.country.toLowerCase())})`,
+    );
+  }
+
+  // City filter (by slug). An EQUALITY test, not a pattern: a slug is an
+  // exact identifier, and `ilike` gave `%` and `_` wildcard meaning in a
+  // field where a visitor can only ever mean one city. Slugs are stored
+  // lower-case, so lower-casing the input is the whole of the
+  // case-insensitivity this needs.
+  if (params.city) {
+    conditions.push(
+      sql`exists (select 1 from ${cities}
+                   where ${eq(cities.id, schools.cityId)}
+                     and ${eq(cities.slug, params.city.toLowerCase())})`,
+    );
+  }
+
+  // Course-level filters. Each restricts to schools having at least one
+  // PUBLISHED course satisfying ALL of the requested course criteria.
+  const courseConditions = [];
+
+  if (params.courseType) {
+    // Validated against the canonical COURSE_TYPES enum by Zod, so it is
+    // safe to compare directly against the Postgres enum column.
+    courseConditions.push(
+      eq(courses.courseType, params.courseType satisfies CourseType),
+    );
+  }
+
+  // Currency filters on its own: a school qualifies if it has at least one
+  // published course priced in that currency, even without price bounds.
+  if (params.currency) {
+    courseConditions.push(
+      eq(courses.priceCurrency, params.currency.toUpperCase()),
+    );
+  }
+
+  // Price bounds apply WITHIN the requested currency only (Zod requires
+  // currency whenever a price bound is present). Amounts are never compared
+  // across currencies.
+  if (params.minPrice !== undefined) {
+    courseConditions.push(gte(courses.priceAmountMinor, params.minPrice));
+  }
+  if (params.maxPrice !== undefined) {
+    courseConditions.push(lte(courses.priceAmountMinor, params.maxPrice));
+  }
+
+  // Duration overlap: the course can accommodate the requested window.
+  if (params.minDuration !== undefined) {
+    // The parentheses are load-bearing. Without them SQL binds AND tighter
+    // than OR, so this fragment escapes the surrounding conjunction and the
+    // EXISTS subquery reads as
+    //   (published AND this school AND maxWeeks IS NULL) OR maxWeeks >= n
+    // whose second branch drops BOTH the published check and the school
+    // match. A school whose only course is a draft was confirmed to be
+    // returned by minDuration. Regression test: "does not let a draft course
+    // satisfy a duration filter".
+    courseConditions.push(
+      sql`(${courses.maxWeeks} IS NULL OR ${courses.maxWeeks} >= ${params.minDuration})`,
+    );
+  }
+  if (params.maxDuration !== undefined) {
+    courseConditions.push(sql`${courses.minWeeks} <= ${params.maxDuration}`);
+  }
+
+  // Baseline: every catalogue entry needs at least one published course —
+  // a published school with zero published courses is neither returned nor
+  // counted. With extra course criteria, it needs one course satisfying all
+  // of them.
+  conditions.push(
+    sql`exists (select 1 from ${courses} where ${and(
+      eq(courses.status, PUBLISHED),
+      eq(courses.schoolId, schools.id),
+      ...courseConditions,
+    )})`,
+  );
+
+  return conditions;
+}
+
+/**
+ * The ORDER BY for a school search.
+ */
+function buildOrderBy(params: SchoolSearchQuery): SQL[] {
+  // Ordering. `schools.id` is always the last key: equal sort values have no
+  // guaranteed order in Postgres, and an unstable order across pages lets
+  // the same school appear twice while another never appears at all.
+  //
+  // A price sort orders by the school's LOWEST published price IN THE
+  // REQUESTED CURRENCY, which is why `currency` is mandatory alongside it.
+  // The guard below re-states that invariant instead of trusting the Zod
+  // refinement to be the only way into this method.
+  const priceSortCurrency =
+    params.sort === "name" ? undefined : params.currency?.toUpperCase();
+
+  if (params.sort !== "name" && priceSortCurrency === undefined) {
+    throw validationFailed("currency is required when sorting by price");
+  }
+
+  const nameOrder = [sql`${schools.name} asc`, sql`${schools.id} asc`];
+  const orderBy = priceSortCurrency
+    ? [
+        sql`(
+          select min(${courses.priceAmountMinor}) from ${courses}
+           where ${eq(courses.schoolId, schools.id)}
+             and ${eq(courses.status, PUBLISHED)}
+             and ${eq(courses.priceCurrency, priceSortCurrency)}
+        ) ${params.sort === "price_asc" ? sql`asc` : sql`desc`} nulls last`,
+        ...nameOrder,
+      ]
+    : nameOrder;
+
+  return orderBy;
+}
+
+/**
+ * Lowest published price per currency, for a page of schools.
+ *
+ * Deliberately a SECOND query rather than a join onto the main one. Grouping
+ * by currency in the main query multiplies the school row by the number of
+ * currencies it teaches in, so a school pricing in GBP and SAR came back
+ * twice and was counted twice. Grouping here instead keeps one row per school
+ * with several price entries hanging off it.
+ */
+async function fetchPricesBySchool(
+  schoolIds: string[],
+): Promise<Map<string, SchoolPriceEntry[]>> {
+  const pricesBySchool = new Map<string, SchoolPriceEntry[]>();
+  if (schoolIds.length === 0) return pricesBySchool;
+
+  const priceRows = await db()
+    .select({
+      schoolId: courses.schoolId,
+      currency: courses.priceCurrency,
+      lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(
+        Number,
+      ),
+    })
+    .from(courses)
+    .where(
+      and(eq(courses.status, PUBLISHED), inArray(courses.schoolId, schoolIds)),
+    )
+    .groupBy(courses.schoolId, courses.priceCurrency);
+
+  for (const row of priceRows) {
+    const list = pricesBySchool.get(row.schoolId) ?? [];
+    list.push({
+      currency: row.currency,
+      lowestPriceMinor: row.lowestPriceMinor,
+    });
+    pricesBySchool.set(row.schoolId, list);
+  }
+
+  return pricesBySchool;
+}
+
 export class SchoolSearchService {
   /**
    * Search for published schools with optional filters.
@@ -210,131 +441,8 @@ export class SchoolSearchService {
     const page = parsed.page;
     const offset = (page - 1) * pageSize;
 
-    // All filters are combined into ONE shared WHERE clause over `schools`.
-    // The same clause drives both the count query and the data query, so
-    // totalItems always equals the number of rows you get by paging through
-    // all results. Course-level criteria use EXISTS subqueries, which cannot
-    // duplicate a school no matter how many matching courses it has.
-    const conditions = [
-      eq(schools.status, "published" satisfies PublicationStatus),
-    ];
-
-    if (parsed.name) {
-      conditions.push(ilike(schools.name, `%${escapeLike(parsed.name)}%`));
-    }
-
-    // Country filter (school -> city -> country relationship).
-    if (parsed.country) {
-      conditions.push(
-        sql`exists (select 1 from ${cities}
-                      inner join ${countries} on ${eq(cities.countryCode, countries.code)}
-                     where ${eq(cities.id, schools.cityId)}
-                       and ${eq(countries.code, parsed.country.toLowerCase())})`,
-      );
-    }
-
-    // City filter (by slug). An EQUALITY test, not a pattern: a slug is an
-    // exact identifier, and `ilike` gave `%` and `_` wildcard meaning in a
-    // field where a visitor can only ever mean one city. Slugs are stored
-    // lower-case, so lower-casing the input is the whole of the
-    // case-insensitivity this needs.
-    if (parsed.city) {
-      conditions.push(
-        sql`exists (select 1 from ${cities}
-                     where ${eq(cities.id, schools.cityId)}
-                       and ${eq(cities.slug, parsed.city.toLowerCase())})`,
-      );
-    }
-
-    // Course-level filters. Each restricts to schools having at least one
-    // PUBLISHED course satisfying ALL of the requested course criteria.
-    const courseConditions = [];
-
-    if (parsed.courseType) {
-      // Validated against the canonical COURSE_TYPES enum by Zod, so it is
-      // safe to compare directly against the Postgres enum column.
-      courseConditions.push(
-        eq(courses.courseType, parsed.courseType satisfies CourseType),
-      );
-    }
-
-    // Currency filters on its own: a school qualifies if it has at least one
-    // published course priced in that currency, even without price bounds.
-    if (parsed.currency) {
-      courseConditions.push(
-        eq(courses.priceCurrency, parsed.currency.toUpperCase()),
-      );
-    }
-
-    // Price bounds apply WITHIN the requested currency only (Zod requires
-    // currency whenever a price bound is present). Amounts are never compared
-    // across currencies.
-    if (parsed.minPrice !== undefined) {
-      courseConditions.push(gte(courses.priceAmountMinor, parsed.minPrice));
-    }
-    if (parsed.maxPrice !== undefined) {
-      courseConditions.push(lte(courses.priceAmountMinor, parsed.maxPrice));
-    }
-
-    // Duration overlap: the course can accommodate the requested window.
-    if (parsed.minDuration !== undefined) {
-      // The parentheses are load-bearing. Without them SQL binds AND tighter
-      // than OR, so this fragment escapes the surrounding conjunction and the
-      // EXISTS subquery reads as
-      //   (published AND this school AND maxWeeks IS NULL) OR maxWeeks >= n
-      // whose second branch drops BOTH the published check and the school
-      // match. A school whose only course is a draft was confirmed to be
-      // returned by minDuration. Regression test: "does not let a draft course
-      // satisfy a duration filter".
-      courseConditions.push(
-        sql`(${courses.maxWeeks} IS NULL OR ${courses.maxWeeks} >= ${parsed.minDuration})`,
-      );
-    }
-    if (parsed.maxDuration !== undefined) {
-      courseConditions.push(sql`${courses.minWeeks} <= ${parsed.maxDuration}`);
-    }
-
-    // Baseline: every catalogue entry needs at least one published course —
-    // a published school with zero published courses is neither returned nor
-    // counted. With extra course criteria, it needs one course satisfying all
-    // of them.
-    conditions.push(
-      sql`exists (select 1 from ${courses} where ${and(
-        eq(courses.status, "published" satisfies PublicationStatus),
-        eq(courses.schoolId, schools.id),
-        ...courseConditions,
-      )})`,
-    );
-
-    const whereClause = and(...conditions);
-
-    // Ordering. `schools.id` is always the last key: equal sort values have no
-    // guaranteed order in Postgres, and an unstable order across pages lets
-    // the same school appear twice while another never appears at all.
-    //
-    // A price sort orders by the school's LOWEST published price IN THE
-    // REQUESTED CURRENCY, which is why `currency` is mandatory alongside it.
-    // The guard below re-states that invariant instead of trusting the Zod
-    // refinement to be the only way into this method.
-    const priceSortCurrency =
-      parsed.sort === "name" ? undefined : parsed.currency?.toUpperCase();
-
-    if (parsed.sort !== "name" && priceSortCurrency === undefined) {
-      throw validationFailed("currency is required when sorting by price");
-    }
-
-    const nameOrder = [sql`${schools.name} asc`, sql`${schools.id} asc`];
-    const orderBy = priceSortCurrency
-      ? [
-          sql`(
-            select min(${courses.priceAmountMinor}) from ${courses}
-             where ${eq(courses.schoolId, schools.id)}
-               and ${eq(courses.status, "published" satisfies PublicationStatus)}
-               and ${eq(courses.priceCurrency, priceSortCurrency)}
-          ) ${parsed.sort === "price_asc" ? sql`asc` : sql`desc`} nulls last`,
-          ...nameOrder,
-        ]
-      : nameOrder;
+    const whereClause = and(...buildSchoolConditions(parsed));
+    const orderBy = buildOrderBy(parsed);
 
     // Count: one row per qualifying school.
     const countResult = await db()
@@ -380,7 +488,7 @@ export class SchoolSearchService {
         activeCourseCount: sql<number>`(
           select count(*)::int from ${courses}
            where ${eq(courses.schoolId, schools.id)}
-             and ${eq(courses.status, "published" satisfies PublicationStatus)}
+             and ${eq(courses.status, PUBLISHED)}
         )`.mapWith(Number),
       })
       .from(schools)
@@ -395,50 +503,16 @@ export class SchoolSearchService {
     // happens here — never in the main query — so a school teaching in two
     // currencies yields ONE row with TWO price entries. Amounts stay grouped
     // by currency and are never combined across currencies.
-    const pageSchoolIds = schoolRows.map((r) => r.id);
-    const priceRows = await db()
-      .select({
-        schoolId: courses.schoolId,
-        currency: courses.priceCurrency,
-        lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(
-          Number,
-        ),
-      })
-      .from(courses)
-      .where(
-        and(
-          eq(courses.status, "published" satisfies PublicationStatus),
-          inArray(courses.schoolId, pageSchoolIds),
-        ),
-      )
-      .groupBy(courses.schoolId, courses.priceCurrency);
-
-    const pricesBySchool = new Map<string, SchoolPriceEntry[]>();
-    for (const row of priceRows) {
-      const list = pricesBySchool.get(row.schoolId) ?? [];
-      list.push({
-        currency: row.currency,
-        lowestPriceMinor: row.lowestPriceMinor,
-      });
-      pricesBySchool.set(row.schoolId, list);
-    }
+    const pricesBySchool = await fetchPricesBySchool(
+      schoolRows.map((r) => r.id),
+    );
 
     const data: SchoolSearchResult[] = schoolRows.map((row) => ({
       id: row.id,
       slug: row.slug,
       name: row.name,
-      city: {
-        id: row.cityId,
-        nameEn: row.cityNameEn,
-        nameAr: row.cityNameAr,
-        slug: row.citySlug,
-      },
-      country: {
-        code: row.countryCode,
-        nameEn: row.countryNameEn,
-        nameAr: row.countryNameAr,
-        slug: row.countrySlug,
-      },
+      city: toCityRef(row),
+      country: toCountryRef(row),
       summary: row.summary,
       accreditations: row.accreditations ?? [],
       yearFounded: row.yearFounded,
@@ -450,7 +524,7 @@ export class SchoolSearchService {
       prices: (pricesBySchool.get(row.id) ?? []).sort((a, b) =>
         a.currency.localeCompare(b.currency),
       ),
-      activeCourseCount: Number(row.activeCourseCount),
+      activeCourseCount: row.activeCourseCount,
     }));
 
     return {
@@ -507,12 +581,7 @@ export class SchoolSearchService {
       .from(schools)
       .innerJoin(cities, eq(schools.cityId, cities.id))
       .innerJoin(countries, eq(cities.countryCode, countries.code))
-      .where(
-        and(
-          eq(schools.slug, slug),
-          eq(schools.status, "published" as PublicationStatus),
-        ),
-      )
+      .where(and(eq(schools.slug, slug), eq(schools.status, PUBLISHED)))
       .limit(1);
 
     if (schoolResult.length === 0) {
@@ -542,10 +611,7 @@ export class SchoolSearchService {
       })
       .from(courses)
       .where(
-        and(
-          eq(courses.schoolId, school.id),
-          eq(courses.status, "published" as PublicationStatus),
-        ),
+        and(eq(courses.schoolId, school.id), eq(courses.status, PUBLISHED)),
       )
       // Without an ORDER BY, Postgres is free to return these rows in any
       // order it likes, and to return a DIFFERENT order for the same query a
@@ -571,7 +637,7 @@ export class SchoolSearchService {
       .where(
         and(
           eq(accommodations.schoolId, school.id),
-          eq(accommodations.status, "published" as PublicationStatus),
+          eq(accommodations.status, PUBLISHED),
         ),
       )
       .orderBy(accommodations.name, accommodations.id);
@@ -597,18 +663,8 @@ export class SchoolSearchService {
       name: school.name,
       description: school.description,
       websiteUrl: school.websiteUrl,
-      city: {
-        id: school.cityId,
-        nameEn: school.cityNameEn,
-        nameAr: school.cityNameAr,
-        slug: school.citySlug,
-      },
-      country: {
-        code: school.countryCode,
-        nameEn: school.countryNameEn,
-        nameAr: school.countryNameAr,
-        slug: school.countrySlug,
-      },
+      city: toCityRef(school),
+      country: toCountryRef(school),
       summary: school.summary,
       accreditations: school.accreditations ?? [],
       yearFounded: school.yearFounded,
@@ -618,35 +674,13 @@ export class SchoolSearchService {
       // the same rule as search: one entry per currency, never a comparison
       // between them.
       prices: lowestPerCurrency(courseResults),
+      // Each select above lists exactly the fields of its DTO, so these were
+      // 28 lines of `.map()` that renamed nothing. `satisfies` keeps the
+      // guarantee the map was pretending to provide: if a column is dropped
+      // from the query or added to the DTO, this stops compiling.
       images: imageResults satisfies SchoolImage[],
-      courses: courseResults.map((c) => ({
-        id: c.id,
-        slug: c.slug,
-        name: c.name,
-        courseType: c.courseType,
-        description: c.description,
-        lessonsPerWeek: c.lessonsPerWeek,
-        minWeeks: c.minWeeks,
-        maxWeeks: c.maxWeeks,
-        minAge: c.minAge,
-        maxAge: c.maxAge,
-        minEnglishLevel: c.minEnglishLevel,
-        priceAmountMinor: c.priceAmountMinor,
-        priceCurrency: c.priceCurrency,
-        priceUnit: c.priceUnit,
-        enrolmentFeeMinor: c.enrolmentFeeMinor,
-      })),
-      accommodations: accommodationResults.map((a) => ({
-        id: a.id,
-        name: a.name,
-        accommodationType: a.accommodationType,
-        description: a.description,
-        priceAmountMinor: a.priceAmountMinor,
-        priceCurrency: a.priceCurrency,
-        priceUnit: a.priceUnit,
-        isFemaleOnly: a.isFemaleOnly,
-        isMaleOnly: a.isMaleOnly,
-      })),
+      courses: courseResults satisfies CourseSummary[],
+      accommodations: accommodationResults satisfies AccommodationSummary[],
     };
   }
 
