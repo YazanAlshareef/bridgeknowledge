@@ -48,6 +48,20 @@ const MAX_PAGES = 10_000;
 const MAX_PRICE_MINOR = 1_000_000_000; // 10 million in major units — sanity bound
 const MAX_DURATION_WEEKS = 520; // 10 years — sanity bound
 
+/**
+ * The orders a caller may ask for.
+ *
+ * Price sorts are per-currency and Zod requires `currency` alongside them.
+ * This is the same incomparability that already governs `minPrice`/`maxPrice`:
+ * 9000 pence and 9000 halalas are not on one axis, so "cheapest first" is not
+ * a question that has an answer until a currency is named. Guessing one —
+ * picking each school's lowest amount whatever its currency — would order the
+ * list by an accident of how many minor units a currency happens to have.
+ */
+const SORT_ORDERS = ["name", "price_asc", "price_desc"] as const;
+
+export type SchoolSortOrder = (typeof SORT_ORDERS)[number];
+
 const schoolSearchParamsSchema = z
   .object({
     page: z.coerce.number().int().min(1).max(MAX_PAGES).default(1),
@@ -76,6 +90,7 @@ const schoolSearchParamsSchema = z
       .min(1)
       .max(MAX_DURATION_WEEKS)
       .optional(),
+    sort: z.enum(SORT_ORDERS).default("name"),
   })
   .strict()
   .refine(
@@ -86,7 +101,11 @@ const schoolSearchParamsSchema = z
       message: "currency is required when minPrice or maxPrice is provided",
       path: ["currency"],
     },
-  );
+  )
+  .refine((p) => p.sort === "name" || p.currency !== undefined, {
+    message: "currency is required when sorting by price",
+    path: ["currency"],
+  });
 
 type SchoolSearchQuery = z.infer<typeof schoolSearchParamsSchema>;
 
@@ -138,6 +157,23 @@ function lowestPerCurrency(
     .sort((a, b) => a.currency.localeCompare(b.currency));
 }
 
+/**
+ * Escape the metacharacters of a LIKE/ILIKE pattern.
+ *
+ * `%` matches any run of characters, `_` any single one, and `\` escapes
+ * either. Interpolating raw user input into a pattern therefore lets a visitor
+ * change what the filter MEANS rather than what it matches: `city=%` matched
+ * every city, which is the exact opposite of filtering, and `bk_order-city`
+ * quietly matched `bk-order-city`.
+ *
+ * Postgres treats `\` as the escape character for LIKE by default, so no
+ * `ESCAPE` clause is needed — but the backslash itself has to be escaped
+ * first, or `\%` typed by a user would escape the `%` we add after it.
+ */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
 export class SchoolSearchService {
   /**
    * Search for published schools with optional filters.
@@ -184,7 +220,7 @@ export class SchoolSearchService {
     ];
 
     if (parsed.name) {
-      conditions.push(ilike(schools.name, `%${parsed.name}%`));
+      conditions.push(ilike(schools.name, `%${escapeLike(parsed.name)}%`));
     }
 
     // Country filter (school -> city -> country relationship).
@@ -197,12 +233,16 @@ export class SchoolSearchService {
       );
     }
 
-    // City filter (by slug).
+    // City filter (by slug). An EQUALITY test, not a pattern: a slug is an
+    // exact identifier, and `ilike` gave `%` and `_` wildcard meaning in a
+    // field where a visitor can only ever mean one city. Slugs are stored
+    // lower-case, so lower-casing the input is the whole of the
+    // case-insensitivity this needs.
     if (parsed.city) {
       conditions.push(
         sql`exists (select 1 from ${cities}
                      where ${eq(cities.id, schools.cityId)}
-                       and ${ilike(cities.slug, parsed.city.toLowerCase())})`,
+                       and ${eq(cities.slug, parsed.city.toLowerCase())})`,
       );
     }
 
@@ -268,6 +308,34 @@ export class SchoolSearchService {
 
     const whereClause = and(...conditions);
 
+    // Ordering. `schools.id` is always the last key: equal sort values have no
+    // guaranteed order in Postgres, and an unstable order across pages lets
+    // the same school appear twice while another never appears at all.
+    //
+    // A price sort orders by the school's LOWEST published price IN THE
+    // REQUESTED CURRENCY, which is why `currency` is mandatory alongside it.
+    // The guard below re-states that invariant instead of trusting the Zod
+    // refinement to be the only way into this method.
+    const priceSortCurrency =
+      parsed.sort === "name" ? undefined : parsed.currency?.toUpperCase();
+
+    if (parsed.sort !== "name" && priceSortCurrency === undefined) {
+      throw validationFailed("currency is required when sorting by price");
+    }
+
+    const nameOrder = [sql`${schools.name} asc`, sql`${schools.id} asc`];
+    const orderBy = priceSortCurrency
+      ? [
+          sql`(
+            select min(${courses.priceAmountMinor}) from ${courses}
+             where ${eq(courses.schoolId, schools.id)}
+               and ${eq(courses.status, "published" satisfies PublicationStatus)}
+               and ${eq(courses.priceCurrency, priceSortCurrency)}
+          ) ${parsed.sort === "price_asc" ? sql`asc` : sql`desc`} nulls last`,
+          ...nameOrder,
+        ]
+      : nameOrder;
+
     // Count: one row per qualifying school.
     const countResult = await db()
       .select({ count: sql<number>`count(*)` })
@@ -319,7 +387,7 @@ export class SchoolSearchService {
       .innerJoin(cities, eq(schools.cityId, cities.id))
       .innerJoin(countries, eq(cities.countryCode, countries.code))
       .where(whereClause)
-      .orderBy(schools.name, schools.id)
+      .orderBy(...orderBy)
       .limit(pageSize)
       .offset(offset);
 
@@ -478,7 +546,13 @@ export class SchoolSearchService {
           eq(courses.schoolId, school.id),
           eq(courses.status, "published" as PublicationStatus),
         ),
-      );
+      )
+      // Without an ORDER BY, Postgres is free to return these rows in any
+      // order it likes, and to return a DIFFERENT order for the same query a
+      // moment later. A course list that reshuffles between two identical
+      // requests is a page the reader cannot trust. `id` breaks ties, since
+      // nothing stops a school naming two courses the same.
+      .orderBy(courses.name, courses.id);
 
     // Fetch published accommodations for this school
     const accommodationResults = await db()
@@ -499,7 +573,8 @@ export class SchoolSearchService {
           eq(accommodations.schoolId, school.id),
           eq(accommodations.status, "published" as PublicationStatus),
         ),
-      );
+      )
+      .orderBy(accommodations.name, accommodations.id);
 
     // Gallery, ordered for display. `position` is deliberately not unique per
     // school (reordering would be impossible if it were), so `id` breaks ties
