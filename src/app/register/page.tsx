@@ -14,10 +14,18 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function RegisterPage() {
+type Props = { searchParams: Promise<{ next?: string }> };
+
+function safeNext(next: string | undefined): string {
+  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
+  return "/dashboard";
+}
+
+export default async function RegisterPage({ searchParams }: Props) {
   // Someone already signed in has no use for this page.
   const actor = await currentActor();
-  if (actor.kind === "user") redirect("/dashboard");
+  const next = safeNext((await searchParams).next);
+  if (actor.kind === "user") redirect(next);
 
   return (
     <main className="flex flex-1 flex-col">
@@ -31,12 +39,15 @@ export default async function RegisterPage() {
         </p>
 
         <div className="border-border-subtle bg-surface-raised rounded-token-lg mt-6 border p-5 sm:p-6">
-          <AuthForm mode="register" />
+          <AuthForm mode="register" redirectTo={next} />
         </div>
 
         <p className="text-ink-muted mt-4 text-sm">
           Already have an account?{" "}
-          <Link href="/login" className="text-primary hover:underline">
+          <Link
+            href={`/login${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`}
+            className="text-primary hover:underline"
+          >
             Sign in
           </Link>
         </p>

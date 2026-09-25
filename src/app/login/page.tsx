@@ -13,9 +13,18 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+type Props = { searchParams: Promise<{ next?: string }> };
+
+/** Only an internal path is honoured — never an absolute URL an attacker could supply to redirect a signed-in session off-site. */
+function safeNext(next: string | undefined): string {
+  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
+  return "/dashboard";
+}
+
+export default async function LoginPage({ searchParams }: Props) {
   const actor = await currentActor();
-  if (actor.kind === "user") redirect("/dashboard");
+  const next = safeNext((await searchParams).next);
+  if (actor.kind === "user") redirect(next);
 
   return (
     <main className="flex flex-1 flex-col">
@@ -25,12 +34,15 @@ export default async function LoginPage() {
         </h1>
 
         <div className="border-border-subtle bg-surface-raised rounded-token-lg mt-6 border p-5 sm:p-6">
-          <AuthForm mode="login" />
+          <AuthForm mode="login" redirectTo={next} />
         </div>
 
         <p className="text-ink-muted mt-4 text-sm">
           No account yet?{" "}
-          <Link href="/register" className="text-primary hover:underline">
+          <Link
+            href={`/register${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`}
+            className="text-primary hover:underline"
+          >
             Create one
           </Link>
         </p>

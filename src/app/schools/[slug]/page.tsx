@@ -5,18 +5,23 @@ import { notFound } from "next/navigation";
 import {
   AccommodationList,
   CourseList,
+  SaveSchoolButton,
   SchoolDetailHeader,
+  StartApplicationPanel,
 } from "@/components/discovery";
 import { Container } from "@/components/ui/container";
+import { currentActor } from "@/lib/current-actor";
 import { anonymousActor } from "@/server/auth/context";
 import { AppError } from "@/server/errors";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
+import { ShortlistService } from "@/server/services/shortlist.service";
 
 /** Reads a live database on every request, so it must not be prerendered. */
 export const dynamic = "force-dynamic";
 
 const schoolSearch = new SchoolSearchService();
+const shortlistService = new ShortlistService();
 
 // Props are typed explicitly rather than via Next's generated `PageProps`, so
 // `tsc --noEmit` does not require a prior build to succeed.
@@ -58,11 +63,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SchoolDetailPage({ params }: Props) {
   const { slug } = await params;
   const school = await loadSchool(slug);
+  const actor = await currentActor();
+  const signedIn = actor.kind === "user";
+
+  // Only a signed-in visitor's own shortlist is ever read here — never
+  // another user's, and never for an anonymous actor.
+  const saved = signedIn
+    ? (await shortlistService.list(actor)).find(
+        (entry) => entry.school.id === school.id,
+      )
+    : undefined;
 
   return (
     <main className="flex flex-1 flex-col">
       <Container className="py-8 sm:py-12">
-        <nav aria-label="Breadcrumb" className="mb-6">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 flex items-center justify-between gap-4"
+        >
           <Link
             href="/schools"
             className="text-ink-muted hover:text-ink text-sm"
@@ -72,9 +90,25 @@ export default async function SchoolDetailPage({ params }: Props) {
             </span>{" "}
             All schools
           </Link>
+          <SaveSchoolButton
+            schoolId={school.id}
+            schoolSlug={school.slug}
+            signedIn={signedIn}
+            initiallySaved={Boolean(saved)}
+            shortlistItemId={saved?.id}
+          />
         </nav>
 
         <SchoolDetailHeader school={school} />
+
+        <div className="mt-10">
+          <StartApplicationPanel
+            schoolSlug={school.slug}
+            courses={school.courses}
+            accommodations={school.accommodations}
+            signedIn={signedIn}
+          />
+        </div>
 
         {/*
           No heading here: `CourseList` and `AccommodationList` render their

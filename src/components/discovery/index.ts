@@ -3,6 +3,8 @@ export * from "./SchoolCard";
 export * from "./SchoolList";
 export * from "./SchoolFilterBar";
 export * from "./SchoolDetailHeader";
+export * from "./SaveSchoolButton";
+export * from "./StartApplicationPanel";
 export * from "./CourseList";
 export * from "./AccommodationList";
 export * from "./ComparisonTable";

@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+
+import { Container } from "@/components/ui/container";
+import { JourneyTimeline } from "@/components/journey/JourneyTimeline";
+import { formatMoney } from "@/lib/format-money";
+import { currentActor } from "@/lib/current-actor";
+import { AppError } from "@/server/errors";
+import { ApplicationService } from "@/server/services/application.service";
+
+export const metadata: Metadata = { title: "Application" };
+export const dynamic = "force-dynamic";
+
+const applicationService = new ApplicationService();
+
+// Props are typed explicitly rather than via Next's generated `PageProps`, so
+// `tsc --noEmit` does not require a prior build to succeed.
+type Props = { params: Promise<{ id: string }> };
+
+export default async function ApplicationDetailPage({ params }: Props) {
+  const { id } = await params;
+  const actor = await currentActor();
+  if (actor.kind !== "user") redirect(`/login?next=/applications/${id}`);
+
+  let application;
+  try {
+    application = await applicationService.getById(actor, id);
+  } catch (caught) {
+    // `not_found` covers both "no such application" and "not yours" —
+    // distinguishing them would confirm to a stranger that an id exists.
+    if (caught instanceof AppError && caught.code === "not_found") notFound();
+    throw caught;
+  }
+
+  return (
+    <main className="flex flex-1 flex-col">
+      <Container className="max-w-3xl py-8 sm:py-12">
+        <Link
+          href="/dashboard"
+          className="text-ink-muted hover:text-ink text-sm"
+        >
+          <span aria-hidden="true" className="inline-block rtl:rotate-180">
+            ←
+          </span>{" "}
+          Dashboard
+        </Link>
+
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-ink-muted text-sm tracking-wide uppercase">
+              {application.reference}
+            </p>
+            <h1 className="text-ink mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+              {application.school.name}
+            </h1>
+            <p className="text-ink-muted mt-1 text-base">
+              {application.course.name} · {application.city.nameEn},{" "}
+              {application.country.nameEn}
+            </p>
+          </div>
+          {application.quotedTotalMinor !== null && (
+            <div className="border-border-subtle bg-surface-muted rounded-token-lg border p-4 text-end">
+              <span className="text-ink-muted block text-sm">Quoted total</span>
+              <span className="text-ink text-lg font-semibold tabular-nums">
+                {formatMoney(
+                  application.quotedTotalMinor,
+                  application.quotedCurrency,
+                )}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <p className="border-border-subtle bg-surface-muted text-ink-muted rounded-token mt-6 border p-4 text-sm">
+          This is the price you were quoted when you applied. A later change to
+          the school&rsquo;s published prices does not change what you owe.
+        </p>
+
+        <h2 className="text-ink mt-10 text-xl font-semibold tracking-tight">
+          Your journey
+        </h2>
+        <div className="mt-4">
+          <JourneyTimeline application={application} />
+        </div>
+      </Container>
+    </main>
+  );
+}
