@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { SiteHeader } from "@/components/ui/site-header";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,6 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // `dir` will become dynamic once Arabic is wired up; see docs/TASKS.md.
     <html lang="en" dir="ltr" className="h-full antialiased">
       <body className="bg-surface text-ink flex min-h-full flex-col">
+        <SiteHeader />
         {children}
       </body>
     </html>
