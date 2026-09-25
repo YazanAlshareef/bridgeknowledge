@@ -8,6 +8,81 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0017 — First-party session authentication, superseding D-0011
+
+**Status:** Accepted
+**Date:** 2026-09-25
+**Supersedes:** D-0011 (Better Auth, self-hosted)
+
+### Decision
+
+Authentication is built in this repository: scrypt password hashing from
+Node's standard library, opaque random session tokens stored as SHA-256
+hashes in a `sessions` table, and an httpOnly `SameSite=Lax` cookie.
+`AuthService.actorFromToken()` is the single place a request becomes an
+`Actor`.
+
+D-0011 chose Better Auth. That decision is superseded, not ignored.
+
+### Reason
+
+Better Auth brings its own user, account and session tables. This codebase
+already has `users`, four profile tables, `school_memberships` and
+`guardianships`, and an `Actor` model whose authorisation rules are built on
+them and already unit-tested. Adopting Better Auth means either running two
+user tables and keeping them in sync, or bending its schema onto ours — and
+the sync bug in the first option is a security bug, because `Actor` is what
+every authorisation predicate reads.
+
+What is actually needed is small and entirely in the standard library:
+
+- **scrypt** for password hashing — memory-hard by design, already in
+  `node:crypto`. Cost parameters are stored with each hash so they can be
+  raised without locking anyone out, and a hash is upgraded on the next
+  successful sign-in.
+- **`randomBytes(32)`** for session tokens. A 256-bit random value is not
+  guessable; only its SHA-256 hash is stored, so a dump of `sessions` lets
+  nobody sign in as anybody.
+- **`timingSafeEqual`** for comparisons.
+
+No cryptography is being invented here. The pieces that are genuinely easy to
+get wrong are the KDF, the RNG and the comparison, and all three are called
+directly from the standard library rather than reimplemented.
+
+### Consequences
+
+- One user table. `Actor` is built from the rows that already govern
+  authorisation, so there is no second source of truth to drift.
+- Sessions are revocable immediately — a suspended or soft-deleted account
+  loses access on its next request rather than when its token expires. A
+  stateless JWT would need a denylist, which is this table with extra steps.
+- Passwords live in `user_credentials`, not `users`, so the row read on every
+  authorised request cannot carry a hash into a log or a response.
+- Email/password only. OAuth and passkeys are not built. If either becomes a
+  requirement, reconsider a library then — that is a new decision, not a
+  reversal of this one.
+
+### Known gaps, deliberately recorded rather than hidden
+
+1. **Email verification is not enforced.** No mail is sent anywhere in this
+   system, so an account that had to verify an address could never be used.
+   Registration therefore creates `status: active`. This flips to
+   `pending_verification` the day mail is wired up, and that is a
+   prerequisite for any real deployment.
+2. **The sign-in throttle is in-process.** It is a `Map` in one Node process:
+   it resets on deploy and does not coordinate across replicas. It slows
+   opportunistic credential stuffing; it is not a defence against a
+   distributed attack. A shared store is required before production.
+3. **No password reset flow.** Also blocked on mail delivery.
+4. **`secure` on the session cookie is set only outside development**, because
+   local development is plain HTTP and a cookie that never sets is a login
+   that silently never works.
+
+None of these block the current goal — a working product people can use and
+review — and all of them block a public launch.
+
+---
+
 ## D-0016 — Visual direction: deep teal, a contoured hero, and a motion budget
 
 **Status:** Accepted
@@ -379,9 +454,16 @@ consent and guardian-verification requirements specifically.
 
 ## D-0011 — Authentication: Better Auth, self-hosted on our own Postgres
 
-**Status:** Accepted
+**Status:** Superseded by D-0017
 **Date:** 2026-09-23
 **Supersedes:** D-0006 (authentication provider deferred)
+
+> Superseded on 2026-09-25. The reasoning below about self-hosting and data
+> residency still holds and carries over to D-0017; what changed is the
+> library. Better Auth brings its own user and session tables, which would
+> have meant a second source of truth alongside the `users`,
+> `school_memberships` and `guardianships` rows that every authorisation
+> predicate already reads. See D-0017.
 
 ### Decision
 

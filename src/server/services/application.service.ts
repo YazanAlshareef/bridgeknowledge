@@ -1,0 +1,618 @@
+import { randomBytes } from "node:crypto";
+
+import { and, asc, desc, eq } from "drizzle-orm";
+import { z } from "zod";
+
+import {
+  assertCanAccessStudent,
+  canAccessStudent,
+  requireUser,
+  type Actor,
+} from "@/server/auth/context";
+import { db } from "@/server/db/client";
+import {
+  accommodations,
+  applicationJourneySteps,
+  applicationStatusEvents,
+  applications,
+  cities,
+  countries,
+  courses,
+  schools,
+} from "@/server/db/schema";
+import { checkTransition } from "@/server/domain/application-status";
+import {
+  JOURNEY_STAGES,
+  type ApplicationStatus,
+  type JourneyStage,
+  type JourneyStepStatus,
+  type PublicationStatus,
+} from "@/server/domain/enums";
+import {
+  conflict,
+  forbidden,
+  notFound,
+  validationFailed,
+} from "@/server/errors";
+
+const PUBLISHED = "published" satisfies PublicationStatus;
+
+/**
+ * Applications, and the nine-stage journey attached to each one.
+ *
+ * Every method takes an `Actor` first and checks ownership against it. An
+ * application is the most personal record in this system — it names a child,
+ * a school, a date and an amount of money — so "may this actor see this?" is
+ * answered here, against `canAccessStudent`, and never inferred from a URL.
+ */
+
+export interface JourneyStep {
+  stage: JourneyStage;
+  status: JourneyStepStatus;
+  note: string | null;
+  completedAt: Date | null;
+}
+
+export interface ApplicationSummary {
+  id: string;
+  reference: string;
+  status: ApplicationStatus;
+  currentStage: JourneyStage;
+  intendedStartDate: string | null;
+  durationWeeks: number | null;
+  quotedTotalMinor: number | null;
+  quotedCurrency: string | null;
+  submittedAt: Date | null;
+  createdAt: Date;
+  school: { id: string; slug: string; name: string };
+  city: { nameEn: string };
+  country: { nameEn: string };
+  course: { id: string; name: string; slug: string };
+}
+
+export interface ApplicationDetail extends ApplicationSummary {
+  accommodation: { id: string; name: string } | null;
+  journey: JourneyStep[];
+  history: {
+    fromStatus: ApplicationStatus | null;
+    toStatus: ApplicationStatus;
+    note: string | null;
+    createdAt: Date;
+  }[];
+}
+
+const createSchema = z
+  .object({
+    courseId: z.uuid(),
+    accommodationId: z.uuid().optional(),
+    intendedStartDate: z.iso.date().optional(),
+    durationWeeks: z.coerce.number().int().min(1).max(520).optional(),
+  })
+  .strict();
+
+/**
+ * A human-quotable reference, e.g. BK-7F3K9Q.
+ *
+ * Crockford-style alphabet: no I, L, O or U, so a family reading it down a
+ * phone line cannot turn a 1 into an I or an O into a 0.
+ */
+const REFERENCE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+function generateReference(): string {
+  const bytes = randomBytes(6);
+  let out = "";
+  for (const byte of bytes) {
+    out += REFERENCE_ALPHABET[byte % REFERENCE_ALPHABET.length];
+  }
+  return `BK-${out}`;
+}
+
+export class ApplicationService {
+  /**
+   * Start an application against a published course.
+   *
+   * Creates it as a `draft` with all nine journey steps laid out, so the
+   * student can see the whole road from the first screen rather than
+   * discovering stages as they arrive.
+   */
+  async create(actor: Actor, params: unknown): Promise<ApplicationDetail> {
+    const user = requireUser(actor);
+    const parsed = this.parse(createSchema, params);
+
+    if (user.role !== "student" && user.role !== "parent") {
+      // Agents apply on behalf of a student through a different surface that
+      // names the student explicitly; they cannot create one for themselves.
+      throw forbidden("Only a student or a parent can start an application.");
+    }
+
+    const [course] = await db()
+      .select({
+        id: courses.id,
+        schoolId: courses.schoolId,
+        priceAmountMinor: courses.priceAmountMinor,
+        priceCurrency: courses.priceCurrency,
+        enrolmentFeeMinor: courses.enrolmentFeeMinor,
+        priceUnit: courses.priceUnit,
+      })
+      .from(courses)
+      .innerJoin(schools, eq(schools.id, courses.schoolId))
+      .where(
+        and(
+          eq(courses.id, parsed.courseId),
+          eq(courses.status, PUBLISHED),
+          eq(schools.status, PUBLISHED),
+        ),
+      )
+      .limit(1);
+
+    if (!course) throw notFound("Course not found.");
+
+    if (parsed.accommodationId) {
+      const [accommodation] = await db()
+        .select({ id: accommodations.id })
+        .from(accommodations)
+        .where(
+          and(
+            eq(accommodations.id, parsed.accommodationId),
+            eq(accommodations.schoolId, course.schoolId),
+            eq(accommodations.status, PUBLISHED),
+          ),
+        )
+        .limit(1);
+
+      if (!accommodation) {
+        throw notFound("Accommodation not found at that school.");
+      }
+    }
+
+    /*
+     * The quote is captured NOW, in the course's own currency.
+     *
+     * A later catalogue edit must not silently change what this family was
+     * told. Nothing is converted: the amount and its currency travel
+     * together, exactly as they do everywhere else in this system.
+     */
+    const weeks = parsed.durationWeeks ?? null;
+    const quotedTotalMinor =
+      weeks !== null && course.priceUnit === "per_week"
+        ? course.priceAmountMinor * weeks + course.enrolmentFeeMinor
+        : course.priceAmountMinor + course.enrolmentFeeMinor;
+
+    const created = await db().transaction(async (tx) => {
+      const [application] = await tx
+        .insert(applications)
+        .values({
+          reference: generateReference(),
+          studentUserId: user.userId,
+          createdByUserId: user.userId,
+          // A parent applying for a child is RECORDED, not swapped in: the
+          // student remains the subject of the application.
+          parentUserId: user.role === "parent" ? user.userId : null,
+          schoolId: course.schoolId,
+          courseId: course.id,
+          accommodationId: parsed.accommodationId ?? null,
+          status: "draft",
+          currentStage: "application",
+          intendedStartDate: parsed.intendedStartDate ?? null,
+          durationWeeks: weeks,
+          quotedTotalMinor,
+          quotedCurrency: course.priceCurrency,
+        })
+        .returning({ id: applications.id });
+
+      await tx.insert(applicationStatusEvents).values({
+        applicationId: application.id,
+        fromStatus: null,
+        toStatus: "draft",
+        actorUserId: user.userId,
+        note: "Application started",
+      });
+
+      // Lay out all nine stages up front. `discovery` is already behind them
+      // — they found the school — and `application` is where they now are.
+      await tx.insert(applicationJourneySteps).values(
+        JOURNEY_STAGES.map((stage) => {
+          const status: JourneyStepStatus =
+            stage === "discovery"
+              ? "complete"
+              : stage === "application"
+                ? "in_progress"
+                : "not_started";
+          return { applicationId: application.id, stage, status };
+        }),
+      );
+
+      return application;
+    });
+
+    return this.getById(actor, created.id);
+  }
+
+  /** Applications this actor may see, newest first. */
+  async listForActor(actor: Actor): Promise<ApplicationSummary[]> {
+    const user = requireUser(actor);
+
+    const rows = await db()
+      .select(this.summaryColumns())
+      .from(applications)
+      .innerJoin(schools, eq(schools.id, applications.schoolId))
+      .innerJoin(cities, eq(cities.id, schools.cityId))
+      .innerJoin(countries, eq(countries.code, cities.countryCode))
+      .innerJoin(courses, eq(courses.id, applications.courseId))
+      .where(eq(applications.studentUserId, user.userId))
+      .orderBy(desc(applications.createdAt), asc(applications.id));
+
+    // A parent's own applications come back above; applications they guard
+    // are fetched by student id through `listForStudent`, which runs the
+    // guardianship check.
+    return rows.map((row) => this.toSummary(row));
+  }
+
+  /** Applications belonging to one student, subject to the access rules. */
+  async listForStudent(
+    actor: Actor,
+    studentUserId: string,
+  ): Promise<ApplicationSummary[]> {
+    // Throws for a parent without an ACTIVE guardianship, and for anyone else
+    // who is not the student or an admin.
+    assertCanAccessStudent(actor, studentUserId);
+
+    const rows = await db()
+      .select(this.summaryColumns())
+      .from(applications)
+      .innerJoin(schools, eq(schools.id, applications.schoolId))
+      .innerJoin(cities, eq(cities.id, schools.cityId))
+      .innerJoin(countries, eq(countries.code, cities.countryCode))
+      .innerJoin(courses, eq(courses.id, applications.courseId))
+      .where(eq(applications.studentUserId, studentUserId))
+      .orderBy(desc(applications.createdAt), asc(applications.id));
+
+    return rows.map((row) => this.toSummary(row));
+  }
+
+  /** One application with its journey and audit history. */
+  async getById(
+    actor: Actor,
+    applicationId: string,
+  ): Promise<ApplicationDetail> {
+    if (!z.uuid().safeParse(applicationId).success) {
+      throw notFound("Application not found.");
+    }
+
+    const [row] = await db()
+      .select({
+        ...this.summaryColumns(),
+        studentUserId: applications.studentUserId,
+        assignedAgentUserId: applications.assignedAgentUserId,
+        accommodationId: accommodations.id,
+        accommodationName: accommodations.name,
+      })
+      .from(applications)
+      .innerJoin(schools, eq(schools.id, applications.schoolId))
+      .innerJoin(cities, eq(cities.id, schools.cityId))
+      .innerJoin(countries, eq(countries.code, cities.countryCode))
+      .innerJoin(courses, eq(courses.id, applications.courseId))
+      .leftJoin(
+        accommodations,
+        eq(accommodations.id, applications.accommodationId),
+      )
+      .where(eq(applications.id, applicationId))
+      .limit(1);
+
+    if (!row) throw notFound("Application not found.");
+
+    this.assertMayRead(actor, row.studentUserId, row.assignedAgentUserId);
+
+    const journey = await db()
+      .select({
+        stage: applicationJourneySteps.stage,
+        status: applicationJourneySteps.status,
+        note: applicationJourneySteps.note,
+        completedAt: applicationJourneySteps.completedAt,
+      })
+      .from(applicationJourneySteps)
+      .where(eq(applicationJourneySteps.applicationId, applicationId));
+
+    const history = await db()
+      .select({
+        fromStatus: applicationStatusEvents.fromStatus,
+        toStatus: applicationStatusEvents.toStatus,
+        note: applicationStatusEvents.note,
+        createdAt: applicationStatusEvents.createdAt,
+      })
+      .from(applicationStatusEvents)
+      .where(eq(applicationStatusEvents.applicationId, applicationId))
+      .orderBy(
+        asc(applicationStatusEvents.createdAt),
+        asc(applicationStatusEvents.id),
+      );
+
+    // Ordered by the canonical stage list, not by whatever the database
+    // returns: the journey is a sequence and must always read as one.
+    const byStage = new Map(journey.map((step) => [step.stage, step]));
+
+    return {
+      ...this.toSummary(row),
+      accommodation: row.accommodationId
+        ? { id: row.accommodationId, name: row.accommodationName ?? "" }
+        : null,
+      journey: JOURNEY_STAGES.map((stage) => ({
+        stage,
+        status: byStage.get(stage)?.status ?? "not_started",
+        note: byStage.get(stage)?.note ?? null,
+        completedAt: byStage.get(stage)?.completedAt ?? null,
+      })),
+      history,
+    };
+  }
+
+  /**
+   * Move an application to a new status.
+   *
+   * Three separate gates, and all three must pass:
+   *  1. the transition exists in the domain state machine;
+   *  2. this actor's ROLE may drive that transition;
+   *  3. this actor is attached to THIS application.
+   *
+   * A school may move any of its applications to `offer_issued`; it may not
+   * move somebody else's. A student may withdraw their own; they may not
+   * issue themselves an offer.
+   */
+  async transition(
+    actor: Actor,
+    applicationId: string,
+    toStatus: ApplicationStatus,
+    note?: string,
+  ): Promise<ApplicationDetail> {
+    const user = requireUser(actor);
+
+    const [row] = await db()
+      .select({
+        id: applications.id,
+        status: applications.status,
+        studentUserId: applications.studentUserId,
+        assignedAgentUserId: applications.assignedAgentUserId,
+        schoolId: applications.schoolId,
+      })
+      .from(applications)
+      .where(eq(applications.id, applicationId))
+      .limit(1);
+
+    if (!row) throw notFound("Application not found.");
+
+    this.assertMayWrite(actor, row.studentUserId, row.schoolId);
+
+    /*
+     * The domain module owns both questions — is this transition legal, and
+     * may this ROLE drive it — and distinguishes them, which matters: an
+     * illegal transition is a 409, a forbidden one is a 403, and collapsing
+     * them would tell a student that withdrawing is impossible when in fact
+     * it is simply not theirs to do from here.
+     */
+    const check = checkTransition(row.status, toStatus, user.role);
+    if (!check.ok) {
+      if (check.reason === "invalid_transition") {
+        throw conflict(
+          `An application cannot go from ${row.status} to ${toStatus}.`,
+        );
+      }
+      throw forbidden(`Your role cannot move an application to ${toStatus}.`);
+    }
+
+    await db().transaction(async (tx) => {
+      await tx
+        .update(applications)
+        .set({
+          status: toStatus,
+          updatedAt: new Date(),
+          ...(toStatus === "submitted" ? { submittedAt: new Date() } : {}),
+          ...(toStatus === "offer_issued" || toStatus === "rejected"
+            ? { decisionAt: new Date() }
+            : {}),
+          ...(this.stageForStatus(toStatus)
+            ? { currentStage: this.stageForStatus(toStatus)! }
+            : {}),
+        })
+        .where(eq(applications.id, applicationId));
+
+      // Append-only. This row is what makes a decision defensible months
+      // later when a family asks why.
+      await tx.insert(applicationStatusEvents).values({
+        applicationId,
+        fromStatus: row.status,
+        toStatus,
+        actorUserId: user.userId,
+        note: note ?? null,
+      });
+
+      const stage = this.stageForStatus(toStatus);
+      if (stage) {
+        await tx
+          .update(applicationJourneySteps)
+          .set({ status: "in_progress", updatedAt: new Date() })
+          .where(
+            and(
+              eq(applicationJourneySteps.applicationId, applicationId),
+              eq(applicationJourneySteps.stage, stage),
+            ),
+          );
+      }
+    });
+
+    return this.getById(actor, applicationId);
+  }
+
+  /** Update one journey step — used by the stage screens. */
+  async setJourneyStep(
+    actor: Actor,
+    applicationId: string,
+    stage: JourneyStage,
+    status: JourneyStepStatus,
+    note?: string,
+  ): Promise<ApplicationDetail> {
+    requireUser(actor);
+
+    const [row] = await db()
+      .select({
+        studentUserId: applications.studentUserId,
+        schoolId: applications.schoolId,
+      })
+      .from(applications)
+      .where(eq(applications.id, applicationId))
+      .limit(1);
+
+    if (!row) throw notFound("Application not found.");
+    this.assertMayWrite(actor, row.studentUserId, row.schoolId);
+
+    await db()
+      .update(applicationJourneySteps)
+      .set({
+        status,
+        note: note ?? null,
+        completedAt: status === "complete" ? new Date() : null,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(applicationJourneySteps.applicationId, applicationId),
+          eq(applicationJourneySteps.stage, stage),
+        ),
+      );
+
+    return this.getById(actor, applicationId);
+  }
+
+  /** The journey stage an application enters when it reaches a status. */
+  private stageForStatus(status: ApplicationStatus): JourneyStage | null {
+    switch (status) {
+      case "submitted":
+      case "under_review":
+      case "awaiting_documents":
+        return "application";
+      case "conditional_offer":
+      case "offer_issued":
+      case "offer_accepted":
+        return "acceptance";
+      case "payment_pending":
+      case "confirmed":
+        return "visa";
+      case "enrolled":
+        return "study";
+      default:
+        return null;
+    }
+  }
+
+  private assertMayRead(
+    actor: Actor,
+    studentUserId: string,
+    assignedAgentUserId: string | null,
+  ): void {
+    if (canAccessStudent(actor, studentUserId)) return;
+    if (
+      actor.kind === "user" &&
+      actor.role === "agent" &&
+      assignedAgentUserId === actor.userId
+    ) {
+      return;
+    }
+    // A school reading its own applications is a school-side surface that
+    // does not exist yet; when it does, the check belongs here, not in a page.
+    throw notFound("Application not found.");
+  }
+
+  private assertMayWrite(
+    actor: Actor,
+    studentUserId: string,
+    schoolId: string,
+  ): void {
+    if (canAccessStudent(actor, studentUserId)) return;
+    if (
+      actor.kind === "user" &&
+      actor.role === "school" &&
+      actor.schoolIds.includes(schoolId)
+    ) {
+      return;
+    }
+    throw forbidden("You cannot change this application.");
+  }
+
+  private summaryColumns() {
+    return {
+      id: applications.id,
+      reference: applications.reference,
+      status: applications.status,
+      currentStage: applications.currentStage,
+      intendedStartDate: applications.intendedStartDate,
+      durationWeeks: applications.durationWeeks,
+      quotedTotalMinor: applications.quotedTotalMinor,
+      quotedCurrency: applications.quotedCurrency,
+      submittedAt: applications.submittedAt,
+      createdAt: applications.createdAt,
+      schoolId: schools.id,
+      schoolSlug: schools.slug,
+      schoolName: schools.name,
+      cityNameEn: cities.nameEn,
+      countryNameEn: countries.nameEn,
+      courseId: courses.id,
+      courseSlug: courses.slug,
+      courseName: courses.name,
+    };
+  }
+
+  private toSummary(
+    row: ReturnType<ApplicationService["summaryColumns"]> extends infer _
+      ? {
+          id: string;
+          reference: string;
+          status: ApplicationStatus;
+          currentStage: JourneyStage;
+          intendedStartDate: string | null;
+          durationWeeks: number | null;
+          quotedTotalMinor: number | null;
+          quotedCurrency: string | null;
+          submittedAt: Date | null;
+          createdAt: Date;
+          schoolId: string;
+          schoolSlug: string;
+          schoolName: string;
+          cityNameEn: string;
+          countryNameEn: string;
+          courseId: string;
+          courseSlug: string;
+          courseName: string;
+        }
+      : never,
+  ): ApplicationSummary {
+    return {
+      id: row.id,
+      reference: row.reference,
+      status: row.status,
+      currentStage: row.currentStage,
+      intendedStartDate: row.intendedStartDate,
+      durationWeeks: row.durationWeeks,
+      quotedTotalMinor: row.quotedTotalMinor,
+      quotedCurrency: row.quotedCurrency,
+      submittedAt: row.submittedAt,
+      createdAt: row.createdAt,
+      school: { id: row.schoolId, slug: row.schoolSlug, name: row.schoolName },
+      city: { nameEn: row.cityNameEn },
+      country: { nameEn: row.countryNameEn },
+      course: {
+        id: row.courseId,
+        slug: row.courseSlug,
+        name: row.courseName,
+      },
+    };
+  }
+
+  private parse<T extends z.ZodType>(schema: T, params: unknown): z.infer<T> {
+    const result = schema.safeParse(params);
+    if (result.success) return result.data;
+    throw validationFailed(
+      result.error.issues
+        .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+        .join("; "),
+    );
+  }
+}

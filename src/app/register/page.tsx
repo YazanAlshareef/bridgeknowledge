@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { AuthForm } from "@/components/auth/AuthForm";
+import { Container } from "@/components/ui/container";
+import { currentActor } from "@/lib/current-actor";
+
+export const metadata: Metadata = {
+  title: "Create an account",
+  description:
+    "Create a Bridge Knowledge account to save schools and track an application.",
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function RegisterPage() {
+  // Someone already signed in has no use for this page.
+  const actor = await currentActor();
+  if (actor.kind === "user") redirect("/dashboard");
+
+  return (
+    <main className="flex flex-1 flex-col">
+      <Container className="max-w-lg py-12 sm:py-16">
+        <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
+          Create an account
+        </h1>
+        <p className="text-ink-muted mt-2 text-base">
+          Saving schools and starting an application both need an account.
+          Browsing does not.
+        </p>
+
+        <div className="border-border-subtle bg-surface-raised rounded-token-lg mt-6 border p-5 sm:p-6">
+          <AuthForm mode="register" />
+        </div>
+
+        <p className="text-ink-muted mt-4 text-sm">
+          Already have an account?{" "}
+          <Link href="/login" className="text-primary hover:underline">
+            Sign in
+          </Link>
+        </p>
+
+        <p className="text-ink-muted mt-6 text-sm leading-relaxed">
+          We collect only what an application needs. Bridge Knowledge is an
+          independent platform, not a government authority: it does not grant
+          visas or issue government approvals.
+        </p>
+      </Container>
+    </main>
+  );
+}

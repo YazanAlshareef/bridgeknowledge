@@ -1,6 +1,7 @@
 /** Every table in one namespace, so Drizzle can resolve all relations. */
 export * from "./enums";
 export * from "./identity";
+export * from "./auth";
 export * from "./catalog";
 export * from "./promotions";
 export * from "./applications";
