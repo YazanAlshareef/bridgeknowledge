@@ -257,6 +257,9 @@ readonly PLUGIN_MARKETPLACES=(
   "nextlevelbuilder/ui-ux-pro-max-skill"
   "hex/claude-marketplace"
   "rebelytics/one-skill-to-rule-them-all"
+  "open-gsd/gsd-core"
+  "leonxlnx/taste-skill"
+  "pbakaus/impeccable"
 )
 
 # claude-council is deliberately absent: it needs API keys for five external
@@ -269,6 +272,9 @@ readonly PLUGINS=(
   "claude-taskmaster@hex-plugins"
   "claude-release@hex-plugins"
   "task-observer@one-skill-to-rule-them-all"
+  "gsd-core@gsd-core"
+  "taste-skill@taste-skill"
+  "impeccable@impeccable"
 )
 
 # Plain skill repositories — no marketplace manifest, so `plugin install`
@@ -276,6 +282,17 @@ readonly PLUGINS=(
 readonly SKILL_REPOS=(
   "Leonxlnx/unlazy . unlazy"
   "vercel-labs/skills skills/find-skills find-skills"
+  "Farenhytee/database-sentinel . database-sentinel"
+  "amaynez/bulletproof-business-plan skills/bullet-proof-business-plan bullet-proof-business-plan"
+  "bevibing/tutor-skills skills/tutor-setup tutor-setup"
+  "bevibing/tutor-skills skills/tutor tutor"
+)
+
+# Repos that ship many skills under one folder rather than one skill per repo.
+# Cloned once; every immediate subdirectory of SUBDIR that has a SKILL.md is
+# installed under its own name. Format: "<repo> <folder holding the skills>".
+readonly SKILL_COLLECTIONS=(
+  "emilkowalski/skills skills"
 )
 
 readonly SKILLS_DIR="${HOME}/.claude/skills"
@@ -311,6 +328,16 @@ install_plugins() {
   done
 
   mkdir -p "$SKILLS_DIR"
+
+  # A skill folder must never carry the .git of the repo it was cut from
+  # (submodule confusion inside this project's own git), nor the repo's own
+  # tests/research directories, which are dead weight once the skill is
+  # standing alone. ${1:?}/${2:?} keeps an unset argument from ever silently
+  # becoming "/" or "/*" here.
+  strip_extras() {
+    rm -rf "${1:?}/${2:?}/.git" "${1:?}/${2:?}/tests" "${1:?}/${2:?}/research"
+  }
+
   local entry repo subpath name tmp
   for entry in "${SKILL_REPOS[@]}"; do
     read -r repo subpath name <<<"$entry"
@@ -324,14 +351,46 @@ install_plugins() {
     if timeout 180 git clone --depth 1 --quiet "https://github.com/${repo}" "$tmp" 2>/dev/null \
       && [ -f "${tmp}/${subpath}/SKILL.md" ]; then
       cp -r "${tmp}/${subpath}" "${SKILLS_DIR}/${name}"
-      # History, tests and research notes are dead weight in a skill folder.
-      rm -rf "${SKILLS_DIR}/${name}/.git" "${SKILLS_DIR}/${name}/tests" \
-        "${SKILLS_DIR}/${name}/research"
+      strip_extras "$SKILLS_DIR" "$name"
       info "skill: $name"
     else
       warn "skill: $name FAILED — continuing without it."
     fi
     rm -rf "$tmp"
+  done
+
+  # Collections: one clone, every SKILL.md-bearing subdirectory of $subdir
+  # becomes its own installed skill. Saves N-1 redundant clones of the same
+  # repo versus giving each of its skills its own SKILL_REPOS entry.
+  local coll_entry coll_repo coll_subdir coll_tmp skill_dir skill_name
+  for coll_entry in "${SKILL_COLLECTIONS[@]}"; do
+    read -r coll_repo coll_subdir <<<"$coll_entry"
+
+    coll_tmp="$(mktemp -d)"
+    if ! timeout 180 git clone --depth 1 --quiet "https://github.com/${coll_repo}" "$coll_tmp" 2>/dev/null; then
+      warn "skill collection: $coll_repo FAILED to clone — continuing without it."
+      rm -rf "$coll_tmp"
+      continue
+    fi
+
+    if [ ! -d "${coll_tmp}/${coll_subdir}" ]; then
+      warn "skill collection: $coll_repo has no ${coll_subdir} — continuing without it."
+      rm -rf "$coll_tmp"
+      continue
+    fi
+
+    for skill_dir in "${coll_tmp}/${coll_subdir}"/*/; do
+      [ -f "${skill_dir}SKILL.md" ] || continue
+      skill_name="$(basename "$skill_dir")"
+      if [ -d "${SKILLS_DIR}/${skill_name}" ]; then
+        info "skill: $skill_name (already installed)"
+        continue
+      fi
+      cp -r "$skill_dir" "${SKILLS_DIR}/${skill_name}"
+      strip_extras "$SKILLS_DIR" "$skill_name"
+      info "skill: $skill_name (from $coll_repo)"
+    done
+    rm -rf "$coll_tmp"
   done
 
   trap 'on_error $LINENO' ERR
