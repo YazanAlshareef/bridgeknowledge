@@ -5,6 +5,10 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { Container } from "@/components/ui/container";
 import { currentActor } from "@/lib/current-actor";
+import { anonymousActor } from "@/server/auth/context";
+import { SchoolSearchService } from "@/server/services/school-search.service";
+
+const schoolSearch = new SchoolSearchService();
 
 export const metadata: Metadata = {
   title: "Create an account",
@@ -27,6 +31,19 @@ export default async function RegisterPage({ searchParams }: Props) {
   const next = safeNext((await searchParams).next);
   if (actor.kind === "user") redirect(next);
 
+  // A school registrant picks their own listing from this set. D-0018
+  // records that self-claim, not verification, is what currently gates it.
+  const catalogue = await schoolSearch.search(anonymousActor, {
+    sort: "name",
+    pageSize: "50",
+  });
+  const claimableSchools = catalogue.data.map((school) => ({
+    id: school.id,
+    name: school.name,
+    city: school.city.nameEn ?? "",
+    country: school.country.nameEn,
+  }));
+
   return (
     <main className="flex flex-1 flex-col">
       <Container className="max-w-lg py-12 sm:py-16">
@@ -39,7 +56,11 @@ export default async function RegisterPage({ searchParams }: Props) {
         </p>
 
         <div className="border-border-subtle bg-surface-raised rounded-token-lg mt-6 border p-5 sm:p-6">
-          <AuthForm mode="register" redirectTo={next} />
+          <AuthForm
+            mode="register"
+            redirectTo={next}
+            schools={claimableSchools}
+          />
         </div>
 
         <p className="text-ink-muted mt-4 text-sm">

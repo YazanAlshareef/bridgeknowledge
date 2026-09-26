@@ -15,6 +15,7 @@ import { SignOutButton } from "./sign-out-button";
 export async function SiteHeader() {
   const actor = await currentActor();
   const signedIn = actor.kind === "user";
+  const isSchool = signedIn && actor.role === "school";
 
   return (
     <header className="border-border-subtle bg-surface-raised border-b">
@@ -34,10 +35,10 @@ export async function SiteHeader() {
           {signedIn ? (
             <>
               <Link
-                href="/dashboard"
+                href={isSchool ? "/school" : "/dashboard"}
                 className="text-ink-muted hover:text-ink text-sm font-medium"
               >
-                Dashboard
+                {isSchool ? "Applications" : "Dashboard"}
               </Link>
               <SignOutButton />
             </>

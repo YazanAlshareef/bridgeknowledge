@@ -8,6 +8,47 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0018 — School accounts self-claim a listing; no verification step
+
+**Status:** Accepted
+**Date:** 2026-09-26
+
+### Decision
+
+Registering with role `school` requires picking an existing published
+school (`schoolId`), and the account is attached to it immediately via
+`school_memberships` — no administrator approval, no verification that the
+account actually belongs to that school. Any number of accounts may claim
+the same school (the unique index is on `(schoolId, userId)`, not on
+`schoolId` alone), because a real admissions team is more than one person.
+
+### Reason
+
+There is no school-onboarding process anywhere in this system yet, and every
+school in the catalogue is invented development data (`scripts/seed.ts`) —
+so "verify this account represents the real Bayfront School of English"
+is not a question that currently has an answer to check against. Building a
+verification flow now would be verifying a claim about a fictional business.
+
+### Consequences
+
+- **Anyone who registers as `school` can act on behalf of any published
+  school in the catalogue.** This is a real gap, not a hidden one: it must
+  close before a real school's data or a real applicant's application could
+  be exposed to it. The fix is an admin-mediated approval step once real
+  schools exist to verify against — a new decision when that happens, not a
+  quiet change to this one.
+- Everything downstream of the claim is unaffected by how the claim was
+  made: `canAdministerSchool` and every authorisation check built on it
+  already require a `school_memberships` row and check nothing about how
+  that row was created. Replacing self-claim with an approved-invite flow
+  later changes only how the row gets inserted.
+- Draft (unpublished) schools cannot be claimed, so a self-claim cannot be
+  used to probe for a school that is not yet public — the same reasoning
+  D-0011's successor already applies to authentication generally.
+
+---
+
 ## D-0017 — First-party session authentication, superseding D-0011
 
 **Status:** Accepted

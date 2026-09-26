@@ -9,6 +9,7 @@ import {
   applications,
   courses,
   guardianships,
+  studentProfiles,
   users,
 } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
@@ -32,6 +33,8 @@ const ids = {
   stranger: randomUUID(),
   guardian: randomUUID(),
   unverifiedGuardian: randomUUID(),
+  schoolAdmin: randomUUID(),
+  wrongSchoolAdmin: randomUUID(),
 };
 
 let courseId: string;
@@ -84,7 +87,25 @@ beforeAll(async () => {
         role: "parent",
         status: "active",
       },
+      {
+        id: ids.schoolAdmin,
+        email: `school-admin-${ids.schoolAdmin}@example.test`,
+        role: "school",
+        status: "active",
+      },
+      {
+        id: ids.wrongSchoolAdmin,
+        email: `wrong-school-admin-${ids.wrongSchoolAdmin}@example.test`,
+        role: "school",
+        status: "active",
+      },
     ]);
+
+  // The owner's name — a school reviewing its applications needs to know
+  // who applied, not just which course.
+  await db()
+    .insert(studentProfiles)
+    .values({ userId: ids.owner, firstName: "Owner", lastName: "Student" });
 
   // An ACTIVE link for one guardian, a PENDING one for the other. The pending
   // link is the whole point: a row must grant nothing until it is verified.
@@ -368,5 +389,118 @@ describe("shortlist", () => {
 
     const [entry] = await shortlist.list(owner);
     await shortlist.remove(owner, entry.id);
+  });
+});
+
+describe("school-side listing", () => {
+  it("lists applications for a school the actor administers", async () => {
+    const admin: Actor = {
+      kind: "user",
+      userId: ids.schoolAdmin,
+      role: "school",
+      schoolIds: [schoolId],
+      guardedStudentIds: [],
+    };
+
+    const theirs = await service.listForSchool(admin, schoolId);
+    expect(theirs.map((a) => a.id)).toContain(applicationId);
+
+    // A list of applications with no name on them is not reviewable — the
+    // school needs to know who applied.
+    const mine = theirs.find((a) => a.id === applicationId);
+    expect(mine?.student).toEqual({
+      firstName: "Owner",
+      lastName: "Student",
+    });
+  });
+
+  it("refuses a school actor for a school it does not administer", async () => {
+    const wrongAdmin: Actor = {
+      kind: "user",
+      userId: ids.wrongSchoolAdmin,
+      role: "school",
+      schoolIds: [randomUUID()],
+      guardedStudentIds: [],
+    };
+
+    await expect(service.listForSchool(wrongAdmin, schoolId)).rejects.toThrow(
+      AppError,
+    );
+  });
+
+  it("refuses a student, even for their own application's school", async () => {
+    await expect(service.listForSchool(owner, schoolId)).rejects.toThrow(
+      AppError,
+    );
+  });
+
+  it("refuses an anonymous visitor", async () => {
+    await expect(
+      service.listForSchool(anonymousActor, schoolId),
+    ).rejects.toThrow(AppError);
+  });
+});
+
+describe("school-side read and write", () => {
+  it("lets an administrator of the school read the application", async () => {
+    const admin: Actor = {
+      kind: "user",
+      userId: ids.schoolAdmin,
+      role: "school",
+      schoolIds: [schoolId],
+      guardedStudentIds: [],
+    };
+
+    await expect(service.getById(admin, applicationId)).resolves.toBeDefined();
+  });
+
+  it("refuses a school actor for a different school", async () => {
+    const wrongSchool: Actor = {
+      kind: "user",
+      userId: ids.wrongSchoolAdmin,
+      role: "school",
+      schoolIds: [randomUUID()],
+      guardedStudentIds: [],
+    };
+
+    await expect(service.getById(wrongSchool, applicationId)).rejects.toThrow(
+      AppError,
+    );
+  });
+
+  it("lets a school administrator drive a school-side transition", async () => {
+    const admin: Actor = {
+      kind: "user",
+      userId: ids.schoolAdmin,
+      role: "school",
+      schoolIds: [schoolId],
+      guardedStudentIds: [],
+    };
+
+    // The earlier "status transitions" block leaves the application at
+    // "submitted"; a school may move it to "under_review".
+    const updated = await service.transition(
+      admin,
+      applicationId,
+      "under_review",
+    );
+    expect(updated.status).toBe("under_review");
+
+    await service.transition(admin, applicationId, "conditional_offer");
+    await service.transition(admin, applicationId, "offer_issued");
+  });
+
+  it("refuses a school actor driving a transition for another school", async () => {
+    const wrongSchool: Actor = {
+      kind: "user",
+      userId: ids.wrongSchoolAdmin,
+      role: "school",
+      schoolIds: [randomUUID()],
+      guardedStudentIds: [],
+    };
+
+    await expect(
+      service.transition(wrongSchool, applicationId, "offer_accepted"),
+    ).rejects.toThrow(AppError);
   });
 });

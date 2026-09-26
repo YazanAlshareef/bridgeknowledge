@@ -33,17 +33,19 @@ export default async function ApplicationDetailPage({ params }: Props) {
     throw caught;
   }
 
+  const isSchool = actor.role === "school";
+
   return (
     <main className="flex flex-1 flex-col">
       <Container className="max-w-3xl py-8 sm:py-12">
         <Link
-          href="/dashboard"
+          href={isSchool ? "/school" : "/dashboard"}
           className="text-ink-muted hover:text-ink text-sm"
         >
           <span aria-hidden="true" className="inline-block rtl:rotate-180">
             ←
           </span>{" "}
-          Dashboard
+          {isSchool ? "Applications" : "Dashboard"}
         </Link>
 
         <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
@@ -52,11 +54,14 @@ export default async function ApplicationDetailPage({ params }: Props) {
               {application.reference}
             </p>
             <h1 className="text-ink mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              {application.school.name}
+              {isSchool
+                ? `${application.student.firstName} ${application.student.lastName}`
+                : application.school.name}
             </h1>
             <p className="text-ink-muted mt-1 text-base">
-              {application.course.name} · {application.city.nameEn},{" "}
-              {application.country.nameEn}
+              {isSchool
+                ? `${application.course.name} · ${application.school.name}`
+                : `${application.course.name} · ${application.city.nameEn}, ${application.country.nameEn}`}
             </p>
           </div>
           {application.quotedTotalMinor !== null && (
@@ -73,15 +78,16 @@ export default async function ApplicationDetailPage({ params }: Props) {
         </div>
 
         <p className="border-border-subtle bg-surface-muted text-ink-muted rounded-token mt-6 border p-4 text-sm">
-          This is the price you were quoted when you applied. A later change to
-          the school&rsquo;s published prices does not change what you owe.
+          {isSchool
+            ? "This is the price quoted to the applicant when they applied. A later change to the course's published price does not change what they were quoted."
+            : "This is the price you were quoted when you applied. A later change to the school’s published prices does not change what you owe."}
         </p>
 
         <h2 className="text-ink mt-10 text-xl font-semibold tracking-tight">
-          Your journey
+          {isSchool ? "Application journey" : "Your journey"}
         </h2>
         <div className="mt-4">
-          <JourneyTimeline application={application} />
+          <JourneyTimeline application={application} viewerRole={actor.role} />
         </div>
       </Container>
     </main>

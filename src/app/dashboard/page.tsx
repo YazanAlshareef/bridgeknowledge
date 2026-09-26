@@ -38,6 +38,11 @@ export default async function DashboardPage() {
   if (actor.kind !== "user") redirect("/login?next=/dashboard");
 
   const user = requireUser(actor);
+  // This page is built around a student/parent/agent's own applications and
+  // shortlist. A school administers other people's applications instead —
+  // that is `/school`, not here.
+  if (user.role === "school") redirect("/school");
+
   const [applications, shortlist] = await Promise.all([
     applicationService.listForActor(actor),
     shortlistService.list(actor),

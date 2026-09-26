@@ -8,7 +8,11 @@ import type {
   ApplicationDetail,
   JourneyStep,
 } from "@/server/services/application.service";
-import type { JourneyStage, JourneyStepStatus } from "@/server/domain/enums";
+import type {
+  JourneyStage,
+  JourneyStepStatus,
+  UserRole,
+} from "@/server/domain/enums";
 
 import { FlightBookingDemo } from "./FlightBookingDemo";
 import {
@@ -19,6 +23,8 @@ import {
 
 export interface JourneyTimelineProps {
   application: ApplicationDetail;
+  /** The role of the person looking at this page — a school sees the school's own actions, everyone else sees the applicant's. */
+  viewerRole: UserRole;
 }
 
 const DOT_CLASS: Record<JourneyStepStatus, string> = {
@@ -39,7 +45,10 @@ const DOT_CLASS: Record<JourneyStepStatus, string> = {
  * keeps in `application_status_events`, and that trail is the thing a family
  * relies on months later.
  */
-export function JourneyTimeline({ application }: JourneyTimelineProps) {
+export function JourneyTimeline({
+  application,
+  viewerRole,
+}: JourneyTimelineProps) {
   const router = useRouter();
   const [pendingStage, setPendingStage] = useState<JourneyStage | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -115,6 +124,7 @@ export function JourneyTimeline({ application }: JourneyTimelineProps) {
             <StageCard
               application={application}
               step={step}
+              viewerRole={viewerRole}
               pending={pendingStage === step.stage}
               onTransition={transition}
               onSetStep={setStep}
@@ -129,12 +139,14 @@ export function JourneyTimeline({ application }: JourneyTimelineProps) {
 function StageCard({
   application,
   step,
+  viewerRole,
   pending,
   onTransition,
   onSetStep,
 }: {
   application: ApplicationDetail;
   step: JourneyStep;
+  viewerRole: UserRole;
   pending: boolean;
   onTransition: (status: string) => Promise<void>;
   onSetStep: (
@@ -165,6 +177,7 @@ function StageCard({
         <StageBody
           application={application}
           step={step}
+          viewerRole={viewerRole}
           pending={pending}
           onTransition={onTransition}
           onSetStep={onSetStep}
@@ -177,12 +190,14 @@ function StageCard({
 function StageBody({
   application,
   step,
+  viewerRole,
   pending,
   onTransition,
   onSetStep,
 }: {
   application: ApplicationDetail;
   step: JourneyStep;
+  viewerRole: UserRole;
   pending: boolean;
   onTransition: (status: string) => Promise<void>;
   onSetStep: (
@@ -197,6 +212,15 @@ function StageBody({
       return null;
 
     case "application":
+      if (viewerRole === "school") {
+        return (
+          <SchoolApplicationActions
+            status={application.status}
+            pending={pending}
+            onTransition={onTransition}
+          />
+        );
+      }
       if (application.status === "draft") {
         return (
           <Button disabled={pending} onClick={() => onTransition("submitted")}>
@@ -228,6 +252,15 @@ function StageBody({
       return null;
 
     case "acceptance":
+      if (viewerRole === "school") {
+        return (
+          <SchoolAcceptanceActions
+            status={application.status}
+            pending={pending}
+            onTransition={onTransition}
+          />
+        );
+      }
       if (application.status === "offer_issued") {
         return (
           <Button
@@ -333,6 +366,169 @@ function StageBody({
 
     default:
       return null;
+  }
+}
+
+/**
+ * A school's own actions while an application is being reviewed.
+ *
+ * Every button here maps to one transition the domain state machine already
+ * permits a `school` actor to drive (`checkTransition` in
+ * `application-status.ts`) — this just gives that permission a button. A
+ * transition the server would refuse never gets a button in the first place,
+ * so the only way to see "Your role cannot move..." is a stale page.
+ */
+function SchoolApplicationActions({
+  status,
+  pending,
+  onTransition,
+}: {
+  status: ApplicationDetail["status"];
+  pending: boolean;
+  onTransition: (status: string) => Promise<void>;
+}) {
+  if (status === "submitted") {
+    return (
+      <Button disabled={pending} onClick={() => onTransition("under_review")}>
+        {pending ? "Saving…" : "Start review"}
+      </Button>
+    );
+  }
+
+  if (status === "under_review" || status === "awaiting_documents") {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        {status === "under_review" ? (
+          <Button
+            disabled={pending}
+            onClick={() => onTransition("awaiting_documents")}
+          >
+            {pending ? "Saving…" : "Request documents"}
+          </Button>
+        ) : (
+          <Button
+            disabled={pending}
+            onClick={() => onTransition("under_review")}
+          >
+            {pending ? "Saving…" : "Documents received"}
+          </Button>
+        )}
+        {status === "under_review" && (
+          <>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => onTransition("conditional_offer")}
+              className="text-primary text-sm hover:underline disabled:opacity-60"
+            >
+              Make conditional offer
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => onTransition("offer_issued")}
+              className="text-primary text-sm hover:underline disabled:opacity-60"
+            >
+              Issue offer
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => onTransition("rejected")}
+          className="text-danger text-sm hover:underline disabled:opacity-60"
+        >
+          Reject application
+        </button>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+/** A school's actions once an application has an offer decision pending. */
+function SchoolAcceptanceActions({
+  status,
+  pending,
+  onTransition,
+}: {
+  status: ApplicationDetail["status"];
+  pending: boolean;
+  onTransition: (status: string) => Promise<void>;
+}) {
+  switch (status) {
+    case "conditional_offer":
+      return (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            disabled={pending}
+            onClick={() => onTransition("offer_issued")}
+          >
+            {pending ? "Saving…" : "Issue offer"}
+          </Button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => onTransition("rejected")}
+            className="text-danger text-sm hover:underline disabled:opacity-60"
+          >
+            Reject application
+          </button>
+        </div>
+      );
+
+    case "offer_issued":
+      return (
+        <div className="space-y-2">
+          <p className="text-ink-muted text-sm">
+            Offer sent. Waiting on the applicant to accept.
+          </p>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => onTransition("rejected")}
+            className="text-danger text-sm hover:underline disabled:opacity-60"
+          >
+            Rescind offer
+          </button>
+        </div>
+      );
+
+    case "offer_accepted":
+      return (
+        <Button
+          disabled={pending}
+          onClick={() => onTransition("payment_pending")}
+        >
+          {pending ? "Saving…" : "Move to payment"}
+        </Button>
+      );
+
+    case "payment_pending":
+      return (
+        <Button disabled={pending} onClick={() => onTransition("confirmed")}>
+          {pending ? "Saving…" : "Confirm payment received"}
+        </Button>
+      );
+
+    case "confirmed":
+      return (
+        <Button disabled={pending} onClick={() => onTransition("enrolled")}>
+          {pending ? "Saving…" : "Mark enrolled"}
+        </Button>
+      );
+
+    case "enrolled":
+      return <p className="text-success text-sm font-medium">Enrolled.</p>;
+
+    default:
+      return (
+        <p className="text-ink-muted text-sm">
+          Under review — no offer decision yet.
+        </p>
+      );
   }
 }
 

@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { db } from "@/server/db/client";
-import { sessions, userCredentials, users } from "@/server/db/schema";
+import { schools, sessions, userCredentials, users } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
 import {
   AuthService,
@@ -314,5 +314,105 @@ describe("account cleanup", () => {
 
     expect(credentialCount).toBe(0);
     expect(sessionCount).toBe(0);
+  });
+});
+
+describe("school registration", () => {
+  it("attaches the account to the chosen school", async () => {
+    const [school] = await db()
+      .select({ id: schools.id })
+      .from(schools)
+      .where(eq(schools.status, "published"))
+      .limit(1);
+
+    const email = emailFor("school");
+    const session = await auth.register({
+      email,
+      password: "a long enough password",
+      role: "school",
+      firstName: "Admissions",
+      lastName: "Team",
+      schoolId: school.id,
+    });
+    created.push(session.userId);
+
+    const actor = await auth.actorFromToken(session.token);
+    expect(actor.kind).toBe("user");
+    if (actor.kind !== "user") throw new Error("unreachable");
+    expect(actor.schoolIds).toEqual([school.id]);
+  });
+
+  it("refuses a school registration with no schoolId", async () => {
+    await expect(
+      auth.register({
+        email: emailFor("school-none"),
+        password: "a long enough password",
+        role: "school",
+        firstName: "Admissions",
+        lastName: "Team",
+      }),
+    ).rejects.toThrow(/school/i);
+  });
+
+  it("refuses an unknown or unpublished schoolId", async () => {
+    await expect(
+      auth.register({
+        email: emailFor("school-bad"),
+        password: "a long enough password",
+        role: "school",
+        firstName: "Admissions",
+        lastName: "Team",
+        schoolId: randomUUID(),
+      }),
+    ).rejects.toThrow(/school/i);
+  });
+
+  it("lets a second account join an already-claimed school", async () => {
+    // Real admissions teams have more than one person. The unique index is
+    // on (schoolId, userId), not on schoolId alone.
+    const [school] = await db()
+      .select({ id: schools.id })
+      .from(schools)
+      .where(eq(schools.status, "published"))
+      .limit(1);
+
+    const first = await auth.register({
+      email: emailFor("school-a"),
+      password: "a long enough password",
+      role: "school",
+      firstName: "First",
+      lastName: "Staffer",
+      schoolId: school.id,
+    });
+    created.push(first.userId);
+
+    const second = await auth.register({
+      email: emailFor("school-b"),
+      password: "a long enough password",
+      role: "school",
+      firstName: "Second",
+      lastName: "Staffer",
+      schoolId: school.id,
+    });
+    created.push(second.userId);
+
+    const actor = await auth.actorFromToken(second.token);
+    if (actor.kind !== "user") throw new Error("unreachable");
+    expect(actor.schoolIds).toEqual([school.id]);
+  });
+
+  it("does not give a student or parent a schoolId", async () => {
+    // schoolId is a school-only field; a strict schema must reject it from
+    // any other role rather than silently ignoring it.
+    await expect(
+      auth.register({
+        email: emailFor("student-schoolid"),
+        password: "a long enough password",
+        role: "student",
+        firstName: "Test",
+        lastName: "Student",
+        schoolId: randomUUID(),
+      }),
+    ).rejects.toThrow(/Invalid details/);
   });
 });

@@ -21,15 +21,17 @@ import {
   guardianships,
   parentProfiles,
   schoolMemberships,
+  schools,
   sessions,
   studentProfiles,
   userCredentials,
   users,
 } from "@/server/db/schema";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
-import type { UserRole } from "@/server/domain/enums";
+import type { PublicationStatus, UserRole } from "@/server/domain/enums";
 import {
   conflict,
+  notFound,
   rateLimited,
   unauthenticated,
   validationFailed,
@@ -66,8 +68,25 @@ const registerSchema = z
     firstName: nameSchema,
     lastName: nameSchema,
     preferredLocale: z.enum(["en", "ar"]).default("en"),
+    /**
+     * Required, and ONLY meaningful, when role is "school".
+     *
+     * There is no separate school-verification step in this system — see
+     * D-0018. A `.strict()` schema still rejects `schoolId` outright for
+     * every other role, so a student registration cannot smuggle in a claim
+     * on a school by accident.
+     */
+    schoolId: z.uuid().optional(),
   })
-  .strict();
+  .strict()
+  .refine((p) => p.role !== "school" || p.schoolId !== undefined, {
+    message: "schoolId is required when registering as a school",
+    path: ["schoolId"],
+  })
+  .refine((p) => p.role === "school" || p.schoolId === undefined, {
+    message: "schoolId is only meaningful when registering as a school",
+    path: ["schoolId"],
+  });
 
 const loginSchema = z
   .object({
@@ -405,9 +424,45 @@ export class AuthService {
         userId,
         fullName: `${parsed.firstName} ${parsed.lastName}`,
       });
+      return;
     }
-    // `school` has no self-service profile row: a school account is attached
-    // to a school by an administrator through `school_memberships`.
+    if (parsed.role === "school") {
+      // `schoolId` is required for this role by the schema's own .refine(),
+      // so its absence here would be this method disagreeing with its own
+      // input type — not a condition a real caller can reach.
+      if (!parsed.schoolId) {
+        throw validationFailed(
+          "schoolId is required when registering as a school",
+        );
+      }
+
+      /*
+       * Self-claim, not admin-provisioned: there is no separate
+       * school-verification step in this system (D-0018). Any account
+       * registering as "school" may attach itself to any PUBLISHED school —
+       * draft schools are excluded so a claim cannot be used to probe for
+       * one that is not yet public. Multiple accounts may claim the same
+       * school; the unique index is on (schoolId, userId), not on schoolId
+       * alone, because a real admissions team is more than one person.
+       */
+      const [school] = await tx
+        .select({ id: schools.id })
+        .from(schools)
+        .where(
+          and(
+            eq(schools.id, parsed.schoolId),
+            eq(schools.status, "published" satisfies PublicationStatus),
+          ),
+        )
+        .limit(1);
+
+      if (!school) throw notFound("School not found.");
+
+      await tx
+        .insert(schoolMemberships)
+        .values({ schoolId: school.id, userId })
+        .onConflictDoNothing();
+    }
   }
 
   private parse<T extends z.ZodType>(schema: T, params: unknown): z.infer<T> {

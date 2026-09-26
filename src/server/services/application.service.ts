@@ -1,11 +1,13 @@
 import { randomBytes } from "node:crypto";
 
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
   assertCanAccessStudent,
+  assertCanAdministerSchool,
   canAccessStudent,
+  canAdministerSchool,
   requireUser,
   type Actor,
 } from "@/server/auth/context";
@@ -18,7 +20,9 @@ import {
   cities,
   countries,
   courses,
+  parentProfiles,
   schools,
+  studentProfiles,
 } from "@/server/db/schema";
 import { checkTransition } from "@/server/domain/application-status";
 import {
@@ -68,6 +72,8 @@ export interface ApplicationSummary {
   city: { nameEn: string };
   country: { nameEn: string };
   course: { id: string; name: string; slug: string };
+  /** Who applied. A school reviewing a list of applications needs to know this. */
+  student: { firstName: string; lastName: string };
 }
 
 export interface ApplicationDetail extends ApplicationSummary {
@@ -228,9 +234,23 @@ export class ApplicationService {
     return this.getById(actor, created.id);
   }
 
-  /** Applications this actor may see, newest first. */
+  /**
+   * Applications this actor may see, newest first.
+   *
+   * One endpoint, branched by role, rather than a separate route per actor
+   * type: a school actor gets every application to a school it administers;
+   * everyone else gets applications where THEY are the student. A parent's
+   * own applications come back here; applications they guard on someone
+   * else's behalf are fetched by student id through `listForStudent`, which
+   * runs the guardianship check.
+   */
   async listForActor(actor: Actor): Promise<ApplicationSummary[]> {
     const user = requireUser(actor);
+
+    const scope =
+      user.role === "school"
+        ? inArray(applications.schoolId, user.schoolIds)
+        : eq(applications.studentUserId, user.userId);
 
     const rows = await db()
       .select(this.summaryColumns())
@@ -239,12 +259,60 @@ export class ApplicationService {
       .innerJoin(cities, eq(cities.id, schools.cityId))
       .innerJoin(countries, eq(countries.code, cities.countryCode))
       .innerJoin(courses, eq(courses.id, applications.courseId))
-      .where(eq(applications.studentUserId, user.userId))
+      // Left, not inner: `studentUserId` names whoever applied — a student
+      // account or a parent applying on a child's behalf — and the name
+      // lives in that role's own profile table, never in `users` itself.
+      .leftJoin(
+        studentProfiles,
+        eq(studentProfiles.userId, applications.studentUserId),
+      )
+      .leftJoin(
+        parentProfiles,
+        eq(parentProfiles.userId, applications.studentUserId),
+      )
+      .where(scope)
       .orderBy(desc(applications.createdAt), asc(applications.id));
 
-    // A parent's own applications come back above; applications they guard
-    // are fetched by student id through `listForStudent`, which runs the
-    // guardianship check.
+    return rows.map((row) => this.toSummary(row));
+  }
+
+  /**
+   * Applications to one school, subject to the access rules.
+   *
+   * The explicit single-school counterpart to `listForActor`'s school
+   * branch: a school-scoped page names the school it is showing, and this
+   * is what checks the actor is actually allowed to see it, rather than
+   * trusting a `schoolId` the page happened to be opened with.
+   */
+  async listForSchool(
+    actor: Actor,
+    schoolId: string,
+  ): Promise<ApplicationSummary[]> {
+    // Throws for anyone who is not an administrator of THIS school (and not
+    // an admin/system actor, who bypass the check).
+    assertCanAdministerSchool(actor, schoolId);
+
+    const rows = await db()
+      .select(this.summaryColumns())
+      .from(applications)
+      .innerJoin(schools, eq(schools.id, applications.schoolId))
+      .innerJoin(cities, eq(cities.id, schools.cityId))
+      .innerJoin(countries, eq(countries.code, cities.countryCode))
+      .innerJoin(courses, eq(courses.id, applications.courseId))
+      // Left, not inner: `studentUserId` names whoever applied — a student
+      // account or a parent applying on a child's behalf — and the name
+      // lives in that role's own profile table, never in `users` itself.
+      .leftJoin(
+        studentProfiles,
+        eq(studentProfiles.userId, applications.studentUserId),
+      )
+      .leftJoin(
+        parentProfiles,
+        eq(parentProfiles.userId, applications.studentUserId),
+      )
+      .where(eq(applications.schoolId, schoolId))
+      .orderBy(desc(applications.createdAt), asc(applications.id));
+
     return rows.map((row) => this.toSummary(row));
   }
 
@@ -264,6 +332,17 @@ export class ApplicationService {
       .innerJoin(cities, eq(cities.id, schools.cityId))
       .innerJoin(countries, eq(countries.code, cities.countryCode))
       .innerJoin(courses, eq(courses.id, applications.courseId))
+      // Left, not inner: `studentUserId` names whoever applied — a student
+      // account or a parent applying on a child's behalf — and the name
+      // lives in that role's own profile table, never in `users` itself.
+      .leftJoin(
+        studentProfiles,
+        eq(studentProfiles.userId, applications.studentUserId),
+      )
+      .leftJoin(
+        parentProfiles,
+        eq(parentProfiles.userId, applications.studentUserId),
+      )
       .where(eq(applications.studentUserId, studentUserId))
       .orderBy(desc(applications.createdAt), asc(applications.id));
 
@@ -292,6 +371,17 @@ export class ApplicationService {
       .innerJoin(cities, eq(cities.id, schools.cityId))
       .innerJoin(countries, eq(countries.code, cities.countryCode))
       .innerJoin(courses, eq(courses.id, applications.courseId))
+      // Left, not inner: `studentUserId` names whoever applied — a student
+      // account or a parent applying on a child's behalf — and the name
+      // lives in that role's own profile table, never in `users` itself.
+      .leftJoin(
+        studentProfiles,
+        eq(studentProfiles.userId, applications.studentUserId),
+      )
+      .leftJoin(
+        parentProfiles,
+        eq(parentProfiles.userId, applications.studentUserId),
+      )
       .leftJoin(
         accommodations,
         eq(accommodations.id, applications.accommodationId),
@@ -301,7 +391,12 @@ export class ApplicationService {
 
     if (!row) throw notFound("Application not found.");
 
-    this.assertMayRead(actor, row.studentUserId, row.assignedAgentUserId);
+    this.assertMayRead(
+      actor,
+      row.studentUserId,
+      row.assignedAgentUserId,
+      row.schoolId,
+    );
 
     const journey = await db()
       .select({
@@ -507,6 +602,7 @@ export class ApplicationService {
     actor: Actor,
     studentUserId: string,
     assignedAgentUserId: string | null,
+    schoolId: string,
   ): void {
     if (canAccessStudent(actor, studentUserId)) return;
     if (
@@ -516,8 +612,7 @@ export class ApplicationService {
     ) {
       return;
     }
-    // A school reading its own applications is a school-side surface that
-    // does not exist yet; when it does, the check belongs here, not in a page.
+    if (canAdministerSchool(actor, schoolId)) return;
     throw notFound("Application not found.");
   }
 
@@ -557,6 +652,14 @@ export class ApplicationService {
       courseId: courses.id,
       courseSlug: courses.slug,
       courseName: courses.name,
+      studentFirstName:
+        sql<string>`coalesce(${studentProfiles.firstName}, ${parentProfiles.firstName})`.as(
+          "student_first_name",
+        ),
+      studentLastName:
+        sql<string>`coalesce(${studentProfiles.lastName}, ${parentProfiles.lastName})`.as(
+          "student_last_name",
+        ),
     };
   }
 
@@ -581,6 +684,8 @@ export class ApplicationService {
           courseId: string;
           courseSlug: string;
           courseName: string;
+          studentFirstName: string;
+          studentLastName: string;
         }
       : never,
   ): ApplicationSummary {
@@ -602,6 +707,10 @@ export class ApplicationService {
         id: row.courseId,
         slug: row.courseSlug,
         name: row.courseName,
+      },
+      student: {
+        firstName: row.studentFirstName,
+        lastName: row.studentLastName,
       },
     };
   }
