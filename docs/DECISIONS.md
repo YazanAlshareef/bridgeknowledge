@@ -8,6 +8,273 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0018 — School accounts self-claim a listing; no verification step
+
+**Status:** Accepted
+**Date:** 2026-09-26
+
+### Decision
+
+Registering with role `school` requires picking an existing published
+school (`schoolId`), and the account is attached to it immediately via
+`school_memberships` — no administrator approval, no verification that the
+account actually belongs to that school. Any number of accounts may claim
+the same school (the unique index is on `(schoolId, userId)`, not on
+`schoolId` alone), because a real admissions team is more than one person.
+
+### Reason
+
+There is no school-onboarding process anywhere in this system yet, and every
+school in the catalogue is invented development data (`scripts/seed.ts`) —
+so "verify this account represents the real Bayfront School of English"
+is not a question that currently has an answer to check against. Building a
+verification flow now would be verifying a claim about a fictional business.
+
+### Consequences
+
+- **Anyone who registers as `school` can act on behalf of any published
+  school in the catalogue.** This is a real gap, not a hidden one: it must
+  close before a real school's data or a real applicant's application could
+  be exposed to it. The fix is an admin-mediated approval step once real
+  schools exist to verify against — a new decision when that happens, not a
+  quiet change to this one.
+- Everything downstream of the claim is unaffected by how the claim was
+  made: `canAdministerSchool` and every authorisation check built on it
+  already require a `school_memberships` row and check nothing about how
+  that row was created. Replacing self-claim with an approved-invite flow
+  later changes only how the row gets inserted.
+- Draft (unpublished) schools cannot be claimed, so a self-claim cannot be
+  used to probe for a school that is not yet public — the same reasoning
+  D-0011's successor already applies to authentication generally.
+
+---
+
+## D-0017 — First-party session authentication, superseding D-0011
+
+**Status:** Accepted
+**Date:** 2026-09-25
+**Supersedes:** D-0011 (Better Auth, self-hosted)
+
+### Decision
+
+Authentication is built in this repository: scrypt password hashing from
+Node's standard library, opaque random session tokens stored as SHA-256
+hashes in a `sessions` table, and an httpOnly `SameSite=Lax` cookie.
+`AuthService.actorFromToken()` is the single place a request becomes an
+`Actor`.
+
+D-0011 chose Better Auth. That decision is superseded, not ignored.
+
+### Reason
+
+Better Auth brings its own user, account and session tables. This codebase
+already has `users`, four profile tables, `school_memberships` and
+`guardianships`, and an `Actor` model whose authorisation rules are built on
+them and already unit-tested. Adopting Better Auth means either running two
+user tables and keeping them in sync, or bending its schema onto ours — and
+the sync bug in the first option is a security bug, because `Actor` is what
+every authorisation predicate reads.
+
+What is actually needed is small and entirely in the standard library:
+
+- **scrypt** for password hashing — memory-hard by design, already in
+  `node:crypto`. Cost parameters are stored with each hash so they can be
+  raised without locking anyone out, and a hash is upgraded on the next
+  successful sign-in.
+- **`randomBytes(32)`** for session tokens. A 256-bit random value is not
+  guessable; only its SHA-256 hash is stored, so a dump of `sessions` lets
+  nobody sign in as anybody.
+- **`timingSafeEqual`** for comparisons.
+
+No cryptography is being invented here. The pieces that are genuinely easy to
+get wrong are the KDF, the RNG and the comparison, and all three are called
+directly from the standard library rather than reimplemented.
+
+### Consequences
+
+- One user table. `Actor` is built from the rows that already govern
+  authorisation, so there is no second source of truth to drift.
+- Sessions are revocable immediately — a suspended or soft-deleted account
+  loses access on its next request rather than when its token expires. A
+  stateless JWT would need a denylist, which is this table with extra steps.
+- Passwords live in `user_credentials`, not `users`, so the row read on every
+  authorised request cannot carry a hash into a log or a response.
+- Email/password only. OAuth and passkeys are not built. If either becomes a
+  requirement, reconsider a library then — that is a new decision, not a
+  reversal of this one.
+
+### Known gaps, deliberately recorded rather than hidden
+
+1. **Email verification is not enforced.** No mail is sent anywhere in this
+   system, so an account that had to verify an address could never be used.
+   Registration therefore creates `status: active`. This flips to
+   `pending_verification` the day mail is wired up, and that is a
+   prerequisite for any real deployment.
+2. **The sign-in throttle is in-process.** It is a `Map` in one Node process:
+   it resets on deploy and does not coordinate across replicas. It slows
+   opportunistic credential stuffing; it is not a defence against a
+   distributed attack. A shared store is required before production.
+3. **No password reset flow.** Also blocked on mail delivery.
+4. **`secure` on the session cookie is set only outside development**, because
+   local development is plain HTTP and a cookie that never sets is a login
+   that silently never works.
+
+None of these block the current goal — a working product people can use and
+review — and all of them block a public launch.
+
+---
+
+## D-0016 — Visual direction: deep teal, a contoured hero, and a motion budget
+
+**Status:** Accepted
+**Date:** 2026-09-25
+
+### Decision
+
+The placeholder token scaffold becomes a real identity:
+
+- **Primary `#0c5f57`**, a deep teal-green, with `#08453f` for hover and
+  `#e2f0ee` as the subtle tint. Dark mode gets its own chosen values, not
+  inversions.
+- **Accent `#8a5600`**, a dark gold, for the few places that need emphasis
+  away from the primary. It is not a second brand colour.
+- **System font stack retained.** D-0001 forbids a build-time webfont fetch
+  and requires Arabic fallbacks; neither has changed.
+- **Motion**: CSS transitions driven by a small `IntersectionObserver`, inside
+  a `prefers-reduced-motion: no-preference` guard.
+- **One WebGL panel** in the hero, hand-written, dynamically imported, desktop
+  and full-motion only.
+
+### Reason
+
+Teal-green reads as institutional rather than playful, which matters when the
+audience is families committing serious money to a child's education abroad. A
+startup palette undercuts that. Green also sits comfortably in a Gulf context
+without resorting to pastiche.
+
+The `ui-ux-pro-max` dataset was consulted and **largely rejected**. Its
+"Educational App" palette is indigo `#4F46E5` — squarely the violet family the
+project's own design standard rules out as the clearest tell of a generated
+interface. Its typography table hands out Google Fonts `@import` lines, which
+D-0001 forbids outright. Advisory data loses to the project's rules.
+
+Every foreground/background pair is measured against WCAG AA in both colour
+schemes by `tests/unit/design-tokens-contrast.test.ts`, which fails the build
+rather than letting an unreadable pair ship. The lowest pair is 5.35:1.
+
+### On the hero, and why not three.js
+
+three.js is roughly 150KB gzipped before a single shader is written. For one
+decorative panel, on a page whose job is to start a school search, for an
+audience largely on mid-range phones over mobile data, that is a bad trade.
+The panel is about 80 lines of GLSL and adds nothing to the dependency tree.
+
+The first version of the shader was a lit surface with a strong radial
+falloff. Rendered, it was a soft green blob — the "centred gradient blob" the
+design standard names explicitly. It was replaced with topographic contour
+lines over the lit field, which read as maps and route-finding, which is what
+the product actually does.
+
+### Consequences
+
+- The identity is a one-file change: every value is a token in `globals.css`.
+- A new colour token must be added to `:root`, given a deliberate dark value,
+  exposed in `@theme inline`, AND added to the contrast test's pair list. A
+  pair that is rendered but not listed is simply unmeasured — which is how a
+  primary button's label reached 1.86:1.
+- The WebGL panel is decorative and `aria-hidden`. No text sits on it, so no
+  contrast pair depends on which frame is on screen.
+- Motion must never be the only thing that makes content appear. The reveal
+  component applies its hidden state from JavaScript, after confirming an
+  observer exists, so content is visible by default. Hiding in CSS and
+  revealing in JS is the obvious way round and it is wrong — a screenshot
+  caught nine journey steps rendering as blank space that way.
+
+---
+
+## D-0015 — Indicative SAR pricing
+
+**Status:** Proposed — NOT accepted, and not implemented
+**Date:** 2026-09-25
+
+### The request
+
+Show prices in Saudi riyals. The audience is largely Saudi, and a family
+budgeting in riyals should not have to convert pounds in their head.
+
+### Why it is not simply a default
+
+`currency` in the search API is not a display setting. It is a **filter**: it
+restricts results to schools with a published course _billed_ in that
+currency, and doubles as the axis for a price sort. The catalogue bills in
+GBP, EUR, AUD and CAD — correctly, because a London school charges in pounds.
+**No course is priced in SAR.** Defaulting the filter to SAR would render an
+empty search page on every load.
+
+What is actually wanted is currency **conversion**, which this system cannot
+do honestly today: there is no exchange-rate service, and inventing a rate
+attaches a fabricated number to a real course price that a family may budget
+against. `docs/SECURITY.md` forbids exactly that class of invented figure.
+
+### What accepting this would require
+
+1. A **named rate source**, recorded here, with its licensing terms.
+2. A **fetch-and-cache policy** with an explicit staleness bound, and defined
+   behaviour when the rate is older than that bound or cannot be fetched.
+3. A **visible label** on every converted figure: indicative, not a quote.
+4. A hard rule that the **binding amount is always the school's own
+   currency** — conversions never reach an application's `quoted_total_minor`,
+   which is captured at submission in the billing currency.
+5. Never comparing or sorting converted amounts against billed ones.
+
+### Until then
+
+The search page names the currency it is filtering and sorting by, on screen,
+and states that amounts are never converted. See D-0014.
+
+---
+
+## D-0014 — Currency is a filter and a sort axis, not a preference
+
+**Status:** Accepted
+**Date:** 2026-09-25
+
+### Decision
+
+A price sort **requires** an explicit currency, enforced in the Zod schema and
+re-stated as a guard inside the service. The search page's "Prices in" control
+offers only currencies the catalogue actually bills in, sourced from
+`GET /api/v1/destinations`. Choosing a price sort fills the currency in rather
+than letting the request fail, and the page says what it did:
+
+> Sorted by price in GBP, showing only schools that price in GBP. Amounts are
+> never converted between currencies.
+
+### Reason
+
+This is the same incomparability that already governs `minPrice`/`maxPrice`
+under D-0005. 9000 pence and 9000 halalas are not on one axis, so "cheapest
+first" has no answer until a currency is named. Guessing one — taking each
+school's lowest amount whatever its currency — would order the list by an
+accident of how many minor units a currency happens to have, and the result
+would look plausible, which is worse than an error.
+
+Choosing a price sort also silently narrows the results, because the currency
+acts as a filter. Saying so on screen is the difference between a filter and a
+disappearance.
+
+### Consequences
+
+- The currency control is always visible while a price sort is active, so
+  nobody concludes that two prices were compared when they were not.
+- `GET /api/v1/destinations` must only ever offer options that return results;
+  an integration test walks the whole catalogue asserting that every offered
+  country, city and currency returns at least one school.
+- Cross-currency browsing without a price sort still works: `sort=name` needs
+  no currency and shows every school, each with its own prices.
+
+---
+
 ## D-0013 — Redistribute agent roles by verification capability
 
 **Status:** Accepted
@@ -228,9 +495,16 @@ consent and guardian-verification requirements specifically.
 
 ## D-0011 — Authentication: Better Auth, self-hosted on our own Postgres
 
-**Status:** Accepted
+**Status:** Superseded by D-0017
 **Date:** 2026-09-23
 **Supersedes:** D-0006 (authentication provider deferred)
+
+> Superseded on 2026-09-25. The reasoning below about self-hosting and data
+> residency still holds and carries over to D-0017; what changed is the
+> library. Better Auth brings its own user and session tables, which would
+> have meant a second source of truth alongside the `users`,
+> `school_memberships` and `guardianships` rows that every authorisation
+> predicate already reads. See D-0017.
 
 ### Decision
 

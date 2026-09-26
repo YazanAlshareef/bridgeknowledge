@@ -165,6 +165,18 @@ export interface SchoolDetailResult {
   yearFounded: number | null;
   coverImageUrl: string | null;
   coverImageAlt: string | null;
+  /**
+   * Lowest published-course price per currency, sorted by currency code —
+   * the same shape and the same rule as `SchoolSearchResult.prices`.
+   *
+   * Derived here rather than in the UI on purpose. A component that reduces
+   * over `courses` to find "the cheapest" has to compare `priceAmountMinor`
+   * across currencies to do it, which is meaningless: 20000 pence and 100000
+   * halalas are not on one scale. Keeping the derivation server-side means
+   * the rule is enforced in one place instead of re-derived, and re-broken,
+   * per component.
+   */
+  prices: SchoolPriceEntry[];
   /** Gallery, already sorted by `position` ascending. */
   images: SchoolImage[];
   courses: CourseSummary[];

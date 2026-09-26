@@ -47,3 +47,6 @@ export const validationFailed = (message: string, details?: unknown) =>
   new AppError("validation_failed", message, { details });
 
 export const conflict = (message: string) => new AppError("conflict", message);
+
+export const rateLimited = (message = "Too many requests. Please slow down.") =>
+  new AppError("rate_limited", message);

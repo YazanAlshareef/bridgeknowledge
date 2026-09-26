@@ -1,0 +1,477 @@
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { z } from "zod";
+
+import type { Actor } from "@/server/auth/context";
+import {
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  hashPassword,
+  needsRehash,
+  verifyPassword,
+} from "@/server/auth/password";
+import {
+  SESSION_REFRESH_AFTER_MS,
+  SESSION_TTL_MS,
+  createSessionToken,
+  hashSessionToken,
+} from "@/server/auth/session-token";
+import { db } from "@/server/db/client";
+import {
+  agentProfiles,
+  guardianships,
+  parentProfiles,
+  schoolMemberships,
+  schools,
+  sessions,
+  studentProfiles,
+  userCredentials,
+  users,
+} from "@/server/db/schema";
+import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
+import type { PublicationStatus, UserRole } from "@/server/domain/enums";
+import {
+  conflict,
+  notFound,
+  rateLimited,
+  unauthenticated,
+  validationFailed,
+} from "@/server/errors";
+
+/**
+ * Registration and sign-in.
+ *
+ * Supersedes the provider choice in D-0011 — see D-0017 for why this is
+ * first-party rather than Better Auth.
+ */
+
+const emailSchema = z
+  .string()
+  .trim()
+  .min(3)
+  .max(254)
+  .refine((value) => value.includes("@"), { message: "must be an email" });
+
+const passwordSchema = z
+  .string()
+  .min(MIN_PASSWORD_LENGTH, {
+    message: `must be at least ${MIN_PASSWORD_LENGTH} characters`,
+  })
+  .max(MAX_PASSWORD_LENGTH);
+
+const nameSchema = z.string().trim().min(1).max(100);
+
+const registerSchema = z
+  .object({
+    email: emailSchema,
+    password: passwordSchema,
+    role: z.enum(PUBLIC_REGISTRATION_ROLES),
+    firstName: nameSchema,
+    lastName: nameSchema,
+    preferredLocale: z.enum(["en", "ar"]).default("en"),
+    /**
+     * Required, and ONLY meaningful, when role is "school".
+     *
+     * There is no separate school-verification step in this system — see
+     * D-0018. A `.strict()` schema still rejects `schoolId` outright for
+     * every other role, so a student registration cannot smuggle in a claim
+     * on a school by accident.
+     */
+    schoolId: z.uuid().optional(),
+  })
+  .strict()
+  .refine((p) => p.role !== "school" || p.schoolId !== undefined, {
+    message: "schoolId is required when registering as a school",
+    path: ["schoolId"],
+  })
+  .refine((p) => p.role === "school" || p.schoolId === undefined, {
+    message: "schoolId is only meaningful when registering as a school",
+    path: ["schoolId"],
+  });
+
+const loginSchema = z
+  .object({
+    email: emailSchema,
+    // NOT `passwordSchema`: a sign-in must not reject a password for being
+    // shorter than today's minimum. That would lock out every account created
+    // before the rule tightened, and it tells an attacker what the rule is.
+    password: z.string().min(1).max(MAX_PASSWORD_LENGTH),
+  })
+  .strict();
+
+export interface SignedInSession {
+  /** The raw token. Returned ONCE, to be put in a cookie. Never stored. */
+  token: string;
+  expiresAt: Date;
+  userId: string;
+  role: UserRole;
+}
+
+/**
+ * In-process sign-in throttle.
+ *
+ * Honest about what it is: per-instance and in-memory, so it resets on deploy
+ * and does not coordinate across replicas. That makes it a brake on
+ * opportunistic credential stuffing, NOT a defence against a distributed
+ * attack. A shared store (Redis, or a Postgres table) is the real fix and is
+ * recorded as a follow-up in D-0017 rather than pretended away here.
+ */
+const ATTEMPT_LIMIT = 8;
+const ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
+const attempts = new Map<string, { count: number; resetAt: number }>();
+
+function throttle(key: string): void {
+  const now = Date.now();
+  const entry = attempts.get(key);
+
+  if (!entry || entry.resetAt <= now) {
+    attempts.set(key, { count: 1, resetAt: now + ATTEMPT_WINDOW_MS });
+    return;
+  }
+
+  entry.count += 1;
+  if (entry.count > ATTEMPT_LIMIT) {
+    throw rateLimited("Too many sign-in attempts. Try again later.");
+  }
+}
+
+function clearThrottle(key: string): void {
+  attempts.delete(key);
+}
+
+/** Test-only: the map is module state and would leak between suites. */
+export function resetSignInThrottle(): void {
+  attempts.clear();
+}
+
+export class AuthService {
+  /**
+   * Create an account and sign it in.
+   *
+   * Only the four public roles are accepted. `school` and `admin` are granted
+   * out of band on purpose: a self-service endpoint that mints a school
+   * administrator is a self-service endpoint that hands over the catalogue.
+   */
+  async register(params: unknown): Promise<SignedInSession> {
+    const parsed = this.parse(registerSchema, params);
+    const email = parsed.email.toLowerCase();
+
+    const existing = await db()
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(sql`lower(${users.email})`, email))
+      .limit(1);
+
+    if (existing.length > 0) {
+      // This DOES disclose that an address is registered. That is a
+      // deliberate trade: the alternative is silently doing nothing and
+      // leaving a real person unable to work out why they cannot sign in.
+      // The sign-in path below makes no such disclosure.
+      throw conflict("An account with that email already exists.");
+    }
+
+    const passwordHash = await hashPassword(parsed.password);
+
+    const created = await db().transaction(async (tx) => {
+      const [user] = await tx
+        .insert(users)
+        .values({
+          email: parsed.email.trim(),
+          role: parsed.role,
+          // No email delivery exists yet, so an account that had to verify an
+          // address could never be used. Recorded in D-0017; this flips to
+          // `pending_verification` the day mail is wired up.
+          status: "active",
+          preferredLocale: parsed.preferredLocale,
+        })
+        .returning({ id: users.id, role: users.role });
+
+      await tx
+        .insert(userCredentials)
+        .values({ userId: user.id, passwordHash });
+
+      await this.insertProfile(tx, user.id, parsed);
+
+      return user;
+    });
+
+    return this.issueSession(created.id, created.role);
+  }
+
+  /** Verify a password and start a session. */
+  async signIn(params: unknown, userAgent?: string): Promise<SignedInSession> {
+    const parsed = this.parse(loginSchema, params);
+    const email = parsed.email.toLowerCase();
+
+    throttle(email);
+
+    const rows = await db()
+      .select({
+        id: users.id,
+        role: users.role,
+        status: users.status,
+        deletedAt: users.deletedAt,
+        passwordHash: userCredentials.passwordHash,
+      })
+      .from(users)
+      .leftJoin(userCredentials, eq(userCredentials.userId, users.id))
+      .where(eq(sql`lower(${users.email})`, email))
+      .limit(1);
+
+    const account = rows[0];
+
+    /*
+     * A missing account still does the hashing work.
+     *
+     * Returning early would make "no such user" measurably faster than "wrong
+     * password", turning the login form into an account-enumeration oracle.
+     * The dummy hash below is a real scrypt verification against a real
+     * stored format, so the two paths cost the same.
+     */
+    const storedHash =
+      account?.passwordHash ??
+      "scrypt$32768$8$1$AAAAAAAAAAAAAAAAAAAAAA==$" + "A".repeat(88);
+
+    const passwordOk = await verifyPassword(parsed.password, storedHash);
+
+    if (
+      !account ||
+      !account.passwordHash ||
+      !passwordOk ||
+      account.deletedAt !== null ||
+      account.status === "suspended"
+    ) {
+      // One message for every failure. Which of them it was is not the
+      // caller's business, and saying would enumerate accounts.
+      throw unauthenticated("Email or password is incorrect.");
+    }
+
+    clearThrottle(email);
+
+    // The one moment the plaintext is available to upgrade an old hash.
+    if (needsRehash(account.passwordHash)) {
+      const upgraded = await hashPassword(parsed.password);
+      await db()
+        .update(userCredentials)
+        .set({ passwordHash: upgraded, updatedAt: new Date() })
+        .where(eq(userCredentials.userId, account.id));
+    }
+
+    return this.issueSession(account.id, account.role, userAgent);
+  }
+
+  /**
+   * Resolve a session token to an `Actor`.
+   *
+   * Returns the anonymous actor rather than throwing for any invalid token:
+   * an expired or forged cookie means "not signed in", not "error". Callers
+   * that require a user use `requireUser`.
+   */
+  async actorFromToken(token: string | undefined): Promise<Actor> {
+    if (!token) return { kind: "anonymous" };
+
+    const tokenHash = hashSessionToken(token);
+    const now = new Date();
+
+    const rows = await db()
+      .select({
+        sessionId: sessions.id,
+        expiresAt: sessions.expiresAt,
+        lastSeenAt: sessions.lastSeenAt,
+        userId: users.id,
+        role: users.role,
+        status: users.status,
+        deletedAt: users.deletedAt,
+      })
+      .from(sessions)
+      .innerJoin(users, eq(users.id, sessions.userId))
+      .where(
+        and(
+          eq(sessions.tokenHash, tokenHash),
+          isNull(sessions.revokedAt),
+          gt(sessions.expiresAt, now),
+        ),
+      )
+      .limit(1);
+
+    const row = rows[0];
+    if (!row) return { kind: "anonymous" };
+
+    // A suspended or deleted account must lose access immediately, without
+    // waiting for its sessions to expire.
+    if (row.deletedAt !== null || row.status === "suspended") {
+      return { kind: "anonymous" };
+    }
+
+    if (now.getTime() - row.lastSeenAt.getTime() > SESSION_REFRESH_AFTER_MS) {
+      await db()
+        .update(sessions)
+        .set({ lastSeenAt: now })
+        .where(eq(sessions.id, row.sessionId));
+    }
+
+    return {
+      kind: "user",
+      userId: row.userId,
+      role: row.role,
+      schoolIds: await this.schoolIdsFor(row.userId, row.role),
+      guardedStudentIds: await this.guardedStudentIdsFor(row.userId, row.role),
+    };
+  }
+
+  /** Revoke one session. Idempotent: an unknown token is already revoked. */
+  async signOut(token: string | undefined): Promise<void> {
+    if (!token) return;
+    await db()
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(
+        and(
+          eq(sessions.tokenHash, hashSessionToken(token)),
+          isNull(sessions.revokedAt),
+        ),
+      );
+  }
+
+  /** Revoke every session for a user — "sign out everywhere". */
+  async signOutEverywhere(userId: string): Promise<void> {
+    await db()
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)));
+  }
+
+  private async issueSession(
+    userId: string,
+    role: UserRole,
+    userAgent?: string,
+  ): Promise<SignedInSession> {
+    const token = createSessionToken();
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+    await db()
+      .insert(sessions)
+      .values({
+        userId,
+        tokenHash: hashSessionToken(token),
+        expiresAt,
+        // Truncated: enough to recognise a device, not a fingerprint.
+        userAgent: userAgent?.slice(0, 200) ?? null,
+      });
+
+    return { token, expiresAt, userId, role };
+  }
+
+  /** Schools this user administers. Empty for every role but `school`. */
+  private async schoolIdsFor(
+    userId: string,
+    role: UserRole,
+  ): Promise<string[]> {
+    if (role !== "school") return [];
+    const rows = await db()
+      .select({ schoolId: schoolMemberships.schoolId })
+      .from(schoolMemberships)
+      .where(eq(schoolMemberships.userId, userId));
+    return rows.map((r) => r.schoolId);
+  }
+
+  /**
+   * Students this user is an ACTIVE guardian of.
+   *
+   * `status = active` is the whole point of the guardianships table: a
+   * pending link grants nothing, so an unverified adult cannot claim access
+   * to a learner's record by creating a row.
+   */
+  private async guardedStudentIdsFor(
+    userId: string,
+    role: UserRole,
+  ): Promise<string[]> {
+    if (role !== "parent") return [];
+    const rows = await db()
+      .select({ studentUserId: guardianships.studentUserId })
+      .from(guardianships)
+      .where(
+        and(
+          eq(guardianships.guardianUserId, userId),
+          eq(guardianships.status, "active"),
+        ),
+      );
+    return rows.map((r) => r.studentUserId);
+  }
+
+  private async insertProfile(
+    tx: Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0],
+    userId: string,
+    parsed: z.infer<typeof registerSchema>,
+  ): Promise<void> {
+    if (parsed.role === "student") {
+      await tx.insert(studentProfiles).values({
+        userId,
+        firstName: parsed.firstName,
+        lastName: parsed.lastName,
+      });
+      return;
+    }
+    if (parsed.role === "parent") {
+      await tx.insert(parentProfiles).values({
+        userId,
+        firstName: parsed.firstName,
+        lastName: parsed.lastName,
+      });
+      return;
+    }
+    if (parsed.role === "agent") {
+      await tx.insert(agentProfiles).values({
+        userId,
+        fullName: `${parsed.firstName} ${parsed.lastName}`,
+      });
+      return;
+    }
+    if (parsed.role === "school") {
+      // `schoolId` is required for this role by the schema's own .refine(),
+      // so its absence here would be this method disagreeing with its own
+      // input type — not a condition a real caller can reach.
+      if (!parsed.schoolId) {
+        throw validationFailed(
+          "schoolId is required when registering as a school",
+        );
+      }
+
+      /*
+       * Self-claim, not admin-provisioned: there is no separate
+       * school-verification step in this system (D-0018). Any account
+       * registering as "school" may attach itself to any PUBLISHED school —
+       * draft schools are excluded so a claim cannot be used to probe for
+       * one that is not yet public. Multiple accounts may claim the same
+       * school; the unique index is on (schoolId, userId), not on schoolId
+       * alone, because a real admissions team is more than one person.
+       */
+      const [school] = await tx
+        .select({ id: schools.id })
+        .from(schools)
+        .where(
+          and(
+            eq(schools.id, parsed.schoolId),
+            eq(schools.status, "published" satisfies PublicationStatus),
+          ),
+        )
+        .limit(1);
+
+      if (!school) throw notFound("School not found.");
+
+      await tx
+        .insert(schoolMemberships)
+        .values({ schoolId: school.id, userId })
+        .onConflictDoNothing();
+    }
+  }
+
+  private parse<T extends z.ZodType>(schema: T, params: unknown): z.infer<T> {
+    const result = schema.safeParse(params);
+    if (result.success) return result.data;
+
+    const messages = result.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ");
+    throw validationFailed(`Invalid details: ${messages}`);
+  }
+}

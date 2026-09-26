@@ -46,6 +46,18 @@ const COUNTRIES = [
   { code: "au", nameEn: "Australia", nameAr: "أستراليا", slug: "australia" },
   { code: "mt", nameEn: "Malta", nameAr: "مالطا", slug: "malta" },
   {
+    code: "us",
+    nameEn: "United States",
+    nameAr: "الولايات المتحدة",
+    slug: "united-states",
+  },
+  {
+    code: "nz",
+    nameEn: "New Zealand",
+    nameAr: "نيوزيلندا",
+    slug: "new-zealand",
+  },
+  {
     code: "sa",
     nameEn: "Saudi Arabia",
     nameAr: "المملكة العربية السعودية",
@@ -67,14 +79,83 @@ const CITIES = [
     nameAr: "برايتون",
     slug: "brighton",
   },
+  {
+    countryCode: "gb",
+    nameEn: "Edinburgh",
+    nameAr: "إدنبرة",
+    slug: "edinburgh",
+  },
+  { countryCode: "gb", nameEn: "Oxford", nameAr: "أكسفورد", slug: "oxford" },
   { countryCode: "ie", nameEn: "Dublin", nameAr: "دبلن", slug: "dublin" },
+  { countryCode: "ie", nameEn: "Cork", nameAr: "كورك", slug: "cork" },
+  { countryCode: "ie", nameEn: "Galway", nameAr: "غالواي", slug: "galway" },
   { countryCode: "ca", nameEn: "Toronto", nameAr: "تورونتو", slug: "toronto" },
+  {
+    countryCode: "ca",
+    nameEn: "Vancouver",
+    nameAr: "فانكوفر",
+    slug: "vancouver",
+  },
+  {
+    countryCode: "ca",
+    nameEn: "Montreal",
+    nameAr: "مونتريال",
+    slug: "montreal",
+  },
   { countryCode: "au", nameEn: "Sydney", nameAr: "سيدني", slug: "sydney" },
+  {
+    countryCode: "au",
+    nameEn: "Melbourne",
+    nameAr: "ملبورن",
+    slug: "melbourne",
+  },
+  {
+    countryCode: "au",
+    nameEn: "Brisbane",
+    nameAr: "بريزبن",
+    slug: "brisbane",
+  },
   { countryCode: "mt", nameEn: "Sliema", nameAr: "سليمة", slug: "sliema" },
+  {
+    countryCode: "mt",
+    nameEn: "St Julian's",
+    nameAr: "سان جوليان",
+    slug: "st-julians",
+  },
+  { countryCode: "us", nameEn: "Boston", nameAr: "بوسطن", slug: "boston" },
+  {
+    countryCode: "us",
+    nameEn: "San Diego",
+    nameAr: "سان دييغو",
+    slug: "san-diego",
+  },
+  {
+    countryCode: "us",
+    nameEn: "New York",
+    nameAr: "نيويورك",
+    slug: "new-york",
+  },
+  {
+    countryCode: "nz",
+    nameEn: "Auckland",
+    nameAr: "أوكلاند",
+    slug: "auckland",
+  },
   { countryCode: "sa", nameEn: "Riyadh", nameAr: "الرياض", slug: "riyadh" },
 ] as const;
 
-/** Invented schools for development. Any resemblance to a real school is coincidental. */
+/**
+ * Invented schools for development. None of these is a real business.
+ *
+ * The names are deliberately constructed from geography and ordinary English
+ * words rather than adapted from real language-school brands: an invented
+ * record under a real school's name is a statement about that school, which
+ * docs/SECURITY.md forbids.
+ *
+ * `priceFactor` scales the shared course catalogue below. Without it every
+ * school priced identically, which made "sort by price" a control that
+ * visibly did nothing and hid the bugs a price sort can have.
+ */
 const SCHOOLS = [
   {
     slug: "thames-language-institute",
@@ -84,6 +165,8 @@ const SCHOOLS = [
       "General and exam-focused English a short walk from the South Bank.",
     accreditations: ["British Council", "English UK"],
     yearFounded: 1998,
+    currency: "GBP",
+    priceFactor: 1.35,
   },
   {
     slug: "northgate-english-academy",
@@ -92,6 +175,8 @@ const SCHOOLS = [
     summary: "Small classes and a strong junior summer programme.",
     accreditations: ["British Council"],
     yearFounded: 2006,
+    currency: "GBP",
+    priceFactor: 0.92,
   },
   {
     slug: "seacliff-school-of-english",
@@ -100,6 +185,28 @@ const SCHOOLS = [
     summary: "Seaside campus with homestay placements across the city.",
     accreditations: ["English UK"],
     yearFounded: 2011,
+    currency: "GBP",
+    priceFactor: 1.04,
+  },
+  {
+    slug: "castlerock-english-school",
+    name: "Castlerock English School",
+    citySlug: "edinburgh",
+    summary: "Year-round general English with weekend highland excursions.",
+    accreditations: ["British Council"],
+    yearFounded: 1994,
+    currency: "GBP",
+    priceFactor: 1.12,
+  },
+  {
+    slug: "meadowbridge-study-centre",
+    name: "Meadowbridge Study Centre",
+    citySlug: "oxford",
+    summary: "Academic English and university application support.",
+    accreditations: ["British Council", "English UK"],
+    yearFounded: 1987,
+    currency: "GBP",
+    priceFactor: 1.48,
   },
   {
     slug: "liffey-college-of-english",
@@ -108,6 +215,28 @@ const SCHOOLS = [
     summary: "Academic English pathways into Irish universities.",
     accreditations: ["ACELS"],
     yearFounded: 2003,
+    currency: "EUR",
+    priceFactor: 1.06,
+  },
+  {
+    slug: "harbour-lane-language-school",
+    name: "Harbour Lane Language School",
+    citySlug: "cork",
+    summary: "Small school with a conversation-led general English course.",
+    accreditations: ["ACELS"],
+    yearFounded: 2012,
+    currency: "EUR",
+    priceFactor: 0.88,
+  },
+  {
+    slug: "westwater-english-institute",
+    name: "Westwater English Institute",
+    citySlug: "galway",
+    summary: "General English with an optional Irish culture programme.",
+    accreditations: ["ACELS"],
+    yearFounded: 2008,
+    currency: "EUR",
+    priceFactor: 0.95,
   },
   {
     slug: "maple-ridge-language-centre",
@@ -116,6 +245,28 @@ const SCHOOLS = [
     summary: "Year-round general English with a co-op pathway option.",
     accreditations: ["Languages Canada"],
     yearFounded: 2009,
+    currency: "CAD",
+    priceFactor: 1.0,
+  },
+  {
+    slug: "pacific-gate-english-college",
+    name: "Pacific Gate English College",
+    citySlug: "vancouver",
+    summary: "Exam preparation and university transfer pathways.",
+    accreditations: ["Languages Canada"],
+    yearFounded: 2001,
+    currency: "CAD",
+    priceFactor: 1.18,
+  },
+  {
+    slug: "riverbend-language-academy",
+    name: "Riverbend Language Academy",
+    citySlug: "montreal",
+    summary: "Bilingual city campus with English and French streams.",
+    accreditations: ["Languages Canada"],
+    yearFounded: 2015,
+    currency: "CAD",
+    priceFactor: 0.9,
   },
   {
     slug: "harbourline-english-college",
@@ -124,6 +275,88 @@ const SCHOOLS = [
     summary: "IELTS preparation and university foundation support.",
     accreditations: ["NEAS"],
     yearFounded: 2014,
+    currency: "AUD",
+    priceFactor: 1.0,
+  },
+  {
+    slug: "southbank-english-institute",
+    name: "Southbank English Institute",
+    citySlug: "melbourne",
+    summary: "Academic English with pathways into Victorian universities.",
+    accreditations: ["NEAS"],
+    yearFounded: 2005,
+    currency: "AUD",
+    priceFactor: 1.15,
+  },
+  {
+    slug: "sunport-language-school",
+    name: "Sunport Language School",
+    citySlug: "brisbane",
+    summary: "General English with a work-and-study information service.",
+    accreditations: ["NEAS"],
+    yearFounded: 2017,
+    currency: "AUD",
+    priceFactor: 0.86,
+  },
+  {
+    slug: "bayfront-school-of-english",
+    name: "Bayfront School of English",
+    citySlug: "sliema",
+    summary: "Mediterranean campus with year-round general English.",
+    accreditations: ["ELT Council Malta"],
+    yearFounded: 2010,
+    currency: "EUR",
+    priceFactor: 0.72,
+  },
+  {
+    slug: "stonebay-english-centre",
+    name: "Stonebay English Centre",
+    citySlug: "st-julians",
+    summary: "Intensive courses and junior summer camps by the sea.",
+    accreditations: ["ELT Council Malta"],
+    yearFounded: 2013,
+    currency: "EUR",
+    priceFactor: 0.68,
+  },
+  {
+    slug: "charles-river-english-academy",
+    name: "Charles River English Academy",
+    citySlug: "boston",
+    summary: "TOEFL preparation and undergraduate pathway advising.",
+    accreditations: ["ACCET"],
+    yearFounded: 1996,
+    currency: "USD",
+    priceFactor: 1.42,
+  },
+  {
+    slug: "sunset-coast-language-institute",
+    name: "Sunset Coast Language Institute",
+    citySlug: "san-diego",
+    summary: "General and conversational English with a surf programme.",
+    accreditations: ["ACCET"],
+    yearFounded: 2004,
+    currency: "USD",
+    priceFactor: 1.22,
+  },
+  {
+    slug: "midtown-english-college",
+    name: "Midtown English College",
+    citySlug: "new-york",
+    summary: "Business English and intensive courses in central Manhattan.",
+    accreditations: ["ACCET"],
+    yearFounded: 1999,
+    currency: "USD",
+    priceFactor: 1.55,
+  },
+  {
+    slug: "kauri-park-english-school",
+    name: "Kauri Park English School",
+    citySlug: "auckland",
+    summary: "General English with an outdoor activities programme.",
+    accreditations: ["NZQA Category 1"],
+    yearFounded: 2007,
+    currency: "NZD",
+    priceFactor: 0.98,
   },
 ] as const;
 
@@ -221,20 +454,25 @@ async function main() {
 
   const schoolRows = await database.select().from(schools);
   const schoolBySlug = new Map(schoolRows.map((s) => [s.slug, s]));
+  const schoolMetaBySlug = new Map<string, (typeof SCHOOLS)[number]>(
+    SCHOOLS.map((s) => [s.slug, s]),
+  );
 
-  /** Currency follows the destination country. Amounts are in minor units. */
-  const CURRENCY_BY_SCHOOL: Record<string, string> = {
-    "thames-language-institute": "GBP",
-    "northgate-english-academy": "GBP",
-    "seacliff-school-of-english": "GBP",
-    "liffey-college-of-english": "EUR",
-    "maple-ridge-language-centre": "CAD",
-    "harbourline-english-college": "AUD",
-  };
+  /**
+   * Base prices for the shared course/accommodation catalogue, scaled per
+   * school by `priceFactor`. Every currency here is 2-decimal (100 minor
+   * units), so no per-currency exponent handling is needed — see
+   * docs/DESIGN_SYSTEM.md for the 3-decimal currencies (KWD/BHD/OMR) this
+   * seed does not use.
+   */
+  function scaled(baseMinor: number, factor: number): number {
+    return Math.round((baseMinor * factor) / 100) * 100;
+  }
 
   for (const [slug, school] of schoolBySlug) {
-    const currency = CURRENCY_BY_SCHOOL[slug];
-    if (!currency) continue;
+    const meta = schoolMetaBySlug.get(slug);
+    if (!meta) continue;
+    const { currency, priceFactor } = meta;
 
     const catalogue = [
       {
@@ -244,7 +482,7 @@ async function main() {
         lessonsPerWeek: 20,
         minWeeks: 2,
         maxWeeks: 48,
-        priceAmountMinor: 24_000,
+        priceAmountMinor: scaled(24_000, priceFactor),
       },
       {
         slug: "intensive-english",
@@ -253,7 +491,7 @@ async function main() {
         lessonsPerWeek: 30,
         minWeeks: 2,
         maxWeeks: 36,
-        priceAmountMinor: 33_500,
+        priceAmountMinor: scaled(33_500, priceFactor),
       },
       {
         slug: "ielts-preparation",
@@ -262,7 +500,7 @@ async function main() {
         lessonsPerWeek: 25,
         minWeeks: 4,
         maxWeeks: 12,
-        priceAmountMinor: 31_000,
+        priceAmountMinor: scaled(31_000, priceFactor),
         minEnglishLevel: "B1" as const,
       },
     ];
@@ -275,7 +513,7 @@ async function main() {
           schoolId: school.id,
           priceCurrency: currency,
           priceUnit: "per_week",
-          enrolmentFeeMinor: 7_500,
+          enrolmentFeeMinor: scaled(7_500, priceFactor),
           status: "published",
         })
         .onConflictDoNothing();
@@ -300,7 +538,7 @@ async function main() {
           name: "Homestay, half board",
           accommodationType: "homestay",
           description: "A private room with a vetted local host family.",
-          priceAmountMinor: 19_000,
+          priceAmountMinor: scaled(19_000, priceFactor),
           priceCurrency: currency,
           priceUnit: "per_week",
           status: "published",
@@ -310,7 +548,7 @@ async function main() {
           name: "Student residence, single room",
           accommodationType: "student_residence",
           description: "Single room with a shared kitchen and study space.",
-          priceAmountMinor: 26_000,
+          priceAmountMinor: scaled(26_000, priceFactor),
           priceCurrency: currency,
           priceUnit: "per_week",
           status: "published",

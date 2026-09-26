@@ -1,32 +1,50 @@
 @import "tailwindcss";
 
 /**
- * Design tokens.
+ * Design tokens — Bridge Knowledge.
  *
- * These are a NEUTRAL STARTING POINT, not the final Bridge Knowledge brand.
- * The visual identity is still open — see docs/DESIGN_SYSTEM.md. Change values
- * here rather than sprinkling literal colours through components.
+ * The visual direction is recorded in docs/DECISIONS.md D-0016. Change values
+ * HERE rather than putting literal colours in components: every hard-coded hex
+ * is a place that silently keeps the old brand, and a screenshot will not find
+ * it.
+ *
+ * Every colour token has a deliberately chosen dark value. Deriving one by
+ * inverting the light value produces muddy greys, and leaving one to inherit
+ * is how a primary button's label ended up at 1.86:1. Both modes are measured
+ * in tests/unit/design-tokens-contrast.test.ts, which fails the build rather
+ * than letting an unreadable pair ship.
  */
 :root {
-  /* Surfaces */
+  /* Surfaces — a faint green cast, so white areas sit with the brand rather
+     than against it. */
   --bk-surface: #ffffff;
-  --bk-surface-muted: #f6f7f9;
+  --bk-surface-muted: #f4f6f6;
   --bk-surface-raised: #ffffff;
-  --bk-border: #e3e6ea;
+  --bk-border: #dfe4e4;
 
   /* Text */
-  --bk-text: #14181f;
-  --bk-text-muted: #5a6472;
+  --bk-text: #10201e;
+  --bk-text-muted: #54605e;
+  /* "Inverted" = the opposite of the usual text colour for the surface it
+     sits on. In light mode that is white on the deep teal. */
   --bk-text-inverted: #ffffff;
 
-  /* Brand — placeholder teal. Replace when the identity is decided. */
-  --bk-primary: #0f766e;
-  --bk-primary-hover: #0c5f58;
-  --bk-primary-subtle: #e6f4f2;
+  /* Brand — a deep teal-green. Chosen to read as institutional rather than
+     playful: the audience is families committing serious money to a child's
+     education abroad, and a startup palette undercuts that. Green also sits
+     comfortably in a Gulf context without resorting to pastiche. */
+  --bk-primary: #0c5f57;
+  --bk-primary-hover: #08453f;
+  --bk-primary-subtle: #e2f0ee;
+
+  /* Accent — a dark gold, for the few places that need emphasis away from the
+     primary. Deliberately NOT a second brand colour competing with the teal. */
+  --bk-accent: #8a5600;
+  --bk-accent-subtle: #fbf0dc;
 
   /* Status */
   --bk-success: #197a4b;
-  --bk-warning: #9a6207;
+  --bk-warning: #8a5a07;
   --bk-danger: #b4232b;
 
   /* Spacing scale, in rem. Keep layout on these steps. */
@@ -44,17 +62,27 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bk-surface: #0e1116;
-    --bk-surface-muted: #151a21;
-    --bk-surface-raised: #1a2029;
-    --bk-border: #2a323d;
+    --bk-surface: #0c1413;
+    --bk-surface-muted: #131d1c;
+    --bk-surface-raised: #172322;
+    --bk-border: #263433;
 
-    --bk-text: #eef1f5;
-    --bk-text-muted: #9aa5b4;
+    --bk-text: #e9efee;
+    --bk-text-muted: #9aa8a6;
+    /*
+     * In dark mode --bk-primary is a LIGHT teal, so a label on it has to be
+     * dark. Leaving this inheriting #ffffff from :root put a primary button's
+     * text at 1.86:1 — effectively unreadable — and 1.48:1 on hover. A dark
+     * teal rather than flat black so it still belongs to the brand.
+     */
+    --bk-text-inverted: #04231f;
 
-    --bk-primary: #2dd4bf;
-    --bk-primary-hover: #5eead4;
-    --bk-primary-subtle: #12302d;
+    --bk-primary: #3ecfbd;
+    --bk-primary-hover: #6fe0d2;
+    --bk-primary-subtle: #0f2e2b;
+
+    --bk-accent: #e8b45e;
+    --bk-accent-subtle: #2a2013;
 
     --bk-success: #4ade80;
     --bk-warning: #fbbf24;
@@ -77,6 +105,9 @@
   --color-primary-hover: var(--bk-primary-hover);
   --color-primary-subtle: var(--bk-primary-subtle);
 
+  --color-accent: var(--bk-accent);
+  --color-accent-subtle: var(--bk-accent-subtle);
+
   --color-success: var(--bk-success);
   --color-warning: var(--bk-warning);
   --color-danger: var(--bk-danger);
@@ -87,6 +118,8 @@
   /*
    * System font stack. Deliberately NOT a webfont: the build must not depend
    * on a network fetch, and the Arabic fallbacks matter for the GCC audience.
+   * See docs/DECISIONS.md D-0001. Typographic quality comes from scale,
+   * weight and measure, not from swapping in Inter.
    */
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
@@ -103,4 +136,31 @@ body {
 :focus-visible {
   outline: 2px solid var(--bk-primary);
   outline-offset: 2px;
+}
+
+/**
+ * Scroll-reveal animation.
+ *
+ * Defined in CSS rather than JavaScript so it costs no bundle and cannot
+ * block paint. `.bk-reveal` is the resting (hidden) state; a small observer
+ * adds `.bk-reveal-in` when the element scrolls into view.
+ *
+ * The `no-preference` guard is the whole mechanism, not a nicety: under
+ * `prefers-reduced-motion: reduce` the rules below never apply at all, so the
+ * content is simply visible. Content that only appears once an animation runs
+ * is content a reduced-motion user never sees.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .bk-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bk-reveal-in {
+    opacity: 1;
+    transform: none;
+  }
 }
