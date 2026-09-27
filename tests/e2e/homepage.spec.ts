@@ -18,6 +18,25 @@ test.describe("public homepage", () => {
     await expect(journey.getByRole("listitem")).toHaveCount(9);
   });
 
+  test("links a course type to a working filtered search", async ({ page }) => {
+    await page.goto("/");
+
+    const courseTypes = page.getByRole("region", {
+      name: /find the right kind of course/i,
+    });
+    await expect(courseTypes.getByRole("listitem")).toHaveCount(8);
+
+    await courseTypes.getByRole("link", { name: /IELTS Preparation/i }).click();
+
+    await expect(page).toHaveURL(/\/schools\?courseType=ielts_preparation/);
+    // The filter bar reflects the incoming URL, not just the results — a
+    // visitor arriving from this link can see what narrowed the list and
+    // change or clear it from here.
+    await expect(
+      page.getByRole("combobox", { name: "Course type" }),
+    ).toHaveValue("ielts_preparation");
+  });
+
   test("states plainly that the platform is not a government authority", async ({
     page,
   }) => {

@@ -40,6 +40,7 @@ function readFilters(params: SearchParams): FilterValues {
     name: one(params.name),
     country: one(params.country),
     city: one(params.city),
+    courseType: one(params.courseType),
     currency: one(params.currency),
     sort:
       sort === "price_asc" || sort === "price_desc" || sort === "name"
@@ -61,6 +62,7 @@ function toServiceParams(
     ...(filters.name ? { name: filters.name } : {}),
     ...(filters.country ? { country: filters.country } : {}),
     ...(filters.city ? { city: filters.city } : {}),
+    ...(filters.courseType ? { courseType: filters.courseType } : {}),
     ...(filters.currency ? { currency: filters.currency } : {}),
     ...(filters.sort !== "name" ? { sort: filters.sort } : {}),
   };

@@ -1,7 +1,10 @@
 "use client";
 
 import { direction, type Locale } from "@/lib/locale";
+import { COURSE_TYPES } from "@/server/domain/enums";
 import type { CountryOption } from "@/server/services/destinations.types";
+
+import { courseTypeLabel } from "./catalog-labels";
 
 /**
  * The filter state, named to MIRROR THE SEARCH API exactly.
@@ -24,6 +27,8 @@ export interface FilterValues {
   country: string;
   /** City SLUG. */
   city: string;
+  /** One of `COURSE_TYPES`, or "" for any. */
+  courseType: string;
   /** ISO 4217. Required by the API for a price sort. */
   currency: string;
   sort: "name" | "price_asc" | "price_desc";
@@ -33,6 +38,7 @@ export const EMPTY_FILTERS: FilterValues = {
   name: "",
   country: "",
   city: "",
+  courseType: "",
   currency: "",
   sort: "name",
 };
@@ -115,7 +121,7 @@ export function SchoolFilterBar({
       lang={locale}
       className="border-border-subtle bg-surface-raised rounded-token-lg w-full border p-4"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <label htmlFor="discovery-search" className={LABEL_CLASSES}>
             {/*
@@ -178,6 +184,27 @@ export function SchoolFilterBar({
             {citiesInScope.map((city) => (
               <option key={city.id} value={city.slug}>
                 {localisedName(locale, city.nameEn, city.nameAr)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="discovery-course-type" className={LABEL_CLASSES}>
+            {isAr ? "نوع الدورة" : "Course type"}
+          </label>
+          <select
+            id="discovery-course-type"
+            value={values.courseType}
+            onChange={(event) =>
+              onChange({ ...values, courseType: event.target.value })
+            }
+            className={FIELD_CLASSES}
+          >
+            <option value="">{isAr ? "كل الأنواع" : "Any course type"}</option>
+            {COURSE_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {courseTypeLabel(type, isAr)}
               </option>
             ))}
           </select>

@@ -1,16 +1,61 @@
 import Link from "next/link";
 
+import { courseTypeLabel } from "@/components/discovery/catalog-labels";
 import { Container } from "@/components/ui/container";
 import { HeroVisual } from "@/components/visual/HeroVisual";
 import { Reveal } from "@/components/visual/Reveal";
 import { anonymousActor } from "@/server/auth/context";
-import { JOURNEY_STAGES } from "@/server/domain/enums";
+import { COURSE_TYPES, JOURNEY_STAGES } from "@/server/domain/enums";
 import { DestinationsService } from "@/server/services/destinations.service";
 
 /** Reads a live database on every request, so it must not be prerendered. */
 export const dynamic = "force-dynamic";
 
 const destinations = new DestinationsService();
+
+/**
+ * A one-line, plain-English gloss for each course type — not a claim about
+ * how many schools offer it (nothing here counts that) and not marketing
+ * copy, just what the industry term means, so the card is legible to someone
+ * who has never seen "EAP" or "IELTS preparation" before.
+ */
+const COURSE_TYPE_BLURB: Record<(typeof COURSE_TYPES)[number], string> = {
+  general_english:
+    "Everyday fluency — speaking, listening, reading and writing.",
+  intensive_english: "More hours a week, for faster progress.",
+  business_english: "Vocabulary and communication for the workplace.",
+  english_for_academic_purposes:
+    "Prepares you for study in an English-speaking university.",
+  ielts_preparation: "Structured practice toward a target IELTS band.",
+  toefl_preparation: "Structured practice for the TOEFL test.",
+  junior_programme: "Courses designed for school-age students.",
+  private_tuition: "One-to-one lessons, paced to you.",
+};
+
+/**
+ * What Bridge Knowledge actually does, grounded in features that exist —
+ * never a claim the platform can't back. See `bridge-design` skill §5: no
+ * invented ratings, no borrowed testimonials, nothing the codebase can't
+ * prove.
+ */
+const WHY_FEATURES: { title: string; body: string }[] = [
+  {
+    title: "Compare schools side by side",
+    body: "Filter by destination, course type and price, then compare the courses and accommodation that matter to you.",
+  },
+  {
+    title: "Prices you can trust",
+    body: "Every price is shown in the currency the school actually bills in — never converted, never estimated.",
+  },
+  {
+    title: "Reviewed by the school, not a call centre",
+    body: "Your application goes straight to that school's own dashboard. They review it and move it forward themselves.",
+  },
+  {
+    title: "Accreditations, labelled honestly",
+    body: "Every accreditation shown is the school's own claim. We don't independently verify it, and we say so on every listing.",
+  },
+];
 
 /**
  * What Bridge Knowledge actually does for each stage.
@@ -172,12 +217,54 @@ export default async function HomePage() {
                 .
               </p>
             )}
+
+            <Link
+              href="/schools"
+              className="text-primary mt-3 inline-block text-sm font-medium hover:underline"
+            >
+              Browse all schools →
+            </Link>
           </div>
 
           <div className="min-w-0 lg:h-full lg:min-h-[24rem]">
             <HeroVisual />
           </div>
         </div>
+      </Container>
+
+      <Container className="pb-12 sm:pb-16">
+        <section aria-labelledby="course-types-heading">
+          <h2
+            id="course-types-heading"
+            className="text-ink text-xl font-semibold tracking-tight"
+          >
+            Find the right kind of course
+          </h2>
+          <p className="text-ink-muted mt-2 max-w-2xl text-base">
+            Every school in the catalogue lists which of these it teaches — pick
+            one to see schools that actually offer it.
+          </p>
+
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {COURSE_TYPES.map((type, index) => (
+              <li key={type}>
+                <Reveal delay={Math.min(index, 5) * 0.05}>
+                  <Link
+                    href={`/schools?courseType=${type}`}
+                    className="border-border-subtle bg-surface-raised hover:border-primary rounded-token-lg block h-full border p-4 transition-colors"
+                  >
+                    <span className="text-ink block text-sm font-semibold">
+                      {courseTypeLabel(type, false)}
+                    </span>
+                    <span className="text-ink-muted mt-1 block text-sm leading-relaxed">
+                      {COURSE_TYPE_BLURB[type]}
+                    </span>
+                  </Link>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </section>
       </Container>
 
       {catalogue.countries.length > 0 && (
@@ -231,6 +318,30 @@ export default async function HomePage() {
         </Container>
       )}
 
+      <Container className="pb-12 sm:pb-16">
+        <section aria-labelledby="why-heading">
+          <h2
+            id="why-heading"
+            className="text-ink text-xl font-semibold tracking-tight"
+          >
+            Why Bridge Knowledge
+          </h2>
+
+          <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {WHY_FEATURES.map((feature, index) => (
+              <li key={feature.title}>
+                <Reveal delay={Math.min(index, 5) * 0.05}>
+                  <h3 className="text-ink font-semibold">{feature.title}</h3>
+                  <p className="text-ink-muted mt-1.5 text-sm leading-relaxed">
+                    {feature.body}
+                  </p>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Container>
+
       <Container className="pb-16 sm:pb-24">
         <section aria-labelledby="journey-heading">
           <h2
@@ -271,17 +382,6 @@ export default async function HomePage() {
             ))}
           </ol>
         </section>
-
-        <p className="border-border-subtle bg-surface-muted text-ink-muted rounded-token mt-12 max-w-3xl border p-4 text-sm leading-relaxed">
-          <strong className="text-ink font-semibold">
-            Development preview.
-          </strong>{" "}
-          Accounts and applications are not built yet — school search works.
-          Bridge Knowledge is an independent platform, not a government
-          authority: it does not grant visas or issue government approvals, and
-          accreditations shown against a school are that school&rsquo;s own
-          claims.
-        </p>
       </Container>
     </main>
   );

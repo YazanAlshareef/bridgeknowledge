@@ -97,6 +97,7 @@ function sameFilters(a: FilterValues, b: FilterValues): boolean {
     a.name === b.name &&
     a.country === b.country &&
     a.city === b.city &&
+    a.courseType === b.courseType &&
     a.currency === b.currency &&
     a.sort === b.sort
   );
@@ -112,6 +113,7 @@ function toQueryString(values: FilterValues): string {
   if (values.name.trim()) query.set("name", values.name.trim());
   if (values.country) query.set("country", values.country);
   if (values.city) query.set("city", values.city);
+  if (values.courseType) query.set("courseType", values.courseType);
   if (values.currency) query.set("currency", values.currency);
   if (values.sort !== "name") query.set("sort", values.sort);
 
