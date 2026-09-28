@@ -40,8 +40,33 @@ describe("safeReturnPath", () => {
       "/\\evil.example",
       "evil.example",
       "",
+      // Browsers delete tab, CR and LF from a URL before reading it, so each
+      // of these is "//evil.example" by the time it is followed. Found in
+      // review: a prefix check let all three through.
+      "/\t/evil.example",
+      "/\n/evil.example",
+      "/\r/evil.example",
+      "/\t\\evil.example",
+      "javascript:alert(1)",
     ]) {
-      expect(safeReturnPath(hostile, "/fallback"), hostile).toBe("/fallback");
+      expect(
+        safeReturnPath(hostile, "/fallback"),
+        JSON.stringify(hostile),
+      ).toBe("/fallback");
     }
+  });
+
+  it("never returns a character a Location header cannot carry", () => {
+    // A raw newline in a redirect target made the header invalid and the
+    // route answered 500. Whatever comes back must be safe to send as-is.
+    const result = safeReturnPath("/schools\n?x=1\r");
+    expect(result).not.toMatch(/[\u0000-\u001f\u007f]/);
+    expect(result.startsWith("/schools")).toBe(true);
+  });
+
+  it("keeps the query and fragment of an internal path", () => {
+    expect(safeReturnPath("/?destination=gb#destinations")).toBe(
+      "/?destination=gb#destinations",
+    );
   });
 });

@@ -62,6 +62,12 @@ test("a school sees a submitted application and moves it into review", async ({
     .first()
     .innerText();
 
+  // School accounts are unverified (D-0018), so the applicant is warned
+  // about payment instructions arriving by message.
+  await expect(
+    page.getByText(/school accounts .* are not verified yet/i),
+  ).toBeVisible();
+
   // The student asks the school a question on the application itself.
   const question = `Is there a placement test? (${reference})`;
   await page

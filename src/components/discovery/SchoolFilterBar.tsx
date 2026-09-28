@@ -136,7 +136,7 @@ export function SchoolFilterBar({
             onChange={(event) =>
               onChange({ ...values, name: event.target.value })
             }
-            placeholder={isAr ? "مثال: كابلان" : "e.g. Kaplan"}
+            placeholder={isAr ? "جزء من اسم المعهد" : "Part of a school's name"}
             className={FIELD_CLASS}
           />
         </div>

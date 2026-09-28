@@ -45,8 +45,9 @@ async function storedLocale(): Promise<string> {
 
 describe("PreferencesService.setLocale", () => {
   it("stores a signed-in user's choice on their account", async () => {
-    // So the language follows the account to another device, not just this
-    // browser's cookie.
+    // Stored so the language can follow the account to another device.
+    // Reading it back at sign-in is not built yet (docs/TASKS.md); today the
+    // cookie alone decides the language.
     await expect(
       preferences.setLocale(student, { locale: "ar" }),
     ).resolves.toBe("ar");

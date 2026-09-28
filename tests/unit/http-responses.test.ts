@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isSameOriginRequest,
   jsonOk,
   readJsonBody,
   withErrorHandling,
@@ -42,5 +43,54 @@ describe("readJsonBody", () => {
     const payload = await response.json();
     expect(payload.error.code).toBe("validation_failed");
     expect(payload.error.message).toMatch(/JSON/);
+  });
+});
+
+describe("isSameOriginRequest", () => {
+  function request(headers: Record<string, string>): Request {
+    return new Request("http://bk.example/api/v1/preferences/locale", {
+      method: "POST",
+      headers,
+    });
+  }
+
+  it("accepts a post from this site", () => {
+    expect(
+      isSameOriginRequest(
+        request({ origin: "https://bk.example", host: "bk.example" }),
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses a post another site's page submitted", () => {
+    // Browsers send Origin on every cross-site POST, and a page cannot
+    // forge it. This is what stops evil.example flipping a visitor's
+    // language (or anything else) with a hidden auto-submitting form.
+    expect(
+      isSameOriginRequest(
+        request({ origin: "https://evil.example", host: "bk.example" }),
+      ),
+    ).toBe(false);
+    expect(
+      isSameOriginRequest(request({ origin: "null", host: "bk.example" })),
+    ).toBe(false);
+  });
+
+  it("uses the forwarded host behind a proxy", () => {
+    expect(
+      isSameOriginRequest(
+        request({
+          origin: "https://bk.example",
+          host: "internal:3000",
+          "x-forwarded-host": "bk.example",
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("accepts a request with no Origin, which no browser form omits", () => {
+    // curl, a native app, a server job. None of them carries a victim's
+    // cookies, so there is nothing to forge.
+    expect(isSameOriginRequest(request({ host: "bk.example" }))).toBe(true);
   });
 });

@@ -10,10 +10,10 @@ import {
   conversationParticipants,
   conversations,
   courses,
+  schools,
   studentProfiles,
   users,
 } from "@/server/db/schema";
-import { AppError } from "@/server/errors";
 import { ApplicationService } from "@/server/services/application.service";
 import {
   MESSAGE_MAX_LENGTH,
@@ -41,6 +41,7 @@ const ids = {
 };
 
 let schoolId: string;
+let schoolName: string;
 let applicationId: string;
 
 function user(
@@ -96,6 +97,10 @@ beforeAll(async () => {
     .where(eq(courses.status, "published"))
     .limit(1);
   schoolId = course.schoolId;
+  [{ schoolName }] = await db()
+    .select({ schoolName: schools.name })
+    .from(schools)
+    .where(eq(schools.id, schoolId));
   school = user(ids.schoolAdmin, "school", { schoolIds: [schoolId] });
 
   applicationId = (
@@ -145,7 +150,7 @@ describe("MessagingService", () => {
     expect(thread.map((m) => m.side)).toEqual(["applicant", "school"]);
     // The school sees the applicant's name and is shown as the school.
     expect(thread[0].senderName).toBe("Layla Owner");
-    expect(thread[1].senderName).not.toMatch(/example\.test/);
+    expect(thread[1].senderName).toBe(schoolName);
     expect(thread[1].mine).toBe(true);
     expect(thread[0].mine).toBe(false);
 
@@ -221,7 +226,7 @@ describe("MessagingService", () => {
   it("refuses an anonymous visitor", async () => {
     await expect(
       messaging.listForApplication(anonymousActor, applicationId),
-    ).rejects.toThrow(AppError);
+    ).rejects.toMatchObject({ code: "unauthenticated" });
   });
 
   it("says 'not found' for a malformed or unknown id", async () => {

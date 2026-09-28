@@ -34,6 +34,13 @@ export function LocaleToggle({
       method="post"
       action="/api/v1/preferences/locale"
       className={className}
+      // With JavaScript, return to the FULL address: the query holds search
+      // filters and the chosen destination, which a switch of language must
+      // not throw away. Without it, the path alone is still a safe fallback.
+      onSubmit={(event) => {
+        const { pathname: path, search, hash } = window.location;
+        event.currentTarget.returnTo.value = `${path}${search}${hash}`;
+      }}
     >
       <input type="hidden" name="locale" value={target} />
       <input type="hidden" name="returnTo" value={pathname} />

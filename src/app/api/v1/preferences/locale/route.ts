@@ -4,7 +4,9 @@ import { currentActor } from "@/lib/current-actor";
 import { serverEnv } from "@/lib/env";
 import { safeReturnPath } from "@/lib/safe-return-path";
 import { LOCALE_COOKIE } from "@/server/domain/locale";
+import { forbidden } from "@/server/errors";
 import {
+  isSameOriginRequest,
   jsonOk,
   readJsonBody,
   withErrorHandling,
@@ -30,6 +32,11 @@ export const POST = withErrorHandling(async (request: Request) => {
   const isForm = (request.headers.get("content-type") ?? "").includes(
     "application/x-www-form-urlencoded",
   );
+
+  // A form post is exactly what another site's hidden form would send.
+  if (isForm && !isSameOriginRequest(request)) {
+    throw forbidden("Cross-site request refused.");
+  }
 
   let body: unknown;
   let returnTo = "/";

@@ -44,6 +44,13 @@ The school side is shown as the school's name, never the staff member's.
 
 ### Consequences
 
+- **This widens D-0018's gap.** School accounts are self-claimed and
+  unverified, so an account that claimed a listing can now _write_ to
+  families under the school's name, not only read and move applications.
+  The obvious abuse is sending new payment instructions. Until school
+  accounts are verified, the applicant's view of every thread carries a
+  standing payment-safety warning. Verification of school claims is a
+  launch blocker in `docs/TASKS.md`. (Found in independent review.)
 - A thread not tied to an application (a general enquiry to a school) is
   still possible in the schema, and would need its own rule. None exists yet.
 - There are no notifications. The UI says so: a message is seen the next
@@ -101,7 +108,7 @@ it.
 
 - Translation is page by page. A page not yet translated marks its own
   `<main lang="en" dir="ltr">`, so English text never renders right-aligned
-  inside an Arabic page. Translated so far: the homepage, header and footer.
+  inside an Arabic page. Translated so far: the homepage, header, footer and `/compare`.
 - Copy lives in typed per-surface dictionaries (`home-copy.ts`,
   `site-copy.ts`) checked with `satisfies Record<Locale, …>`, so a string
   without its Arabic partner fails `pnpm typecheck`.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -31,6 +31,32 @@ const TIME_FORMAT = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
 });
+
+const subscribeNever = () => () => {};
+
+/**
+ * A message's time, in the reader's own time zone.
+ *
+ * The server cannot know that zone, and React keeps the server's text on
+ * hydration even with `suppressHydrationWarning` (that flag only silences
+ * the warning). So the server renders the `<time>` element with its
+ * machine-readable value and no text, and the client fills the text in. An
+ * earlier version formatted on the server too, which showed existing
+ * messages in UTC and new ones in local time, in the same thread.
+ */
+function MessageTime({ createdAt }: { createdAt: Date | string }) {
+  const onClient = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+  const date = new Date(createdAt);
+  return (
+    <time dateTime={date.toISOString()}>
+      {onClient ? TIME_FORMAT.format(date) : null}
+    </time>
+  );
+}
 
 /**
  * The applicant ↔ school thread on one application.
@@ -82,6 +108,19 @@ export function MessageThread({
 
   return (
     <div>
+      {/* School accounts are self-claimed and unverified (D-0018), so a
+          message shown under a school's name may not come from the school.
+          The classic abuse is new payment instructions. Until accounts are
+          verified, the applicant is told plainly, every time. */}
+      {viewerSide === "applicant" && (
+        <p className="border-border-subtle bg-surface-muted text-ink rounded-token mb-4 border p-3 text-sm">
+          <strong className="font-semibold">Payment safety:</strong> school
+          accounts on Bridge Knowledge are not verified yet. Never send money or
+          bank details because of a message here. Confirm any payment
+          instructions with the school through its official website.
+        </p>
+      )}
+
       {messages.length === 0 ? (
         <p className="text-ink-muted text-sm">
           {viewerSide === "school"
@@ -104,14 +143,7 @@ export function MessageThread({
                 <span className="text-ink font-semibold">
                   {message.mine ? "You" : message.senderName}
                 </span>
-                {/* Formatted in the reader's own time zone, which the
-                    server cannot know, so the server's render may differ. */}
-                <time
-                  dateTime={new Date(message.createdAt).toISOString()}
-                  suppressHydrationWarning
-                >
-                  {TIME_FORMAT.format(new Date(message.createdAt))}
-                </time>
+                <MessageTime createdAt={message.createdAt} />
               </p>
               <p className="text-ink mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap">
                 {message.body}

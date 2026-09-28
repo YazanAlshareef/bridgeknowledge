@@ -68,7 +68,7 @@ export const HOME_COPY = {
     title: "Study English abroad, without guessing your way through it.",
     lead: "Compare English language schools, apply in a few steps, and follow every stage afterwards — from your offer to your first day of class.",
     searchLabel: "Search by school name",
-    searchPlaceholder: "e.g. Kaplan",
+    searchPlaceholder: "Part of a school's name",
     destinationLabel: "Destination",
     anyDestination: "All destinations",
     courseTypeLabel: "Course type",
@@ -109,7 +109,7 @@ export const HOME_COPY = {
     why: [
       {
         title: "Save and compare side by side",
-        body: "Filter by destination, course type and price, save the schools you like, then compare them in one table.",
+        body: "Filter by destination and course type, sort by price, save the schools you like, then compare them in one table.",
       },
       {
         title: "Prices you can trust",
@@ -135,7 +135,7 @@ export const HOME_COPY = {
       },
       application: {
         label: "Apply",
-        detail: "One application, sent to the school with your documents.",
+        detail: "One application, sent straight to the school's own dashboard.",
       },
       acceptance: {
         label: "Offer",
@@ -159,7 +159,7 @@ export const HOME_COPY = {
       },
       arrival: {
         label: "Arrival",
-        detail: "Where to go on day one, and who to ask for.",
+        detail: "Confirm you've arrived, with a note for anything to remember.",
       },
       study: {
         label: "Study",
@@ -207,7 +207,7 @@ export const HOME_COPY = {
     title: "ادرس الإنجليزي بالخارج، وأنت فاهم كل خطوة.",
     lead: "قارن بين معاهد اللغة الإنجليزية، وقدّم طلبك بخطوات بسيطة، وتابع كل مرحلة بعدها من القبول إلى أول يوم دراسة.",
     searchLabel: "ابحث باسم المعهد",
-    searchPlaceholder: "مثال: كابلان",
+    searchPlaceholder: "جزء من اسم المعهد",
     destinationLabel: "الوجهة",
     anyDestination: "كل الوجهات",
     courseTypeLabel: "نوع الدورة",
@@ -247,7 +247,7 @@ export const HOME_COPY = {
     why: [
       {
         title: "احفظ وقارن بسهولة",
-        body: "فلتر حسب الوجهة ونوع الدورة والسعر، واحفظ المعاهد اللي تعجبك، وبعدها قارن بينها في جدول واحد.",
+        body: "فلتر حسب الوجهة ونوع الدورة، ورتّب حسب السعر، واحفظ المعاهد اللي تعجبك، وبعدها قارن بينها في جدول واحد.",
       },
       {
         title: "أسعار واضحة",
@@ -273,7 +273,7 @@ export const HOME_COPY = {
       },
       application: {
         label: "قدّم طلبك",
-        detail: "طلب واحد يوصل للمعهد مع مستنداتك.",
+        detail: "طلب واحد يوصل مباشرة للوحة المعهد.",
       },
       acceptance: {
         label: "القبول",
@@ -297,7 +297,7 @@ export const HOME_COPY = {
       },
       arrival: {
         label: "الوصول",
-        detail: "وين تروح أول يوم، ومين تسأل.",
+        detail: "أكّد وصولك، واكتب ملاحظة لأي شي تبي تتذكره.",
       },
       study: {
         label: "الدراسة",

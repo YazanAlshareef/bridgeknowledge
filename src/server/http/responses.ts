@@ -59,6 +59,35 @@ export async function readJsonBody(request: Request): Promise<unknown> {
 }
 
 /**
+ * Whether a request came from a page on this site, judged by its `Origin`.
+ *
+ * For routes that act on a plain form post without needing a session (the
+ * language switch): SameSite cookies do not protect those, so another site
+ * could otherwise submit to them from a hidden form. Browsers send `Origin`
+ * on every cross-site POST and a page cannot forge it. A request with no
+ * `Origin` at all is not from a browser form and carries no victim's
+ * cookies, so it is allowed.
+ *
+ * Compared by host, taking the proxy's `x-forwarded-host` when present,
+ * because behind a proxy the `Host` the app sees is the internal one.
+ */
+export function isSameOriginRequest(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (origin === null) return true;
+
+  const host =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!host) return false;
+
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    // "null" (a sandboxed or file:// page) and anything else unparseable.
+    return false;
+  }
+}
+
+/**
  * Wraps a route handler so that unexpected throws never leak internals.
  *
  * An unknown error is logged server-side and returned as a generic 500 — the

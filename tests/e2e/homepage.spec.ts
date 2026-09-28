@@ -74,6 +74,15 @@ test.describe("public homepage", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   });
 
+  test("keeps the search filters when switching language", async ({ page }) => {
+    // The query holds the visitor's filters. Found in review: the switch
+    // returned to the bare path and silently cleared them.
+    await page.goto("/schools?country=gb");
+    await page.getByRole("button", { name: "عربي" }).click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page).toHaveURL(/\/schools\?country=gb$/);
+  });
+
   test("switches language without JavaScript", async ({ browser }) => {
     // A plain form post with a 303 back, so a visitor whose bundle never
     // arrived can still read the site in their language.
@@ -285,6 +294,17 @@ test.describe("destinations endpoint", () => {
         expect(city.schoolCount).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+test.describe("the language switch", () => {
+  test("refuses a form posted from another site", async ({ request }) => {
+    const response = await request.post("/api/v1/preferences/locale", {
+      headers: { origin: "https://evil.example" },
+      form: { locale: "ar", returnTo: "/" },
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(403);
   });
 });
 
