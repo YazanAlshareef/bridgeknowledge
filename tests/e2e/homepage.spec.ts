@@ -74,6 +74,23 @@ test.describe("public homepage", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   });
 
+  test("searches and opens a school in Arabic", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "عربي" }).click();
+
+    await page.goto("/schools");
+    await expect(page.locator("main")).not.toHaveAttribute("dir", "ltr");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "دوّر على معهد",
+    );
+
+    await page.getByRole("link", { name: "تفاصيل المعهد" }).first().click();
+    await expect(page).toHaveURL(/\/schools\/[a-z0-9-]+$/);
+    await expect(page.getByRole("link", { name: /كل المعاهد/ })).toBeVisible();
+    // The compliance line is translated, not left in English.
+    await expect(page.getByText(/ما تصدر تأشيرات/)).toBeVisible();
+  });
+
   test("keeps the search filters when switching language", async ({ page }) => {
     // The query holds the visitor's filters. Found in review: the switch
     // returned to the bare path and silently cleared them.
@@ -101,13 +118,13 @@ test.describe("public homepage", () => {
   test("keeps an untranslated page left-to-right inside an Arabic site", async ({
     page,
   }) => {
-    // The search page is still English-only. Its content must not render
+    // The sign-in page is still English-only. Its content must not render
     // right-aligned just because the chrome around it is Arabic.
     await page.goto("/");
     await page.getByRole("button", { name: "عربي" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 
-    await page.goto("/schools");
+    await page.goto("/login");
     await expect(page.locator("main")).toHaveAttribute("dir", "ltr");
     await expect(page.locator("main")).toHaveAttribute("lang", "en");
   });

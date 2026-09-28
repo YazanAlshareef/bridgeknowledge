@@ -26,7 +26,7 @@ export function ErrorState({
   const isAr = locale === "ar";
 
   const defaultTitle = isAr
-    ? "تعذر تحميل بيانات المعاهد"
+    ? "ما قدرنا نحمّل بيانات المعاهد"
     : "Unable to load schools";
   const defaultRetryLabel = isAr ? "إعادة المحاولة" : "Try again";
 

@@ -124,7 +124,7 @@ Honest gaps a new developer should know before promising anything:
   every instance counts separately. It needs a shared store before launch.
 - **Row-level security** is planned, not implemented (D-0008). All access
   control is in the service layer.
-- **Arabic** covers the homepage, header, footer and compare page only.
+- **Arabic** covers the public pages (home, search, school detail) and compare. Signed-in pages and auth are English only.
 - **Photos** are labelled placeholders. There is no real school imagery.
 
 ## Deploying

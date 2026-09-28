@@ -20,12 +20,12 @@ export function EmptyState({
   const isAr = locale === "ar";
 
   const defaultTitle = isAr
-    ? "لم يتم العثور على معاهد تطابق معايير البحث"
+    ? "ما لقينا معاهد تطابق بحثك"
     : "No schools found matching your search";
   const defaultDescription = isAr
-    ? "جرب توسيع نطاق البحث أو إزالة بعض الفلاتر لعرض المزيد من المعاهد."
+    ? "جرّب توسّع البحث أو تشيل بعض الفلاتر عشان تطلع لك معاهد أكثر."
     : "Try broadening your criteria or resetting your filters.";
-  const defaultResetLabel = isAr ? "إعادة ضبط الفلاتر" : "Reset filters";
+  const defaultResetLabel = isAr ? "امسح الفلاتر" : "Reset filters";
 
   return (
     <div

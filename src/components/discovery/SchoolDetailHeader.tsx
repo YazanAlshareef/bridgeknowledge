@@ -1,3 +1,4 @@
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
 
@@ -94,13 +95,13 @@ export function SchoolDetailHeader({
 
             {school.summary && (
               <p className="text-ink mt-2 text-base leading-relaxed">
-                {school.summary}
+                <bdi>{school.summary}</bdi>
               </p>
             )}
 
             {school.description && (
               <p className="text-ink-muted mt-4 text-sm leading-relaxed">
-                {school.description}
+                <bdi>{school.description}</bdi>
               </p>
             )}
 
@@ -124,7 +125,7 @@ export function SchoolDetailHeader({
                 </h2>
                 <p className="text-ink-muted mt-1 text-sm">
                   {isAr
-                    ? "هذه بيانات ذكرها المعهد ولم يتحقق منها الموقع."
+                    ? "هذي بيانات ذكرها المعهد، وما تحققنا منها."
                     : "Self-reported by the institution; not independently verified."}
                 </p>
                 <AccreditationLine
@@ -148,7 +149,7 @@ export function SchoolDetailHeader({
             <PriceList prices={school.prices} locale={locale} />
             <span className="text-ink-muted mt-2 block text-sm">
               {isAr
-                ? `${school.courses.length} دورة متاحة`
+                ? arabicCount(school.courses.length, ARABIC_NOUNS.course)
                 : `${school.courses.length} ${school.courses.length === 1 ? "course" : "courses"} available`}
             </span>
           </div>

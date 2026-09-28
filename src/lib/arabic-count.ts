@@ -31,3 +31,21 @@ export function arabicCount(n: number, forms: ArabicCountForms): string {
   if (lastTwo >= 11) return `${n} ${forms.many}`;
   return `${n} ${forms.singular}`;
 }
+
+/** Noun forms for the things the product counts, so each is written once. */
+export const ARABIC_NOUNS = {
+  school: {
+    one: "معهد واحد",
+    two: "معهدان",
+    few: "معاهد",
+    many: "معهدًا",
+    singular: "معهد",
+  },
+  course: {
+    one: "دورة واحدة",
+    two: "دورتان",
+    few: "دورات",
+    many: "دورة",
+    singular: "دورة",
+  },
+} satisfies Record<string, ArabicCountForms>;

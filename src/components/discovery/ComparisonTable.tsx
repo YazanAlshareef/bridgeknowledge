@@ -42,7 +42,7 @@ export function ComparisonTable({
         className="border-border-subtle bg-surface-muted rounded-token-lg text-ink-muted p-8 text-center text-sm"
       >
         {isAr
-          ? "لم يتم تحديد أي معاهد للمقارنة بعد."
+          ? "ما اخترت معاهد للمقارنة للحين."
           : "No schools selected for comparison yet."}
       </div>
     );

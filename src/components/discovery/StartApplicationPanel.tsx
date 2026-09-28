@@ -215,7 +215,7 @@ export function StartApplicationPanel({
 
       <p className="text-ink-muted mt-3 text-sm">
         {isAr
-          ? "السعر المعروض هو السعر المسجّل وقت تقديم طلبك؛ أي تغيير لاحق في الأسعار لا يؤثر عليه."
+          ? "السعر اللي تشوفه ينحفظ وقت تقديم طلبك، وأي تغيير بعدها في الأسعار ما يأثر عليه."
           : "The price shown is locked in at the moment you submit — a later catalogue change never alters it."}
       </p>
     </section>

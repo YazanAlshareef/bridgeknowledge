@@ -223,12 +223,12 @@ export function SchoolFilterBar({
               }
               className={FIELD_CLASS}
             >
-              <option value="name">{isAr ? "الاسم أبجدياً" : "Name"}</option>
+              <option value="name">{isAr ? "الاسم أبجديًا" : "Name"}</option>
               <option value="price_asc">
-                {isAr ? "السعر: الأقل أولاً" : "Price: low to high"}
+                {isAr ? "السعر: الأقل أولًا" : "Price: low to high"}
               </option>
               <option value="price_desc">
-                {isAr ? "السعر: الأعلى أولاً" : "Price: high to low"}
+                {isAr ? "السعر: الأعلى أولًا" : "Price: high to low"}
               </option>
             </select>
           </div>
@@ -261,7 +261,7 @@ export function SchoolFilterBar({
           onClick={onReset}
           className="text-ink-muted hover:text-ink text-sm underline-offset-2 hover:underline"
         >
-          {isAr ? "إعادة تعيين الفلاتر" : "Reset filters"}
+          {isAr ? "امسح الفلاتر" : "Reset filters"}
         </button>
       </div>
 
@@ -275,7 +275,7 @@ export function SchoolFilterBar({
 
       <p className="text-ink-muted mt-3 text-sm">
         {isAr
-          ? "تستند الأسعار المعروضة إلى المبالغ التي يذكرها كل معهد."
+          ? "الأسعار المعروضة هي المبالغ اللي يذكرها كل معهد."
           : "Prices shown reflect amounts reported by each school."}
       </p>
     </div>

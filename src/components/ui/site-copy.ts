@@ -1,4 +1,4 @@
-import { arabicCount } from "@/lib/arabic-count";
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import type { Locale } from "@/lib/locale";
 
 /**
@@ -74,14 +74,7 @@ export const SITE_COPY = {
     menu: "القائمة",
     switchLanguage: "English",
     switchLanguageAria: "Browse in English",
-    schoolsCount: (n) =>
-      arabicCount(n, {
-        one: "معهد واحد",
-        two: "معهدان",
-        few: "معاهد",
-        many: "معهدًا",
-        singular: "معهد",
-      }),
+    schoolsCount: (n) => arabicCount(n, ARABIC_NOUNS.school),
     footerTagline:
       "قارن بين معاهد اللغة الإنجليزية، وقدّم طلبك، وتابع رحلتك كاملة من أول بحث إلى أول يوم دراسة.",
     footerNav: "روابط الموقع",

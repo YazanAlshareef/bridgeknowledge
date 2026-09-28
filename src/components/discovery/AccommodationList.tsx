@@ -29,7 +29,7 @@ export function AccommodationList({
         className="border-border-subtle bg-surface-muted rounded-token-lg text-ink-muted p-6 text-center text-sm"
       >
         {isAr
-          ? "لا تتوفر خيارات سكن مسجلة لهذا المعهد حالياً."
+          ? "ما فيه خيارات سكن مسجّلة لهذا المعهد حاليًا."
           : "No accommodation options currently listed."}
       </div>
     );
@@ -94,7 +94,7 @@ export function AccommodationList({
 
                     {accommodation.description && (
                       <p className="text-ink-muted mt-2 text-sm leading-relaxed">
-                        {accommodation.description}
+                        <bdi>{accommodation.description}</bdi>
                       </p>
                     )}
                   </div>
@@ -130,8 +130,8 @@ export function AccommodationList({
                       >
                         {isSelected
                           ? isAr
-                            ? "تم الاختيار ✓"
-                            : "Selected ✓"
+                            ? "مختارة"
+                            : "Selected"
                           : isAr
                             ? "اختيار هذا السكن"
                             : "Select accommodation"}

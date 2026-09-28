@@ -1,4 +1,4 @@
-import { arabicCount } from "@/lib/arabic-count";
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import { cn } from "@/lib/cn";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
@@ -186,13 +186,7 @@ export function SchoolCard({
             <PriceList prices={school.prices} locale={locale} />
             <span className="text-ink-muted block text-sm">
               {isAr
-                ? arabicCount(school.activeCourseCount, {
-                    one: "دورة واحدة",
-                    two: "دورتان",
-                    few: "دورات",
-                    many: "دورة",
-                    singular: "دورة",
-                  })
+                ? arabicCount(school.activeCourseCount, ARABIC_NOUNS.course)
                 : `${school.activeCourseCount} ${school.activeCourseCount === 1 ? "course" : "courses"}`}
             </span>
           </div>
