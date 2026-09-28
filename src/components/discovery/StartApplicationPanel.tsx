@@ -10,6 +10,7 @@ import type {
   AccommodationSummary,
   CourseSummary,
 } from "@/server/services/school-search.types";
+import { FIELD_CLASS } from "@/components/ui/field";
 
 export interface StartApplicationPanelProps {
   schoolSlug: string;
@@ -121,7 +122,7 @@ export function StartApplicationPanel({
               const course = courses.find((c) => c.id === e.target.value);
               if (course) setDurationWeeks(String(course.minWeeks));
             }}
-            className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none"
+            className={FIELD_CLASS}
           >
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
@@ -150,7 +151,7 @@ export function StartApplicationPanel({
             max={selectedCourse?.maxWeeks ?? undefined}
             value={durationWeeks}
             onChange={(e) => setDurationWeeks(e.target.value)}
-            className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
 
@@ -166,7 +167,7 @@ export function StartApplicationPanel({
               id="apply-accommodation"
               value={accommodationId}
               onChange={(e) => setAccommodationId(e.target.value)}
-              className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none"
+              className={FIELD_CLASS}
             >
               <option value="">
                 {isAr ? "بدون سكن الآن" : "No accommodation for now"}

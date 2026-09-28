@@ -20,6 +20,8 @@ import {
   STAGE_LABEL,
   STEP_STATUS_LABEL,
 } from "./journey-labels";
+import { FIELD_CLASS } from "@/components/ui/field";
+import { cn } from "@/lib/cn";
 
 export interface JourneyTimelineProps {
   application: ApplicationDetail;
@@ -595,7 +597,7 @@ function VisaStage({
           type="date"
           value={date}
           onChange={(event) => setDate(event.target.value)}
-          className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token border px-3 py-2 text-sm focus:outline-none"
+          className={cn(FIELD_CLASS, "w-auto")}
         />
       </div>
       <Button
@@ -752,7 +754,7 @@ function ArrivalStage({
           value={note}
           onChange={(event) => setNote(event.target.value)}
           placeholder="e.g. picked up by the school's airport service"
-          className="border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none"
+          className={FIELD_CLASS}
         />
       </div>
       <Button

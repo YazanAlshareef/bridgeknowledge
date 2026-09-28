@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
+import { FIELD_CLASS, LABEL_CLASS } from "@/components/ui/field";
 
 export interface ClaimableSchool {
   id: string;
@@ -31,10 +32,6 @@ const ROLE_LABELS: Record<(typeof PUBLIC_REGISTRATION_ROLES)[number], string> =
     agent: "I am a counsellor or agency",
     school: "I represent a school",
   };
-
-const FIELD =
-  "border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token w-full border px-3 py-2 text-base focus:outline-none";
-const LABEL = "text-ink mb-1 block text-sm font-medium";
 
 /**
  * Sign-up and sign-in, sharing one component because they share one shape.
@@ -130,7 +127,7 @@ export function AuthForm({
       {isRegister && (
         <>
           <fieldset>
-            <legend className={LABEL}>Who is signing up?</legend>
+            <legend className={LABEL_CLASS}>Who is signing up?</legend>
             <div className="space-y-2">
               {PUBLIC_REGISTRATION_ROLES.map((option, index) => (
                 <label
@@ -153,7 +150,7 @@ export function AuthForm({
 
           {role === "school" && (
             <div>
-              <label htmlFor="auth-school-id" className={LABEL}>
+              <label htmlFor="auth-school-id" className={LABEL_CLASS}>
                 Which school are you representing?
               </label>
               <select
@@ -161,7 +158,7 @@ export function AuthForm({
                 name="schoolId"
                 required
                 defaultValue=""
-                className={FIELD}
+                className={FIELD_CLASS}
               >
                 <option value="" disabled>
                   Select a school
@@ -182,7 +179,7 @@ export function AuthForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="auth-first-name" className={LABEL}>
+              <label htmlFor="auth-first-name" className={LABEL_CLASS}>
                 First name
               </label>
               <input
@@ -191,11 +188,11 @@ export function AuthForm({
                 required
                 maxLength={100}
                 autoComplete="given-name"
-                className={FIELD}
+                className={FIELD_CLASS}
               />
             </div>
             <div>
-              <label htmlFor="auth-last-name" className={LABEL}>
+              <label htmlFor="auth-last-name" className={LABEL_CLASS}>
                 Last name
               </label>
               <input
@@ -204,7 +201,7 @@ export function AuthForm({
                 required
                 maxLength={100}
                 autoComplete="family-name"
-                className={FIELD}
+                className={FIELD_CLASS}
               />
             </div>
           </div>
@@ -212,7 +209,7 @@ export function AuthForm({
       )}
 
       <div>
-        <label htmlFor="auth-email" className={LABEL}>
+        <label htmlFor="auth-email" className={LABEL_CLASS}>
           Email
         </label>
         <input
@@ -221,12 +218,12 @@ export function AuthForm({
           type="email"
           required
           autoComplete="email"
-          className={FIELD}
+          className={FIELD_CLASS}
         />
       </div>
 
       <div>
-        <label htmlFor="auth-password" className={LABEL}>
+        <label htmlFor="auth-password" className={LABEL_CLASS}>
           Password
         </label>
         <input
@@ -238,7 +235,7 @@ export function AuthForm({
           // generate one; `current-password` on sign-in tells it to fill.
           autoComplete={isRegister ? "new-password" : "current-password"}
           minLength={isRegister ? 10 : undefined}
-          className={FIELD}
+          className={FIELD_CLASS}
           aria-describedby={isRegister ? "auth-password-hint" : undefined}
         />
         {isRegister && (

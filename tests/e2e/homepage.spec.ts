@@ -300,3 +300,31 @@ test.describe("malformed request bodies", () => {
     expect((await response.json()).error.code).toBe("validation_failed");
   });
 });
+
+test.describe("form fields on a phone", () => {
+  test("are at least 16px, so iOS does not zoom the page on focus", async ({
+    browser,
+  }) => {
+    // iOS Safari zooms in when a field under 16px takes focus and stays
+    // zoomed. Several fields were 14px at every width.
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+
+    for (const path of ["/", "/schools", "/login", "/register"]) {
+      await page.goto(path);
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll("main input, main select, main textarea")]
+          .filter((el) => (el as HTMLInputElement).type !== "hidden")
+          .filter((el) => (el as HTMLInputElement).type !== "checkbox")
+          .filter((el) => (el as HTMLInputElement).type !== "radio")
+          .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16)
+          .map((el) => el.id || el.getAttribute("name") || el.tagName),
+      );
+      expect(small, `fields under 16px on ${path}`).toEqual([]);
+    }
+
+    await context.close();
+  });
+});

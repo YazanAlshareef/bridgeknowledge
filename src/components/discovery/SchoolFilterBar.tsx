@@ -4,6 +4,7 @@ import { direction, type Locale } from "@/lib/locale";
 import type { CountryOption } from "@/server/services/destinations.types";
 
 import { courseTypeLabel } from "./catalog-labels";
+import { FIELD_CLASS, LABEL_CLASS } from "@/components/ui/field";
 
 /**
  * The filter state, named to MIRROR THE SEARCH API exactly.
@@ -54,11 +55,6 @@ export interface SchoolFilterBarProps {
   onChange: (newValues: FilterValues) => void;
   onReset: () => void;
 }
-
-const FIELD_CLASSES =
-  "border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none";
-
-const LABEL_CLASSES = "text-ink mb-1 block text-sm font-medium";
 
 function localisedName(
   locale: Locale,
@@ -125,7 +121,7 @@ export function SchoolFilterBar({
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <label htmlFor="discovery-search" className={LABEL_CLASSES}>
+          <label htmlFor="discovery-search" className={LABEL_CLASS}>
             {/*
               Says "name", because the API matches the school's name and
               nothing else. The old label promised "name or location" and the
@@ -141,12 +137,12 @@ export function SchoolFilterBar({
               onChange({ ...values, name: event.target.value })
             }
             placeholder={isAr ? "مثال: كابلان" : "e.g. Kaplan"}
-            className={FIELD_CLASSES}
+            className={FIELD_CLASS}
           />
         </div>
 
         <div>
-          <label htmlFor="discovery-country" className={LABEL_CLASSES}>
+          <label htmlFor="discovery-country" className={LABEL_CLASS}>
             {isAr ? "الدولة" : "Country"}
           </label>
           <select
@@ -156,7 +152,7 @@ export function SchoolFilterBar({
               // Changing country invalidates a previously chosen city.
               onChange({ ...values, country: event.target.value, city: "" })
             }
-            className={FIELD_CLASSES}
+            className={FIELD_CLASS}
           >
             <option value="">
               {isAr ? "جميع الوجهات" : "All destinations"}
@@ -170,7 +166,7 @@ export function SchoolFilterBar({
         </div>
 
         <div>
-          <label htmlFor="discovery-city" className={LABEL_CLASSES}>
+          <label htmlFor="discovery-city" className={LABEL_CLASS}>
             {isAr ? "المدينة" : "City"}
           </label>
           <select
@@ -180,7 +176,7 @@ export function SchoolFilterBar({
               onChange({ ...values, city: event.target.value })
             }
             disabled={citiesInScope.length === 0}
-            className={`${FIELD_CLASSES} disabled:opacity-50`}
+            className={`${FIELD_CLASS} disabled:opacity-50`}
           >
             <option value="">{isAr ? "جميع المدن" : "All cities"}</option>
             {citiesInScope.map((city) => (
@@ -192,7 +188,7 @@ export function SchoolFilterBar({
         </div>
 
         <div>
-          <label htmlFor="discovery-course-type" className={LABEL_CLASSES}>
+          <label htmlFor="discovery-course-type" className={LABEL_CLASS}>
             {isAr ? "نوع الدورة" : "Course type"}
           </label>
           <select
@@ -201,7 +197,7 @@ export function SchoolFilterBar({
             onChange={(event) =>
               onChange({ ...values, courseType: event.target.value })
             }
-            className={FIELD_CLASSES}
+            className={FIELD_CLASS}
           >
             <option value="">{isAr ? "كل الأنواع" : "Any course type"}</option>
             {courseTypes.map((type) => (
@@ -216,7 +212,7 @@ export function SchoolFilterBar({
       <div className="border-border-subtle mt-3 flex flex-wrap items-end justify-between gap-4 border-t pt-3">
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <label htmlFor="discovery-sort" className={LABEL_CLASSES}>
+            <label htmlFor="discovery-sort" className={LABEL_CLASS}>
               {isAr ? "الترتيب" : "Sort"}
             </label>
             <select
@@ -225,7 +221,7 @@ export function SchoolFilterBar({
               onChange={(event) =>
                 handleSortChange(event.target.value as FilterValues["sort"])
               }
-              className={FIELD_CLASSES}
+              className={FIELD_CLASS}
             >
               <option value="name">{isAr ? "الاسم أبجدياً" : "Name"}</option>
               <option value="price_asc">
@@ -238,7 +234,7 @@ export function SchoolFilterBar({
           </div>
 
           <div>
-            <label htmlFor="discovery-currency" className={LABEL_CLASSES}>
+            <label htmlFor="discovery-currency" className={LABEL_CLASS}>
               {isAr ? "العملة" : "Prices in"}
             </label>
             <select
@@ -248,7 +244,7 @@ export function SchoolFilterBar({
               aria-describedby={
                 sortingByPrice ? "discovery-currency-note" : undefined
               }
-              className={FIELD_CLASSES}
+              className={FIELD_CLASS}
             >
               <option value="">{isAr ? "كل العملات" : "Any currency"}</option>
               {currencies.map((currency) => (

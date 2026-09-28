@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -258,28 +258,7 @@ export class ApplicationService {
         ? inArray(applications.schoolId, user.schoolIds)
         : eq(applications.studentUserId, user.userId);
 
-    const rows = await db()
-      .select(this.summaryColumns())
-      .from(applications)
-      .innerJoin(schools, eq(schools.id, applications.schoolId))
-      .innerJoin(cities, eq(cities.id, schools.cityId))
-      .innerJoin(countries, eq(countries.code, cities.countryCode))
-      .innerJoin(courses, eq(courses.id, applications.courseId))
-      // Left, not inner: `studentUserId` names whoever applied — a student
-      // account or a parent applying on a child's behalf — and the name
-      // lives in that role's own profile table, never in `users` itself.
-      .leftJoin(
-        studentProfiles,
-        eq(studentProfiles.userId, applications.studentUserId),
-      )
-      .leftJoin(
-        parentProfiles,
-        eq(parentProfiles.userId, applications.studentUserId),
-      )
-      .where(scope)
-      .orderBy(desc(applications.createdAt), asc(applications.id));
-
-    return rows.map((row) => this.toSummary(row));
+    return this.listSummaries(scope);
   }
 
   /**
@@ -298,28 +277,7 @@ export class ApplicationService {
     // an admin/system actor, who bypass the check).
     assertCanAdministerSchool(actor, schoolId);
 
-    const rows = await db()
-      .select(this.summaryColumns())
-      .from(applications)
-      .innerJoin(schools, eq(schools.id, applications.schoolId))
-      .innerJoin(cities, eq(cities.id, schools.cityId))
-      .innerJoin(countries, eq(countries.code, cities.countryCode))
-      .innerJoin(courses, eq(courses.id, applications.courseId))
-      // Left, not inner: `studentUserId` names whoever applied — a student
-      // account or a parent applying on a child's behalf — and the name
-      // lives in that role's own profile table, never in `users` itself.
-      .leftJoin(
-        studentProfiles,
-        eq(studentProfiles.userId, applications.studentUserId),
-      )
-      .leftJoin(
-        parentProfiles,
-        eq(parentProfiles.userId, applications.studentUserId),
-      )
-      .where(eq(applications.schoolId, schoolId))
-      .orderBy(desc(applications.createdAt), asc(applications.id));
-
-    return rows.map((row) => this.toSummary(row));
+    return this.listSummaries(eq(applications.schoolId, schoolId));
   }
 
   /** Applications belonging to one student, subject to the access rules. */
@@ -331,28 +289,7 @@ export class ApplicationService {
     // who is not the student or an admin.
     assertCanAccessStudent(actor, studentUserId);
 
-    const rows = await db()
-      .select(this.summaryColumns())
-      .from(applications)
-      .innerJoin(schools, eq(schools.id, applications.schoolId))
-      .innerJoin(cities, eq(cities.id, schools.cityId))
-      .innerJoin(countries, eq(countries.code, cities.countryCode))
-      .innerJoin(courses, eq(courses.id, applications.courseId))
-      // Left, not inner: `studentUserId` names whoever applied — a student
-      // account or a parent applying on a child's behalf — and the name
-      // lives in that role's own profile table, never in `users` itself.
-      .leftJoin(
-        studentProfiles,
-        eq(studentProfiles.userId, applications.studentUserId),
-      )
-      .leftJoin(
-        parentProfiles,
-        eq(parentProfiles.userId, applications.studentUserId),
-      )
-      .where(eq(applications.studentUserId, studentUserId))
-      .orderBy(desc(applications.createdAt), asc(applications.id));
-
-    return rows.map((row) => this.toSummary(row));
+    return this.listSummaries(eq(applications.studentUserId, studentUserId));
   }
 
   /** One application with its journey and audit history. */
@@ -379,7 +316,7 @@ export class ApplicationService {
       .innerJoin(countries, eq(countries.code, cities.countryCode))
       .innerJoin(courses, eq(courses.id, applications.courseId))
       // Left, not inner: `studentUserId` names whoever applied — a student
-      // account or a parent applying on a child's behalf — and the name
+      // account or a parent applying on their own behalf — and the name
       // lives in that role's own profile table, never in `users` itself.
       .leftJoin(
         studentProfiles,
@@ -636,6 +573,39 @@ export class ApplicationService {
     if (!canAccessApplication(actor, application, action)) {
       throw forbidden("You cannot change this application.");
     }
+  }
+
+  /**
+   * Application summaries matching `where`, newest first.
+   *
+   * The one list query behind `listForActor`, `listForSchool` and
+   * `listForStudent`; each of those decides WHO may ask and WHICH rows, and
+   * this decides nothing about access. `getById` has its own query because
+   * it also needs the accommodation and the ids its access check reads.
+   */
+  private async listSummaries(where: SQL | undefined) {
+    const rows = await db()
+      .select(this.summaryColumns())
+      .from(applications)
+      .innerJoin(schools, eq(schools.id, applications.schoolId))
+      .innerJoin(cities, eq(cities.id, schools.cityId))
+      .innerJoin(countries, eq(countries.code, cities.countryCode))
+      .innerJoin(courses, eq(courses.id, applications.courseId))
+      // Left, not inner: `studentUserId` names whoever applied — a student
+      // account or a parent applying on their own behalf — and the name
+      // lives in that role's own profile table, never in `users` itself.
+      .leftJoin(
+        studentProfiles,
+        eq(studentProfiles.userId, applications.studentUserId),
+      )
+      .leftJoin(
+        parentProfiles,
+        eq(parentProfiles.userId, applications.studentUserId),
+      )
+      .where(where)
+      .orderBy(desc(applications.createdAt), asc(applications.id));
+
+    return rows.map((row) => this.toSummary(row));
   }
 
   private summaryColumns() {

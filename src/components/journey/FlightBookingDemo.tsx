@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { FIELD_CLASS } from "@/components/ui/field";
+import { cn } from "@/lib/cn";
 
 export interface FlightBookingDemoProps {
   destinationCity: string;
@@ -117,7 +119,7 @@ export function FlightBookingDemo({
             setOrigin(event.target.value);
             setSelected(null);
           }}
-          className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none sm:w-64"
+          className={cn(FIELD_CLASS, "sm:w-64")}
         >
           {ORIGINS.map((city) => (
             <option key={city} value={city}>

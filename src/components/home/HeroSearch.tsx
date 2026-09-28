@@ -3,10 +3,10 @@ import type { Locale } from "@/lib/locale";
 import type { DestinationsResult } from "@/server/services/destinations.types";
 
 import { HOME_COPY } from "./home-copy";
+import { FIELD_CLASS, LABEL_CLASS } from "@/components/ui/field";
+import { cn } from "@/lib/cn";
 
-const FIELD =
-  "border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token w-full border px-3 py-2.5 text-base focus:outline-none";
-const LABEL = "text-ink mb-1 block text-sm font-medium";
+const FIELD = cn(FIELD_CLASS, "py-2.5");
 
 /**
  * The "get started" search — LSI's quote widget, made into a real search.
@@ -37,7 +37,7 @@ export function HeroSearch({
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label htmlFor="home-search-name" className={LABEL}>
+          <label htmlFor="home-search-name" className={LABEL_CLASS}>
             {copy.searchLabel}
           </label>
           <input
@@ -50,7 +50,7 @@ export function HeroSearch({
         </div>
 
         <div>
-          <label htmlFor="home-search-country" className={LABEL}>
+          <label htmlFor="home-search-country" className={LABEL_CLASS}>
             {copy.destinationLabel}
           </label>
           <select
@@ -69,7 +69,7 @@ export function HeroSearch({
         </div>
 
         <div>
-          <label htmlFor="home-search-course-type" className={LABEL}>
+          <label htmlFor="home-search-course-type" className={LABEL_CLASS}>
             {copy.courseTypeLabel}
           </label>
           <select
