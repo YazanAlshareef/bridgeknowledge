@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 import { currentActor } from "@/lib/current-actor";
-import { jsonOk, withErrorHandling } from "@/server/http/responses";
+import {
+  jsonOk,
+  readJsonBody,
+  withErrorHandling,
+} from "@/server/http/responses";
 import { APPLICATION_STATUSES } from "@/server/domain/enums";
 import { validationFailed } from "@/server/errors";
 import { ApplicationService } from "@/server/services/application.service";
@@ -22,7 +26,7 @@ export const POST = withErrorHandling(
     const { id } = await params;
     const actor = await currentActor();
 
-    const parsed = bodySchema.safeParse(await request.json());
+    const parsed = bodySchema.safeParse(await readJsonBody(request));
     if (!parsed.success) {
       throw validationFailed(
         parsed.error.issues.map((i) => i.message).join("; "),

@@ -3,12 +3,17 @@ import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
+import { publicEnv } from "@/lib/env";
 import { direction } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Absolute base for Open Graph and canonical URLs, so a shared link
+  // previews with this site's own origin rather than a relative path. Falls
+  // back to Vercel's deployment URL when NEXT_PUBLIC_APP_URL is unset.
+  metadataBase: new URL(publicEnv.NEXT_PUBLIC_APP_URL),
   title: {
     default: "Bridge Knowledge",
     template: "%s · Bridge Knowledge",

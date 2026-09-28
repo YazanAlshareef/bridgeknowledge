@@ -287,3 +287,16 @@ test.describe("destinations endpoint", () => {
     }
   });
 });
+
+test.describe("malformed request bodies", () => {
+  test("get a 422 from a JSON route, not a 500", async ({ request }) => {
+    // Every JSON route reads its body through readJsonBody. This checks one
+    // real route end to end, through the production build.
+    const response = await request.post("/api/v1/auth/login", {
+      headers: { "Content-Type": "application/json" },
+      data: '{"email":',
+    });
+    expect(response.status()).toBe(422);
+    expect((await response.json()).error.code).toBe("validation_failed");
+  });
+});

@@ -1,4 +1,8 @@
-import type { JourneyStage, JourneyStepStatus } from "@/server/domain/enums";
+import type {
+  ApplicationStatus,
+  JourneyStage,
+  JourneyStepStatus,
+} from "@/server/domain/enums";
 
 /**
  * Copy for the nine journey stages.
@@ -39,4 +43,50 @@ export const STEP_STATUS_LABEL: Record<JourneyStepStatus, string> = {
   blocked: "Blocked",
   complete: "Complete",
   not_applicable: "Not applicable",
+};
+
+/**
+ * An application's status in words, for each side of it.
+ *
+ * Two audiences, deliberately different: the applicant reads "Not
+ * successful" where the school reads "Rejected", and the school's "New,
+ * awaiting review" is the applicant's plain "Submitted". Typed over
+ * `ApplicationStatus` rather than `string`, so adding a status to the
+ * enum fails the typecheck here until both sides have a label, instead of
+ * rendering the raw enum value on a dashboard.
+ */
+export const APPLICATION_STATUS_LABEL: Record<
+  "applicant" | "school",
+  Record<ApplicationStatus, string>
+> = {
+  applicant: {
+    draft: "Draft — not yet submitted",
+    submitted: "Submitted",
+    under_review: "Under review",
+    awaiting_documents: "Awaiting documents",
+    conditional_offer: "Conditional offer",
+    offer_issued: "Offer issued",
+    offer_accepted: "Offer accepted",
+    payment_pending: "Payment pending",
+    confirmed: "Confirmed",
+    enrolled: "Enrolled",
+    rejected: "Not successful",
+    withdrawn: "Withdrawn",
+    cancelled: "Cancelled",
+  },
+  school: {
+    draft: "Draft",
+    submitted: "New — awaiting review",
+    under_review: "Under review",
+    awaiting_documents: "Awaiting documents",
+    conditional_offer: "Conditional offer made",
+    offer_issued: "Offer issued",
+    offer_accepted: "Offer accepted",
+    payment_pending: "Payment pending",
+    confirmed: "Confirmed",
+    enrolled: "Enrolled",
+    rejected: "Rejected",
+    withdrawn: "Withdrawn",
+    cancelled: "Cancelled",
+  },
 };

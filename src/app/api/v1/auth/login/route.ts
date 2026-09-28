@@ -4,7 +4,11 @@ import {
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "@/server/auth/session-token";
-import { jsonOk, withErrorHandling } from "@/server/http/responses";
+import {
+  jsonOk,
+  readJsonBody,
+  withErrorHandling,
+} from "@/server/http/responses";
 import { AuthService } from "@/server/services/auth.service";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +17,7 @@ const auth = new AuthService();
 
 export const POST = withErrorHandling(async (request: Request) => {
   const session = await auth.signIn(
-    await request.json(),
+    await readJsonBody(request),
     request.headers.get("user-agent") ?? undefined,
   );
 

@@ -4,10 +4,13 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
+  canAccessApplication,
+  type ApplicationAccessSubject,
+  type ApplicationAction,
+} from "@/server/auth/application-access";
+import {
   assertCanAccessStudent,
   assertCanAdministerSchool,
-  canAccessStudent,
-  canAdministerSchool,
   requireUser,
   type Actor,
 } from "@/server/auth/context";
@@ -47,7 +50,7 @@ const PUBLISHED = "published" satisfies PublicationStatus;
  * Every method takes an `Actor` first and checks ownership against it. An
  * application is the most personal record in this system — it names a child,
  * a school, a date and an amount of money — so "may this actor see this?" is
- * answered here, against `canAccessStudent`, and never inferred from a URL.
+ * answered here, against `canAccessApplication`, and never inferred from a URL.
  */
 
 export interface JourneyStep {
@@ -191,8 +194,11 @@ export class ApplicationService {
           reference: generateReference(),
           studentUserId: user.userId,
           createdByUserId: user.userId,
-          // A parent applying for a child is RECORDED, not swapped in: the
-          // student remains the subject of the application.
+          // A parent is the subject of their own application for now:
+          // nothing yet lets a parent name a linked child, so
+          // `studentUserId` is the parent's own id and `parentUserId`
+          // records that a parent made it. When the guardianship flow lands,
+          // a parent will pass the child's id here instead (see TASKS.md).
           parentUserId: user.role === "parent" ? user.userId : null,
           schoolId: course.schoolId,
           courseId: course.id,
@@ -362,6 +368,7 @@ export class ApplicationService {
       .select({
         ...this.summaryColumns(),
         studentUserId: applications.studentUserId,
+        parentUserId: applications.parentUserId,
         assignedAgentUserId: applications.assignedAgentUserId,
         accommodationId: accommodations.id,
         accommodationName: accommodations.name,
@@ -391,12 +398,7 @@ export class ApplicationService {
 
     if (!row) throw notFound("Application not found.");
 
-    this.assertMayRead(
-      actor,
-      row.studentUserId,
-      row.assignedAgentUserId,
-      row.schoolId,
-    );
+    this.assertAccess(actor, row, "read");
 
     const journey = await db()
       .select({
@@ -460,12 +462,18 @@ export class ApplicationService {
     note?: string,
   ): Promise<ApplicationDetail> {
     const user = requireUser(actor);
+    // Checked before the query: a malformed id is a client error, and would
+    // otherwise reach Postgres as an invalid uuid literal and come back 500.
+    if (!z.uuid().safeParse(applicationId).success) {
+      throw notFound("Application not found.");
+    }
 
     const [row] = await db()
       .select({
         id: applications.id,
         status: applications.status,
         studentUserId: applications.studentUserId,
+        parentUserId: applications.parentUserId,
         assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
       })
@@ -475,7 +483,7 @@ export class ApplicationService {
 
     if (!row) throw notFound("Application not found.");
 
-    this.assertMayWrite(actor, row.studentUserId, row.schoolId);
+    this.assertAccess(actor, row, "transition_status");
 
     /*
      * The domain module owns both questions — is this transition legal, and
@@ -546,10 +554,15 @@ export class ApplicationService {
     note?: string,
   ): Promise<ApplicationDetail> {
     requireUser(actor);
+    if (!z.uuid().safeParse(applicationId).success) {
+      throw notFound("Application not found.");
+    }
 
     const [row] = await db()
       .select({
         studentUserId: applications.studentUserId,
+        parentUserId: applications.parentUserId,
+        assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
       })
       .from(applications)
@@ -557,7 +570,11 @@ export class ApplicationService {
       .limit(1);
 
     if (!row) throw notFound("Application not found.");
-    this.assertMayWrite(actor, row.studentUserId, row.schoolId);
+    // "update", not "transition_status": the journey steps (visa, flight,
+    // arrival, …) are the applicant's own record of their preparations. A
+    // school reads them but never marks them done on the family's behalf;
+    // the school moves an application through `transition` instead.
+    this.assertAccess(actor, row, "update");
 
     await db()
       .update(applicationJourneySteps)
@@ -598,38 +615,27 @@ export class ApplicationService {
     }
   }
 
-  private assertMayRead(
+  /**
+   * The one access check for applications, delegating to the shared
+   * `canAccessApplication` predicate so this service and every other surface
+   * (messaging, future mobile endpoints) answer "who may do this?" the same
+   * way.
+   *
+   * Someone who may not even read the application is told it does not
+   * exist, so a guessed id cannot confirm that it does. Someone who may read
+   * it but not do this particular thing is told so plainly.
+   */
+  private assertAccess(
     actor: Actor,
-    studentUserId: string,
-    assignedAgentUserId: string | null,
-    schoolId: string,
+    application: ApplicationAccessSubject,
+    action: ApplicationAction,
   ): void {
-    if (canAccessStudent(actor, studentUserId)) return;
-    if (
-      actor.kind === "user" &&
-      actor.role === "agent" &&
-      assignedAgentUserId === actor.userId
-    ) {
-      return;
+    if (!canAccessApplication(actor, application, "read")) {
+      throw notFound("Application not found.");
     }
-    if (canAdministerSchool(actor, schoolId)) return;
-    throw notFound("Application not found.");
-  }
-
-  private assertMayWrite(
-    actor: Actor,
-    studentUserId: string,
-    schoolId: string,
-  ): void {
-    if (canAccessStudent(actor, studentUserId)) return;
-    if (
-      actor.kind === "user" &&
-      actor.role === "school" &&
-      actor.schoolIds.includes(schoolId)
-    ) {
-      return;
+    if (!canAccessApplication(actor, application, action)) {
+      throw forbidden("You cannot change this application.");
     }
-    throw forbidden("You cannot change this application.");
   }
 
   private summaryColumns() {

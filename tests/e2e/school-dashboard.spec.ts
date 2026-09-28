@@ -109,6 +109,14 @@ test("a school sees a submitted application and moves it into review", async ({
     page.getByRole("heading", { level: 1, name: "Applying Student" }),
   ).toBeVisible();
 
+  // The school sees where the applicant has got to, never the applicant's
+  // own controls: it once saw the simulated flight booking and a
+  // "Mark as studying" button, and the server accepted both.
+  await expect(page.getByText(/simulated flight search/i)).toHaveCount(0);
+  await expect(
+    page.getByText(/the applicant records this step themselves/i),
+  ).toHaveCount(6);
+
   // The student's question is waiting, under the student's name, and the
   // school's reply lands in the same thread.
   const thread = page.getByRole("list", { name: "Messages" });

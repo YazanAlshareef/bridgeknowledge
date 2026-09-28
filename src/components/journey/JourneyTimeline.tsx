@@ -35,6 +35,16 @@ const DOT_CLASS: Record<JourneyStepStatus, string> = {
   not_applicable: "bg-border-subtle",
 };
 
+/** Stages the applicant completes; a school only reads them. */
+const APPLICANT_STAGES: ReadonlySet<JourneyStage> = new Set([
+  "visa",
+  "accommodation",
+  "flight",
+  "pre_departure",
+  "arrival",
+  "study",
+]);
+
 /**
  * The nine-stage journey attached to one application.
  *
@@ -206,6 +216,20 @@ function StageBody({
     note?: string,
   ) => Promise<void>;
 }) {
+  // From the visa onwards, every stage is the applicant's own record of their
+  // preparations, and the server refuses a school setting one (the journey
+  // step endpoint requires "update" access, which schools do not have). So a
+  // school sees where the applicant has got to, not the applicant's buttons
+  // (which once included "book" a flight and "Mark as studying").
+  if (viewerRole === "school" && APPLICANT_STAGES.has(step.stage)) {
+    return (
+      <p className="text-ink-muted text-sm">
+        The applicant records this step themselves. The status above is what
+        they have reported.
+      </p>
+    );
+  }
+
   switch (step.stage) {
     case "discovery":
       // Already behind them by the time an application exists — nothing to do.

@@ -2,6 +2,7 @@ import { currentActor } from "@/lib/current-actor";
 import {
   jsonCreated,
   jsonOk,
+  readJsonBody,
   withErrorHandling,
 } from "@/server/http/responses";
 import { MessagingService } from "@/server/services/messaging.service";
@@ -31,7 +32,7 @@ export const POST = withErrorHandling(
     const { id } = await params;
     const actor = await currentActor();
     return jsonCreated(
-      await messagingService.send(actor, id, await request.json()),
+      await messagingService.send(actor, id, await readJsonBody(request)),
     );
   },
 );

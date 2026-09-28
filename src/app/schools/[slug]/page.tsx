@@ -106,7 +106,13 @@ export default async function SchoolDetailPage({ params }: Props) {
             schoolSlug={school.slug}
             courses={school.courses}
             accommodations={school.accommodations}
-            signedIn={signedIn}
+            viewer={
+              actor.kind !== "user"
+                ? "anonymous"
+                : actor.role === "student" || actor.role === "parent"
+                  ? "applicant"
+                  : "other"
+            }
           />
         </div>
 

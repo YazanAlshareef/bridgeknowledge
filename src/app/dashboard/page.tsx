@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
+import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
 import { Container } from "@/components/ui/container";
 import { formatMoney } from "@/lib/format-money";
 import { currentActor } from "@/lib/current-actor";
@@ -16,22 +17,7 @@ export const dynamic = "force-dynamic";
 const applicationService = new ApplicationService();
 const shortlistService = new ShortlistService();
 
-/** A short, readable label for a status the visitor did not choose. */
-const STATUS_LABEL: Record<string, string> = {
-  draft: "Draft — not yet submitted",
-  submitted: "Submitted",
-  under_review: "Under review",
-  awaiting_documents: "Awaiting documents",
-  conditional_offer: "Conditional offer",
-  offer_issued: "Offer issued",
-  offer_accepted: "Offer accepted",
-  payment_pending: "Payment pending",
-  confirmed: "Confirmed",
-  enrolled: "Enrolled",
-  rejected: "Not successful",
-  withdrawn: "Withdrawn",
-  cancelled: "Cancelled",
-};
+const STATUS_LABEL = APPLICATION_STATUS_LABEL.applicant;
 
 export default async function DashboardPage() {
   const actor = await currentActor();
@@ -80,9 +66,14 @@ export default async function DashboardPage() {
 
           {applications.length === 0 ? (
             <div className="border-border-subtle bg-surface-muted rounded-token-lg mt-4 border p-8 text-center">
+              {/* An agent cannot start an application yet (it needs a
+                  student to link their account first, which is not built),
+                  so telling them to "start one" would send them to a button
+                  the server refuses. */}
               <p className="text-ink-muted text-sm">
-                No applications yet. Find a school and start one — it takes a
-                minute.
+                {user.role === "agent"
+                  ? "Agency accounts can save and compare schools. Applying on a student's behalf needs the student to link their account to yours, which isn't available yet; for now, the student applies from their own account."
+                  : "No applications yet. Find a school and start one. It takes a minute."}
               </p>
               <Link href="/schools" className="mt-4 inline-block">
                 <Button variant="secondary">Browse schools</Button>
@@ -109,7 +100,7 @@ export default async function DashboardPage() {
                         </p>
                       </div>
                       <span className="border-border-subtle rounded-token text-ink-muted shrink-0 border px-2 py-1 text-xs font-medium">
-                        {STATUS_LABEL[application.status] ?? application.status}
+                        {STATUS_LABEL[application.status]}
                       </span>
                     </div>
                     {application.quotedTotalMinor !== null && (

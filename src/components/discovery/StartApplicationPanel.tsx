@@ -15,8 +15,12 @@ export interface StartApplicationPanelProps {
   schoolSlug: string;
   courses: CourseSummary[];
   accommodations: AccommodationSummary[];
-  /** Whether a signed-in user is looking at this page. */
-  signedIn: boolean;
+  /**
+   * Who is looking. Only a student or a parent can start an application
+   * (`ApplicationService.create`); anyone else signed in gets an explanation
+   * instead of a button the server would refuse.
+   */
+  viewer: "anonymous" | "applicant" | "other";
   locale?: Locale;
 }
 
@@ -31,9 +35,10 @@ export function StartApplicationPanel({
   schoolSlug,
   courses,
   accommodations,
-  signedIn,
+  viewer,
   locale = "en",
 }: StartApplicationPanelProps) {
+  const signedIn = viewer !== "anonymous";
   const router = useRouter();
   const isAr = locale === "ar";
   const [courseId, setCourseId] = useState(courses[0]?.id ?? "");
@@ -181,23 +186,31 @@ export function StartApplicationPanel({
         )}
       </div>
 
-      <Button
-        onClick={onSubmit}
-        disabled={pending}
-        className="mt-4 w-full sm:w-auto"
-      >
-        {pending
-          ? isAr
-            ? "جارٍ الإرسال…"
-            : "Starting…"
-          : signedIn
+      {viewer === "other" ? (
+        <p className="border-border-subtle bg-surface-muted text-ink rounded-token mt-4 border p-3 text-sm">
+          {isAr
+            ? "بدء الطلب متاح بس لحسابات الطلاب وأولياء الأمور. حسابات المعاهد والوكالات ما تقدر تقدّم من هنا."
+            : "Only a student or a parent can start an application. School and agency accounts can't apply from here."}
+        </p>
+      ) : (
+        <Button
+          onClick={onSubmit}
+          disabled={pending}
+          className="mt-4 w-full sm:w-auto"
+        >
+          {pending
             ? isAr
-              ? "بدء الطلب"
-              : "Start application"
-            : isAr
-              ? "سجّل الدخول للبدء"
-              : "Sign in to start"}
-      </Button>
+              ? "جارٍ الإرسال…"
+              : "Starting…"
+            : signedIn
+              ? isAr
+                ? "بدء الطلب"
+                : "Start application"
+              : isAr
+                ? "سجّل الدخول للبدء"
+                : "Sign in to start"}
+        </Button>
+      )}
 
       <p className="text-ink-muted mt-3 text-sm">
         {isAr

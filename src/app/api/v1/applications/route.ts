@@ -2,6 +2,7 @@ import { currentActor } from "@/lib/current-actor";
 import {
   jsonCreated,
   jsonOk,
+  readJsonBody,
   withErrorHandling,
 } from "@/server/http/responses";
 import { ApplicationService } from "@/server/services/application.service";
@@ -18,6 +19,9 @@ export const GET = withErrorHandling(async () => {
 
 export const POST = withErrorHandling(async (request: Request) => {
   const actor = await currentActor();
-  const data = await applicationService.create(actor, await request.json());
+  const data = await applicationService.create(
+    actor,
+    await readJsonBody(request),
+  );
   return jsonCreated(data);
 });

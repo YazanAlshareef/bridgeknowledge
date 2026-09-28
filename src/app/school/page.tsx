@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
 import { Container } from "@/components/ui/container";
 import { formatMoney } from "@/lib/format-money";
 import { currentActor } from "@/lib/current-actor";
@@ -13,22 +14,7 @@ export const dynamic = "force-dynamic";
 
 const applicationService = new ApplicationService();
 
-/** A short, readable label for each application status. */
-const STATUS_LABEL: Record<string, string> = {
-  draft: "Draft",
-  submitted: "New — awaiting review",
-  under_review: "Under review",
-  awaiting_documents: "Awaiting documents",
-  conditional_offer: "Conditional offer made",
-  offer_issued: "Offer issued",
-  offer_accepted: "Offer accepted",
-  payment_pending: "Payment pending",
-  confirmed: "Confirmed",
-  enrolled: "Enrolled",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
-  cancelled: "Cancelled",
-};
+const STATUS_LABEL = APPLICATION_STATUS_LABEL.school;
 
 /** Statuses grouped into columns, in the order applications move through them. */
 const GROUPS: { heading: string; statuses: string[] }[] = [
@@ -123,8 +109,7 @@ export default async function SchoolDashboardPage() {
                           {application.course.name}
                         </p>
                         <p className="text-ink-muted text-sm">
-                          {STATUS_LABEL[application.status] ??
-                            application.status}
+                          {STATUS_LABEL[application.status]}
                         </p>
                         {application.quotedTotalMinor !== null && (
                           <p className="text-ink mt-2 text-sm font-semibold tabular-nums">

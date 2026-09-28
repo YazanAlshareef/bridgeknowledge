@@ -4,7 +4,11 @@ import { currentActor } from "@/lib/current-actor";
 import { serverEnv } from "@/lib/env";
 import { safeReturnPath } from "@/lib/safe-return-path";
 import { LOCALE_COOKIE } from "@/server/domain/locale";
-import { jsonOk, withErrorHandling } from "@/server/http/responses";
+import {
+  jsonOk,
+  readJsonBody,
+  withErrorHandling,
+} from "@/server/http/responses";
 import { PreferencesService } from "@/server/services/preferences.service";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +38,7 @@ export const POST = withErrorHandling(async (request: Request) => {
     body = { locale: String(form.get("locale") ?? "") };
     returnTo = safeReturnPath(String(form.get("returnTo") ?? ""));
   } else {
-    body = await request.json();
+    body = await readJsonBody(request);
   }
 
   const locale = await preferences.setLocale(await currentActor(), body);

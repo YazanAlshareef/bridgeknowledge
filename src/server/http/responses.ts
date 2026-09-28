@@ -1,4 +1,4 @@
-import { AppError, type AppErrorCode } from "@/server/errors";
+import { AppError, validationFailed, type AppErrorCode } from "@/server/errors";
 
 /**
  * HTTP adapter for the service layer.
@@ -39,6 +39,23 @@ export function jsonError(error: AppError): Response {
     },
   };
   return Response.json(body, { status: STATUS_BY_CODE[error.code] });
+}
+
+/**
+ * The request body as parsed JSON, or a 422 if it is not JSON.
+ *
+ * Use this instead of `request.json()` in every route. A malformed body is
+ * the client's mistake, but `request.json()` throws a bare SyntaxError that
+ * `withErrorHandling` can only treat as unexpected, so it came back as a 500.
+ * The value is `unknown` on purpose: the service's Zod schema decides what
+ * shape is acceptable.
+ */
+export async function readJsonBody(request: Request): Promise<unknown> {
+  try {
+    return await request.json();
+  } catch {
+    throw validationFailed("The request body must be valid JSON.");
+  }
 }
 
 /**

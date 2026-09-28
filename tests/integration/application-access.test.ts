@@ -504,3 +504,45 @@ describe("school-side read and write", () => {
     ).rejects.toThrow(AppError);
   });
 });
+
+describe("the journey steps belong to the applicant", () => {
+  it("refuses a school marking the family's own steps", async () => {
+    // Visa, flight, arrival and the rest are the applicant's record of their
+    // preparations. The school reads them; it does not tick them off for the
+    // family, and it used to be able to (the screen even offered it the
+    // simulated flight booking).
+    const admin: Actor = {
+      kind: "user",
+      userId: ids.schoolAdmin,
+      role: "school",
+      schoolIds: [schoolId],
+      guardedStudentIds: [],
+    };
+
+    await expect(
+      service.setJourneyStep(admin, applicationId, "flight", "complete"),
+    ).rejects.toMatchObject({ code: "forbidden" });
+  });
+});
+
+describe("not revealing that an application exists", () => {
+  it("tells a stranger 'not found' on every write, not 'forbidden'", async () => {
+    // "Forbidden" for a real id and "not found" for a made-up one would let
+    // a stranger confirm which ids are real.
+    await expect(
+      service.transition(stranger, applicationId, "withdrawn"),
+    ).rejects.toMatchObject({ code: "not_found" });
+    await expect(
+      service.setJourneyStep(stranger, applicationId, "visa", "complete"),
+    ).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it("answers a malformed id with 'not found', not a database error", async () => {
+    await expect(
+      service.transition(owner, "not-a-uuid", "withdrawn"),
+    ).rejects.toMatchObject({ code: "not_found" });
+    await expect(
+      service.setJourneyStep(owner, "not-a-uuid", "visa", "complete"),
+    ).rejects.toMatchObject({ code: "not_found" });
+  });
+});
