@@ -12,7 +12,11 @@ import {
 } from "@/server/db/schema";
 import type { PublicationStatus } from "@/server/domain/enums";
 import { notFound, validationFailed } from "@/server/errors";
-import type { SchoolPriceEntry } from "./school-search.types";
+import { SchoolSearchService } from "./school-search.service";
+import type {
+  SchoolPriceEntry,
+  SchoolSearchResult,
+} from "./school-search.types";
 
 const PUBLISHED = "published" satisfies PublicationStatus;
 
@@ -210,6 +214,29 @@ export class ShortlistService {
           eq(shortlistItems.userId, user.userId),
         ),
       );
+  }
+
+  /**
+   * The actor's saved schools, side by side: one entry per school (a school
+   * saved for two different courses appears once), in the order first saved,
+   * in the same shape the search returns.
+   *
+   * Built by `SchoolSearchService.byIds`, so a column here is the same object
+   * as the card that led to it, and follows the same visibility rule: a saved
+   * school that has since been unpublished drops out of the comparison
+   * rather than showing stale facts.
+   */
+  async compare(actor: Actor): Promise<SchoolSearchResult[]> {
+    const user = requireUser(actor);
+
+    const rows = await db()
+      .select({ schoolId: shortlistItems.schoolId })
+      .from(shortlistItems)
+      .where(eq(shortlistItems.userId, user.userId))
+      .orderBy(asc(shortlistItems.createdAt), asc(shortlistItems.id));
+
+    const schoolIds = [...new Set(rows.map((row) => row.schoolId))];
+    return new SchoolSearchService().byIds(actor, schoolIds);
   }
 
   /** Whether this actor has already saved a given school. */

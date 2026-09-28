@@ -108,8 +108,8 @@ export const HOME_COPY = {
     whyTitle: "Why Bridge Knowledge",
     why: [
       {
-        title: "Search and filter in one place",
-        body: "Filter by destination, course type and price, and save the schools you like to your dashboard.",
+        title: "Save and compare side by side",
+        body: "Filter by destination, course type and price, save the schools you like, then compare them in one table.",
       },
       {
         title: "Prices you can trust",
@@ -246,8 +246,8 @@ export const HOME_COPY = {
     whyTitle: "ليش تختار بريدج نولدج؟",
     why: [
       {
-        title: "بحث وفلترة في مكان واحد",
-        body: "فلتر حسب الوجهة ونوع الدورة والسعر، واحفظ المعاهد اللي تعجبك في لوحتك.",
+        title: "احفظ وقارن بسهولة",
+        body: "فلتر حسب الوجهة ونوع الدورة والسعر، واحفظ المعاهد اللي تعجبك، وبعدها قارن بينها في جدول واحد.",
       },
       {
         title: "أسعار واضحة",

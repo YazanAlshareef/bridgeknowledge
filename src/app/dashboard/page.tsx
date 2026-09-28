@@ -48,6 +48,10 @@ export default async function DashboardPage() {
     shortlistService.list(actor),
   ]);
 
+  // The same school can be saved twice, for two different courses. The
+  // comparison shows it once, so the link counts schools, not entries.
+  const savedSchoolCount = new Set(shortlist.map((e) => e.school.id)).size;
+
   return (
     <main lang="en" dir="ltr" className="flex flex-1 flex-col">
       <Container className="py-8 sm:py-12">
@@ -124,12 +128,22 @@ export default async function DashboardPage() {
         </section>
 
         <section aria-labelledby="shortlist-heading" className="mt-12">
-          <h2
-            id="shortlist-heading"
-            className="text-ink text-xl font-semibold tracking-tight"
-          >
-            Saved schools
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2
+              id="shortlist-heading"
+              className="text-ink text-xl font-semibold tracking-tight"
+            >
+              Saved schools
+            </h2>
+            {savedSchoolCount >= 2 && (
+              <Link
+                href="/compare"
+                className="text-primary text-sm font-semibold hover:underline"
+              >
+                Compare saved schools
+              </Link>
+            )}
+          </div>
 
           {shortlist.length === 0 ? (
             <p className="text-ink-muted mt-4 text-sm">
@@ -148,15 +162,18 @@ export default async function DashboardPage() {
                     <p className="text-ink-muted text-sm">
                       {entry.school.cityNameEn}, {entry.school.countryNameEn}
                     </p>
-                    {entry.prices.length > 0 && (
-                      <p className="text-ink-muted mt-2 text-sm tabular-nums">
+                    {/* Every currency, one per line: showing only the first
+                        would hide a school's riyal-priced intake behind its
+                        sterling one. */}
+                    {entry.prices.map((price) => (
+                      <p
+                        key={price.currency}
+                        className="text-ink-muted mt-2 text-sm tabular-nums"
+                      >
                         From{" "}
-                        {formatMoney(
-                          entry.prices[0].lowestPriceMinor,
-                          entry.prices[0].currency,
-                        )}
+                        {formatMoney(price.lowestPriceMinor, price.currency)}
                       </p>
-                    )}
+                    ))}
                   </Link>
                 </li>
               ))}

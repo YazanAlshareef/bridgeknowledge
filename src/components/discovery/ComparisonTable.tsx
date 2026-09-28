@@ -112,7 +112,13 @@ export function ComparisonTable({
       label: isAr ? "نبذة" : "Summary",
       render: (school) => (
         <span className="text-ink-muted leading-relaxed">
-          {school.summary ?? (isAr ? "لا تتوفر نبذة" : "No summary available")}
+          {school.summary ? (
+            <bdi>{school.summary}</bdi>
+          ) : isAr ? (
+            "لا تتوفر نبذة"
+          ) : (
+            "No summary available"
+          )}
         </span>
       ),
     },
@@ -131,8 +137,8 @@ export function ComparisonTable({
       // worked out. `contain: inline-size` is the property actually meant
       // for this: it tells layout that this box's own content must not be
       // allowed to influence any ancestor's size in the inline direction, so
-      // the ~836px table (a fixed 11rem label column plus three 220px
-      // school columns) scrolls inside its own box instead of forcing the
+      // the wide table (an 11rem label column, 7rem on phones, plus 220px per
+      // school column) scrolls inside its own box instead of forcing the
       // whole page wider than a 390px phone viewport. Confirmed by
       // rendering this component inside a flex-column page (as
       // `src/app/layout.tsx`'s `<body>` already is) and measuring
@@ -140,6 +146,9 @@ export function ComparisonTable({
       // after — not assumed from reading the component alone.
       className="w-full overflow-x-auto [contain:inline-size]"
     >
+      {/* The criterion column is sticky (start edge, so it works in both
+          directions): on a phone the school columns scroll under it and each
+          row keeps its label in view. */}
       <table className="w-full border-collapse text-start text-sm">
         <caption className="sr-only">
           {isAr
@@ -150,7 +159,7 @@ export function ComparisonTable({
           <tr className="border-border-subtle border-b">
             <th
               scope="col"
-              className="bg-surface-muted text-ink-muted w-44 p-4 text-start font-medium"
+              className="bg-surface-muted text-ink-muted sticky start-0 z-10 w-28 p-4 text-start font-medium sm:w-44"
             >
               {isAr ? "المعيار" : "Criterion"}
             </th>
@@ -162,7 +171,18 @@ export function ComparisonTable({
               >
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="text-ink text-sm font-semibold">
-                    {school.name}
+                    {/* Without a select handler (a server-rendered page),
+                        the name is a plain link to the school. */}
+                    {onSelectSchool ? (
+                      <bdi>{school.name}</bdi>
+                    ) : (
+                      <a
+                        href={`/schools/${school.slug}`}
+                        className="hover:text-primary underline-offset-2 hover:underline"
+                      >
+                        <bdi>{school.name}</bdi>
+                      </a>
+                    )}
                   </h4>
                   {onRemoveSchool && (
                     <button
@@ -197,7 +217,7 @@ export function ComparisonTable({
             <tr key={row.label}>
               <th
                 scope="row"
-                className="bg-surface-muted text-ink-muted p-4 text-start align-top font-medium"
+                className="bg-surface-muted text-ink-muted sticky start-0 z-10 p-4 text-start align-top font-medium"
               >
                 {row.label}
               </th>
