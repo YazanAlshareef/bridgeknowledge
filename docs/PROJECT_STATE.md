@@ -35,8 +35,8 @@ there was never a competing architecture.
 | Path                  | Notes                                                                                                  |
 | --------------------- | ------------------------------------------------------------------------------------------------------ |
 | `/`                   | Homepage. English and Arabic. Built from `src/components/home/*`, copy in `home-copy.ts`.              |
-| `/schools`            | Search with filters kept in the URL. English only.                                                     |
-| `/schools/[slug]`     | School detail, save button, start-application panel. English only.                                     |
+| `/schools`            | Search with filters kept in the URL. English and Arabic.                                               |
+| `/schools/[slug]`     | School detail, save button, start-application panel. English and Arabic.                               |
 | `/compare`            | Saved schools side by side. English and Arabic. Signed-in only.                                        |
 | `/dashboard`          | Applicant's applications and saved schools. A school account is redirected to `/school`. English only. |
 | `/school`             | School's applications, grouped by status. English only.                                                |
