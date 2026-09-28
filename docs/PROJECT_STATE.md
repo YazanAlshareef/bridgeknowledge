@@ -1,329 +1,139 @@
 # Project state
 
-**Updated:** 2026-09-23 by Claude Code
-**Stage:** Foundation complete and audited. No user-facing features.
-**Canonical architecture:** ratified in `docs/DECISIONS.md` D-0010.
-**Authentication:** Better Auth, self-hosted (D-0011) — chosen, not implemented.
-**Agent roles:** redistributed by verification capability (D-0013).
-**Data residency:** host outside the Kingdom, stay portable (D-0012).
-**Canonical branch:** `main` — but see the audit below, `main` is still empty.
+**Updated:** 2026-09-28 by Claude Code, against the code on branch
+`claude/quirky-wozniak-9a5b76`.
+**Stage:** Working product for the core loop: find a school, save and
+compare, apply, message the school, track the journey. Not yet in
+production use.
+**Architecture:** D-0010 (Next.js App Router, Postgres 15+, Drizzle, logic in
+`src/server/`, REST at `/api/v1/`, `Actor`-based authorisation).
+**Authentication:** first-party sessions (D-0017, superseding D-0011).
 
-Read this before starting work. It describes what is _actually_ true, not what
-is planned.
+Read this before starting work. It says what is **actually true in the
+code**, not what is planned. If you find it wrong, fix it in the same pull
+request as the code that made it wrong.
 
----
-
-## Multi-agent audit — 2026-09-23
-
-A reconciliation was requested on the assumption that Quinn, Claude and Gemini
-had landed conflicting architectures. **They had not.** The audit is recorded
-here so it does not have to be repeated.
-
-### Evidence
-
-| Check                       | Result                                               |
-| --------------------------- | ---------------------------------------------------- |
-| Branches on the remote      | 2: `main`, `claude/bridge-knowledge-setup-gzkex6`    |
-| Pull requests, ever         | 0                                                    |
-| Tags / stashes / other refs | none                                                 |
-| Commit authors              | Yazan Alshareef (initial commit), Claude (5 commits) |
-| Commits by Quinn            | **0**                                                |
-| Commits by Gemini           | **0**                                                |
-| Contents of `main`          | `README.md`, `.gitattributes` only                   |
-
-Scans for every contested stack found nothing. `vite` appears zero times as a
-word — all 12 file matches are the substring inside "Vitest". `prisma` appears
-twice, both in `DECISIONS.md` describing it as the _rejected_ alternative.
-`supabase`, `firebase`, `clerk`, `next-auth`, `mongoose`, `sequelize`,
-`typeorm` and `knex`: zero occurrences.
-
-### Conclusion
-
-**There were no architectural conflicts to reconcile.** One agent has written
-code. The contested choices were ruled on pre-emptively in D-0010 instead, so
-the answer exists before the conflict does.
-
-### The real coordination risk this audit found
-
-**`main` is an empty stub.** Every working file sits on an unmerged branch.
-
-An agent that clones this repository and looks at `main` sees a one-line
-README and nothing else. The rational response to that is to build a stack from
-scratch — which is precisely how the Vite-versus-Next and Prisma-versus-Drizzle
-conflicts this audit went looking for would actually get created.
-
-The documentation is not the mitigation, because `main` does not contain the
-documentation either.
-
-**Merging this branch into `main` is the single highest-value action available
-and it should happen before another agent starts work.** It is not done here
-only because the instruction was not to merge.
+The 2026-09-23 multi-agent audit that used to open this file is in its git
+history (`git log -p -- docs/PROJECT_STATE.md`). Its conclusion stands:
+there was never a competing architecture.
 
 ---
 
-## Agent roles — changed 2026-09-23 (D-0013)
-
-Lanes are now assigned by **what an agent can verify**, not by what it can
-write.
-
-| Agent           | Lane                                                                                        | May merge?              |
-| --------------- | ------------------------------------------------------------------------------------------- | ----------------------- |
-| **Claude Code** | Builder and integrator — services, routes, schema, migrations, security, running the suites | **Yes**                 |
-| **Gemini**      | Visual design only; presentational components receiving data as props                       | No                      |
-| **Quinn**       | Bounded fix lists, isolated changes, added tests. Reviews as **findings only**              | No, and may not approve |
-
-The build lane moved to Claude Code because Claude Code sessions have
-repository access and a real PostgreSQL, and are therefore the only ones that
-can take a change from written to verified in a single pass. Quinn's sandbox
-has no Docker and no database; Gemini's has no notion of this backend at all.
-
-Two supporting rules now apply (`AGENTS.md` sections 12 and 13): an agent that
-cannot run the code it reviews reports findings rather than approvals, and no
-change reaches `main` without a **fresh** Claude Code session reviewing the
-pushed branch — a builder may not review its own work.
-
-The full evidence is in `docs/DECISIONS.md` D-0013. Neither agent is being
-demoted for incompetence; the lanes were wrong.
-
-## School search and discovery UI — merged
-
-On `main`. The first user-facing feature in the repository.
-
-- `GET /api/v1/schools` — search with filters for name, country, city, course
-  type, price, currency and duration; pagination with a hard server-side cap.
-- `GET /api/v1/schools/[slug]` — school detail with published courses,
-  accommodations, a cover image and a gallery.
-- Ten presentational components under `src/components/discovery/`, receiving
-  all data as props.
-- School images in the schema, with alt text required by a check constraint.
-- Per-currency prices: a school prices in as many currencies as it offers, and
-  nothing in the system compares amounts across them.
-
-**Verified on `main` by execution:** `pnpm verify` exit 0 (format, lint,
-typecheck, 62 unit tests, build); `pnpm test:integration` 52/52 against
-PostgreSQL 16, on a clean database and again on a seeded one.
-
-Three defects were found only by merging the two branches together, each of
-which had passed every check in isolation. They are recorded in
-`docs/AI_HANDOFF.md`; the one worth repeating here is that an unparenthesised
-`OR` in the duration filter detached its predicate from the surrounding
-conjunction and returned a school whose only course was a **draft**. That is a
-publication-status bypass, and it survived two prior reviews because nothing
-had run the query against a database that contained such a school.
-
-**Still not authenticated.** These endpoints are public by design — a
-catalogue must be browsable before registration — and every query filters to
-`published`. Nothing else is reachable.
-
-Separately: **`project-bootstrap-setup-350c8` must not be merged.** It
-overwrites `AGENTS.md`, `CLAUDE.md` and all of `docs/` with a parallel
-bootstrap documenting Supabase and Clerk, with no reference to D-0010, D-0011
-or D-0012.
-
----
-
-## One-paragraph summary
-
-The repository was empty. It now contains a verified development foundation: a
-Next.js 16 + TypeScript app, a 22-table PostgreSQL schema with a migration that
-applies cleanly, an authorisation model that is unit tested, an idempotent seed,
-50 passing tests across three suites, and CI. There is **no authentication**, and
-therefore no registration, login, search, applications, documents, messaging or
-dashboards. The next decision — the auth provider — blocks nearly everything
-else.
-
----
-
-## What works (verified by running it)
-
-**Toolchain**
-
-- `pnpm dev`, `pnpm build`, `pnpm start` all work. Production build succeeds.
-- `pnpm lint`, `pnpm typecheck`, `pnpm format:check` all clean.
-- ESLint boundary rules verified to actually fire by deliberately violating
-  them — not assumed.
-
-**Database**
-
-- PostgreSQL schema: 22 tables, 16 enum types, 15 check constraints.
-- `drizzle/0000_initial_schema.sql` applies cleanly to an empty database.
-- `pnpm db:seed` loads 6 countries, 8 cities, 6 schools, 18 courses, 12
-  accommodation options, 3 promotion codes. **Verified idempotent** — ran it
-  twice, row counts identical.
-- 8 integration tests confirm the database rejects bad data by named
-  constraint.
-
-**Application**
-
-- Placeholder homepage renders and is covered by a browser test.
-- `GET /api/v1/health` connects to Postgres and returns `{"data":{"status":"ok",...}}`.
-  Returns 503 when the database is unreachable.
-
-**Tests** — 50 total, all passing
-
-- 39 unit (state machine, authorisation predicates, env validation)
-- 8 integration (real Postgres)
-- 3 end-to-end (real Chromium, production build)
-
-**CI** — all four GitHub Actions jobs passed on their first real run
-([run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286)): static checks, migrations + schema-drift guard,
-integration tests against a service-container Postgres, end-to-end in Chromium,
-and the secret check.
-
-**Documentation** — all files in `docs/` exist and describe reality.
-
----
-
-## What does NOT work
-
-Be precise about this section. Everything below is genuinely absent.
-
-**Authentication — provider chosen, nothing built.**
-Better Auth is now ratified (D-0011) but **no Better Auth code exists in this
-repository**. No registration, no login, no sessions, no password handling, no
-email verification. `users.auth_subject` exists but nothing populates it.
-
-The Drizzle adapter, bearer plugin and Expo integration were verified against
-the npm registry (`better-auth` v1.7.5, `@better-auth/expo` v1.7.5, MIT) and
-vendor documentation — **not** yet proven in our codebase. The first
-implementation task is a spike proving the token round-trip.
-
-**Authorisation is designed but not reachable.**
-The `Actor` type, the predicates and 39 unit tests exist. **Nothing constructs
-an `Actor` from an HTTP request.** The model is correct and tested in
-isolation; it is not yet protecting anything.
-
-**No product features.**
-No school search, filtering, comparison or shortlisting UI. No application
-creation or status UI. No document upload — no storage provider chosen. No
-messaging UI. No agent, school or admin dashboard. No promotion redemption
-logic. No Arabic or RTL.
-
-**Only one API route exists** (`/api/v1/health`). No services beyond
-`health.service.ts`.
-
-**Audit tables are empty by design.** `application_status_events` and
-`document_access_log` exist; no code writes to them yet.
-
-**Not deployed.** No hosting, domain or production database. Residency
-posture is settled (D-0012: host outside the Kingdom under SCCs, stay
-portable); the specific platform is still open (D-0009).
-
-**(Resolved.)** CI was untested at the time of writing; it has since run and
-all four jobs passed on the first execution — see [run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286).
-
----
-
-## Current architecture
-
-TypeScript 5.9 · Next.js 16.3 (App Router) · React 19.2 · Tailwind CSS 4.3 ·
-PostgreSQL 16 · Drizzle ORM 0.45 · Zod 4.6 · Vitest 5 · Playwright 1.63 ·
-pnpm 10.33 · Node 22.
-
-```
-src/app/         Next.js routes and pages (thin)
-src/components/  Presentational React
-src/server/      Portable business logic — MAY NOT import next or react
-  ├─ domain/     Enums, state machines (pure)
-  ├─ db/         Drizzle schema + connection
-  ├─ auth/       Actor type + authorisation predicates
-  ├─ services/   Business operations (Actor is always the first argument)
-  └─ http/       AppError -> HTTP status (the only status-code file)
-```
-
-The `src/server` boundary is enforced by ESLint and fails CI. It exists because
-the brief requires future mobile apps to reuse this backend, which Server
-Actions cannot support. See `docs/DECISIONS.md` D-0002.
-
-Full detail: `docs/ARCHITECTURE.md`.
-
----
-
-## Known bugs
-
-None known. That reflects how little user-facing code exists, not unusual
-quality.
-
-Two environment notes that cost time and are worth knowing:
-
-1. `tsc --noEmit` cannot use Next's generated `LayoutProps`/`PageProps` globals
-   without a prior build. Type page and layout props explicitly.
-2. Drizzle wraps driver errors — a Postgres constraint name is on the **cause
-   chain**, not the top-level message.
-
----
-
-## Security considerations
-
-**Enforced now:** secrets excluded from git with a CI check; `process.env`
-readable only in `src/lib/env.ts` (ESLint); env errors never echo values;
-unexpected errors never leak internals to clients; database integrity
-constraints; baseline security headers (verified as served) with
-`X-Powered-By` disabled.
-
-**Open risk — not built:** authentication, session management, rate limiting,
-CSRF protection, file upload validation, row-level security,
-Content-Security-Policy, request input validation, and anything writing to the audit tables.
-
-There is no authenticated attack surface today because there is no
-authentication. That stops being true the moment auth lands, and these gaps
-must close with it.
-
-Full detail: `docs/SECURITY.md`.
-
----
-
-## Database state
-
-Schema applied and seeded **locally only**. No shared or production database
-exists. One migration: `0000_initial_schema`.
-
-CI fails if the schema changes without a committed migration.
-
-Full detail: `docs/DATABASE.md`.
-
----
-
-## Deployment state
-
-Nothing deployed. No platform chosen — `docs/DECISIONS.md` D-0009.
-
-**Resolved (D-0012).** Saudi data residency is _not_ currently required. PDPL
-binds us wherever we host — it has no targeting test and no meaningful de
-minimis — but it does not mandate in-Kingdom storage. Transfer abroad is
-permitted under Standard Contractual Clauses plus a documented risk
-assessment, which is the practical route since SDAIA has published no adequacy
-list.
-
-So: host outside the Kingdom for the MVP, and keep every dependency portable so
-the decision stays reversible. This is an engineering assessment, not legal
-advice — see the limitations in D-0012.
-
----
-
-## Current task
-
-Complete. Foundation established, verified and documented.
-
-## Recommended next task
-
-**Implement authentication.** The provider decision is closed (D-0011: Better
-Auth, self-hosted); what remains is building it.
-
-This is the bottleneck. Applications, dashboards, documents, messaging and the
-required end-to-end journey test all depend on it.
-
-Suggested sequence:
-
-0. **Spike first.** Prove the Better Auth + Drizzle + bearer-token round-trip
-   before building on it. Nothing here is yet validated in this codebase.
-1. Wire the provider; populate `users.auth_subject` on first sign-in.
-2. Implement `actorFromRequest()` — the missing link between a request and the
-   tested authorisation model.
-3. Registration for the four public roles (`admin` excluded).
-4. Login, logout, session refresh.
-5. Rate limiting on auth endpoints before anything ships.
-6. Then school search — it is the largest feature that does **not** need auth,
-   so it can proceed in parallel if two agents are working.
-
-See `docs/TASKS.md` for the full backlog.
+## What a visitor can do today
+
+| Who          | Can                                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Anyone       | Browse the homepage, search and filter schools (country, city, course type, price, currency), open a school, switch English / Arabic.      |
+| Student      | Register, save schools, compare saved schools side by side, start and submit an application, message the school, record journey steps.     |
+| Parent       | The same as a student. A parent is the subject of their own application: there is no way yet to name a linked child (see TASKS.md).        |
+| School staff | Register by claiming a published listing (D-0018), see that school's applications, move them through review and offer, message applicants. |
+| Agent        | Register, save and compare. Cannot apply for anyone yet; the dashboard and school pages say so.                                            |
+| Admin        | Exists as a role that bypasses ownership checks. No admin screens.                                                                         |
+
+## Pages (`src/app/`)
+
+| Path                  | Notes                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `/`                   | Homepage. English and Arabic. Built from `src/components/home/*`, copy in `home-copy.ts`.              |
+| `/schools`            | Search with filters kept in the URL. English only.                                                     |
+| `/schools/[slug]`     | School detail, save button, start-application panel. English only.                                     |
+| `/compare`            | Saved schools side by side. English and Arabic. Signed-in only.                                        |
+| `/dashboard`          | Applicant's applications and saved schools. A school account is redirected to `/school`. English only. |
+| `/school`             | School's applications, grouped by status. English only.                                                |
+| `/applications/[id]`  | Quote, nine-stage journey, status actions, message thread. English only.                               |
+| `/login`, `/register` | English only.                                                                                          |
+
+The header and footer are translated. A page not yet translated marks its
+`<main lang="en" dir="ltr">`, so it stays readable inside an Arabic site
+(D-0019).
+
+## API (`src/app/api/v1/`)
+
+Every capability a page has is also here, so a mobile app can use it.
+
+| Route                                        | Methods             |
+| -------------------------------------------- | ------------------- |
+| `health`                                     | GET                 |
+| `auth/register`, `auth/login`, `auth/logout` | POST                |
+| `auth/me`                                    | GET                 |
+| `schools`, `schools/[slug]`                  | GET                 |
+| `destinations`                               | GET                 |
+| `shortlist`                                  | GET, POST           |
+| `shortlist/[id]`                             | DELETE              |
+| `shortlist/compare`                          | GET                 |
+| `applications`                               | GET, POST           |
+| `applications/[id]`                          | GET                 |
+| `applications/[id]/transition`               | POST                |
+| `applications/[id]/journey/[stage]`          | POST                |
+| `applications/[id]/messages`                 | GET, POST           |
+| `preferences/locale`                         | POST (JSON or form) |
+
+Errors are `{ error: { code, message } }`, with the status chosen in one
+place, `src/server/http/responses.ts`. Request bodies are read with
+`readJsonBody`, so a malformed body is a 422, never a 500.
+
+Authentication is the session cookie only. A native app will need a bearer
+token read alongside it in `src/server/auth/request.ts`; that is not built.
+
+## Services (`src/server/services/`)
+
+| Service               | Owns                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `AuthService`         | Register, login, logout, session → `Actor`. scrypt hashes, hashed session tokens.                      |
+| `SchoolSearchService` | Public catalogue: search, detail, `byIds`. Only listable schools (published, with a published course). |
+| `DestinationsService` | Countries, cities, currencies and course types that have schools. No dead-end filters.                 |
+| `ShortlistService`    | Saved schools, and `compare`.                                                                          |
+| `ApplicationService`  | Create (quote captured at creation), list, read, status transitions, journey steps.                    |
+| `MessagingService`    | One thread per application (D-0020).                                                                   |
+| `PreferencesService`  | Locale choice, mirrored to the user's account.                                                         |
+| `HealthService`       | Database reachability.                                                                                 |
+
+Authorisation lives in `src/server/auth/`. `canAccessApplication` is the one
+rule for who may read, update or move an application, and messaging uses it
+too.
+
+## Tests
+
+As of this update: **153 unit, 162 integration, 28 end-to-end**, all green.
+
+- `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
+  touches no database.
+- `pnpm verify:all` adds the integration suite, which is where every
+  service, price rule and access rule is actually exercised.
+- `pnpm test:e2e` builds and drives Chromium. CI runs it separately.
+
+## What is absent, and matters
+
+Honest gaps a new developer should know before promising anything:
+
+- **No notifications.** A message or status change is seen the next time
+  the other side opens the application. The UI says so.
+- **No guardianship flow.** The `guardianships` table and the access rules
+  for an active guardian exist and are tested; nothing creates or verifies
+  a link.
+- **No document upload.** `documents` and `document_access_log` tables
+  exist; no service, no storage provider (D-0007).
+- **No promotions.** `promotion_codes` and `promotion_redemptions` exist;
+  nothing reads them.
+- **No admin screens** for moderation of listings or accounts.
+- **School claims are unverified** (D-0018): anyone can claim any published
+  school, and can then message that school's applicants under its name
+  (D-0020). Applicants see a standing payment-safety warning. A launch
+  blocker, not a pilot one.
+- **Sign-in rate limiting is in memory**, per process. On serverless hosting
+  every instance counts separately. It needs a shared store before launch.
+- **Row-level security** is planned, not implemented (D-0008). All access
+  control is in the service layer.
+- **Arabic** covers the homepage, header, footer and compare page only.
+- **Photos** are labelled placeholders. There is no real school imagery.
+
+## Deploying
+
+The app runs on Vercel. It needs:
+
+- `DATABASE_URL`: a Postgres 15+ connection string. Without it, every page
+  that reads the catalogue fails at runtime.
+- `NEXT_PUBLIC_APP_URL`: optional. Blank or unset falls back to Vercel's own
+  `VERCEL_URL`.
+
+Then run `pnpm db:migrate` and `pnpm db:seed` against that database once.
