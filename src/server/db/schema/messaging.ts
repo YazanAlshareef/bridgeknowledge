@@ -34,7 +34,13 @@ export const conversations = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("conversations_application_idx").on(table.applicationId)],
+  (table) => [
+    // One thread per application. Unique rather than a plain index so two
+    // first messages sent at the same moment cannot fork the conversation
+    // into two threads that each side sees half of. NULLs stay distinct, so
+    // any number of conversations not tied to an application are allowed.
+    uniqueIndex("conversations_application_unique").on(table.applicationId),
+  ],
 );
 
 export const conversationParticipants = pgTable(

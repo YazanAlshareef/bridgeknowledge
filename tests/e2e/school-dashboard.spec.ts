@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 
 /**
  * The school's own side of an application: claiming a listing at
- * registration, seeing an application land on `/school`, and driving it
- * forward with the transition buttons on the journey timeline.
+ * registration, seeing an application land on `/school`, answering the
+ * applicant's message, and driving it forward with the transition buttons
+ * on the journey timeline.
  *
  * This is the counterpart to `account-and-applications.spec.ts`, which only
  * ever exercises the student side. Backend authorisation for a school actor
@@ -61,6 +62,15 @@ test("a school sees a submitted application and moves it into review", async ({
     .first()
     .innerText();
 
+  // The student asks the school a question on the application itself.
+  const question = `Is there a placement test? (${reference})`;
+  await page
+    .getByRole("textbox", { name: `Message ${schoolName}` })
+    .fill(question);
+  await page.getByRole("button", { name: "Send message" }).click();
+  const messages = page.getByRole("list", { name: "Messages" });
+  await expect(messages.getByText(question)).toBeVisible();
+
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL("/");
 
@@ -98,6 +108,17 @@ test("a school sees a submitted application and moves it into review", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Applying Student" }),
   ).toBeVisible();
+
+  // The student's question is waiting, under the student's name, and the
+  // school's reply lands in the same thread.
+  const thread = page.getByRole("list", { name: "Messages" });
+  await expect(thread.getByText(question)).toBeVisible();
+  await expect(thread.getByText("Applying Student")).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Message the applicant" })
+    .fill("Yes, on your first Monday.");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(thread.getByText("Yes, on your first Monday.")).toBeVisible();
 
   await page.getByRole("button", { name: "Start review" }).click();
   await expect(

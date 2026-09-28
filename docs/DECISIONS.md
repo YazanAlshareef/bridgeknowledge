@@ -8,6 +8,51 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0020 — Application messages follow application access, one thread per application
+
+**Status:** Accepted
+**Date:** 2026-09-28
+
+### Decision
+
+Each application has at most one message thread, a `conversations` row
+created when the first message is sent. A unique index on
+`conversations.application_id` enforces this (migration `0003`), so two
+first messages sent together cannot fork the thread.
+
+Whoever may **read** the application may read and write its thread:
+`canAccessApplication(actor, application, "read")` in
+`src/server/auth/application-access.ts`, the one predicate already used for
+applications. That means the applicant, a named or active-guardian parent,
+the assigned agent, and staff of that school. Everyone else gets "not
+found", so a guessed id does not confirm the application exists.
+
+`conversation_participants` records who has written and when they last
+read. On an application thread it grants nothing.
+
+The school side is shown as the school's name, never the staff member's.
+
+### Reason
+
+- The schema comment on `conversations` anticipated explicit participation
+  ("being a school user does not grant access to every thread"). For an
+  application thread that would be a second, separately maintained answer
+  to "who may see this application", and the two answers would drift.
+  CLAUDE.md asks for one predicate per question.
+- The family is corresponding with the school as an institution. A staff
+  member's personal name is theirs to share.
+
+### Consequences
+
+- A thread not tied to an application (a general enquiry to a school) is
+  still possible in the schema, and would need its own rule. None exists yet.
+- There are no notifications. The UI says so: a message is seen the next
+  time the other side opens the application.
+- `lastReadAt` is written on send only. Unread counts need a "mark read"
+  call, which is not built.
+
+---
+
 ## D-0019 — Homepage structure from two reference sites, and Arabic via a locale cookie
 
 **Status:** Accepted

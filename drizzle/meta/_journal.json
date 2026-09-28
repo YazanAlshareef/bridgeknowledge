@@ -22,6 +22,13 @@
       "when": 1790341790365,
       "tag": "0002_thankful_rocket_raccoon",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790627114786,
+      "tag": "0003_one_conversation_per_application",
+      "breakpoints": true
     }
   ]
 }

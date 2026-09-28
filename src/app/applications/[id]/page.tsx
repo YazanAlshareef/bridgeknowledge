@@ -4,15 +4,21 @@ import { notFound, redirect } from "next/navigation";
 
 import { Container } from "@/components/ui/container";
 import { JourneyTimeline } from "@/components/journey/JourneyTimeline";
+import { MessageThread } from "@/components/journey/MessageThread";
 import { formatMoney } from "@/lib/format-money";
 import { currentActor } from "@/lib/current-actor";
 import { AppError } from "@/server/errors";
 import { ApplicationService } from "@/server/services/application.service";
+import {
+  MESSAGE_MAX_LENGTH,
+  MessagingService,
+} from "@/server/services/messaging.service";
 
 export const metadata: Metadata = { title: "Application" };
 export const dynamic = "force-dynamic";
 
 const applicationService = new ApplicationService();
+const messagingService = new MessagingService();
 
 // Props are typed explicitly rather than via Next's generated `PageProps`, so
 // `tsc --noEmit` does not require a prior build to succeed.
@@ -24,8 +30,14 @@ export default async function ApplicationDetailPage({ params }: Props) {
   if (actor.kind !== "user") redirect(`/login?next=/applications/${id}`);
 
   let application;
+  let messages;
   try {
-    application = await applicationService.getById(actor, id);
+    // Both calls apply the same access rule, so either can be the one that
+    // reports "not found"; running them together saves a round trip.
+    [application, messages] = await Promise.all([
+      applicationService.getById(actor, id),
+      messagingService.listForApplication(actor, id),
+    ]);
   } catch (caught) {
     // `not_found` covers both "no such application" and "not yours" —
     // distinguishing them would confirm to a stranger that an id exists.
@@ -89,6 +101,28 @@ export default async function ApplicationDetailPage({ params }: Props) {
         <div className="mt-4">
           <JourneyTimeline application={application} viewerRole={actor.role} />
         </div>
+
+        <section aria-labelledby="messages-heading" className="mt-12">
+          <h2
+            id="messages-heading"
+            className="text-ink text-xl font-semibold tracking-tight"
+          >
+            Messages
+          </h2>
+          <div className="mt-4">
+            <MessageThread
+              applicationId={application.id}
+              initialMessages={messages}
+              viewerSide={isSchool ? "school" : "applicant"}
+              counterpartName={
+                isSchool
+                  ? `${application.student.firstName} ${application.student.lastName}`
+                  : application.school.name
+              }
+              maxLength={MESSAGE_MAX_LENGTH}
+            />
+          </div>
+        </section>
       </Container>
     </main>
   );

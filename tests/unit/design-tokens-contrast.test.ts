@@ -74,6 +74,8 @@ const PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["--bk-text-muted", "--bk-surface"],
   ["--bk-text-muted", "--bk-surface-raised"],
   ["--bk-text-muted", "--bk-surface-muted"],
+  // Timestamps on the viewer's own messages (MessageThread).
+  ["--bk-text-muted", "--bk-primary-subtle"],
   // The pair that was broken: a button label on the brand colour.
   ["--bk-text-inverted", "--bk-primary"],
   ["--bk-text-inverted", "--bk-primary-hover"],
