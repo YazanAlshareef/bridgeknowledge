@@ -1,3 +1,4 @@
+import { arabicCount } from "@/lib/arabic-count";
 import { cn } from "@/lib/cn";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
@@ -12,6 +13,7 @@ export interface SchoolCardProps {
   onSelect?: (slug: string) => void;
   onCompareToggle?: (school: SchoolSearchResult) => void;
   isCompared?: boolean;
+  className?: string;
 }
 
 /** City name in the requested locale, falling back to whichever one exists. */
@@ -36,6 +38,7 @@ export function SchoolCard({
   onSelect,
   onCompareToggle,
   isCompared = false,
+  className,
 }: SchoolCardProps) {
   const isAr = locale === "ar";
   const cityName = localisedName(
@@ -54,7 +57,13 @@ export function SchoolCard({
     <article
       dir={direction(locale)}
       lang={locale}
-      className="border-border-subtle bg-surface-raised rounded-token-lg flex min-w-0 flex-col overflow-hidden border transition-shadow hover:shadow-md"
+      // Hover shifts the border, not a shadow: `bridge-design` reserves
+      // shadows for things that genuinely float (menus, dialogs), and a
+      // static card that grows one on hover is decoration, not elevation.
+      className={cn(
+        "border-border-subtle bg-surface-raised hover:border-primary rounded-token-lg flex min-w-0 flex-col overflow-hidden border transition-colors",
+        className,
+      )}
     >
       {school.coverImageUrl && (
         /*
@@ -136,18 +145,22 @@ export function SchoolCard({
               onClick={() => onSelect(school.slug)}
               className="hover:text-primary text-start"
             >
-              {school.name}
+              <bdi>{school.name}</bdi>
             </button>
           ) : (
             <a href={href} className="hover:text-primary">
-              {school.name}
+              <bdi>{school.name}</bdi>
             </a>
           )}
         </h3>
 
         {school.summary && (
           <p className="text-ink-muted mt-2 line-clamp-2 text-sm leading-relaxed">
-            {school.summary}
+            {/* Listings are written by the school, usually in English. <bdi>
+                isolates that run inside an Arabic card, so its full stop
+                stays at the end of the sentence instead of jumping to the
+                front, while the card itself stays right-aligned. */}
+            <bdi>{school.summary}</bdi>
           </p>
         )}
 
@@ -173,8 +186,14 @@ export function SchoolCard({
             <PriceList prices={school.prices} locale={locale} />
             <span className="text-ink-muted block text-sm">
               {isAr
-                ? `${school.activeCourseCount} دورة متاحة`
-                : `${school.activeCourseCount} courses`}
+                ? arabicCount(school.activeCourseCount, {
+                    one: "دورة واحدة",
+                    two: "دورتان",
+                    few: "دورات",
+                    many: "دورة",
+                    singular: "دورة",
+                  })
+                : `${school.activeCourseCount} ${school.activeCourseCount === 1 ? "course" : "courses"}`}
             </span>
           </div>
 

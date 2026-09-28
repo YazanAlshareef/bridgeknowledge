@@ -23,12 +23,16 @@ export function MetaLine({
   const shown = items.filter((item): item is ReactNode => Boolean(item));
   if (shown.length === 0) return null;
 
+  // A wrapping flex row, not inline spans: JSX emits no whitespace between
+  // the segments, so as inline text "London·Oxford·Brighton" was one
+  // unbreakable word that ran off a phone screen. Each segment is now its
+  // own break point, and still wraps internally if it is long.
   return (
-    <p className={cn("text-ink-muted text-sm", className)}>
+    <p className={cn("text-ink-muted flex flex-wrap text-sm", className)}>
       {shown.map((item, index) => (
         // The list is derived from fixed fields in a fixed order, so the index
         // is stable; there is no id to key on.
-        <span key={index}>
+        <span key={index} className="min-w-0">
           {index > 0 && (
             <span aria-hidden="true" className="px-2 opacity-50">
               ·

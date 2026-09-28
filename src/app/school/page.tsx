@@ -58,7 +58,7 @@ export default async function SchoolDashboardPage() {
     // created by some other route than the one this product offers — an
     // honest empty state rather than a page that silently shows nothing.
     return (
-      <main className="flex flex-1 flex-col">
+      <main lang="en" dir="ltr" className="flex flex-1 flex-col">
         <Container className="py-12 sm:py-16">
           <h1 className="text-ink text-2xl font-bold tracking-tight">
             No school linked to this account
@@ -75,7 +75,7 @@ export default async function SchoolDashboardPage() {
   const applications = await applicationService.listForActor(actor);
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main lang="en" dir="ltr" className="flex flex-1 flex-col">
       <Container className="py-8 sm:py-12">
         <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
           Applications

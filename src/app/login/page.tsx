@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { Container } from "@/components/ui/container";
 import { currentActor } from "@/lib/current-actor";
+import { safeReturnPath } from "@/lib/safe-return-path";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -15,11 +16,8 @@ export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ next?: string }> };
 
-/** Only an internal path is honoured — never an absolute URL an attacker could supply to redirect a signed-in session off-site. */
-function safeNext(next: string | undefined): string {
-  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
-  return "/dashboard";
-}
+const safeNext = (next: string | undefined) =>
+  safeReturnPath(next, "/dashboard");
 
 export default async function LoginPage({ searchParams }: Props) {
   const actor = await currentActor();
@@ -27,7 +25,7 @@ export default async function LoginPage({ searchParams }: Props) {
   if (actor.kind === "user") redirect(next);
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main lang="en" dir="ltr" className="flex flex-1 flex-col">
       <Container className="max-w-md py-12 sm:py-16">
         <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
           Sign in

@@ -1,7 +1,6 @@
 "use client";
 
 import { direction, type Locale } from "@/lib/locale";
-import { COURSE_TYPES } from "@/server/domain/enums";
 import type { CountryOption } from "@/server/services/destinations.types";
 
 import { courseTypeLabel } from "./catalog-labels";
@@ -49,6 +48,8 @@ export interface SchoolFilterBarProps {
   destinations: CountryOption[];
   /** Currencies the catalogue actually bills in. */
   currencies: string[];
+  /** Course types some listable school teaches, from destinations. */
+  courseTypes: readonly string[];
   locale?: Locale;
   onChange: (newValues: FilterValues) => void;
   onReset: () => void;
@@ -76,6 +77,7 @@ export function SchoolFilterBar({
   values,
   destinations,
   currencies,
+  courseTypes,
   locale = "en",
   onChange,
   onReset,
@@ -202,7 +204,7 @@ export function SchoolFilterBar({
             className={FIELD_CLASSES}
           >
             <option value="">{isAr ? "كل الأنواع" : "Any course type"}</option>
-            {COURSE_TYPES.map((type) => (
+            {courseTypes.map((type) => (
               <option key={type} value={type}>
                 {courseTypeLabel(type, isAr)}
               </option>

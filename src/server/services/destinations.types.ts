@@ -8,6 +8,8 @@
  * project once already.
  */
 
+import type { CourseType } from "@/server/domain/enums";
+
 export interface CityOption {
   id: string;
   nameEn: string;
@@ -41,4 +43,11 @@ export interface DestinationsResult {
    * exchange rate anywhere in this system.
    */
   currencies: string[];
+  /**
+   * Course types at least one listable school actually teaches, in
+   * `COURSE_TYPES` order. The same rule as `currencies` and as the empty
+   * cities dropped above: a menu item that can only return "no schools
+   * found" is a dead end, not an option.
+   */
+  courseTypes: CourseType[];
 }

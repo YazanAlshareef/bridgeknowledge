@@ -49,7 +49,7 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main lang="en" dir="ltr" className="flex flex-1 flex-col">
       <Container className="py-8 sm:py-12">
         <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
           Your dashboard

@@ -15,6 +15,7 @@ export interface SearchControlsProps {
   values: FilterValues;
   destinations: CountryOption[];
   currencies: string[];
+  courseTypes: readonly string[];
   locale?: Locale;
 }
 
@@ -32,6 +33,7 @@ export function SearchControls({
   values,
   destinations,
   currencies,
+  courseTypes,
   locale = "en",
 }: SearchControlsProps) {
   const router = useRouter();
@@ -84,6 +86,7 @@ export function SearchControls({
         values={draft}
         destinations={destinations}
         currencies={currencies}
+        courseTypes={courseTypes}
         locale={locale}
         onChange={setDraft}
         onReset={() => setDraft(EMPTY_FILTERS)}

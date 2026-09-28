@@ -129,6 +129,29 @@ describe("formatMoney", () => {
     expect(latinDigits(formatMoney(250_000, "SAR", "ar"))).toBe("2500.00");
   });
 
+  it("writes Arabic prices in Western digits, like the rest of the copy", () => {
+    // Counts, years and hand-written numbers in the Arabic copy are all
+    // Western digits. A price in Arabic-Indic digits (٢٤٠٫٠٠) beside
+    // "3 دورات" on the same card mixed two digit systems. See D-0019.
+    const price = formatMoney(24_000, "GBP", "ar");
+    expect(price).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9]/);
+    expect(price).toMatch(/240/);
+  });
+
+  it("isolates a Latin currency symbol inside Arabic text", () => {
+    // Intl gives "240.00 UK£" for Arabic. In a right-to-left line the "£"
+    // is a weak character between Latin "UK" and the Arabic paragraph edge,
+    // so the bidi algorithm moved it and the card read "£UK 240.00". A
+    // first-strong isolate around the symbol keeps "UK£" in one piece.
+    expect(formatMoney(24_000, "GBP", "ar")).toContain("\u2068UK£\u2069");
+    // An Arabic symbol is isolated too; the isolate resolves it right to left.
+    expect(formatMoney(24_000, "SAR", "ar")).toMatch(
+      /\u2068ر\.س\.?\u200f?\u2069/,
+    );
+    // English needs none of this.
+    expect(formatMoney(24_000, "GBP", "en")).not.toMatch(/[\u2066-\u2069]/);
+  });
+
   it("renders the currency's full precision so columns align", () => {
     // A round amount still shows its decimals; a column of prices whose
     // decimals come and go does not line up under tabular numerals.

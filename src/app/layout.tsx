@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
+import { direction } from "@/lib/locale";
+import { currentLocale } from "@/lib/locale-server";
 
 import "./globals.css";
 
@@ -17,14 +19,22 @@ export const metadata: Metadata = {
 
 // Props are typed explicitly rather than via Next's generated `LayoutProps`,
 // so `tsc --noEmit` does not require a prior build to succeed.
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  // Chosen per request (cookie, then Accept-Language) — see D-0019. Pages
+  // that are not translated yet mark their own <main> lang="en" dir="ltr",
+  // so English text never renders right-aligned inside an Arabic page.
+  const locale = await currentLocale();
+
   return (
-    // `dir` will become dynamic once Arabic is wired up; see docs/TASKS.md.
-    <html lang="en" dir="ltr" className="h-full antialiased">
+    <html lang={locale} dir={direction(locale)} className="h-full antialiased">
       <body className="bg-surface text-ink flex min-h-full flex-col">
-        <SiteHeader />
+        <SiteHeader locale={locale} />
         {children}
-        <SiteFooter />
+        <SiteFooter locale={locale} />
       </body>
     </html>
   );

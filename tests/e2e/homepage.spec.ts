@@ -18,23 +18,138 @@ test.describe("public homepage", () => {
     await expect(journey.getByRole("listitem")).toHaveCount(9);
   });
 
-  test("links a course type to a working filtered search", async ({ page }) => {
+  test("links a course type to a working filtered search", async ({
+    page,
+    request,
+  }) => {
+    // One card per course type the catalogue actually teaches — the same
+    // list the destinations endpoint offers, so no card leads nowhere.
+    const { data } = await (await request.get("/api/v1/destinations")).json();
+
     await page.goto("/");
 
     const courseTypes = page.getByRole("region", {
       name: /find the right kind of course/i,
     });
-    await expect(courseTypes.getByRole("listitem")).toHaveCount(8);
+    await expect(courseTypes.getByRole("listitem")).toHaveCount(
+      data.courseTypes.length,
+    );
 
-    await courseTypes.getByRole("link", { name: /IELTS Preparation/i }).click();
+    const first: string = data.courseTypes[0];
+    await courseTypes.getByRole("link").first().click();
 
-    await expect(page).toHaveURL(/\/schools\?courseType=ielts_preparation/);
+    await expect(page).toHaveURL(new RegExp(`/schools\\?courseType=${first}`));
     // The filter bar reflects the incoming URL, not just the results — a
     // visitor arriving from this link can see what narrowed the list and
     // change or clear it from here.
     await expect(
       page.getByRole("combobox", { name: "Course type" }),
-    ).toHaveValue("ielts_preparation");
+    ).toHaveValue(first);
+    // And the list is not empty: every offered type has a school.
+    await expect(
+      page.getByRole("link", { name: /view school/i }).first(),
+    ).toBeVisible();
+  });
+
+  test("switches to Arabic and back, right to left", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+
+    // The toggle is labelled in the language it switches TO.
+    await page.getByRole("button", { name: "عربي" }).click();
+
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "ادرس الإنجليزي",
+    );
+    // The compliance line is translated too, not left behind in English.
+    await expect(page.getByText(/ليست جهة حكومية/)).toBeVisible();
+
+    // The choice sticks across navigation.
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  });
+
+  test("switches language without JavaScript", async ({ browser }) => {
+    // A plain form post with a 303 back, so a visitor whose bundle never
+    // arrived can still read the site in their language.
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+
+    await page.goto("/schools");
+    await page.getByRole("button", { name: "عربي" }).click();
+
+    await expect(page).toHaveURL(/\/schools$/);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+
+    await context.close();
+  });
+
+  test("keeps an untranslated page left-to-right inside an Arabic site", async ({
+    page,
+  }) => {
+    // The search page is still English-only. Its content must not render
+    // right-aligned just because the chrome around it is Arabic.
+    await page.goto("/");
+    await page.getByRole("button", { name: "عربي" }).click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+
+    await page.goto("/schools");
+    await expect(page.locator("main")).toHaveAttribute("dir", "ltr");
+    await expect(page.locator("main")).toHaveAttribute("lang", "en");
+  });
+
+  test("opens the destination explorer on a chosen country", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const explorer = page.getByRole("region", {
+      name: /where you can study/i,
+    });
+    const countries = explorer.getByRole("navigation", { name: "Countries" });
+    const second = countries.getByRole("link").nth(1);
+    const name = (await second.innerText()).replace(/\s*\d+\s*$/, "");
+
+    await second.click();
+    await expect(page).toHaveURL(/\?destination=[a-z]{2}#destinations$/);
+    await expect(countries.getByRole("link", { name })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(
+      explorer.getByRole("link", { name: new RegExp(`in ${name}$`) }),
+    ).toBeVisible();
+  });
+
+  test("never scrolls sideways on a phone, in either language", async ({
+    browser,
+    baseURL,
+  }) => {
+    // The destination explorer's city line once rendered as one unbreakable
+    // word ("London·Oxford·…") and pushed the page 20px wider than a 390px
+    // screen. Nothing else catches that: it looks fine at desktop width.
+    for (const locale of ["en", "ar"]) {
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+      });
+      await context.addCookies([
+        { name: "bk_locale", value: locale, url: baseURL! },
+      ]);
+      const page = await context.newPage();
+      await page.goto("/");
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `horizontal overflow in ${locale}`).toBe(0);
+
+      await context.close();
+    }
   });
 
   test("states plainly that the platform is not a government authority", async ({

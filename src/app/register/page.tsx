@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { Container } from "@/components/ui/container";
 import { currentActor } from "@/lib/current-actor";
+import { safeReturnPath } from "@/lib/safe-return-path";
 import { anonymousActor } from "@/server/auth/context";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 
@@ -20,10 +21,8 @@ export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ next?: string }> };
 
-function safeNext(next: string | undefined): string {
-  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
-  return "/dashboard";
-}
+const safeNext = (next: string | undefined) =>
+  safeReturnPath(next, "/dashboard");
 
 export default async function RegisterPage({ searchParams }: Props) {
   // Someone already signed in has no use for this page.
@@ -45,7 +44,7 @@ export default async function RegisterPage({ searchParams }: Props) {
   }));
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main lang="en" dir="ltr" className="flex flex-1 flex-col">
       <Container className="max-w-lg py-12 sm:py-16">
         <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
           Create an account

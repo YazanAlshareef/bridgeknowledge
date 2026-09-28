@@ -8,6 +8,73 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0019 — Homepage structure from two reference sites, and Arabic via a locale cookie
+
+**Status:** Accepted
+**Date:** 2026-09-28
+
+### Decision
+
+**Structure.** The homepage follows two references the human developer
+chose: masiratna.com (an Arabic-first consultancy for Gulf students) and
+lsi.edu (an English-school chain). Taken from them: a language toggle with
+full right-to-left layout; destination and course mega-menus; a get-started
+search with course type; a destination explorer with country tabs and
+"courses from" prices; a numbered journey timeline; an FAQ accordion; and a
+closing call-to-action band. Every one is fed from the live catalogue.
+
+Refused from both, regardless of source: student and partner counts,
+recommendation percentages, testimonials, partner logos, phone or WhatsApp
+numbers, and photography. `docs/SECURITY.md` forbids the first five as
+unverifiable social proof, and the photography is theirs.
+
+**Locale.** The language is a `bk_locale` cookie, set by
+`POST /api/v1/preferences/locale`. The route takes JSON (what an app would
+send) or a plain form post (the header toggle, which then works without
+JavaScript). For a signed-in user the choice is also written to
+`users.preferred_locale`. With no cookie, a browser whose first
+`Accept-Language` is Arabic gets Arabic, and everything else gets English.
+The choice lives in one pure function, `resolveLocale` in
+`src/server/domain/locale.ts`. The root layout sets `<html lang dir>` from
+it.
+
+### Reason
+
+- The audience is in the Gulf. Masiratna leads in Arabic for that reason,
+  and `docs/TASKS.md` has listed "Arabic, RTL, dynamic `<html dir>`" as a
+  core requirement since the first commit.
+- A cookie rather than a `/ar/...` path prefix. A path prefix would mean
+  moving every route under a `[locale]` segment, which would break every
+  existing link and test for no user-visible gain yet. A cookie reverses
+  cleanly if search-engine indexing of Arabic pages ever needs URLs; that
+  would be a new decision.
+- A real API route, not a server action, because the mobile app has to be
+  able to set the same preference (CLAUDE.md: "Could an Android app call
+  this?").
+
+### Consequences
+
+- Translation is page by page. A page not yet translated marks its own
+  `<main lang="en" dir="ltr">`, so English text never renders right-aligned
+  inside an Arabic page. Translated so far: the homepage, header and footer.
+- Copy lives in typed per-surface dictionaries (`home-copy.ts`,
+  `site-copy.ts`) checked with `satisfies Record<Locale, …>`, so a string
+  without its Arabic partner fails `pnpm typecheck`.
+- Arabic copy follows the `saudi-arabic-writing` skill: plain, warm Gulf
+  register, no em dashes.
+- Arabic uses Western digits (`ar-SA-u-nu-latn` in `intlLocale`). Plain
+  `ar-SA` put Arabic-Indic digits in prices beside Western digits in counts
+  and years on the same card; Western digits are the norm in Saudi digital
+  products. Counts go through `arabicCount` (`src/lib/arabic-count.ts`),
+  because Arabic noun forms change with the number.
+- School-written content (names, summaries) is usually English. Inside an
+  Arabic page it sits in `<bdi>`, so its punctuation stays with its own
+  sentence.
+- Every page now reads a cookie, so none can be statically prerendered. All
+  were already dynamic apart from `/_not-found`.
+
+---
+
 ## D-0018 — School accounts self-claim a listing; no verification step
 
 **Status:** Accepted

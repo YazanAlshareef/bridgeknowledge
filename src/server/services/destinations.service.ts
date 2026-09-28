@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { type Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import { cities, countries, courses, schools } from "@/server/db/schema";
-import type { PublicationStatus } from "@/server/domain/enums";
+import { COURSE_TYPES, type PublicationStatus } from "@/server/domain/enums";
 
 import type {
   CityOption,
@@ -100,16 +100,30 @@ export class DestinationsService {
       byCountry.set(row.countryCode, country);
     }
 
-    const currencyRows = await db()
-      .selectDistinct({ currency: courses.priceCurrency })
-      .from(courses)
-      .innerJoin(schools, eq(courses.schoolId, schools.id))
-      .where(and(eq(courses.status, PUBLISHED), listableSchool))
-      .orderBy(asc(courses.priceCurrency));
+    const publishedCourse = and(eq(courses.status, PUBLISHED), listableSchool);
+
+    const [currencyRows, courseTypeRows] = await Promise.all([
+      db()
+        .selectDistinct({ currency: courses.priceCurrency })
+        .from(courses)
+        .innerJoin(schools, eq(courses.schoolId, schools.id))
+        .where(publishedCourse)
+        .orderBy(asc(courses.priceCurrency)),
+      db()
+        .selectDistinct({ courseType: courses.courseType })
+        .from(courses)
+        .innerJoin(schools, eq(courses.schoolId, schools.id))
+        .where(publishedCourse),
+    ]);
+
+    // Kept in `COURSE_TYPES` order rather than alphabetical, so a menu reads
+    // General → Intensive → … the way the enum was deliberately ordered.
+    const offered = new Set(courseTypeRows.map((r) => r.courseType));
 
     return {
       countries: [...byCountry.values()],
       currencies: currencyRows.map((r) => r.currency),
+      courseTypes: COURSE_TYPES.filter((type) => offered.has(type)),
     };
   }
 }

@@ -36,7 +36,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
   const isSchool = actor.role === "school";
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main lang="en" dir="ltr" className="flex flex-1 flex-col">
       <Container className="max-w-3xl py-8 sm:py-12">
         <Link
           href={isSchool ? "/school" : "/dashboard"}

@@ -75,7 +75,7 @@ export default async function SchoolDetailPage({ params }: Props) {
     : undefined;
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main lang="en" dir="ltr" className="flex flex-1 flex-col">
       <Container className="py-8 sm:py-12">
         <nav
           aria-label="Breadcrumb"
