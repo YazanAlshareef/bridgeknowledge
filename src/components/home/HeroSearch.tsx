@@ -3,10 +3,10 @@ import type { Locale } from "@/lib/locale";
 import type { DestinationsResult } from "@/server/services/destinations.types";
 
 import { HOME_COPY } from "./home-copy";
-import { FIELD_CLASS, LABEL_CLASS } from "@/components/ui/field";
+import { FIELD_BASE_CLASS, LABEL_CLASS } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 
-const FIELD = cn(FIELD_CLASS, "py-2.5");
+const FIELD = cn(FIELD_BASE_CLASS, "w-full px-3 py-2.5");
 
 /**
  * The "get started" search — LSI's quote widget, made into a real search.

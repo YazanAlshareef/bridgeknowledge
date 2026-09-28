@@ -1,7 +1,7 @@
 import { currentActor } from "@/lib/current-actor";
 import { setLocaleCookie } from "@/lib/locale-server";
 import { safeReturnPath } from "@/lib/safe-return-path";
-import { forbidden } from "@/server/errors";
+import { forbidden, validationFailed } from "@/server/errors";
 import {
   isSameOriginRequest,
   jsonOk,
@@ -23,19 +23,30 @@ const preferences = new PreferencesService();
  * page the visitor was on, and that page re-renders in the new direction.
  */
 export const POST = withErrorHandling(async (request: Request) => {
-  const isForm = (request.headers.get("content-type") ?? "").includes(
-    "application/x-www-form-urlencoded",
-  );
-
-  // A form post is exactly what another site's hidden form would send.
-  if (isForm && !isSameOriginRequest(request)) {
+  // Checked for every request, not only form posts: a plain HTML form can
+  // also post `enctype="text/plain"` with a body that parses as JSON. A
+  // native app sends no Origin and is unaffected.
+  if (!isSameOriginRequest(request)) {
     throw forbidden("Cross-site request refused.");
   }
+
+  // The media type exactly, not a substring: "…urlencoded-but-not" is not a
+  // form, and `formData()` would throw on it.
+  const mediaType = (request.headers.get("content-type") ?? "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  const isForm = mediaType === "application/x-www-form-urlencoded";
 
   let body: unknown;
   let returnTo = "/";
   if (isForm) {
-    const form = await request.formData();
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch {
+      throw validationFailed("The form body could not be read.");
+    }
     body = { locale: String(form.get("locale") ?? "") };
     returnTo = safeReturnPath(String(form.get("returnTo") ?? ""));
   } else {

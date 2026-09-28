@@ -106,6 +106,9 @@ Rules encoded and tested (unit and integration):
 - A parent is **not** authorised merely by being a parent. Access requires an
   `active` guardianship or being named on the application.
 - An agent sees only applications assigned to them, not their colleagues'.
+  An assigned agent may also update and move the application, as the state
+  machine's agent rows allow, and only an account with the `agent` role gets
+  that access through the assignment. Nothing assigns agents yet.
 - A school sees applications sent to _its own_ schools, can move them
   through review and offer, and can never edit the applicant's details or
   mark the applicant's own journey steps.

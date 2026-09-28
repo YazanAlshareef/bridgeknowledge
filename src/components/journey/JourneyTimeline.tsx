@@ -20,7 +20,7 @@ import {
   STAGE_LABEL,
   STEP_STATUS_LABEL,
 } from "./journey-labels";
-import { FIELD_CLASS } from "@/components/ui/field";
+import { FIELD_BASE_CLASS, FIELD_CLASS } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 
 export interface JourneyTimelineProps {
@@ -226,8 +226,8 @@ function StageBody({
   if (viewerRole === "school" && APPLICANT_STAGES.has(step.stage)) {
     return (
       <p className="text-ink-muted text-sm">
-        The applicant records this step themselves. The status above is what
-        they have reported.
+        The applicant records this step themselves. Your decisions can open it;
+        only they mark it done.
       </p>
     );
   }
@@ -597,7 +597,7 @@ function VisaStage({
           type="date"
           value={date}
           onChange={(event) => setDate(event.target.value)}
-          className={cn(FIELD_CLASS, "w-auto")}
+          className={cn(FIELD_BASE_CLASS, "px-3 py-2")}
         />
       </div>
       <Button

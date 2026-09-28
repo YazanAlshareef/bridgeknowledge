@@ -38,10 +38,13 @@ traps.
 
 ### Bugs worth knowing about, because the class will recur
 
-- **Open redirect, twice.** `?next=` let `/\evil.example` through, then a
+- **Open redirect, three times.** `?next=` let `/\evil.example` through, then a
   prefix check let "/", a tab, then "/evil.example" through (browsers delete tab, CR and
   LF). `safeReturnPath` now asks the WHATWG URL parser for the origin instead
-  of matching prefixes. Do not go back to string checks.
+  of matching prefixes, and then checks the parser's OUTPUT as well, because
+  removing dot segments turned "/..//evil.example" into "//evil.example" (found
+  by the second review). Do not go back to string checks, and do not drop the
+  output check.
 - **A school could act as the applicant.** It saw, and the server accepted,
   the family's own journey controls, including the simulated flight booking.
   `ApplicationService` had private copies of the access rule that had

@@ -463,9 +463,11 @@ describe("school-side read and write", () => {
       guardedStudentIds: [],
     };
 
-    await expect(service.getById(wrongSchool, applicationId)).rejects.toThrow(
-      AppError,
-    );
+    // "Not found", not merely some error: another school must not learn
+    // that this application exists.
+    await expect(
+      service.getById(wrongSchool, applicationId),
+    ).rejects.toMatchObject({ code: "not_found" });
   });
 
   it("lets a school administrator drive a school-side transition", async () => {

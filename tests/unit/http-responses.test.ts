@@ -65,7 +65,7 @@ describe("isSameOriginRequest", () => {
   it("refuses a post another site's page submitted", () => {
     // Browsers send Origin on every cross-site POST, and a page cannot
     // forge it. This is what stops evil.example flipping a visitor's
-    // language (or anything else) with a hidden auto-submitting form.
+    // language with a hidden auto-submitting form, on the routes that call it.
     expect(
       isSameOriginRequest(
         request({ origin: "https://evil.example", host: "bk.example" }),
@@ -86,6 +86,30 @@ describe("isSameOriginRequest", () => {
         }),
       ),
     ).toBe(true);
+  });
+
+  it("reads the first host when a proxy chain lists several", () => {
+    expect(
+      isSameOriginRequest(
+        request({
+          origin: "https://bk.example",
+          "x-forwarded-host": "bk.example, internal.proxy",
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("treats an explicit default port as the same host", () => {
+    expect(
+      isSameOriginRequest(
+        request({ origin: "https://bk.example", host: "bk.example:443" }),
+      ),
+    ).toBe(true);
+    expect(
+      isSameOriginRequest(
+        request({ origin: "https://bk.example", host: "bk.example:8443" }),
+      ),
+    ).toBe(false);
   });
 
   it("accepts a request with no Origin, which no browser form omits", () => {

@@ -306,6 +306,34 @@ test.describe("the language switch", () => {
     });
     expect(response.status()).toBe(403);
   });
+
+  test("refuses JSON smuggled in a cross-site text/plain form", async ({
+    request,
+  }) => {
+    // A plain HTML form can post `enctype="text/plain"`, and a body shaped
+    // like `{"locale":"x=","locale":"ar"}` parses as JSON. Found in review:
+    // the Origin check only covered urlencoded posts.
+    const response = await request.post("/api/v1/preferences/locale", {
+      headers: {
+        origin: "https://evil.example",
+        "content-type": "text/plain",
+      },
+      data: '{"locale":"x=","locale":"ar"}',
+    });
+    expect(response.status()).toBe(403);
+  });
+
+  test("answers a malformed form body with 422, not 500", async ({
+    request,
+  }) => {
+    const response = await request.post("/api/v1/preferences/locale", {
+      headers: {
+        "content-type": "application/x-www-form-urlencoded-but-not-really",
+      },
+      data: "%%%",
+    });
+    expect(response.status()).toBe(422);
+  });
 });
 
 test.describe("malformed request bodies", () => {

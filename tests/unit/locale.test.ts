@@ -48,11 +48,38 @@ describe("safeReturnPath", () => {
       "/\r/evil.example",
       "/\t\\evil.example",
       "javascript:alert(1)",
+      // Dot segments. The parser's clean-up of "/.." can turn ONE leading
+      // slash into two, so the input's origin is ours but the returned path
+      // is "//evil.example". Found in the second review, and introduced by
+      // the fix for the tab case: the output has to be checked, not only
+      // the input.
+      "/..//evil.example",
+      "/.//evil.example",
+      "/%2e%2e//evil.example",
+      "/..\\\\evil.example",
+      "/a/../..//evil.example",
     ]) {
       expect(
         safeReturnPath(hostile, "/fallback"),
         JSON.stringify(hostile),
       ).toBe("/fallback");
+    }
+  });
+
+  it("only ever returns a path that stays on this site", () => {
+    // Whatever comes back is followed by a browser, so check it the way a
+    // browser would read it.
+    for (const candidate of [
+      "/..//evil.example",
+      "/./../.././/evil.example",
+      "/schools/../dashboard",
+      "/%2F%2Fevil.example",
+    ]) {
+      const result = safeReturnPath(candidate, "/fallback");
+      expect(
+        new URL(result, "https://bk.example").origin,
+        JSON.stringify(candidate),
+      ).toBe("https://bk.example");
     }
   });
 

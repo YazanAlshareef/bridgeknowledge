@@ -75,12 +75,20 @@ export function isSameOriginRequest(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (origin === null) return true;
 
-  const host =
-    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  // A proxy chain may list several hosts; the first is the one the browser
+  // asked for.
+  const host = (
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host")
+  )
+    ?.split(",")[0]
+    ?.trim();
   if (!host) return false;
 
   try {
-    return new URL(origin).host === host;
+    const from = new URL(origin);
+    // Parsed with the origin's own scheme, so "bk.example:443" and
+    // "bk.example" compare equal for https, as they are the same host.
+    return new URL(`${from.protocol}//${host}`).host === from.host;
   } catch {
     // "null" (a sandboxed or file:// page) and anything else unparseable.
     return false;

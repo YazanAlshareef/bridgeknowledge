@@ -8,7 +8,7 @@ import type {
   ApplicationMessage,
   MessageSide,
 } from "@/server/services/messaging.service";
-import { FIELD_CLASS } from "@/components/ui/field";
+import { FIELD_BASE_CLASS } from "@/components/ui/field";
 
 /** `createdAt` is a Date from the server render and a string from JSON. */
 type Message = Omit<ApplicationMessage, "createdAt"> & {
@@ -169,7 +169,7 @@ export function MessageThread({
           maxLength={maxLength}
           rows={4}
           required
-          className={cn(FIELD_CLASS, "mt-2 block p-3")}
+          className={cn(FIELD_BASE_CLASS, "mt-2 block w-full p-3")}
         />
         {/* Honest about delivery: nothing emails or notifies the other side
             yet, so the message waits until they open this application. */}

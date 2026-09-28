@@ -38,7 +38,12 @@ export function canAccessApplication(
   const isGuardian =
     actor.role === "parent" &&
     actor.guardedStudentIds.includes(application.studentUserId);
+  // The role check is deliberate: the column names the agent, but only an
+  // agent account gets an agent's access through it. An assigned agent may
+  // read, update and move the application, because acting for the student
+  // is what an agent is for (see the agent rows in application-status.ts).
   const isAssignedAgent =
+    actor.role === "agent" &&
     application.assignedAgentUserId !== null &&
     actor.userId === application.assignedAgentUserId;
   const isSchoolStaff =

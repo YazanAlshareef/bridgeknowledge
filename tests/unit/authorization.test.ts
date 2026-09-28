@@ -174,6 +174,31 @@ describe("canAccessApplication", () => {
     expect(canAccessApplication(otherAgent, application, "read")).toBe(false);
   });
 
+  it("lets the assigned agent act for the student, as the state machine allows", () => {
+    // An agent's job is to apply and follow through on a student's behalf,
+    // and `application-status.ts` lets an agent submit, accept an offer,
+    // withdraw and cancel. So the assigned agent may update and transition.
+    // (Nothing assigns agents yet; this pins the rule for when it ships.)
+    expect(canAccessApplication(assignedAgent, application, "update")).toBe(
+      true,
+    );
+    expect(
+      canAccessApplication(assignedAgent, application, "transition_status"),
+    ).toBe(true);
+    expect(
+      canAccessApplication(otherAgent, application, "transition_status"),
+    ).toBe(false);
+  });
+
+  it("gives agent powers only to an agent account", () => {
+    // Being named in `assigned_agent_user_id` is not enough on its own: a
+    // school or student account that ended up there by mistake must not
+    // gain the agent's access through it.
+    const notAnAgent = user({ userId: AGENT_ID, role: "school" });
+    expect(canAccessApplication(notAnAgent, application, "read")).toBe(false);
+    expect(canAccessApplication(notAnAgent, application, "update")).toBe(false);
+  });
+
   it("lets a verified guardian act for their child", () => {
     expect(canAccessApplication(guardianParent, application, "update")).toBe(
       true,

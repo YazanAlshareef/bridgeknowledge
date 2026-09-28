@@ -19,6 +19,8 @@ const SENTINEL_ORIGIN = "https://return-path.invalid";
  * parser decide the origin closes the whole class: if it does not resolve
  * to our own origin, it is refused.
  *
+ * Both the candidate and the normalised result are checked, because
+ * normalising can itself produce "//" (see the dot-segment note below).
  * The returned path is the parser's normalised form, so it never contains a
  * raw control character that would make the `Location` header invalid.
  */
@@ -38,5 +40,15 @@ export function safeReturnPath(
   }
 
   if (url.origin !== SENTINEL_ORIGIN) return fallback;
-  return `${url.pathname}${url.search}${url.hash}`;
+
+  const path = `${url.pathname}${url.search}${url.hash}`;
+
+  // Check the OUTPUT too. The parser removes dot segments, and that can
+  // turn "/..//evil.example" (our origin, as input) into "//evil.example"
+  // (someone else's, as output). A path is returned only if it resolves back
+  // to our own origin exactly as it will be sent.
+  if (new URL(path, SENTINEL_ORIGIN).origin !== SENTINEL_ORIGIN) {
+    return fallback;
+  }
+  return path;
 }
