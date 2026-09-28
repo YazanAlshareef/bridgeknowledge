@@ -84,7 +84,9 @@ unverifiable social proof, and the photography is theirs.
 `POST /api/v1/preferences/locale`. The route takes JSON (what an app would
 send) or a plain form post (the header toggle, which then works without
 JavaScript). For a signed-in user the choice is also written to
-`users.preferred_locale`. With no cookie, a browser whose first
+`users.preferred_locale`, which registration fills with the language the
+visitor was using and sign-in copies back into the cookie, so the language
+follows the account to a new browser. With no cookie, a browser whose first
 `Accept-Language` is Arabic gets Arabic, and everything else gets English.
 The choice lives in one pure function, `resolveLocale` in
 `src/server/domain/locale.ts`. The root layout sets `<html lang dir>` from

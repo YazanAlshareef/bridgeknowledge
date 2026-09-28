@@ -60,17 +60,14 @@ Only a person can do these, and several block launch.
    application page, auth. The pattern is `home-copy.ts` (typed
    `Record<Locale, …>`); remove each page's `lang="en" dir="ltr"` as it is
    translated.
-7. **Language follows the account.** `users.preferred_locale` is written
-   when a signed-in user switches language, but nothing reads it back at
-   sign-in; the cookie alone decides. Set the cookie from it on login.
-8. **Mark-as-read for messages**, and unread counts on both dashboards.
+7. **Mark-as-read for messages**, and unread counts on both dashboards.
    `conversation_participants.last_read_at` is written on send only.
-9. **Document upload** (passport, offer letter). Needs a storage provider
+8. **Document upload** (passport, offer letter). Needs a storage provider
    decision (D-0007) and the access log that already exists in the schema.
-10. **Promotion code redemption.** Schema exists; no logic.
-11. **Admin moderation**: listings, school claims (D-0018 is unverified by
+9. **Promotion code redemption.** Schema exists; no logic.
+10. **Admin moderation**: listings, school claims (D-0018 is unverified by
     design for the pilot), accounts.
-12. **School self-service**: editing their own courses and prices.
+11. **School self-service**: editing their own courses and prices.
 
 ---
 

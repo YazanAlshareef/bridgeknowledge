@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 
+import { serverEnv } from "@/lib/env";
 import type { Locale } from "@/lib/locale";
 import { LOCALE_COOKIE, resolveLocale } from "@/server/domain/locale";
 
@@ -16,4 +17,25 @@ export async function currentLocale(): Promise<Locale> {
     store.get(LOCALE_COOKIE)?.value,
     requestHeaders.get("accept-language"),
   );
+}
+
+/** A year: a language choice is not something to re-ask about monthly. */
+const LOCALE_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
+
+/**
+ * Remember a language choice in this browser.
+ *
+ * Called by the language switch, and at sign-in and registration so the
+ * account's language follows it to a new browser. One place for the cookie's
+ * flags, so the three callers cannot disagree about them.
+ */
+export async function setLocaleCookie(locale: Locale): Promise<void> {
+  const store = await cookies();
+  store.set(LOCALE_COOKIE, locale, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: serverEnv().NODE_ENV === "production",
+    path: "/",
+    maxAge: LOCALE_COOKIE_MAX_AGE_S,
+  });
 }

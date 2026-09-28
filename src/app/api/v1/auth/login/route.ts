@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { setLocaleCookie } from "@/lib/locale-server";
 import {
   SESSION_COOKIE,
   sessionCookieOptions,
@@ -27,6 +28,8 @@ export const POST = withErrorHandling(async (request: Request) => {
     session.token,
     sessionCookieOptions(session.expiresAt.getTime() - Date.now()),
   );
+  // The account's language, so it follows the account to this browser.
+  await setLocaleCookie(session.preferredLocale);
 
   return jsonOk({ userId: session.userId, role: session.role });
 });

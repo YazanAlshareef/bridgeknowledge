@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { currentLocale, setLocaleCookie } from "@/lib/locale-server";
 import {
   SESSION_COOKIE,
   sessionCookieOptions,
@@ -16,7 +17,15 @@ export const dynamic = "force-dynamic";
 const auth = new AuthService();
 
 export const POST = withErrorHandling(async (request: Request) => {
-  const session = await auth.register(await readJsonBody(request));
+  // Record the language the visitor is using as the account's language,
+  // unless the client chose one. Without this every account was stored as
+  // English, including ones created on the Arabic site.
+  const body = await readJsonBody(request);
+  const session = await auth.register(
+    body !== null && typeof body === "object" && !("preferredLocale" in body)
+      ? { ...body, preferredLocale: await currentLocale() }
+      : body,
+  );
 
   const store = await cookies();
   store.set(
@@ -24,6 +33,8 @@ export const POST = withErrorHandling(async (request: Request) => {
     session.token,
     sessionCookieOptions(session.expiresAt.getTime() - Date.now()),
   );
+  // The account's language, so it follows the account to this browser.
+  await setLocaleCookie(session.preferredLocale);
 
   // The token is set as an httpOnly cookie and deliberately NOT echoed in the
   // body: a token in a JSON response is a token script can read, which is the

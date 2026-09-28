@@ -128,6 +128,35 @@ describe("registration", () => {
   });
 });
 
+describe("the account's language", () => {
+  it("is returned at sign-in, so it can follow the account", async () => {
+    // The route sets the locale cookie from this. Before, the column was
+    // written by the language switch and read by nothing.
+    const email = emailFor("locale");
+    const registered = await auth.register({
+      email,
+      password: "a long enough password",
+      role: "student",
+      firstName: "Test",
+      lastName: "Student",
+      preferredLocale: "ar",
+    });
+    created.push(registered.userId);
+    expect(registered.preferredLocale).toBe("ar");
+
+    const signedIn = await auth.signIn({
+      email,
+      password: "a long enough password",
+    });
+    expect(signedIn.preferredLocale).toBe("ar");
+  });
+
+  it("defaults to English when none was given", async () => {
+    const session = await register(emailFor("locale-default"));
+    expect(session.preferredLocale).toBe("en");
+  });
+});
+
 describe("sign-in", () => {
   it("accepts the right password", async () => {
     const email = emailFor("signin");

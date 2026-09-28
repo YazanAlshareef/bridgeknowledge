@@ -1,9 +1,6 @@
-import { cookies } from "next/headers";
-
 import { currentActor } from "@/lib/current-actor";
-import { serverEnv } from "@/lib/env";
+import { setLocaleCookie } from "@/lib/locale-server";
 import { safeReturnPath } from "@/lib/safe-return-path";
-import { LOCALE_COOKIE } from "@/server/domain/locale";
 import { forbidden } from "@/server/errors";
 import {
   isSameOriginRequest,
@@ -16,9 +13,6 @@ import { PreferencesService } from "@/server/services/preferences.service";
 export const dynamic = "force-dynamic";
 
 const preferences = new PreferencesService();
-
-/** A year: a language choice is not something to re-ask about monthly. */
-const LOCALE_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
 
 /**
  * Set the visitor's language.
@@ -50,14 +44,7 @@ export const POST = withErrorHandling(async (request: Request) => {
 
   const locale = await preferences.setLocale(await currentActor(), body);
 
-  const store = await cookies();
-  store.set(LOCALE_COOKIE, locale, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: serverEnv().NODE_ENV === "production",
-    path: "/",
-    maxAge: LOCALE_COOKIE_MAX_AGE_S,
-  });
+  await setLocaleCookie(locale);
 
   if (isForm) {
     return new Response(null, {

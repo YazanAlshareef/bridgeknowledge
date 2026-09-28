@@ -36,6 +36,7 @@ import {
   unauthenticated,
   validationFailed,
 } from "@/server/errors";
+import { LOCALES, type ProductLocale } from "@/server/domain/locale";
 
 /**
  * Registration and sign-in.
@@ -67,7 +68,7 @@ const registerSchema = z
     role: z.enum(PUBLIC_REGISTRATION_ROLES),
     firstName: nameSchema,
     lastName: nameSchema,
-    preferredLocale: z.enum(["en", "ar"]).default("en"),
+    preferredLocale: z.enum(LOCALES).default("en"),
     /**
      * Required, and ONLY meaningful, when role is "school".
      *
@@ -104,6 +105,11 @@ export interface SignedInSession {
   expiresAt: Date;
   userId: string;
   role: UserRole;
+  /**
+   * The account's language. The route sets the locale cookie from it, so
+   * the language follows the account to a new browser (D-0019).
+   */
+  preferredLocale: ProductLocale;
 }
 
 /**
@@ -194,7 +200,10 @@ export class AuthService {
       return user;
     });
 
-    return this.issueSession(created.id, created.role);
+    return {
+      ...(await this.issueSession(created.id, created.role)),
+      preferredLocale: parsed.preferredLocale,
+    };
   }
 
   /** Verify a password and start a session. */
@@ -210,6 +219,7 @@ export class AuthService {
         role: users.role,
         status: users.status,
         deletedAt: users.deletedAt,
+        preferredLocale: users.preferredLocale,
         passwordHash: userCredentials.passwordHash,
       })
       .from(users)
@@ -256,7 +266,12 @@ export class AuthService {
         .where(eq(userCredentials.userId, account.id));
     }
 
-    return this.issueSession(account.id, account.role, userAgent);
+    return {
+      ...(await this.issueSession(account.id, account.role, userAgent)),
+      // The column is free text in the database; anything unexpected reads
+      // as English rather than failing the sign-in.
+      preferredLocale: account.preferredLocale === "ar" ? "ar" : "en",
+    };
   }
 
   /**
@@ -344,7 +359,7 @@ export class AuthService {
     userId: string,
     role: UserRole,
     userAgent?: string,
-  ): Promise<SignedInSession> {
+  ): Promise<Omit<SignedInSession, "preferredLocale">> {
     const token = createSessionToken();
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 

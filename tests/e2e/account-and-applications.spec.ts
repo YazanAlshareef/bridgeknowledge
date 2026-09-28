@@ -133,3 +133,38 @@ test.describe("registration through to an application", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("the account's language", () => {
+  test("comes back at sign-in, even after this browser switched away", async ({
+    page,
+  }) => {
+    const email = uniqueEmail();
+
+    // Register while browsing in Arabic: that becomes the account's language.
+    await page.goto("/");
+    await page.getByRole("button", { name: "عربي" }).click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+
+    await page.goto("/register");
+    await page.getByLabel("First name").fill("Layla");
+    await page.getByLabel("Last name").fill("Test");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill("a long enough password");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.waitForURL(/\/dashboard/);
+
+    // Sign out, and switch this browser to English.
+    await page.getByRole("button", { name: "تسجيل الخروج" }).click();
+    await page.waitForURL("/");
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+
+    // Signing in restores the account's language.
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill("a long enough password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL(/\/dashboard/);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  });
+});
