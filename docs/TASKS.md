@@ -56,8 +56,8 @@ Only a person can do these, and several block launch.
 5. **Bearer tokens for the mobile app.** The API is cookie-only.
    `src/server/auth/request.ts` is the one place to add an `Authorization`
    header read.
-6. **Arabic for the remaining pages**: search, school detail, dashboards,
-   application page, auth. The pattern is `home-copy.ts` (typed
+6. **Arabic for the remaining pages**: the two dashboards and the
+   application page (including the journey timeline and flight demo). The pattern is `home-copy.ts` (typed
    `Record<Locale, …>`); remove each page's `lang="en" dir="ltr"` as it is
    translated.
 7. **Mark-as-read for messages**, and unread counts on both dashboards.
@@ -68,6 +68,10 @@ Only a person can do these, and several block launch.
 10. **Admin moderation**: listings, school claims (D-0018 is unverified by
     design for the pilot), accounts.
 11. **School self-service**: editing their own courses and prices.
+12. **The school picker at registration lists only the first 50 schools**
+    (the search page-size cap). Past 50 listings a school cannot be
+    claimed. Replace it with a search-as-you-type field backed by
+    `GET /api/v1/schools?name=`.
 
 ---
 

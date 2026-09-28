@@ -110,7 +110,7 @@ it.
 
 - Translation is page by page. A page not yet translated marks its own
   `<main lang="en" dir="ltr">`, so English text never renders right-aligned
-  inside an Arabic page. Translated so far: the homepage, header, footer, `/compare`, `/schools` and `/schools/[slug]`.
+  inside an Arabic page. Translated so far: the homepage, header, footer, `/compare`, `/schools`, `/schools/[slug]`, `/login` and `/register`.
 - Copy lives in typed per-surface dictionaries (`home-copy.ts`,
   `site-copy.ts`) checked with `satisfies Record<Locale, …>`, so a string
   without its Arabic partner fails `pnpm typecheck`.

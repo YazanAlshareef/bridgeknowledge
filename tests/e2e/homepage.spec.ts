@@ -118,15 +118,41 @@ test.describe("public homepage", () => {
   test("keeps an untranslated page left-to-right inside an Arabic site", async ({
     page,
   }) => {
-    // The sign-in page is still English-only. Its content must not render
+    // The dashboard is still English-only. Its content must not render
     // right-aligned just because the chrome around it is Arabic.
-    await page.goto("/");
+    await page.goto("/register");
+    await page.getByLabel("First name").fill("Ltr");
+    await page.getByLabel("Last name").fill("Check");
+    await page
+      .getByLabel("Email")
+      .fill(
+        `e2e-ltr-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`,
+      );
+    await page.getByLabel("Password").fill("a long enough password");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.waitForURL(/\/dashboard/);
+
     await page.getByRole("button", { name: "عربي" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-
-    await page.goto("/login");
     await expect(page.locator("main")).toHaveAttribute("dir", "ltr");
     await expect(page.locator("main")).toHaveAttribute("lang", "en");
+  });
+
+  test("signs in and registers in Arabic", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "عربي" }).click();
+
+    await page.goto("/login");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "تسجيل الدخول",
+    );
+    await page.getByLabel("البريد الإلكتروني").fill("nobody@example.test");
+    await page.getByLabel("كلمة المرور").fill("not the password");
+    await page.getByRole("button", { name: "سجّل الدخول" }).click();
+    // The server answers in English; the page shows the Arabic for its code.
+    await expect(
+      page.getByRole("alert").filter({ hasText: /غير صحيحة/ }),
+    ).toBeVisible();
   });
 
   test("opens the destination explorer on a chosen country", async ({

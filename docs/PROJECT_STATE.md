@@ -41,7 +41,7 @@ there was never a competing architecture.
 | `/dashboard`          | Applicant's applications and saved schools. A school account is redirected to `/school`. English only. |
 | `/school`             | School's applications, grouped by status. English only.                                                |
 | `/applications/[id]`  | Quote, nine-stage journey, status actions, message thread. English only.                               |
-| `/login`, `/register` | English only.                                                                                          |
+| `/login`, `/register` | English and Arabic.                                                                                    |
 
 The header and footer are translated. A page not yet translated marks its
 `<main lang="en" dir="ltr">`, so it stays readable inside an Arabic site
@@ -124,7 +124,7 @@ Honest gaps a new developer should know before promising anything:
   every instance counts separately. It needs a shared store before launch.
 - **Row-level security** is planned, not implemented (D-0008). All access
   control is in the service layer.
-- **Arabic** covers the public pages (home, search, school detail) and compare. Signed-in pages and auth are English only.
+- **Arabic** covers the public pages, sign-in, registration and compare. The dashboards and the application page are English only.
 - **Photos** are labelled placeholders. There is no real school imagery.
 
 ## Deploying

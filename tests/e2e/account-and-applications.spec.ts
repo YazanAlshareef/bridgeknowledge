@@ -145,12 +145,13 @@ test.describe("the account's language", () => {
     await page.getByRole("button", { name: "عربي" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 
+    // The registration page is in Arabic too, so the labels are Arabic.
     await page.goto("/register");
-    await page.getByLabel("First name").fill("Layla");
-    await page.getByLabel("Last name").fill("Test");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill("a long enough password");
-    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByLabel("الاسم الأول").fill("Layla");
+    await page.getByLabel("اسم العائلة").fill("Test");
+    await page.getByLabel("البريد الإلكتروني").fill(email);
+    await page.getByLabel("كلمة المرور").fill("a long enough password");
+    await page.getByRole("button", { name: "أنشئ الحساب" }).click();
     await page.waitForURL(/\/dashboard/);
 
     // Sign out, and switch this browser to English.
