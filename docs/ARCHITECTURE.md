@@ -99,9 +99,10 @@ Three reasons:
 questions ("is this parent a verified guardian of this student?") are answered
 without a second query inside every predicate.
 
-> **Not built yet:** nothing currently constructs a `user` actor from a
-> request, because authentication is not implemented. The type, the predicates
-> and their tests exist; the request-to-actor step does not.
+A request becomes an `Actor` in exactly one place,
+`AuthService.actorFromToken()`. Pages reach it through `currentActor()`
+(`src/lib/current-actor.ts`, which reads `next/headers`); nothing else parses
+a credential.
 
 ## Frontend architecture
 
@@ -113,7 +114,10 @@ without a second query inside every predicate.
 - Reusable primitives live in `src/components/ui/`.
 - No webfont is loaded. The system font stack includes Arabic fallbacks, and
   the build does not depend on a network fetch.
-- Arabic / RTL is anticipated (`dir` on `<html>`) but not implemented.
+- Arabic and right-to-left (D-0019): the root layout sets `<html lang dir>`
+  from a `bk_locale` cookie. Translated pages take a `locale` prop and keep
+  copy in a typed `Record<Locale, …>`; untranslated pages mark their own
+  `<main lang="en" dir="ltr">`.
 
 ## Backend architecture
 
@@ -169,81 +173,53 @@ Full entity documentation: `docs/DATABASE.md`.
 
 ## Authentication
 
-**Provider chosen, not yet implemented.** Ratified in `docs/DECISIONS.md`
-**D-0011**: **Better Auth**, self-hosted, storing identity in our own Postgres
-via the existing Drizzle adapter.
+**Implemented, first-party.** `docs/DECISIONS.md` **D-0017** supersedes the
+Better Auth choice in D-0011; read D-0017 for why.
 
 Not Clerk, Auth0, Supabase Auth, Firebase or Cognito — each holds identity
-outside our database with no Saudi region, which would make the deferred
-residency decision (D-0012) irreversible.
-
-### Why self-hosted
-
-Three requirements pointed the same way:
-
-- The credential must work for **native Android and iOS**, not only a browser
-  cookie. `@better-auth/expo` stores the session token in `expo-secure-store`
-  and a bearer plugin serves non-browser clients.
-- Identity data must be **movable**, because whether we ever host in-Kingdom is
-  an open question. Data in our own Postgres makes residency a hosting choice.
-- The **exit cost must stay low**. If Better Auth disappoints we still own the
-  tables; migrating off a managed provider means migrating credentials, which
-  is often impossible.
+outside our database with no Saudi region, which would make the residency
+posture (D-0012) hard to change. Everything lives in our own Postgres.
 
 ### Credential model
 
-Sessions are **database-backed and revocable**. We deliberately do not begin
-with long-lived stateless JWTs: a platform holding minors' passport scans must
-be able to terminate a session immediately, and a stateless token cannot be
-revoked before it expires.
-
-Short-lived JWTs with a JWKS endpoint remain available as a later optimisation
-if read throughput justifies it. That would be its own decision record, not a
-starting assumption.
+- Passwords: scrypt from `node:crypto`, cost parameters stored with each hash
+  (`src/server/auth/password.ts`), in `user_credentials`. `users` holds no
+  credential.
+- Sessions: an opaque random token in an `HttpOnly`, `SameSite=Lax` cookie
+  (`Secure` in production). Only its SHA-256 hash is stored, in `sessions`,
+  with an expiry (30 days) and a `revoked_at`. Sessions are database-backed
+  and revocable on purpose: a platform holding minors' data must be able to
+  end a session immediately, which a stateless JWT cannot.
 
 ### Server-side verification
 
-One function, `actorFromRequest()` in `src/server/auth/`, is **the only code in
-the system that parses a credential**. No route and no service reads a header
-or a cookie.
-
 ```
 request
-  → read credential      bearer header (native/API) or cookie (browser)
-  → resolve to subject   via Better Auth session handling
-  → load users row       by auth_subject
-  → load scope           schoolIds, guardedStudentIds (ACTIVE guardianships only)
+  → read the session cookie     currentActor() for pages,
+                                sessionTokenFromRequest() for route handlers
+  → AuthService.actorFromToken  hash, look up an unexpired, unrevoked session
+  → load the user               and their scope: schoolIds,
+                                guardedStudentIds (ACTIVE guardianships only)
   → Actor
 ```
 
-Any failure returns the anonymous actor. Never a partially populated one.
+Any failure returns the anonymous actor, never a partially populated one.
 
-This is the missing link between the tested authorisation model and a real
-request — everything else in `src/server/auth/` already exists.
+### Not built
 
-### Schema
+- A bearer token for native apps. The API is cookie-only; the place to add
+  an `Authorization` header read is `src/server/auth/request.ts`.
+- Email verification and password reset (need an email provider).
+- Shared rate limiting (sign-in is limited in memory, per process).
 
-`users.auth_subject` (nullable, uniquely indexed) holds the Better Auth user
-id. There is deliberately **no password hash column** in `users`: Better Auth
-owns its own tables through its Drizzle adapter, generated into migrations like
-any other schema change.
-
-`users` stays the application's identity record; Better Auth's tables are the
-credential store. They join on `auth_subject` and nothing else.
-
-### Not yet validated here
-
-No Better Auth code exists in this repository. The Drizzle adapter, bearer
-plugin and Expo integration are documented capabilities verified against the
-npm registry — not yet proven in our codebase. The first implementation task is
-a spike proving the token round-trip.
+`users.auth_subject` is a leftover from the Better Auth plan and is unused.
 
 ## Authorisation
 
 Enforced server-side, in two layers:
 
 1. **Application layer** — pure predicates in `src/server/auth/`, unit tested,
-   fed by the `Actor` that `actorFromRequest()` builds.
+   fed by the `Actor` that `AuthService.actorFromToken()` builds.
    `canAccessStudent`, `canAdministerSchool`, `canAccessApplication`, plus the
    status-transition rules in `src/server/domain/application-status.ts`.
 2. **Database layer** — constraints today; row-level security is planned but
@@ -282,8 +258,10 @@ government approvals, and no copy may imply otherwise.
 
 ## Deployment
 
-**Nothing is deployed.** No hosting account, domain or production database.
-Platform choice remains open (D-0009).
+The human developer has a Vercel project for this repository. It has no
+production domain yet, and it needs `DATABASE_URL` pointing at a Postgres 15+
+database (steps in `README.md`). D-0009, the formal hosting decision, is
+still open; Vercel is where it runs today, not a ratified choice.
 
 ### Data residency posture (D-0012)
 

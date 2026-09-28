@@ -1,6 +1,6 @@
 # Security
 
-Last reviewed: 2026-09-23
+Last reviewed: 2026-09-28
 
 This document separates **what is implemented** from **what is required but
 not yet built**. Treat the "not built" sections as open risk, not as
@@ -8,24 +8,24 @@ description.
 
 ## Current security posture — honest summary
 
-| Area                           | State                                               |
-| ------------------------------ | --------------------------------------------------- |
-| Secret handling                | Implemented and enforced                            |
-| Environment validation         | Implemented                                         |
-| Authorisation model            | Designed, unit tested, **not wired to any request** |
-| Database integrity constraints | Implemented                                         |
-| Error leakage protection       | Implemented                                         |
-| Authentication                 | Provider chosen (D-0011); **not built**             |
-| Session management             | **Not built**                                       |
-| Rate limiting                  | **Not built**                                       |
-| File upload handling           | **Not built**                                       |
-| Row-level security             | **Not built**                                       |
-| Audit logging                  | Tables exist; **nothing writes to them yet**        |
-| CSRF protection                | **Not built** (no state-changing endpoints yet)     |
-| Security headers               | Partial — CSP still missing                         |
-
-There is currently no authentication, so there is also no authenticated attack
-surface. That changes the moment auth lands, and these gaps must close with it.
+| Area                           | State                                                                                     |
+| ------------------------------ | ----------------------------------------------------------------------------------------- |
+| Secret handling                | Implemented and enforced                                                                  |
+| Environment validation         | Implemented                                                                               |
+| Authentication                 | Implemented, first-party (D-0017)                                                         |
+| Session management             | Implemented: hashed tokens in Postgres, revocable, 30-day expiry                          |
+| Authorisation                  | Implemented on every route, against the `Actor`                                           |
+| Database integrity constraints | Implemented                                                                               |
+| Error leakage protection       | Implemented; malformed input is a 4xx, never a 500                                        |
+| Input validation               | Zod in every service                                                                      |
+| Rate limiting                  | **Sign-in only, in memory per process.** Registration, messaging and search have none     |
+| Email verification             | **Not built.** Accounts are `active` on registration                                      |
+| School account verification    | **Not built** (D-0018). Unverified accounts can message applicants as the school (D-0020) |
+| File upload handling           | **Not built** (no uploads exist)                                                          |
+| Row-level security             | **Not built** (D-0008)                                                                    |
+| Audit logging                  | Status changes recorded in `application_status_events`; `document_access_log` unused      |
+| CSRF                           | `SameSite=Lax` session cookie; Origin check on the one sessionless form route             |
+| Security headers               | Partial: CSP and HSTS still missing                                                       |
 
 ## Secrets
 
@@ -53,35 +53,35 @@ Rules for everyone:
 
 ## Authentication
 
-**Provider chosen, not built.** `docs/DECISIONS.md` **D-0011** — Better Auth,
-self-hosted on our own Postgres.
+**Implemented, first-party** (`docs/DECISIONS.md` **D-0017**, which
+supersedes the Better Auth choice in D-0011).
 
-Security consequences of self-hosting, stated plainly: no managed provider is
-absorbing credential-stuffing traffic on our behalf, and we own rate limiting,
-brute-force protection, secret rotation and deployment hardening. **Rate
-limiting on sign-in, registration and password reset must ship _with_
-authentication, not after it.**
+- Passwords hashed with scrypt from `node:crypto`, cost parameters stored
+  with each hash (`src/server/auth/password.ts`), in `user_credentials`,
+  never in `users`.
+- Sessions are opaque random tokens. Only a SHA-256 hash is stored, so a
+  database leak does not yield usable sessions. Each session can be revoked
+  (`signOut`, `signOutEverywhere`) and expires after 30 days.
+- The cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
+- `AuthService.actorFromToken()` is the only place a request becomes an
+  `Actor`.
+- `admin` cannot be registered publicly.
 
-Sessions are database-backed and revocable by design. We deliberately do not
-start with long-lived stateless JWTs: a platform holding minors' passport scans
-must be able to terminate a session immediately, and a stateless token cannot
-be revoked before it expires.
+Open, and each is a launch blocker:
 
-Requirements for whatever is chosen:
-
-- Credentials are never stored in `users`. The table holds only
-  `auth_subject`, an opaque provider identifier. No password hash column
-  exists; do not add one without an explicit decision.
-- Sessions must be revocable server-side.
-- Session cookies: `HttpOnly`, `Secure`, `SameSite=Lax` minimum.
-- Email verification before an account reaches `active`.
-- The credential format must work for a native mobile client, not only a
-  browser cookie.
-- Brute-force protection on sign-in, with lockout or progressive delay.
+- **Rate limiting is sign-in only, and in memory.** Eight attempts per email
+  per ten minutes, per process. On serverless hosting each instance counts
+  separately, so the real limit is higher. Move it to a shared store and
+  extend it to registration.
+- **No email verification.** Accounts are `active` immediately. Needs the
+  transactional email provider (`docs/TASKS.md`).
+- **No password reset.** Same dependency.
+- **Cookie only.** A native app needs a bearer token read in
+  `src/server/auth/request.ts`.
 
 ## Authorisation
 
-**Designed and unit tested. Not yet reachable from a request.**
+**Implemented and enforced on every route**, in the service layer.
 
 Principles:
 
@@ -89,22 +89,36 @@ Principles:
    presentation. Every service re-checks.
 2. **Authorisation questions are answered in one place**
    (`src/server/auth/`), so a new surface cannot invent a looser rule.
+   `canAccessApplication` is the one rule for applications, and messaging
+   uses it too. A private copy of it in `ApplicationService` had drifted and
+   let a school act as the applicant; it was removed (2026-09-28).
 3. **Services take an `Actor` explicitly.** There is no ambient current user,
    which makes it impossible to write a service that forgot to consider who is
    calling it.
 4. **Least privilege.** `admin` is internal only and is excluded from public
    registration roles.
+5. **"Not found", not "forbidden", to a stranger.** Someone who may not read
+   an application is told it does not exist, so a guessed id cannot confirm
+   that one does.
 
-Rules already encoded and tested:
+Rules encoded and tested (unit and integration):
 
 - A parent is **not** authorised merely by being a parent. Access requires an
   `active` guardianship or being named on the application.
 - An agent sees only applications assigned to them, not their colleagues'.
-- A school sees applications sent to _its own_ schools, and can never edit the
-  applicant's own profile data.
+- A school sees applications sent to _its own_ schools, can move them
+  through review and offer, and can never edit the applicant's details or
+  mark the applicant's own journey steps.
 - Application status transitions are constrained by both state and role: a
   student cannot issue their own offer; a school cannot accept one on the
   applicant's behalf.
+- A message thread is readable and writable by exactly those who may read
+  the application (D-0020).
+
+Known weakness: **school accounts are self-claimed** (D-0018). Anyone can
+claim a published school and then read its applications and message its
+applicants under its name. Applicants see a payment-safety warning. Claim
+verification is the first item in `docs/TASKS.md`.
 
 ## Sensitive documents
 
@@ -140,19 +154,24 @@ strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and a
   (`withErrorHandling` in `src/server/http/responses.ts`).
 - Error codes map to status codes in exactly one file.
 
+- Every service validates its input with a strict Zod schema; unknown
+  fields are refused, not ignored.
+- Request bodies are read with `readJsonBody`: malformed JSON is a 422.
+- Redirect targets from the query string go through `safeReturnPath`, which
+  resolves them with the WHATWG URL parser and refuses any other origin.
+- The one route that acts on a sessionless form post (the language switch)
+  checks `Origin` (`isSameOriginRequest`).
+- The search endpoint caps page size at 50.
+
 Required, not built:
 
-- Input validation with Zod on every route that accepts a body or parameters.
-  (Zod is installed and used for env; no request schemas exist yet.)
-- Rate limiting — sign-in, registration, password reset, document upload,
-  messaging and search all need it.
-- CSRF protection for cookie-authenticated state-changing requests.
+- Shared rate limiting on registration, messaging and search.
 - **Content-Security-Policy.** Not set. Next.js needs a per-request nonce for
   inline scripts, so a correct CSP belongs in middleware. It was left out
   rather than added as a broken directive that gives false assurance.
 - `Strict-Transport-Security` — belongs at the edge/host, once deployed.
-- Pagination limits on every list endpoint, so a client cannot request the
-  entire table.
+- Pagination on the applicant and school application lists, and on the
+  shortlist. They return every row for their owner today.
 
 ## Database security
 

@@ -144,7 +144,16 @@ RTL; directional ones always do.
 
 - `Container` — standard page gutter and max width.
 - `Button` — `primary` / `secondary` variants.
-- `SiteHeader` — server component; renders the signed-in state on first paint.
+- `SiteHeader` — server component; renders the signed-in state on first
+  paint. Destinations and Courses menus built from `DestinationsService`, so
+  they only offer what the catalogue has. Native `<details>` menus, enhanced
+  by `NavMenus` (one open at a time, Escape and outside-click close).
+- `SiteFooter` — site links and the compliance line, in both languages.
+- `LocaleToggle` — a form POST to `/api/v1/preferences/locale`, so it works
+  without JavaScript. Labelled in the language it switches to.
+- `site-copy.ts` — header and footer strings, `Record<Locale, …>`.
+- `field.ts` — `FIELD_CLASS` and `LABEL_CLASS` for every text input, select
+  and textarea. 16px on phones, because iOS zooms on smaller fields.
 - `SignOutButton` — a POST, deliberately not a link (signing out mutates
   state; a GET that mutates can be triggered by prefetch).
 
@@ -162,7 +171,19 @@ sees a session token, since the server sets an httpOnly cookie).
 application from the server rather than patching local state — an optimistic
 edit could drift from the audit trail in `application_status_events`),
 `FlightBookingDemo` (a deterministic, clearly-labelled simulated flight
-search — see its file comment before extending it), `journey-labels.ts`.
+search — see its file comment before extending it), `journey-labels.ts`
+(stage copy, and `APPLICATION_STATUS_LABEL` for both audiences).
+
+`src/components/home/` — the homepage sections, each a server component
+taking `locale`: `HeroSearch` (GET form, works without JavaScript),
+`StatsRow` (counted, never rounded up), `CourseTypeGrid`,
+`DestinationExplorer` (country tabs are links with `aria-current`),
+`WhySection`, `HowItWorks`, `Faq` (native `<details>`), `ClosingCta`. All copy
+is in `home-copy.ts`.
+
+`src/components/journey/MessageThread` — the applicant ↔ school thread.
+Times render on the client (the server cannot know the reader's time zone),
+and applicants always see the payment-safety warning (D-0020).
 
 `src/components/visual/` — `Reveal`, `HeroVisual` / `hero-canvas.tsx` (a
 hand-written WebGL panel, dynamically imported, desktop and full-motion only,
