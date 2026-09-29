@@ -106,19 +106,33 @@ export default async function SchoolDetailPage({ params }: Props) {
           .filter(
             (link) => link.viewerIs === "guardian" && link.status === "active",
           )
-          .map((link) => ({
-            id: link.otherParty.userId,
-            name: link.otherParty.name ?? link.otherParty.email,
-          }))
+          .flatMap((link) =>
+            // Active links always carry the id; the guard is for the type.
+            link.otherParty.userId
+              ? [
+                  {
+                    id: link.otherParty.userId,
+                    name: link.otherParty.name ?? link.otherParty.email,
+                  },
+                ]
+              : [],
+          )
       : actor.kind === "user" && actor.role === "agent"
         ? (await agentLinks.listForActor(actor))
             .filter(
               (link) => link.viewerIs === "agent" && link.status === "active",
             )
-            .map((link) => ({
-              id: link.otherParty.userId,
-              name: link.otherParty.name ?? link.otherParty.email,
-            }))
+            .flatMap((link) =>
+              // Active links always carry the id; the guard is for the type.
+              link.otherParty.userId
+                ? [
+                    {
+                      id: link.otherParty.userId,
+                      name: link.otherParty.name ?? link.otherParty.email,
+                    },
+                  ]
+                : [],
+            )
         : [];
 
   const saved = signedIn

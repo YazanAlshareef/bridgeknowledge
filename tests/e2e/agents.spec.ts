@@ -77,7 +77,9 @@ test("an agent asks, the student accepts, and the agent applies for them", async
   await expect(page.getByRole("status")).toContainText(
     "they will see your request",
   );
-  await expect(page.getByText("Waiting for them to accept")).toBeVisible();
+  // Nothing is listed until the student accepts: a pending row would tell
+  // the sender that the email belongs to a student.
+  await expect(page.getByText("No links yet.")).toBeVisible();
   await signOut(page);
 
   // The student accepts.

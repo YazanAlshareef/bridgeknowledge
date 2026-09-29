@@ -22,10 +22,12 @@ const COPY = {
     emailLabel: "The student's email address",
     send: "Send request",
     sending: "Sending…",
-    sent: (email: string) =>
-      `If ${email} has a student account, they will see your request next time they sign in.`,
+    // Split around the email, which is rendered isolated (<bdi>) so a
+    // left-to-right address cannot reorder the Arabic sentence around it.
+    sentBefore: "If ",
+    sentAfter:
+      " has a student account, they will see your request next time they sign in. It appears here once they accept.",
     none: "No links yet.",
-    waiting: "Waiting for them to accept",
     active: "Linked",
     wantsToRepresent: "wants to represent you",
     accept: "Accept",
@@ -37,14 +39,14 @@ const COPY = {
     agentLead:
       "اطلب من الطالب يسمح لك تمثّله. أول ما يقبل، تقدر تبدأ طلبات باسمه من صفحة أي معهد. وتشوف بس الطلبات اللي بدأتها أنت، مو باقي طلباته.",
     studentLead:
-      "المستشار أو الوكالة يقدر يطلب يمثّلك. إذا قبلت، يقدر يبدأ طلبات باسمك ويتابع الطلبات اللي بدأها. وتقدر تشيله متى ما تبي، ويفقد الوصول على طول.",
+      "المستشار أو الوكالة يقدر يطلب يمثّلك. إذا قبلت، يقدر يبدأ طلبات باسمك ويتابع الطلبات اللي بدأها. وتقدر تشيله متى ما تبي، وما يقدر يشوفها بعدها.",
     emailLabel: "البريد الإلكتروني للطالب",
     send: "أرسل الطلب",
     sending: "جاري الإرسال…",
-    sent: (email: string) =>
-      `إذا كان عند ${email} حساب طالب، بيشوف طلبك أول ما يسجّل دخوله.`,
+    sentBefore: "إذا كان عند ",
+    sentAfter:
+      " حساب طالب، بيشوف طلبك أول ما يسجّل دخوله، ويظهر هنا أول ما يوافق.",
     none: "ما فيه ربط للحين.",
-    waiting: "بانتظار موافقته",
     active: "مربوط",
     wantsToRepresent: "يبي يمثّلك",
     accept: "اقبل",
@@ -118,7 +120,7 @@ export function AgentLinks({
             event.preventDefault();
             const sentTo = email.trim();
             void call("/api/v1/agent-links", { studentEmail: sentTo }, () => {
-              setNotice(copy.sent(sentTo));
+              setNotice(sentTo);
               setEmail("");
             });
           }}
@@ -145,7 +147,9 @@ export function AgentLinks({
 
       {notice && (
         <p role="status" className="text-ink mt-3 text-sm">
-          {notice}
+          {copy.sentBefore}
+          <bdi>{notice}</bdi>
+          {copy.sentAfter}
         </p>
       )}
       {error && (
@@ -177,10 +181,13 @@ export function AgentLinks({
                   {link.otherParty.agencyName && (
                     <>
                       <bdi>{link.otherParty.agencyName}</bdi>
-                      <span aria-hidden="true"> · </span>
+                      {link.status === "active" && (
+                        <span aria-hidden="true"> · </span>
+                      )}
                     </>
                   )}
-                  {link.status === "active" ? copy.active : copy.waiting}
+                  {/* A pending request says so in the line above. */}
+                  {link.status === "active" && copy.active}
                 </p>
               </div>
 

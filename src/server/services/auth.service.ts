@@ -261,6 +261,22 @@ export class AuthService {
    * an expired or forged cookie means "not signed in", not "error". Callers
    * that require a user use `requireUser`.
    */
+  /**
+   * The actor for the first of `tokens` that is a live session, or the
+   * anonymous actor. A request can carry a cookie and a bearer token; a
+   * stale one must not hide a valid one (`sessionTokensFromRequest`).
+   */
+  async actorFromTokens(
+    tokens: readonly (string | undefined)[],
+  ): Promise<Actor> {
+    for (const token of tokens) {
+      if (!token) continue;
+      const actor = await this.actorFromToken(token);
+      if (actor.kind === "user") return actor;
+    }
+    return { kind: "anonymous" };
+  }
+
   async actorFromToken(token: string | undefined): Promise<Actor> {
     if (!token) return { kind: "anonymous" };
 
@@ -439,13 +455,13 @@ export class AuthService {
       }
 
       /*
-       * Self-claim, not admin-provisioned: there is no separate
-       * school-verification step in this system (D-0018). Any account
-       * registering as "school" may attach itself to any PUBLISHED school —
-       * draft schools are excluded so a claim cannot be used to probe for
-       * one that is not yet public. Multiple accounts may claim the same
-       * school; the unique index is on (schoolId, userId), not on schoolId
-       * alone, because a real admissions team is more than one person.
+       * A claim, which grants nothing until an administrator approves it
+       * (D-0022): the membership is created `pending`, and only `active`
+       * memberships reach an actor's `schoolIds`. Only a PUBLISHED school
+       * can be claimed, so a claim cannot be used to probe for one that is
+       * not yet public. Several accounts may claim the same school; the
+       * unique index is on (schoolId, userId), not on schoolId alone,
+       * because a real admissions team is more than one person.
        */
       const [school] = await tx
         .select({ id: schools.id })

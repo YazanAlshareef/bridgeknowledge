@@ -15,6 +15,7 @@ import { clearAttemptsWithPrefix } from "@/server/security/rate-limit";
 import { ApplicationService } from "@/server/services/application.service";
 import { AuthService } from "@/server/services/auth.service";
 import { GuardianshipService } from "@/server/services/guardianship.service";
+import { MessagingService } from "@/server/services/messaging.service";
 
 /**
  * A parent links to a student's account; the student decides (D-0023).
@@ -27,6 +28,7 @@ import { GuardianshipService } from "@/server/services/guardianship.service";
 const auth = new AuthService();
 const links = new GuardianshipService();
 const applicationsService = new ApplicationService();
+const messaging = new MessagingService();
 
 const created: string[] = [];
 const tokens: Record<"parent" | "student" | "stranger", string> = {
@@ -38,6 +40,7 @@ let studentEmail: string;
 let studentUserId: string;
 let courseId: string;
 let studentApplicationId: string;
+let parentStartedApplicationId: string;
 
 async function account(
   role: "parent" | "student",
@@ -109,14 +112,11 @@ describe("asking for a link", () => {
       studentEmail: studentEmail.toUpperCase(),
     });
 
-    const parentView = await links.listForActor(await as("parent"));
-    expect(parentView).toHaveLength(1);
-    expect(parentView[0]).toMatchObject({
-      status: "pending",
-      viewerIs: "guardian",
-      // The parent does not learn the student's name before they accept.
-      otherParty: { email: studentEmail, name: null },
-    });
+    // The parent sees nothing until the student accepts: exactly what they
+    // see after asking for an email with no student behind it. A pending
+    // row here told them the email was a student's, and gave its account id
+    // (found in review).
+    expect(await links.listForActor(await as("parent"))).toEqual([]);
 
     const studentView = await links.listForActor(await as("student"));
     expect(studentView[0]).toMatchObject({
@@ -141,7 +141,7 @@ describe("asking for a link", () => {
 
 describe("deciding", () => {
   it("lets only the student accept, and never a stranger", async () => {
-    const [request] = await links.listForActor(await as("parent"));
+    const [request] = await links.listForActor(await as("student"));
     await expect(
       links.act(await as("parent"), request.id, { action: "accept" }),
     ).rejects.toMatchObject({ code: "forbidden" });
@@ -172,6 +172,17 @@ describe("deciding", () => {
     // And now the parent learns the student's name.
     const [link] = await links.listForActor(parent);
     expect(link.otherParty.name).toBe("Layla Test");
+    expect(link.otherParty.userId).toBe(studentUserId);
+
+    // Asking again cannot change an active link's relationship behind the
+    // student's back (found in review).
+    await links.request(parent, {
+      studentEmail,
+      relationship: "other_relative",
+    });
+    const [unchanged] = await links.listForActor(parent);
+    expect(unchanged.relationship).toBe("parent");
+    expect(unchanged.status).toBe("active");
   });
 
   it("lets the parent apply for the child, who owns the application", async () => {
@@ -180,6 +191,7 @@ describe("deciding", () => {
       durationWeeks: 4,
       studentUserId,
     });
+    parentStartedApplicationId = application.id;
     const [row] = await db()
       .select({
         studentUserId: applications.studentUserId,
@@ -216,9 +228,39 @@ describe("deciding", () => {
       applicationsService.getById(await as("parent"), studentApplicationId),
     ).rejects.toMatchObject({ code: "not_found" });
 
-    // A new request after a revoke starts again as pending.
+    // Including the application the parent started for the child: the
+    // parent is still recorded on it, and that must not keep them in.
+    const parent = await as("parent");
+    await expect(
+      applicationsService.getById(parent, parentStartedApplicationId),
+    ).rejects.toMatchObject({ code: "not_found" });
+    await expect(
+      messaging.send(parent, parentStartedApplicationId, { body: "Hello" }),
+    ).rejects.toMatchObject({ code: "not_found" });
+    await expect(
+      applicationsService.transition(
+        parent,
+        parentStartedApplicationId,
+        "submitted",
+      ),
+    ).rejects.toMatchObject({ code: "not_found" });
+
+    // Asking again straight away is ignored: a student who said no, or
+    // ended the link, is not asked again for a week (found in review).
     await links.request(await as("parent"), { studentEmail });
-    const [again] = await links.listForActor(await as("parent"));
+    expect((await links.listForActor(await as("student")))[0].status).toBe(
+      "revoked",
+    );
+    // And the parent, whose link is gone, sees nothing at all.
+    expect(await links.listForActor(await as("parent"))).toEqual([]);
+
+    // After the week, a new request starts again as pending.
+    await db()
+      .update(guardianships)
+      .set({ updatedAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000) })
+      .where(eq(guardianships.studentUserId, studentUserId));
+    await links.request(await as("parent"), { studentEmail });
+    const [again] = await links.listForActor(await as("student"));
     expect(again.status).toBe("pending");
     expect(again.verifiedAt).toBeNull();
   });

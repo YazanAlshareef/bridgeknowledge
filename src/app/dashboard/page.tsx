@@ -37,14 +37,14 @@ const COPY = {
     roles: {
       student: "a student",
       parent: "a parent",
-      agent: "an agent",
+      agent: "a counsellor or agency",
       admin: "an administrator",
       school: "a school",
     },
     applications: "Your applications",
     findSchool: "Find a school",
     agentEmpty:
-      "No applications yet. Once a student accepts your request below, open a school's page and choose them under “Applying for”.",
+      "No applications yet. Once a student agrees to let you represent them, open a school's page and choose them under “Applying for”.",
     empty:
       "No applications yet. Find a school and start one. It takes a minute.",
     browse: "Browse schools",
@@ -64,14 +64,14 @@ const COPY = {
     roles: {
       student: "كطالب",
       parent: "كولي أمر",
-      agent: "كوكيل",
+      agent: "كمستشار أو وكالة",
       admin: "كمشرف",
       school: "كمعهد",
     },
     applications: "طلباتك",
     findSchool: "دوّر على معهد",
     agentEmpty:
-      "ما عندك طلبات للحين. أول ما يقبل الطالب طلبك تحت، افتح صفحة أي معهد واختاره من «التقديم عن».",
+      "ما عندك طلبات للحين. أول ما يوافق الطالب إنك تمثّله، افتح صفحة أي معهد واختاره من «التقديم عن».",
     empty: "ما عندك طلبات للحين. دوّر على معهد وابدأ طلبك، ما ياخذ إلا دقيقة.",
     browse: "تصفح المعاهد",
     saved: "المعاهد المحفوظة",

@@ -27,7 +27,8 @@ export interface AgentLink {
   /** Which side of the link the viewer is on. */
   viewerIs: "agent" | "student";
   otherParty: {
-    userId: string;
+    /** Null for an agent until the student accepts. */
+    userId: string | null;
     email: string;
     name: string | null;
     /** The agency, when the other party is an agent and gave one. */
@@ -43,6 +44,9 @@ export const AGENT_REQUEST_LIMIT: RateLimit = {
   windowMs: 60 * 60 * 1000,
   message: "Too many requests. Try again later.",
 };
+
+/** How long a declined or ended link must wait before it can be asked again. */
+const REQUEST_COOLDOWN = "7 days";
 
 const requestSchema = z
   .object({ studentEmail: z.email().trim().toLowerCase() })
@@ -91,7 +95,10 @@ export class AgentLinksService {
       .limit(1);
     if (!student) return;
 
-    // New, or fresh after a revoke. An active or pending link is left as is.
+    // New, or fresh a week after a link was declined or ended. An active
+    // or pending link is left as is, and so is one the student said no to
+    // less than a week ago (the same rule as guardianships).
+    const reopen = sql`${agentLinks.status} = 'revoked' and ${agentLinks.updatedAt} < now() - ${REQUEST_COOLDOWN}::interval`;
     await db()
       .insert(agentLinks)
       .values({
@@ -102,9 +109,9 @@ export class AgentLinksService {
       .onConflictDoUpdate({
         target: [agentLinks.agentUserId, agentLinks.studentUserId],
         set: {
-          status: sql`case when ${agentLinks.status} = 'revoked' then 'pending'::agent_link_status else ${agentLinks.status} end`,
-          verifiedAt: sql`case when ${agentLinks.status} = 'revoked' then null else ${agentLinks.verifiedAt} end`,
-          updatedAt: new Date(),
+          status: sql`case when ${reopen} then 'pending'::agent_link_status else ${agentLinks.status} end`,
+          verifiedAt: sql`case when ${reopen} then null else ${agentLinks.verifiedAt} end`,
+          updatedAt: sql`case when ${reopen} then now() else ${agentLinks.updatedAt} end`,
         },
       });
   }
@@ -123,10 +130,17 @@ export class AgentLinksService {
         verifiedAt: agentLinks.verifiedAt,
       })
       .from(agentLinks)
+      // The student sees every link to them. The one who asked sees only
+      // ACCEPTED links: a pending or declined row existed only when the
+      // email was a real student's, so showing it answered "does this
+      // student have an account" (found in review).
       .where(
         or(
-          eq(agentLinks.agentUserId, user.userId),
           eq(agentLinks.studentUserId, user.userId),
+          and(
+            eq(agentLinks.agentUserId, user.userId),
+            eq(agentLinks.status, "active"),
+          ),
         ),
       )
       .orderBy(desc(agentLinks.createdAt));
@@ -163,15 +177,15 @@ export class AgentLinksService {
           : (person?.agentName ?? "");
       // The student decides whether an agent learns their name: until the
       // link is accepted, the agent sees only the email it typed.
-      const nameVisible = viewerIs === "student" || row.status === "active";
+      const identified = viewerIs === "student" || row.status === "active";
       return {
         id: row.id,
         status: row.status,
         viewerIs,
         otherParty: {
-          userId: otherId,
+          userId: identified ? otherId : null,
           email: person?.email ?? "",
-          name: nameVisible && fullName ? fullName : null,
+          name: identified && fullName ? fullName : null,
           agencyName:
             viewerIs === "student" ? (person?.agencyName ?? null) : null,
         },
@@ -179,24 +193,6 @@ export class AgentLinksService {
         verifiedAt: row.verifiedAt,
       };
     });
-  }
-
-  /**
-   * The students this agent may apply for: its ACTIVE links only. Asked by
-   * `ApplicationService.create` on every attempt, so a revoke takes effect
-   * on the next request.
-   */
-  async activeStudentIds(agentUserId: string): Promise<string[]> {
-    const rows = await db()
-      .select({ studentUserId: agentLinks.studentUserId })
-      .from(agentLinks)
-      .where(
-        and(
-          eq(agentLinks.agentUserId, agentUserId),
-          eq(agentLinks.status, "active"),
-        ),
-      );
-    return rows.map((row) => row.studentUserId);
   }
 
   /**
@@ -249,14 +245,25 @@ export class AgentLinksService {
 
     const now = new Date();
     await db().transaction(async (tx) => {
-      await tx
+      const updated = await tx
         .update(agentLinks)
         .set(
           action === "accept"
             ? { status: "active", verifiedAt: now, updatedAt: now }
             : { status: "revoked", updatedAt: now },
         )
-        .where(eq(agentLinks.id, linkId));
+        // Accept and decline answer a PENDING request; the condition is in
+        // the update, so an agent withdrawing at the same moment as the
+        // student accepts cannot end with an active link.
+        .where(
+          action === "revoke"
+            ? eq(agentLinks.id, linkId)
+            : and(eq(agentLinks.id, linkId), eq(agentLinks.status, "pending")),
+        )
+        .returning({ id: agentLinks.id });
+      if (updated.length === 0) {
+        throw validationFailed("This request has already been answered.");
+      }
 
       if (action !== "accept") {
         await tx

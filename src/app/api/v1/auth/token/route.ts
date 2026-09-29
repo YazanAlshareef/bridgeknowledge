@@ -28,12 +28,17 @@ export const POST = withErrorHandling(async (request: Request) => {
     request.headers.get("user-agent") ?? undefined,
   );
 
-  return jsonOk({
-    token: session.token,
-    tokenType: "Bearer",
-    expiresAt: session.expiresAt.toISOString(),
-    userId: session.userId,
-    role: session.role,
-    preferredLocale: session.preferredLocale,
-  });
+  return jsonOk(
+    {
+      token: session.token,
+      tokenType: "Bearer",
+      expiresAt: session.expiresAt.toISOString(),
+      userId: session.userId,
+      role: session.role,
+      preferredLocale: session.preferredLocale,
+    },
+    // A credential in a response body must never be cached (RFC 6749 5.1;
+    // found in review).
+    { headers: { "Cache-Control": "no-store", Pragma: "no-cache" } },
+  );
 });

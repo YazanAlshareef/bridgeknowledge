@@ -147,10 +147,10 @@ export function MessageThread({
 
   return (
     <div>
-      {/* School accounts are self-claimed and unverified (D-0018), so a
-          message shown under a school's name may not come from the school.
-          The classic abuse is new payment instructions. Until accounts are
-          verified, the applicant is told plainly, every time. */}
+      {/* A school account is confirmed by an administrator before it sees
+          anything (D-0022), but that is a manual check, not proof, and an
+          account can be taken over. The classic abuse is new payment
+          instructions, so the applicant is told plainly, every time. */}
       {viewerSide === "applicant" && (
         <p className="border-border-subtle bg-surface-muted text-ink rounded-token mb-4 border p-3 text-sm">
           <strong className="font-semibold">{copy.paymentSafetyTitle}</strong>{" "}

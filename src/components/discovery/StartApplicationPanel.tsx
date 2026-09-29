@@ -232,13 +232,13 @@ export function StartApplicationPanel({
       {viewer === "other" ? (
         <p className="border-border-subtle bg-surface-muted text-ink rounded-token mt-4 border p-3 text-sm">
           {isAr
-            ? "بدء الطلب متاح لحسابات الطلاب وأولياء الأمور والوكلاء. حسابات المعاهد ما تقدر تقدّم من هنا."
-            : "Only a student, a parent or an agent can start an application. School accounts can't apply from here."}
+            ? "بدء الطلب متاح لحسابات الطلاب وأولياء الأمور والمستشارين والوكالات. حسابات المعاهد ما تقدر تقدّم من هنا."
+            : "Only a student, a parent, or a counsellor or agency can start an application. School accounts can't apply from here."}
         </p>
       ) : agentWithoutStudents ? (
         <p className="border-border-subtle bg-surface-muted text-ink rounded-token mt-4 border p-3 text-sm">
           {isAr
-            ? "عشان تقدّم عن طالب، اطلب منه يسمح لك تمثّله من لوحتك، وبعد ما يقبل ترجع هنا."
+            ? "عشان تقدّم عن طالب، اطلب منه من لوحتك يسمح لك تمثّله، وبعد ما يوافق ارجع هنا."
             : "To apply for a student, ask them to let you represent them from your dashboard. Once they accept, come back here."}
         </p>
       ) : (
@@ -249,7 +249,7 @@ export function StartApplicationPanel({
         >
           {pending
             ? isAr
-              ? "جارٍ الإرسال…"
+              ? "جاري الإرسال…"
               : "Starting…"
             : signedIn
               ? isAr

@@ -27,6 +27,7 @@ import {
 import { db } from "@/server/db/client";
 import {
   accommodations,
+  agentLinks as agentLinksTable,
   applicationJourneySteps,
   applicationStatusEvents,
   applications,
@@ -51,8 +52,6 @@ import {
   notFound,
   validationFailed,
 } from "@/server/errors";
-
-import { AgentLinksService } from "./agent-links.service";
 
 const PUBLISHED = "published" satisfies PublicationStatus;
 
@@ -135,8 +134,6 @@ function generateReference(): string {
   return `BK-${out}`;
 }
 
-const agentLinks = new AgentLinksService();
-
 export class ApplicationService {
   /**
    * Start an application against a published course.
@@ -158,9 +155,13 @@ export class ApplicationService {
         "Only a student, a parent or an agent can start an application.",
       );
     }
-    // An agent always applies FOR someone: an application with the agent as
-    // its student would be nobody's.
-    if (user.role === "agent" && !parsed.studentUserId) {
+    // An agent always applies FOR someone else: an application with the
+    // agent as its student would be nobody's (naming itself was allowed,
+    // found in review; the database refuses it too).
+    if (
+      user.role === "agent" &&
+      (!parsed.studentUserId || parsed.studentUserId === user.userId)
+    ) {
       throw forbidden("Choose the student you are applying for.");
     }
 
@@ -218,27 +219,49 @@ export class ApplicationService {
         : course.priceAmountMinor + course.enrolmentFeeMinor;
 
     // Whose application this is. By default the person applying. A parent
-    // may name a child they hold an ACTIVE guardianship of (D-0023), an agent
-    // a student with an ACTIVE agent link (D-0026, checked now, so a revoke
-    // counts on the next request). Nobody else may name anyone, and a
-    // pending or revoked link is no link.
+    // may name a child they hold an ACTIVE guardianship of (D-0023); an agent
+    // must name a student with an ACTIVE agent link (D-0026), checked inside
+    // the transaction below. Nobody else may name anyone, and a pending or
+    // revoked link is no link.
     let subjectUserId = user.userId;
     if (parsed.studentUserId && parsed.studentUserId !== user.userId) {
-      const linked =
-        user.role === "parent"
-          ? user.guardedStudentIds.includes(parsed.studentUserId)
-          : user.role === "agent"
-            ? (await agentLinks.activeStudentIds(user.userId)).includes(
-                parsed.studentUserId,
-              )
-            : false;
-      if (!linked) {
+      if (
+        user.role !== "agent" &&
+        !(
+          user.role === "parent" &&
+          user.guardedStudentIds.includes(parsed.studentUserId)
+        )
+      ) {
         throw forbidden("You can only apply for a student you are linked to.");
       }
       subjectUserId = parsed.studentUserId;
     }
 
     const created = await db().transaction(async (tx) => {
+      // The agent's link, checked and share-locked in the same transaction
+      // as the insert. A revoke updates this row, so it waits for this
+      // transaction and then clears the agent from the new application
+      // too. Checked before the transaction, a revoke landing in between
+      // left the agent on it (found in review).
+      if (user.role === "agent") {
+        const [link] = await tx
+          .select({ id: agentLinksTable.id })
+          .from(agentLinksTable)
+          .where(
+            and(
+              eq(agentLinksTable.agentUserId, user.userId),
+              eq(agentLinksTable.studentUserId, subjectUserId),
+              eq(agentLinksTable.status, "active"),
+            ),
+          )
+          .for("share");
+        if (!link) {
+          throw forbidden(
+            "You can only apply for a student you are linked to.",
+          );
+        }
+      }
+
       const [application] = await tx
         .insert(applications)
         .values({

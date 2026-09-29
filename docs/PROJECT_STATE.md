@@ -57,6 +57,7 @@ Every capability a page has is also here, so a mobile app can use it.
 | `health`                                     | GET                 |
 | `auth/register`, `auth/login`, `auth/logout` | POST                |
 | `auth/token` (native apps, D-0024)           | POST                |
+| `auth/logout-all`                            | POST                |
 | `auth/me`                                    | GET                 |
 | `schools`, `schools/[slug]`                  | GET                 |
 | `destinations`                               | GET                 |
@@ -64,6 +65,7 @@ Every capability a page has is also here, so a mobile app can use it.
 | `shortlist/[id]`                             | DELETE              |
 | `shortlist/compare`                          | GET                 |
 | `applications`                               | GET, POST           |
+| `applications/unread`                        | GET                 |
 | `applications/[id]`                          | GET                 |
 | `applications/[id]/transition`               | POST                |
 | `applications/[id]/journey/[stage]`          | POST                |
@@ -108,7 +110,7 @@ too.
 
 ## Tests
 
-As of this update: **177 unit, 201 integration, 37 end-to-end**, all green.
+As of this update: **182 unit, 204 integration, 38 end-to-end**, all green.
 
 - `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
   touches no database.

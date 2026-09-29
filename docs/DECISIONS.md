@@ -8,9 +8,133 @@ entry that says so rather than editing history.
 
 ---
 
-## D-0026 — An agent represents a student only with the student's consent
+## D-0029 — A request's cookie and bearer token are both tried
 
 **Status:** Accepted
+**Date:** 2026-09-29
+Amends D-0024.
+
+### Decision
+
+- **Both tokens are tried.** A request carrying a session cookie and an
+  `Authorization: Bearer` token resolves to the first of them that is a
+  live session, cookie first (`AuthService.actorFromTokens`,
+  `sessionTokensFromRequest`).
+- **Logout revokes every token the request carries.**
+- **`POST /api/v1/auth/logout-all` revokes every session on the
+  account.**
+- **The token response is `Cache-Control: no-store`.**
+- **A malformed cookie is treated as no session** instead of causing an
+  error.
+
+### Reason
+
+The fifth review found that D-0024's "the cookie wins" let a stale cookie
+hide a valid token. A native HTTP client's cookie jar can keep such a
+cookie. In that case, logout revoked only the stale one and left the token
+live. A lost phone's token could also be revoked only from the phone.
+
+### Consequences
+
+A request that carries two live sessions for different accounts acts as
+the cookie's. Only a client that sends both would notice.
+
+---
+
+## D-0028 — The deploy database step seeds only a brand-new database
+
+**Status:** Accepted
+**Date:** 2026-09-29
+Amends D-0025.
+
+### Decision
+
+- **Seeding.** The demo catalogue is loaded only when no migration had
+  ever been applied, checked before migrating. Removing every demo school
+  later never brings them back.
+- **One deploy at a time.** The whole step runs under a Postgres advisory
+  lock, so a second deploy at the same moment waits instead of racing the
+  first through the same DDL.
+- **Migration connection.** Migrations use the direct URL of the **same**
+  provider as the site: `DATABASE_URL` with `DATABASE_URL_UNPOOLED`, or
+  `POSTGRES_URL` with `POSTGRES_URL_NON_POOLING`. A leftover from another
+  integration can no longer send migrations to a different database.
+- **Build-only validation.** That URL is validated only by the build step
+  (`migrationDatabaseUrl()`), so a mistyped one fails the build, never the
+  running site.
+
+### Reason
+
+The fifth review found four problems with D-0025:
+
+- The demo seed could return after an operator emptied the catalogue.
+- Two simultaneous deploys failed on a duplicate type. A test reproduced
+  this.
+- Migrations and the site could target different databases.
+- A build-only variable could break every page.
+
+### Consequences
+
+- A database migrated by hand but never seeded is not seeded by a deploy.
+  Run `pnpm db:seed` against it once.
+
+---
+
+## D-0027 — Consent links grant access only while active, and are quiet until accepted
+
+**Status:** Accepted
+**Date:** 2026-09-29
+Amends D-0023 and D-0026.
+
+### Decision
+
+- **Being recorded is not access.** A parent recorded on an application
+  (`parent_user_id`) gets no access from that record.
+  `canAccessApplication` grants a parent access only through an active
+  guardianship, so revoking a link ends access to every application the
+  parent started for the student, not just the ones the student started.
+- **The sender sees only accepted links.** The parent or agent who asked
+  sees a link only once it is active. Before that, their list looks exactly
+  as it would for an email with no student behind it, and the student's
+  account id and name are never sent to them.
+- **A week between asks.** A declined or ended link cannot be reopened by
+  the same parent or agent for 7 days. Asking sooner changes nothing, and
+  the answer is the same. A re-request never changes an active link's
+  terms.
+- **Accept and decline apply only to a pending link.** The condition is in
+  the update itself, so a simultaneous withdrawal cannot end in an active
+  link.
+- **Agents.** An agent can never be the student of its own application.
+  The code refuses it, and so does a database constraint
+  (`applications_agent_not_student`). The agent's link is share-locked in
+  the same transaction that creates the application, so a revoke that
+  lands at the same moment still removes the agent from it.
+
+### Reason
+
+The fifth and sixth reviews found all of these, and confirmed each with
+tests:
+
+- After a revoke, a parent could still read, message and submit the
+  applications they had started.
+- The sender's list revealed whether an email belonged to a student, with
+  its account id.
+- A declined request could be re-sent at once, again and again.
+- An agent could apply as itself.
+- A revoke racing a create left the agent assigned.
+
+### Consequences
+
+- A parent or agent cannot see or withdraw a pending request. The student
+  can decline it, and it lapses from their point of view once declined.
+- Registration still reveals whether an email has an account (see
+  `docs/SECURITY.md`); these endpoints add nothing to that.
+
+---
+
+## D-0026 — An agent represents a student only with the student's consent
+
+**Status:** Accepted, amended by D-0027
 **Date:** 2026-09-29
 
 ### Decision
@@ -58,7 +182,7 @@ reads it.
 
 ## D-0025 — Production builds migrate the database and seed an empty catalogue
 
-**Status:** Accepted
+**Status:** Accepted, amended by D-0028
 **Date:** 2026-09-29
 
 ### Decision
@@ -103,9 +227,8 @@ site that errors on every page.
   migrate-then-deploy process.
 - **Production shows invented schools until real ones replace them.** The
   demo catalogue is development data, each image labelled as a
-  placeholder. Replacing it is a launch blocker in `docs/TASKS.md`. Once
-  the catalogue has any school, the build never seeds again, so deleting
-  or editing demo schools is permanent.
+  placeholder. Replacing it is a launch blocker in `docs/TASKS.md`. (As
+  amended by D-0028, only a brand-new database is ever seeded.)
 - `pnpm db:migrate` and `pnpm db:seed` still work by hand, for any other
   host.
 
@@ -113,7 +236,7 @@ site that errors on every page.
 
 ## D-0024 — Native apps authenticate with a bearer token
 
-**Status:** Accepted
+**Status:** Accepted, amended by D-0029
 **Date:** 2026-09-29
 
 ### Decision
@@ -161,7 +284,7 @@ rule and one `actorFromToken`, and adds no signing keys to manage.
 
 ## D-0023 — A parent links to a student account; the student decides
 
-**Status:** Accepted
+**Status:** Accepted, amended by D-0027
 **Date:** 2026-09-29
 
 ### Decision

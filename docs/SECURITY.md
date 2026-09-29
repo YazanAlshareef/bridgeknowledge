@@ -67,12 +67,25 @@ supersedes the Better Auth choice in D-0011).
   `Actor`.
 - `admin` cannot be registered publicly.
 - A native app gets the same session token from `POST /api/v1/auth/token`
-  and sends it as `Authorization: Bearer` (D-0024). The cookie wins when
-  both are present. Browsers never attach that header on their own, so it
-  adds no CSRF exposure. `/auth/register` never echoes a token.
+  (sent with `Cache-Control: no-store`) and sends it as
+  `Authorization: Bearer` (D-0024). When both are present the cookie is
+  tried first and the bearer token second, so a stale cookie cannot hide a
+  valid token; logout revokes both (D-0029). Browsers never attach that
+  header on their own, so it adds no CSRF exposure. `/auth/register` never
+  echoes a token.
+- `POST /api/v1/auth/logout-all` revokes every session on the account, for
+  a lost phone.
 - Rate limiting covers sign-in (per email), registration (per client
   address) and messaging (per sender), counted in Postgres so it holds
   across instances (D-0021).
+
+Known and accepted:
+
+- **Registration says whether an email has an account** (a 409 for a
+  taken email), as most sign-up forms do. It is rate-limited per client
+  address. The link-request endpoints add nothing to it: they answer the
+  same either way, and the sender sees a link only once the student has
+  accepted it (D-0027).
 
 Open, and each is a launch blocker:
 
@@ -104,9 +117,13 @@ Principles:
 
 Rules encoded and tested (unit and integration):
 
-- A parent is **not** authorised merely by being a parent. Access requires an
-  `active` guardianship, which only the student can grant (D-0023), or
-  being named on the application.
+- A parent is **not** authorised merely by being a parent, nor by being
+  recorded on an application. Access requires an `active` guardianship,
+  which only the student can grant, checked on every request (D-0023,
+  D-0027). A parent who applied as themselves is that application's
+  student.
+- A declined or ended link cannot be asked for again for 7 days, so an
+  adult cannot press a student with repeated requests (D-0027).
 - An agent sees only applications assigned to them, not their colleagues'.
   An assigned agent may also update and move the application, as the state
   machine's agent rows allow, and only an account with the `agent` role gets

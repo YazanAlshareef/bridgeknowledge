@@ -1,0 +1,1 @@
+ALTER TABLE "applications" ADD CONSTRAINT "applications_agent_not_student" CHECK ("applications"."assigned_agent_user_id" is null or "applications"."assigned_agent_user_id" <> "applications"."student_user_id");

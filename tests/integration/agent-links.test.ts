@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Actor } from "@/server/auth/context";
@@ -114,13 +114,9 @@ describe("asking to represent a student", () => {
       studentEmail: studentEmail.toUpperCase(),
     });
 
-    const [agentView] = await links.listForActor(await as("agent"));
-    expect(agentView).toMatchObject({
-      status: "pending",
-      viewerIs: "agent",
-      // The agent does not learn the student's name before they accept.
-      otherParty: { email: studentEmail, name: null },
-    });
+    // The agent sees nothing until the student accepts: the same as after
+    // asking for an email with no student behind it (found in review).
+    expect(await links.listForActor(await as("agent"))).toEqual([]);
     const [studentView] = await links.listForActor(await as("student"));
     expect(studentView).toMatchObject({
       status: "pending",
@@ -140,7 +136,7 @@ describe("asking to represent a student", () => {
 
 describe("deciding", () => {
   it("lets only the student accept, and hides the link from anyone else", async () => {
-    const [request] = await links.listForActor(await as("agent"));
+    const [request] = await links.listForActor(await as("student"));
     await expect(
       links.act(await as("agent"), request.id, { action: "accept" }),
     ).rejects.toMatchObject({ code: "forbidden" });
@@ -221,10 +217,19 @@ describe("deciding", () => {
   });
 
   it("refuses an agent applying for itself or for a student it does not represent", async () => {
+    const agent = await as("agent");
     await expect(
-      applicationsService.create(await as("agent"), {
+      applicationsService.create(agent, {
         courseId,
         durationWeeks: 4,
+      }),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    // Naming itself as the student is refused too (found in review).
+    await expect(
+      applicationsService.create(agent, {
+        courseId,
+        durationWeeks: 4,
+        studentUserId: agent.kind === "user" ? agent.userId : "",
       }),
     ).rejects.toMatchObject({ code: "forbidden" });
     await expect(
@@ -234,6 +239,24 @@ describe("deciding", () => {
         studentUserId,
       }),
     ).rejects.toMatchObject({ code: "forbidden" });
+  });
+
+  it("is stopped by the database too from being both agent and student", async () => {
+    let thrown: unknown;
+    try {
+      await db().execute(
+        sql`update applications set assigned_agent_user_id = student_user_id where id = ${agentApplicationId}`,
+      );
+    } catch (error) {
+      thrown = error;
+    }
+    // Drizzle wraps the driver error; the constraint is on the cause chain.
+    const names: string[] = [];
+    for (let e: unknown = thrown; e; e = (e as { cause?: unknown }).cause) {
+      const name = (e as { constraint_name?: string }).constraint_name;
+      if (name) names.push(name);
+    }
+    expect(names).toContain("applications_agent_not_student");
   });
 
   it("ends the agent's access to every application once either side revokes", async () => {
@@ -258,9 +281,20 @@ describe("deciding", () => {
       applicationsService.getById(await as("student"), agentApplicationId),
     ).resolves.toBeDefined();
 
-    // A new request after a revoke starts again as pending.
+    // Asking again straight away is ignored for a week.
     await links.request(agent, { studentEmail });
-    const [again] = await links.listForActor(agent);
+    expect((await links.listForActor(await as("student")))[0].status).toBe(
+      "revoked",
+    );
+    expect(await links.listForActor(agent)).toEqual([]);
+
+    // After the week, a new request starts again as pending.
+    await db()
+      .update(agentLinks)
+      .set({ updatedAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000) })
+      .where(eq(agentLinks.studentUserId, studentUserId));
+    await links.request(agent, { studentEmail });
+    const [again] = await links.listForActor(await as("student"));
     expect(again.status).toBe("pending");
     expect(again.verifiedAt).toBeNull();
   });

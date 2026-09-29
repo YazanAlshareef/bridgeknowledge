@@ -79,6 +79,28 @@ Only a person can do these, and several block launch.
 - [ ] A security test pass: privilege escalation and direct object
       references across every `/api/v1` route
 
+Deferred from the fifth and sixth reviews (2026-09-29); every Critical and
+Important finding was fixed (D-0027 to D-0029):
+
+- [ ] Sign-in lockout: the limit is per email, so anyone who knows an
+      email can lock its owner out for 10 minutes at a time. Key it on
+      email and client address together.
+- [ ] Self-hosting only: `X-Forwarded-For` is trusted as sent, which
+      bypasses the per-address registration limit. On Vercel the platform
+      sets it. Trust it only behind a known proxy.
+- [ ] Mark-as-read stamps "now", so a message arriving between render and
+      mark is counted read unseen. Mark read up to the newest message
+      shown.
+- [ ] `/api/v1/health` shows migration counts and latency publicly. Keep
+      only `status` public once the site is set up.
+- [ ] School search matches the English name only; typing a school's
+      Arabic name finds nothing.
+- [ ] The school sees an agent's messages on the applicant side under the
+      agent's name, but the student gets no unread count for them, and the
+      application page does not say which student an agent is looking at.
+- [ ] Administrators cannot list active school memberships, so revoking
+      an approved claim needs its id from the database.
+
 ## Platform
 
 - [ ] Staging environment
