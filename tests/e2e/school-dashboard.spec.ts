@@ -90,14 +90,14 @@ test("a school sees a submitted application and moves it into review", async ({
   const schoolAdminEmail = uniqueEmail("school-admin");
   await page.goto("/register");
   await page.getByLabel(/I represent a school/i).check();
-  const schoolSelect = page.getByLabel(/which school are you representing/i);
-  const optionValue = await schoolSelect
-    .locator("option", {
-      hasText: new RegExp(`^${escapeRegExp(schoolName)} —`),
-    })
-    .first()
-    .getAttribute("value");
-  await schoolSelect.selectOption(optionValue!);
+  // Found by searching, not from a fixed list: every listed school can be
+  // claimed, not only the first fifty.
+  await page
+    .getByRole("searchbox", { name: /which school are you representing/i })
+    .fill(schoolName);
+  await page
+    .getByRole("radio", { name: new RegExp(`^${escapeRegExp(schoolName)} ·`) })
+    .check();
   await page.getByLabel("First name").fill("Admissions");
   await page.getByLabel("Last name").fill("Team");
   await page.getByLabel("Email").fill(schoolAdminEmail);

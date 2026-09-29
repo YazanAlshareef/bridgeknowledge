@@ -63,10 +63,6 @@ Only a person can do these, and several block launch.
 9. **Admin moderation** of listings and accounts. School claims are done
    (D-0022).
 10. **School self-service**: editing their own courses and prices.
-11. **The school picker at registration lists only the first 50 schools**
-    (the search page-size cap). Past 50 listings a school cannot be
-    claimed. Replace it with a search-as-you-type field backed by
-    `GET /api/v1/schools?name=`.
 
 ---
 

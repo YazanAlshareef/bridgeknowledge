@@ -9,23 +9,12 @@ import { FIELD_CLASS, LABEL_CLASS } from "@/components/ui/field";
 import type { Locale } from "@/lib/locale";
 
 import { AUTH_COPY } from "./auth-copy";
-
-export interface ClaimableSchool {
-  id: string;
-  name: string;
-  city: string;
-  country: string;
-}
+import { SchoolPicker } from "./SchoolPicker";
 
 export interface AuthFormProps {
   mode: "register" | "login";
   /** Where to go after success. Defaults to the dashboard. */
   redirectTo?: string;
-  /**
-   * Published schools a "school" registrant can claim. Only used in
-   * register mode — login never renders the picker.
-   */
-  schools?: ClaimableSchool[];
   locale?: Locale;
 }
 
@@ -40,7 +29,6 @@ export interface AuthFormProps {
 export function AuthForm({
   mode,
   redirectTo = "/dashboard",
-  schools = [],
   locale = "en",
 }: AuthFormProps) {
   const copy = AUTH_COPY[locale];
@@ -152,26 +140,8 @@ export function AuthForm({
 
           {role === "school" && (
             <div>
-              <label htmlFor="auth-school-id" className={LABEL_CLASS}>
-                {copy.whichSchool}
-              </label>
-              <select
-                id="auth-school-id"
-                name="schoolId"
-                required
-                defaultValue=""
-                className={FIELD_CLASS}
-              >
-                <option value="" disabled>
-                  {copy.selectSchool}
-                </option>
-                {schools.map((school) => (
-                  <option key={school.id} value={school.id}>
-                    {school.name} — {school.city}, {school.country}
-                  </option>
-                ))}
-              </select>
-              <p className="text-ink-muted mt-1 text-sm">{copy.claimNote}</p>
+              <SchoolPicker locale={locale} />
+              <p className="text-ink-muted mt-2 text-sm">{copy.claimNote}</p>
             </div>
           )}
 

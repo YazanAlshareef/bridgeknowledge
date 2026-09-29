@@ -31,10 +31,8 @@ export const AUTH_COPY = {
       agent: "I am a counsellor or agency",
       school: "I represent a school",
     } satisfies Record<RegistrationRole, string>,
-    whichSchool: "Which school are you representing?",
-    selectSchool: "Select a school",
     claimNote:
-      "Any Bridge Knowledge account can currently claim a listed school. A second colleague at the same school can register and join it too.",
+      "Before you can see applications, Bridge Knowledge confirms with the school that this account belongs to it. Colleagues at the same school can register and claim it too.",
     firstName: "First name",
     lastName: "Last name",
     email: "Email",
@@ -68,10 +66,8 @@ export const AUTH_COPY = {
       agent: "أنا مستشار أو وكالة",
       school: "أنا أمثّل معهد",
     } satisfies Record<RegistrationRole, string>,
-    whichSchool: "أي معهد تمثّل؟",
-    selectSchool: "اختر المعهد",
     claimNote:
-      "حاليًا أي حساب في بريدج نولدج يقدر يربط نفسه بمعهد معروض، وزميلك في نفس المعهد يقدر يسجّل وينضم له بعد.",
+      "قبل ما تشوف الطلبات، بريدج نولدج تتأكد من المعهد إن هذا الحساب تابع له. وزملاؤك في نفس المعهد يقدرون يسجّلون ويطالبون فيه بعد.",
     firstName: "الاسم الأول",
     lastName: "اسم العائلة",
     email: "البريد الإلكتروني",
