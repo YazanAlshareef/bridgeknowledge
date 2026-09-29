@@ -1,27 +1,29 @@
 import { SESSION_COOKIE } from "./session-token";
 
 /**
- * Read the session token out of a request (D-0024).
+ * The session tokens a request carries, in the order to try them (D-0024).
  *
- * Two carriers for the same token:
+ * Two carriers for the same kind of token:
  *
  * - the `bk_session` cookie, which a browser sends by itself; and
- * - `Authorization: Bearer <token>`, for a native app, which has no cookie
- *   jar worth relying on and gets its token from `POST /api/v1/auth/token`.
+ * - `Authorization: Bearer <token>`, for a native app, which gets its token
+ *   from `POST /api/v1/auth/token`.
  *
- * The cookie wins when both are present. A browser only ever has the cookie,
- * so the order matters only to a client sending both, and then the
- * browser-managed one is the one the rest of the site agrees with.
+ * The cookie comes first, and the caller moves on to the bearer token when
+ * the cookie does not resolve to a session (`AuthService.actorFromTokens`).
+ * Taking only the first one let a stale cookie, kept by a native HTTP
+ * client's cookie jar, hide a valid bearer token (found in review).
  *
  * Hand-parsed rather than pulled from `next/headers`, because `src/server/**`
  * may not import `next` — an ESLint rule enforces it. That boundary is what
  * lets the same services back an HTTP route, a job, or a mobile API.
  */
-export function sessionTokenFromRequest(request: Request): string | undefined {
-  return (
-    sessionCookieFromHeader(request.headers.get("cookie")) ??
-    bearerTokenFromHeader(request.headers.get("authorization"))
-  );
+export function sessionTokensFromRequest(request: Request): string[] {
+  const tokens = [
+    sessionCookieFromHeader(request.headers.get("cookie")),
+    bearerTokenFromHeader(request.headers.get("authorization")),
+  ].filter((token): token is string => Boolean(token));
+  return [...new Set(tokens)];
 }
 
 /** The session cookie's value from a raw `Cookie` header, if it is there. */
@@ -38,7 +40,14 @@ export function sessionCookieFromHeader(
     if (name !== SESSION_COOKIE) continue;
 
     const value = part.slice(separator + 1).trim();
-    return value ? decodeURIComponent(value) : undefined;
+    if (!value) return undefined;
+    // A broken escape makes decodeURIComponent throw. A cookie nobody could
+    // have been issued is simply no session, never a 500.
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return undefined;
+    }
   }
 
   return undefined;

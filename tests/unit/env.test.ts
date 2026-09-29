@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { resetServerEnvCache, serverEnv } from "@/lib/env";
+import {
+  migrationDatabaseUrl,
+  resetServerEnvCache,
+  serverEnv,
+} from "@/lib/env";
 
 const ORIGINAL = { ...process.env };
 
@@ -93,6 +97,12 @@ describe("serverEnv", () => {
     }
   });
 
+  it("names a DATABASE_URL that is not a URL at all", () => {
+    process.env.DATABASE_URL = "not a url";
+    resetServerEnvCache();
+    expect(() => serverEnv()).toThrow(/DATABASE_URL \(/);
+  });
+
   it("uses POSTGRES_URL when DATABASE_URL is not set", () => {
     // The name Vercel's Postgres and Supabase integrations use.
     delete process.env.DATABASE_URL;
@@ -104,16 +114,37 @@ describe("serverEnv", () => {
     );
   });
 
-  it("prefers a direct connection for migrations when one is provided", () => {
+  it("migrates over the direct connection of the same provider", () => {
     process.env.DATABASE_URL = "postgresql://u:p@ep-1-pooler.neon.tech/db";
     process.env.DATABASE_URL_UNPOOLED = "postgresql://u:p@ep-1.neon.tech/db";
     resetServerEnvCache();
 
-    const env = serverEnv();
-    expect(env.DATABASE_URL).toBe("postgresql://u:p@ep-1-pooler.neon.tech/db");
-    expect(env.DATABASE_MIGRATION_URL).toBe(
-      "postgresql://u:p@ep-1.neon.tech/db",
+    expect(serverEnv().DATABASE_URL).toBe(
+      "postgresql://u:p@ep-1-pooler.neon.tech/db",
     );
+    expect(migrationDatabaseUrl()).toBe("postgresql://u:p@ep-1.neon.tech/db");
+  });
+
+  it("never pairs one provider's URL with another's direct connection", () => {
+    // A POSTGRES_URL_NON_POOLING left behind by an earlier integration
+    // must not send migrations to a different database from the one the
+    // site reads (found in review).
+    process.env.DATABASE_URL = "postgresql://u:p@ep-1.neon.tech/db";
+    delete process.env.DATABASE_URL_UNPOOLED;
+    process.env.POSTGRES_URL_NON_POOLING =
+      "postgresql://u:p@db.old-supabase.co/postgres";
+    resetServerEnvCache();
+
+    expect(migrationDatabaseUrl()).toBe("postgresql://u:p@ep-1.neon.tech/db");
+  });
+
+  it("uses POSTGRES_URL_NON_POOLING alongside POSTGRES_URL", () => {
+    delete process.env.DATABASE_URL;
+    process.env.POSTGRES_URL = "postgresql://u:p@pooler.supabase.co/db";
+    process.env.POSTGRES_URL_NON_POOLING = "postgresql://u:p@db.supabase.co/db";
+    resetServerEnvCache();
+
+    expect(migrationDatabaseUrl()).toBe("postgresql://u:p@db.supabase.co/db");
   });
 
   it("migrates over the ordinary URL when there is no direct one", () => {
@@ -122,9 +153,18 @@ describe("serverEnv", () => {
     delete process.env.POSTGRES_URL_NON_POOLING;
     resetServerEnvCache();
 
-    expect(serverEnv().DATABASE_MIGRATION_URL).toBe(
-      "postgresql://u:p@localhost:5432/db",
-    );
+    expect(migrationDatabaseUrl()).toBe("postgresql://u:p@localhost:5432/db");
+  });
+
+  it("does not let a bad build-only variable break the running site", () => {
+    // Only the build step migrates. A mistyped direct URL must fail that
+    // step, not every page (found in review).
+    process.env.DATABASE_URL = "postgresql://u:p@localhost:5432/db";
+    process.env.DATABASE_URL_UNPOOLED = "not a url";
+    resetServerEnvCache();
+
+    expect(serverEnv().DATABASE_URL).toBe("postgresql://u:p@localhost:5432/db");
+    expect(() => migrationDatabaseUrl()).toThrow(/DATABASE_URL_UNPOOLED/);
   });
 
   it("names the missing variable without printing any value", () => {

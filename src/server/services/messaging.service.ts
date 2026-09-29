@@ -9,6 +9,7 @@ import {
   conversationParticipants,
   conversations,
   messages,
+  agentProfiles,
   parentProfiles,
   schools,
   studentProfiles,
@@ -87,12 +88,14 @@ export class MessagingService {
         studentLast: studentProfiles.lastName,
         parentFirst: parentProfiles.firstName,
         parentLast: parentProfiles.lastName,
+        agentName: agentProfiles.fullName,
       })
       .from(messages)
       .innerJoin(conversations, eq(conversations.id, messages.conversationId))
       .innerJoin(users, eq(users.id, messages.senderUserId))
       .leftJoin(studentProfiles, eq(studentProfiles.userId, users.id))
       .leftJoin(parentProfiles, eq(parentProfiles.userId, users.id))
+      .leftJoin(agentProfiles, eq(agentProfiles.userId, users.id))
       .where(
         and(
           eq(conversations.applicationId, application.id),
@@ -109,12 +112,14 @@ export class MessagingService {
             ? "platform"
             : "applicant";
 
-      const personName = [
-        row.studentFirst ?? row.parentFirst,
-        row.studentLast ?? row.parentLast,
-      ]
-        .filter(Boolean)
-        .join(" ");
+      // An agent writes on the applicant's side too (D-0026), under its own
+      // name, which lives in a different profile table.
+      const personName =
+        [row.studentFirst ?? row.parentFirst, row.studentLast ?? row.parentLast]
+          .filter(Boolean)
+          .join(" ") ||
+        row.agentName ||
+        "";
 
       return {
         id: row.id,

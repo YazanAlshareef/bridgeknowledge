@@ -104,6 +104,13 @@ Every page reads the catalogue, so a database problem fails every page. Open
 Preview and Production are separate environments in Vercel. A variable set
 for one does not reach the other.
 
+## Claude Code tooling
+
+`.mcp.json` adds two MCP servers: context7 (library docs) and Playwright
+(browser checks). Approve them once when Claude Code asks.
+`.claude/settings.json` enables the caveman and claude-code-setup plugins
+from their marketplaces. Nothing here needs an API key.
+
 ## Environment
 
 Copy `.env.example` to `.env.local`. Never commit a real credential — CI fails

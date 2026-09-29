@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { buttonClassName } from "@/components/ui/button";
 import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
+import { AgentLinks } from "@/components/agents/AgentLinks";
 import { FamilyLinks } from "@/components/family/FamilyLinks";
 import { Container } from "@/components/ui/container";
 import { formatMoney } from "@/lib/format-money";
@@ -12,6 +13,7 @@ import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { requireUser } from "@/server/auth/context";
+import { AgentLinksService } from "@/server/services/agent-links.service";
 import { ApplicationService } from "@/server/services/application.service";
 import { MessagingService } from "@/server/services/messaging.service";
 import { GuardianshipService } from "@/server/services/guardianship.service";
@@ -26,6 +28,7 @@ const applicationService = new ApplicationService();
 const messagingService = new MessagingService();
 const shortlistService = new ShortlistService();
 const guardianshipService = new GuardianshipService();
+const agentLinksService = new AgentLinksService();
 
 const COPY = {
   en: {
@@ -34,19 +37,21 @@ const COPY = {
     roles: {
       student: "a student",
       parent: "a parent",
-      agent: "an agent",
+      agent: "a counsellor or agency",
       admin: "an administrator",
       school: "a school",
     },
     applications: "Your applications",
     findSchool: "Find a school",
     agentEmpty:
-      "Agency accounts can save and compare schools. Applying on a student's behalf needs the student to link their account to yours, which isn't available yet; for now, the student applies from their own account.",
+      "No applications yet. Once a student agrees to let you represent them, open a school's page and choose them under “Applying for”.",
     empty:
       "No applications yet. Find a school and start one. It takes a minute.",
     browse: "Browse schools",
     saved: "Saved schools",
     family: "Family",
+    representing: "Students you represent",
+    counsellors: "Counsellors and agencies",
     forPerson: (name: string) => `For ${name}`,
     compare: "Compare saved schools",
     savedEmpty:
@@ -59,18 +64,20 @@ const COPY = {
     roles: {
       student: "كطالب",
       parent: "كولي أمر",
-      agent: "كوكيل",
+      agent: "كمستشار أو وكالة",
       admin: "كمشرف",
       school: "كمعهد",
     },
     applications: "طلباتك",
     findSchool: "دوّر على معهد",
     agentEmpty:
-      "حسابات الوكالات تقدر تحفظ المعاهد وتقارن بينها. التقديم نيابة عن طالب يحتاج الطالب يربط حسابه بحسابك، وهذا مو متاح للحين، فالطالب يقدّم من حسابه.",
+      "ما عندك طلبات للحين. أول ما يوافق الطالب إنك تمثّله، افتح صفحة أي معهد واختاره من «التقديم عن».",
     empty: "ما عندك طلبات للحين. دوّر على معهد وابدأ طلبك، ما ياخذ إلا دقيقة.",
     browse: "تصفح المعاهد",
     saved: "المعاهد المحفوظة",
     family: "العائلة",
+    representing: "الطلاب اللي تمثّلهم",
+    counsellors: "المستشارين والوكالات",
     forPerson: (name: string) => `باسم ${name}`,
     compare: "قارن المعاهد المحفوظة",
     savedEmpty:
@@ -103,6 +110,10 @@ export default async function DashboardPage() {
   const familyLinks =
     user.role === "parent" || user.role === "student"
       ? await guardianshipService.listForActor(actor)
+      : [];
+  const representationLinks =
+    user.role === "agent" || user.role === "student"
+      ? await agentLinksService.listForActor(actor)
       : [];
   const unread = await messagingService.unreadCounts(
     actor,
@@ -144,10 +155,9 @@ export default async function DashboardPage() {
 
           {applications.length === 0 ? (
             <div className="border-border-subtle bg-surface-muted rounded-token-lg mt-4 border p-8 text-center">
-              {/* An agent cannot start an application yet (it needs a
-                  student to link their account first, which is not built),
-                  so telling them to "start one" would send them to a button
-                  the server refuses. */}
+              {/* An agent applies only for a linked student (D-0026), so
+                  "start one" would point it at a button the server refuses
+                  until a student has accepted. */}
               <p className="text-ink-muted text-sm">
                 {user.role === "agent" ? copy.agentEmpty : copy.empty}
               </p>
@@ -177,10 +187,9 @@ export default async function DashboardPage() {
                         <p className="text-ink-muted text-sm">
                           {application.course.name}
                         </p>
-                        {/* A parent may hold applications for several
-                            people (themselves and linked children), so
-                            each card says whose it is. */}
-                        {user.role === "parent" && (
+                        {/* A parent or an agent may hold applications for
+                            several people, so each card says whose it is. */}
+                        {(user.role === "parent" || user.role === "agent") && (
                           <p className="text-ink-muted text-sm">
                             {copy.forPerson(
                               `${application.student.firstName} ${application.student.lastName}`,
@@ -225,6 +234,24 @@ export default async function DashboardPage() {
             <div className="mt-3">
               <FamilyLinks
                 links={familyLinks}
+                viewerRole={user.role}
+                locale={locale}
+              />
+            </div>
+          </section>
+        )}
+
+        {(user.role === "agent" || user.role === "student") && (
+          <section aria-labelledby="representation-heading" className="mt-12">
+            <h2
+              id="representation-heading"
+              className="text-ink text-xl font-semibold tracking-tight"
+            >
+              {user.role === "agent" ? copy.representing : copy.counsellors}
+            </h2>
+            <div className="mt-3">
+              <AgentLinks
+                links={representationLinks}
                 viewerRole={user.role}
                 locale={locale}
               />

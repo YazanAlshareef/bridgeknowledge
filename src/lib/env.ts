@@ -26,32 +26,56 @@ export function isPlaceholderHost(hostname: string): boolean {
   );
 }
 
-const databaseUrlSchema = z
-  .url({ protocol: /^postgres(ql)?$/ })
-  .refine((value) => !isPlaceholderHost(new URL(value).hostname), {
-    message: "is a placeholder example, not a real database",
-  });
+const databaseUrlSchema = z.url({ protocol: /^postgres(ql)?$/ }).refine(
+  (value) => {
+    // zod runs this even when the URL check above failed; that failure is
+    // already reported, so an unparseable value passes here.
+    try {
+      return !isPlaceholderHost(new URL(value).hostname);
+    } catch {
+      return true;
+    }
+  },
+  { message: "is a placeholder example, not a real database" },
+);
 
 const blankToUndefined = (value: string | undefined) =>
   value && value.trim() !== "" ? value : undefined;
 
 /**
- * Which variables hold the database connection.
+ * Which variables hold the database connection, as two families.
  *
- * `DATABASE_URL` is this project's name. Hosting integrations use others:
- * Vercel's Postgres and Supabase integrations set `POSTGRES_URL`; Neon's
- * sets `DATABASE_URL` and a direct `DATABASE_URL_UNPOOLED`. Accepting those
- * names means connecting a database in the Vercel dashboard is enough.
+ * `DATABASE_URL` is this project's name, and Neon's integration sets it
+ * with a direct `DATABASE_URL_UNPOOLED` beside it. Vercel's Postgres and
+ * Supabase integrations set `POSTGRES_URL` with `POSTGRES_URL_NON_POOLING`.
+ * Accepting both means connecting a database in the Vercel dashboard is
+ * enough. The direct URL always comes from the SAME family as the one the
+ * site uses: a leftover from another integration must never send
+ * migrations to a different database (found in review).
  */
-function databaseVariables(env: NodeJS.ProcessEnv) {
-  const url =
-    blankToUndefined(env.DATABASE_URL) ?? blankToUndefined(env.POSTGRES_URL);
+function databaseVariables(env: NodeJS.ProcessEnv): {
+  url: string | undefined;
+  direct: { name: string; value: string } | undefined;
+} {
+  const own = blankToUndefined(env.DATABASE_URL);
+  if (own) {
+    const direct = blankToUndefined(env.DATABASE_URL_UNPOOLED);
+    return {
+      url: own,
+      direct: direct
+        ? { name: "DATABASE_URL_UNPOOLED", value: direct }
+        : undefined,
+    };
+  }
+  const vercel = blankToUndefined(env.POSTGRES_URL);
+  const direct = vercel
+    ? blankToUndefined(env.POSTGRES_URL_NON_POOLING)
+    : undefined;
   return {
-    DATABASE_URL: url,
-    DATABASE_MIGRATION_URL:
-      blankToUndefined(env.DATABASE_URL_UNPOOLED) ??
-      blankToUndefined(env.POSTGRES_URL_NON_POOLING) ??
-      url,
+    url: vercel,
+    direct: direct
+      ? { name: "POSTGRES_URL_NON_POOLING", value: direct }
+      : undefined,
   };
 }
 
@@ -66,13 +90,6 @@ const serverEnvSchema = z.object({
    * `databaseVariables`). A placeholder host is refused by name.
    */
   DATABASE_URL: databaseUrlSchema,
-
-  /**
-   * The connection migrations run over: a direct (unpooled) one when the
-   * host provides it, otherwise `DATABASE_URL`. Migrations take locks and
-   * run DDL, which a transaction-mode pooler handles badly.
-   */
-  DATABASE_MIGRATION_URL: databaseUrlSchema,
 
   /** Max Postgres connections held by this process. */
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
@@ -125,16 +142,11 @@ export function serverEnv(): ServerEnv {
 
   const parsed = serverEnvSchema.safeParse({
     ...process.env,
-    ...databaseVariables(process.env),
+    DATABASE_URL: databaseVariables(process.env).url,
   });
   if (!parsed.success) {
     // Names and zod's reason only. Neither contains the value itself.
-    // DATABASE_MIGRATION_URL is derived, usually from DATABASE_URL itself:
-    // when both fail, report the one a person actually sets.
-    const issues = parsed.error.issues;
-    const urlFailed = issues.some((i) => i.path[0] === "DATABASE_URL");
-    const names = issues
-      .filter((i) => !(urlFailed && i.path[0] === "DATABASE_MIGRATION_URL"))
+    const names = parsed.error.issues
       .map((issue) => `${issue.path.join(".")} (${issue.message})`)
       .join(", ");
     throw new Error(
@@ -150,6 +162,29 @@ export function serverEnv(): ServerEnv {
 /** Test-only hook so suites can swap env without leaking state between files. */
 export function resetServerEnvCache(): void {
   cachedServerEnv = undefined;
+}
+
+/**
+ * The connection migrations run over: the direct (unpooled) URL of the same
+ * provider as `DATABASE_URL` when there is one, otherwise `DATABASE_URL`
+ * itself. Migrations take locks and run DDL, which a transaction-mode pooler
+ * handles badly.
+ *
+ * Separate from `serverEnv()` on purpose: only the build step migrates, so a
+ * mistyped direct URL fails that step and never the running site (found in
+ * review). Throws naming the variable, never its value.
+ */
+export function migrationDatabaseUrl(): string {
+  const { DATABASE_URL } = serverEnv();
+  const { direct } = databaseVariables(process.env);
+  if (!direct) return DATABASE_URL;
+  const parsed = databaseUrlSchema.safeParse(direct.value);
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid environment variable: ${direct.name} (${parsed.error.issues[0]?.message}).`,
+    );
+  }
+  return parsed.data;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { sessionTokenFromRequest } from "@/server/auth/request";
+import { sessionTokensFromRequest } from "@/server/auth/request";
 import { jsonOk, withErrorHandling } from "@/server/http/responses";
 import { AuthService } from "@/server/services/auth.service";
 
@@ -14,6 +14,6 @@ const auth = new AuthService();
  * and a mobile client should not have to treat that as an error.
  */
 export const GET = withErrorHandling(async (request: Request) => {
-  const actor = await auth.actorFromToken(sessionTokenFromRequest(request));
+  const actor = await auth.actorFromTokens(sessionTokensFromRequest(request));
   return jsonOk({ actor });
 });

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 
 import { sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -22,8 +24,16 @@ import { prepareDatabase } from "../../scripts/database-setup";
 const name = `bk_prepare_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
 let url: string;
 
-async function schoolCount(): Promise<number> {
-  const client = postgres(url, { max: 1, onnotice: () => {} });
+async function freshDatabaseUrl(): Promise<string> {
+  const fresh = `bk_prepare_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
+  await db().execute(sql.raw(`create database ${fresh}`));
+  const target = new URL(serverEnv().DATABASE_URL);
+  target.pathname = `/${fresh}`;
+  return target.toString();
+}
+
+async function schoolCount(at = url): Promise<number> {
+  const client = postgres(at, { max: 1, onnotice: () => {} });
   try {
     const [row] = await client`select count(*)::int as n from schools`;
     return Number(row.n);
@@ -78,6 +88,48 @@ describe("prepareDatabase", () => {
 
       expect((await prepareDatabase(url)).seeded).toBe(false);
       expect(await schoolCount()).toBe(before);
+    },
+  );
+
+  it(
+    "never seeds a database that was set up before, even with no schools",
+    { timeout: 60_000 },
+    async () => {
+      // The catalogue is seeded once, on a brand-new database. An operator
+      // who later removes every demo school must not see them come back on
+      // the next deploy (found in review).
+      const existing = await freshDatabaseUrl();
+      const client = postgres(existing, { max: 1, onnotice: () => {} });
+      try {
+        await migrate(drizzle(client), { migrationsFolder: "drizzle" });
+      } finally {
+        await client.end();
+      }
+
+      expect(await prepareDatabase(existing)).toEqual({
+        migrationsApplied: journal.entries.length,
+        seeded: false,
+      });
+      expect(await schoolCount(existing)).toBe(0);
+    },
+  );
+
+  it(
+    "lets only one of two simultaneous deploys migrate at a time",
+    { timeout: 90_000 },
+    async () => {
+      const racing = await freshDatabaseUrl();
+      const results = await Promise.all([
+        prepareDatabase(racing),
+        prepareDatabase(racing),
+      ]);
+
+      expect(results.map((r) => r.migrationsApplied)).toEqual([
+        journal.entries.length,
+        journal.entries.length,
+      ]);
+      // Exactly one of them seeded.
+      expect(results.filter((r) => r.seeded)).toHaveLength(1);
     },
   );
 });

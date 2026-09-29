@@ -12,7 +12,7 @@
  * - Otherwise it applies migrations and, on an empty catalogue only, loads
  *   the demo schools (scripts/database-setup.ts).
  */
-import { serverEnv, vercelEnvironment } from "@/lib/env";
+import { migrationDatabaseUrl, vercelEnvironment } from "@/lib/env";
 
 import { prepareDatabase } from "./database-setup";
 
@@ -40,7 +40,7 @@ async function main(): Promise<void> {
 
   let migrationUrl: string;
   try {
-    migrationUrl = serverEnv().DATABASE_MIGRATION_URL;
+    migrationUrl = migrationDatabaseUrl();
   } catch (error) {
     console.error(HOW_TO_FIX, (error as Error).message);
     process.exit(1);

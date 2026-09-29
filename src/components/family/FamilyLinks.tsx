@@ -30,10 +30,12 @@ const COPY = {
     } satisfies Record<GuardianRelationship, string>,
     send: "Send request",
     sending: "Sending…",
-    sent: (email: string) =>
-      `If ${email} has a student account, they will see your request next time they sign in.`,
+    // Split around the email, which is rendered isolated (<bdi>) so a
+    // left-to-right address cannot reorder the Arabic sentence around it.
+    sentBefore: "If ",
+    sentAfter:
+      " has a student account, they will see your request next time they sign in. It appears here once they accept.",
     none: "No links yet.",
-    waiting: "Waiting for them to accept",
     active: "Linked",
     revoked: "Removed",
     wantsToLink: "wants to link to your account",
@@ -57,10 +59,10 @@ const COPY = {
     } satisfies Record<GuardianRelationship, string>,
     send: "أرسل الطلب",
     sending: "جاري الإرسال…",
-    sent: (email: string) =>
-      `إذا كان عند ${email} حساب طالب، بيشوف طلبك أول ما يسجّل دخوله.`,
+    sentBefore: "إذا كان عند ",
+    sentAfter:
+      " حساب طالب، بيشوف طلبك أول ما يسجّل دخوله، ويظهر هنا أول ما يوافق.",
     none: "ما فيه ربط للحين.",
-    waiting: "بانتظار موافقته",
     active: "مربوط",
     revoked: "انشال الربط",
     wantsToLink: "يبي يربط حسابه بحسابك",
@@ -140,7 +142,7 @@ export function FamilyLinks({
               "/api/v1/guardianships",
               { studentEmail: sentTo, relationship },
               () => {
-                setNotice(copy.sent(sentTo));
+                setNotice(sentTo);
                 setEmail("");
               },
             );
@@ -189,7 +191,9 @@ export function FamilyLinks({
 
       {notice && (
         <p role="status" className="text-ink mt-3 text-sm">
-          {notice}
+          {copy.sentBefore}
+          <bdi>{notice}</bdi>
+          {copy.sentAfter}
         </p>
       )}
       {error && (
@@ -218,8 +222,14 @@ export function FamilyLinks({
                   )}
                 </p>
                 <p className="text-ink-muted text-sm">
-                  {copy.relationships[link.relationship]} ·{" "}
-                  {link.status === "active" ? copy.active : copy.waiting}
+                  {copy.relationships[link.relationship]}
+                  {/* A pending request says so in the line above. */}
+                  {link.status === "active" && (
+                    <>
+                      <span aria-hidden="true"> · </span>
+                      {copy.active}
+                    </>
+                  )}
                 </p>
               </div>
 

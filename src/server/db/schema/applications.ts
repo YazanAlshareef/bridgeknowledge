@@ -107,6 +107,12 @@ export const applications = pgTable(
       "applications_discount_non_negative",
       sql`${table.discountAppliedMinor} >= 0`,
     ),
+    // An agent acts FOR a student; one assigned to its own application
+    // would be acting for nobody (D-0026, found in review).
+    check(
+      "applications_agent_not_student",
+      sql`${table.assignedAgentUserId} is null or ${table.assignedAgentUserId} <> ${table.studentUserId}`,
+    ),
   ],
 );
 

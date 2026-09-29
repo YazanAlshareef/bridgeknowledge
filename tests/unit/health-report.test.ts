@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { summariseHealth } from "@/server/services/health.service";
 
+import journal from "../../drizzle/meta/_journal.json";
+
 const reachable = { status: "ok" as const, latencyMs: 3 };
 
 describe("summariseHealth", () => {
@@ -39,7 +41,8 @@ describe("summariseHealth", () => {
     expect(report.checks.migrations).toEqual({
       status: "unknown",
       applied: null,
-      expected: 6,
+      // However many this build of the code has.
+      expected: journal.entries.length,
     });
   });
 });

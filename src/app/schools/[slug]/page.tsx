@@ -17,6 +17,7 @@ import { anonymousActor } from "@/server/auth/context";
 import { AppError } from "@/server/errors";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
+import { AgentLinksService } from "@/server/services/agent-links.service";
 import { GuardianshipService } from "@/server/services/guardianship.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
@@ -49,6 +50,7 @@ export const dynamic = "force-dynamic";
 const schoolSearch = new SchoolSearchService();
 const shortlistService = new ShortlistService();
 const guardianships = new GuardianshipService();
+const agentLinks = new AgentLinksService();
 
 // Props are typed explicitly rather than via Next's generated `PageProps`, so
 // `tsc --noEmit` does not require a prior build to succeed.
@@ -96,18 +98,42 @@ export default async function SchoolDetailPage({ params }: Props) {
 
   // Only a signed-in visitor's own shortlist is ever read here — never
   // another user's, and never for an anonymous actor.
-  // A parent may apply for a child they are linked to (D-0023).
+  // A parent may apply for a child they are linked to (D-0023), an agent
+  // for a student who accepted it (D-0026). Active links only.
   const linkedStudents =
     actor.kind === "user" && actor.role === "parent"
       ? (await guardianships.listForActor(actor))
           .filter(
             (link) => link.viewerIs === "guardian" && link.status === "active",
           )
-          .map((link) => ({
-            id: link.otherParty.userId,
-            name: link.otherParty.name ?? link.otherParty.email,
-          }))
-      : [];
+          .flatMap((link) =>
+            // Active links always carry the id; the guard is for the type.
+            link.otherParty.userId
+              ? [
+                  {
+                    id: link.otherParty.userId,
+                    name: link.otherParty.name ?? link.otherParty.email,
+                  },
+                ]
+              : [],
+          )
+      : actor.kind === "user" && actor.role === "agent"
+        ? (await agentLinks.listForActor(actor))
+            .filter(
+              (link) => link.viewerIs === "agent" && link.status === "active",
+            )
+            .flatMap((link) =>
+              // Active links always carry the id; the guard is for the type.
+              link.otherParty.userId
+                ? [
+                    {
+                      id: link.otherParty.userId,
+                      name: link.otherParty.name ?? link.otherParty.email,
+                    },
+                  ]
+                : [],
+            )
+        : [];
 
   const saved = signedIn
     ? (await shortlistService.list(actor)).find(
@@ -154,7 +180,9 @@ export default async function SchoolDetailPage({ params }: Props) {
                 ? "anonymous"
                 : actor.role === "student" || actor.role === "parent"
                   ? "applicant"
-                  : "other"
+                  : actor.role === "agent"
+                    ? "agent"
+                    : "other"
             }
             locale={locale}
           />

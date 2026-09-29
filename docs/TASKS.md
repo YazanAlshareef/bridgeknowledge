@@ -45,10 +45,10 @@ Only a person can do these, and several block launch.
    a family actually experiences. Needs the email provider above.
 2. **Guardianship: done** (D-0023). Next to it: notify the student of a
    request once email exists.
-3. **Agent applications on a student's behalf.** Reuse D-0023: an agent
-   requests, the student accepts, and the application records
-   `assigned_agent_user_id`. Until then agents can only save
-   and compare, and the UI says so.
+3. **Agent applications: done** (D-0026). An agent asks, the student
+   accepts, and the agent applies for them; revoking removes the agent from
+   the student's applications. Next to it: an agency with several staff
+   sharing students.
 4. **Rate limiting at the edge for public reads** (search, school pages).
    Sign-in, registration and messaging are limited in Postgres (D-0021).
 5. **Bearer tokens for the mobile app: done** (D-0024). `POST /api/v1/auth/token`
@@ -78,6 +78,28 @@ Only a person can do these, and several block launch.
 - [ ] Data export and erasure (PDPL)
 - [ ] A security test pass: privilege escalation and direct object
       references across every `/api/v1` route
+
+Deferred from the fifth and sixth reviews (2026-09-29); every Critical and
+Important finding was fixed (D-0027 to D-0029):
+
+- [ ] Sign-in lockout: the limit is per email, so anyone who knows an
+      email can lock its owner out for 10 minutes at a time. Key it on
+      email and client address together.
+- [ ] Self-hosting only: `X-Forwarded-For` is trusted as sent, which
+      bypasses the per-address registration limit. On Vercel the platform
+      sets it. Trust it only behind a known proxy.
+- [ ] Mark-as-read stamps "now", so a message arriving between render and
+      mark is counted read unseen. Mark read up to the newest message
+      shown.
+- [ ] `/api/v1/health` shows migration counts and latency publicly. Keep
+      only `status` public once the site is set up.
+- [ ] School search matches the English name only; typing a school's
+      Arabic name finds nothing.
+- [ ] The school sees an agent's messages on the applicant side under the
+      agent's name, but the student gets no unread count for them, and the
+      application page does not say which student an agent is looking at.
+- [ ] Administrators cannot list active school memberships, so revoking
+      an approved claim needs its id from the database.
 
 ## Platform
 

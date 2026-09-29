@@ -13,6 +13,7 @@ import {
 import {
   cefrLevelEnum,
   guardianRelationshipEnum,
+  agentLinkStatusEnum,
   guardianshipStatusEnum,
   userRoleEnum,
   userStatusEnum,
@@ -155,6 +156,47 @@ export const guardianships = pgTable(
     check(
       "guardianships_distinct_parties",
       sql`${table.guardianUserId} <> ${table.studentUserId}`,
+    ),
+  ],
+);
+
+/**
+ * An agent (counsellor or agency) representing a student (D-0026).
+ *
+ * Like `guardianships`, a link grants nothing until the student accepts it
+ * (`active`). What it grants is narrower: the agent may start applications
+ * for the student, and sees only the applications it is assigned to
+ * (`applications.assigned_agent_user_id`), never the student's others.
+ */
+export const agentLinks = pgTable(
+  "agent_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    agentUserId: uuid("agent_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    studentUserId: uuid("student_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: agentLinkStatusEnum("status").notNull().default("pending"),
+    /** When the student accepted. */
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("agent_links_pair_unique").on(
+      table.agentUserId,
+      table.studentUserId,
+    ),
+    index("agent_links_student_idx").on(table.studentUserId),
+    check(
+      "agent_links_distinct_parties",
+      sql`${table.agentUserId} <> ${table.studentUserId}`,
     ),
   ],
 );

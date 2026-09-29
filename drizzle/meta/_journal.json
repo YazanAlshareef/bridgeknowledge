@@ -43,6 +43,20 @@
       "when": 1790671020993,
       "tag": "0005_school_claim_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790687730232,
+      "tag": "0006_agent_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1790688800921,
+      "tag": "0007_agent_not_student",
+      "breakpoints": true
     }
   ]
 }

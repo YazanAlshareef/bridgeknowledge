@@ -58,6 +58,8 @@ test("a native app signs in for a token, uses it, and signs out", async ({
   expect(issued.status()).toBe(200);
   // The token travels in the body only: no cookie is set.
   expect(issued.headers()["set-cookie"]).toBeUndefined();
+  // A credential is never cached on the way.
+  expect(issued.headers()["cache-control"]).toBe("no-store");
   const { data: session } = await issued.json();
   expect(session.tokenType).toBe("Bearer");
   expect(session.role).toBe("student");
@@ -86,8 +88,34 @@ test("a native app signs in for a token, uses it, and signs out", async ({
     "the same route without the token",
   ).toBe(401);
 
-  // Signing out revokes the token itself, not just a cookie.
-  const out = await app.post("/api/v1/auth/logout", { headers: auth });
+  // The unread counts behind the dashboard badges, over the API.
+  const unread = await app.get("/api/v1/applications/unread", {
+    headers: auth,
+  });
+  expect(unread.status()).toBe(200);
+  expect((await unread.json()).data).toEqual({});
+
+  // A stale cookie, as a native HTTP client's cookie jar might keep, does
+  // not hide the valid bearer token.
+  const withStaleCookie = {
+    ...auth,
+    cookie: "bk_session=stale-token-from-an-old-session",
+  };
+  const meAnyway = await (
+    await app.get("/api/v1/auth/me", { headers: withStaleCookie })
+  ).json();
+  expect(meAnyway.data.actor.kind).toBe("user");
+  expect(
+    (
+      await app.get("/api/v1/applications", { headers: withStaleCookie })
+    ).status(),
+  ).toBe(200);
+
+  // Signing out revokes the token itself, not just a cookie, even when a
+  // cookie is sent alongside it.
+  const out = await app.post("/api/v1/auth/logout", {
+    headers: withStaleCookie,
+  });
   expect(out.status()).toBe(200);
   const after = await (
     await app.get("/api/v1/auth/me", { headers: auth })
@@ -96,6 +124,47 @@ test("a native app signs in for a token, uses it, and signs out", async ({
   expect(
     (await app.get("/api/v1/applications", { headers: auth })).status(),
   ).toBe(401);
+
+  await app.dispose();
+});
+
+test("signing out everywhere revokes every token on the account", async ({
+  playwright,
+  baseURL,
+}) => {
+  const email = uniqueEmail();
+  const signup = await cookieless(playwright, baseURL);
+  await signup.post("/api/v1/auth/register", {
+    data: {
+      email,
+      password: PASSWORD,
+      role: "student",
+      firstName: "Lost",
+      lastName: "Phone",
+    },
+  });
+  await signup.dispose();
+
+  const app = await cookieless(playwright, baseURL);
+  const tokenFor = async () =>
+    (
+      await (
+        await app.post("/api/v1/auth/token", {
+          data: { email, password: PASSWORD },
+        })
+      ).json()
+    ).data.token as string;
+  const phone = { authorization: `Bearer ${await tokenFor()}` };
+  const laptop = { authorization: `Bearer ${await tokenFor()}` };
+
+  expect(
+    (await app.post("/api/v1/auth/logout-all", { headers: laptop })).status(),
+  ).toBe(200);
+  for (const headers of [phone, laptop]) {
+    const me = await (await app.get("/api/v1/auth/me", { headers })).json();
+    expect(me.data.actor.kind).toBe("anonymous");
+  }
+  expect((await app.post("/api/v1/auth/logout-all")).status()).toBe(401);
 
   await app.dispose();
 });

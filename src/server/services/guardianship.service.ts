@@ -30,7 +30,11 @@ export interface GuardianLink {
   relationship: GuardianRelationship;
   /** Which side of the link the viewer is on. */
   viewerIs: "guardian" | "student";
-  otherParty: { userId: string; email: string; name: string | null };
+  /**
+   * `userId` and `name` are null for a parent until the student accepts:
+   * before that, the parent knows only the email they typed.
+   */
+  otherParty: { userId: string | null; email: string; name: string | null };
   createdAt: Date;
   verifiedAt: Date | null;
 }
@@ -41,6 +45,9 @@ export const GUARDIAN_REQUEST_LIMIT: RateLimit = {
   windowMs: 60 * 60 * 1000,
   message: "Too many link requests. Try again later.",
 };
+
+/** How long a declined or ended link must wait before it can be asked again. */
+const REQUEST_COOLDOWN = "7 days";
 
 const requestSchema = z
   .object({
@@ -92,8 +99,12 @@ export class GuardianshipService {
       .limit(1);
     if (!student || student.id === parent.userId) return;
 
-    // A new request, or a fresh one after a revoked link. An active or
-    // already-pending link is left exactly as it is.
+    // A new request, or a fresh one a week after a link was declined or
+    // ended. An active or pending link is left exactly as it is, and so is
+    // one the student said no to less than a week ago: asking again at once
+    // would let an adult press a young person until they give in (found in
+    // review). The answer is the same either way.
+    const reopen = sql`${guardianships.status} = 'revoked' and ${guardianships.updatedAt} < now() - ${REQUEST_COOLDOWN}::interval`;
     await db()
       .insert(guardianships)
       .values({
@@ -105,11 +116,13 @@ export class GuardianshipService {
       .onConflictDoUpdate({
         target: [guardianships.guardianUserId, guardianships.studentUserId],
         set: {
-          status: sql`case when ${guardianships.status} = 'revoked' then 'pending'::guardianship_status else ${guardianships.status} end`,
-          relationship: parsed.data.relationship,
-          verifiedAt: sql`case when ${guardianships.status} = 'revoked' then null else ${guardianships.verifiedAt} end`,
-          verifiedByUserId: sql`case when ${guardianships.status} = 'revoked' then null else ${guardianships.verifiedByUserId} end`,
-          updatedAt: new Date(),
+          status: sql`case when ${reopen} then 'pending'::guardianship_status else ${guardianships.status} end`,
+          // Only a reopened request takes the new relationship: an active
+          // link's terms are the ones the student accepted.
+          relationship: sql`case when ${reopen} then ${parsed.data.relationship}::guardian_relationship else ${guardianships.relationship} end`,
+          verifiedAt: sql`case when ${reopen} then null else ${guardianships.verifiedAt} end`,
+          verifiedByUserId: sql`case when ${reopen} then null else ${guardianships.verifiedByUserId} end`,
+          updatedAt: sql`case when ${reopen} then now() else ${guardianships.updatedAt} end`,
         },
       });
   }
@@ -129,10 +142,17 @@ export class GuardianshipService {
         verifiedAt: guardianships.verifiedAt,
       })
       .from(guardianships)
+      // The student sees every link to them. The one who asked sees only
+      // ACCEPTED links: a pending or declined row existed only when the
+      // email was a real student's, so showing it answered "does this
+      // student have an account" (found in review).
       .where(
         or(
-          eq(guardianships.guardianUserId, user.userId),
           eq(guardianships.studentUserId, user.userId),
+          and(
+            eq(guardianships.guardianUserId, user.userId),
+            eq(guardianships.status, "active"),
+          ),
         ),
       )
       .orderBy(desc(guardianships.createdAt));
@@ -172,16 +192,17 @@ export class GuardianshipService {
         .join(" ");
       // The student decides whether a parent learns their name: until the
       // link is accepted, the parent sees only the email they typed.
-      const nameVisible = viewerIs === "student" || row.status === "active";
+      const identified = viewerIs === "student" || row.status === "active";
       return {
         id: row.id,
         status: row.status,
         relationship: row.relationship,
         viewerIs,
         otherParty: {
-          userId: otherId,
+          // Not even the account id before acceptance (found in review).
+          userId: identified ? otherId : null,
           email: person?.email ?? "",
-          name: nameVisible && fullName ? fullName : null,
+          name: identified && fullName ? fullName : null,
         },
         createdAt: row.createdAt,
         verifiedAt: row.verifiedAt,
@@ -244,7 +265,7 @@ export class GuardianshipService {
     }
 
     const now = new Date();
-    await db()
+    const updated = await db()
       .update(guardianships)
       .set(
         action === "accept"
@@ -256,7 +277,21 @@ export class GuardianshipService {
             }
           : { status: "revoked", updatedAt: now },
       )
-      .where(eq(guardianships.id, linkId));
+      // Accept and decline answer a PENDING request. The condition is in
+      // the update itself, so a parent withdrawing at the same moment as the
+      // student accepts cannot end with an active link (found in review).
+      .where(
+        action === "revoke"
+          ? eq(guardianships.id, linkId)
+          : and(
+              eq(guardianships.id, linkId),
+              eq(guardianships.status, "pending"),
+            ),
+      )
+      .returning({ id: guardianships.id });
+    if (updated.length === 0) {
+      throw validationFailed("This request has already been answered.");
+    }
 
     const links = await this.listForActor(actor);
     return links.find((l) => l.id === linkId)!;

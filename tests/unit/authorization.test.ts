@@ -252,14 +252,20 @@ describe("canAccessApplication", () => {
     );
   });
 
-  it("lets a parent named on the application in even without a guardianship", () => {
+  it("does not let a parent in on being named, once the link is gone", () => {
+    // A parent is recorded on every application they start for a child.
+    // Being recorded is not consent: after the student revokes the link,
+    // the name stays on the row and must grant nothing (found in review).
     const namedParentApplication: ApplicationAccessSubject = {
       ...application,
       parentUserId: PARENT_ID,
     };
-    expect(
-      canAccessApplication(unrelatedParent, namedParentApplication, "read"),
-    ).toBe(true);
+    for (const action of ["read", "update", "transition_status"] as const) {
+      expect(
+        canAccessApplication(unrelatedParent, namedParentApplication, action),
+        action,
+      ).toBe(false);
+    }
   });
 
   it("allows admin and system actors", () => {

@@ -21,7 +21,8 @@ export type ApplicationAction = "read" | "update" | "transition_status";
  * Who may touch an application.
  *
  * - The student it belongs to.
- * - A parent, only if recorded on the application OR an active guardian.
+ * - A parent, only while an ACTIVE guardian of the student (D-0023). Being
+ *   recorded on the application (`parentUserId`) grants nothing by itself.
  * - The assigned agent, only that one — agents do not see each other's work.
  * - School staff, only for their own school, and only once it has been
  *   submitted (a never-submitted draft stays the applicant's, even cancelled).
@@ -39,9 +40,12 @@ export function canAccessApplication(
   if (actor.kind !== "user") return false;
 
   const isStudent = actor.userId === application.studentUserId;
-  const isNamedParent =
-    application.parentUserId !== null &&
-    actor.userId === application.parentUserId;
+  // Deliberately NOT "the parent recorded on the application". A parent is
+  // recorded on every application they start for a child, and the record
+  // outlives the child's consent: after a revoke it kept the parent in,
+  // reading, messaging the school and submitting (found in review). Access
+  // is the ACTIVE guardianship, checked on every request. A parent who
+  // applied as themselves is the student, and covered above.
   const isGuardian =
     actor.role === "parent" &&
     actor.guardedStudentIds.includes(application.studentUserId);
@@ -64,26 +68,14 @@ export function canAccessApplication(
 
   switch (action) {
     case "read":
-      return (
-        isStudent ||
-        isNamedParent ||
-        isGuardian ||
-        isAssignedAgent ||
-        isSchoolStaff
-      );
+      return isStudent || isGuardian || isAssignedAgent || isSchoolStaff;
     case "update":
       // The applicant's side of the form. Schools never edit this.
-      return isStudent || isNamedParent || isGuardian || isAssignedAgent;
+      return isStudent || isGuardian || isAssignedAgent;
     case "transition_status":
       // Both sides drive the lifecycle; which statuses each may set is
       // constrained separately by `checkTransition`.
-      return (
-        isStudent ||
-        isNamedParent ||
-        isGuardian ||
-        isAssignedAgent ||
-        isSchoolStaff
-      );
+      return isStudent || isGuardian || isAssignedAgent || isSchoolStaff;
   }
 }
 
