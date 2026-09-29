@@ -1,0 +1,77 @@
+"use client";
+
+import Link from "next/link";
+
+import { Button, buttonClassName } from "@/components/ui/button";
+import type { Locale } from "@/lib/locale";
+
+const COPY = {
+  en: {
+    title: "Something went wrong on our side",
+    body: "This page could not load. The problem is ours, not yours. Try again in a moment.",
+    retry: "Try again",
+    home: "Go to the homepage",
+    reference: "Reference",
+  },
+  ar: {
+    title: "صار خلل من عندنا",
+    body: "ما قدرنا نفتح هالصفحة، والمشكلة من جهتنا مو منك. جرّب مرة ثانية بعد شوي.",
+    retry: "جرّب مرة ثانية",
+    home: "ارجع للصفحة الرئيسية",
+    reference: "رقم المرجع",
+  },
+} satisfies Record<Locale, Record<string, string>>;
+
+/**
+ * What a visitor sees when a page fails on the server.
+ *
+ * Shown in both languages, one after the other: when the root layout itself
+ * fails, the language cookie cannot be read here (it is `httpOnly`, and this
+ * renders without the layout), and guessing wrong would leave half the
+ * audience with a page they cannot read.
+ *
+ * Says nothing about the cause. The cause is in the server log, found by the
+ * reference (Next's error digest); `/api/v1/health` says whether the
+ * database is configured, reachable and migrated.
+ */
+export function ErrorNotice({
+  digest,
+  onRetry,
+}: {
+  digest?: string;
+  onRetry: () => void;
+}) {
+  return (
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-10 px-4 py-16">
+      {(["en", "ar"] as const).map((locale) => {
+        const copy = COPY[locale];
+        return (
+          <section
+            key={locale}
+            lang={locale}
+            dir={locale === "ar" ? "rtl" : "ltr"}
+            className="text-start"
+          >
+            <h1 className="text-ink text-2xl font-bold tracking-tight">
+              {copy.title}
+            </h1>
+            <p className="text-ink-muted mt-2 text-base leading-relaxed">
+              {copy.body}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Button onClick={onRetry}>{copy.retry}</Button>
+              <Link href="/" className={buttonClassName("secondary")}>
+                {copy.home}
+              </Link>
+            </div>
+            {digest && (
+              <p className="text-ink-muted mt-4 text-sm">
+                {copy.reference}: <bdi className="tabular-nums">{digest}</bdi>
+              </p>
+            )}
+          </section>
+        );
+      })}
+    </main>
+  );
+}
