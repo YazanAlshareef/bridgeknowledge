@@ -58,15 +58,13 @@ Only a person can do these, and several block launch.
 6. **Arabic review by a native speaker.** Every page is translated in a
    white Gulf register; a fluent reviewer should read it before launch,
    especially the journey, payment-safety and compliance lines.
-7. **Mark-as-read for messages**, and unread counts on both dashboards.
-   `conversation_participants.last_read_at` is written on send only.
-8. **Document upload** (passport, offer letter). Needs a storage provider
+7. **Document upload** (passport, offer letter). Needs a storage provider
    decision (D-0007) and the access log that already exists in the schema.
-9. **Promotion code redemption.** Schema exists; no logic.
-10. **Admin moderation**: listings, school claims (D-0018 is unverified by
-    design for the pilot), accounts.
-11. **School self-service**: editing their own courses and prices.
-12. **The school picker at registration lists only the first 50 schools**
+8. **Promotion code redemption.** Schema exists; no logic.
+9. **Admin moderation**: listings, school claims (D-0018 is unverified by
+   design for the pilot), accounts.
+10. **School self-service**: editing their own courses and prices.
+11. **The school picker at registration lists only the first 50 schools**
     (the search page-size cap). Past 50 listings a school cannot be
     claimed. Replace it with a search-as-you-type field backed by
     `GET /api/v1/schools?name=`.

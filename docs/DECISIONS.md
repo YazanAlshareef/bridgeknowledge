@@ -27,7 +27,9 @@ updated by one atomic upsert per attempt
 
 Registration is counted per client address only when the platform reports
 one (`x-real-ip`, then the first `x-forwarded-for` entry). Vercel sets and
-overwrites both. A direct connection with neither is not counted.
+overwrites both. A loopback address is not counted: Next's own server
+reports 127.0.0.1 for local connections, which put every local
+registration in one bucket and locked out the e2e suite.
 
 ### Reason
 
@@ -66,8 +68,8 @@ created when the first message is sent. A unique index on
 first messages sent together cannot fork the thread.
 
 Whoever may **read** the application may read and write its thread (so
-the school only once the application is submitted; a draft is the
-applicant's alone):
+the school only once the application has been submitted; a draft, even a
+cancelled one, is the applicant's alone):
 `canAccessApplication(actor, application, "read")` in
 `src/server/auth/application-access.ts`, the one predicate already used for
 applications. That means the applicant, a named or active-guardian parent,
@@ -102,8 +104,9 @@ The school side is shown as the school's name, never the staff member's.
   still possible in the schema, and would need its own rule. None exists yet.
 - There are no notifications. The UI says so: a message is seen the next
   time the other side opens the application.
-- `lastReadAt` is written on send only. Unread counts need a "mark read"
-  call, which is not built.
+- Unread counts come from `last_read_at`, set on send and by
+  `POST …/messages/read` (the thread calls it when shown). "Unread" means
+  from the other side, so a colleague's reply is not new to a school.
 
 ---
 

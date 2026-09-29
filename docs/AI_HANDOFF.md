@@ -62,6 +62,15 @@ traps.
 - **Malformed input returned 500** (bad JSON, a non-uuid id). Read bodies
   with `readJsonBody`, and validate ids before they reach Postgres.
 
+- **"Is it a draft" is the wrong question for visibility.** A draft can be
+  cancelled without being sent, so the school's access keys on
+  `submittedAt`, not on status (found by the third review).
+- **Next's server sets `x-forwarded-for` itself** (to 127.0.0.1 locally).
+  The registration limiter counted every local run in one bucket and locked
+  out the e2e suite; `clientIp` now ignores loopback.
+- **A pending flag per card is not a double-click guard.** Irreversible
+  transitions also check an in-flight ref before they start.
+
 ### Things the next AI should know
 
 - **Unverified school accounts can message families** as the school

@@ -48,7 +48,7 @@ export const JOURNEY_COPY = {
     enrolled: "Enrolled.",
     noDecisionYet: "Under review, no offer decision yet.",
     confirmYes: "Yes, go ahead",
-    confirmNo: "Cancel",
+    confirmNo: "No, keep it",
 
     recorded: "Recorded.",
     visaGuidance:
@@ -76,7 +76,7 @@ export const JOURNEY_COPY = {
     arrivalNotePlaceholder: "e.g. picked up by the school’s airport service",
     confirmArrived: "Confirm I’ve arrived",
 
-    studyDone: "You’re enrolled. Good luck!",
+    studyDone: "Marked as studying. Good luck!",
     studyLocked: "This stage opens once you’ve confirmed your arrival.",
     markStudying: "Mark as studying",
 
@@ -85,14 +85,17 @@ export const JOURNEY_COPY = {
     flightWarning:
       "No airline is connected. These routes, times and prices are illustrative only. Book your real flight with an airline or travel agent, then record it here.",
     flyingFrom: "Flying from",
-    arriveAhead: (date: string) =>
-      `Showing routes to arrive ahead of your course start on ${date}.`,
+    // Only the date, not "routes that arrive in time": the simulated
+    // options do not look at it, so saying they do would be false.
+    courseStarts: (date: string) => `Your course starts on ${date}.`,
     direct: "Direct",
     oneStop: "1 stop",
     illustrativePrice: "Illustrative",
     confirmFlight: "Confirm this flight (demo)",
 
     messagesLabel: "Messages",
+    applicantName: "Applicant",
+    platformName: "Bridge Knowledge",
     you: "You",
     paymentSafetyTitle: "Payment safety:",
     paymentSafety:
@@ -150,7 +153,7 @@ export const JOURNEY_COPY = {
     enrolled: "مسجّل.",
     noDecisionYet: "قيد المراجعة، ما فيه قرار للحين.",
     confirmYes: "إيه، كمّل",
-    confirmNo: "إلغاء",
+    confirmNo: "لا، خلّه",
 
     recorded: "تم التسجيل.",
     visaGuidance:
@@ -178,7 +181,7 @@ export const JOURNEY_COPY = {
     arrivalNotePlaceholder: "مثال: استقبلني المعهد في المطار",
     confirmArrived: "أكّد إني وصلت",
 
-    studyDone: "صرت منتظم في الدراسة. بالتوفيق!",
+    studyDone: "سجّلت إنك بدأت الدراسة. بالتوفيق!",
     studyLocked: "هذي المرحلة تنفتح بعد ما تأكد وصولك.",
     markStudying: "بدأت الدراسة",
 
@@ -187,14 +190,15 @@ export const JOURNEY_COPY = {
     flightWarning:
       "ما فيه أي شركة طيران مربوطة. الرحلات والمواعيد والأسعار هنا للتوضيح بس. احجز رحلتك الحقيقية مع شركة الطيران أو وكيل سفر، وبعدها سجّلها هنا.",
     flyingFrom: "مسافر من",
-    arriveAhead: (date: string) =>
-      `الرحلات المعروضة توصلك قبل بداية دورتك في ${date}.`,
+    courseStarts: (date: string) => `دورتك تبدأ في ${date}.`,
     direct: "مباشرة",
     oneStop: "توقف واحد",
     illustrativePrice: "توضيحي",
     confirmFlight: "أكّد هذي الرحلة (تجريبي)",
 
     messagesLabel: "الرسائل",
+    applicantName: "المتقدّم",
+    platformName: "بريدج نولدج",
     you: "أنت",
     paymentSafetyTitle: "تنبيه بخصوص الدفع:",
     paymentSafety:

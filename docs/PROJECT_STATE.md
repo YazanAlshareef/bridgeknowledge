@@ -66,6 +66,7 @@ Every capability a page has is also here, so a mobile app can use it.
 | `applications/[id]/transition`               | POST                |
 | `applications/[id]/journey/[stage]`          | POST                |
 | `applications/[id]/messages`                 | GET, POST           |
+| `applications/[id]/messages/read`            | POST                |
 | `preferences/locale`                         | POST (JSON or form) |
 
 Errors are `{ error: { code, message } }`, with the status chosen in one
@@ -107,7 +108,8 @@ As of this update: **153 unit, 162 integration, 28 end-to-end**, all green.
 Honest gaps a new developer should know before promising anything:
 
 - **No notifications.** A message or status change is seen the next time
-  the other side opens the application. The UI says so.
+  the other side opens the application; both dashboards show a count of
+  unread messages. The UI says so.
 - **No guardianship flow.** The `guardianships` table and the access rules
   for an active guardian exist and are tested; nothing creates or verifies
   a link.

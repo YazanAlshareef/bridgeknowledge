@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type {
@@ -84,8 +84,18 @@ export function JourneyTimeline({
   const [pendingStage, setPendingStage] = useState<JourneyStage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function transition(status: string) {
-    setPendingStage("application");
+  // One change at a time. A ref, not the state, because a fast double
+  // click lands both calls before React re-renders the disabled button, and
+  // these changes (withdraw, reject, accept) cannot be undone.
+  const inFlight = useRef(false);
+
+  async function transition(status: string, stage: JourneyStage) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    // The stage whose card asked, so ITS buttons show the pending state. It
+    // used to be "application" for every transition, which left the offer
+    // card's buttons enabled mid-request (found in review).
+    setPendingStage(stage);
     setError(null);
     try {
       const response = await fetch(
@@ -107,6 +117,7 @@ export function JourneyTimeline({
       // with the button stuck; now it says what happened.
       setError(copy.networkError);
     } finally {
+      inFlight.current = false;
       setPendingStage(null);
     }
   }
@@ -116,6 +127,8 @@ export function JourneyTimeline({
     status: JourneyStepStatus,
     note?: string,
   ) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setPendingStage(stage);
     setError(null);
     try {
@@ -138,6 +151,7 @@ export function JourneyTimeline({
       // with the button stuck; now it says what happened.
       setError(copy.networkError);
     } finally {
+      inFlight.current = false;
       setPendingStage(null);
     }
   }
@@ -165,7 +179,7 @@ export function JourneyTimeline({
               step={step}
               viewerRole={viewerRole}
               pending={pendingStage === step.stage}
-              onTransition={transition}
+              onTransition={(status) => transition(status, step.stage)}
               onSetStep={setStep}
             />
           </li>
@@ -797,10 +811,20 @@ function ConfirmAction({
 }) {
   const { copy } = useJourney();
   const [asking, setAsking] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const wasAsking = useRef(false);
+
+  // Back from the question, focus returns to the button that opened it,
+  // rather than being dropped on the page.
+  useEffect(() => {
+    if (wasAsking.current && !asking) trigger.current?.focus();
+    wasAsking.current = asking;
+  }, [asking]);
 
   if (!asking) {
     return (
       <button
+        ref={trigger}
         type="button"
         disabled={pending}
         onClick={() => setAsking(true)}
@@ -820,15 +844,18 @@ function ConfirmAction({
       <p className="text-ink text-sm">{question}</p>
       <button
         type="button"
-        autoFocus
         disabled={pending}
         onClick={onConfirm}
         className="text-danger text-sm font-semibold hover:underline disabled:opacity-60"
       >
         {copy.confirmYes}
       </button>
+      {/* Focus lands on the SAFE choice. On the destructive one, pressing
+          Enter twice (open, then confirm) would withdraw or reject without
+          the person ever reading the question (found in review). */}
       <button
         type="button"
+        autoFocus
         disabled={pending}
         onClick={() => setAsking(false)}
         className="text-ink-muted text-sm hover:underline"

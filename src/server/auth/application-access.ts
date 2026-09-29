@@ -1,4 +1,3 @@
-import type { ApplicationStatus } from "@/server/domain/enums";
 import { forbidden } from "@/server/errors";
 import { type Actor, bypassesOwnershipChecks } from "./context";
 
@@ -9,10 +8,11 @@ export interface ApplicationAccessSubject {
   assignedAgentUserId: string | null;
   schoolId: string;
   /**
-   * Required, not optional, so no caller can forget it: whether the school
-   * may see the application at all depends on it.
+   * When the applicant sent it, or null if they never did. Required, not
+   * optional, so no caller can forget it: whether the school may see the
+   * application at all depends on it.
    */
-  status: ApplicationStatus;
+  submittedAt: Date | null;
 }
 
 export type ApplicationAction = "read" | "update" | "transition_status";
@@ -23,7 +23,8 @@ export type ApplicationAction = "read" | "update" | "transition_status";
  * - The student it belongs to.
  * - A parent, only if recorded on the application OR an active guardian.
  * - The assigned agent, only that one — agents do not see each other's work.
- * - School staff, only for their own school, and only once it is submitted.
+ * - School staff, only for their own school, and only once it has been
+ *   submitted (a never-submitted draft stays the applicant's, even cancelled).
  *
  * A school must be able to read and progress an application sent to it, but
  * must never be able to edit the applicant's own details, so `update` is
@@ -52,12 +53,14 @@ export function canAccessApplication(
     actor.role === "agent" &&
     application.assignedAgentUserId !== null &&
     actor.userId === application.assignedAgentUserId;
-  // A draft has not been sent to the school, so its staff cannot see it
-  // yet: the application reaches them when the applicant submits it.
+  // The school sees an application once the applicant has sent it, and not
+  // before. "Was it ever submitted", not "is it a draft": a draft can be
+  // cancelled without being sent, and a status check then let the school
+  // see it (found in review).
   const isSchoolStaff =
     actor.role === "school" &&
     actor.schoolIds.includes(application.schoolId) &&
-    application.status !== "draft";
+    application.submittedAt !== null;
 
   switch (action) {
     case "read":

@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { canAccessApplication } from "@/server/auth/application-access";
@@ -38,8 +38,12 @@ export interface ApplicationMessage {
    * Who to show as the author. On the school side this is the school's name,
    * never the staff member's: the family is corresponding with the school,
    * and a staff member's personal name is theirs to share, not ours.
+   *
+   * Null where there is no name to give (the platform, or an applicant with
+   * no profile name), so the client words it in the reader's language rather
+   * than this service choosing English.
    */
-  senderName: string;
+  senderName: string | null;
   /** Whether the actor asking wrote this message. */
   mine: boolean;
 }
@@ -121,8 +125,8 @@ export class MessagingService {
           side === "school"
             ? application.schoolName
             : side === "platform"
-              ? "Bridge Knowledge"
-              : personName || "Applicant",
+              ? null
+              : personName || null,
         mine: row.senderUserId === user.userId,
       };
     });
@@ -200,6 +204,120 @@ export class MessagingService {
   }
 
   /**
+   * Record that the actor has read the thread up to now.
+   *
+   * A separate call rather than a side effect of `listForApplication`, so a
+   * GET stays safe to repeat and to prefetch. The thread calls it when it is
+   * shown; the mobile app calls `POST …/messages/read`. A thread with no
+   * messages yet has nothing to mark, and that is not an error.
+   */
+  async markRead(actor: Actor, applicationId: string): Promise<void> {
+    const user = requireUser(actor);
+    const application = await this.loadAccessible(actor, applicationId);
+
+    const [conversation] = await db()
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(eq(conversations.applicationId, application.id))
+      .limit(1);
+    if (!conversation) return;
+
+    const now = new Date();
+    await db()
+      .insert(conversationParticipants)
+      .values({
+        conversationId: conversation.id,
+        userId: user.userId,
+        lastReadAt: now,
+      })
+      .onConflictDoUpdate({
+        target: [
+          conversationParticipants.conversationId,
+          conversationParticipants.userId,
+        ],
+        set: { lastReadAt: now },
+      });
+  }
+
+  /**
+   * How many messages from the OTHER side each application has that the
+   * actor has not read, keyed by application id. Applications with none are
+   * absent.
+   *
+   * "The other side", not "anyone else": a second staff member at the
+   * school should not see a colleague's reply as new, nor a student their
+   * own guardian's. A school viewer counts applicant-side messages; anyone
+   * else counts school (and platform) messages.
+   *
+   * The ids are filtered through `canAccessApplication` before anything is
+   * counted, so a caller cannot learn about a thread it may not read by
+   * passing its id.
+   */
+  async unreadCounts(
+    actor: Actor,
+    applicationIds: string[],
+  ): Promise<Map<string, number>> {
+    const user = requireUser(actor);
+    const counts = new Map<string, number>();
+    const ids = applicationIds.filter((id) => z.uuid().safeParse(id).success);
+    if (ids.length === 0) return counts;
+
+    const subjects = await db()
+      .select({
+        id: applications.id,
+        studentUserId: applications.studentUserId,
+        parentUserId: applications.parentUserId,
+        assignedAgentUserId: applications.assignedAgentUserId,
+        schoolId: applications.schoolId,
+        submittedAt: applications.submittedAt,
+      })
+      .from(applications)
+      .where(inArray(applications.id, ids));
+    const readable = subjects
+      .filter((subject) => canAccessApplication(actor, subject, "read"))
+      .map((subject) => subject.id);
+    if (readable.length === 0) return counts;
+
+    const fromOtherSide =
+      user.role === "school"
+        ? ne(users.role, "school")
+        : inArray(users.role, ["school", "admin"]);
+
+    const rows = await db()
+      .select({
+        applicationId: conversations.applicationId,
+        unread: sql<number>`count(${messages.id})`.mapWith(Number),
+      })
+      .from(conversations)
+      .innerJoin(messages, eq(messages.conversationId, conversations.id))
+      .innerJoin(users, eq(users.id, messages.senderUserId))
+      .leftJoin(
+        conversationParticipants,
+        and(
+          eq(conversationParticipants.conversationId, conversations.id),
+          eq(conversationParticipants.userId, user.userId),
+        ),
+      )
+      .where(
+        and(
+          inArray(conversations.applicationId, readable),
+          isNull(messages.deletedAt),
+          fromOtherSide,
+          or(
+            isNull(conversationParticipants.lastReadAt),
+            gt(messages.createdAt, conversationParticipants.lastReadAt),
+          ),
+        ),
+      )
+      .groupBy(conversations.applicationId);
+
+    for (const row of rows) {
+      if (row.applicationId) counts.set(row.applicationId, row.unread);
+    }
+    return counts;
+  }
+
+  /**
    * The application, if this actor may see it. "Not found" either way, so a
    * guessed id cannot confirm that someone else's application exists.
    */
@@ -215,7 +333,7 @@ export class MessagingService {
         parentUserId: applications.parentUserId,
         assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
-        status: applications.status,
+        submittedAt: applications.submittedAt,
         schoolName: schools.name,
       })
       .from(applications)

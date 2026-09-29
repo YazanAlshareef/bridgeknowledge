@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -96,6 +96,18 @@ export function MessageThread({
 }: MessageThreadProps) {
   const copy = JOURNEY_COPY[locale];
   const [messages, setMessages] = useState(initialMessages);
+
+  // Seeing the thread is reading it. Sent once when it is shown, and only if
+  // there is something to read; the unread badge on the dashboard clears
+  // from this. Fire-and-forget: failing to mark read must not break the
+  // thread, and the next visit tries again.
+  const hasMessages = initialMessages.length > 0;
+  useEffect(() => {
+    if (!hasMessages) return;
+    fetch(`/api/v1/applications/${applicationId}/messages/read`, {
+      method: "POST",
+    }).catch(() => undefined);
+  }, [applicationId, hasMessages]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -166,7 +178,16 @@ export function MessageThread({
             >
               <p className="text-ink-muted flex flex-wrap gap-x-2 text-xs">
                 <span className="text-ink font-semibold">
-                  {message.mine ? copy.you : <bdi>{message.senderName}</bdi>}
+                  {message.mine ? (
+                    copy.you
+                  ) : (
+                    <bdi>
+                      {message.senderName ??
+                        (message.side === "platform"
+                          ? copy.platformName
+                          : copy.applicantName)}
+                    </bdi>
+                  )}
                 </span>
                 <MessageTime createdAt={message.createdAt} locale={locale} />
               </p>

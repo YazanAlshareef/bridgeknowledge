@@ -278,6 +278,68 @@ describe("MessagingService", () => {
     ).rejects.toMatchObject({ code: "validation_failed" });
   });
 
+  it("counts only unread messages from the other side", async () => {
+    // A fresh, submitted application, so earlier tests' messages do not
+    // interfere.
+    const [course] = await db()
+      .select({ id: courses.id })
+      .from(courses)
+      .where(eq(courses.schoolId, schoolId))
+      .limit(1);
+    const app = await applicationsService.create(owner, {
+      courseId: course.id,
+      durationWeeks: 4,
+    });
+    await applicationsService.transition(owner, app.id, "submitted");
+
+    // Nothing to mark yet is not an error.
+    await expect(messaging.markRead(school, app.id)).resolves.toBeUndefined();
+
+    await messaging.send(owner, app.id, { body: "First" });
+    await messaging.send(owner, app.id, { body: "Second" });
+
+    // The school has two new; the student has none (their own messages).
+    expect((await messaging.unreadCounts(school, [app.id])).get(app.id)).toBe(
+      2,
+    );
+    expect((await messaging.unreadCounts(owner, [app.id])).has(app.id)).toBe(
+      false,
+    );
+
+    await messaging.markRead(school, app.id);
+    expect((await messaging.unreadCounts(school, [app.id])).has(app.id)).toBe(
+      false,
+    );
+
+    await messaging.send(school, app.id, { body: "Reply" });
+    expect((await messaging.unreadCounts(owner, [app.id])).get(app.id)).toBe(1);
+
+    // A colleague at the school does not see the school's own reply as new,
+    // only the applicant's messages.
+    const colleague = user(ids.otherSchoolAdmin, "school", {
+      schoolIds: [schoolId],
+    });
+    expect(
+      (await messaging.unreadCounts(colleague, [app.id])).get(app.id),
+    ).toBe(2);
+
+    await messaging.markRead(owner, app.id);
+    expect((await messaging.unreadCounts(owner, [app.id])).has(app.id)).toBe(
+      false,
+    );
+  });
+
+  it("tells a stranger nothing about someone else's thread", async () => {
+    // Passing another application's id must not reveal whether it has
+    // messages. The count is filtered through the same access rule.
+    expect((await messaging.unreadCounts(stranger, [applicationId])).size).toBe(
+      0,
+    );
+    await expect(
+      messaging.markRead(stranger, applicationId),
+    ).rejects.toMatchObject({ code: "not_found" });
+  });
+
   it("limits how fast one person can send", async () => {
     // Shared across instances (Postgres), per sender. Last in this file so
     // the burst does not eat into the other tests' allowance.

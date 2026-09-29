@@ -106,8 +106,11 @@ test("a school sees a submitted application and moves it into review", async ({
 
   const card = page.getByRole("link", { name: new RegExp(reference) });
   await expect(card).toBeVisible();
+  // The student's question is waiting, and the card says so.
+  await expect(card).toContainText("1 new message");
   await card.click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
+  const applicationUrl = page.url();
 
   // The applicant's name is the headline here — the school already knows
   // its own name, it does not know who just applied.
@@ -133,6 +136,13 @@ test("a school sees a submitted application and moves it into review", async ({
     .fill("Yes, on your first Monday.");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(thread.getByText("Yes, on your first Monday.")).toBeVisible();
+
+  // Opening the thread read it: back on the dashboard, the badge is gone.
+  await page.goto("/school");
+  await expect(
+    page.getByRole("link", { name: new RegExp(reference) }),
+  ).not.toContainText("new message");
+  await page.goto(applicationUrl);
 
   await page.getByRole("button", { name: "Start review" }).click();
   await expect(

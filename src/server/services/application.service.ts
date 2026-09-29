@@ -1,6 +1,15 @@
 import { randomBytes } from "node:crypto";
 
-import { and, asc, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -43,9 +52,6 @@ import {
 } from "@/server/errors";
 
 const PUBLISHED = "published" satisfies PublicationStatus;
-
-/** Not yet sent to the school; see `canAccessApplication`. */
-const DRAFT = "draft" satisfies ApplicationStatus;
 
 /**
  * Applications, and the nine-stage journey attached to each one.
@@ -257,13 +263,14 @@ export class ApplicationService {
   async listForActor(actor: Actor): Promise<ApplicationSummary[]> {
     const user = requireUser(actor);
 
-    // A school sees applications once they are submitted, never drafts:
-    // the same rule `canAccessApplication` applies to a single read.
+    // A school sees applications once they have been submitted, never a
+    // draft (even a cancelled one): the rule `canAccessApplication` applies
+    // to a single read.
     const scope =
       user.role === "school"
         ? and(
             inArray(applications.schoolId, user.schoolIds),
-            ne(applications.status, DRAFT),
+            isNotNull(applications.submittedAt),
           )
         : eq(applications.studentUserId, user.userId);
 
@@ -287,7 +294,10 @@ export class ApplicationService {
     assertCanAdministerSchool(actor, schoolId);
 
     return this.listSummaries(
-      and(eq(applications.schoolId, schoolId), ne(applications.status, DRAFT)),
+      and(
+        eq(applications.schoolId, schoolId),
+        isNotNull(applications.submittedAt),
+      ),
     );
   }
 
@@ -424,6 +434,7 @@ export class ApplicationService {
         parentUserId: applications.parentUserId,
         assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
+        submittedAt: applications.submittedAt,
       })
       .from(applications)
       .where(eq(applications.id, applicationId))
@@ -512,7 +523,7 @@ export class ApplicationService {
         parentUserId: applications.parentUserId,
         assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
-        status: applications.status,
+        submittedAt: applications.submittedAt,
       })
       .from(applications)
       .where(eq(applications.id, applicationId))

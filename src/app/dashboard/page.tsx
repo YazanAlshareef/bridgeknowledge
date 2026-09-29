@@ -6,11 +6,13 @@ import { buttonClassName } from "@/components/ui/button";
 import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
 import { Container } from "@/components/ui/container";
 import { formatMoney } from "@/lib/format-money";
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { requireUser } from "@/server/auth/context";
 import { ApplicationService } from "@/server/services/application.service";
+import { MessagingService } from "@/server/services/messaging.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 const applicationService = new ApplicationService();
+const messagingService = new MessagingService();
 const shortlistService = new ShortlistService();
 
 const COPY = {
@@ -87,6 +90,10 @@ export default async function DashboardPage() {
   const copy = COPY[locale];
   const isAr = locale === "ar";
   const statusLabel = APPLICATION_STATUS_LABEL[locale].applicant;
+  const unread = await messagingService.unreadCounts(
+    actor,
+    applications.map((application) => application.id),
+  );
 
   // The same school can be saved twice, for two different courses. The
   // comparison shows it once, so the link counts schools, not entries.
@@ -160,6 +167,12 @@ export default async function DashboardPage() {
                       <span className="border-border-subtle rounded-token text-ink-muted shrink-0 border px-2 py-1 text-xs font-medium">
                         {statusLabel[application.status]}
                       </span>
+                    </div>
+                    <div className="mt-2">
+                      <NewMessagesBadge
+                        count={unread.get(application.id) ?? 0}
+                        locale={locale}
+                      />
                     </div>
                     {application.quotedTotalMinor !== null && (
                       <p className="text-ink mt-3 text-sm font-semibold tabular-nums">
@@ -235,5 +248,27 @@ export default async function DashboardPage() {
         </section>
       </Container>
     </main>
+  );
+}
+
+/**
+ * "2 new messages" on an application card, or nothing. A filled pill (the
+ * one filled element on the card) so it is findable at a glance, and a
+ * visually complete phrase so it never depends on colour alone.
+ */
+function NewMessagesBadge({
+  count,
+  locale,
+}: {
+  count: number;
+  locale: Locale;
+}) {
+  if (count === 0) return null;
+  return (
+    <span className="bg-primary text-ink-inverted rounded-token inline-block px-2 py-0.5 text-xs font-semibold">
+      {locale === "ar"
+        ? arabicCount(count, ARABIC_NOUNS.newMessage)
+        : `${count} new ${count === 1 ? "message" : "messages"}`}
+    </span>
   );
 }

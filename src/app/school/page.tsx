@@ -12,6 +12,7 @@ import { currentLocale } from "@/lib/locale-server";
 import type { ApplicationStatus } from "@/server/domain/enums";
 import { requireUser } from "@/server/auth/context";
 import { ApplicationService } from "@/server/services/application.service";
+import { MessagingService } from "@/server/services/messaging.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: COPY[await currentLocale()].metaTitle };
@@ -19,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 const applicationService = new ApplicationService();
+const messagingService = new MessagingService();
 
 const COPY = {
   en: {
@@ -112,6 +114,10 @@ export default async function SchoolDashboardPage() {
   }
 
   const applications = await applicationService.listForActor(actor);
+  const unread = await messagingService.unreadCounts(
+    actor,
+    applications.map((application) => application.id),
+  );
 
   return (
     <main className="flex flex-1 flex-col">
@@ -161,6 +167,10 @@ export default async function SchoolDashboardPage() {
                         <p className="text-ink-muted text-sm">
                           {statusLabel[application.status]}
                         </p>
+                        <NewMessagesBadge
+                          count={unread.get(application.id) ?? 0}
+                          locale={locale}
+                        />
                         {application.quotedTotalMinor !== null && (
                           <p className="text-ink mt-2 text-sm font-semibold tabular-nums">
                             {formatMoney(
@@ -180,5 +190,27 @@ export default async function SchoolDashboardPage() {
         </div>
       </Container>
     </main>
+  );
+}
+
+/**
+ * "2 new messages" on an application card, or nothing. A filled pill (the
+ * one filled element on the card) so it is findable at a glance, and a
+ * visually complete phrase so it never depends on colour alone.
+ */
+function NewMessagesBadge({
+  count,
+  locale,
+}: {
+  count: number;
+  locale: Locale;
+}) {
+  if (count === 0) return null;
+  return (
+    <span className="bg-primary text-ink-inverted rounded-token inline-block px-2 py-0.5 text-xs font-semibold">
+      {locale === "ar"
+        ? arabicCount(count, ARABIC_NOUNS.newMessage)
+        : `${count} new ${count === 1 ? "message" : "messages"}`}
+    </span>
   );
 }

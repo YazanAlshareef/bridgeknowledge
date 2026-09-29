@@ -581,3 +581,31 @@ describe("a draft stays with the applicant", () => {
     ).toContain(draft.id);
   });
 });
+
+describe("a draft cancelled without being submitted", () => {
+  it("never reaches the school", async () => {
+    // Found in review: visibility was "status is not draft", and a draft can
+    // be cancelled directly. The school then saw an application that was
+    // never sent to it, and the messages written on it. What matters is
+    // whether it was ever submitted.
+    const draft = await service.create(owner, { courseId, durationWeeks: 4 });
+    await service.transition(owner, draft.id, "cancelled");
+    const admin: Actor = {
+      kind: "user",
+      userId: ids.schoolAdmin,
+      role: "school",
+      schoolIds: [schoolId],
+      guardedStudentIds: [],
+    };
+
+    await expect(service.getById(admin, draft.id)).rejects.toMatchObject({
+      code: "not_found",
+    });
+    expect(
+      (await service.listForSchool(admin, schoolId)).map((a) => a.id),
+    ).not.toContain(draft.id);
+    expect((await service.listForActor(admin)).map((a) => a.id)).not.toContain(
+      draft.id,
+    );
+  });
+});

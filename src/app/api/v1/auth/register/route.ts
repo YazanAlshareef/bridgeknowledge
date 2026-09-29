@@ -23,8 +23,8 @@ const auth = new AuthService();
 
 export const POST = withErrorHandling(async (request: Request) => {
   // Per client address, when the platform reports one. Without an address
-  // (a direct local connection) there is nothing meaningful to count by, and
-  // a shared "unknown" bucket would throttle every local test run together.
+  // (a local connection; see clientIp) there is nothing meaningful to count
+  // by, and a shared "unknown" bucket would throttle every local run together.
   const ip = clientIp(request);
   if (ip) await consumeAttempt(`register:${ip}`, REGISTRATION_LIMIT);
 

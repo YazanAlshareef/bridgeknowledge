@@ -48,6 +48,13 @@ export const ARABIC_NOUNS = {
     many: "طلبًا",
     singular: "طلب",
   },
+  newMessage: {
+    one: "رسالة جديدة",
+    two: "رسالتان جديدتان",
+    few: "رسائل جديدة",
+    many: "رسالة جديدة",
+    singular: "رسالة جديدة",
+  },
   course: {
     one: "دورة واحدة",
     two: "دورتان",

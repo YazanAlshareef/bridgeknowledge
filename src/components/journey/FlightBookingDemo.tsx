@@ -141,10 +141,18 @@ export function FlightBookingDemo({
         </select>
         {intendedStartDate && (
           <p className="text-ink-muted mt-1 text-sm">
-            {copy.arriveAhead(
+            {copy.courseStarts(
+              // A calendar date (YYYY-MM-DD), which JavaScript parses as UTC
+              // midnight. Formatted in UTC too, or a reader west of UTC sees
+              // the day before (and the server and browser disagree).
               new Date(intendedStartDate).toLocaleDateString(
                 intlLocale(locale),
-                { day: "numeric", month: "long", year: "numeric" },
+                {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                },
               ),
             )}
           </p>

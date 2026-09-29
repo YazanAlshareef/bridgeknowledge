@@ -64,7 +64,7 @@ const application: ApplicationAccessSubject = {
   parentUserId: null,
   assignedAgentUserId: AGENT_ID,
   schoolId: SCHOOL_ID,
-  status: "submitted",
+  submittedAt: new Date("2026-09-01T00:00:00Z"),
 };
 
 describe("requireUser / requireRole", () => {
@@ -191,11 +191,32 @@ describe("canAccessApplication", () => {
     ).toBe(false);
   });
 
+  it("keeps a never-submitted application from the school, even cancelled", () => {
+    const cancelledDraft: ApplicationAccessSubject = {
+      ...application,
+      submittedAt: null,
+    };
+    expect(canAccessApplication(schoolStaff, cancelledDraft, "read")).toBe(
+      false,
+    );
+    // Cancelled AFTER submission is the school's to see: it was sent to them.
+    const cancelledLater: ApplicationAccessSubject = {
+      ...application,
+      submittedAt: new Date(),
+    };
+    expect(canAccessApplication(schoolStaff, cancelledLater, "read")).toBe(
+      true,
+    );
+  });
+
   it("keeps a draft from the school until it is submitted", () => {
     // A draft has not been sent to anyone. The school sees an application
     // from the moment it is submitted, not while the student is still
     // deciding whether to apply at all.
-    const draft: ApplicationAccessSubject = { ...application, status: "draft" };
+    const draft: ApplicationAccessSubject = {
+      ...application,
+      submittedAt: null,
+    };
     expect(canAccessApplication(schoolStaff, draft, "read")).toBe(false);
     expect(canAccessApplication(schoolStaff, draft, "transition_status")).toBe(
       false,
@@ -205,7 +226,7 @@ describe("canAccessApplication", () => {
 
     const submitted: ApplicationAccessSubject = {
       ...application,
-      status: "submitted",
+      submittedAt: new Date(),
     };
     expect(canAccessApplication(schoolStaff, submitted, "read")).toBe(true);
   });

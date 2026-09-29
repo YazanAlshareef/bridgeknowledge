@@ -16,7 +16,9 @@ import {
   MessagingService,
 } from "@/server/services/messaging.service";
 
-export const metadata: Metadata = { title: "Application" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await currentLocale()) === "ar" ? "الطلب" : "Application" };
+}
 export const dynamic = "force-dynamic";
 
 const applicationService = new ApplicationService();
@@ -31,6 +33,7 @@ const COPY = {
     backSchool: "Applications",
     backApplicant: "Dashboard",
     quotedTotal: "Quoted total",
+    quotedTotalSchool: "Quoted total",
     quoteNoteSchool:
       "This is the price quoted to the applicant when they applied. A later change to the course's published price does not change what they were quoted.",
     quoteNoteApplicant:
@@ -43,6 +46,7 @@ const COPY = {
     backSchool: "الطلبات",
     backApplicant: "لوحتي",
     quotedTotal: "السعر المعروض عليك",
+    quotedTotalSchool: "السعر المعروض على المتقدّم",
     quoteNoteSchool:
       "هذا السعر اللي انعرض على المتقدّم وقت ما قدّم. أي تغيير بعدها في سعر الدورة ما يغيّر اللي انعرض عليه.",
     quoteNoteApplicant:
@@ -110,7 +114,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
           {application.quotedTotalMinor !== null && (
             <div className="border-border-subtle bg-surface-muted rounded-token-lg border p-4 text-end">
               <span className="text-ink-muted block text-sm">
-                {copy.quotedTotal}
+                {isSchool ? copy.quotedTotalSchool : copy.quotedTotal}
               </span>
               <span className="text-ink text-lg font-semibold tabular-nums">
                 {formatMoney(
