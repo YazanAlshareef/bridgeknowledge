@@ -20,7 +20,9 @@ created when the first message is sent. A unique index on
 `conversations.application_id` enforces this (migration `0003`), so two
 first messages sent together cannot fork the thread.
 
-Whoever may **read** the application may read and write its thread:
+Whoever may **read** the application may read and write its thread (so
+the school only once the application is submitted; a draft is the
+applicant's alone):
 `canAccessApplication(actor, application, "read")` in
 `src/server/auth/application-access.ts`, the one predicate already used for
 applications. That means the applicant, a named or active-guardian parent,

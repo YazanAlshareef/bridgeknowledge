@@ -109,7 +109,8 @@ Rules encoded and tested (unit and integration):
   An assigned agent may also update and move the application, as the state
   machine's agent rows allow, and only an account with the `agent` role gets
   that access through the assignment. Nothing assigns agents yet.
-- A school sees applications sent to _its own_ schools, can move them
+- A school sees applications sent to _its own_ schools once they are
+  submitted (never a draft, in a read, a list or a message thread), can move them
   through review and offer, and can never edit the applicant's details or
   mark the applicant's own journey steps.
 - Application status transitions are constrained by both state and role: a

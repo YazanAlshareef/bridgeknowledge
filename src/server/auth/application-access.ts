@@ -1,3 +1,4 @@
+import type { ApplicationStatus } from "@/server/domain/enums";
 import { forbidden } from "@/server/errors";
 import { type Actor, bypassesOwnershipChecks } from "./context";
 
@@ -7,6 +8,11 @@ export interface ApplicationAccessSubject {
   parentUserId: string | null;
   assignedAgentUserId: string | null;
   schoolId: string;
+  /**
+   * Required, not optional, so no caller can forget it: whether the school
+   * may see the application at all depends on it.
+   */
+  status: ApplicationStatus;
 }
 
 export type ApplicationAction = "read" | "update" | "transition_status";
@@ -17,7 +23,7 @@ export type ApplicationAction = "read" | "update" | "transition_status";
  * - The student it belongs to.
  * - A parent, only if recorded on the application OR an active guardian.
  * - The assigned agent, only that one — agents do not see each other's work.
- * - School staff, only for their own school.
+ * - School staff, only for their own school, and only once it is submitted.
  *
  * A school must be able to read and progress an application sent to it, but
  * must never be able to edit the applicant's own details, so `update` is
@@ -46,8 +52,12 @@ export function canAccessApplication(
     actor.role === "agent" &&
     application.assignedAgentUserId !== null &&
     actor.userId === application.assignedAgentUserId;
+  // A draft has not been sent to the school, so its staff cannot see it
+  // yet: the application reaches them when the applicant submits it.
   const isSchoolStaff =
-    actor.role === "school" && actor.schoolIds.includes(application.schoolId);
+    actor.role === "school" &&
+    actor.schoolIds.includes(application.schoolId) &&
+    application.status !== "draft";
 
   switch (action) {
     case "read":

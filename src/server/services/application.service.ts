@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -43,6 +43,9 @@ import {
 } from "@/server/errors";
 
 const PUBLISHED = "published" satisfies PublicationStatus;
+
+/** Not yet sent to the school; see `canAccessApplication`. */
+const DRAFT = "draft" satisfies ApplicationStatus;
 
 /**
  * Applications, and the nine-stage journey attached to each one.
@@ -254,9 +257,14 @@ export class ApplicationService {
   async listForActor(actor: Actor): Promise<ApplicationSummary[]> {
     const user = requireUser(actor);
 
+    // A school sees applications once they are submitted, never drafts:
+    // the same rule `canAccessApplication` applies to a single read.
     const scope =
       user.role === "school"
-        ? inArray(applications.schoolId, user.schoolIds)
+        ? and(
+            inArray(applications.schoolId, user.schoolIds),
+            ne(applications.status, DRAFT),
+          )
         : eq(applications.studentUserId, user.userId);
 
     return this.listSummaries(scope);
@@ -278,7 +286,9 @@ export class ApplicationService {
     // an admin/system actor, who bypass the check).
     assertCanAdministerSchool(actor, schoolId);
 
-    return this.listSummaries(eq(applications.schoolId, schoolId));
+    return this.listSummaries(
+      and(eq(applications.schoolId, schoolId), ne(applications.status, DRAFT)),
+    );
   }
 
   /** Applications belonging to one student, subject to the access rules. */
@@ -502,6 +512,7 @@ export class ApplicationService {
         parentUserId: applications.parentUserId,
         assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
+        status: applications.status,
       })
       .from(applications)
       .where(eq(applications.id, applicationId))

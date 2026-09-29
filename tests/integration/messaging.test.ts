@@ -109,6 +109,8 @@ beforeAll(async () => {
       durationWeeks: 4,
     })
   ).id;
+  // Submitted, so the school can see it: a draft is the applicant's alone.
+  await applicationsService.transition(owner, applicationId, "submitted");
 });
 
 afterAll(async () => {
@@ -221,6 +223,27 @@ describe("MessagingService", () => {
     ]) {
       await expect(attempt()).rejects.toMatchObject({ code: "not_found" });
     }
+  });
+
+  it("keeps the school out of a thread on a draft", async () => {
+    // Nothing has been sent to the school yet, so it cannot read or write
+    // a thread about it either.
+    const [course] = await db()
+      .select({ id: courses.id })
+      .from(courses)
+      .where(eq(courses.schoolId, schoolId))
+      .limit(1);
+    const draft = await applicationsService.create(owner, {
+      courseId: course.id,
+      durationWeeks: 4,
+    });
+    await expect(
+      messaging.send(school, draft.id, { body: "Hello" }),
+    ).rejects.toMatchObject({ code: "not_found" });
+    // The applicant can still write on their own draft.
+    await expect(
+      messaging.send(owner, draft.id, { body: "A question first" }),
+    ).resolves.toHaveLength(1);
   });
 
   it("refuses an anonymous visitor", async () => {

@@ -27,6 +27,11 @@ export interface MessageThreadProps {
   counterpartName: string;
   maxLength: number;
   locale?: Locale;
+  /**
+   * The application is still a draft, so the school cannot see it or this
+   * thread yet (`canAccessApplication`). The delivery note says so.
+   */
+  isDraft?: boolean;
 }
 
 const TIME_OPTIONS: Intl.DateTimeFormatOptions = {
@@ -87,6 +92,7 @@ export function MessageThread({
   counterpartName,
   maxLength,
   locale = "en",
+  isDraft = false,
 }: MessageThreadProps) {
   const copy = JOURNEY_COPY[locale];
   const [messages, setMessages] = useState(initialMessages);
@@ -197,7 +203,9 @@ export function MessageThread({
         <p className="text-ink-muted mt-2 text-xs">
           {viewerSide === "school"
             ? copy.deliverySchool
-            : copy.deliveryApplicant(counterpartName)}
+            : isDraft
+              ? copy.deliveryDraft(counterpartName)
+              : copy.deliveryApplicant(counterpartName)}
         </p>
         {error && (
           <p role="alert" className="text-danger mt-2 text-sm">

@@ -548,3 +548,36 @@ describe("not revealing that an application exists", () => {
     ).rejects.toMatchObject({ code: "not_found" });
   });
 });
+
+describe("a draft stays with the applicant", () => {
+  it("is invisible to the school until it is submitted", async () => {
+    // A fresh draft at the same school. The school must not see it, read it
+    // or message about it: nothing has been sent to them yet.
+    const draft = await service.create(owner, { courseId, durationWeeks: 4 });
+    const admin: Actor = {
+      kind: "user",
+      userId: ids.schoolAdmin,
+      role: "school",
+      schoolIds: [schoolId],
+      guardedStudentIds: [],
+    };
+
+    await expect(service.getById(admin, draft.id)).rejects.toMatchObject({
+      code: "not_found",
+    });
+    const listed = await service.listForSchool(admin, schoolId);
+    expect(listed.map((a) => a.id)).not.toContain(draft.id);
+    const own = await service.listForActor(admin);
+    expect(own.map((a) => a.id)).not.toContain(draft.id);
+    await expect(
+      service.transition(admin, draft.id, "under_review"),
+    ).rejects.toMatchObject({ code: "not_found" });
+
+    // Once submitted, it appears.
+    await service.transition(owner, draft.id, "submitted");
+    await expect(service.getById(admin, draft.id)).resolves.toBeDefined();
+    expect(
+      (await service.listForSchool(admin, schoolId)).map((a) => a.id),
+    ).toContain(draft.id);
+  });
+});

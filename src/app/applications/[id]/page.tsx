@@ -157,6 +157,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
               }
               maxLength={MESSAGE_MAX_LENGTH}
               locale={locale}
+              isDraft={application.status === "draft"}
             />
           </div>
         </section>

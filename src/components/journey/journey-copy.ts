@@ -107,6 +107,8 @@ export const JOURNEY_COPY = {
       "The applicant sees this the next time they open their application. There are no email notifications yet.",
     deliveryApplicant: (name: string) =>
       `${name} sees this the next time they open your application. There are no email notifications yet.`,
+    deliveryDraft: (name: string) =>
+      `${name} sees your messages once you submit this application. Until then they are only on your side.`,
     sendFailed: "The message could not be sent.",
     sendNetworkFailed: "The message could not be sent. Check your connection.",
     sending: "Sending…",
@@ -206,6 +208,8 @@ export const JOURNEY_COPY = {
       "المتقدّم بيشوف رسالتك أول ما يفتح طلبه. ما فيه تنبيهات بالإيميل للحين.",
     deliveryApplicant: (name: string) =>
       `${name} بيشوف رسالتك أول ما يفتح طلبك. ما فيه تنبيهات بالإيميل للحين.`,
+    deliveryDraft: (name: string) =>
+      `${name} بيشوف رسائلك بعد ما ترسل الطلب. قبلها تظل عندك بس.`,
     sendFailed: "ما قدرنا نرسل الرسالة.",
     sendNetworkFailed: "ما قدرنا نرسل الرسالة. تأكد من اتصالك.",
     sending: "جاري الإرسال…",

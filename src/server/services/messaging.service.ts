@@ -210,6 +210,7 @@ export class MessagingService {
         parentUserId: applications.parentUserId,
         assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
+        status: applications.status,
         schoolName: schools.name,
       })
       .from(applications)

@@ -64,6 +64,7 @@ const application: ApplicationAccessSubject = {
   parentUserId: null,
   assignedAgentUserId: AGENT_ID,
   schoolId: SCHOOL_ID,
+  status: "submitted",
 };
 
 describe("requireUser / requireRole", () => {
@@ -188,6 +189,25 @@ describe("canAccessApplication", () => {
     expect(
       canAccessApplication(otherAgent, application, "transition_status"),
     ).toBe(false);
+  });
+
+  it("keeps a draft from the school until it is submitted", () => {
+    // A draft has not been sent to anyone. The school sees an application
+    // from the moment it is submitted, not while the student is still
+    // deciding whether to apply at all.
+    const draft: ApplicationAccessSubject = { ...application, status: "draft" };
+    expect(canAccessApplication(schoolStaff, draft, "read")).toBe(false);
+    expect(canAccessApplication(schoolStaff, draft, "transition_status")).toBe(
+      false,
+    );
+    // The student's own draft is theirs.
+    expect(canAccessApplication(student, draft, "update")).toBe(true);
+
+    const submitted: ApplicationAccessSubject = {
+      ...application,
+      status: "submitted",
+    };
+    expect(canAccessApplication(schoolStaff, submitted, "read")).toBe(true);
   });
 
   it("gives agent powers only to an agent account", () => {
