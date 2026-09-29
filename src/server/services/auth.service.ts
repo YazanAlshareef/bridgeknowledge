@@ -77,8 +77,8 @@ const registerSchema = z
     /**
      * Required, and ONLY meaningful, when role is "school".
      *
-     * There is no separate school-verification step in this system — see
-     * D-0018. A `.strict()` schema still rejects `schoolId` outright for
+     * It records a claim, which an administrator confirms before the account
+     * sees anything (D-0022). A `.strict()` schema still rejects `schoolId` outright for
      * every other role, so a student registration cannot smuggle in a claim
      * on a school by accident.
      */

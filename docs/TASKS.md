@@ -51,9 +51,9 @@ Only a person can do these, and several block launch.
    and compare, and the UI says so.
 4. **Rate limiting at the edge for public reads** (search, school pages).
    Sign-in, registration and messaging are limited in Postgres (D-0021).
-5. **Bearer tokens for the mobile app.** The API is cookie-only.
-   `src/server/auth/request.ts` is the one place to add an `Authorization`
-   header read.
+5. **Bearer tokens for the mobile app: done** (D-0024). `POST /api/v1/auth/token`
+   returns a token; every route accepts `Authorization: Bearer`. Next to it:
+   a device list so a user can see and revoke their app sessions.
 6. **Arabic review by a native speaker.** Every page is translated in a
    white Gulf register; a fluent reviewer should read it before launch,
    especially the journey, payment-safety and compliance lines.

@@ -56,6 +56,7 @@ Every capability a page has is also here, so a mobile app can use it.
 | -------------------------------------------- | ------------------- |
 | `health`                                     | GET                 |
 | `auth/register`, `auth/login`, `auth/logout` | POST                |
+| `auth/token` (native apps, D-0024)           | POST                |
 | `auth/me`                                    | GET                 |
 | `schools`, `schools/[slug]`                  | GET                 |
 | `destinations`                               | GET                 |
@@ -79,8 +80,9 @@ Errors are `{ error: { code, message } }`, with the status chosen in one
 place, `src/server/http/responses.ts`. Request bodies are read with
 `readJsonBody`, so a malformed body is a 422, never a 500.
 
-Authentication is the session cookie only. A native app will need a bearer
-token read alongside it in `src/server/auth/request.ts`; that is not built.
+A browser authenticates with the `bk_session` cookie. A native app calls
+`POST /api/v1/auth/token` and sends `Authorization: Bearer <token>` to every
+route (D-0024); it is the same revocable session underneath.
 
 ## Services (`src/server/services/`)
 

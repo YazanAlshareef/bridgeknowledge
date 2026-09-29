@@ -66,6 +66,10 @@ supersedes the Better Auth choice in D-0011).
 - `AuthService.actorFromToken()` is the only place a request becomes an
   `Actor`.
 - `admin` cannot be registered publicly.
+- A native app gets the same session token from `POST /api/v1/auth/token`
+  and sends it as `Authorization: Bearer` (D-0024). The cookie wins when
+  both are present. Browsers never attach that header on their own, so it
+  adds no CSRF exposure. `/auth/register` never echoes a token.
 - Rate limiting covers sign-in (per email), registration (per client
   address) and messaging (per sender), counted in Postgres so it holds
   across instances (D-0021).
@@ -75,8 +79,6 @@ Open, and each is a launch blocker:
 - **No email verification.** Accounts are `active` immediately. Needs the
   transactional email provider (`docs/TASKS.md`).
 - **No password reset.** Same dependency.
-- **Cookie only.** A native app needs a bearer token read in
-  `src/server/auth/request.ts`.
 
 ## Authorisation
 

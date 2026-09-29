@@ -205,12 +205,13 @@ request
 
 Any failure returns the anonymous actor, never a partially populated one.
 
+A native app sends the same token as `Authorization: Bearer <token>`,
+obtained from `POST /api/v1/auth/token` (D-0024). `sessionTokenFromRequest`
+and `currentActor()` read the cookie first, then that header.
+
 ### Not built
 
-- A bearer token for native apps. The API is cookie-only; the place to add
-  an `Authorization` header read is `src/server/auth/request.ts`.
 - Email verification and password reset (need an email provider).
-- Shared rate limiting (sign-in is limited in memory, per process).
 
 `users.auth_subject` is a leftover from the Better Auth plan and is unused.
 

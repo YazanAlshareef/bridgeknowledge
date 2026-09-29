@@ -8,6 +8,54 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0024 — Native apps authenticate with a bearer token
+
+**Status:** Accepted
+**Date:** 2026-09-29
+
+### Decision
+
+`POST /api/v1/auth/token` takes `{ email, password }`, signs in through the
+same `AuthService.signIn` as `/api/v1/auth/login`, and returns
+`{ token, tokenType: "Bearer", expiresAt, userId, role, preferredLocale }` in
+the body. It sets no cookie.
+
+Every `/api/v1/` route then accepts `Authorization: Bearer <token>`:
+`sessionTokenFromRequest` (the auth routes) and `currentActor()` (every
+other route) read the `bk_session` cookie first and fall back to the header.
+`POST /api/v1/auth/logout` with the header revokes that token.
+
+The token is the same opaque session token the cookie carries: one
+`sessions` row, stored only as a SHA-256 hash, 30-day expiry, revocable.
+There is no second kind of credential.
+
+### Reason
+
+D-0002 promises that a native app needs a client, not a backend rewrite. A
+native app has no dependable cookie jar, so until now it could not sign in
+at all. Reusing the session token keeps one revocation path, one expiry
+rule and one `actorFromToken`, and adds no signing keys to manage.
+
+### Consequences
+
+- **No CSRF exposure is added.** A browser never attaches an
+  `Authorization` header on its own, and the API sends no CORS headers, so
+  another origin cannot set one.
+- **The cookie wins when both are sent.** Only a client sending both is
+  affected, and then the browser-managed session is the one the rest of the
+  site agrees with.
+- **Registration still answers with a cookie only.** A native app registers,
+  then calls `/auth/token`. Echoing the token from `/auth/register` would
+  put it in reach of page script for every browser sign-up.
+- **The token endpoint shares sign-in's per-email rate limit** (D-0021), so
+  it is not a second, unthrottled way to guess a password.
+- A web page must not use `/auth/token`: a token in page JavaScript is
+  readable by any script on the page, which is what `HttpOnly` prevents.
+- Not built: refresh tokens, per-device session listing. A token lasts 30
+  days like the cookie; an app signs in again when it gets a 401.
+
+---
+
 ## D-0023 — A parent links to a student account; the student decides
 
 **Status:** Accepted
