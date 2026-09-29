@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+
 import { expect, test } from "@playwright/test";
 
 /**
@@ -24,6 +26,10 @@ function escapeRegExp(value: string): string {
 test("a school sees a submitted application and moves it into review", async ({
   page,
 }) => {
+  // Three accounts, an administrator promotion and an approval: longer
+  // than the default budget for one test.
+  test.setTimeout(90_000);
+
   // Open a real school's detail page and capture its name — the school
   // picker at registration lists schools by name, and the assertion later
   // needs to find the SAME school's card on the school dashboard.
@@ -98,7 +104,51 @@ test("a school sees a submitted application and moves it into review", async ({
   await page.getByLabel("Password").fill("a long enough password");
   await page.getByRole("button", { name: "Create account" }).click();
 
-  // A school registrant lands on the school dashboard, not the student one.
+  // A school registrant lands on the school dashboard, not the student
+  // one, and the claim is waiting for approval (D-0022): nothing about the
+  // student's application is visible yet.
+  await page.waitForURL(/\/school$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Waiting for approval" }),
+  ).toBeVisible();
+  await expect(page.getByText(reference)).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL("/");
+
+  // An administrator approves it. Made the only way an administrator can be
+  // made: the promote script, against the database.
+  const adminEmail = uniqueEmail("admin");
+  await page.goto("/register");
+  await page.getByLabel("First name").fill("Platform");
+  await page.getByLabel("Last name").fill("Admin");
+  await page.getByLabel("Email").fill(adminEmail);
+  await page.getByLabel("Password").fill("a long enough password");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL(/\/dashboard/);
+  execFileSync("pnpm", ["admin:promote", adminEmail], { stdio: "pipe" });
+
+  // Promotion revokes the old session: sign in again as the administrator.
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(adminEmail);
+  await page.getByLabel("Password").fill("a long enough password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(/\/admin\/claims$/);
+  const claim = page
+    .getByRole("listitem")
+    .filter({ hasText: schoolAdminEmail });
+  await claim.getByRole("button", { name: "Approve" }).click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: schoolAdminEmail }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL("/");
+
+  // Back as the school: now the applications are there.
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(schoolAdminEmail);
+  await page.getByLabel("Password").fill("a long enough password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  // Signed in lands on /dashboard, which sends a school account to /school.
   await page.waitForURL(/\/school$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Applications" }),

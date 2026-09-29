@@ -35,8 +35,11 @@ pnpm dev             # http://localhost:3000
 
 Then try the whole loop: register as a student, open a school, start an
 application, send the school a message; sign out, register again choosing
-"I represent a school" and claiming that same school, and open the
-application from `/school`. Switch to Arabic with the عربي button in the
+"I represent a school" and claiming that same school. The claim waits for
+an administrator: register a third account, run
+`pnpm admin:promote <that email>`, sign in as it, approve the claim at
+`/admin/claims`, then sign back in as the school and open the application
+from `/school`. Switch to Arabic with the عربي button in the
 header.
 
 Check it is wired up:

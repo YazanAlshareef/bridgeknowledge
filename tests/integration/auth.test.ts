@@ -347,7 +347,7 @@ describe("account cleanup", () => {
 });
 
 describe("school registration", () => {
-  it("attaches the account to the chosen school", async () => {
+  it("records a claim on the chosen school, which grants nothing yet", async () => {
     const [school] = await db()
       .select({ id: schools.id })
       .from(schools)
@@ -368,7 +368,9 @@ describe("school registration", () => {
     const actor = await auth.actorFromToken(session.token);
     expect(actor.kind).toBe("user");
     if (actor.kind !== "user") throw new Error("unreachable");
-    expect(actor.schoolIds).toEqual([school.id]);
+    // Pending until an administrator approves it (D-0022). Under D-0018 the
+    // claim took effect at once, which let any account act as any school.
+    expect(actor.schoolIds).toEqual([]);
   });
 
   it("refuses a school registration with no schoolId", async () => {
@@ -427,7 +429,9 @@ describe("school registration", () => {
 
     const actor = await auth.actorFromToken(second.token);
     if (actor.kind !== "user") throw new Error("unreachable");
-    expect(actor.schoolIds).toEqual([school.id]);
+    // Pending until an administrator approves it (D-0022). Under D-0018 the
+    // claim took effect at once, which let any account act as any school.
+    expect(actor.schoolIds).toEqual([]);
   });
 
   it("does not give a student or parent a schoolId", async () => {

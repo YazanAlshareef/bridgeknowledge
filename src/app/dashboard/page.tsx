@@ -81,6 +81,9 @@ export default async function DashboardPage() {
   // shortlist. A school administers other people's applications instead —
   // that is `/school`, not here.
   if (user.role === "school") redirect("/school");
+  // An administrator has no applications of their own; their work is the
+  // claims queue.
+  if (user.role === "admin") redirect("/admin/claims");
 
   const [applications, shortlist, locale] = await Promise.all([
     applicationService.listForActor(actor),

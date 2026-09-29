@@ -181,6 +181,16 @@ export const schoolMemberships = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     /** `owner` may manage members; `staff` may only handle applications. */
     membershipRole: text("membership_role").notNull().default("staff"),
+    /**
+     * A claim grants nothing until an administrator approves it (D-0022).
+     * `pending` on registration; `active` once approved; `rejected` stays as
+     * a record so the same account cannot silently re-claim.
+     */
+    status: text("status").notNull().default("pending"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decidedByUserId: uuid("decided_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -192,6 +202,11 @@ export const schoolMemberships = pgTable(
       "school_memberships_role_valid",
       sql`${table.membershipRole} in ('owner', 'staff')`,
     ),
+    check(
+      "school_memberships_status_valid",
+      sql`${table.status} in ('pending', 'active', 'rejected')`,
+    ),
+    index("school_memberships_status_idx").on(table.status),
   ],
 );
 

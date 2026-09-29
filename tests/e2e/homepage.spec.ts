@@ -155,10 +155,15 @@ test.describe("public homepage", () => {
 
     // And confirming does withdraw it.
     await page.getByRole("button", { name: "اسحب الطلب" }).click();
-    await page.getByRole("button", { name: "إيه، كمّل" }).click();
-    await expect(page.getByRole("button", { name: "اسحب الطلب" })).toHaveCount(
-      0,
+    // Wait for the change itself: the trigger disappears as soon as the
+    // question opens, so its absence proves nothing about the request.
+    const withdrawn = page.waitForResponse(
+      (response) =>
+        response.url().includes("/transition") &&
+        response.request().method() === "POST",
     );
+    await page.getByRole("button", { name: "إيه، كمّل" }).click();
+    expect((await withdrawn).ok()).toBe(true);
     await page.goto("/dashboard");
     await expect(page.getByText("انسحبت").first()).toBeVisible();
   });

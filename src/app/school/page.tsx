@@ -13,6 +13,7 @@ import type { ApplicationStatus } from "@/server/domain/enums";
 import { requireUser } from "@/server/auth/context";
 import { ApplicationService } from "@/server/services/application.service";
 import { MessagingService } from "@/server/services/messaging.service";
+import { SchoolClaimsService } from "@/server/services/school-claims.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: COPY[await currentLocale()].metaTitle };
@@ -21,11 +22,22 @@ export const dynamic = "force-dynamic";
 
 const applicationService = new ApplicationService();
 const messagingService = new MessagingService();
+const schoolClaims = new SchoolClaimsService();
 
 const COPY = {
   en: {
     metaTitle: "School dashboard",
     title: "Applications",
+    pendingTitle: "Waiting for approval",
+    pendingBody:
+      "Before a school account can see or answer applications, Bridge Knowledge confirms that it really belongs to the school. You will see applications here once your claim is approved.",
+    claimStatus: {
+      pending: "Waiting for approval",
+      active: "Approved",
+      rejected: "Not approved",
+    },
+    rejectedNote:
+      "If this is a mistake, contact the school's own admissions office and ask them to get in touch with Bridge Knowledge.",
     noSchoolTitle: "No school linked to this account",
     noSchoolBody:
       "School accounts are linked to a listing when they register. Create a new account, choose “I represent a school”, and pick your school.",
@@ -44,6 +56,16 @@ const COPY = {
   ar: {
     metaTitle: "لوحة المعهد",
     title: "الطلبات",
+    pendingTitle: "بانتظار الموافقة",
+    pendingBody:
+      "قبل ما يقدر حساب المعهد يشوف الطلبات أو يرد عليها، بريدج نولدج تتأكد إنه فعلًا تابع للمعهد. بتظهر لك الطلبات هنا أول ما تنقبل مطالبتك.",
+    claimStatus: {
+      pending: "بانتظار الموافقة",
+      active: "مقبولة",
+      rejected: "ما انقبلت",
+    },
+    rejectedNote:
+      "إذا تشوف إن فيه خطأ، تواصل مع مكتب القبول في المعهد نفسه واطلب منهم يتواصلون مع بريدج نولدج.",
     noSchoolTitle: "هذا الحساب مو مربوط بمعهد",
     noSchoolBody:
       "حسابات المعاهد تنربط بالمعهد وقت التسجيل. أنشئ حساب جديد، واختر “أنا أمثّل معهد”، وحدد معهدك.",
@@ -96,18 +118,50 @@ export default async function SchoolDashboardPage() {
   if (user.role !== "school") redirect("/dashboard");
 
   if (user.schoolIds.length === 0) {
-    // Registration requires picking a school, so this means the account was
-    // created by some other route than the one this product offers — an
-    // honest empty state rather than a page that silently shows nothing.
+    // No approved claim. Most often a claim is waiting for an administrator
+    // (D-0022); the account sees exactly where each of its claims stands,
+    // rather than an empty page that looks broken.
+    const claims = await schoolClaims.listForActor(actor);
+    const hasPending = claims.some((claim) => claim.status === "pending");
+    const isAr = locale === "ar";
     return (
       <main className="flex flex-1 flex-col">
         <Container className="py-12 sm:py-16">
           <h1 className="text-ink text-2xl font-bold tracking-tight">
-            {copy.noSchoolTitle}
+            {hasPending ? copy.pendingTitle : copy.noSchoolTitle}
           </h1>
-          <p className="text-ink-muted mt-2 max-w-lg text-base">
-            {copy.noSchoolBody}
+          <p className="text-ink-muted mt-2 max-w-xl text-base">
+            {hasPending ? copy.pendingBody : copy.noSchoolBody}
           </p>
+          {claims.length > 0 && (
+            <ul className="mt-8 max-w-xl space-y-3">
+              {claims.map((claim) => (
+                <li
+                  key={claim.id}
+                  className="border-border-subtle bg-surface-raised rounded-token-lg border p-4"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-ink font-semibold">
+                      <bdi>{claim.school.name}</bdi>
+                    </p>
+                    <span className="border-border-subtle text-ink-muted rounded-token border px-2 py-0.5 text-xs font-medium">
+                      {copy.claimStatus[claim.status]}
+                    </span>
+                  </div>
+                  <p className="text-ink-muted text-sm">
+                    {isAr
+                      ? `${claim.school.cityNameAr ?? claim.school.cityNameEn}، ${claim.school.countryNameAr ?? claim.school.countryNameEn}`
+                      : `${claim.school.cityNameEn}, ${claim.school.countryNameEn}`}
+                  </p>
+                  {claim.status === "rejected" && (
+                    <p className="text-ink-muted mt-2 text-sm">
+                      {copy.rejectedNote}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </Container>
       </main>
     );

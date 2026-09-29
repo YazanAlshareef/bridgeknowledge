@@ -36,6 +36,13 @@
       "when": 1790669924350,
       "tag": "0004_rate_limit_buckets",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790671020993,
+      "tag": "0005_school_claim_approval",
+      "breakpoints": true
     }
   ]
 }

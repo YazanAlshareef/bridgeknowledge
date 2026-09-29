@@ -21,14 +21,14 @@ there was never a competing architecture.
 
 ## What a visitor can do today
 
-| Who          | Can                                                                                                                                        |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Anyone       | Browse the homepage, search and filter schools (country, city, course type, price, currency), open a school, switch English / Arabic.      |
-| Student      | Register, save schools, compare saved schools side by side, start and submit an application, message the school, record journey steps.     |
-| Parent       | The same as a student. A parent is the subject of their own application: there is no way yet to name a linked child (see TASKS.md).        |
-| School staff | Register by claiming a published listing (D-0018), see that school's applications, move them through review and offer, message applicants. |
-| Agent        | Register, save and compare. Cannot apply for anyone yet; the dashboard and school pages say so.                                            |
-| Admin        | Exists as a role that bypasses ownership checks. No admin screens.                                                                         |
+| Who          | Can                                                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Anyone       | Browse the homepage, search and filter schools (country, city, course type, price, currency), open a school, switch English / Arabic.                                                |
+| Student      | Register, save schools, compare saved schools side by side, start and submit an application, message the school, record journey steps.                                               |
+| Parent       | The same as a student. A parent is the subject of their own application: there is no way yet to name a linked child (see TASKS.md).                                                  |
+| School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants. |
+| Agent        | Register, save and compare. Cannot apply for anyone yet; the dashboard and school pages say so.                                                                                      |
+| Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                               |
 
 ## Pages (`src/app/`)
 
@@ -42,6 +42,7 @@ there was never a competing architecture.
 | `/school`             | School's applications, grouped by status. English and Arabic.                                                |
 | `/applications/[id]`  | Quote, nine-stage journey, status actions, message thread. English and Arabic.                               |
 | `/login`, `/register` | English and Arabic.                                                                                          |
+| `/admin/claims`       | Administrators only: pending school claims. English and Arabic.                                              |
 
 Every page is translated (D-0019). A new page that is not yet translated
 must mark its `<main lang="en" dir="ltr">`, so it stays readable inside an
@@ -67,6 +68,9 @@ Every capability a page has is also here, so a mobile app can use it.
 | `applications/[id]/journey/[stage]`          | POST                |
 | `applications/[id]/messages`                 | GET, POST           |
 | `applications/[id]/messages/read`            | POST                |
+| `school-claims`                              | GET                 |
+| `admin/school-claims`                        | GET                 |
+| `admin/school-claims/[id]`                   | POST                |
 | `preferences/locale`                         | POST (JSON or form) |
 
 Errors are `{ error: { code, message } }`, with the status chosen in one
@@ -118,10 +122,8 @@ Honest gaps a new developer should know before promising anything:
 - **No promotions.** `promotion_codes` and `promotion_redemptions` exist;
   nothing reads them.
 - **No admin screens** for moderation of listings or accounts.
-- **School claims are unverified** (D-0018): anyone can claim any published
-  school, and can then message that school's applicants under its name
-  (D-0020). Applicants see a standing payment-safety warning. A launch
-  blocker, not a pilot one.
+- **School claims need an administrator** (D-0022). Someone must work the
+  queue at `/admin/claims`; nothing checks claims automatically yet.
 - **Rate limiting** covers sign-in, registration and messaging, shared in
   Postgres (D-0021). Public reads are not limited.
 - **Row-level security** is planned, not implemented (D-0008). All access

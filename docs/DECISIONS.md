@@ -8,6 +8,56 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0022 — School claims need an administrator's approval, superseding D-0018
+
+**Status:** Accepted
+**Date:** 2026-09-29
+**Supersedes:** D-0018 (school accounts self-claim a listing, no verification)
+
+### Decision
+
+A school account's claim on a listing is a `school_memberships` row with a
+`status`: `pending` on registration, `active` once an administrator approves
+it, `rejected` if not. Only `active` rows reach an actor's `schoolIds`, the
+list every school-side permission reads, so a pending claim grants nothing.
+
+Administrators decide at `/admin/claims`, backed by `SchoolClaimsService`
+and `GET/POST /api/v1/admin/school-claims`. A decision can be changed.
+Rejecting an active claim revokes access on the account's next request,
+because actors are built from memberships per request.
+
+Administrators are made only with `pnpm admin:promote <email>`, run against
+the database. It revokes the account's sessions so the role applies at the
+next sign-in. No page or route can make an administrator.
+
+Migration `0005` backfills existing memberships as `active` (they were
+created under D-0018 and are in use) and makes `pending` the default for
+new ones.
+
+### Reason
+
+- Under D-0018 anyone could claim any school. After D-0020 that meant
+  writing to applicant families under the school's name, the setup for
+  payment-diversion fraud. The independent review and D-0020 both named it
+  a launch blocker.
+- Email-domain verification would be stronger and cheaper to run, but it
+  needs a transactional email provider, which is not chosen yet. Admin
+  approval works now, and domain verification can later replace or
+  complement it without changing the data model.
+
+### Consequences
+
+- Somebody has to work the queue. A school registering waits until an
+  administrator acts, and the school page says so.
+- An administrator is told to confirm with the school through its own
+  website or admissions office, not through the claiming account. The
+  quality of that check is a human process, not something the code can
+  enforce.
+- The applicant-side payment-safety warning stays. Approval is a check on
+  the claim, not on every message.
+
+---
+
 ## D-0021 — Rate limiting in Postgres, not memory and not Redis
 
 **Status:** Accepted
@@ -98,8 +148,8 @@ The school side is shown as the school's name, never the staff member's.
   families under the school's name, not only read and move applications.
   The obvious abuse is sending new payment instructions. Until school
   accounts are verified, the applicant's view of every thread carries a
-  standing payment-safety warning. Verification of school claims is a
-  launch blocker in `docs/TASKS.md`. (Found in independent review.)
+  standing payment-safety warning. D-0022 has since put claims behind an
+  administrator's approval. (Found in independent review.)
 - A thread not tied to an application (a general enquiry to a school) is
   still possible in the schema, and would need its own rule. None exists yet.
 - There are no notifications. The UI says so: a message is seen the next
@@ -184,7 +234,7 @@ it.
 
 ## D-0018 — School accounts self-claim a listing; no verification step
 
-**Status:** Accepted
+**Status:** Superseded by D-0022
 **Date:** 2026-09-26
 
 ### Decision

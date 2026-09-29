@@ -20,7 +20,7 @@ description.
 | Input validation               | Zod in every service                                                                           |
 | Rate limiting                  | Sign-in, registration and messaging, shared in Postgres (D-0021). Public reads are not limited |
 | Email verification             | **Not built.** Accounts are `active` on registration                                           |
-| School account verification    | **Not built** (D-0018). Unverified accounts can message applicants as the school (D-0020)      |
+| School account verification    | Administrator approval of each claim (D-0022)                                                  |
 | File upload handling           | **Not built** (no uploads exist)                                                               |
 | Row-level security             | **Not built** (D-0008)                                                                         |
 | Audit logging                  | Status changes recorded in `application_status_events`; `document_access_log` unused           |
@@ -119,10 +119,9 @@ Rules encoded and tested (unit and integration):
 - A message thread is readable and writable by exactly those who may read
   the application (D-0020).
 
-Known weakness: **school accounts are self-claimed** (D-0018). Anyone can
-claim a published school and then read its applications and message its
-applicants under its name. Applicants see a payment-safety warning. Claim
-verification is the first item in `docs/TASKS.md`.
+School accounts claim a listing and wait: a claim grants nothing until an
+administrator approves it (D-0022). How well the administrator checks is a
+human process; the code enforces only that someone did.
 
 ## Sensitive documents
 

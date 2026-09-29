@@ -362,10 +362,17 @@ export class AuthService {
     role: UserRole,
   ): Promise<string[]> {
     if (role !== "school") return [];
+    // Approved claims only. A pending or rejected claim is a request, not
+    // access: this list is what every school-side permission reads.
     const rows = await db()
       .select({ schoolId: schoolMemberships.schoolId })
       .from(schoolMemberships)
-      .where(eq(schoolMemberships.userId, userId));
+      .where(
+        and(
+          eq(schoolMemberships.userId, userId),
+          eq(schoolMemberships.status, "active"),
+        ),
+      );
     return rows.map((r) => r.schoolId);
   }
 
@@ -453,9 +460,12 @@ export class AuthService {
 
       if (!school) throw notFound("School not found.");
 
+      // Pending: the claim grants nothing until an administrator approves
+      // it (D-0022). Written out rather than left to the column default, so
+      // the rule is visible where the claim is made.
       await tx
         .insert(schoolMemberships)
-        .values({ schoolId: school.id, userId })
+        .values({ schoolId: school.id, userId, status: "pending" })
         .onConflictDoNothing();
     }
   }

@@ -48,8 +48,19 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
   const isAr = locale === "ar";
   const signedIn = actor.kind === "user";
   const isSchool = signedIn && actor.role === "school";
-  const accountHref = isSchool ? "/school" : "/dashboard";
-  const accountLabel = isSchool ? copy.schoolApplications : copy.dashboard;
+  // An administrator's "home" is the claims queue: it is the one thing on
+  // the site only they can do, and the dashboard has nothing for them.
+  const isAdminUser = signedIn && actor.role === "admin";
+  const accountHref = isSchool
+    ? "/school"
+    : isAdminUser
+      ? "/admin/claims"
+      : "/dashboard";
+  const accountLabel = isSchool
+    ? copy.schoolApplications
+    : isAdminUser
+      ? copy.schoolClaims
+      : copy.dashboard;
 
   const name = (en: string | null, ar: string | null) =>
     (isAr ? (ar ?? en) : (en ?? ar)) ?? "";
