@@ -29,6 +29,13 @@
       "when": 1790627114786,
       "tag": "0003_one_conversation_per_application",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790669924350,
+      "tag": "0004_rate_limit_buckets",
+      "breakpoints": true
     }
   ]
 }

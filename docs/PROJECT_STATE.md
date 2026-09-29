@@ -120,8 +120,8 @@ Honest gaps a new developer should know before promising anything:
   school, and can then message that school's applicants under its name
   (D-0020). Applicants see a standing payment-safety warning. A launch
   blocker, not a pilot one.
-- **Sign-in rate limiting is in memory**, per process. On serverless hosting
-  every instance counts separately. It needs a shared store before launch.
+- **Rate limiting** covers sign-in, registration and messaging, shared in
+  Postgres (D-0021). Public reads are not limited.
 - **Row-level security** is planned, not implemented (D-0008). All access
   control is in the service layer.
 - **Arabic** covers every page. Content the schools write (names, descriptions) and notes stored on an application stay in the language they were written in.

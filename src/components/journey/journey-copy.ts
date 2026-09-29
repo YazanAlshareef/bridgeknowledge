@@ -109,6 +109,7 @@ export const JOURNEY_COPY = {
       `${name} sees this the next time they open your application. There are no email notifications yet.`,
     deliveryDraft: (name: string) =>
       `${name} sees your messages once you submit this application. Until then they are only on your side.`,
+    sendRateLimited: "Too many messages in a short time. Wait a few minutes.",
     sendFailed: "The message could not be sent.",
     sendNetworkFailed: "The message could not be sent. Check your connection.",
     sending: "Sending…",
@@ -210,6 +211,7 @@ export const JOURNEY_COPY = {
       `${name} بيشوف رسالتك أول ما يفتح طلبك. ما فيه تنبيهات بالإيميل للحين.`,
     deliveryDraft: (name: string) =>
       `${name} بيشوف رسائلك بعد ما ترسل الطلب. قبلها تظل عندك بس.`,
+    sendRateLimited: "أرسلت رسائل كثيرة بوقت قصير. انتظر كم دقيقة.",
     sendFailed: "ما قدرنا نرسل الرسالة.",
     sendNetworkFailed: "ما قدرنا نرسل الرسالة. تأكد من اتصالك.",
     sending: "جاري الإرسال…",

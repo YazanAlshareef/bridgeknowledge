@@ -14,6 +14,10 @@ import {
   studentProfiles,
   users,
 } from "@/server/db/schema";
+import {
+  clearAttemptsWithPrefix,
+  MESSAGE_LIMIT,
+} from "@/server/security/rate-limit";
 import { ApplicationService } from "@/server/services/application.service";
 import {
   MESSAGE_MAX_LENGTH,
@@ -272,5 +276,18 @@ describe("MessagingService", () => {
         senderUserId: ids.schoolAdmin,
       }),
     ).rejects.toMatchObject({ code: "validation_failed" });
+  });
+
+  it("limits how fast one person can send", async () => {
+    // Shared across instances (Postgres), per sender. Last in this file so
+    // the burst does not eat into the other tests' allowance.
+    await clearAttemptsWithPrefix(`message:${ids.owner}`);
+    for (let i = 0; i < MESSAGE_LIMIT.limit; i += 1) {
+      await messaging.send(owner, applicationId, { body: `Message ${i}` });
+    }
+    await expect(
+      messaging.send(owner, applicationId, { body: "One too many" }),
+    ).rejects.toMatchObject({ code: "rate_limited" });
+    await clearAttemptsWithPrefix(`message:${ids.owner}`);
   });
 });

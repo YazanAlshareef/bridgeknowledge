@@ -8,6 +8,51 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0021 — Rate limiting in Postgres, not memory and not Redis
+
+**Status:** Accepted
+**Date:** 2026-09-29
+
+### Decision
+
+Attempt counters live in a `rate_limit_buckets` table (migration `0004`),
+updated by one atomic upsert per attempt
+(`src/server/security/rate-limit.ts`). Fixed windows. Three limits today:
+
+| Key                | Limit             | Why this key                                  |
+| ------------------ | ----------------- | --------------------------------------------- |
+| `signin:<email>`   | 8 per 10 minutes  | Credential stuffing targets an account        |
+| `register:<ip>`    | 10 per hour       | Account creation has no account to key on     |
+| `message:<userId>` | 30 per 10 minutes | A signed-in sender flooding a school's thread |
+
+Registration is counted per client address only when the platform reports
+one (`x-real-ip`, then the first `x-forwarded-for` entry). Vercel sets and
+overwrites both. A direct connection with neither is not counted.
+
+### Reason
+
+- The in-memory limiter (D-0017) reset on every deploy and was one per
+  serverless instance, so the real limit was the stated one times the
+  number of instances.
+- Postgres is already there. Redis would be a second service to run,
+  secure and pay for, for a load a single indexed upsert handles.
+- One statement, not read-then-write, so simultaneous attempts on different
+  instances cannot both slip under the limit (tested: 20 concurrent
+  attempts against a limit of 5 let exactly 5 through).
+
+### Consequences
+
+- Each limited request costs one extra round trip to Postgres.
+- Expired rows are swept opportunistically (about one call in a hundred), so
+  no scheduled job is needed.
+- Anywhere other than Vercel, `x-forwarded-for` may be client-controlled.
+  Before hosting elsewhere, make `clientIp` read only headers that platform
+  sets.
+- Search and the other public reads are not limited. They are cheap and
+  cacheable, and an abuse limit belongs at the edge.
+
+---
+
 ## D-0020 — Application messages follow application access, one thread per application
 
 **Status:** Accepted

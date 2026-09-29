@@ -1,4 +1,13 @@
-import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { users } from "./identity";
 
@@ -74,5 +83,30 @@ export const sessions = pgTable(
     // Expiry sweeps scan this; without it they degrade into a seq scan as
     // dead sessions accumulate.
     index("sessions_expires_idx").on(table.expiresAt),
+  ],
+);
+
+/**
+ * Fixed-window attempt counters for rate limiting, shared by every instance.
+ *
+ * An in-memory counter resets on deploy and, on serverless hosting, is one
+ * per instance, so an attacker's real limit was the limit times the number
+ * of instances. A row here is the single count for a key ("signin:<email>",
+ * "message:<userId>", "register:<ip>") until `reset_at`, updated by one
+ * atomic upsert (see `src/server/security/rate-limit.ts`).
+ *
+ * Rows are disposable: an expired row is reset in place on its next use, and
+ * old ones are swept opportunistically. Nothing else refers to this table.
+ */
+export const rateLimitBuckets = pgTable(
+  "rate_limit_buckets",
+  {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull(),
+    resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    check("rate_limit_buckets_count_positive", sql`${table.count} > 0`),
+    index("rate_limit_buckets_reset_idx").on(table.resetAt),
   ],
 );

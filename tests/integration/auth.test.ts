@@ -178,7 +178,7 @@ describe("sign-in", () => {
     const wrongPassword = await auth
       .signIn({ email, password: "not the password" })
       .catch((error: AppError) => error);
-    resetSignInThrottle();
+    await resetSignInThrottle();
     const unknownAccount = await auth
       .signIn({ email: emailFor("nobody"), password: "not the password" })
       .catch((error: AppError) => error);

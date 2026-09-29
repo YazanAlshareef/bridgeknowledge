@@ -8,24 +8,24 @@ description.
 
 ## Current security posture — honest summary
 
-| Area                           | State                                                                                     |
-| ------------------------------ | ----------------------------------------------------------------------------------------- |
-| Secret handling                | Implemented and enforced                                                                  |
-| Environment validation         | Implemented                                                                               |
-| Authentication                 | Implemented, first-party (D-0017)                                                         |
-| Session management             | Implemented: hashed tokens in Postgres, revocable, 30-day expiry                          |
-| Authorisation                  | Implemented on every route, against the `Actor`                                           |
-| Database integrity constraints | Implemented                                                                               |
-| Error leakage protection       | Implemented; malformed input is a 4xx, never a 500                                        |
-| Input validation               | Zod in every service                                                                      |
-| Rate limiting                  | **Sign-in only, in memory per process.** Registration, messaging and search have none     |
-| Email verification             | **Not built.** Accounts are `active` on registration                                      |
-| School account verification    | **Not built** (D-0018). Unverified accounts can message applicants as the school (D-0020) |
-| File upload handling           | **Not built** (no uploads exist)                                                          |
-| Row-level security             | **Not built** (D-0008)                                                                    |
-| Audit logging                  | Status changes recorded in `application_status_events`; `document_access_log` unused      |
-| CSRF                           | `SameSite=Lax` session cookie; Origin check on the one sessionless form route             |
-| Security headers               | Partial: CSP and HSTS still missing                                                       |
+| Area                           | State                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Secret handling                | Implemented and enforced                                                                       |
+| Environment validation         | Implemented                                                                                    |
+| Authentication                 | Implemented, first-party (D-0017)                                                              |
+| Session management             | Implemented: hashed tokens in Postgres, revocable, 30-day expiry                               |
+| Authorisation                  | Implemented on every route, against the `Actor`                                                |
+| Database integrity constraints | Implemented                                                                                    |
+| Error leakage protection       | Implemented; malformed input is a 4xx, never a 500                                             |
+| Input validation               | Zod in every service                                                                           |
+| Rate limiting                  | Sign-in, registration and messaging, shared in Postgres (D-0021). Public reads are not limited |
+| Email verification             | **Not built.** Accounts are `active` on registration                                           |
+| School account verification    | **Not built** (D-0018). Unverified accounts can message applicants as the school (D-0020)      |
+| File upload handling           | **Not built** (no uploads exist)                                                               |
+| Row-level security             | **Not built** (D-0008)                                                                         |
+| Audit logging                  | Status changes recorded in `application_status_events`; `document_access_log` unused           |
+| CSRF                           | `SameSite=Lax` session cookie; Origin check on the one sessionless form route                  |
+| Security headers               | Partial: CSP and HSTS still missing                                                            |
 
 ## Secrets
 
@@ -66,13 +66,12 @@ supersedes the Better Auth choice in D-0011).
 - `AuthService.actorFromToken()` is the only place a request becomes an
   `Actor`.
 - `admin` cannot be registered publicly.
+- Rate limiting covers sign-in (per email), registration (per client
+  address) and messaging (per sender), counted in Postgres so it holds
+  across instances (D-0021).
 
 Open, and each is a launch blocker:
 
-- **Rate limiting is sign-in only, and in memory.** Eight attempts per email
-  per ten minutes, per process. On serverless hosting each instance counts
-  separately, so the real limit is higher. Move it to a shared store and
-  extend it to registration.
 - **No email verification.** Accounts are `active` immediately. Needs the
   transactional email provider (`docs/TASKS.md`).
 - **No password reset.** Same dependency.
@@ -169,7 +168,7 @@ strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and a
 
 Required, not built:
 
-- Shared rate limiting on registration, messaging and search.
+- Rate limiting on public reads (search), best done at the edge.
 - **Content-Security-Policy.** Not set. Next.js needs a per-request nonce for
   inline scripts, so a correct CSP belongs in middleware. It was left out
   rather than added as a broken directive that gives false assurance.

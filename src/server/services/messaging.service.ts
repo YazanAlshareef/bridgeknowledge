@@ -15,6 +15,7 @@ import {
   users,
 } from "@/server/db/schema";
 import { notFound, validationFailed } from "@/server/errors";
+import { consumeAttempt, MESSAGE_LIMIT } from "@/server/security/rate-limit";
 
 /** Long enough for a real question with context; short enough to bound abuse. */
 export const MESSAGE_MAX_LENGTH = 4000;
@@ -141,6 +142,10 @@ export class MessagingService {
         parsed.error.issues.map((issue) => issue.message).join("; "),
       );
     }
+
+    // Counted per sender across all their threads, after validation, so a
+    // rejected empty message does not use up an attempt.
+    await consumeAttempt(`message:${user.userId}`, MESSAGE_LIMIT);
 
     await db().transaction(async (tx) => {
       // Create-or-find in one statement pair. `onConflictDoNothing` against

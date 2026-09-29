@@ -117,7 +117,11 @@ export function MessageThread({
       );
       const payload = await response.json();
       if (!response.ok) {
-        setError(payload.error?.message ?? copy.sendFailed);
+        setError(
+          payload.error?.code === "rate_limited"
+            ? copy.sendRateLimited
+            : (payload.error?.message ?? copy.sendFailed),
+        );
         return;
       }
       setMessages(payload.data);

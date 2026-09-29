@@ -10,6 +10,11 @@ import {
   readJsonBody,
   withErrorHandling,
 } from "@/server/http/responses";
+import { clientIp } from "@/server/http/client-ip";
+import {
+  consumeAttempt,
+  REGISTRATION_LIMIT,
+} from "@/server/security/rate-limit";
 import { AuthService } from "@/server/services/auth.service";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +22,12 @@ export const dynamic = "force-dynamic";
 const auth = new AuthService();
 
 export const POST = withErrorHandling(async (request: Request) => {
+  // Per client address, when the platform reports one. Without an address
+  // (a direct local connection) there is nothing meaningful to count by, and
+  // a shared "unknown" bucket would throttle every local test run together.
+  const ip = clientIp(request);
+  if (ip) await consumeAttempt(`register:${ip}`, REGISTRATION_LIMIT);
+
   // Record the language the visitor is using as the account's language,
   // unless the client chose one. Without this every account was stored as
   // English, including ones created on the Arabic site.

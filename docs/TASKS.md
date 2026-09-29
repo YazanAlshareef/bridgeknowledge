@@ -50,9 +50,8 @@ Only a person can do these, and several block launch.
 3. **Agent applications on a student's behalf.** Depends on 2: the same
    linking pattern, from agent to student. Until then agents can only save
    and compare, and the UI says so.
-4. **Shared rate limiting.** The sign-in limiter is in memory, per process;
-   on serverless hosting each instance counts separately. Move it to
-   Postgres or a KV store, then extend it to registration and messaging.
+4. **Rate limiting at the edge for public reads** (search, school pages).
+   Sign-in, registration and messaging are limited in Postgres (D-0021).
 5. **Bearer tokens for the mobile app.** The API is cookie-only.
    `src/server/auth/request.ts` is the one place to add an `Authorization`
    header read.

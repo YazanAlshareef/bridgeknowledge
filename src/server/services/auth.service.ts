@@ -32,11 +32,16 @@ import type { PublicationStatus, UserRole } from "@/server/domain/enums";
 import {
   conflict,
   notFound,
-  rateLimited,
   unauthenticated,
   validationFailed,
 } from "@/server/errors";
 import { LOCALES, type ProductLocale } from "@/server/domain/locale";
+import {
+  clearAttempts,
+  clearAttemptsWithPrefix,
+  consumeAttempt,
+  SIGN_IN_LIMIT,
+} from "@/server/security/rate-limit";
 
 /**
  * Registration and sign-in.
@@ -113,40 +118,15 @@ export interface SignedInSession {
 }
 
 /**
- * In-process sign-in throttle.
- *
- * Honest about what it is: per-instance and in-memory, so it resets on deploy
- * and does not coordinate across replicas. That makes it a brake on
- * opportunistic credential stuffing, NOT a defence against a distributed
- * attack. A shared store (Redis, or a Postgres table) is the real fix and is
- * recorded as a follow-up in D-0017 rather than pretended away here.
+ * Sign-in failures are limited per email address, in Postgres
+ * (`src/server/security/rate-limit.ts`), so the limit holds across every
+ * instance and survives a deploy. The key is the lowercased email.
  */
-const ATTEMPT_LIMIT = 8;
-const ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
-const attempts = new Map<string, { count: number; resetAt: number }>();
+const signInKey = (email: string) => `signin:${email}`;
 
-function throttle(key: string): void {
-  const now = Date.now();
-  const entry = attempts.get(key);
-
-  if (!entry || entry.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + ATTEMPT_WINDOW_MS });
-    return;
-  }
-
-  entry.count += 1;
-  if (entry.count > ATTEMPT_LIMIT) {
-    throw rateLimited("Too many sign-in attempts. Try again later.");
-  }
-}
-
-function clearThrottle(key: string): void {
-  attempts.delete(key);
-}
-
-/** Test-only: the map is module state and would leak between suites. */
-export function resetSignInThrottle(): void {
-  attempts.clear();
+/** Test-only: forget every sign-in attempt. */
+export async function resetSignInThrottle(): Promise<void> {
+  await clearAttemptsWithPrefix("signin:");
 }
 
 export class AuthService {
@@ -211,7 +191,7 @@ export class AuthService {
     const parsed = this.parse(loginSchema, params);
     const email = parsed.email.toLowerCase();
 
-    throttle(email);
+    await consumeAttempt(signInKey(email), SIGN_IN_LIMIT);
 
     const rows = await db()
       .select({
@@ -255,7 +235,7 @@ export class AuthService {
       throw unauthenticated("Email or password is incorrect.");
     }
 
-    clearThrottle(email);
+    await clearAttempts(signInKey(email));
 
     // The one moment the plaintext is available to upgrade an old hash.
     if (needsRehash(account.passwordHash)) {
