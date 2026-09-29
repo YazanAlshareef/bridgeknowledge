@@ -90,6 +90,19 @@ describe("SchoolCard rendering", () => {
     expect(html).not.toContain("2,500.00");
   });
 
+  it("counts courses and isolates English listing text in Arabic", () => {
+    const html = renderToStaticMarkup(
+      <SchoolCard school={school} locale="ar" />,
+    );
+
+    // 3 takes the plural. "3 دورة", the old hand-written form, is broken
+    // Arabic for every count but 11 and up.
+    expect(html).toContain("3 دورات");
+    // The school's own English summary is isolated, so its full stop does
+    // not jump to the front of the line in a right-to-left card.
+    expect(html).toContain(`<bdi>${school.summary}</bdi>`);
+  });
+
   it("does not render an image without alt text", () => {
     const withCover: SchoolSearchResult = {
       ...school,

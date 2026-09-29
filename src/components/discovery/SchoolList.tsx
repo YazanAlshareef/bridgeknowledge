@@ -1,3 +1,4 @@
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
@@ -27,10 +28,20 @@ export function SchoolList({
   return (
     <div dir={direction(locale)} lang={locale} className="w-full min-w-0">
       <p className="text-ink-muted mb-4 text-sm">
-        <span className="text-ink font-semibold tabular-nums">
-          {schools.length}
-        </span>{" "}
-        {isAr ? "معهد معروض" : schools.length === 1 ? "school" : "schools"}
+        {isAr ? (
+          // Arabic puts the noun form after the number and changes it with
+          // the count, so the phrase comes whole from arabicCount.
+          <span className="text-ink font-semibold">
+            {arabicCount(schools.length, ARABIC_NOUNS.school)}
+          </span>
+        ) : (
+          <>
+            <span className="text-ink font-semibold tabular-nums">
+              {schools.length}
+            </span>{" "}
+            {schools.length === 1 ? "school" : "schools"}
+          </>
+        )}
       </p>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

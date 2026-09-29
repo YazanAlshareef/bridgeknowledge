@@ -29,7 +29,7 @@ export function CourseList({
         className="border-border-subtle bg-surface-muted rounded-token-lg text-ink-muted p-6 text-center text-sm"
       >
         {isAr
-          ? "لا توجد دورات مدرجة حالياً لهذا المعهد."
+          ? "ما فيه دورات مدرجة لهذا المعهد حاليًا."
           : "No courses currently listed."}
       </div>
     );
@@ -98,7 +98,7 @@ export function CourseList({
 
                     {course.description && (
                       <p className="text-ink-muted mt-2 text-sm leading-relaxed">
-                        {course.description}
+                        <bdi>{course.description}</bdi>
                       </p>
                     )}
 
@@ -175,8 +175,8 @@ export function CourseList({
                       >
                         {isSelected
                           ? isAr
-                            ? "تم الاختيار ✓"
-                            : "Selected ✓"
+                            ? "مختارة"
+                            : "Selected"
                           : isAr
                             ? "اختيار هذه الدورة"
                             : "Select course"}

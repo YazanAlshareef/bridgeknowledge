@@ -8,9 +8,332 @@ entry that says so rather than editing history.
 
 ---
 
-## D-0018 — School accounts self-claim a listing; no verification step
+## D-0024 — Native apps authenticate with a bearer token
 
 **Status:** Accepted
+**Date:** 2026-09-29
+
+### Decision
+
+`POST /api/v1/auth/token` takes `{ email, password }`, signs in through the
+same `AuthService.signIn` as `/api/v1/auth/login`, and returns
+`{ token, tokenType: "Bearer", expiresAt, userId, role, preferredLocale }` in
+the body. It sets no cookie.
+
+Every `/api/v1/` route then accepts `Authorization: Bearer <token>`:
+`sessionTokenFromRequest` (the auth routes) and `currentActor()` (every
+other route) read the `bk_session` cookie first and fall back to the header.
+`POST /api/v1/auth/logout` with the header revokes that token.
+
+The token is the same opaque session token the cookie carries: one
+`sessions` row, stored only as a SHA-256 hash, 30-day expiry, revocable.
+There is no second kind of credential.
+
+### Reason
+
+D-0002 promises that a native app needs a client, not a backend rewrite. A
+native app has no dependable cookie jar, so until now it could not sign in
+at all. Reusing the session token keeps one revocation path, one expiry
+rule and one `actorFromToken`, and adds no signing keys to manage.
+
+### Consequences
+
+- **No CSRF exposure is added.** A browser never attaches an
+  `Authorization` header on its own, and the API sends no CORS headers, so
+  another origin cannot set one.
+- **The cookie wins when both are sent.** Only a client sending both is
+  affected, and then the browser-managed session is the one the rest of the
+  site agrees with.
+- **Registration still answers with a cookie only.** A native app registers,
+  then calls `/auth/token`. Echoing the token from `/auth/register` would
+  put it in reach of page script for every browser sign-up.
+- **The token endpoint shares sign-in's per-email rate limit** (D-0021), so
+  it is not a second, unthrottled way to guess a password.
+- A web page must not use `/auth/token`: a token in page JavaScript is
+  readable by any script on the page, which is what `HttpOnly` prevents.
+- Not built: refresh tokens, per-device session listing. A token lasts 30
+  days like the cookie; an app signs in again when it gets a 401.
+
+---
+
+## D-0023 — A parent links to a student account; the student decides
+
+**Status:** Accepted
+**Date:** 2026-09-29
+
+### Decision
+
+A parent asks to link to a student by the student's email
+(`POST /api/v1/guardianships`). The request is a `guardianships` row with
+status `pending`. Only the **student** can accept it (then `active`, with
+`verified_by_user_id` set to the student) or decline it. Either side can
+revoke an active link. A new request after a revoke starts again as
+`pending`.
+
+An active link does three things, through rules that already existed:
+
+- The parent sees the student's applications.
+- The parent can apply for the student: `ApplicationService.create` takes
+  `studentUserId`, and the child becomes the subject.
+- The parent is recorded on those applications as `parentUserId`.
+
+A pending or revoked link grants nothing, because `guardedStudentIds` is
+built from active rows only.
+
+The request answers the same whether or not the email belongs to a
+student, and it is rate-limited per parent (10 an hour).
+
+### Reason
+
+- The student is the person whose passport, finances and application are
+  being opened up, so the student's consent is what makes the link real.
+  A parent approving their own claim to a child would be no check at all.
+- Consent from the student is the right model for the platform's typical
+  user: a young adult studying abroad. For a minor too young to manage an
+  account, the parent applies from their own account (still possible, the
+  pre-D-0023 behaviour), and no link is needed.
+- The identical answer stops the form becoming a way to test which emails
+  have accounts.
+
+### Consequences
+
+- A parent does not learn the student's name until the student accepts;
+  until then they see only the email they typed.
+- Nothing notifies the student of a request yet (no email provider). They
+  see it on their dashboard at next sign-in, and the parent is told
+  exactly that.
+- Agent applications on a student's behalf can reuse this model: a request
+  from the agent, accepted by the student. Not built.
+
+---
+
+## D-0022 — School claims need an administrator's approval, superseding D-0018
+
+**Status:** Accepted
+**Date:** 2026-09-29
+**Supersedes:** D-0018 (school accounts self-claim a listing, no verification)
+
+### Decision
+
+A school account's claim on a listing is a `school_memberships` row with a
+`status`: `pending` on registration, `active` once an administrator approves
+it, `rejected` if not. Only `active` rows reach an actor's `schoolIds`, the
+list every school-side permission reads, so a pending claim grants nothing.
+
+Administrators decide at `/admin/claims`, backed by `SchoolClaimsService`
+and `GET/POST /api/v1/admin/school-claims`. A decision can be changed.
+Rejecting an active claim revokes access on the account's next request,
+because actors are built from memberships per request.
+
+Administrators are made only with `pnpm admin:promote <email>`, run against
+the database. It revokes the account's sessions so the role applies at the
+next sign-in. No page or route can make an administrator.
+
+Migration `0005` backfills existing memberships as `active` (they were
+created under D-0018 and are in use) and makes `pending` the default for
+new ones.
+
+### Reason
+
+- Under D-0018 anyone could claim any school. After D-0020 that meant
+  writing to applicant families under the school's name, the setup for
+  payment-diversion fraud. The independent review and D-0020 both named it
+  a launch blocker.
+- Email-domain verification would be stronger and cheaper to run, but it
+  needs a transactional email provider, which is not chosen yet. Admin
+  approval works now, and domain verification can later replace or
+  complement it without changing the data model.
+
+### Consequences
+
+- Somebody has to work the queue. A school registering waits until an
+  administrator acts, and the school page says so.
+- An administrator is told to confirm with the school through its own
+  website or admissions office, not through the claiming account. The
+  quality of that check is a human process, not something the code can
+  enforce.
+- The applicant-side payment-safety warning stays. Approval is a check on
+  the claim, not on every message.
+
+---
+
+## D-0021 — Rate limiting in Postgres, not memory and not Redis
+
+**Status:** Accepted
+**Date:** 2026-09-29
+
+### Decision
+
+Attempt counters live in a `rate_limit_buckets` table (migration `0004`),
+updated by one atomic upsert per attempt
+(`src/server/security/rate-limit.ts`). Fixed windows. Three limits today:
+
+| Key                | Limit             | Why this key                                  |
+| ------------------ | ----------------- | --------------------------------------------- |
+| `signin:<email>`   | 8 per 10 minutes  | Credential stuffing targets an account        |
+| `register:<ip>`    | 10 per hour       | Account creation has no account to key on     |
+| `message:<userId>` | 30 per 10 minutes | A signed-in sender flooding a school's thread |
+
+Registration is counted per client address only when the platform reports
+one (`x-real-ip`, then the first `x-forwarded-for` entry). Vercel sets and
+overwrites both. A loopback address is not counted: Next's own server
+reports 127.0.0.1 for local connections, which put every local
+registration in one bucket and locked out the e2e suite.
+
+### Reason
+
+- The in-memory limiter (D-0017) reset on every deploy and was one per
+  serverless instance, so the real limit was the stated one times the
+  number of instances.
+- Postgres is already there. Redis would be a second service to run,
+  secure and pay for, for a load a single indexed upsert handles.
+- One statement, not read-then-write, so simultaneous attempts on different
+  instances cannot both slip under the limit (tested: 20 concurrent
+  attempts against a limit of 5 let exactly 5 through).
+
+### Consequences
+
+- Each limited request costs one extra round trip to Postgres.
+- Expired rows are swept opportunistically (about one call in a hundred), so
+  no scheduled job is needed.
+- Anywhere other than Vercel, `x-forwarded-for` may be client-controlled.
+  Before hosting elsewhere, make `clientIp` read only headers that platform
+  sets.
+- Search and the other public reads are not limited. They are cheap and
+  cacheable, and an abuse limit belongs at the edge.
+
+---
+
+## D-0020 — Application messages follow application access, one thread per application
+
+**Status:** Accepted
+**Date:** 2026-09-28
+
+### Decision
+
+Each application has at most one message thread, a `conversations` row
+created when the first message is sent. A unique index on
+`conversations.application_id` enforces this (migration `0003`), so two
+first messages sent together cannot fork the thread.
+
+Whoever may **read** the application may read and write its thread (so
+the school only once the application has been submitted; a draft, even a
+cancelled one, is the applicant's alone):
+`canAccessApplication(actor, application, "read")` in
+`src/server/auth/application-access.ts`, the one predicate already used for
+applications. That means the applicant, a named or active-guardian parent,
+the assigned agent, and staff of that school. Everyone else gets "not
+found", so a guessed id does not confirm the application exists.
+
+`conversation_participants` records who has written and when they last
+read. On an application thread it grants nothing.
+
+The school side is shown as the school's name, never the staff member's.
+
+### Reason
+
+- The schema comment on `conversations` anticipated explicit participation
+  ("being a school user does not grant access to every thread"). For an
+  application thread that would be a second, separately maintained answer
+  to "who may see this application", and the two answers would drift.
+  CLAUDE.md asks for one predicate per question.
+- The family is corresponding with the school as an institution. A staff
+  member's personal name is theirs to share.
+
+### Consequences
+
+- **This widens D-0018's gap.** School accounts are self-claimed and
+  unverified, so an account that claimed a listing can now _write_ to
+  families under the school's name, not only read and move applications.
+  The obvious abuse is sending new payment instructions. Until school
+  accounts are verified, the applicant's view of every thread carries a
+  standing payment-safety warning. D-0022 has since put claims behind an
+  administrator's approval. (Found in independent review.)
+- A thread not tied to an application (a general enquiry to a school) is
+  still possible in the schema, and would need its own rule. None exists yet.
+- There are no notifications. The UI says so: a message is seen the next
+  time the other side opens the application.
+- Unread counts come from `last_read_at`, set on send and by
+  `POST …/messages/read` (the thread calls it when shown). "Unread" means
+  from the other side, so a colleague's reply is not new to a school.
+
+---
+
+## D-0019 — Homepage structure from two reference sites, and Arabic via a locale cookie
+
+**Status:** Accepted
+**Date:** 2026-09-28
+
+### Decision
+
+**Structure.** The homepage follows two references the human developer
+chose: masiratna.com (an Arabic-first consultancy for Gulf students) and
+lsi.edu (an English-school chain). Taken from them: a language toggle with
+full right-to-left layout; destination and course mega-menus; a get-started
+search with course type; a destination explorer with country tabs and
+"courses from" prices; a numbered journey timeline; an FAQ accordion; and a
+closing call-to-action band. Every one is fed from the live catalogue.
+
+Refused from both, regardless of source: student and partner counts,
+recommendation percentages, testimonials, partner logos, phone or WhatsApp
+numbers, and photography. `docs/SECURITY.md` forbids the first five as
+unverifiable social proof, and the photography is theirs.
+
+**Locale.** The language is a `bk_locale` cookie, set by
+`POST /api/v1/preferences/locale`. The route takes JSON (what an app would
+send) or a plain form post (the header toggle, which then works without
+JavaScript). For a signed-in user the choice is also written to
+`users.preferred_locale`, which registration fills with the language the
+visitor was using and sign-in copies back into the cookie, so the language
+follows the account to a new browser. With no cookie, a browser whose first
+`Accept-Language` is Arabic gets Arabic, and everything else gets English.
+The choice lives in one pure function, `resolveLocale` in
+`src/server/domain/locale.ts`. The root layout sets `<html lang dir>` from
+it.
+
+### Reason
+
+- The audience is in the Gulf. Masiratna leads in Arabic for that reason,
+  and `docs/TASKS.md` has listed "Arabic, RTL, dynamic `<html dir>`" as a
+  core requirement since the first commit.
+- A cookie rather than a `/ar/...` path prefix. A path prefix would mean
+  moving every route under a `[locale]` segment, which would break every
+  existing link and test for no user-visible gain yet. A cookie reverses
+  cleanly if search-engine indexing of Arabic pages ever needs URLs; that
+  would be a new decision.
+- A real API route, not a server action, because the mobile app has to be
+  able to set the same preference (CLAUDE.md: "Could an Android app call
+  this?").
+
+### Consequences
+
+- Translation is page by page. A page not yet translated marks its own
+  `<main lang="en" dir="ltr">`, so English text never renders right-aligned
+  inside an Arabic page. Every page is now translated (2026-09-29).
+- Copy lives in typed per-surface dictionaries (`home-copy.ts`,
+  `site-copy.ts`) checked with `satisfies Record<Locale, …>`, so a string
+  without its Arabic partner fails `pnpm typecheck`.
+- Arabic copy follows the `saudi-arabic-writing` skill: plain, warm Gulf
+  register, no em dashes.
+- Arabic uses Western digits and the Gregorian calendar
+  (`ar-SA-u-ca-gregory-nu-latn` in `intlLocale`). Chromium formats plain
+  `ar-SA` dates on the Hijri calendar, which put "18 ربيع الآخر" beside
+  Gregorian course dates; every date this product handles is Gregorian. Plain
+  `ar-SA` put Arabic-Indic digits in prices beside Western digits in counts
+  and years on the same card; Western digits are the norm in Saudi digital
+  products. Counts go through `arabicCount` (`src/lib/arabic-count.ts`),
+  because Arabic noun forms change with the number.
+- School-written content (names, summaries) is usually English. Inside an
+  Arabic page it sits in `<bdi>`, so its punctuation stays with its own
+  sentence.
+- Every page now reads a cookie, so none can be statically prerendered. All
+  were already dynamic apart from `/_not-found`.
+
+---
+
+## D-0018 — School accounts self-claim a listing; no verification step
+
+**Status:** Superseded by D-0022
 **Date:** 2026-09-26
 
 ### Decision

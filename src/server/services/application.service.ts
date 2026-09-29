@@ -1,13 +1,26 @@
 import { randomBytes } from "node:crypto";
 
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { z } from "zod";
 
 import {
+  canAccessApplication,
+  type ApplicationAccessSubject,
+  type ApplicationAction,
+} from "@/server/auth/application-access";
+import {
   assertCanAccessStudent,
   assertCanAdministerSchool,
-  canAccessStudent,
-  canAdministerSchool,
   requireUser,
   type Actor,
 } from "@/server/auth/context";
@@ -47,7 +60,7 @@ const PUBLISHED = "published" satisfies PublicationStatus;
  * Every method takes an `Actor` first and checks ownership against it. An
  * application is the most personal record in this system — it names a child,
  * a school, a date and an amount of money — so "may this actor see this?" is
- * answered here, against `canAccessStudent`, and never inferred from a URL.
+ * answered here, against `canAccessApplication`, and never inferred from a URL.
  */
 
 export interface JourneyStep {
@@ -69,8 +82,9 @@ export interface ApplicationSummary {
   submittedAt: Date | null;
   createdAt: Date;
   school: { id: string; slug: string; name: string };
-  city: { nameEn: string };
-  country: { nameEn: string };
+  /** `nameAr` is null where the catalogue has no Arabic name yet. */
+  city: { nameEn: string; nameAr: string | null };
+  country: { nameEn: string; nameAr: string | null };
   course: { id: string; name: string; slug: string };
   /** Who applied. A school reviewing a list of applications needs to know this. */
   student: { firstName: string; lastName: string };
@@ -93,6 +107,11 @@ const createSchema = z
     accommodationId: z.uuid().optional(),
     intendedStartDate: z.iso.date().optional(),
     durationWeeks: z.coerce.number().int().min(1).max(520).optional(),
+    /**
+     * A parent applying for a linked child names the child here. Refused
+     * unless the child is in the parent's ACTIVE guardianships (D-0023).
+     */
+    studentUserId: z.uuid().optional(),
   })
   .strict();
 
@@ -184,15 +203,31 @@ export class ApplicationService {
         ? course.priceAmountMinor * weeks + course.enrolmentFeeMinor
         : course.priceAmountMinor + course.enrolmentFeeMinor;
 
+    // Whose application this is. By default the person applying. A parent
+    // may name a child they hold an ACTIVE guardianship of (D-0023); nobody
+    // else may name anyone, and a pending or revoked link is no link.
+    let subjectUserId = user.userId;
+    if (parsed.studentUserId && parsed.studentUserId !== user.userId) {
+      if (
+        user.role !== "parent" ||
+        !user.guardedStudentIds.includes(parsed.studentUserId)
+      ) {
+        throw forbidden("You can only apply for a student you are linked to.");
+      }
+      subjectUserId = parsed.studentUserId;
+    }
+
     const created = await db().transaction(async (tx) => {
       const [application] = await tx
         .insert(applications)
         .values({
           reference: generateReference(),
-          studentUserId: user.userId,
+          studentUserId: subjectUserId,
           createdByUserId: user.userId,
-          // A parent applying for a child is RECORDED, not swapped in: the
-          // student remains the subject of the application.
+          // A parent is recorded on every application they make. Applying
+          // for a linked child, the child is the subject; applying without
+          // naming one, the parent is (the pre-D-0023 behaviour, kept so a
+          // parent without a linked account can still apply).
           parentUserId: user.role === "parent" ? user.userId : null,
           schoolId: course.schoolId,
           courseId: course.id,
@@ -247,33 +282,25 @@ export class ApplicationService {
   async listForActor(actor: Actor): Promise<ApplicationSummary[]> {
     const user = requireUser(actor);
 
+    // A school sees applications once they have been submitted, never a
+    // draft (even a cancelled one): the rule `canAccessApplication` applies
+    // to a single read.
     const scope =
       user.role === "school"
-        ? inArray(applications.schoolId, user.schoolIds)
-        : eq(applications.studentUserId, user.userId);
+        ? and(
+            inArray(applications.schoolId, user.schoolIds),
+            isNotNull(applications.submittedAt),
+          )
+        : user.role === "parent" && user.guardedStudentIds.length > 0
+          ? // A parent also sees their linked children's applications,
+            // through ACTIVE guardianships only (D-0023).
+            or(
+              eq(applications.studentUserId, user.userId),
+              inArray(applications.studentUserId, user.guardedStudentIds),
+            )
+          : eq(applications.studentUserId, user.userId);
 
-    const rows = await db()
-      .select(this.summaryColumns())
-      .from(applications)
-      .innerJoin(schools, eq(schools.id, applications.schoolId))
-      .innerJoin(cities, eq(cities.id, schools.cityId))
-      .innerJoin(countries, eq(countries.code, cities.countryCode))
-      .innerJoin(courses, eq(courses.id, applications.courseId))
-      // Left, not inner: `studentUserId` names whoever applied — a student
-      // account or a parent applying on a child's behalf — and the name
-      // lives in that role's own profile table, never in `users` itself.
-      .leftJoin(
-        studentProfiles,
-        eq(studentProfiles.userId, applications.studentUserId),
-      )
-      .leftJoin(
-        parentProfiles,
-        eq(parentProfiles.userId, applications.studentUserId),
-      )
-      .where(scope)
-      .orderBy(desc(applications.createdAt), asc(applications.id));
-
-    return rows.map((row) => this.toSummary(row));
+    return this.listSummaries(scope);
   }
 
   /**
@@ -292,28 +319,12 @@ export class ApplicationService {
     // an admin/system actor, who bypass the check).
     assertCanAdministerSchool(actor, schoolId);
 
-    const rows = await db()
-      .select(this.summaryColumns())
-      .from(applications)
-      .innerJoin(schools, eq(schools.id, applications.schoolId))
-      .innerJoin(cities, eq(cities.id, schools.cityId))
-      .innerJoin(countries, eq(countries.code, cities.countryCode))
-      .innerJoin(courses, eq(courses.id, applications.courseId))
-      // Left, not inner: `studentUserId` names whoever applied — a student
-      // account or a parent applying on a child's behalf — and the name
-      // lives in that role's own profile table, never in `users` itself.
-      .leftJoin(
-        studentProfiles,
-        eq(studentProfiles.userId, applications.studentUserId),
-      )
-      .leftJoin(
-        parentProfiles,
-        eq(parentProfiles.userId, applications.studentUserId),
-      )
-      .where(eq(applications.schoolId, schoolId))
-      .orderBy(desc(applications.createdAt), asc(applications.id));
-
-    return rows.map((row) => this.toSummary(row));
+    return this.listSummaries(
+      and(
+        eq(applications.schoolId, schoolId),
+        isNotNull(applications.submittedAt),
+      ),
+    );
   }
 
   /** Applications belonging to one student, subject to the access rules. */
@@ -325,28 +336,7 @@ export class ApplicationService {
     // who is not the student or an admin.
     assertCanAccessStudent(actor, studentUserId);
 
-    const rows = await db()
-      .select(this.summaryColumns())
-      .from(applications)
-      .innerJoin(schools, eq(schools.id, applications.schoolId))
-      .innerJoin(cities, eq(cities.id, schools.cityId))
-      .innerJoin(countries, eq(countries.code, cities.countryCode))
-      .innerJoin(courses, eq(courses.id, applications.courseId))
-      // Left, not inner: `studentUserId` names whoever applied — a student
-      // account or a parent applying on a child's behalf — and the name
-      // lives in that role's own profile table, never in `users` itself.
-      .leftJoin(
-        studentProfiles,
-        eq(studentProfiles.userId, applications.studentUserId),
-      )
-      .leftJoin(
-        parentProfiles,
-        eq(parentProfiles.userId, applications.studentUserId),
-      )
-      .where(eq(applications.studentUserId, studentUserId))
-      .orderBy(desc(applications.createdAt), asc(applications.id));
-
-    return rows.map((row) => this.toSummary(row));
+    return this.listSummaries(eq(applications.studentUserId, studentUserId));
   }
 
   /** One application with its journey and audit history. */
@@ -362,6 +352,7 @@ export class ApplicationService {
       .select({
         ...this.summaryColumns(),
         studentUserId: applications.studentUserId,
+        parentUserId: applications.parentUserId,
         assignedAgentUserId: applications.assignedAgentUserId,
         accommodationId: accommodations.id,
         accommodationName: accommodations.name,
@@ -372,7 +363,7 @@ export class ApplicationService {
       .innerJoin(countries, eq(countries.code, cities.countryCode))
       .innerJoin(courses, eq(courses.id, applications.courseId))
       // Left, not inner: `studentUserId` names whoever applied — a student
-      // account or a parent applying on a child's behalf — and the name
+      // account or a parent applying on their own behalf — and the name
       // lives in that role's own profile table, never in `users` itself.
       .leftJoin(
         studentProfiles,
@@ -391,12 +382,7 @@ export class ApplicationService {
 
     if (!row) throw notFound("Application not found.");
 
-    this.assertMayRead(
-      actor,
-      row.studentUserId,
-      row.assignedAgentUserId,
-      row.schoolId,
-    );
+    this.assertAccess(actor, row, "read");
 
     const journey = await db()
       .select({
@@ -460,14 +446,21 @@ export class ApplicationService {
     note?: string,
   ): Promise<ApplicationDetail> {
     const user = requireUser(actor);
+    // Checked before the query: a malformed id is a client error, and would
+    // otherwise reach Postgres as an invalid uuid literal and come back 500.
+    if (!z.uuid().safeParse(applicationId).success) {
+      throw notFound("Application not found.");
+    }
 
     const [row] = await db()
       .select({
         id: applications.id,
         status: applications.status,
         studentUserId: applications.studentUserId,
+        parentUserId: applications.parentUserId,
         assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
+        submittedAt: applications.submittedAt,
       })
       .from(applications)
       .where(eq(applications.id, applicationId))
@@ -475,7 +468,7 @@ export class ApplicationService {
 
     if (!row) throw notFound("Application not found.");
 
-    this.assertMayWrite(actor, row.studentUserId, row.schoolId);
+    this.assertAccess(actor, row, "transition_status");
 
     /*
      * The domain module owns both questions — is this transition legal, and
@@ -546,18 +539,28 @@ export class ApplicationService {
     note?: string,
   ): Promise<ApplicationDetail> {
     requireUser(actor);
+    if (!z.uuid().safeParse(applicationId).success) {
+      throw notFound("Application not found.");
+    }
 
     const [row] = await db()
       .select({
         studentUserId: applications.studentUserId,
+        parentUserId: applications.parentUserId,
+        assignedAgentUserId: applications.assignedAgentUserId,
         schoolId: applications.schoolId,
+        submittedAt: applications.submittedAt,
       })
       .from(applications)
       .where(eq(applications.id, applicationId))
       .limit(1);
 
     if (!row) throw notFound("Application not found.");
-    this.assertMayWrite(actor, row.studentUserId, row.schoolId);
+    // "update", not "transition_status": the journey steps (visa, flight,
+    // arrival, …) are the applicant's own record of their preparations. A
+    // school reads them but never marks them done on the family's behalf;
+    // the school moves an application through `transition` instead.
+    this.assertAccess(actor, row, "update");
 
     await db()
       .update(applicationJourneySteps)
@@ -598,38 +601,60 @@ export class ApplicationService {
     }
   }
 
-  private assertMayRead(
+  /**
+   * The one access check for applications, delegating to the shared
+   * `canAccessApplication` predicate so this service and every other surface
+   * (messaging, future mobile endpoints) answer "who may do this?" the same
+   * way.
+   *
+   * Someone who may not even read the application is told it does not
+   * exist, so a guessed id cannot confirm that it does. Someone who may read
+   * it but not do this particular thing is told so plainly.
+   */
+  private assertAccess(
     actor: Actor,
-    studentUserId: string,
-    assignedAgentUserId: string | null,
-    schoolId: string,
+    application: ApplicationAccessSubject,
+    action: ApplicationAction,
   ): void {
-    if (canAccessStudent(actor, studentUserId)) return;
-    if (
-      actor.kind === "user" &&
-      actor.role === "agent" &&
-      assignedAgentUserId === actor.userId
-    ) {
-      return;
+    if (!canAccessApplication(actor, application, "read")) {
+      throw notFound("Application not found.");
     }
-    if (canAdministerSchool(actor, schoolId)) return;
-    throw notFound("Application not found.");
+    if (!canAccessApplication(actor, application, action)) {
+      throw forbidden("You cannot change this application.");
+    }
   }
 
-  private assertMayWrite(
-    actor: Actor,
-    studentUserId: string,
-    schoolId: string,
-  ): void {
-    if (canAccessStudent(actor, studentUserId)) return;
-    if (
-      actor.kind === "user" &&
-      actor.role === "school" &&
-      actor.schoolIds.includes(schoolId)
-    ) {
-      return;
-    }
-    throw forbidden("You cannot change this application.");
+  /**
+   * Application summaries matching `where`, newest first.
+   *
+   * The one list query behind `listForActor`, `listForSchool` and
+   * `listForStudent`; each of those decides WHO may ask and WHICH rows, and
+   * this decides nothing about access. `getById` has its own query because
+   * it also needs the accommodation and the ids its access check reads.
+   */
+  private async listSummaries(where: SQL | undefined) {
+    const rows = await db()
+      .select(this.summaryColumns())
+      .from(applications)
+      .innerJoin(schools, eq(schools.id, applications.schoolId))
+      .innerJoin(cities, eq(cities.id, schools.cityId))
+      .innerJoin(countries, eq(countries.code, cities.countryCode))
+      .innerJoin(courses, eq(courses.id, applications.courseId))
+      // Left, not inner: `studentUserId` names whoever applied — a student
+      // account or a parent applying on their own behalf — and the name
+      // lives in that role's own profile table, never in `users` itself.
+      .leftJoin(
+        studentProfiles,
+        eq(studentProfiles.userId, applications.studentUserId),
+      )
+      .leftJoin(
+        parentProfiles,
+        eq(parentProfiles.userId, applications.studentUserId),
+      )
+      .where(where)
+      .orderBy(desc(applications.createdAt), asc(applications.id));
+
+    return rows.map((row) => this.toSummary(row));
   }
 
   private summaryColumns() {
@@ -648,7 +673,9 @@ export class ApplicationService {
       schoolSlug: schools.slug,
       schoolName: schools.name,
       cityNameEn: cities.nameEn,
+      cityNameAr: cities.nameAr,
       countryNameEn: countries.nameEn,
+      countryNameAr: countries.nameAr,
       courseId: courses.id,
       courseSlug: courses.slug,
       courseName: courses.name,
@@ -680,7 +707,9 @@ export class ApplicationService {
           schoolSlug: string;
           schoolName: string;
           cityNameEn: string;
+          cityNameAr: string | null;
           countryNameEn: string;
+          countryNameAr: string | null;
           courseId: string;
           courseSlug: string;
           courseName: string;
@@ -701,8 +730,8 @@ export class ApplicationService {
       submittedAt: row.submittedAt,
       createdAt: row.createdAt,
       school: { id: row.schoolId, slug: row.schoolSlug, name: row.schoolName },
-      city: { nameEn: row.cityNameEn },
-      country: { nameEn: row.countryNameEn },
+      city: { nameEn: row.cityNameEn, nameAr: row.cityNameAr },
+      country: { nameEn: row.countryNameEn, nameAr: row.countryNameAr },
       course: {
         id: row.courseId,
         slug: row.courseSlug,

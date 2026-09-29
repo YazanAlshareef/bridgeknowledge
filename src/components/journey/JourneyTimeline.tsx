@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type {
@@ -15,16 +15,35 @@ import type {
 } from "@/server/domain/enums";
 
 import { FlightBookingDemo } from "./FlightBookingDemo";
+import type { Locale } from "@/lib/locale";
+
+import { JOURNEY_COPY, type JourneyCopy } from "./journey-copy";
 import {
   STAGE_DESCRIPTION,
   STAGE_LABEL,
   STEP_STATUS_LABEL,
 } from "./journey-labels";
 
+/**
+ * The locale and its copy, for the stage components below. A context rather
+ * than a prop because it would otherwise thread through every one of them.
+ */
+const JourneyLocale = createContext<{ locale: Locale; copy: JourneyCopy }>({
+  locale: "en",
+  copy: JOURNEY_COPY.en,
+});
+
+function useJourney() {
+  return useContext(JourneyLocale);
+}
+import { FIELD_BASE_CLASS, FIELD_CLASS } from "@/components/ui/field";
+import { cn } from "@/lib/cn";
+
 export interface JourneyTimelineProps {
   application: ApplicationDetail;
   /** The role of the person looking at this page — a school sees the school's own actions, everyone else sees the applicant's. */
   viewerRole: UserRole;
+  locale?: Locale;
 }
 
 const DOT_CLASS: Record<JourneyStepStatus, string> = {
@@ -34,6 +53,16 @@ const DOT_CLASS: Record<JourneyStepStatus, string> = {
   not_started: "bg-border-subtle",
   not_applicable: "bg-border-subtle",
 };
+
+/** Stages the applicant completes; a school only reads them. */
+const APPLICANT_STAGES: ReadonlySet<JourneyStage> = new Set([
+  "visa",
+  "accommodation",
+  "flight",
+  "pre_departure",
+  "arrival",
+  "study",
+]);
 
 /**
  * The nine-stage journey attached to one application.
@@ -48,13 +77,25 @@ const DOT_CLASS: Record<JourneyStepStatus, string> = {
 export function JourneyTimeline({
   application,
   viewerRole,
+  locale = "en",
 }: JourneyTimelineProps) {
+  const copy = JOURNEY_COPY[locale];
   const router = useRouter();
   const [pendingStage, setPendingStage] = useState<JourneyStage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function transition(status: string) {
-    setPendingStage("application");
+  // One change at a time. A ref, not the state, because a fast double
+  // click lands both calls before React re-renders the disabled button, and
+  // these changes (withdraw, reject, accept) cannot be undone.
+  const inFlight = useRef(false);
+
+  async function transition(status: string, stage: JourneyStage) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    // The stage whose card asked, so ITS buttons show the pending state. It
+    // used to be "application" for every transition, which left the offer
+    // card's buttons enabled mid-request (found in review).
+    setPendingStage(stage);
     setError(null);
     try {
       const response = await fetch(
@@ -65,13 +106,18 @@ export function JourneyTimeline({
           body: JSON.stringify({ status }),
         },
       );
-      const payload = await response.json();
       if (!response.ok) {
-        setError(payload?.error?.message ?? "That change could not be made.");
+        const payload = await response.json().catch(() => null);
+        setError(payload?.error?.message ?? copy.changeFailed);
         return;
       }
       router.refresh();
+    } catch {
+      // A dropped connection used to surface as an unhandled rejection
+      // with the button stuck; now it says what happened.
+      setError(copy.networkError);
     } finally {
+      inFlight.current = false;
       setPendingStage(null);
     }
   }
@@ -81,6 +127,8 @@ export function JourneyTimeline({
     status: JourneyStepStatus,
     note?: string,
   ) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setPendingStage(stage);
     setError(null);
     try {
@@ -92,19 +140,24 @@ export function JourneyTimeline({
           body: JSON.stringify({ status, ...(note ? { note } : {}) }),
         },
       );
-      const payload = await response.json();
       if (!response.ok) {
-        setError(payload?.error?.message ?? "That change could not be made.");
+        const payload = await response.json().catch(() => null);
+        setError(payload?.error?.message ?? copy.changeFailed);
         return;
       }
       router.refresh();
+    } catch {
+      // A dropped connection used to surface as an unhandled rejection
+      // with the button stuck; now it says what happened.
+      setError(copy.networkError);
     } finally {
+      inFlight.current = false;
       setPendingStage(null);
     }
   }
 
   return (
-    <div>
+    <JourneyLocale.Provider value={{ locale, copy }}>
       {error && (
         <p
           role="alert"
@@ -126,13 +179,13 @@ export function JourneyTimeline({
               step={step}
               viewerRole={viewerRole}
               pending={pendingStage === step.stage}
-              onTransition={transition}
+              onTransition={(status) => transition(status, step.stage)}
               onSetStep={setStep}
             />
           </li>
         ))}
       </ol>
-    </div>
+    </JourneyLocale.Provider>
   );
 }
 
@@ -155,21 +208,26 @@ function StageCard({
     note?: string,
   ) => Promise<void>;
 }) {
+  const { locale } = useJourney();
   return (
     <div className="border-border-subtle bg-surface-raised rounded-token-lg border p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-ink font-semibold">{STAGE_LABEL[step.stage]}</h3>
+        <h3 className="text-ink font-semibold">
+          {STAGE_LABEL[locale][step.stage]}
+        </h3>
         <span className="text-ink-muted text-xs font-medium tracking-wide uppercase">
-          {STEP_STATUS_LABEL[step.status]}
+          {STEP_STATUS_LABEL[locale][step.status]}
         </span>
       </div>
       <p className="text-ink-muted mt-1 text-sm">
-        {STAGE_DESCRIPTION[step.stage]}
+        {STAGE_DESCRIPTION[locale][step.stage]}
       </p>
 
       {step.note && (
         <p className="border-border-subtle text-ink mt-3 border-t pt-3 text-sm">
-          {step.note}
+          {/* Notes are stored as written (often English); isolated so
+              their punctuation stays put in an Arabic page. */}
+          <bdi>{step.note}</bdi>
         </p>
       )}
 
@@ -206,6 +264,16 @@ function StageBody({
     note?: string,
   ) => Promise<void>;
 }) {
+  // From the visa onwards, every stage is the applicant's own record of their
+  // preparations, and the server refuses a school setting one (the journey
+  // step endpoint requires "update" access, which schools do not have). So a
+  // school sees where the applicant has got to, not the applicant's buttons
+  // (which once included "book" a flight and "Mark as studying").
+  const { copy, locale } = useJourney();
+  if (viewerRole === "school" && APPLICANT_STAGES.has(step.stage)) {
+    return <p className="text-ink-muted text-sm">{copy.schoolReadOnly}</p>;
+  }
+
   switch (step.stage) {
     case "discovery":
       // Already behind them by the time an application exists — nothing to do.
@@ -224,7 +292,7 @@ function StageBody({
       if (application.status === "draft") {
         return (
           <Button disabled={pending} onClick={() => onTransition("submitted")}>
-            {pending ? "Submitting…" : "Submit application"}
+            {pending ? copy.submitting : copy.submitApplication}
           </Button>
         );
       }
@@ -234,18 +302,16 @@ function StageBody({
         )
       ) {
         return (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <p className="text-ink-muted text-sm">
-              With {application.school.name} for review.
+              {copy.withSchool(application.school.name)}
             </p>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => onTransition("withdrawn")}
-              className="text-danger text-sm hover:underline disabled:opacity-60"
-            >
-              Withdraw
-            </button>
+            <ConfirmAction
+              label={copy.withdraw}
+              question={copy.confirmWithdraw}
+              pending={pending}
+              onConfirm={() => onTransition("withdrawn")}
+            />
           </div>
         );
       }
@@ -267,16 +333,13 @@ function StageBody({
             disabled={pending}
             onClick={() => onTransition("offer_accepted")}
           >
-            {pending ? "Saving…" : "Accept offer"}
+            {pending ? copy.saving : copy.acceptOffer}
           </Button>
         );
       }
       if (application.status === "conditional_offer") {
         return (
-          <p className="text-ink-muted text-sm">
-            A conditional offer has been made. The school will confirm once its
-            conditions are met.
-          </p>
+          <p className="text-ink-muted text-sm">{copy.conditionalOfferNote}</p>
         );
       }
       if (
@@ -285,14 +348,12 @@ function StageBody({
         )
       ) {
         return (
-          <p className="text-success text-sm font-medium">Offer accepted.</p>
+          <p className="text-success text-sm font-medium">
+            {copy.offerAccepted}
+          </p>
         );
       }
-      return (
-        <p className="text-ink-muted text-sm">
-          Waiting on the school&rsquo;s decision.
-        </p>
-      );
+      return <p className="text-ink-muted text-sm">{copy.waitingOnSchool}</p>;
 
     case "visa":
       return <VisaStage step={step} pending={pending} onSetStep={onSetStep} />;
@@ -310,13 +371,20 @@ function StageBody({
     case "flight":
       if (step.status === "complete") {
         return (
-          <p className="text-success text-sm font-medium">Flight recorded.</p>
+          <p className="text-success text-sm font-medium">
+            {copy.flightRecorded}
+          </p>
         );
       }
       return (
         <FlightBookingDemo
           destinationCity={application.city.nameEn}
+          destinationCityLocal={
+            (locale === "ar" ? application.city.nameAr : null) ??
+            application.city.nameEn
+          }
           intendedStartDate={application.intendedStartDate}
+          locale={locale}
           pending={pending}
           onConfirm={(summary) => onSetStep("flight", "complete", summary)}
         />
@@ -339,27 +407,21 @@ function StageBody({
     case "study": {
       if (step.status === "complete") {
         return (
-          <p className="text-success text-sm font-medium">
-            You&rsquo;re enrolled. Good luck!
-          </p>
+          <p className="text-success text-sm font-medium">{copy.studyDone}</p>
         );
       }
       const arrived =
         application.journey.find((s) => s.stage === "arrival")?.status ===
         "complete";
       if (!arrived) {
-        return (
-          <p className="text-ink-muted text-sm">
-            This stage opens once you&rsquo;ve confirmed your arrival.
-          </p>
-        );
+        return <p className="text-ink-muted text-sm">{copy.studyLocked}</p>;
       }
       return (
         <Button
           disabled={pending}
           onClick={() => onSetStep("study", "complete")}
         >
-          {pending ? "Saving…" : "Mark as studying"}
+          {pending ? copy.saving : copy.markStudying}
         </Button>
       );
     }
@@ -387,10 +449,11 @@ function SchoolApplicationActions({
   pending: boolean;
   onTransition: (status: string) => Promise<void>;
 }) {
+  const { copy } = useJourney();
   if (status === "submitted") {
     return (
       <Button disabled={pending} onClick={() => onTransition("under_review")}>
-        {pending ? "Saving…" : "Start review"}
+        {pending ? copy.saving : copy.startReview}
       </Button>
     );
   }
@@ -403,14 +466,14 @@ function SchoolApplicationActions({
             disabled={pending}
             onClick={() => onTransition("awaiting_documents")}
           >
-            {pending ? "Saving…" : "Request documents"}
+            {pending ? copy.saving : copy.requestDocuments}
           </Button>
         ) : (
           <Button
             disabled={pending}
             onClick={() => onTransition("under_review")}
           >
-            {pending ? "Saving…" : "Documents received"}
+            {pending ? copy.saving : copy.documentsReceived}
           </Button>
         )}
         {status === "under_review" && (
@@ -421,7 +484,7 @@ function SchoolApplicationActions({
               onClick={() => onTransition("conditional_offer")}
               className="text-primary text-sm hover:underline disabled:opacity-60"
             >
-              Make conditional offer
+              {copy.makeConditionalOffer}
             </button>
             <button
               type="button"
@@ -429,18 +492,16 @@ function SchoolApplicationActions({
               onClick={() => onTransition("offer_issued")}
               className="text-primary text-sm hover:underline disabled:opacity-60"
             >
-              Issue offer
+              {copy.issueOffer}
             </button>
           </>
         )}
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => onTransition("rejected")}
-          className="text-danger text-sm hover:underline disabled:opacity-60"
-        >
-          Reject application
-        </button>
+        <ConfirmAction
+          label={copy.rejectApplication}
+          question={copy.confirmReject}
+          pending={pending}
+          onConfirm={() => onTransition("rejected")}
+        />
       </div>
     );
   }
@@ -458,6 +519,7 @@ function SchoolAcceptanceActions({
   pending: boolean;
   onTransition: (status: string) => Promise<void>;
 }) {
+  const { copy } = useJourney();
   switch (status) {
     case "conditional_offer":
       return (
@@ -466,33 +528,27 @@ function SchoolAcceptanceActions({
             disabled={pending}
             onClick={() => onTransition("offer_issued")}
           >
-            {pending ? "Saving…" : "Issue offer"}
+            {pending ? copy.saving : copy.issueOffer}
           </Button>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => onTransition("rejected")}
-            className="text-danger text-sm hover:underline disabled:opacity-60"
-          >
-            Reject application
-          </button>
+          <ConfirmAction
+            label={copy.rejectApplication}
+            question={copy.confirmReject}
+            pending={pending}
+            onConfirm={() => onTransition("rejected")}
+          />
         </div>
       );
 
     case "offer_issued":
       return (
         <div className="space-y-2">
-          <p className="text-ink-muted text-sm">
-            Offer sent. Waiting on the applicant to accept.
-          </p>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => onTransition("rejected")}
-            className="text-danger text-sm hover:underline disabled:opacity-60"
-          >
-            Rescind offer
-          </button>
+          <p className="text-ink-muted text-sm">{copy.offerSent}</p>
+          <ConfirmAction
+            label={copy.rescindOffer}
+            question={copy.confirmRescind}
+            pending={pending}
+            onConfirm={() => onTransition("rejected")}
+          />
         </div>
       );
 
@@ -502,33 +558,31 @@ function SchoolAcceptanceActions({
           disabled={pending}
           onClick={() => onTransition("payment_pending")}
         >
-          {pending ? "Saving…" : "Move to payment"}
+          {pending ? copy.saving : copy.moveToPayment}
         </Button>
       );
 
     case "payment_pending":
       return (
         <Button disabled={pending} onClick={() => onTransition("confirmed")}>
-          {pending ? "Saving…" : "Confirm payment received"}
+          {pending ? copy.saving : copy.confirmPayment}
         </Button>
       );
 
     case "confirmed":
       return (
         <Button disabled={pending} onClick={() => onTransition("enrolled")}>
-          {pending ? "Saving…" : "Mark enrolled"}
+          {pending ? copy.saving : copy.markEnrolled}
         </Button>
       );
 
     case "enrolled":
-      return <p className="text-success text-sm font-medium">Enrolled.</p>;
+      return (
+        <p className="text-success text-sm font-medium">{copy.enrolled}</p>
+      );
 
     default:
-      return (
-        <p className="text-ink-muted text-sm">
-          Under review — no offer decision yet.
-        </p>
-      );
+      return <p className="text-ink-muted text-sm">{copy.noDecisionYet}</p>;
   }
 }
 
@@ -545,33 +599,29 @@ function VisaStage({
     note?: string,
   ) => Promise<void>;
 }) {
+  const { copy } = useJourney();
   const [date, setDate] = useState("");
 
   if (step.status === "complete") {
-    return <p className="text-success text-sm font-medium">Recorded.</p>;
+    return <p className="text-success text-sm font-medium">{copy.recorded}</p>;
   }
 
   return (
     <div className="space-y-3">
-      <p className="text-ink-muted text-sm">
-        A typical student visa appointment asks for: your passport, the
-        school&rsquo;s offer letter, proof of accommodation, and proof of funds.
-        Bridge Knowledge does not book the appointment or issue the visa — the
-        relevant consulate does.
-      </p>
+      <p className="text-ink-muted text-sm">{copy.visaGuidance}</p>
       <div>
         <label
           htmlFor="visa-date"
           className="text-ink mb-1 block text-sm font-medium"
         >
-          Appointment date (once booked with the consulate)
+          {copy.visaDateLabel}
         </label>
         <input
           id="visa-date"
           type="date"
           value={date}
           onChange={(event) => setDate(event.target.value)}
-          className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token border px-3 py-2 text-sm focus:outline-none"
+          className={cn(FIELD_BASE_CLASS, "px-3 py-2")}
         />
       </div>
       <Button
@@ -584,7 +634,7 @@ function VisaStage({
           )
         }
       >
-        {pending ? "Saving…" : "Record appointment"}
+        {pending ? copy.saving : copy.recordAppointment}
       </Button>
     </div>
   );
@@ -605,40 +655,33 @@ function AccommodationStage({
     note?: string,
   ) => Promise<void>;
 }) {
+  const { copy } = useJourney();
   if (step.status === "complete") {
-    return <p className="text-success text-sm font-medium">Confirmed.</p>;
-  }
-
-  if (!application.accommodation) {
     return (
-      <p className="text-ink-muted text-sm">
-        No accommodation was chosen when this application was started. Contact
-        the school directly, or start a new application with accommodation
-        selected.
+      <p className="text-success text-sm font-medium">
+        {copy.accommodationConfirmed}
       </p>
     );
   }
 
+  if (!application.accommodation) {
+    return <p className="text-ink-muted text-sm">{copy.noAccommodation}</p>;
+  }
+
   return (
     <div className="space-y-3">
-      <p className="text-ink text-sm">{application.accommodation.name}</p>
+      <p className="text-ink text-sm">
+        <bdi>{application.accommodation.name}</bdi>
+      </p>
       <Button
         disabled={pending}
         onClick={() => onSetStep("accommodation", "complete")}
       >
-        {pending ? "Saving…" : "Confirm accommodation"}
+        {pending ? copy.saving : copy.confirmAccommodation}
       </Button>
     </div>
   );
 }
-
-const CHECKLIST_ITEMS = [
-  "Passport, valid for at least six months",
-  "Printed offer letter and visa",
-  "Proof of accommodation",
-  "Travel and health insurance",
-  "Enough local currency for the first few days",
-];
 
 function PreDepartureStage({
   step,
@@ -653,27 +696,29 @@ function PreDepartureStage({
     note?: string,
   ) => Promise<void>;
 }) {
-  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const { copy } = useJourney();
+  // Indexes, not the item text, so switching language keeps what is ticked.
+  const [checked, setChecked] = useState<Set<number>>(new Set());
 
   if (step.status === "complete") {
-    return <p className="text-success text-sm font-medium">All set.</p>;
+    return <p className="text-success text-sm font-medium">{copy.allSet}</p>;
   }
 
-  const allChecked = checked.size === CHECKLIST_ITEMS.length;
+  const allChecked = checked.size === copy.checklist.length;
 
   return (
     <div className="space-y-3">
       <ul className="space-y-2">
-        {CHECKLIST_ITEMS.map((item) => (
-          <li key={item}>
+        {copy.checklist.map((item, index) => (
+          <li key={index}>
             <label className="flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
-                checked={checked.has(item)}
+                checked={checked.has(index)}
                 onChange={(event) => {
                   const next = new Set(checked);
-                  if (event.target.checked) next.add(item);
-                  else next.delete(item);
+                  if (event.target.checked) next.add(index);
+                  else next.delete(index);
                   setChecked(next);
                 }}
                 className="accent-primary mt-0.5"
@@ -687,7 +732,7 @@ function PreDepartureStage({
         disabled={pending || !allChecked}
         onClick={() => onSetStep("pre_departure", "complete")}
       >
-        {pending ? "Saving…" : "Everything is ready"}
+        {pending ? copy.saving : copy.everythingReady}
       </Button>
     </div>
   );
@@ -706,11 +751,14 @@ function ArrivalStage({
     note?: string,
   ) => Promise<void>;
 }) {
+  const { copy } = useJourney();
   const [note, setNote] = useState("");
 
   if (step.status === "complete") {
     return (
-      <p className="text-success text-sm font-medium">Arrival confirmed.</p>
+      <p className="text-success text-sm font-medium">
+        {copy.arrivalConfirmed}
+      </p>
     );
   }
 
@@ -721,22 +769,99 @@ function ArrivalStage({
           htmlFor="arrival-note"
           className="text-ink mb-1 block text-sm font-medium"
         >
-          Anything worth noting? (optional)
+          {copy.arrivalNoteLabel}
         </label>
         <input
           id="arrival-note"
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          placeholder="e.g. picked up by the school's airport service"
-          className="border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none"
+          placeholder={copy.arrivalNotePlaceholder}
+          className={FIELD_CLASS}
         />
       </div>
       <Button
         disabled={pending}
         onClick={() => onSetStep("arrival", "complete", note || undefined)}
       >
-        {pending ? "Saving…" : "Confirm I\u2019ve arrived"}
+        {pending ? copy.saving : copy.confirmArrived}
       </Button>
+    </div>
+  );
+}
+
+/**
+ * A destructive, final action behind a second click.
+ *
+ * Withdrawing, rejecting and rescinding cannot be undone by the person who
+ * did it (the state machine has no way back), so one stray tap must not be
+ * enough. The first click asks; the second does it. No modal: the question
+ * appears in place, keyboard focus moves to the confirming button, and
+ * Cancel restores the original link.
+ */
+function ConfirmAction({
+  label,
+  question,
+  pending,
+  onConfirm,
+}: {
+  label: string;
+  question: string;
+  pending: boolean;
+  onConfirm: () => void;
+}) {
+  const { copy } = useJourney();
+  const [asking, setAsking] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const wasAsking = useRef(false);
+
+  // Back from the question, focus returns to the button that opened it,
+  // rather than being dropped on the page.
+  useEffect(() => {
+    if (wasAsking.current && !asking) trigger.current?.focus();
+    wasAsking.current = asking;
+  }, [asking]);
+
+  if (!asking) {
+    return (
+      <button
+        ref={trigger}
+        type="button"
+        disabled={pending}
+        onClick={() => setAsking(true)}
+        className="text-danger text-sm hover:underline disabled:opacity-60"
+      >
+        {label}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="border-danger/30 bg-danger/10 rounded-token flex flex-wrap items-center gap-3 border px-3 py-2"
+    >
+      <p className="text-ink text-sm">{question}</p>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={onConfirm}
+        className="text-danger text-sm font-semibold hover:underline disabled:opacity-60"
+      >
+        {copy.confirmYes}
+      </button>
+      {/* Focus lands on the SAFE choice. On the destructive one, pressing
+          Enter twice (open, then confirm) would withdraw or reject without
+          the person ever reading the question (found in review). */}
+      <button
+        type="button"
+        autoFocus
+        disabled={pending}
+        onClick={() => setAsking(false)}
+        className="text-ink-muted text-sm hover:underline"
+      >
+        {copy.confirmNo}
+      </button>
     </div>
   );
 }

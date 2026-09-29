@@ -7,6 +7,101 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-09-25 to 2026-09-28 — Claude Code — From foundation to a working core loop
+
+**AI:** Claude Code (builder and integrator)
+**Branch:** `claude/quirky-wozniak-9a5b76`. Work up to `0208bf7` is merged to
+`main` (PRs #4 and #5). Everything after that is on the branch, awaiting a
+pull request.
+
+One long session, directed by the human developer: build, then fix, refactor
+and document for handoff. This entry covers what no earlier entry does.
+`docs/PROJECT_STATE.md` is the current picture; this is the history and the
+traps.
+
+### What was built, in order
+
+- **2026-09-25:** Public site (homepage, search, school detail); visual
+  identity (D-0016); first-party authentication (D-0017, superseding
+  Better Auth); shortlists and applications with the quote captured at
+  creation; student dashboard and the nine-stage journey, with a
+  **simulated** flight booking that says so everywhere; 20 invented seed
+  schools across 8 countries.
+- **2026-09-26:** School accounts that self-claim a listing (D-0018), and the
+  school dashboard with school-side status transitions.
+- **2026-09-27:** Fixed Vercel builds failing on a blank
+  `NEXT_PUBLIC_APP_URL` (merged). A first homepage redesign.
+- **2026-09-28:** Rebuilt the homepage from two sites the human developer
+  chose (masiratna.com, lsi.edu), without any of their social proof; Arabic
+  and right-to-left (D-0019); `/compare`; application messaging (D-0020);
+  a bug sweep; two independent reviews; this documentation.
+
+### Bugs worth knowing about, because the class will recur
+
+- **Open redirect, three times.** `?next=` let `/\evil.example` through, then a
+  prefix check let "/", a tab, then "/evil.example" through (browsers delete tab, CR and
+  LF). `safeReturnPath` now asks the WHATWG URL parser for the origin instead
+  of matching prefixes, and then checks the parser's OUTPUT as well, because
+  removing dot segments turned "/..//evil.example" into "//evil.example" (found
+  by the second review). Do not go back to string checks, and do not drop the
+  output check.
+- **A school could act as the applicant.** It saw, and the server accepted,
+  the family's own journey controls, including the simulated flight booking.
+  `ApplicationService` had private copies of the access rule that had
+  drifted from `canAccessApplication`. Everything now goes through the
+  shared predicate. If you add an application action, add it there.
+- **`suppressHydrationWarning` hides bugs; it does not fix them.** React 19
+  keeps the server's text. Message times rendered in UTC for everyone until
+  they were moved to the client (`MessageTime`).
+- **Bidi.** Intl's Arabic currency output put "£" on the wrong side of
+  "UK", and English listing text lost its full stop to the wrong end.
+  `formatMoney` isolates the currency symbol (U+2068/U+2069), and
+  school-written text sits in `<bdi>`.
+- **iOS zoom.** Fields under 16px zoom the page on focus. `FIELD_CLASS` in
+  `src/components/ui/field.ts` is 16px on phones; use it for every field.
+- **Malformed input returned 500** (bad JSON, a non-uuid id). Read bodies
+  with `readJsonBody`, and validate ids before they reach Postgres.
+
+- **"Is it a draft" is the wrong question for visibility.** A draft can be
+  cancelled without being sent, so the school's access keys on
+  `submittedAt`, not on status (found by the third review).
+- **Next's server sets `x-forwarded-for` itself** (to 127.0.0.1 locally).
+  The registration limiter counted every local run in one bucket and locked
+  out the e2e suite; `clientIp` now ignores loopback.
+- **A pending flag per card is not a double-click guard.** Irreversible
+  transitions also check an in-flight ref before they start.
+
+### Things the next AI should know
+
+- **Unverified school accounts can message families** as the school
+  (D-0018 plus D-0020). Applicants see a payment-safety warning. Verifying
+  claims is item 0 in `docs/TASKS.md`; do it before real families arrive.
+- Playwright's `request` fixture will not send the `Secure` session cookie
+  to `http://127.0.0.1` in the production build, so e2e tests that need a
+  session must sign in through the UI.
+- In this sandbox, port 3100 sometimes has a stale server that serves old
+  chunks. Use `E2E_PORT=3105` or above, and
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`.
+- A full-page screenshot misses scroll-revealed sections (they are
+  transparent until scrolled into view). Scroll through the page first.
+- The e2e log shows `The destination stream closed early` during the
+  anonymous-redirect test. That is the browser abandoning a streamed
+  response when it follows a redirect, not an application error.
+
+### Verification
+
+At `c71518f`: `pnpm verify:all` green (153 unit, 162 integration),
+`pnpm test:e2e` green (28). Each fix in the sweep and both reviews has a
+test that failed before it and passes after.
+
+### Not done
+
+See `docs/TASKS.md`. In short: school-claim verification, notifications,
+guardianship links, agent applications, shared rate limiting, bearer tokens
+for mobile, Arabic for the signed-in pages, documents, promotions, admin.
+
+---
+
 ## 2026-09-24 — Claude Code — Session hook installs plugins and third-party skills
 
 **AI:** Claude Code (builder and integrator)

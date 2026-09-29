@@ -32,10 +32,16 @@ import type { PublicationStatus, UserRole } from "@/server/domain/enums";
 import {
   conflict,
   notFound,
-  rateLimited,
   unauthenticated,
   validationFailed,
 } from "@/server/errors";
+import { LOCALES, type ProductLocale } from "@/server/domain/locale";
+import {
+  clearAttempts,
+  clearAttemptsWithPrefix,
+  consumeAttempt,
+  SIGN_IN_LIMIT,
+} from "@/server/security/rate-limit";
 
 /**
  * Registration and sign-in.
@@ -67,12 +73,12 @@ const registerSchema = z
     role: z.enum(PUBLIC_REGISTRATION_ROLES),
     firstName: nameSchema,
     lastName: nameSchema,
-    preferredLocale: z.enum(["en", "ar"]).default("en"),
+    preferredLocale: z.enum(LOCALES).default("en"),
     /**
      * Required, and ONLY meaningful, when role is "school".
      *
-     * There is no separate school-verification step in this system — see
-     * D-0018. A `.strict()` schema still rejects `schoolId` outright for
+     * It records a claim, which an administrator confirms before the account
+     * sees anything (D-0022). A `.strict()` schema still rejects `schoolId` outright for
      * every other role, so a student registration cannot smuggle in a claim
      * on a school by accident.
      */
@@ -104,43 +110,23 @@ export interface SignedInSession {
   expiresAt: Date;
   userId: string;
   role: UserRole;
+  /**
+   * The account's language. The route sets the locale cookie from it, so
+   * the language follows the account to a new browser (D-0019).
+   */
+  preferredLocale: ProductLocale;
 }
 
 /**
- * In-process sign-in throttle.
- *
- * Honest about what it is: per-instance and in-memory, so it resets on deploy
- * and does not coordinate across replicas. That makes it a brake on
- * opportunistic credential stuffing, NOT a defence against a distributed
- * attack. A shared store (Redis, or a Postgres table) is the real fix and is
- * recorded as a follow-up in D-0017 rather than pretended away here.
+ * Sign-in failures are limited per email address, in Postgres
+ * (`src/server/security/rate-limit.ts`), so the limit holds across every
+ * instance and survives a deploy. The key is the lowercased email.
  */
-const ATTEMPT_LIMIT = 8;
-const ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
-const attempts = new Map<string, { count: number; resetAt: number }>();
+const signInKey = (email: string) => `signin:${email}`;
 
-function throttle(key: string): void {
-  const now = Date.now();
-  const entry = attempts.get(key);
-
-  if (!entry || entry.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + ATTEMPT_WINDOW_MS });
-    return;
-  }
-
-  entry.count += 1;
-  if (entry.count > ATTEMPT_LIMIT) {
-    throw rateLimited("Too many sign-in attempts. Try again later.");
-  }
-}
-
-function clearThrottle(key: string): void {
-  attempts.delete(key);
-}
-
-/** Test-only: the map is module state and would leak between suites. */
-export function resetSignInThrottle(): void {
-  attempts.clear();
+/** Test-only: forget every sign-in attempt. */
+export async function resetSignInThrottle(): Promise<void> {
+  await clearAttemptsWithPrefix("signin:");
 }
 
 export class AuthService {
@@ -194,7 +180,10 @@ export class AuthService {
       return user;
     });
 
-    return this.issueSession(created.id, created.role);
+    return {
+      ...(await this.issueSession(created.id, created.role)),
+      preferredLocale: parsed.preferredLocale,
+    };
   }
 
   /** Verify a password and start a session. */
@@ -202,7 +191,7 @@ export class AuthService {
     const parsed = this.parse(loginSchema, params);
     const email = parsed.email.toLowerCase();
 
-    throttle(email);
+    await consumeAttempt(signInKey(email), SIGN_IN_LIMIT);
 
     const rows = await db()
       .select({
@@ -210,6 +199,7 @@ export class AuthService {
         role: users.role,
         status: users.status,
         deletedAt: users.deletedAt,
+        preferredLocale: users.preferredLocale,
         passwordHash: userCredentials.passwordHash,
       })
       .from(users)
@@ -245,7 +235,7 @@ export class AuthService {
       throw unauthenticated("Email or password is incorrect.");
     }
 
-    clearThrottle(email);
+    await clearAttempts(signInKey(email));
 
     // The one moment the plaintext is available to upgrade an old hash.
     if (needsRehash(account.passwordHash)) {
@@ -256,7 +246,12 @@ export class AuthService {
         .where(eq(userCredentials.userId, account.id));
     }
 
-    return this.issueSession(account.id, account.role, userAgent);
+    return {
+      ...(await this.issueSession(account.id, account.role, userAgent)),
+      // The column is free text in the database; anything unexpected reads
+      // as English rather than failing the sign-in.
+      preferredLocale: account.preferredLocale === "ar" ? "ar" : "en",
+    };
   }
 
   /**
@@ -344,7 +339,7 @@ export class AuthService {
     userId: string,
     role: UserRole,
     userAgent?: string,
-  ): Promise<SignedInSession> {
+  ): Promise<Omit<SignedInSession, "preferredLocale">> {
     const token = createSessionToken();
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
@@ -367,10 +362,17 @@ export class AuthService {
     role: UserRole,
   ): Promise<string[]> {
     if (role !== "school") return [];
+    // Approved claims only. A pending or rejected claim is a request, not
+    // access: this list is what every school-side permission reads.
     const rows = await db()
       .select({ schoolId: schoolMemberships.schoolId })
       .from(schoolMemberships)
-      .where(eq(schoolMemberships.userId, userId));
+      .where(
+        and(
+          eq(schoolMemberships.userId, userId),
+          eq(schoolMemberships.status, "active"),
+        ),
+      );
     return rows.map((r) => r.schoolId);
   }
 
@@ -458,9 +460,12 @@ export class AuthService {
 
       if (!school) throw notFound("School not found.");
 
+      // Pending: the claim grants nothing until an administrator approves
+      // it (D-0022). Written out rather than left to the column default, so
+      // the rule is visible where the claim is made.
       await tx
         .insert(schoolMemberships)
-        .values({ schoolId: school.id, userId })
+        .values({ schoolId: school.id, userId, status: "pending" })
         .onConflictDoNothing();
     }
   }

@@ -463,9 +463,11 @@ describe("school-side read and write", () => {
       guardedStudentIds: [],
     };
 
-    await expect(service.getById(wrongSchool, applicationId)).rejects.toThrow(
-      AppError,
-    );
+    // "Not found", not merely some error: another school must not learn
+    // that this application exists.
+    await expect(
+      service.getById(wrongSchool, applicationId),
+    ).rejects.toMatchObject({ code: "not_found" });
   });
 
   it("lets a school administrator drive a school-side transition", async () => {
@@ -502,5 +504,108 @@ describe("school-side read and write", () => {
     await expect(
       service.transition(wrongSchool, applicationId, "offer_accepted"),
     ).rejects.toThrow(AppError);
+  });
+});
+
+describe("the journey steps belong to the applicant", () => {
+  it("refuses a school marking the family's own steps", async () => {
+    // Visa, flight, arrival and the rest are the applicant's record of their
+    // preparations. The school reads them; it does not tick them off for the
+    // family, and it used to be able to (the screen even offered it the
+    // simulated flight booking).
+    const admin: Actor = {
+      kind: "user",
+      userId: ids.schoolAdmin,
+      role: "school",
+      schoolIds: [schoolId],
+      guardedStudentIds: [],
+    };
+
+    await expect(
+      service.setJourneyStep(admin, applicationId, "flight", "complete"),
+    ).rejects.toMatchObject({ code: "forbidden" });
+  });
+});
+
+describe("not revealing that an application exists", () => {
+  it("tells a stranger 'not found' on every write, not 'forbidden'", async () => {
+    // "Forbidden" for a real id and "not found" for a made-up one would let
+    // a stranger confirm which ids are real.
+    await expect(
+      service.transition(stranger, applicationId, "withdrawn"),
+    ).rejects.toMatchObject({ code: "not_found" });
+    await expect(
+      service.setJourneyStep(stranger, applicationId, "visa", "complete"),
+    ).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it("answers a malformed id with 'not found', not a database error", async () => {
+    await expect(
+      service.transition(owner, "not-a-uuid", "withdrawn"),
+    ).rejects.toMatchObject({ code: "not_found" });
+    await expect(
+      service.setJourneyStep(owner, "not-a-uuid", "visa", "complete"),
+    ).rejects.toMatchObject({ code: "not_found" });
+  });
+});
+
+describe("a draft stays with the applicant", () => {
+  it("is invisible to the school until it is submitted", async () => {
+    // A fresh draft at the same school. The school must not see it, read it
+    // or message about it: nothing has been sent to them yet.
+    const draft = await service.create(owner, { courseId, durationWeeks: 4 });
+    const admin: Actor = {
+      kind: "user",
+      userId: ids.schoolAdmin,
+      role: "school",
+      schoolIds: [schoolId],
+      guardedStudentIds: [],
+    };
+
+    await expect(service.getById(admin, draft.id)).rejects.toMatchObject({
+      code: "not_found",
+    });
+    const listed = await service.listForSchool(admin, schoolId);
+    expect(listed.map((a) => a.id)).not.toContain(draft.id);
+    const own = await service.listForActor(admin);
+    expect(own.map((a) => a.id)).not.toContain(draft.id);
+    await expect(
+      service.transition(admin, draft.id, "under_review"),
+    ).rejects.toMatchObject({ code: "not_found" });
+
+    // Once submitted, it appears.
+    await service.transition(owner, draft.id, "submitted");
+    await expect(service.getById(admin, draft.id)).resolves.toBeDefined();
+    expect(
+      (await service.listForSchool(admin, schoolId)).map((a) => a.id),
+    ).toContain(draft.id);
+  });
+});
+
+describe("a draft cancelled without being submitted", () => {
+  it("never reaches the school", async () => {
+    // Found in review: visibility was "status is not draft", and a draft can
+    // be cancelled directly. The school then saw an application that was
+    // never sent to it, and the messages written on it. What matters is
+    // whether it was ever submitted.
+    const draft = await service.create(owner, { courseId, durationWeeks: 4 });
+    await service.transition(owner, draft.id, "cancelled");
+    const admin: Actor = {
+      kind: "user",
+      userId: ids.schoolAdmin,
+      role: "school",
+      schoolIds: [schoolId],
+      guardedStudentIds: [],
+    };
+
+    await expect(service.getById(admin, draft.id)).rejects.toMatchObject({
+      code: "not_found",
+    });
+    expect(
+      (await service.listForSchool(admin, schoolId)).map((a) => a.id),
+    ).not.toContain(draft.id);
+    expect((await service.listForActor(admin)).map((a) => a.id)).not.toContain(
+      draft.id,
+    );
   });
 });

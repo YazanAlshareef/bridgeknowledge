@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
+import { publicEnv } from "@/lib/env";
+import { direction } from "@/lib/locale";
+import { currentLocale } from "@/lib/locale-server";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Absolute base for Open Graph and canonical URLs, so a shared link
+  // previews with this site's own origin rather than a relative path. Falls
+  // back to Vercel's deployment URL when NEXT_PUBLIC_APP_URL is unset.
+  metadataBase: new URL(publicEnv.NEXT_PUBLIC_APP_URL),
   title: {
     default: "Bridge Knowledge",
     template: "%s · Bridge Knowledge",
@@ -16,13 +24,23 @@ export const metadata: Metadata = {
 
 // Props are typed explicitly rather than via Next's generated `LayoutProps`,
 // so `tsc --noEmit` does not require a prior build to succeed.
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  // Chosen per request (cookie, then Accept-Language) — see D-0019. Every
+  // page is translated. A new page that is not yet must mark its own
+  // <main lang="en" dir="ltr">, so English text never renders right-aligned
+  // inside an Arabic page.
+  const locale = await currentLocale();
+
   return (
-    // `dir` will become dynamic once Arabic is wired up; see docs/TASKS.md.
-    <html lang="en" dir="ltr" className="h-full antialiased">
+    <html lang={locale} dir={direction(locale)} className="h-full antialiased">
       <body className="bg-surface text-ink flex min-h-full flex-col">
-        <SiteHeader />
+        <SiteHeader locale={locale} />
         {children}
+        <SiteFooter locale={locale} />
       </body>
     </html>
   );

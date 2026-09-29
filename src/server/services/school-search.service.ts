@@ -405,6 +405,79 @@ async function fetchPricesBySchool(
   return pricesBySchool;
 }
 
+/**
+ * One `SchoolSearchResult` per school matching `where`, with its prices.
+ *
+ * Shared by `search` and `byIds`, so a school on the comparison page is the
+ * same object, built by the same query, as the card that led there. Two copies
+ * of this select would drift the way the old hand-written API types did.
+ */
+async function selectSchoolResults(
+  where: SQL | undefined,
+  orderBy: SQL[],
+  page: { limit: number; offset: number },
+): Promise<SchoolSearchResult[]> {
+  // Data: exactly one row per school. No join fan-out onto courses — the
+  // published-course count lives in a correlated subquery.
+  const schoolRows = await db()
+    .select({
+      id: schools.id,
+      slug: schools.slug,
+      name: schools.name,
+      summary: schools.summary,
+      accreditations: schools.accreditations,
+      yearFounded: schools.yearFounded,
+      coverImageUrl: schools.coverImageUrl,
+      coverImageAlt: schools.coverImageAlt,
+      cityId: schools.cityId,
+      cityNameEn: cities.nameEn,
+      cityNameAr: cities.nameAr,
+      citySlug: cities.slug,
+      countryCode: countries.code,
+      countryNameEn: countries.nameEn,
+      countryNameAr: countries.nameAr,
+      countrySlug: countries.slug,
+      activeCourseCount: sql<number>`(
+        select count(*)::int from ${courses}
+         where ${eq(courses.schoolId, schools.id)}
+           and ${eq(courses.status, PUBLISHED)}
+      )`.mapWith(Number),
+    })
+    .from(schools)
+    .innerJoin(cities, eq(schools.cityId, cities.id))
+    .innerJoin(countries, eq(cities.countryCode, countries.code))
+    .where(where)
+    .orderBy(...orderBy)
+    .limit(page.limit)
+    .offset(page.offset);
+
+  // Per-currency lowest prices for the schools on this page only. Grouping
+  // happens here — never in the main query — so a school teaching in two
+  // currencies yields ONE row with TWO price entries. Amounts stay grouped
+  // by currency and are never combined across currencies.
+  const pricesBySchool = await fetchPricesBySchool(schoolRows.map((r) => r.id));
+
+  return schoolRows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    city: toCityRef(row),
+    country: toCountryRef(row),
+    summary: row.summary,
+    accreditations: row.accreditations ?? [],
+    yearFounded: row.yearFounded,
+    // A check constraint guarantees url and alt are both set or both null,
+    // so a card can never render an image a screen reader cannot describe.
+    coverImageUrl: row.coverImageUrl,
+    coverImageAlt: row.coverImageAlt,
+    // Sorted by currency code so output is deterministic.
+    prices: (pricesBySchool.get(row.id) ?? []).sort((a, b) =>
+      a.currency.localeCompare(b.currency),
+    ),
+    activeCourseCount: row.activeCourseCount,
+  }));
+}
+
 export class SchoolSearchService {
   /**
    * Search for published schools with optional filters.
@@ -465,67 +538,10 @@ export class SchoolSearchService {
       };
     }
 
-    // Data: exactly one row per school. No join fan-out onto courses — the
-    // published-course count lives in a correlated subquery.
-    const schoolRows = await db()
-      .select({
-        id: schools.id,
-        slug: schools.slug,
-        name: schools.name,
-        summary: schools.summary,
-        accreditations: schools.accreditations,
-        yearFounded: schools.yearFounded,
-        coverImageUrl: schools.coverImageUrl,
-        coverImageAlt: schools.coverImageAlt,
-        cityId: schools.cityId,
-        cityNameEn: cities.nameEn,
-        cityNameAr: cities.nameAr,
-        citySlug: cities.slug,
-        countryCode: countries.code,
-        countryNameEn: countries.nameEn,
-        countryNameAr: countries.nameAr,
-        countrySlug: countries.slug,
-        activeCourseCount: sql<number>`(
-          select count(*)::int from ${courses}
-           where ${eq(courses.schoolId, schools.id)}
-             and ${eq(courses.status, PUBLISHED)}
-        )`.mapWith(Number),
-      })
-      .from(schools)
-      .innerJoin(cities, eq(schools.cityId, cities.id))
-      .innerJoin(countries, eq(cities.countryCode, countries.code))
-      .where(whereClause)
-      .orderBy(...orderBy)
-      .limit(pageSize)
-      .offset(offset);
-
-    // Per-currency lowest prices for the schools on this page only. Grouping
-    // happens here — never in the main query — so a school teaching in two
-    // currencies yields ONE row with TWO price entries. Amounts stay grouped
-    // by currency and are never combined across currencies.
-    const pricesBySchool = await fetchPricesBySchool(
-      schoolRows.map((r) => r.id),
-    );
-
-    const data: SchoolSearchResult[] = schoolRows.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      name: row.name,
-      city: toCityRef(row),
-      country: toCountryRef(row),
-      summary: row.summary,
-      accreditations: row.accreditations ?? [],
-      yearFounded: row.yearFounded,
-      // A check constraint guarantees url and alt are both set or both null,
-      // so a card can never render an image a screen reader cannot describe.
-      coverImageUrl: row.coverImageUrl,
-      coverImageAlt: row.coverImageAlt,
-      // Sorted by currency code so output is deterministic.
-      prices: (pricesBySchool.get(row.id) ?? []).sort((a, b) =>
-        a.currency.localeCompare(b.currency),
-      ),
-      activeCourseCount: row.activeCourseCount,
-    }));
+    const data = await selectSchoolResults(whereClause, orderBy, {
+      limit: pageSize,
+      offset,
+    });
 
     return {
       data,
@@ -536,6 +552,35 @@ export class SchoolSearchService {
         itemsPerPage: pageSize,
       },
     };
+  }
+
+  /**
+   * The published, listable schools among `ids`, in the order given.
+   *
+   * For callers that already hold a list of schools (the shortlist comparison)
+   * and need them in the search-result shape. The same visibility rule as
+   * `search` applies: a school that has since been unpublished, or has no
+   * published course left, is simply absent rather than an error, because
+   * the caller's list may be older than the catalogue.
+   */
+  async byIds(actor: Actor, ids: string[]): Promise<SchoolSearchResult[]> {
+    // Public catalogue, as for `search`.
+    void actor;
+    if (ids.length === 0) return [];
+
+    const where = and(
+      ...buildSchoolConditions(this.validateParams({})),
+      inArray(schools.id, ids),
+    );
+    const rows = await selectSchoolResults(where, [sql`${schools.id}`], {
+      limit: ids.length,
+      offset: 0,
+    });
+
+    const position = new Map(ids.map((id, index) => [id, index]));
+    return rows.sort(
+      (a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0),
+    );
   }
 
   /**

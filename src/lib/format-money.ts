@@ -149,10 +149,23 @@ export function formatMoney(
     // The cast is a type-level formality, not a runtime risk:
     // `toMajorUnitString` only ever returns digits with an optional leading
     // `-` and one `.`, which is exactly what `StringNumericLiteral` describes.
-    return new Intl.NumberFormat(tag, {
+    const parts = new Intl.NumberFormat(tag, {
       style: "currency",
       currency: code,
-    }).format(major as `${number}`);
+    }).formatToParts(major as `${number}`);
+
+    if (locale !== "ar") return parts.map((part) => part.value).join("");
+
+    // Arabic output is "240.00 UK£". In a right-to-left line the "£" is a
+    // weak character stranded between Latin "UK" and the Arabic paragraph
+    // edge, so the bidi algorithm moves it and the screen reads "£UK 240.00".
+    // A first-strong isolate (U+2068 … U+2069) around the symbol lays it out
+    // in its own direction: "UK£" stays whole, "ر.س." stays right to left.
+    return parts
+      .map((part) =>
+        part.type === "currency" ? `⁨${part.value}⁩` : part.value,
+      )
+      .join("");
   } catch {
     // A well-formed code the runtime cannot style. Show the number and the code
     // rather than nothing — an unfamiliar code is still information.

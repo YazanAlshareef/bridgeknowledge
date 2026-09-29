@@ -5,36 +5,18 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
+import { FIELD_CLASS, LABEL_CLASS } from "@/components/ui/field";
+import type { Locale } from "@/lib/locale";
 
-export interface ClaimableSchool {
-  id: string;
-  name: string;
-  city: string;
-  country: string;
-}
+import { AUTH_COPY } from "./auth-copy";
+import { SchoolPicker } from "./SchoolPicker";
 
 export interface AuthFormProps {
   mode: "register" | "login";
   /** Where to go after success. Defaults to the dashboard. */
   redirectTo?: string;
-  /**
-   * Published schools a "school" registrant can claim. Only used in
-   * register mode — login never renders the picker.
-   */
-  schools?: ClaimableSchool[];
+  locale?: Locale;
 }
-
-const ROLE_LABELS: Record<(typeof PUBLIC_REGISTRATION_ROLES)[number], string> =
-  {
-    student: "I am the student",
-    parent: "I am a parent or guardian",
-    agent: "I am a counsellor or agency",
-    school: "I represent a school",
-  };
-
-const FIELD =
-  "border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token w-full border px-3 py-2 text-base focus:outline-none";
-const LABEL = "text-ink mb-1 block text-sm font-medium";
 
 /**
  * Sign-up and sign-in, sharing one component because they share one shape.
@@ -47,8 +29,9 @@ const LABEL = "text-ink mb-1 block text-sm font-medium";
 export function AuthForm({
   mode,
   redirectTo = "/dashboard",
-  schools = [],
+  locale = "en",
 }: AuthFormProps) {
+  const copy = AUTH_COPY[locale];
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -91,8 +74,12 @@ export function AuthForm({
 
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
+        // The server's messages are English. The common ones are translated
+        // by code; anything else falls back to the server's own wording.
         setError(
-          payload?.error?.message ?? "Something went wrong. Please try again.",
+          copy.errorByCode[payload?.error?.code] ??
+            payload?.error?.message ??
+            copy.genericError,
         );
         setPending(false);
         return;
@@ -111,7 +98,7 @@ export function AuthForm({
       // dashboard would render as the anonymous actor we no longer are.
       router.refresh();
     } catch {
-      setError("Could not reach the server. Check your connection.");
+      setError(copy.networkError);
       setPending(false);
     }
   }
@@ -130,7 +117,7 @@ export function AuthForm({
       {isRegister && (
         <>
           <fieldset>
-            <legend className={LABEL}>Who is signing up?</legend>
+            <legend className={LABEL_CLASS}>{copy.whoIsSigningUp}</legend>
             <div className="space-y-2">
               {PUBLIC_REGISTRATION_ROLES.map((option, index) => (
                 <label
@@ -145,7 +132,7 @@ export function AuthForm({
                     onChange={() => setRole(option)}
                     className="accent-primary"
                   />
-                  <span className="text-ink">{ROLE_LABELS[option]}</span>
+                  <span className="text-ink">{copy.roles[option]}</span>
                 </label>
               ))}
             </div>
@@ -153,37 +140,15 @@ export function AuthForm({
 
           {role === "school" && (
             <div>
-              <label htmlFor="auth-school-id" className={LABEL}>
-                Which school are you representing?
-              </label>
-              <select
-                id="auth-school-id"
-                name="schoolId"
-                required
-                defaultValue=""
-                className={FIELD}
-              >
-                <option value="" disabled>
-                  Select a school
-                </option>
-                {schools.map((school) => (
-                  <option key={school.id} value={school.id}>
-                    {school.name} — {school.city}, {school.country}
-                  </option>
-                ))}
-              </select>
-              <p className="text-ink-muted mt-1 text-sm">
-                Any Bridge Knowledge account can currently claim a listed
-                school. A second colleague at the same school can register and
-                join it too.
-              </p>
+              <SchoolPicker locale={locale} />
+              <p className="text-ink-muted mt-2 text-sm">{copy.claimNote}</p>
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="auth-first-name" className={LABEL}>
-                First name
+              <label htmlFor="auth-first-name" className={LABEL_CLASS}>
+                {copy.firstName}
               </label>
               <input
                 id="auth-first-name"
@@ -191,12 +156,12 @@ export function AuthForm({
                 required
                 maxLength={100}
                 autoComplete="given-name"
-                className={FIELD}
+                className={FIELD_CLASS}
               />
             </div>
             <div>
-              <label htmlFor="auth-last-name" className={LABEL}>
-                Last name
+              <label htmlFor="auth-last-name" className={LABEL_CLASS}>
+                {copy.lastName}
               </label>
               <input
                 id="auth-last-name"
@@ -204,7 +169,7 @@ export function AuthForm({
                 required
                 maxLength={100}
                 autoComplete="family-name"
-                className={FIELD}
+                className={FIELD_CLASS}
               />
             </div>
           </div>
@@ -212,8 +177,8 @@ export function AuthForm({
       )}
 
       <div>
-        <label htmlFor="auth-email" className={LABEL}>
-          Email
+        <label htmlFor="auth-email" className={LABEL_CLASS}>
+          {copy.email}
         </label>
         <input
           id="auth-email"
@@ -221,13 +186,13 @@ export function AuthForm({
           type="email"
           required
           autoComplete="email"
-          className={FIELD}
+          className={FIELD_CLASS}
         />
       </div>
 
       <div>
-        <label htmlFor="auth-password" className={LABEL}>
-          Password
+        <label htmlFor="auth-password" className={LABEL_CLASS}>
+          {copy.password}
         </label>
         <input
           id="auth-password"
@@ -238,19 +203,18 @@ export function AuthForm({
           // generate one; `current-password` on sign-in tells it to fill.
           autoComplete={isRegister ? "new-password" : "current-password"}
           minLength={isRegister ? 10 : undefined}
-          className={FIELD}
+          className={FIELD_CLASS}
           aria-describedby={isRegister ? "auth-password-hint" : undefined}
         />
         {isRegister && (
           <p id="auth-password-hint" className="text-ink-muted mt-1 text-sm">
-            At least 10 characters. A few ordinary words you will remember beats
-            a short one with symbols in it.
+            {copy.passwordHint}
           </p>
         )}
       </div>
 
       <Button type="submit" disabled={pending} className="w-full">
-        {pending ? "Working…" : isRegister ? "Create account" : "Sign in"}
+        {pending ? copy.working : isRegister ? copy.createAccount : copy.signIn}
       </Button>
     </form>
   );

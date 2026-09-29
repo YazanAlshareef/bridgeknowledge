@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_FILTERS } from "@/components/discovery/SchoolFilterBar";
 import type { FilterValues } from "@/components/discovery/SchoolFilterBar";
 import { anonymousActor } from "@/server/auth/context";
+import { COURSE_TYPES } from "@/server/domain/enums";
 import { DestinationsService } from "@/server/services/destinations.service";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 
@@ -80,6 +81,19 @@ describe("filter bar values are accepted by the search API", () => {
       await expect(
         search.search(actor, params),
         `sort "${sort}" was rejected`,
+      ).resolves.toBeDefined();
+    }
+  });
+
+  it("accepts every course type the bar offers", async () => {
+    // Wired into the filter bar after the homepage started linking to
+    // `/schools?courseType=...` from real course-type cards — the API
+    // already accepted this parameter, but nothing in the UI ever sent it,
+    // so a hand-typed link was the only way to exercise it.
+    for (const courseType of COURSE_TYPES) {
+      await expect(
+        search.search(actor, { courseType }),
+        `courseType "${courseType}" was rejected`,
       ).resolves.toBeDefined();
     }
   });

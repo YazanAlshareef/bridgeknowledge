@@ -1,4 +1,4 @@
-import { AppError, type AppErrorCode } from "@/server/errors";
+import { AppError, validationFailed, type AppErrorCode } from "@/server/errors";
 
 /**
  * HTTP adapter for the service layer.
@@ -39,6 +39,60 @@ export function jsonError(error: AppError): Response {
     },
   };
   return Response.json(body, { status: STATUS_BY_CODE[error.code] });
+}
+
+/**
+ * The request body as parsed JSON, or a 422 if it is not JSON.
+ *
+ * Use this instead of `request.json()` in every route. A malformed body is
+ * the client's mistake, but `request.json()` throws a bare SyntaxError that
+ * `withErrorHandling` can only treat as unexpected, so it came back as a 500.
+ * The value is `unknown` on purpose: the service's Zod schema decides what
+ * shape is acceptable.
+ */
+export async function readJsonBody(request: Request): Promise<unknown> {
+  try {
+    return await request.json();
+  } catch {
+    throw validationFailed("The request body must be valid JSON.");
+  }
+}
+
+/**
+ * Whether a request came from a page on this site, judged by its `Origin`.
+ *
+ * For routes that act on a plain form post without needing a session (the
+ * language switch): SameSite cookies do not protect those, so another site
+ * could otherwise submit to them from a hidden form. Browsers send `Origin`
+ * on every cross-site POST and a page cannot forge it. A request with no
+ * `Origin` at all is not from a browser form and carries no victim's
+ * cookies, so it is allowed.
+ *
+ * Compared by host, taking the proxy's `x-forwarded-host` when present,
+ * because behind a proxy the `Host` the app sees is the internal one.
+ */
+export function isSameOriginRequest(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (origin === null) return true;
+
+  // A proxy chain may list several hosts; the first is the one the browser
+  // asked for.
+  const host = (
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host")
+  )
+    ?.split(",")[0]
+    ?.trim();
+  if (!host) return false;
+
+  try {
+    const from = new URL(origin);
+    // Parsed with the origin's own scheme, so "bk.example:443" and
+    // "bk.example" compare equal for https, as they are the same host.
+    return new URL(`${from.protocol}//${host}`).host === from.host;
+  } catch {
+    // "null" (a sandboxed or file:// page) and anything else unparseable.
+    return false;
+  }
 }
 
 /**

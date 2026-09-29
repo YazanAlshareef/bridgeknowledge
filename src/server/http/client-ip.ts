@@ -1,0 +1,32 @@
+/**
+ * The client's address, as reported by the hosting platform, or null.
+ *
+ * Only trustworthy behind a proxy that sets these headers itself and
+ * overwrites whatever the client sent (Vercel does, for both). Deployed
+ * anywhere else, a client can put any value here, so treat the result as a
+ * rate-limit key, never as an identity.
+ *
+ * A loopback address counts as unknown. Next's own server fills
+ * `x-forwarded-for` from the socket, so a local run reports 127.0.0.1 rather
+ * than nothing; every local registration then shared one rate-limit bucket
+ * and the e2e suite locked itself out. A loopback address is never a remote
+ * client, so there is nothing meaningful to count by.
+ */
+export function clientIp(request: Request): string | null {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp && !isLoopback(realIp)) return realIp;
+
+  // The first entry is the original client; later ones are proxies.
+  const forwarded = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
+  if (forwarded && !isLoopback(forwarded)) return forwarded;
+
+  return null;
+}
+
+function isLoopback(address: string): boolean {
+  const ip = address.toLowerCase().replace(/^::ffff:/, "");
+  return ip === "::1" || /^127\.\d+\.\d+\.\d+$/.test(ip);
+}

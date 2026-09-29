@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  isSameOriginRequest,
+  jsonOk,
+  readJsonBody,
+  withErrorHandling,
+} from "@/server/http/responses";
+
+/**
+ * A malformed request body is the client's mistake, so it must come back as
+ * a 4xx that says so. It used to reach `withErrorHandling` as a bare
+ * SyntaxError from `request.json()` and come back as a 500, which reads as
+ * "the server is broken" and gets retried.
+ */
+
+const echo = withErrorHandling(async (request: Request) =>
+  jsonOk(await readJsonBody(request)),
+);
+
+function post(body: string): Request {
+  return new Request("http://localhost/api/v1/test", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
+}
+
+describe("readJsonBody", () => {
+  it("returns the parsed body", async () => {
+    const response = await echo(post('{"locale":"ar"}'));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ data: { locale: "ar" } });
+  });
+
+  it.each([
+    ["truncated JSON", '{"locale":'],
+    ["not JSON at all", "locale=ar"],
+    ["an empty body", ""],
+  ])("answers %s with a 422, not a 500", async (_label, body) => {
+    const response = await echo(post(body));
+    expect(response.status).toBe(422);
+    const payload = await response.json();
+    expect(payload.error.code).toBe("validation_failed");
+    expect(payload.error.message).toMatch(/JSON/);
+  });
+});
+
+describe("isSameOriginRequest", () => {
+  function request(headers: Record<string, string>): Request {
+    return new Request("http://bk.example/api/v1/preferences/locale", {
+      method: "POST",
+      headers,
+    });
+  }
+
+  it("accepts a post from this site", () => {
+    expect(
+      isSameOriginRequest(
+        request({ origin: "https://bk.example", host: "bk.example" }),
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses a post another site's page submitted", () => {
+    // Browsers send Origin on every cross-site POST, and a page cannot
+    // forge it. This is what stops evil.example flipping a visitor's
+    // language with a hidden auto-submitting form, on the routes that call it.
+    expect(
+      isSameOriginRequest(
+        request({ origin: "https://evil.example", host: "bk.example" }),
+      ),
+    ).toBe(false);
+    expect(
+      isSameOriginRequest(request({ origin: "null", host: "bk.example" })),
+    ).toBe(false);
+  });
+
+  it("uses the forwarded host behind a proxy", () => {
+    expect(
+      isSameOriginRequest(
+        request({
+          origin: "https://bk.example",
+          host: "internal:3000",
+          "x-forwarded-host": "bk.example",
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("reads the first host when a proxy chain lists several", () => {
+    expect(
+      isSameOriginRequest(
+        request({
+          origin: "https://bk.example",
+          "x-forwarded-host": "bk.example, internal.proxy",
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("treats an explicit default port as the same host", () => {
+    expect(
+      isSameOriginRequest(
+        request({ origin: "https://bk.example", host: "bk.example:443" }),
+      ),
+    ).toBe(true);
+    expect(
+      isSameOriginRequest(
+        request({ origin: "https://bk.example", host: "bk.example:8443" }),
+      ),
+    ).toBe(false);
+  });
+
+  it("accepts a request with no Origin, which no browser form omits", () => {
+    // curl, a native app, a server job. None of them carries a victim's
+    // cookies, so there is nothing to forge.
+    expect(isSameOriginRequest(request({ host: "bk.example" }))).toBe(true);
+  });
+});

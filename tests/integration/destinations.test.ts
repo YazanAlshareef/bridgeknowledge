@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { anonymousActor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import { cities, countries, courses, schools } from "@/server/db/schema";
+import { COURSE_TYPES } from "@/server/domain/enums";
 import { DestinationsService } from "@/server/services/destinations.service";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 
@@ -191,6 +192,37 @@ describe("destinations agree with search", () => {
         result.pagination.totalItems,
         `destinations offers ${currency} but no school bills in it`,
       ).toBeGreaterThan(0);
+    }
+  });
+
+  it("offers no course type that search returns nothing for", async () => {
+    // Feeds the homepage course cards, the header's Courses menu and the
+    // filter bar — each would otherwise link a visitor to an empty result.
+    const { courseTypes } = await destinations.list(actor);
+
+    expect(courseTypes.length).toBeGreaterThan(0);
+
+    for (const courseType of courseTypes) {
+      const result = await search.search(actor, { courseType });
+      expect(
+        result.pagination.totalItems,
+        `destinations offers ${courseType} but no school teaches it`,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it("offers every course type that search can return", async () => {
+    // The other direction: a course type with published schools must not be
+    // missing from the menus, or those schools are unreachable by type.
+    const { courseTypes } = await destinations.list(actor);
+
+    for (const courseType of COURSE_TYPES) {
+      if (courseTypes.includes(courseType)) continue;
+      const result = await search.search(actor, { courseType });
+      expect(
+        result.pagination.totalItems,
+        `${courseType} has schools but destinations does not offer it`,
+      ).toBe(0);
     }
   });
 

@@ -4,11 +4,13 @@ A platform for people in the GCC who want to study English at English language
 colleges and language schools — covering the whole journey, from first search
 to first day of class, not just a school listing.
 
-> **Status: foundation.** The development environment, database schema,
-> authorisation model, tests and CI are in place and verified. There is **no
-> authentication yet**, and therefore no registration, search, applications,
-> documents, messaging or dashboards. See
-> [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) for an honest account.
+> **Status: working core, pre-launch.** Search and filter schools, save and
+> compare, register, apply, message the school, and track a nine-stage
+> journey, in English and (for the public pages) Arabic. Not yet in production
+> use: notifications, guardianship links, document upload and verification of
+> school accounts are still to come. See
+> [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) for an honest account and
+> [`docs/TASKS.md`](docs/TASKS.md) for what is next.
 
 ---
 
@@ -31,6 +33,15 @@ pnpm db:seed         # load catalogue sample data
 pnpm dev             # http://localhost:3000
 ```
 
+Then try the whole loop: register as a student, open a school, start an
+application, send the school a message; sign out, register again choosing
+"I represent a school" and claiming that same school. The claim waits for
+an administrator: register a third account, run
+`pnpm admin:promote <that email>`, sign in as it, approve the claim at
+`/admin/claims`, then sign back in as the school and open the application
+from `/school`. Switch to Arabic with the عربي button in the
+header.
+
 Check it is wired up:
 
 ```bash
@@ -45,6 +56,7 @@ curl http://localhost:3000/api/v1/health
 | `pnpm dev`                  | Development server                                                          |
 | `pnpm build` / `pnpm start` | Production build and serve                                                  |
 | **`pnpm verify`**           | **format + lint + typecheck + unit tests + build.** Run before every commit |
+| **`pnpm verify:all`**       | **`verify` plus integration tests.** Run before every push                  |
 | `pnpm test`                 | Unit tests (no database needed)                                             |
 | `pnpm test:integration`     | Integration tests (needs Postgres)                                          |
 | `pnpm test:e2e`             | Browser tests against the production build                                  |
@@ -54,6 +66,21 @@ curl http://localhost:3000/api/v1/health
 | `pnpm db:migrate`           | Apply migrations                                                            |
 | `pnpm db:seed`              | Load catalogue data (idempotent)                                            |
 | `pnpm db:studio`            | Browse the database                                                         |
+
+`pnpm verify` needs no database, so it never exercises `src/server/services/`,
+where every price, filter and access rule lives. `pnpm verify:all` does. If you
+changed anything under `src/app/`, run `pnpm test:e2e` as well; CI runs it
+separately after you push.
+
+## Deploying (Vercel)
+
+1. Create a Postgres 15+ database (Neon, Supabase, RDS, any).
+2. In the Vercel project, set `DATABASE_URL` to its connection string.
+   `NEXT_PUBLIC_APP_URL` is optional: blank or unset falls back to Vercel's
+   own deployment URL.
+3. From your machine, once: `DATABASE_URL=<that string> pnpm db:migrate` and
+   `DATABASE_URL=<that string> pnpm db:seed`.
+4. Deploy. `GET /api/v1/health` should report the database as `ok`.
 
 ## Environment
 

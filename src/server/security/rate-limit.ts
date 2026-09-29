@@ -1,0 +1,101 @@
+import { eq, like, lt, sql } from "drizzle-orm";
+
+import { db } from "@/server/db/client";
+import { rateLimitBuckets } from "@/server/db/schema";
+import { rateLimited } from "@/server/errors";
+
+export interface RateLimit {
+  /** Most attempts allowed in one window. */
+  limit: number;
+  /** Window length in milliseconds. */
+  windowMs: number;
+  /** What the caller is told when refused. English; see the API's codes. */
+  message: string;
+}
+
+/** Sign-in failures per email. Reset on a successful sign-in. */
+export const SIGN_IN_LIMIT: RateLimit = {
+  limit: 8,
+  windowMs: 10 * 60 * 1000,
+  message: "Too many sign-in attempts. Try again later.",
+};
+
+/**
+ * New accounts per client address. Generous: a family, a school office or a
+ * university network can share one address, and a legitimate burst is a
+ * handful of accounts, not dozens.
+ */
+export const REGISTRATION_LIMIT: RateLimit = {
+  limit: 10,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many new accounts from this network. Try again later.",
+};
+
+/** Messages per sender, across all their threads. */
+export const MESSAGE_LIMIT: RateLimit = {
+  limit: 30,
+  windowMs: 10 * 60 * 1000,
+  message: "Too many messages in a short time. Wait a few minutes.",
+};
+
+/**
+ * Count one attempt against `key`, and refuse it if the window is full.
+ *
+ * One statement, so it is atomic across every instance of the app: the
+ * upsert either creates the row, restarts an expired window, or increments
+ * the current one, and hands back the new count. Two requests arriving
+ * together cannot both read "7" and both be allowed an eighth attempt, which
+ * is what a read-then-write would allow.
+ *
+ * Fixed window, not sliding: simpler, and for these limits the burst at a
+ * window boundary (at most twice the limit) does not matter.
+ */
+export async function consumeAttempt(
+  key: string,
+  { limit, windowMs, message }: RateLimit,
+): Promise<void> {
+  const window = sql`make_interval(secs => ${windowMs / 1000})`;
+
+  const [row] = await db()
+    .insert(rateLimitBuckets)
+    .values({
+      key,
+      count: 1,
+      resetAt: sql`now() + ${window}`,
+    })
+    .onConflictDoUpdate({
+      target: rateLimitBuckets.key,
+      set: {
+        count: sql`case when ${rateLimitBuckets.resetAt} <= now() then 1 else ${rateLimitBuckets.count} + 1 end`,
+        resetAt: sql`case when ${rateLimitBuckets.resetAt} <= now() then now() + ${window} else ${rateLimitBuckets.resetAt} end`,
+      },
+    })
+    .returning({ count: rateLimitBuckets.count });
+
+  // About one call in a hundred sweeps rows expired for a day or more, so the
+  // table stays small without a scheduled job. Not awaited: a slow sweep must
+  // not hold up the request it happened to land on, and a failed one is
+  // harmless.
+  if (Math.random() < 0.01) {
+    void db()
+      .delete(rateLimitBuckets)
+      .where(lt(rateLimitBuckets.resetAt, sql`now() - interval '1 day'`))
+      .catch(() => undefined);
+  }
+
+  if (row.count > limit) throw rateLimited(message);
+}
+
+/** Forget the attempts against `key`, e.g. after a successful sign-in. */
+export async function clearAttempts(key: string): Promise<void> {
+  await db().delete(rateLimitBuckets).where(eq(rateLimitBuckets.key, key));
+}
+
+/** Test-only: forget every key that starts with `prefix`. */
+export async function clearAttemptsWithPrefix(prefix: string): Promise<void> {
+  // Escaped, so a prefix containing % or _ matches only itself.
+  const escaped = prefix.replace(/[\\%_]/g, (c) => `\\${c}`);
+  await db()
+    .delete(rateLimitBuckets)
+    .where(like(rateLimitBuckets.key, `${escaped}%`));
+}

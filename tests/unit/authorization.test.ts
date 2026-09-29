@@ -64,6 +64,7 @@ const application: ApplicationAccessSubject = {
   parentUserId: null,
   assignedAgentUserId: AGENT_ID,
   schoolId: SCHOOL_ID,
+  submittedAt: new Date("2026-09-01T00:00:00Z"),
 };
 
 describe("requireUser / requireRole", () => {
@@ -172,6 +173,71 @@ describe("canAccessApplication", () => {
   it("lets only the assigned agent in", () => {
     expect(canAccessApplication(assignedAgent, application, "read")).toBe(true);
     expect(canAccessApplication(otherAgent, application, "read")).toBe(false);
+  });
+
+  it("lets the assigned agent act for the student, as the state machine allows", () => {
+    // An agent's job is to apply and follow through on a student's behalf,
+    // and `application-status.ts` lets an agent submit, accept an offer,
+    // withdraw and cancel. So the assigned agent may update and transition.
+    // (Nothing assigns agents yet; this pins the rule for when it ships.)
+    expect(canAccessApplication(assignedAgent, application, "update")).toBe(
+      true,
+    );
+    expect(
+      canAccessApplication(assignedAgent, application, "transition_status"),
+    ).toBe(true);
+    expect(
+      canAccessApplication(otherAgent, application, "transition_status"),
+    ).toBe(false);
+  });
+
+  it("keeps a never-submitted application from the school, even cancelled", () => {
+    const cancelledDraft: ApplicationAccessSubject = {
+      ...application,
+      submittedAt: null,
+    };
+    expect(canAccessApplication(schoolStaff, cancelledDraft, "read")).toBe(
+      false,
+    );
+    // Cancelled AFTER submission is the school's to see: it was sent to them.
+    const cancelledLater: ApplicationAccessSubject = {
+      ...application,
+      submittedAt: new Date(),
+    };
+    expect(canAccessApplication(schoolStaff, cancelledLater, "read")).toBe(
+      true,
+    );
+  });
+
+  it("keeps a draft from the school until it is submitted", () => {
+    // A draft has not been sent to anyone. The school sees an application
+    // from the moment it is submitted, not while the student is still
+    // deciding whether to apply at all.
+    const draft: ApplicationAccessSubject = {
+      ...application,
+      submittedAt: null,
+    };
+    expect(canAccessApplication(schoolStaff, draft, "read")).toBe(false);
+    expect(canAccessApplication(schoolStaff, draft, "transition_status")).toBe(
+      false,
+    );
+    // The student's own draft is theirs.
+    expect(canAccessApplication(student, draft, "update")).toBe(true);
+
+    const submitted: ApplicationAccessSubject = {
+      ...application,
+      submittedAt: new Date(),
+    };
+    expect(canAccessApplication(schoolStaff, submitted, "read")).toBe(true);
+  });
+
+  it("gives agent powers only to an agent account", () => {
+    // Being named in `assigned_agent_user_id` is not enough on its own: a
+    // school or student account that ended up there by mistake must not
+    // gain the agent's access through it.
+    const notAnAgent = user({ userId: AGENT_ID, role: "school" });
+    expect(canAccessApplication(notAnAgent, application, "read")).toBe(false);
+    expect(canAccessApplication(notAnAgent, application, "update")).toBe(false);
   });
 
   it("lets a verified guardian act for their child", () => {

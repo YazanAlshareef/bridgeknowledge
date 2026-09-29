@@ -10,13 +10,23 @@ import type {
   AccommodationSummary,
   CourseSummary,
 } from "@/server/services/school-search.types";
+import { FIELD_CLASS } from "@/components/ui/field";
 
 export interface StartApplicationPanelProps {
   schoolSlug: string;
   courses: CourseSummary[];
   accommodations: AccommodationSummary[];
-  /** Whether a signed-in user is looking at this page. */
-  signedIn: boolean;
+  /**
+   * Who is looking. Only a student or a parent can start an application
+   * (`ApplicationService.create`); anyone else signed in gets an explanation
+   * instead of a button the server would refuse.
+   */
+  viewer: "anonymous" | "applicant" | "other";
+  /**
+   * For a parent: the students they hold an ACTIVE link to (D-0023), who
+   * they may apply for. Empty or absent for everyone else.
+   */
+  linkedStudents?: { id: string; name: string }[];
   locale?: Locale;
 }
 
@@ -31,13 +41,17 @@ export function StartApplicationPanel({
   schoolSlug,
   courses,
   accommodations,
-  signedIn,
+  viewer,
+  linkedStudents = [],
   locale = "en",
 }: StartApplicationPanelProps) {
+  const signedIn = viewer !== "anonymous";
   const router = useRouter();
   const isAr = locale === "ar";
   const [courseId, setCourseId] = useState(courses[0]?.id ?? "");
   const [accommodationId, setAccommodationId] = useState("");
+  // "" means the parent is applying for themselves.
+  const [applyFor, setApplyFor] = useState("");
   const [durationWeeks, setDurationWeeks] = useState(
     String(courses[0]?.minWeeks ?? 2),
   );
@@ -64,6 +78,7 @@ export function StartApplicationPanel({
         body: JSON.stringify({
           courseId,
           ...(accommodationId ? { accommodationId } : {}),
+          ...(applyFor ? { studentUserId: applyFor } : {}),
           durationWeeks: Number(durationWeeks) || undefined,
         }),
       });
@@ -100,6 +115,30 @@ export function StartApplicationPanel({
         </p>
       )}
 
+      {linkedStudents.length > 0 && (
+        <div className="mt-4">
+          <label
+            htmlFor="apply-for"
+            className="text-ink mb-1 block text-sm font-medium"
+          >
+            {isAr ? "التقديم عن" : "Applying for"}
+          </label>
+          <select
+            id="apply-for"
+            value={applyFor}
+            onChange={(event) => setApplyFor(event.target.value)}
+            className={FIELD_CLASS}
+          >
+            <option value="">{isAr ? "نفسي" : "Myself"}</option>
+            {linkedStudents.map((student) => (
+              <option key={student.id} value={student.id}>
+                {student.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label
@@ -116,7 +155,7 @@ export function StartApplicationPanel({
               const course = courses.find((c) => c.id === e.target.value);
               if (course) setDurationWeeks(String(course.minWeeks));
             }}
-            className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none"
+            className={FIELD_CLASS}
           >
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
@@ -145,7 +184,7 @@ export function StartApplicationPanel({
             max={selectedCourse?.maxWeeks ?? undefined}
             value={durationWeeks}
             onChange={(e) => setDurationWeeks(e.target.value)}
-            className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
 
@@ -161,7 +200,7 @@ export function StartApplicationPanel({
               id="apply-accommodation"
               value={accommodationId}
               onChange={(e) => setAccommodationId(e.target.value)}
-              className="border-border-subtle bg-surface text-ink focus:border-primary rounded-token w-full border px-3 py-2 text-sm focus:outline-none"
+              className={FIELD_CLASS}
             >
               <option value="">
                 {isAr ? "بدون سكن الآن" : "No accommodation for now"}
@@ -181,27 +220,35 @@ export function StartApplicationPanel({
         )}
       </div>
 
-      <Button
-        onClick={onSubmit}
-        disabled={pending}
-        className="mt-4 w-full sm:w-auto"
-      >
-        {pending
-          ? isAr
-            ? "جارٍ الإرسال…"
-            : "Starting…"
-          : signedIn
+      {viewer === "other" ? (
+        <p className="border-border-subtle bg-surface-muted text-ink rounded-token mt-4 border p-3 text-sm">
+          {isAr
+            ? "بدء الطلب متاح بس لحسابات الطلاب وأولياء الأمور. حسابات المعاهد والوكالات ما تقدر تقدّم من هنا."
+            : "Only a student or a parent can start an application. School and agency accounts can't apply from here."}
+        </p>
+      ) : (
+        <Button
+          onClick={onSubmit}
+          disabled={pending}
+          className="mt-4 w-full sm:w-auto"
+        >
+          {pending
             ? isAr
-              ? "بدء الطلب"
-              : "Start application"
-            : isAr
-              ? "سجّل الدخول للبدء"
-              : "Sign in to start"}
-      </Button>
+              ? "جارٍ الإرسال…"
+              : "Starting…"
+            : signedIn
+              ? isAr
+                ? "بدء الطلب"
+                : "Start application"
+              : isAr
+                ? "سجّل الدخول للبدء"
+                : "Sign in to start"}
+        </Button>
+      )}
 
       <p className="text-ink-muted mt-3 text-sm">
         {isAr
-          ? "السعر المعروض هو السعر المسجّل وقت تقديم طلبك؛ أي تغيير لاحق في الأسعار لا يؤثر عليه."
+          ? "السعر اللي تشوفه ينحفظ وقت تقديم طلبك، وأي تغيير بعدها في الأسعار ما يأثر عليه."
           : "The price shown is locked in at the moment you submit — a later catalogue change never alters it."}
       </p>
     </section>
