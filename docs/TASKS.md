@@ -100,6 +100,12 @@ Important finding was fixed (D-0027 to D-0029):
       application page does not say which student an agent is looking at.
 - [ ] Administrators cannot list active school memberships, so revoking
       an approved claim needs its id from the database.
+- [ ] Tests for the create/revoke races: the share locks in
+      `ApplicationService.create` are verified by hand, not by a test.
+- [ ] A link reopened after the cooldown keeps its original `created_at`,
+      so it sorts as old in the student's list.
+- [ ] An administrator's unread count includes its own messages;
+      `pnpm admin:promote` leaves the account's old memberships in place.
 
 ## Platform
 

@@ -340,7 +340,11 @@ describe("MessagingService", () => {
     ).rejects.toMatchObject({ code: "not_found" });
   });
 
-  it("limits how fast one person can send", async () => {
+  // Thirty-one sequential sends, each a rate-limit write, an access check
+  // and an insert: well under a second locally, but the default 5s limit
+  // was exceeded once on a busy CI runner. The limit is on the test's own
+  // wall clock, not on what it asserts.
+  it("limits how fast one person can send", { timeout: 20_000 }, async () => {
     // Shared across instances (Postgres), per sender. Last in this file so
     // the burst does not eat into the other tests' allowance.
     await clearAttemptsWithPrefix(`message:${ids.owner}`);

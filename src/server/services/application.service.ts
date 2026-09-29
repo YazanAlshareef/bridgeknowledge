@@ -34,6 +34,7 @@ import {
   cities,
   countries,
   courses,
+  guardianships,
   parentProfiles,
   schools,
   studentProfiles,
@@ -243,6 +244,27 @@ export class ApplicationService {
       // transaction and then clears the agent from the new application
       // too. Checked before the transaction, a revoke landing in between
       // left the agent on it (found in review).
+      // The same for a parent applying for a child: `guardedStudentIds` was
+      // read when the request began, and a revoke can land before this
+      // insert (found in review). Share-locked for the same reason.
+      if (user.role === "parent" && subjectUserId !== user.userId) {
+        const [guardianship] = await tx
+          .select({ id: guardianships.id })
+          .from(guardianships)
+          .where(
+            and(
+              eq(guardianships.guardianUserId, user.userId),
+              eq(guardianships.studentUserId, subjectUserId),
+              eq(guardianships.status, "active"),
+            ),
+          )
+          .for("share");
+        if (!guardianship) {
+          throw forbidden(
+            "You can only apply for a student you are linked to.",
+          );
+        }
+      }
       if (user.role === "agent") {
         const [link] = await tx
           .select({ id: agentLinksTable.id })

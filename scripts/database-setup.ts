@@ -17,7 +17,10 @@ export interface PreparedDatabase {
 }
 
 /** An arbitrary constant: the key every deploy's lock is taken on. */
-const DEPLOY_LOCK_KEY = 7_140_025;
+export const DEPLOY_LOCK_KEY = 7_140_025;
+
+/** How long a deploy waits for another deploy's lock before giving up. */
+const DEFAULT_LOCK_TIMEOUT_MS = 10 * 60 * 1000;
 
 /**
  * Bring the database at `url` up to date with this build of the code
@@ -27,9 +30,9 @@ const DEPLOY_LOCK_KEY = 7_140_025;
  * Safe to run on every deploy, and from two deploys at once:
  * - drizzle's migrator records what it applied in
  *   `drizzle.__drizzle_migrations` and skips those next time;
- * - a session-level advisory lock makes a second, simultaneous deploy wait
- *   for the first instead of racing it through the same DDL (found in
- *   review: two at once failed on a duplicate type);
+ * - an advisory lock makes a second, simultaneous deploy wait for the
+ *   first instead of racing it through the same DDL (found in review: two
+ *   at once failed on a duplicate type), for a bounded time;
  * - "brand-new" means no migration had ever been applied, checked before
  *   migrating. Emptying the catalogue later never brings the demo schools
  *   back (found in review).
@@ -37,11 +40,16 @@ const DEPLOY_LOCK_KEY = 7_140_025;
  * Uses its own single connection, closed before returning, so a build step
  * does not hold a pool open. The lock is released when it closes.
  */
-export async function prepareDatabase(url: string): Promise<PreparedDatabase> {
+export async function prepareDatabase(
+  url: string,
+  { lockTimeoutMs = DEFAULT_LOCK_TIMEOUT_MS } = {},
+): Promise<PreparedDatabase> {
   const client = postgres(url, { max: 1, onnotice: () => {} });
+  let locked = false;
   try {
     const database = drizzle(client, { schema });
-    await database.execute(sql`select pg_advisory_lock(${DEPLOY_LOCK_KEY})`);
+    await acquireDeployLock(database, lockTimeoutMs);
+    locked = true;
 
     const appliedBefore = await appliedMigrations(database);
 
@@ -57,7 +65,43 @@ export async function prepareDatabase(url: string): Promise<PreparedDatabase> {
 
     return { migrationsApplied: await appliedMigrations(database), seeded };
   } finally {
+    // Released explicitly as well as by closing: behind a pooler, closing
+    // this client need not end the server session holding the lock.
+    if (locked) {
+      await client`select pg_advisory_unlock(${DEPLOY_LOCK_KEY})`.catch(
+        () => undefined,
+      );
+    }
     await client.end();
+  }
+}
+
+/**
+ * Take the deploy lock, waiting for another deploy for at most
+ * `timeoutMs`. Polls `pg_try_advisory_lock` rather than blocking in
+ * `pg_advisory_lock`: a lock left behind on a pooled connection would
+ * otherwise hang every later deploy with no end (found in review).
+ */
+async function acquireDeployLock(
+  database: ReturnType<typeof drizzle<typeof schema>>,
+  timeoutMs: number,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const [{ locked }] = await database.execute<{ locked: boolean }>(
+      sql`select pg_try_advisory_lock(${DEPLOY_LOCK_KEY}) as locked`,
+    );
+    if (locked) return;
+    if (Date.now() >= deadline) {
+      throw new Error(
+        "Another deploy has held the database setup lock for too long. " +
+          "If no other deploy is running, the lock was left behind (this " +
+          "can happen when DATABASE_URL points at a connection pooler): " +
+          "use the provider's direct connection URL, or restart the " +
+          "database, then redeploy.",
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
   }
 }
 

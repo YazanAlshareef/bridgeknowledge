@@ -1,7 +1,12 @@
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { requireRole, requireUser, type Actor } from "@/server/auth/context";
+import {
+  requireRole,
+  requireUser,
+  type Actor,
+  type AuthenticatedActor,
+} from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import {
   agentLinks,
@@ -118,8 +123,19 @@ export class AgentLinksService {
 
   /** Every link the actor is part of, on either side, newest first. */
   async listForActor(actor: Actor): Promise<AgentLink[]> {
-    const user = requireUser(actor);
+    return this.load(requireUser(actor));
+  }
 
+  /**
+   * The actor's links, or with `linkId` that one link as the actor sees it
+   * even when the list would hide it (a sender's own revoke must still get
+   * its link back; found in review). The caller has already checked that
+   * the actor is a party to `linkId`.
+   */
+  private async load(
+    user: AuthenticatedActor,
+    linkId?: string,
+  ): Promise<AgentLink[]> {
     const rows = await db()
       .select({
         id: agentLinks.id,
@@ -135,13 +151,15 @@ export class AgentLinksService {
       // email was a real student's, so showing it answered "does this
       // student have an account" (found in review).
       .where(
-        or(
-          eq(agentLinks.studentUserId, user.userId),
-          and(
-            eq(agentLinks.agentUserId, user.userId),
-            eq(agentLinks.status, "active"),
-          ),
-        ),
+        linkId
+          ? eq(agentLinks.id, linkId)
+          : or(
+              eq(agentLinks.studentUserId, user.userId),
+              and(
+                eq(agentLinks.agentUserId, user.userId),
+                eq(agentLinks.status, "active"),
+              ),
+            ),
       )
       .orderBy(desc(agentLinks.createdAt));
     if (rows.length === 0) return [];
@@ -278,7 +296,7 @@ export class AgentLinksService {
       }
     });
 
-    const links = await this.listForActor(actor);
-    return links.find((l) => l.id === linkId)!;
+    const [updatedLink] = await this.load(user, linkId);
+    return updatedLink;
   }
 }

@@ -298,4 +298,19 @@ describe("deciding", () => {
     expect(again.status).toBe("pending");
     expect(again.verifiedAt).toBeNull();
   });
+
+  it("answers an agent's own revoke with the link, not an empty body", async () => {
+    const [pending] = await links.listForActor(await as("student"));
+    await links.act(await as("student"), pending.id, { action: "accept" });
+
+    const removed = await links.act(await as("agent"), pending.id, {
+      action: "revoke",
+    });
+    expect(removed).toMatchObject({
+      id: pending.id,
+      status: "revoked",
+      viewerIs: "agent",
+      otherParty: { userId: null, name: null },
+    });
+  });
 });
