@@ -17,6 +17,7 @@ import { anonymousActor } from "@/server/auth/context";
 import { AppError } from "@/server/errors";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
+import { GuardianshipService } from "@/server/services/guardianship.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
 const COPY = {
@@ -47,6 +48,7 @@ export const dynamic = "force-dynamic";
 
 const schoolSearch = new SchoolSearchService();
 const shortlistService = new ShortlistService();
+const guardianships = new GuardianshipService();
 
 // Props are typed explicitly rather than via Next's generated `PageProps`, so
 // `tsc --noEmit` does not require a prior build to succeed.
@@ -94,6 +96,19 @@ export default async function SchoolDetailPage({ params }: Props) {
 
   // Only a signed-in visitor's own shortlist is ever read here — never
   // another user's, and never for an anonymous actor.
+  // A parent may apply for a child they are linked to (D-0023).
+  const linkedStudents =
+    actor.kind === "user" && actor.role === "parent"
+      ? (await guardianships.listForActor(actor))
+          .filter(
+            (link) => link.viewerIs === "guardian" && link.status === "active",
+          )
+          .map((link) => ({
+            id: link.otherParty.userId,
+            name: link.otherParty.name ?? link.otherParty.email,
+          }))
+      : [];
+
   const saved = signedIn
     ? (await shortlistService.list(actor)).find(
         (entry) => entry.school.id === school.id,
@@ -133,6 +148,7 @@ export default async function SchoolDetailPage({ params }: Props) {
             schoolSlug={school.slug}
             courses={school.courses}
             accommodations={school.accommodations}
+            linkedStudents={linkedStudents}
             viewer={
               actor.kind !== "user"
                 ? "anonymous"

@@ -25,7 +25,7 @@ there was never a competing architecture.
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Anyone       | Browse the homepage, search and filter schools (country, city, course type, price, currency), open a school, switch English / Arabic.                                                |
 | Student      | Register, save schools, compare saved schools side by side, start and submit an application, message the school, record journey steps.                                               |
-| Parent       | The same as a student. A parent is the subject of their own application: there is no way yet to name a linked child (see TASKS.md).                                                  |
+| Parent       | Everything a student can, plus: link to a child's student account (the child must accept, D-0023), then see and start applications for them.                                         |
 | School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants. |
 | Agent        | Register, save and compare. Cannot apply for anyone yet; the dashboard and school pages say so.                                                                                      |
 | Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                               |
@@ -71,6 +71,8 @@ Every capability a page has is also here, so a mobile app can use it.
 | `school-claims`                              | GET                 |
 | `admin/school-claims`                        | GET                 |
 | `admin/school-claims/[id]`                   | POST                |
+| `guardianships`                              | GET, POST           |
+| `guardianships/[id]`                         | POST                |
 | `preferences/locale`                         | POST (JSON or form) |
 
 Errors are `{ error: { code, message } }`, with the status chosen in one
@@ -114,9 +116,8 @@ Honest gaps a new developer should know before promising anything:
 - **No notifications.** A message or status change is seen the next time
   the other side opens the application; both dashboards show a count of
   unread messages. The UI says so.
-- **No guardianship flow.** The `guardianships` table and the access rules
-  for an active guardian exist and are tested; nothing creates or verifies
-  a link.
+- **Guardian requests have no notification.** A student sees a parent's
+  request at next sign-in (D-0023).
 - **No document upload.** `documents` and `document_access_log` tables
   exist; no service, no storage provider (D-0007).
 - **No promotions.** `promotion_codes` and `promotion_redemptions` exist;

@@ -7,6 +7,7 @@ import {
   eq,
   inArray,
   isNotNull,
+  or,
   sql,
   type SQL,
 } from "drizzle-orm";
@@ -106,6 +107,11 @@ const createSchema = z
     accommodationId: z.uuid().optional(),
     intendedStartDate: z.iso.date().optional(),
     durationWeeks: z.coerce.number().int().min(1).max(520).optional(),
+    /**
+     * A parent applying for a linked child names the child here. Refused
+     * unless the child is in the parent's ACTIVE guardianships (D-0023).
+     */
+    studentUserId: z.uuid().optional(),
   })
   .strict();
 
@@ -197,18 +203,31 @@ export class ApplicationService {
         ? course.priceAmountMinor * weeks + course.enrolmentFeeMinor
         : course.priceAmountMinor + course.enrolmentFeeMinor;
 
+    // Whose application this is. By default the person applying. A parent
+    // may name a child they hold an ACTIVE guardianship of (D-0023); nobody
+    // else may name anyone, and a pending or revoked link is no link.
+    let subjectUserId = user.userId;
+    if (parsed.studentUserId && parsed.studentUserId !== user.userId) {
+      if (
+        user.role !== "parent" ||
+        !user.guardedStudentIds.includes(parsed.studentUserId)
+      ) {
+        throw forbidden("You can only apply for a student you are linked to.");
+      }
+      subjectUserId = parsed.studentUserId;
+    }
+
     const created = await db().transaction(async (tx) => {
       const [application] = await tx
         .insert(applications)
         .values({
           reference: generateReference(),
-          studentUserId: user.userId,
+          studentUserId: subjectUserId,
           createdByUserId: user.userId,
-          // A parent is the subject of their own application for now:
-          // nothing yet lets a parent name a linked child, so
-          // `studentUserId` is the parent's own id and `parentUserId`
-          // records that a parent made it. When the guardianship flow lands,
-          // a parent will pass the child's id here instead (see TASKS.md).
+          // A parent is recorded on every application they make. Applying
+          // for a linked child, the child is the subject; applying without
+          // naming one, the parent is (the pre-D-0023 behaviour, kept so a
+          // parent without a linked account can still apply).
           parentUserId: user.role === "parent" ? user.userId : null,
           schoolId: course.schoolId,
           courseId: course.id,
@@ -272,7 +291,14 @@ export class ApplicationService {
             inArray(applications.schoolId, user.schoolIds),
             isNotNull(applications.submittedAt),
           )
-        : eq(applications.studentUserId, user.userId);
+        : user.role === "parent" && user.guardedStudentIds.length > 0
+          ? // A parent also sees their linked children's applications,
+            // through ACTIVE guardianships only (D-0023).
+            or(
+              eq(applications.studentUserId, user.userId),
+              inArray(applications.studentUserId, user.guardedStudentIds),
+            )
+          : eq(applications.studentUserId, user.userId);
 
     return this.listSummaries(scope);
   }

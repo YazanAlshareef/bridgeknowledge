@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { buttonClassName } from "@/components/ui/button";
 import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
+import { FamilyLinks } from "@/components/family/FamilyLinks";
 import { Container } from "@/components/ui/container";
 import { formatMoney } from "@/lib/format-money";
 import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
@@ -13,6 +14,7 @@ import { currentLocale } from "@/lib/locale-server";
 import { requireUser } from "@/server/auth/context";
 import { ApplicationService } from "@/server/services/application.service";
 import { MessagingService } from "@/server/services/messaging.service";
+import { GuardianshipService } from "@/server/services/guardianship.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,6 +25,7 @@ export const dynamic = "force-dynamic";
 const applicationService = new ApplicationService();
 const messagingService = new MessagingService();
 const shortlistService = new ShortlistService();
+const guardianshipService = new GuardianshipService();
 
 const COPY = {
   en: {
@@ -43,6 +46,8 @@ const COPY = {
       "No applications yet. Find a school and start one. It takes a minute.",
     browse: "Browse schools",
     saved: "Saved schools",
+    family: "Family",
+    forPerson: (name: string) => `For ${name}`,
     compare: "Compare saved schools",
     savedEmpty:
       "Nothing saved yet. Use the save button on a school’s page to keep track of it here.",
@@ -65,6 +70,8 @@ const COPY = {
     empty: "ما عندك طلبات للحين. دوّر على معهد وابدأ طلبك، ما ياخذ إلا دقيقة.",
     browse: "تصفح المعاهد",
     saved: "المعاهد المحفوظة",
+    family: "العائلة",
+    forPerson: (name: string) => `باسم ${name}`,
     compare: "قارن المعاهد المحفوظة",
     savedEmpty:
       "ما حفظت شي للحين. استخدم زر الحفظ في صفحة المعهد عشان يظهر هنا.",
@@ -93,6 +100,10 @@ export default async function DashboardPage() {
   const copy = COPY[locale];
   const isAr = locale === "ar";
   const statusLabel = APPLICATION_STATUS_LABEL[locale].applicant;
+  const familyLinks =
+    user.role === "parent" || user.role === "student"
+      ? await guardianshipService.listForActor(actor)
+      : [];
   const unread = await messagingService.unreadCounts(
     actor,
     applications.map((application) => application.id),
@@ -166,6 +177,16 @@ export default async function DashboardPage() {
                         <p className="text-ink-muted text-sm">
                           {application.course.name}
                         </p>
+                        {/* A parent may hold applications for several
+                            people (themselves and linked children), so
+                            each card says whose it is. */}
+                        {user.role === "parent" && (
+                          <p className="text-ink-muted text-sm">
+                            {copy.forPerson(
+                              `${application.student.firstName} ${application.student.lastName}`,
+                            )}
+                          </p>
+                        )}
                       </div>
                       <span className="border-border-subtle rounded-token text-ink-muted shrink-0 border px-2 py-1 text-xs font-medium">
                         {statusLabel[application.status]}
@@ -192,6 +213,24 @@ export default async function DashboardPage() {
             </ul>
           )}
         </section>
+
+        {(user.role === "parent" || user.role === "student") && (
+          <section aria-labelledby="family-heading" className="mt-12">
+            <h2
+              id="family-heading"
+              className="text-ink text-xl font-semibold tracking-tight"
+            >
+              {copy.family}
+            </h2>
+            <div className="mt-3">
+              <FamilyLinks
+                links={familyLinks}
+                viewerRole={user.role}
+                locale={locale}
+              />
+            </div>
+          </section>
+        )}
 
         <section aria-labelledby="shortlist-heading" className="mt-12">
           <div className="flex flex-wrap items-baseline justify-between gap-3">

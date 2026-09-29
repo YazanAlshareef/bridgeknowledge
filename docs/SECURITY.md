@@ -103,7 +103,8 @@ Principles:
 Rules encoded and tested (unit and integration):
 
 - A parent is **not** authorised merely by being a parent. Access requires an
-  `active` guardianship or being named on the application.
+  `active` guardianship, which only the student can grant (D-0023), or
+  being named on the application.
 - An agent sees only applications assigned to them, not their colleagues'.
   An assigned agent may also update and move the application, as the state
   machine's agent rows allow, and only an account with the `agent` role gets

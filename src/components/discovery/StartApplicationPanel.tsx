@@ -22,6 +22,11 @@ export interface StartApplicationPanelProps {
    * instead of a button the server would refuse.
    */
   viewer: "anonymous" | "applicant" | "other";
+  /**
+   * For a parent: the students they hold an ACTIVE link to (D-0023), who
+   * they may apply for. Empty or absent for everyone else.
+   */
+  linkedStudents?: { id: string; name: string }[];
   locale?: Locale;
 }
 
@@ -37,6 +42,7 @@ export function StartApplicationPanel({
   courses,
   accommodations,
   viewer,
+  linkedStudents = [],
   locale = "en",
 }: StartApplicationPanelProps) {
   const signedIn = viewer !== "anonymous";
@@ -44,6 +50,8 @@ export function StartApplicationPanel({
   const isAr = locale === "ar";
   const [courseId, setCourseId] = useState(courses[0]?.id ?? "");
   const [accommodationId, setAccommodationId] = useState("");
+  // "" means the parent is applying for themselves.
+  const [applyFor, setApplyFor] = useState("");
   const [durationWeeks, setDurationWeeks] = useState(
     String(courses[0]?.minWeeks ?? 2),
   );
@@ -70,6 +78,7 @@ export function StartApplicationPanel({
         body: JSON.stringify({
           courseId,
           ...(accommodationId ? { accommodationId } : {}),
+          ...(applyFor ? { studentUserId: applyFor } : {}),
           durationWeeks: Number(durationWeeks) || undefined,
         }),
       });
@@ -104,6 +113,30 @@ export function StartApplicationPanel({
         >
           {error}
         </p>
+      )}
+
+      {linkedStudents.length > 0 && (
+        <div className="mt-4">
+          <label
+            htmlFor="apply-for"
+            className="text-ink mb-1 block text-sm font-medium"
+          >
+            {isAr ? "التقديم عن" : "Applying for"}
+          </label>
+          <select
+            id="apply-for"
+            value={applyFor}
+            onChange={(event) => setApplyFor(event.target.value)}
+            className={FIELD_CLASS}
+          >
+            <option value="">{isAr ? "نفسي" : "Myself"}</option>
+            {linkedStudents.map((student) => (
+              <option key={student.id} value={student.id}>
+                {student.name}
+              </option>
+            ))}
+          </select>
+        </div>
       )}
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

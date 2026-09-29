@@ -43,12 +43,11 @@ Only a person can do these, and several block launch.
 1. **Notifications (email).** Messages and status changes are only seen
    when someone opens the application. This is the biggest gap in the loop
    a family actually experiences. Needs the email provider above.
-2. **Guardianship request and verification.** Tables and access rules exist
-   and are tested; nothing creates a link. Once it exists, a parent can name
-   a linked child when applying (`ApplicationService.create` then takes the
-   child's id; the comment there says where).
-3. **Agent applications on a student's behalf.** Depends on 2: the same
-   linking pattern, from agent to student. Until then agents can only save
+2. **Guardianship: done** (D-0023). Next to it: notify the student of a
+   request once email exists.
+3. **Agent applications on a student's behalf.** Reuse D-0023: an agent
+   requests, the student accepts, and the application records
+   `assigned_agent_user_id`. Until then agents can only save
    and compare, and the UI says so.
 4. **Rate limiting at the edge for public reads** (search, school pages).
    Sign-in, registration and messaging are limited in Postgres (D-0021).

@@ -8,6 +8,57 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0023 — A parent links to a student account; the student decides
+
+**Status:** Accepted
+**Date:** 2026-09-29
+
+### Decision
+
+A parent asks to link to a student by the student's email
+(`POST /api/v1/guardianships`). The request is a `guardianships` row with
+status `pending`. Only the **student** can accept it (then `active`, with
+`verified_by_user_id` set to the student) or decline it. Either side can
+revoke an active link. A new request after a revoke starts again as
+`pending`.
+
+An active link does three things, through rules that already existed:
+
+- The parent sees the student's applications.
+- The parent can apply for the student: `ApplicationService.create` takes
+  `studentUserId`, and the child becomes the subject.
+- The parent is recorded on those applications as `parentUserId`.
+
+A pending or revoked link grants nothing, because `guardedStudentIds` is
+built from active rows only.
+
+The request answers the same whether or not the email belongs to a
+student, and it is rate-limited per parent (10 an hour).
+
+### Reason
+
+- The student is the person whose passport, finances and application are
+  being opened up, so the student's consent is what makes the link real.
+  A parent approving their own claim to a child would be no check at all.
+- Consent from the student is the right model for the platform's typical
+  user: a young adult studying abroad. For a minor too young to manage an
+  account, the parent applies from their own account (still possible, the
+  pre-D-0023 behaviour), and no link is needed.
+- The identical answer stops the form becoming a way to test which emails
+  have accounts.
+
+### Consequences
+
+- A parent does not learn the student's name until the student accepts;
+  until then they see only the email they typed.
+- Nothing notifies the student of a request yet (no email provider). They
+  see it on their dashboard at next sign-in, and the parent is told
+  exactly that.
+- Agent applications on a student's behalf can reuse this model: a request
+  from the agent, accepted by the student. Not built.
+
+---
+
 ## D-0022 — School claims need an administrator's approval, superseding D-0018
 
 **Status:** Accepted
