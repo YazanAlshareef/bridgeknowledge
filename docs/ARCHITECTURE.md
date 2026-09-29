@@ -195,9 +195,11 @@ posture (D-0012) hard to change. Everything lives in our own Postgres.
 
 ```
 request
-  → read the session cookie     currentActor() for pages,
-                                sessionTokenFromRequest() for route handlers
-  → AuthService.actorFromToken  hash, look up an unexpired, unrevoked session
+  → read the session tokens     cookie, then Authorization: Bearer
+                                (currentActor(); sessionTokensFromRequest()
+                                in the auth routes)
+  → AuthService.actorFromTokens the first token that is a live session:
+                                hash, look up an unexpired, unrevoked one
   → load the user               and their scope: schoolIds,
                                 guardedStudentIds (ACTIVE guardianships only)
   → Actor
@@ -206,8 +208,9 @@ request
 Any failure returns the anonymous actor, never a partially populated one.
 
 A native app sends the same token as `Authorization: Bearer <token>`,
-obtained from `POST /api/v1/auth/token` (D-0024). `sessionTokenFromRequest`
-and `currentActor()` read the cookie first, then that header.
+obtained from `POST /api/v1/auth/token` (D-0024). When a request carries
+both, the cookie is tried first and the bearer token second, so a stale
+cookie cannot hide a valid token; logout revokes both (D-0029).
 
 ### Not built
 
@@ -230,13 +233,13 @@ The frontend is never the security boundary. Hiding UI is presentation only.
 
 Role summary:
 
-| Role    | Can see                                                                                                |
-| ------- | ------------------------------------------------------------------------------------------------------ |
-| student | their own record and applications                                                                      |
-| parent  | their own record; a student's only via an **active** guardianship or by being named on the application |
-| school  | applications sent to schools they are a member of; never the applicant's editable profile              |
-| agent   | only applications explicitly assigned to them                                                          |
-| admin   | everything; internal only, never a public registration option                                          |
+| Role    | Can see                                                                                                                  |
+| ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| student | their own record and applications                                                                                        |
+| parent  | their own record; a student's only via an **active** guardianship (being named on an application grants nothing, D-0027) |
+| school  | applications sent to schools they are a member of; never the applicant's editable profile                                |
+| agent   | only applications explicitly assigned to them                                                                            |
+| admin   | everything; internal only, never a public registration option                                                            |
 
 ## File storage
 

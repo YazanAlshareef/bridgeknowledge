@@ -201,7 +201,7 @@ Authorisation currently lives in the application layer
 | Role    | Scope                                                                                                |
 | ------- | ---------------------------------------------------------------------------------------------------- |
 | student | own record, own applications                                                                         |
-| parent  | own record; a student's only via an **active** guardianship, or by being named on the application    |
+| parent  | own record; a student's only via an **active** guardianship (being named grants nothing, D-0027)     |
 | school  | applications to their own schools; read + status transitions, never edits to the applicant's profile |
 | agent   | only applications where they are the assigned agent                                                  |
 | admin   | everything; internal only                                                                            |

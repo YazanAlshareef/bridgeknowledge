@@ -10,7 +10,7 @@ import { serverEnv } from "@/lib/env";
 import { db } from "@/server/db/client";
 
 import journal from "../../drizzle/meta/_journal.json";
-import { prepareDatabase } from "../../scripts/database-setup";
+import { DEPLOY_LOCK_KEY, prepareDatabase } from "../../scripts/database-setup";
 
 /**
  * The production build step (D-0025), against a brand-new database: the
@@ -130,6 +130,25 @@ describe("prepareDatabase", () => {
       ]);
       // Exactly one of them seeded.
       expect(results.filter((r) => r.seeded)).toHaveLength(1);
+    },
+  );
+
+  it(
+    "gives up with a clear message when the lock is never released",
+    { timeout: 30_000 },
+    async () => {
+      // Behind a transaction-mode pooler a session lock can outlive its
+      // deploy on a pooled connection. Waiting forever would hang every
+      // later deploy; it must fail, and say why (found in review).
+      const holder = postgres(url, { max: 1, onnotice: () => {} });
+      try {
+        await holder`select pg_advisory_lock(${DEPLOY_LOCK_KEY})`;
+        await expect(
+          prepareDatabase(url, { lockTimeoutMs: 1_500 }),
+        ).rejects.toThrow(/another deploy/i);
+      } finally {
+        await holder.end();
+      }
     },
   );
 });

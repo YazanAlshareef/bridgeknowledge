@@ -9,7 +9,7 @@
  *   not configured. A failed build keeps the last working site live; a
  *   successful build against no database shipped a site that failed on
  *   every page.
- * - Otherwise it applies migrations and, on an empty catalogue only, loads
+ * - Otherwise it applies migrations and, on a brand-new database only, loads
  *   the demo schools (scripts/database-setup.ts).
  */
 import { migrationDatabaseUrl, vercelEnvironment } from "@/lib/env";

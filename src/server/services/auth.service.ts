@@ -255,13 +255,6 @@ export class AuthService {
   }
 
   /**
-   * Resolve a session token to an `Actor`.
-   *
-   * Returns the anonymous actor rather than throwing for any invalid token:
-   * an expired or forged cookie means "not signed in", not "error". Callers
-   * that require a user use `requireUser`.
-   */
-  /**
    * The actor for the first of `tokens` that is a live session, or the
    * anonymous actor. A request can carry a cookie and a bearer token; a
    * stale one must not hide a valid one (`sessionTokensFromRequest`).
@@ -277,6 +270,13 @@ export class AuthService {
     return { kind: "anonymous" };
   }
 
+  /**
+   * Resolve a session token to an `Actor`.
+   *
+   * Returns the anonymous actor rather than throwing for any invalid token:
+   * an expired or forged cookie means "not signed in", not "error". Callers
+   * that require a user use `requireUser`.
+   */
   async actorFromToken(token: string | undefined): Promise<Actor> {
     if (!token) return { kind: "anonymous" };
 

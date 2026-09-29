@@ -222,7 +222,18 @@ describe("deciding", () => {
 
   it("takes access away on the next request once either side revokes", async () => {
     const [link] = await links.listForActor(await as("student"));
+    // The parent's request started before the revoke landed: its actor
+    // still lists the child. The create must check the link again inside
+    // its own transaction (found in review).
+    const staleParent = await as("parent");
     await links.act(await as("student"), link.id, { action: "revoke" });
+    await expect(
+      applicationsService.create(staleParent, {
+        courseId,
+        durationWeeks: 4,
+        studentUserId,
+      }),
+    ).rejects.toMatchObject({ code: "forbidden" });
 
     await expect(
       applicationsService.getById(await as("parent"), studentApplicationId),
@@ -263,5 +274,23 @@ describe("deciding", () => {
     const [again] = await links.listForActor(await as("student"));
     expect(again.status).toBe("pending");
     expect(again.verifiedAt).toBeNull();
+  });
+
+  it("answers a parent's own revoke with the link, not an empty body", async () => {
+    // The sender's list hides non-active links, and the act response was
+    // read from that list, so a parent removing a link got 200 {} (found
+    // in review). A native client decoding `data` would fail.
+    const [pending] = await links.listForActor(await as("student"));
+    await links.act(await as("student"), pending.id, { action: "accept" });
+
+    const removed = await links.act(await as("parent"), pending.id, {
+      action: "revoke",
+    });
+    expect(removed).toMatchObject({
+      id: pending.id,
+      status: "revoked",
+      viewerIs: "guardian",
+      otherParty: { userId: null, name: null },
+    });
   });
 });
