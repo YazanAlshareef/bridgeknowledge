@@ -74,25 +74,32 @@ separately after you push.
 
 ## Deploying (Vercel)
 
-1. Create a Postgres 15+ database (Neon, Supabase, RDS, any).
-2. In the Vercel project, set `DATABASE_URL` to its connection string.
-   `NEXT_PUBLIC_APP_URL` is optional: blank or unset falls back to Vercel's
-   own deployment URL.
-3. From your machine, once: `DATABASE_URL=<that string> pnpm db:migrate` and
-   `DATABASE_URL=<that string> pnpm db:seed`.
-4. Deploy. `GET /api/v1/health` should report the database as `ok`.
+1. In the Vercel project, open **Storage** and create a Neon (Postgres)
+   database, connected to the project with **Production** ticked. That sets
+   `DATABASE_URL`. Any Postgres 15+ works; set `DATABASE_URL` (or
+   `POSTGRES_URL`) by hand for another provider. `NEXT_PUBLIC_APP_URL` is
+   optional: blank or unset falls back to Vercel's own deployment URL.
+2. Deploy, or redeploy. Every production build runs `pnpm vercel-build`
+   (`vercel.json`), which applies migrations and, on an empty catalogue
+   only, loads the demo schools before `next build` (D-0025). If the
+   database is missing or still a placeholder, the build stops and its log
+   says what to set.
+3. `GET /api/v1/health` should report the database and migrations as `ok`.
+
+To set up a database by hand instead: `DATABASE_URL=<string> pnpm db:migrate`
+and `DATABASE_URL=<string> pnpm db:seed`.
 
 ### If the deployed site shows "Something went wrong on our side"
 
 Every page reads the catalogue, so a database problem fails every page. Open
 `/api/v1/health` on the same deployment:
 
-| `checks` says                       | Meaning and fix                                                                                                                                                |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `database.status: "not_configured"` | `DATABASE_URL` is missing or not a `postgres://` URL in this Vercel environment. Set it, then **redeploy**: a variable reaches only deployments made after it. |
-| `database.status: "error"`          | Set, but the database did not answer. Check the connection string, and that the database allows connections from Vercel (Neon and Supabase do by default).     |
-| `migrations.status: "pending"`      | Reachable, but migrations are missing. Run step 3 (`db:migrate`, then `db:seed`) against that database.                                                        |
-| everything `ok`, page still fails   | Look up the page's **Reference** number in the Vercel function logs.                                                                                           |
+| `checks` says                       | Meaning and fix                                                                                                                                                              |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `database.status: "not_configured"` | `DATABASE_URL` is missing, not a `postgres://` URL, or a placeholder such as `db.example.com`. Set it, then **redeploy**: a variable reaches only deployments made after it. |
+| `database.status: "error"`          | Set, but the database did not answer. Check the connection string, and that the database allows connections from Vercel (Neon and Supabase do by default).                   |
+| `migrations.status: "pending"`      | Reachable, but migrations are missing. Redeploy production (the build migrates), or run `db:migrate` by hand.                                                                |
+| everything `ok`, page still fails   | Look up the page's **Reference** number in the Vercel function logs.                                                                                                         |
 
 Preview and Production are separate environments in Vercel. A variable set
 for one does not reach the other.

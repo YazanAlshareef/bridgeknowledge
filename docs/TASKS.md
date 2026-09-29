@@ -13,13 +13,13 @@ reasoning behind each architectural choice is in `docs/DECISIONS.md`.
 
 Only a person can do these, and several block launch.
 
-- [ ] **Merge the working branch.** `claude/quirky-wozniak-9a5b76` carries
-      the homepage redesign, Arabic, compare, messaging and the bug sweep.
-      Open a pull request from it to `main` on GitHub and merge once CI is
-      green.
-- [ ] **Give Vercel a database.** Set `DATABASE_URL` (Postgres 15+) in the
-      Vercel project, then run `pnpm db:migrate` and `pnpm db:seed` against
-      it once. Without it the deployed site cannot read the catalogue.
+- [ ] **Give Vercel a database.** Storage > create a Neon database >
+      connect it to the project for Production, then redeploy. The build
+      migrates and seeds it (D-0025). Delete any `DATABASE_URL` that still
+      holds the `db.example.com` example.
+- [ ] **Replace the demo catalogue before launch.** Production is seeded
+      with the invented development schools so the site can be viewed
+      (D-0025). They must be gone before real visitors arrive.
 - [ ] **Saudi-qualified legal review** of the data-residency posture
       (D-0012 is an engineering assessment, not legal advice), including the
       rules for minors.
