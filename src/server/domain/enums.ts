@@ -48,6 +48,15 @@ export type GuardianRelationship = (typeof GUARDIAN_RELATIONSHIPS)[number];
 export const GUARDIANSHIP_STATUSES = ["pending", "active", "revoked"] as const;
 export type GuardianshipStatus = (typeof GUARDIANSHIP_STATUSES)[number];
 
+/**
+ * An agent's link to a student it represents (D-0026). The same life cycle
+ * as a guardianship, kept as its own vocabulary because it grants something
+ * different: a parent sees all of a child's applications; an agent only the
+ * ones it is assigned to.
+ */
+export const AGENT_LINK_STATUSES = ["pending", "active", "revoked"] as const;
+export type AgentLinkStatus = (typeof AGENT_LINK_STATUSES)[number];
+
 /** CEFR levels, used for both learner ability and course entry requirements. */
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 export type CefrLevel = (typeof CEFR_LEVELS)[number];

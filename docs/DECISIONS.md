@@ -8,6 +8,54 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0026 — An agent represents a student only with the student's consent
+
+**Status:** Accepted
+**Date:** 2026-09-29
+
+### Decision
+
+An agent asks to represent a student by the student's email
+(`POST /api/v1/agent-links`). The request is an `agent_links` row with
+status `pending`. Only the **student** accepts it (then `active`) or
+declines it; either side can revoke it.
+
+- **Applying.** With an active link, `ApplicationService.create` lets the
+  agent name the student (`studentUserId`). The student becomes the
+  subject, and `assigned_agent_user_id` is set to the agent. An agent cannot
+  apply without naming a student, and never for one without an active
+  link, which is checked on every attempt.
+- **Access.** No change to `canAccessApplication`: it already granted the
+  assigned agent (role `agent`) access to that one application. An agent's
+  list is the applications it is assigned to.
+- **Revoking.** Ending the link, by either side, clears
+  `assigned_agent_user_id` on all of that student's applications that
+  name the agent, in the same transaction. The student keeps the
+  applications.
+- **Enumeration and rate limit.** The request answers the same whether or
+  not the email belongs to a student, and is rate-limited per agent (20
+  an hour).
+
+### Reason
+
+Agents could register but do nothing. The consent model already chosen for
+parents (D-0023) fits: the student decides who acts for them. A separate
+table, not a `guardianships` row, because the grant differs. A guardian
+sees all of a child's applications; an agent only the ones it started.
+Mixing the two in one table would put that difference in every query that
+reads it.
+
+### Consequences
+
+- An agency with several staff works one account at a time: links are per
+  agent user, not per agency.
+- Agent messages show the agent's name, on the applicant's side of the
+  thread.
+- A student with several agents sees each one's applications, and each
+  agent sees only its own.
+
+---
+
 ## D-0025 — Production builds migrate the database and seed an empty catalogue
 
 **Status:** Accepted

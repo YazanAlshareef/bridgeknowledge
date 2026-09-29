@@ -10,6 +10,7 @@ import {
   DOCUMENT_TYPES,
   GUARDIAN_RELATIONSHIPS,
   GUARDIANSHIP_STATUSES,
+  AGENT_LINK_STATUSES,
   JOURNEY_STAGES,
   JOURNEY_STEP_STATUSES,
   PRICE_UNITS,
@@ -29,6 +30,10 @@ export const guardianRelationshipEnum = pgEnum(
 export const guardianshipStatusEnum = pgEnum(
   "guardianship_status",
   GUARDIANSHIP_STATUSES,
+);
+export const agentLinkStatusEnum = pgEnum(
+  "agent_link_status",
+  AGENT_LINK_STATUSES,
 );
 export const cefrLevelEnum = pgEnum("cefr_level", CEFR_LEVELS);
 export const courseTypeEnum = pgEnum("course_type", COURSE_TYPES);

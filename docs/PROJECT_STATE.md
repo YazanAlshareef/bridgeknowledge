@@ -74,6 +74,8 @@ Every capability a page has is also here, so a mobile app can use it.
 | `admin/school-claims/[id]`                   | POST                |
 | `guardianships`                              | GET, POST           |
 | `guardianships/[id]`                         | POST                |
+| `agent-links` (D-0026)                       | GET, POST           |
+| `agent-links/[id]`                           | POST                |
 | `preferences/locale`                         | POST (JSON or form) |
 
 Errors are `{ error: { code, message } }`, with the status chosen in one
@@ -94,8 +96,11 @@ route (D-0024); it is the same revocable session underneath.
 | `ShortlistService`    | Saved schools, and `compare`.                                                                          |
 | `ApplicationService`  | Create (quote captured at creation), list, read, status transitions, journey steps.                    |
 | `MessagingService`    | One thread per application (D-0020).                                                                   |
+| `SchoolClaimsService` | School claims and the administrator's decision on them (D-0022).                                       |
+| `GuardianshipService` | Parent-student links, accepted by the student (D-0023).                                                |
+| `AgentLinksService`   | Agent-student links, accepted by the student; revoking removes the agent from applications (D-0026).   |
 | `PreferencesService`  | Locale choice, mirrored to the user's account.                                                         |
-| `HealthService`       | Database reachability.                                                                                 |
+| `HealthService`       | Database configured, reachable, and fully migrated.                                                    |
 
 Authorisation lives in `src/server/auth/`. `canAccessApplication` is the one
 rule for who may read, update or move an application, and messaging uses it
@@ -103,7 +108,7 @@ too.
 
 ## Tests
 
-As of this update: **153 unit, 162 integration, 28 end-to-end**, all green.
+As of this update: **177 unit, 201 integration, 37 end-to-end**, all green.
 
 - `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
   touches no database.

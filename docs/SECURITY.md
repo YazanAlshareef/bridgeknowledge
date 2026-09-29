@@ -110,7 +110,10 @@ Rules encoded and tested (unit and integration):
 - An agent sees only applications assigned to them, not their colleagues'.
   An assigned agent may also update and move the application, as the state
   machine's agent rows allow, and only an account with the `agent` role gets
-  that access through the assignment. Nothing assigns agents yet.
+  that access through the assignment. An agent is assigned only by starting
+  an application for a student who accepted its link (D-0026), and never
+  sees the student's other applications. Revoking the link removes the
+  agent from all of that student's applications in the same transaction.
 - A school sees applications sent to _its own_ schools once they are
   submitted (never before submission, even if the draft is later
   cancelled; in a read, a list or a message thread), can move them

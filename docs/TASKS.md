@@ -45,10 +45,10 @@ Only a person can do these, and several block launch.
    a family actually experiences. Needs the email provider above.
 2. **Guardianship: done** (D-0023). Next to it: notify the student of a
    request once email exists.
-3. **Agent applications on a student's behalf.** Reuse D-0023: an agent
-   requests, the student accepts, and the application records
-   `assigned_agent_user_id`. Until then agents can only save
-   and compare, and the UI says so.
+3. **Agent applications: done** (D-0026). An agent asks, the student
+   accepts, and the agent applies for them; revoking removes the agent from
+   the student's applications. Next to it: an agency with several staff
+   sharing students.
 4. **Rate limiting at the edge for public reads** (search, school pages).
    Sign-in, registration and messaging are limited in Postgres (D-0021).
 5. **Bearer tokens for the mobile app: done** (D-0024). `POST /api/v1/auth/token`

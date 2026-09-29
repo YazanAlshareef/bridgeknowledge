@@ -52,6 +52,8 @@ import {
   validationFailed,
 } from "@/server/errors";
 
+import { AgentLinksService } from "./agent-links.service";
+
 const PUBLISHED = "published" satisfies PublicationStatus;
 
 /**
@@ -108,8 +110,9 @@ const createSchema = z
     intendedStartDate: z.iso.date().optional(),
     durationWeeks: z.coerce.number().int().min(1).max(520).optional(),
     /**
-     * A parent applying for a linked child names the child here. Refused
-     * unless the child is in the parent's ACTIVE guardianships (D-0023).
+     * Whose application this is, when it is not the caller's own. A parent
+     * may name a child in their ACTIVE guardianships (D-0023); an agent must
+     * name a student it has an ACTIVE link to (D-0026).
      */
     studentUserId: z.uuid().optional(),
   })
@@ -132,6 +135,8 @@ function generateReference(): string {
   return `BK-${out}`;
 }
 
+const agentLinks = new AgentLinksService();
+
 export class ApplicationService {
   /**
    * Start an application against a published course.
@@ -144,10 +149,19 @@ export class ApplicationService {
     const user = requireUser(actor);
     const parsed = this.parse(createSchema, params);
 
-    if (user.role !== "student" && user.role !== "parent") {
-      // Agents apply on behalf of a student through a different surface that
-      // names the student explicitly; they cannot create one for themselves.
-      throw forbidden("Only a student or a parent can start an application.");
+    if (
+      user.role !== "student" &&
+      user.role !== "parent" &&
+      user.role !== "agent"
+    ) {
+      throw forbidden(
+        "Only a student, a parent or an agent can start an application.",
+      );
+    }
+    // An agent always applies FOR someone: an application with the agent as
+    // its student would be nobody's.
+    if (user.role === "agent" && !parsed.studentUserId) {
+      throw forbidden("Choose the student you are applying for.");
     }
 
     const [course] = await db()
@@ -204,14 +218,21 @@ export class ApplicationService {
         : course.priceAmountMinor + course.enrolmentFeeMinor;
 
     // Whose application this is. By default the person applying. A parent
-    // may name a child they hold an ACTIVE guardianship of (D-0023); nobody
-    // else may name anyone, and a pending or revoked link is no link.
+    // may name a child they hold an ACTIVE guardianship of (D-0023), an agent
+    // a student with an ACTIVE agent link (D-0026, checked now, so a revoke
+    // counts on the next request). Nobody else may name anyone, and a
+    // pending or revoked link is no link.
     let subjectUserId = user.userId;
     if (parsed.studentUserId && parsed.studentUserId !== user.userId) {
-      if (
-        user.role !== "parent" ||
-        !user.guardedStudentIds.includes(parsed.studentUserId)
-      ) {
+      const linked =
+        user.role === "parent"
+          ? user.guardedStudentIds.includes(parsed.studentUserId)
+          : user.role === "agent"
+            ? (await agentLinks.activeStudentIds(user.userId)).includes(
+                parsed.studentUserId,
+              )
+            : false;
+      if (!linked) {
         throw forbidden("You can only apply for a student you are linked to.");
       }
       subjectUserId = parsed.studentUserId;
@@ -229,6 +250,10 @@ export class ApplicationService {
           // naming one, the parent is (the pre-D-0023 behaviour, kept so a
           // parent without a linked account can still apply).
           parentUserId: user.role === "parent" ? user.userId : null,
+          // An agent is recorded as the assigned agent, which is the one
+          // thing that gives it access to this application afterwards
+          // (`canAccessApplication`), and only to this one.
+          assignedAgentUserId: user.role === "agent" ? user.userId : null,
           schoolId: course.schoolId,
           courseId: course.id,
           accommodationId: parsed.accommodationId ?? null,
@@ -291,14 +316,18 @@ export class ApplicationService {
             inArray(applications.schoolId, user.schoolIds),
             isNotNull(applications.submittedAt),
           )
-        : user.role === "parent" && user.guardedStudentIds.length > 0
-          ? // A parent also sees their linked children's applications,
-            // through ACTIVE guardianships only (D-0023).
-            or(
-              eq(applications.studentUserId, user.userId),
-              inArray(applications.studentUserId, user.guardedStudentIds),
-            )
-          : eq(applications.studentUserId, user.userId);
+        : user.role === "agent"
+          ? // An agent sees the applications it is assigned to, never the
+            // student's others (D-0026).
+            eq(applications.assignedAgentUserId, user.userId)
+          : user.role === "parent" && user.guardedStudentIds.length > 0
+            ? // A parent also sees their linked children's applications,
+              // through ACTIVE guardianships only (D-0023).
+              or(
+                eq(applications.studentUserId, user.userId),
+                inArray(applications.studentUserId, user.guardedStudentIds),
+              )
+            : eq(applications.studentUserId, user.userId);
 
     return this.listSummaries(scope);
   }

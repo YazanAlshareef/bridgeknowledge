@@ -17,14 +17,15 @@ export interface StartApplicationPanelProps {
   courses: CourseSummary[];
   accommodations: AccommodationSummary[];
   /**
-   * Who is looking. Only a student or a parent can start an application
-   * (`ApplicationService.create`); anyone else signed in gets an explanation
-   * instead of a button the server would refuse.
+   * Who is looking. A student or a parent can start an application; an
+   * agent can, but only for a linked student (`ApplicationService.create`).
+   * Anyone else signed in gets an explanation instead of a button the
+   * server would refuse.
    */
-  viewer: "anonymous" | "applicant" | "other";
+  viewer: "anonymous" | "applicant" | "agent" | "other";
   /**
-   * For a parent: the students they hold an ACTIVE link to (D-0023), who
-   * they may apply for. Empty or absent for everyone else.
+   * The students this viewer may apply for: a parent's ACTIVE guardianships
+   * (D-0023) or an agent's ACTIVE links (D-0026). Empty for everyone else.
    */
   linkedStudents?: { id: string; name: string }[];
   locale?: Locale;
@@ -50,8 +51,14 @@ export function StartApplicationPanel({
   const isAr = locale === "ar";
   const [courseId, setCourseId] = useState(courses[0]?.id ?? "");
   const [accommodationId, setAccommodationId] = useState("");
-  // "" means the parent is applying for themselves.
-  const [applyFor, setApplyFor] = useState("");
+  // "" means a parent applying for themselves. An agent always applies for
+  // someone, so it starts on its first linked student.
+  const [applyFor, setApplyFor] = useState(
+    viewer === "agent" ? (linkedStudents[0]?.id ?? "") : "",
+  );
+  // An agent with nobody to apply for gets an explanation, not a button.
+  const agentWithoutStudents =
+    viewer === "agent" && linkedStudents.length === 0;
   const [durationWeeks, setDurationWeeks] = useState(
     String(courses[0]?.minWeeks ?? 2),
   );
@@ -129,7 +136,9 @@ export function StartApplicationPanel({
             onChange={(event) => setApplyFor(event.target.value)}
             className={FIELD_CLASS}
           >
-            <option value="">{isAr ? "نفسي" : "Myself"}</option>
+            {viewer !== "agent" && (
+              <option value="">{isAr ? "نفسي" : "Myself"}</option>
+            )}
             {linkedStudents.map((student) => (
               <option key={student.id} value={student.id}>
                 {student.name}
@@ -223,8 +232,14 @@ export function StartApplicationPanel({
       {viewer === "other" ? (
         <p className="border-border-subtle bg-surface-muted text-ink rounded-token mt-4 border p-3 text-sm">
           {isAr
-            ? "بدء الطلب متاح بس لحسابات الطلاب وأولياء الأمور. حسابات المعاهد والوكالات ما تقدر تقدّم من هنا."
-            : "Only a student or a parent can start an application. School and agency accounts can't apply from here."}
+            ? "بدء الطلب متاح لحسابات الطلاب وأولياء الأمور والوكلاء. حسابات المعاهد ما تقدر تقدّم من هنا."
+            : "Only a student, a parent or an agent can start an application. School accounts can't apply from here."}
+        </p>
+      ) : agentWithoutStudents ? (
+        <p className="border-border-subtle bg-surface-muted text-ink rounded-token mt-4 border p-3 text-sm">
+          {isAr
+            ? "عشان تقدّم عن طالب، اطلب منه يسمح لك تمثّله من لوحتك، وبعد ما يقبل ترجع هنا."
+            : "To apply for a student, ask them to let you represent them from your dashboard. Once they accept, come back here."}
         </p>
       ) : (
         <Button
