@@ -8,6 +8,61 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0025 — Production builds migrate the database and seed an empty catalogue
+
+**Status:** Accepted
+**Date:** 2026-09-29
+
+### Decision
+
+Vercel builds run `pnpm vercel-build` (set in `vercel.json`):
+`scripts/prepare-database.ts`, then `next build`. The first step does the
+following:
+
+- **Outside production, it does nothing.** That covers `VERCEL_ENV` other
+  than `production`, local builds and CI.
+- **In production, a missing database fails the build.** If `DATABASE_URL`
+  (or `POSTGRES_URL`) is missing, invalid or a placeholder host such as
+  `db.example.com`, the build stops with plain instructions.
+- **Otherwise it migrates, then seeds only an empty catalogue.** It applies
+  pending migrations with drizzle's migrator, over the direct connection
+  (`DATABASE_URL_UNPOOLED` / `POSTGRES_URL_NON_POOLING`) when there is one.
+  It loads the demo catalogue only when `schools` is empty.
+
+`src/lib/env.ts` now accepts `POSTGRES_URL` when `DATABASE_URL` is absent,
+and refuses hosts reserved for examples (RFC 2606).
+
+### Reason
+
+The first production deploy failed on every page. The only
+`DATABASE_URL` in sight was an example value (`db.example.com`), and even
+with a real one, the site needed someone to run two commands against the
+production database from a laptop. The person deploying is not a
+developer. With this change, connecting a database in the Vercel dashboard
+and redeploying is the whole procedure.
+
+Failing the build is deliberate: a failed build keeps the last working
+deployment live, while a successful build against no database ships a
+site that errors on every page.
+
+### Consequences
+
+- **Previews do not migrate.** A preview of a branch with a new migration
+  runs against a database that does not have it yet. Accepted: the
+  alternative lets an unmerged branch change the production schema.
+- **Migrations run before the new code is live.** A migration must not break
+  the code still serving. That is already the rule for any
+  migrate-then-deploy process.
+- **Production shows invented schools until real ones replace them.** The
+  demo catalogue is development data, each image labelled as a
+  placeholder. Replacing it is a launch blocker in `docs/TASKS.md`. Once
+  the catalogue has any school, the build never seeds again, so deleting
+  or editing demo schools is permanent.
+- `pnpm db:migrate` and `pnpm db:seed` still work by hand, for any other
+  host.
+
+---
+
 ## D-0024 — Native apps authenticate with a bearer token
 
 **Status:** Accepted

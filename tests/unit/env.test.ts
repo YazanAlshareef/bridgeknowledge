@@ -76,6 +76,57 @@ describe("serverEnv", () => {
     expect(() => serverEnv()).toThrow(/DATABASE_URL/);
   });
 
+  it("rejects a placeholder host copied from an example", () => {
+    // What the deploy actually had: the example value from a form hint.
+    // `example.com` can never resolve, so fail here, by name, instead of
+    // at the first query with a DNS error on every page.
+    for (const url of [
+      "postgres://user:pass@db.example.com:5432/app",
+      "postgresql://u:p@example.org/db",
+      "postgresql://u:p@db.invalid/db",
+      "postgresql://u:p@my-db.test:5432/db",
+    ]) {
+      process.env.DATABASE_URL = url;
+      resetServerEnvCache();
+      expect(() => serverEnv(), url).toThrow(/DATABASE_URL.*placeholder/);
+      expect(() => serverEnv(), url).not.toThrow(/pass|user:/);
+    }
+  });
+
+  it("uses POSTGRES_URL when DATABASE_URL is not set", () => {
+    // The name Vercel's Postgres and Supabase integrations use.
+    delete process.env.DATABASE_URL;
+    process.env.POSTGRES_URL = "postgresql://u:p@db.neon.tech:5432/neondb";
+    resetServerEnvCache();
+
+    expect(serverEnv().DATABASE_URL).toBe(
+      "postgresql://u:p@db.neon.tech:5432/neondb",
+    );
+  });
+
+  it("prefers a direct connection for migrations when one is provided", () => {
+    process.env.DATABASE_URL = "postgresql://u:p@ep-1-pooler.neon.tech/db";
+    process.env.DATABASE_URL_UNPOOLED = "postgresql://u:p@ep-1.neon.tech/db";
+    resetServerEnvCache();
+
+    const env = serverEnv();
+    expect(env.DATABASE_URL).toBe("postgresql://u:p@ep-1-pooler.neon.tech/db");
+    expect(env.DATABASE_MIGRATION_URL).toBe(
+      "postgresql://u:p@ep-1.neon.tech/db",
+    );
+  });
+
+  it("migrates over the ordinary URL when there is no direct one", () => {
+    process.env.DATABASE_URL = "postgresql://u:p@localhost:5432/db";
+    delete process.env.DATABASE_URL_UNPOOLED;
+    delete process.env.POSTGRES_URL_NON_POOLING;
+    resetServerEnvCache();
+
+    expect(serverEnv().DATABASE_MIGRATION_URL).toBe(
+      "postgresql://u:p@localhost:5432/db",
+    );
+  });
+
   it("names the missing variable without printing any value", () => {
     delete process.env.DATABASE_URL;
     process.env.DATABASE_POOL_MAX = "not-a-number";
