@@ -52,3 +52,47 @@ test("shows a message's time in the reader's own time zone", async ({
   }).format(new Date(iso!));
   await expect(time).toHaveText(expected);
 });
+
+test("shows Arabic message times on the Gregorian calendar", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  // Chromium formats plain ar-SA dates on the Hijri calendar ("18 ربيع
+  // الآخر"), beside Gregorian course dates and flight times on the same page.
+  await page.goto("/register");
+  await page.getByLabel("First name").fill("Calendar");
+  await page.getByLabel("Last name").fill("Check");
+  await page
+    .getByLabel("Email")
+    .fill(
+      `e2e-cal-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`,
+    );
+  await page.getByLabel("Password").fill("a long enough password");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL(/\/dashboard/);
+
+  await page.goto("/schools");
+  await page
+    .getByRole("link", { name: /view school/i })
+    .first()
+    .click();
+  await page.getByRole("button", { name: /start application/i }).click();
+  await page.waitForURL(/\/applications\/[0-9a-f-]+/);
+  await page.getByRole("textbox", { name: /^Message / }).fill("Hello");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(
+    page.getByRole("list", { name: "Messages" }).getByText("Hello"),
+  ).toBeVisible();
+
+  await context.addCookies([{ name: "bk_locale", value: "ar", url: baseURL! }]);
+  await page.reload();
+
+  const time = page.getByRole("list", { name: "الرسائل" }).locator("time");
+  await expect(time.first()).not.toBeEmpty();
+  const text = await time.first().innerText();
+  expect(text).not.toMatch(/محرم|صفر|ربيع|جمادى|رجب|شعبان|رمضان|شوال|ذو/);
+  expect(text).toMatch(
+    /يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر/,
+  );
+});

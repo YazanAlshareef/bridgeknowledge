@@ -110,13 +110,16 @@ it.
 
 - Translation is page by page. A page not yet translated marks its own
   `<main lang="en" dir="ltr">`, so English text never renders right-aligned
-  inside an Arabic page. Translated so far: the homepage, header, footer, `/compare`, `/schools`, `/schools/[slug]`, `/login` and `/register`.
+  inside an Arabic page. Every page is now translated (2026-09-29).
 - Copy lives in typed per-surface dictionaries (`home-copy.ts`,
   `site-copy.ts`) checked with `satisfies Record<Locale, …>`, so a string
   without its Arabic partner fails `pnpm typecheck`.
 - Arabic copy follows the `saudi-arabic-writing` skill: plain, warm Gulf
   register, no em dashes.
-- Arabic uses Western digits (`ar-SA-u-nu-latn` in `intlLocale`). Plain
+- Arabic uses Western digits and the Gregorian calendar
+  (`ar-SA-u-ca-gregory-nu-latn` in `intlLocale`). Chromium formats plain
+  `ar-SA` dates on the Hijri calendar, which put "18 ربيع الآخر" beside
+  Gregorian course dates; every date this product handles is Gregorian. Plain
   `ar-SA` put Arabic-Indic digits in prices beside Western digits in counts
   and years on the same card; Western digits are the norm in Saudi digital
   products. Counts go through `arabicCount` (`src/lib/arabic-count.ts`),

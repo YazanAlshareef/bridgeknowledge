@@ -72,8 +72,9 @@ export interface ApplicationSummary {
   submittedAt: Date | null;
   createdAt: Date;
   school: { id: string; slug: string; name: string };
-  city: { nameEn: string };
-  country: { nameEn: string };
+  /** `nameAr` is null where the catalogue has no Arabic name yet. */
+  city: { nameEn: string; nameAr: string | null };
+  country: { nameEn: string; nameAr: string | null };
   course: { id: string; name: string; slug: string };
   /** Who applied. A school reviewing a list of applications needs to know this. */
   student: { firstName: string; lastName: string };
@@ -624,7 +625,9 @@ export class ApplicationService {
       schoolSlug: schools.slug,
       schoolName: schools.name,
       cityNameEn: cities.nameEn,
+      cityNameAr: cities.nameAr,
       countryNameEn: countries.nameEn,
+      countryNameAr: countries.nameAr,
       courseId: courses.id,
       courseSlug: courses.slug,
       courseName: courses.name,
@@ -656,7 +659,9 @@ export class ApplicationService {
           schoolSlug: string;
           schoolName: string;
           cityNameEn: string;
+          cityNameAr: string | null;
           countryNameEn: string;
+          countryNameAr: string | null;
           courseId: string;
           courseSlug: string;
           courseName: string;
@@ -677,8 +682,8 @@ export class ApplicationService {
       submittedAt: row.submittedAt,
       createdAt: row.createdAt,
       school: { id: row.schoolId, slug: row.schoolSlug, name: row.schoolName },
-      city: { nameEn: row.cityNameEn },
-      country: { nameEn: row.countryNameEn },
+      city: { nameEn: row.cityNameEn, nameAr: row.cityNameAr },
+      country: { nameEn: row.countryNameEn, nameAr: row.countryNameAr },
       course: {
         id: row.courseId,
         slug: row.courseSlug,

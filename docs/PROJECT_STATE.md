@@ -32,20 +32,20 @@ there was never a competing architecture.
 
 ## Pages (`src/app/`)
 
-| Path                  | Notes                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `/`                   | Homepage. English and Arabic. Built from `src/components/home/*`, copy in `home-copy.ts`.              |
-| `/schools`            | Search with filters kept in the URL. English and Arabic.                                               |
-| `/schools/[slug]`     | School detail, save button, start-application panel. English and Arabic.                               |
-| `/compare`            | Saved schools side by side. English and Arabic. Signed-in only.                                        |
-| `/dashboard`          | Applicant's applications and saved schools. A school account is redirected to `/school`. English only. |
-| `/school`             | School's applications, grouped by status. English only.                                                |
-| `/applications/[id]`  | Quote, nine-stage journey, status actions, message thread. English only.                               |
-| `/login`, `/register` | English and Arabic.                                                                                    |
+| Path                  | Notes                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `/`                   | Homepage. English and Arabic. Built from `src/components/home/*`, copy in `home-copy.ts`.                    |
+| `/schools`            | Search with filters kept in the URL. English and Arabic.                                                     |
+| `/schools/[slug]`     | School detail, save button, start-application panel. English and Arabic.                                     |
+| `/compare`            | Saved schools side by side. English and Arabic. Signed-in only.                                              |
+| `/dashboard`          | Applicant's applications and saved schools. A school account is redirected to `/school`. English and Arabic. |
+| `/school`             | School's applications, grouped by status. English and Arabic.                                                |
+| `/applications/[id]`  | Quote, nine-stage journey, status actions, message thread. English and Arabic.                               |
+| `/login`, `/register` | English and Arabic.                                                                                          |
 
-The header and footer are translated. A page not yet translated marks its
-`<main lang="en" dir="ltr">`, so it stays readable inside an Arabic site
-(D-0019).
+Every page is translated (D-0019). A new page that is not yet translated
+must mark its `<main lang="en" dir="ltr">`, so it stays readable inside an
+Arabic site.
 
 ## API (`src/app/api/v1/`)
 
@@ -124,7 +124,7 @@ Honest gaps a new developer should know before promising anything:
   every instance counts separately. It needs a shared store before launch.
 - **Row-level security** is planned, not implemented (D-0008). All access
   control is in the service layer.
-- **Arabic** covers the public pages, sign-in, registration and compare. The dashboards and the application page are English only.
+- **Arabic** covers every page. Content the schools write (names, descriptions) and notes stored on an application stay in the language they were written in.
 - **Photos** are labelled placeholders. There is no real school imagery.
 
 ## Deploying

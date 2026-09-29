@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { safeReturnPath } from "@/lib/safe-return-path";
+import { intlLocale } from "@/lib/locale";
 import { resolveLocale } from "@/server/domain/locale";
 
 describe("resolveLocale", () => {
@@ -95,5 +96,17 @@ describe("safeReturnPath", () => {
     expect(safeReturnPath("/?destination=gb#destinations")).toBe(
       "/?destination=gb#destinations",
     );
+  });
+});
+
+describe("intlLocale", () => {
+  it("pins Arabic to the Gregorian calendar and Western digits", () => {
+    // Asserted on the tag, not on formatted output, on purpose: Node's ICU
+    // resolves plain ar-SA to Gregorian while Chromium resolves it to the
+    // Hijri calendar, so a Node test passes either way. The behaviour is
+    // checked in a real browser by tests/e2e/messaging.spec.ts. See D-0019.
+    const tag = new Intl.Locale(intlLocale("ar"));
+    expect(tag.calendar).toBe("gregory");
+    expect(tag.numberingSystem).toBe("latn");
   });
 });

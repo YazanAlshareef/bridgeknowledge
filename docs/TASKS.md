@@ -56,10 +56,9 @@ Only a person can do these, and several block launch.
 5. **Bearer tokens for the mobile app.** The API is cookie-only.
    `src/server/auth/request.ts` is the one place to add an `Authorization`
    header read.
-6. **Arabic for the remaining pages**: the two dashboards and the
-   application page (including the journey timeline and flight demo). The pattern is `home-copy.ts` (typed
-   `Record<Locale, …>`); remove each page's `lang="en" dir="ltr"` as it is
-   translated.
+6. **Arabic review by a native speaker.** Every page is translated in a
+   white Gulf register; a fluent reviewer should read it before launch,
+   especially the journey, payment-safety and compliance lines.
 7. **Mark-as-read for messages**, and unread counts on both dashboards.
    `conversation_participants.last_read_at` is written on send only.
 8. **Document upload** (passport, offer letter). Needs a storage provider

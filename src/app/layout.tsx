@@ -29,9 +29,10 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  // Chosen per request (cookie, then Accept-Language) — see D-0019. Pages
-  // that are not translated yet mark their own <main> lang="en" dir="ltr",
-  // so English text never renders right-aligned inside an Arabic page.
+  // Chosen per request (cookie, then Accept-Language) — see D-0019. Every
+  // page is translated. A new page that is not yet must mark its own
+  // <main lang="en" dir="ltr">, so English text never renders right-aligned
+  // inside an Arabic page.
   const locale = await currentLocale();
 
   return (

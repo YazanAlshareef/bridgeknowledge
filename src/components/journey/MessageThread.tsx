@@ -4,11 +4,14 @@ import { useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { intlLocale, type Locale } from "@/lib/locale";
 import type {
   ApplicationMessage,
   MessageSide,
 } from "@/server/services/messaging.service";
 import { FIELD_BASE_CLASS } from "@/components/ui/field";
+
+import { JOURNEY_COPY } from "./journey-copy";
 
 /** `createdAt` is a Date from the server render and a string from JSON. */
 type Message = Omit<ApplicationMessage, "createdAt"> & {
@@ -23,14 +26,15 @@ export interface MessageThreadProps {
   /** The other party's name: the school for an applicant, and vice versa. */
   counterpartName: string;
   maxLength: number;
+  locale?: Locale;
 }
 
-const TIME_FORMAT = new Intl.DateTimeFormat("en-GB", {
+const TIME_OPTIONS: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
   hour: "2-digit",
   minute: "2-digit",
-});
+};
 
 const subscribeNever = () => () => {};
 
@@ -44,7 +48,13 @@ const subscribeNever = () => () => {};
  * earlier version formatted on the server too, which showed existing
  * messages in UTC and new ones in local time, in the same thread.
  */
-function MessageTime({ createdAt }: { createdAt: Date | string }) {
+function MessageTime({
+  createdAt,
+  locale,
+}: {
+  createdAt: Date | string;
+  locale: Locale;
+}) {
   const onClient = useSyncExternalStore(
     subscribeNever,
     () => true,
@@ -53,7 +63,12 @@ function MessageTime({ createdAt }: { createdAt: Date | string }) {
   const date = new Date(createdAt);
   return (
     <time dateTime={date.toISOString()}>
-      {onClient ? TIME_FORMAT.format(date) : null}
+      {onClient
+        ? new Intl.DateTimeFormat(
+            locale === "ar" ? intlLocale("ar") : "en-GB",
+            TIME_OPTIONS,
+          ).format(date)
+        : null}
     </time>
   );
 }
@@ -71,7 +86,9 @@ export function MessageThread({
   viewerSide,
   counterpartName,
   maxLength,
+  locale = "en",
 }: MessageThreadProps) {
+  const copy = JOURNEY_COPY[locale];
   const [messages, setMessages] = useState(initialMessages);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
@@ -94,13 +111,13 @@ export function MessageThread({
       );
       const payload = await response.json();
       if (!response.ok) {
-        setError(payload.error?.message ?? "The message could not be sent.");
+        setError(payload.error?.message ?? copy.sendFailed);
         return;
       }
       setMessages(payload.data);
       setDraft("");
     } catch {
-      setError("The message could not be sent. Check your connection.");
+      setError(copy.sendNetworkFailed);
     } finally {
       setPending(false);
     }
@@ -114,21 +131,19 @@ export function MessageThread({
           verified, the applicant is told plainly, every time. */}
       {viewerSide === "applicant" && (
         <p className="border-border-subtle bg-surface-muted text-ink rounded-token mb-4 border p-3 text-sm">
-          <strong className="font-semibold">Payment safety:</strong> school
-          accounts on Bridge Knowledge are not verified yet. Never send money or
-          bank details because of a message here. Confirm any payment
-          instructions with the school through its official website.
+          <strong className="font-semibold">{copy.paymentSafetyTitle}</strong>{" "}
+          {copy.paymentSafety}
         </p>
       )}
 
       {messages.length === 0 ? (
         <p className="text-ink-muted text-sm">
           {viewerSide === "school"
-            ? "No messages yet. A message you send here goes to the applicant."
-            : `No messages yet. Ask ${counterpartName} anything about this application.`}
+            ? copy.noMessagesSchool
+            : copy.noMessagesApplicant(counterpartName)}
         </p>
       ) : (
-        <ol className="flex flex-col gap-3" aria-label="Messages">
+        <ol className="flex flex-col gap-3" aria-label={copy.messagesLabel}>
           {messages.map((message) => (
             <li
               key={message.id}
@@ -141,12 +156,17 @@ export function MessageThread({
             >
               <p className="text-ink-muted flex flex-wrap gap-x-2 text-xs">
                 <span className="text-ink font-semibold">
-                  {message.mine ? "You" : message.senderName}
+                  {message.mine ? copy.you : <bdi>{message.senderName}</bdi>}
                 </span>
-                <MessageTime createdAt={message.createdAt} />
+                <MessageTime createdAt={message.createdAt} locale={locale} />
               </p>
               <p className="text-ink mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap">
-                {message.body}
+                {/* dir="auto": each message takes the direction of its own
+                    first letter, so an Arabic message reads right to left in
+                    an English page and the reverse. */}
+                <span dir="auto" className="block">
+                  {message.body}
+                </span>
               </p>
             </li>
           ))}
@@ -159,14 +179,15 @@ export function MessageThread({
           className="text-ink block text-sm font-medium"
         >
           {viewerSide === "school"
-            ? "Message the applicant"
-            : `Message ${counterpartName}`}
+            ? copy.messageApplicant
+            : copy.messageTo(counterpartName)}
         </label>
         <textarea
           id="message-body"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           maxLength={maxLength}
+          dir="auto"
           rows={4}
           required
           className={cn(FIELD_BASE_CLASS, "mt-2 block w-full p-3")}
@@ -175,8 +196,8 @@ export function MessageThread({
             yet, so the message waits until they open this application. */}
         <p className="text-ink-muted mt-2 text-xs">
           {viewerSide === "school"
-            ? "The applicant sees this the next time they open their application. There are no email notifications yet."
-            : `${counterpartName} sees this the next time they open your application. There are no email notifications yet.`}
+            ? copy.deliverySchool
+            : copy.deliveryApplicant(counterpartName)}
         </p>
         {error && (
           <p role="alert" className="text-danger mt-2 text-sm">
@@ -184,7 +205,7 @@ export function MessageThread({
           </p>
         )}
         <Button type="submit" className="mt-3" disabled={pending}>
-          {pending ? "Sending…" : "Send message"}
+          {pending ? copy.sending : copy.send}
         </Button>
       </form>
     </div>

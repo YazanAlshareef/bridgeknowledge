@@ -41,6 +41,13 @@ export const ARABIC_NOUNS = {
     many: "معهدًا",
     singular: "معهد",
   },
+  application: {
+    one: "طلب واحد",
+    two: "طلبان",
+    few: "طلبات",
+    many: "طلبًا",
+    singular: "طلب",
+  },
   course: {
     one: "دورة واحدة",
     two: "دورتان",

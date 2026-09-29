@@ -115,18 +115,14 @@ test.describe("public homepage", () => {
     await context.close();
   });
 
-  test("keeps an untranslated page left-to-right inside an Arabic site", async ({
-    page,
-  }) => {
-    // The dashboard is still English-only. Its content must not render
-    // right-aligned just because the chrome around it is Arabic.
+  test("runs the signed-in pages in Arabic too", async ({ page }) => {
     await page.goto("/register");
-    await page.getByLabel("First name").fill("Ltr");
-    await page.getByLabel("Last name").fill("Check");
+    await page.getByLabel("First name").fill("Arabic");
+    await page.getByLabel("Last name").fill("Journey");
     await page
       .getByLabel("Email")
       .fill(
-        `e2e-ltr-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`,
+        `e2e-ar-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`,
       );
     await page.getByLabel("Password").fill("a long enough password");
     await page.getByRole("button", { name: "Create account" }).click();
@@ -134,8 +130,26 @@ test.describe("public homepage", () => {
 
     await page.getByRole("button", { name: "عربي" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.locator("main")).toHaveAttribute("dir", "ltr");
-    await expect(page.locator("main")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("لوحتي");
+
+    // Start an application and reach the journey, in Arabic.
+    await page.goto("/schools");
+    await page.getByRole("link", { name: "تفاصيل المعهد" }).first().click();
+    await page.getByRole("button", { name: "بدء الطلب" }).click();
+    await page.waitForURL(/\/applications\/[0-9a-f-]+/);
+    await expect(page.getByRole("heading", { name: "رحلتك" })).toBeVisible();
+    // The simulated flight search says so in Arabic as well.
+    await expect(page.getByText("بحث رحلات تجريبي.")).toBeVisible();
+
+    // Submit, then withdraw: withdrawing asks first.
+    await page.getByRole("button", { name: "أرسل الطلب" }).click();
+    await page.getByRole("button", { name: "اسحب الطلب" }).click();
+    await expect(page.getByText(/متأكد تبي تسحب الطلب/)).toBeVisible();
+    await page.getByRole("button", { name: "إلغاء" }).click();
+    await expect(page.getByText(/متأكد تبي تسحب الطلب/)).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "اسحب الطلب" }),
+    ).toBeVisible();
   });
 
   test("signs in and registers in Arabic", async ({ page }) => {

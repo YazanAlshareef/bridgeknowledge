@@ -29,7 +29,10 @@ export interface ShortlistEntry {
     slug: string;
     name: string;
     cityNameEn: string;
+    /** Null where the catalogue has no Arabic name yet. */
+    cityNameAr: string | null;
     countryNameEn: string;
+    countryNameAr: string | null;
     coverImageUrl: string | null;
     coverImageAlt: string | null;
   };
@@ -70,7 +73,9 @@ export class ShortlistService {
         coverImageUrl: schools.coverImageUrl,
         coverImageAlt: schools.coverImageAlt,
         cityNameEn: cities.nameEn,
+        cityNameAr: cities.nameAr,
         countryNameEn: countries.nameEn,
+        countryNameAr: countries.nameAr,
         courseId: courses.id,
         courseSlug: courses.slug,
         courseName: courses.name,
@@ -124,7 +129,9 @@ export class ShortlistService {
         slug: row.schoolSlug,
         name: row.schoolName,
         cityNameEn: row.cityNameEn,
+        cityNameAr: row.cityNameAr,
         countryNameEn: row.countryNameEn,
+        countryNameAr: row.countryNameAr,
         coverImageUrl: row.coverImageUrl,
         coverImageAlt: row.coverImageAlt,
       },
