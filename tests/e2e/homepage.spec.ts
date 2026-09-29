@@ -348,6 +348,7 @@ test.describe("health endpoint", () => {
     const body = await response.json();
 
     expect(body.data.checks.database.status).toBe("ok");
+    expect(body.data.checks.migrations.status).toBe("ok");
     expect(response.status()).toBe(200);
   });
 });
