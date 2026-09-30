@@ -108,9 +108,15 @@ up with no per-component work.
   band.
 - If a component draws its ring on a wrapper (`has-focus-visible:`,
   `peer-focus-visible:`), use `outline-focus`, not `outline-accent`.
-- Do **not** put `data-band` on a focusable element whose ring is drawn OUTSIDE
-  the band (a card that is itself a link, on paper): the ring would be the light
-  band colour on a light page. Put it on the dark child inside the link.
+- Do **not** put `data-band` (or `bg-band` / `bk-band`) on a focusable element
+  whose ring is drawn OUTSIDE the band (a card that is itself a link, on
+  paper): the ring would be the light band colour on a light page. Put it on the
+  dark child inside the link.
+- The reverse holds too: a **light surface inside a band** (a Menu panel, a
+  Dialog or Sheet rendered inside the hero, a white card in the journey band)
+  inherits the light ring and gets 2.4:1 on white. Give it `data-surface` (or
+  the `bk-surface` class), which resets `--bk-focus` to the accent. Menu, Dialog
+  and Sheet already carry it.
 - Contrast is tested: `tests/unit/design-tokens-contrast.test.ts` has a
   non-text (3:1) list for accent on paper, surface, sunken and accent-subtle,
   and band-accent on band, in both modes, plus checks that the stylesheet

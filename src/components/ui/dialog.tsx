@@ -48,6 +48,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      data-surface
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(

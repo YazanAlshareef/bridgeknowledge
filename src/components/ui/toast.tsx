@@ -97,7 +97,6 @@ export function ToastProvider({
   const dismiss = useCallback((id: number) => {
     setToasts((current) => current.filter((entry) => entry.id !== id));
   }, []);
-  const regionRef = useRef<HTMLDivElement>(null);
 
   const toast = useCallback(({ message, tone = "neutral" }: ToastOptions) => {
     const id = nextId.current++;
@@ -110,7 +109,6 @@ export function ToastProvider({
     <ToastContext.Provider value={api}>
       {children}
       <div
-        ref={regionRef}
         role="status"
         aria-live="polite"
         className={cn(

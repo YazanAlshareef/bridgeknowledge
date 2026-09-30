@@ -138,8 +138,13 @@ export function useModalDialog({
     (event: SyntheticEvent<HTMLDialogElement>) => {
       // Our own close() in the effect cleanup also fires this, after `open`
       // went false, and needs no second call.
-      if (!openRef.current) return;
       const dialog = event.currentTarget;
+      // Also ignore a `close` that arrives after the dialog was opened again:
+      // React StrictMode (`next dev`) runs the effect cleanup and the effect
+      // back to back, close() then showModal(), and the queued event lands on
+      // an open dialog. Treating it as a user close would shut a dialog that
+      // mounted open.
+      if (!openRef.current || dialog.open) return;
       onCloseRef.current();
       // If the parent declined, the element is closed while `open` is still
       // true. Put it back rather than leave a locked page with nothing on it.

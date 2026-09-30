@@ -316,7 +316,9 @@ aesthetic assumption. The values live in `src/design/tokens.ts`.
   `outline-accent` or a ring colour by hand there, and use `outline-focus`
   when a component draws the ring on a wrapper. Do not put `data-band` on a
   focusable element that draws its ring outside the band; put it on the dark
-  child.
+  child. A light surface nested inside a band (menu panel, dialog, white card)
+  needs `data-surface`, which resets the ring to the accent; Menu, Dialog and
+  Sheet already have it.
 - **Links and controls.** A link in running text is underlined at rest
   (`TextLink`): cobalt is under 3:1 against ink, so colour is not enough. A
   fixed bottom bar (`StickyActionBar`) reserves its own room; do not add

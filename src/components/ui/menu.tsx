@@ -119,6 +119,7 @@ export function Menu({
       </summary>
       <div
         ref={panelRef}
+        data-surface
         className={cn(
           "border-line bg-surface rounded-card shadow-overlay absolute z-30 mt-2 max-w-[calc(100vw-2rem)] min-w-48 border p-1",
           (align === "end") !== flipped ? "end-0" : "start-0",

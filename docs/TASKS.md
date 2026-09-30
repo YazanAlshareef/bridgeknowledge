@@ -66,6 +66,26 @@ Only a person can do these, and several block launch.
 
 ---
 
+## Redesign follow-ups (D-0030)
+
+Deferred from the W0 design-system reviews; each names the wave that owns it.
+
+- **W1:** header and footer touch targets, skip link, `/favicon.ico`, the hero
+  gradient and CTA slab; remove legacy aliases page by page (finished W7).
+- **W3:** decide how a CityCard reads against paper in dark mode (the band is
+  1.04:1 against paper).
+- **W5:** AnchorTabs 16px gutter and an overflow cue.
+- **W9:** stronger selected-segment cue in SegmentedControl; `Menu` flip logic
+  should test that the other edge fits and re-measure on resize; split the toast
+  live text from its dismiss button and cap stacked danger toasts; e2e Tab-stop
+  walk should test all four corners of the focused rect; a demo that declines
+  `onClose` to cover the native-close re-open path; add `@source not` for
+  `docs/*.md` so Tailwind stops compiling the "wrong" example classes.
+- **Needs a native Arabic reader:** the new strings in RangeInputs, Stepper,
+  ErrorState and the dev page (register, "معلومة"/"عادي" badge words, "الوصول").
+- **Toast during a modal** is inert by design of `showModal()`; documented, not
+  fixable inside the component.
+
 ## Security hardening, before real users
 
 - [ ] Content-Security-Policy with a per-request nonce (baseline headers are

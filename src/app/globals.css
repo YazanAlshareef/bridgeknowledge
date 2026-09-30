@@ -273,6 +273,20 @@ body {
   }
 
   /*
+   * The property inherits, so a LIGHT surface nested inside a band (a Menu
+   * panel, a Dialog or Sheet rendered as a descendant of the hero, a white
+   * card in the journey band) would draw its ring in band-accent: 2.4:1 on
+   * white. Such a surface resets it. Menu, Dialog and Sheet carry
+   * `data-surface` themselves. In dark mode `--bk-accent` is the light
+   * cobalt, so the reset is right in both modes. Order does not matter: each
+   * rule sets the value on its own element and the nearest one wins.
+   */
+  .bk-surface,
+  [data-surface] {
+    --bk-focus: var(--bk-accent);
+  }
+
+  /*
    * Keep a focused control clear of the sticky header (4rem) plus the sticky
    * section strip (2.75rem) above it, and the fixed bottom action bar below
    * it (about 5rem with the safe area). Without this, Tab and Shift+Tab scroll
@@ -281,7 +295,7 @@ body {
    */
   html {
     scroll-padding-top: 7rem;
-    scroll-padding-bottom: 5.5rem;
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
 

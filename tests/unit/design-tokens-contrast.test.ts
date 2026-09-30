@@ -194,6 +194,16 @@ describe("design token contrast", () => {
       expect(rule![2]).toMatch(/--bk-focus:\s*var\(--bk-band-accent\)/);
     });
 
+    it("resets --bk-focus to the accent on a light surface inside a band", () => {
+      // The property inherits: without this, a Menu, Dialog or card that sits
+      // inside a band draws its ring in band-accent (2.4:1 on white).
+      const rule = CSS.match(
+        /(\.bk-surface,\s*\[data-surface\])\s*\{([^}]*)\}/,
+      );
+      expect(rule, "no light-surface reset rule in globals.css").not.toBeNull();
+      expect(rule![2]).toMatch(/--bk-focus:\s*var\(--bk-accent\)/);
+    });
+
     it("draws the global focus ring with --bk-focus", () => {
       expect(
         /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--bk-focus\)/.test(
