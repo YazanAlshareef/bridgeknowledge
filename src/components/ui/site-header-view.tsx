@@ -13,11 +13,17 @@ import { Menu, MenuLink } from "./menu";
 import { MobileNav } from "./mobile-nav";
 import { SignOutButton } from "./sign-out-button";
 import { SITE_COPY } from "./site-copy";
+import { accountLink } from "./site-nav";
 import { VisuallyHidden } from "./visually-hidden";
 
 export interface SiteHeaderViewProps {
   locale: Locale;
-  catalogue: Pick<DestinationsResult, "countries" | "courseTypes">;
+  /**
+   * The live catalogue, or null when it could not be read: Destinations and
+   * Courses are then plain links to the search rather than menus, and the
+   * rest of the header still works.
+   */
+  catalogue: Pick<DestinationsResult, "countries" | "courseTypes"> | null;
   /** The signed-in user's role, or null for a visitor. */
   role: UserRole | null;
   /**
@@ -32,11 +38,11 @@ export interface SiteHeaderViewProps {
 
 /** A top-level link in the desktop bar. 44px tall on touch, as the menus are. */
 const NAV_LINK =
-  "text-ink hover:bg-surface-sunken rounded-control ease-standard inline-flex min-h-11 items-center px-3 text-sm font-medium transition-colors duration-120";
+  "text-ink hover:bg-surface-sunken rounded-control ease-standard inline-flex min-h-11 items-center px-3 text-sm font-medium transition-[color,background-color] duration-120";
 
 /** A full-width row in the phone menu. 48px: a thumb, not a cursor. */
 const ROW =
-  "text-ink hover:bg-surface-sunken rounded-control ease-standard flex min-h-12 items-center justify-between gap-3 px-3 text-base font-medium transition-colors duration-120";
+  "text-ink hover:bg-surface-sunken rounded-control ease-standard flex min-h-12 items-center justify-between gap-3 px-3 text-base font-medium transition-[color,background-color] duration-120";
 
 /** A link inside a desktop menu panel that is not a plain row. */
 const PANEL_LINK =
@@ -84,20 +90,10 @@ export function SiteHeaderView({
   const isAr = locale === "ar";
   const signedIn = role !== null;
 
-  // An administrator's "home" is the claims queue: it is the one thing on
-  // the site only they can do, and the dashboard has nothing for them.
-  const accountHref =
-    role === "school"
-      ? "/school"
-      : role === "admin"
-        ? "/admin/claims"
-        : "/dashboard";
-  const accountLabel =
-    role === "school"
-      ? copy.schoolApplications
-      : role === "admin"
-        ? copy.schoolClaims
-        : copy.dashboard;
+  const { href: accountHref, label: accountLabel } = accountLink(
+    role ?? "student",
+    copy,
+  );
 
   const saved = savedCount === null ? null : Math.max(0, savedCount);
   const savedText = saved !== null && saved > 99 ? "99+" : String(saved);
@@ -111,7 +107,7 @@ export function SiteHeaderView({
       <Container className="text-ink flex h-16 items-center gap-2 lg:gap-4">
         <Link
           href="/"
-          className="text-ink shrink-0 text-lg font-semibold tracking-tight rtl:tracking-normal"
+          className="text-ink inline-flex min-h-11 shrink-0 items-center text-lg font-semibold tracking-tight rtl:tracking-normal"
         >
           {copy.brand}
         </Link>
@@ -121,63 +117,79 @@ export function SiteHeaderView({
           aria-label={copy.primaryNav}
           className="ms-4 hidden min-w-0 items-center gap-1 lg:flex"
         >
-          <Menu trigger={copy.destinations} align="start" panelClassName="w-xl">
-            <div className="p-4">
-              <ul className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
-                {catalogue.countries.map((country) => (
-                  <li key={country.code}>
-                    <Link
-                      href={`/schools?country=${country.code}`}
-                      className="text-ink hover:text-accent ease-standard flex min-h-8 items-baseline justify-between gap-3 font-semibold transition-colors duration-120 pointer-coarse:min-h-11 pointer-coarse:items-center"
-                    >
-                      <span>
-                        {localName(isAr, country.nameEn, country.nameAr)}
-                      </span>
-                      <span className="text-ink-muted text-xs font-normal tabular-nums">
-                        {copy.schoolsCount(country.schoolCount)}
-                      </span>
-                    </Link>
-                    <ul className="mt-0.5 flex flex-wrap gap-x-4">
-                      {country.cities.map((city) => (
-                        <li key={city.id}>
-                          <Link
-                            href={`/schools?country=${country.code}&city=${city.slug}`}
-                            className={`text-ink-muted hover:text-ink text-sm ${PANEL_LINK}`}
-                          >
-                            {localName(isAr, city.nameEn, city.nameAr)}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/schools"
-                className={`text-accent border-line mt-4 flex w-full border-t pt-3 text-sm font-medium ${PANEL_LINK}`}
+          {catalogue ? (
+            <>
+              <Menu
+                trigger={copy.destinations}
+                align="start"
+                panelClassName="w-xl"
               >
-                {copy.allDestinations}
-              </Link>
-            </div>
-          </Menu>
+                <div className="p-4">
+                  <ul className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                    {catalogue!.countries.map((country) => (
+                      <li key={country.code}>
+                        <Link
+                          href={`/schools?country=${country.code}`}
+                          className="text-ink hover:text-accent ease-standard flex min-h-8 items-baseline justify-between gap-3 font-semibold transition-[color,background-color] duration-120 pointer-coarse:min-h-11 pointer-coarse:items-center"
+                        >
+                          <span>
+                            {localName(isAr, country.nameEn, country.nameAr)}
+                          </span>
+                          <span className="text-ink-muted text-xs font-normal tabular-nums">
+                            {copy.schoolsCount(country.schoolCount)}
+                          </span>
+                        </Link>
+                        <ul className="mt-0.5 flex flex-wrap gap-x-4">
+                          {country.cities.map((city) => (
+                            <li key={city.id}>
+                              <Link
+                                href={`/schools?country=${country.code}&city=${city.slug}`}
+                                className={`text-ink-muted hover:text-ink text-sm ${PANEL_LINK}`}
+                              >
+                                {localName(isAr, city.nameEn, city.nameAr)}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href="/schools"
+                    className={`text-accent border-line mt-4 w-full border-t pt-3 text-sm font-medium ${PANEL_LINK}`}
+                  >
+                    {copy.allDestinations}
+                  </Link>
+                </div>
+              </Menu>
 
-          <Menu trigger={copy.courses} align="start" panelClassName="w-64">
-            <ul>
-              {catalogue.courseTypes.map((type) => (
-                <li key={type}>
-                  <MenuLink href={`/schools?courseType=${type}`}>
-                    {courseTypeLabel(type, isAr)}
+              <Menu trigger={copy.courses} align="start" panelClassName="w-64">
+                <ul>
+                  {catalogue!.courseTypes.map((type) => (
+                    <li key={type}>
+                      <MenuLink href={`/schools?courseType=${type}`}>
+                        {courseTypeLabel(type, isAr)}
+                      </MenuLink>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-line mt-1 border-t pt-1">
+                  <MenuLink href="/schools" tone="accent">
+                    {copy.allCourses}
                   </MenuLink>
-                </li>
-              ))}
-            </ul>
-            <MenuLink
-              href="/schools"
-              className="text-accent border-line mt-1 rounded-none border-t font-medium"
-            >
-              {copy.allCourses}
-            </MenuLink>
-          </Menu>
+                </div>
+              </Menu>
+            </>
+          ) : (
+            <>
+              <Link href="/schools" className={NAV_LINK}>
+                {copy.destinations}
+              </Link>
+              <Link href="/schools" className={NAV_LINK}>
+                {copy.courses}
+              </Link>
+            </>
+          )}
 
           <Link href="/schools" className={NAV_LINK}>
             {copy.findSchool}
@@ -189,7 +201,7 @@ export function SiteHeaderView({
             <Link
               href="/compare"
               aria-label={copy.savedAria(saved)}
-              className="text-ink hover:bg-surface-sunken rounded-control ease-standard inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2.5 text-sm font-medium transition-colors duration-120"
+              className="text-ink hover:bg-surface-sunken rounded-control ease-standard inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2.5 text-sm font-medium transition-[color,background-color] duration-120"
             >
               <span className="relative inline-flex">
                 <Icon name="heart" />
@@ -287,33 +299,40 @@ export function SiteHeaderView({
                 )}
               </ul>
 
-              <MobileHeading>{copy.destinations}</MobileHeading>
-              <ul>
-                {catalogue.countries.map((country) => (
-                  <li key={country.code}>
-                    <Link
-                      href={`/schools?country=${country.code}`}
-                      className={ROW}
-                    >
-                      {localName(isAr, country.nameEn, country.nameAr)}
-                      <span className="text-ink-muted text-sm font-normal tabular-nums">
-                        {copy.schoolsCount(country.schoolCount)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {catalogue && (
+                <>
+                  <MobileHeading>{copy.destinations}</MobileHeading>
+                  <ul>
+                    {catalogue.countries.map((country) => (
+                      <li key={country.code}>
+                        <Link
+                          href={`/schools?country=${country.code}`}
+                          className={ROW}
+                        >
+                          {localName(isAr, country.nameEn, country.nameAr)}
+                          <span className="text-ink-muted text-sm font-normal tabular-nums">
+                            {copy.schoolsCount(country.schoolCount)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
 
-              <MobileHeading>{copy.courses}</MobileHeading>
-              <ul>
-                {catalogue.courseTypes.map((type) => (
-                  <li key={type}>
-                    <Link href={`/schools?courseType=${type}`} className={ROW}>
-                      {courseTypeLabel(type, isAr)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                  <MobileHeading>{copy.courses}</MobileHeading>
+                  <ul>
+                    {catalogue.courseTypes.map((type) => (
+                      <li key={type}>
+                        <Link
+                          href={`/schools?courseType=${type}`}
+                          className={ROW}
+                        >
+                          {courseTypeLabel(type, isAr)}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
 
               <div className="border-line mt-6 border-t pt-6">
                 {signedIn ? (

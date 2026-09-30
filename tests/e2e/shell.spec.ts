@@ -1,4 +1,12 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+
+import {
+  expect,
+  test,
+  type Browser,
+  type Page,
+  type APIRequestContext,
+} from "@playwright/test";
 
 /**
  * The page shell: skip link, header, footer, and the designed 404.
@@ -37,6 +45,49 @@ async function registerStudent(page: Page): Promise<void> {
   await page.getByLabel("Password").fill("a long enough password");
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL(/\/dashboard/);
+}
+
+/**
+ * An administrator writes into an application's thread, over the API with a
+ * bearer token (no browser). The account is made the only way one can be:
+ * registered, then promoted by the script, which revokes its old sessions.
+ */
+async function writeAsAdmin(
+  playwright: {
+    request: { newContext(options: object): Promise<APIRequestContext> };
+  },
+  baseURL: string | undefined,
+  applicationId: string,
+  body: string,
+): Promise<void> {
+  const email = `e2e-shell-admin-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
+  const password = "a long enough password";
+  const api = await playwright.request.newContext({ baseURL });
+  const registered = await api.post("/api/v1/auth/register", {
+    data: {
+      email,
+      password,
+      role: "student",
+      firstName: "Shell",
+      lastName: "Admin",
+    },
+  });
+  expect(registered.status()).toBe(201);
+  execFileSync("pnpm", ["admin:promote", email], { stdio: "pipe" });
+  const issued = await api.post("/api/v1/auth/token", {
+    data: { email, password },
+  });
+  expect(issued.status()).toBe(200);
+  const { data } = await issued.json();
+  const sent = await api.post(
+    `/api/v1/applications/${applicationId}/messages`,
+    {
+      headers: { authorization: `Bearer ${data.token}` },
+      data: { body },
+    },
+  );
+  expect(sent.status()).toBe(201);
+  await api.dispose();
 }
 
 test.describe("skip link", () => {
@@ -138,6 +189,49 @@ test.describe("header", () => {
       .click();
     await expect(page).toHaveURL(/\/schools$/);
     await expect(page.locator("header details[open]")).toHaveCount(0);
+    await page.context().close();
+  });
+
+  test("phone: tapping the brand or the Saved heart closes the menu even when the tap moves no focus", async ({
+    browser,
+    baseURL,
+  }) => {
+    // Safari does not focus a link on tap, so no `focusout` fires and the
+    // menu used to stay open over the new page. `dispatchEvent("click")`
+    // follows the link without moving focus, which is that path.
+    const page = await newPage(browser, baseURL, PHONE);
+    await registerStudent(page);
+    const menu = page.locator("header details[open]");
+    const button = page.locator('header summary[aria-label="Menu"]');
+    const locked = () =>
+      page.evaluate(() => document.documentElement.style.overflow);
+
+    await page.goto("/schools");
+    await button.click();
+    await expect(menu).toHaveCount(1);
+    await page.locator('header a[href="/"]').first().dispatchEvent("click");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(menu).toHaveCount(0);
+    expect(await locked()).toBe("");
+
+    await button.click();
+    await expect(menu).toHaveCount(1);
+    await page
+      .locator('header a[aria-label^="Saved schools"]')
+      .dispatchEvent("click");
+    await expect(page).toHaveURL(/\/compare$/);
+    await expect(menu).toHaveCount(0);
+    expect(await locked()).toBe("");
+
+    // And a press anywhere outside the panel closes it, as it does a Menu.
+    await button.click();
+    await expect(menu).toHaveCount(1);
+    await page
+      .locator('header a[href="/"]')
+      .first()
+      .dispatchEvent("pointerdown");
+    await expect(menu).toHaveCount(0);
+    expect(await locked()).toBe("");
     await page.context().close();
   });
 
@@ -247,6 +341,59 @@ test.describe("header", () => {
     ).toBeVisible();
   });
 
+  test("the New messages dot clears once the thread is read, without a reload", async ({
+    page,
+    playwright,
+    baseURL,
+  }) => {
+    // Register, promote and sign in an administrator: the "platform" side of
+    // a thread, which the student sees as the other side. Long: two
+    // accounts, a promotion and a build-backed page or two.
+    test.setTimeout(90_000);
+    await registerStudent(page);
+    await page.goto("/schools");
+    await page
+      .getByRole("link", { name: /view school/i })
+      .first()
+      .click();
+    await page.getByRole("button", { name: /start application/i }).click();
+    await page.waitForURL(/\/applications\/[0-9a-f-]+/);
+    const applicationId = page
+      .url()
+      .split("/applications/")[1]!
+      .split(/[/?#]/)[0]!;
+
+    await writeAsAdmin(playwright, baseURL, applicationId, "Welcome aboard");
+
+    // A full load: the server renders the dot.
+    await page.goto("/dashboard");
+    const header = page.locator("header");
+    const account = header.locator("summary", { hasText: "Account" });
+    await expect(account.getByText("New messages")).toHaveCount(1);
+
+    // Soft navigation into the thread: reading it marks it read, and the
+    // header (which a soft navigation keeps) must be told.
+    await page.getByRole("link", { name: /BK-/ }).first().click();
+    await page.waitForURL(/\/applications\/[0-9a-f-]+/);
+    await expect(
+      page.getByRole("list", { name: "Messages" }).getByText("Welcome aboard"),
+    ).toBeVisible();
+
+    // Then to the dashboard through the header, still a soft navigation.
+    await page.evaluate(() => {
+      (window as unknown as { __softNav: boolean }).__softNav = true;
+    });
+    await account.click();
+    await header.getByRole("link", { name: "Dashboard" }).click();
+    await page.waitForURL(/\/dashboard$/);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __softNav?: boolean }).__softNav,
+      ),
+    ).toBe(true);
+    await expect(account.getByText("New messages")).toHaveCount(0);
+  });
+
   test("the header stays put while the page scrolls", async ({ page }) => {
     await page.goto("/schools");
     await page.evaluate(() => window.scrollTo(0, 400));
@@ -300,12 +447,36 @@ test.describe("footer", () => {
     await page.keyboard.press("Tab");
     const link = footer.getByRole("link", { name: "Find a school" });
     await link.focus();
-    // The light band ring (#8FA0FF), not cobalt. Polled: outline-color is
-    // part of the link's colour transition.
-    await expect
-      .poll(() => link.evaluate((el) => getComputedStyle(el).outlineColor))
-      .toBe("rgb(143, 160, 255)");
+    // The light band ring (#8FA0FF), not cobalt, read at once: the link
+    // transitions colour and background only, so the ring does not fade in.
+    expect(await link.evaluate((el) => getComputedStyle(el).outlineColor)).toBe(
+      "rgb(143, 160, 255)",
+    );
     await page.context().close();
+  });
+});
+
+test.describe("footer for who is looking", () => {
+  test("a signed-in student is not offered Sign in or Create account", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const footer = page.locator("footer");
+    await expect(footer.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(
+      footer.getByRole("link", { name: "Saved schools" }),
+    ).toBeVisible();
+
+    await registerStudent(page);
+    await page.goto("/");
+    await expect(footer.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+    await expect(
+      footer.getByRole("link", { name: "Create account" }),
+    ).toHaveCount(0);
+    await expect(footer.getByRole("link", { name: "Dashboard" })).toBeVisible();
+    await expect(
+      footer.getByRole("link", { name: "Saved schools" }),
+    ).toBeVisible();
   });
 });
 
@@ -326,7 +497,7 @@ test.describe("404", () => {
       page.locator("main").getByRole("link", { name: "Find a school" }),
     ).toHaveAttribute("href", "/schools");
     await expect(
-      page.locator("main").getByRole("link", { name: "Go home" }),
+      page.locator("main").getByRole("link", { name: "Go to the homepage" }),
     ).toHaveAttribute("href", "/");
     // The site chrome is still around it.
     await expect(page.locator("header")).toBeVisible();
@@ -341,7 +512,7 @@ test.describe("404", () => {
     const response = await page.goto("/no-such-page");
     expect(response!.status()).toBe(404);
     await expect(
-      page.getByRole("heading", { level: 1, name: "ما لقينا هذه الصفحة" }),
+      page.getByRole("heading", { level: 1, name: "ما لقينا هالصفحة" }),
     ).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await page.context().close();
@@ -414,4 +585,22 @@ test("the favicon is served", async ({ request }) => {
   const response = await request.get("/icon.svg");
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("image/svg+xml");
+});
+
+test("clients that ignore SVG icons get /favicon.ico and a touch icon", async ({
+  request,
+  page,
+}) => {
+  const ico = await request.get("/favicon.ico");
+  expect(ico.status()).toBe(200);
+  expect(ico.headers()["content-type"]).toContain("image/");
+
+  await page.goto("/");
+  const touch = await page
+    .locator('link[rel="apple-touch-icon"]')
+    .getAttribute("href");
+  expect(touch).toBeTruthy();
+  const png = await request.get(touch!);
+  expect(png.status()).toBe(200);
+  expect(png.headers()["content-type"]).toContain("image/png");
 });

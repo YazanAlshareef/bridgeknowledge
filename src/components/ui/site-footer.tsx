@@ -2,14 +2,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { Locale } from "@/lib/locale";
+import type { UserRole } from "@/server/domain/enums";
+import { canKeepShortlist } from "@/server/domain/shortlist";
 
 import { Container } from "./container";
 import { LocaleToggle } from "./locale-toggle";
 import { SITE_COPY } from "./site-copy";
+import { accountLink } from "./site-nav";
 
 /** A footer link: quiet on the band, lit on hover, a 44px target on touch. */
 const LINK =
-  "text-band-ink hover:text-band-accent ease-standard inline-flex min-h-8 items-center text-sm transition-colors duration-120 pointer-coarse:min-h-11";
+  "text-band-ink hover:text-band-accent ease-standard inline-flex min-h-8 items-center text-sm transition-[color,background-color] duration-120 pointer-coarse:min-h-11";
 
 /**
  * Global closing chrome, on every page: an ink band.
@@ -21,11 +24,28 @@ const LINK =
  *
  * The band is dark in both colour modes and the focus ring switches to the
  * light `band-accent` by itself (`bg-band`), so nothing here sets a ring.
- * The links are static: a footer that asked who is signed in would cost every
- * page another query for a column of links.
+ *
+ * The footer is told who is looking (the layout already has the request's
+ * actor, so it costs no query) and does not offer a link that goes nowhere
+ * for them: no Sign in or Create account once signed in (`/login` would only
+ * bounce them to the dashboard), and no Saved schools for the accounts that
+ * keep none, which is also why the header hides it.
  */
-export function SiteFooter({ locale }: { locale: Locale }) {
+export interface SiteFooterViewer {
+  /** The signed-in user's role, or null for a visitor. */
+  role: UserRole | null;
+}
+
+export function SiteFooter({
+  locale,
+  viewer,
+}: {
+  locale: Locale;
+  viewer: SiteFooterViewer;
+}) {
   const copy = SITE_COPY[locale];
+  const { role } = viewer;
+  const account = role ? accountLink(role, copy) : null;
 
   return (
     <footer className="bg-band text-band-ink">
@@ -48,17 +68,27 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               <Link href="/schools" className={LINK}>
                 {copy.findSchool}
               </Link>
-              <Link href="/compare" className={LINK}>
-                {copy.savedSchools}
-              </Link>
+              {(role === null || canKeepShortlist(role)) && (
+                <Link href="/compare" className={LINK}>
+                  {copy.savedSchools}
+                </Link>
+              )}
             </FooterColumn>
             <FooterColumn title={copy.footerAccount}>
-              <Link href="/login" className={LINK}>
-                {copy.signIn}
-              </Link>
-              <Link href="/register" className={LINK}>
-                {copy.createAccount}
-              </Link>
+              {account ? (
+                <Link href={account.href} className={LINK}>
+                  {account.label}
+                </Link>
+              ) : (
+                <>
+                  <Link href="/login" className={LINK}>
+                    {copy.signIn}
+                  </Link>
+                  <Link href="/register" className={LINK}>
+                    {copy.createAccount}
+                  </Link>
+                </>
+              )}
             </FooterColumn>
           </nav>
 

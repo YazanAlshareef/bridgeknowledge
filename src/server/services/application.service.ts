@@ -1,16 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  or,
-  sql,
-  type SQL,
-} from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -53,6 +43,7 @@ import {
   notFound,
   validationFailed,
 } from "@/server/errors";
+import { visibleApplicationsScope } from "./application-scope";
 
 const PUBLISHED = "published" satisfies PublicationStatus;
 
@@ -352,27 +343,8 @@ export class ApplicationService {
   async listForActor(actor: Actor): Promise<ApplicationSummary[]> {
     const user = requireUser(actor);
 
-    // A school sees applications once they have been submitted, never a
-    // draft (even a cancelled one): the rule `canAccessApplication` applies
-    // to a single read.
-    const scope =
-      user.role === "school"
-        ? and(
-            inArray(applications.schoolId, user.schoolIds),
-            isNotNull(applications.submittedAt),
-          )
-        : user.role === "agent"
-          ? // An agent sees the applications it is assigned to, never the
-            // student's others (D-0026).
-            eq(applications.assignedAgentUserId, user.userId)
-          : user.role === "parent" && user.guardedStudentIds.length > 0
-            ? // A parent also sees their linked children's applications,
-              // through ACTIVE guardianships only (D-0023).
-              or(
-                eq(applications.studentUserId, user.userId),
-                inArray(applications.studentUserId, user.guardedStudentIds),
-              )
-            : eq(applications.studentUserId, user.userId);
+    // The one visibility rule, shared with the messaging "unread" flag.
+    const scope = visibleApplicationsScope(user);
 
     return this.listSummaries(scope);
   }

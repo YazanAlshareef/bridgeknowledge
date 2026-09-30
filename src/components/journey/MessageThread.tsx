@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -101,13 +102,23 @@ export function MessageThread({
   // there is something to read; the unread badge on the dashboard clears
   // from this. Fire-and-forget: failing to mark read must not break the
   // thread, and the next visit tries again.
+  //
+  // Once it is marked, the page is refreshed: the header's "New messages" dot
+  // and the dashboard's badge are rendered by the server, and a soft
+  // navigation keeps the header, so without this the dot would outlive the
+  // reading until a hard reload.
+  const router = useRouter();
   const hasMessages = initialMessages.length > 0;
   useEffect(() => {
     if (!hasMessages) return;
     fetch(`/api/v1/applications/${applicationId}/messages/read`, {
       method: "POST",
-    }).catch(() => undefined);
-  }, [applicationId, hasMessages]);
+    })
+      .then((response) => {
+        if (response.ok) router.refresh();
+      })
+      .catch(() => undefined);
+  }, [applicationId, hasMessages, router]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);

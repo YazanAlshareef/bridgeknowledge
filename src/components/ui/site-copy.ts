@@ -83,7 +83,7 @@ export const SITE_COPY = {
     notFoundTitle: "We couldn't find that page",
     notFoundBody:
       "The link may be out of date, or the address may have a typo. You can search for a school or go back to the homepage.",
-    goHome: "Go home",
+    goHome: "Go to the homepage",
     loading: "Loading…",
     switchLanguage: "عربي",
     switchLanguageAria: "التصفح بالعربي",
@@ -120,10 +120,10 @@ export const SITE_COPY = {
     footerAccount: "الحساب",
     footerLanguage: "اللغة",
     copyright: (year) => `© ${year} بريدج نولدج`,
-    notFoundTitle: "ما لقينا هذه الصفحة",
+    notFoundTitle: "ما لقينا هالصفحة",
     notFoundBody:
       "ممكن الرابط قديم أو فيه خطأ في العنوان. تقدر تبحث عن معهد أو ترجع للصفحة الرئيسية.",
-    goHome: "الصفحة الرئيسية",
+    goHome: "ارجع للصفحة الرئيسية",
     loading: "جارٍ التحميل…",
     switchLanguage: "English",
     switchLanguageAria: "Browse in English",

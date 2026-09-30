@@ -23,10 +23,13 @@ const ownerId = randomUUID();
 const otherId = randomUUID();
 const draftSchoolId = randomUUID();
 
-const actor = (userId: string): Actor => ({
+const actor = (
+  userId: string,
+  role: "student" | "parent" | "agent" | "school" | "admin" = "student",
+): Actor => ({
   kind: "user",
   userId,
-  role: "student",
+  role,
   schoolIds: [],
   guardedStudentIds: [],
 });
@@ -137,6 +140,40 @@ describe("ShortlistService.compare", () => {
     );
     expect(comparedIds).not.toContain(draftSchoolId);
     expect(comparedIds.length).toBe(2);
+  });
+});
+
+describe("ShortlistService.countSavedSchools", () => {
+  it("agrees with the comparison page: distinct, published schools", async () => {
+    // Owner: two published schools saved, plus one since unpublished (the
+    // previous suite's row). Other: one school saved for two courses.
+    const owner = actor(ownerId);
+    expect(await shortlist.countSavedSchools(owner)).toBe(
+      (await shortlist.compare(owner)).length,
+    );
+    expect(await shortlist.countSavedSchools(owner)).toBe(2);
+    // Two entries, one school.
+    expect(await shortlist.countSavedSchools(actor(otherId))).toBe(1);
+  });
+
+  it("counts nothing for a user who has saved nothing", async () => {
+    expect(await shortlist.countSavedSchools(actor(randomUUID()))).toBe(0);
+  });
+
+  it("is zero for visitors and for accounts that keep no shortlist", async () => {
+    expect(await shortlist.countSavedSchools(anonymousActor)).toBe(0);
+    // Even holding a row (put there directly), a school or admin account
+    // has no shortlist to count.
+    await db()
+      .insert(shortlistItems)
+      .values({ userId: otherId, schoolId: listed[0].id })
+      .onConflictDoNothing();
+    for (const role of ["school", "admin"] as const) {
+      expect(await shortlist.countSavedSchools(actor(otherId, role))).toBe(0);
+    }
+    for (const role of ["parent", "agent"] as const) {
+      expect(await shortlist.countSavedSchools(actor(otherId, role))).toBe(2);
+    }
   });
 });
 

@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
 import { SkipLink } from "@/components/ui/skip-link";
 import { ToastProvider } from "@/components/ui/toast";
+import { currentActor } from "@/lib/current-actor";
 import { publicEnv } from "@/lib/env";
 import { direction } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
@@ -44,6 +45,8 @@ export default async function RootLayout({
   // inside an Arabic page. Every page's <main> also carries id="main" and
   // tabIndex={-1}: it is what the skip link jumps to.
   const locale = await currentLocale();
+  // Memoised per request: the header and the page ask for the same actor.
+  const actor = await currentActor();
 
   return (
     <html lang={locale} dir={direction(locale)} className="h-full antialiased">
@@ -54,7 +57,10 @@ export default async function RootLayout({
           <SkipLink locale={locale} />
           <SiteHeader locale={locale} />
           {children}
-          <SiteFooter locale={locale} />
+          <SiteFooter
+            locale={locale}
+            viewer={{ role: actor.kind === "user" ? actor.role : null }}
+          />
         </ToastProvider>
       </body>
     </html>

@@ -7,19 +7,21 @@ import { Heading } from "@/components/ui/heading";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
+import { SITE_COPY } from "./site-copy";
+
 const COPY = {
   en: {
     title: "Something went wrong on our side",
     body: "This page could not load. The problem is ours, not yours. Try again in a moment.",
     retry: "Try again",
-    home: "Go to the homepage",
+    home: SITE_COPY.en.goHome,
     reference: "Reference",
   },
   ar: {
     title: "صار خلل من عندنا",
     body: "ما قدرنا نفتح هالصفحة، والمشكلة من جهتنا مو منك. جرّب مرة ثانية بعد شوي.",
     retry: "جرّب مرة ثانية",
-    home: "ارجع للصفحة الرئيسية",
+    home: SITE_COPY.ar.goHome,
     reference: "رقم المرجع",
   },
 } satisfies Record<Locale, Record<string, string>>;

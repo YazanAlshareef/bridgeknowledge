@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 
 import { Icon } from "./icon";
 
@@ -19,6 +26,10 @@ const DESKTOP = "(min-width: 64rem)";
  * - following a link, or pressing a button in the panel, closes it (a
  *   client-side navigation keeps the header mounted and would leave the panel
  *   covering the new page);
+ * - so does any change of address, and a press outside the panel: the brand
+ *   and the Saved heart sit in the header, above the open panel, and Safari
+ *   does not focus a link on tap, so no `focusout` would tell the panel that
+ *   the visitor has moved on;
  * - tabbing out of the panel closes it, so focus cannot wander onto the page
  *   hidden behind;
  * - the page behind does not scroll while it is open;
@@ -42,6 +53,11 @@ export function MobileNav({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  // Closing because the address changed: the state lives in the DOM (a
+  // native `<details>`), and closing it fires `toggle`, which lifts the lock.
+  const closeOnNavigate = useCallback(() => {
+    if (ref.current?.open) ref.current.open = false;
+  }, []);
 
   useEffect(() => {
     const details = ref.current;
@@ -66,6 +82,9 @@ export function MobileNav({
       if (target.closest("summary")) return;
       if (target.closest("a, button")) close(false);
     };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!details.contains(event.target as Node)) close(false);
+    };
     const onFocusOut = (event: FocusEvent) => {
       const next = event.relatedTarget as Node | null;
       if (next && !details.contains(next)) close(false);
@@ -78,12 +97,17 @@ export function MobileNav({
     details.addEventListener("click", onClick);
     details.addEventListener("focusout", onFocusOut);
     document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
     desktop.addEventListener("change", onBreakpoint);
+    // A menu opened before this ran (a slow hydration) fired its `toggle`
+    // before the listener existed: apply the lock it should have.
+    sync();
     return () => {
       details.removeEventListener("toggle", sync);
       details.removeEventListener("click", onClick);
       details.removeEventListener("focusout", onFocusOut);
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
       desktop.removeEventListener("change", onBreakpoint);
       root.style.overflow = "";
     };
@@ -91,9 +115,12 @@ export function MobileNav({
 
   return (
     <details ref={ref} className="group lg:hidden">
+      <Suspense fallback={null}>
+        <NavigationWatcher onNavigate={closeOnNavigate} />
+      </Suspense>
       <summary
         aria-label={label}
-        className="text-ink hover:bg-surface-sunken rounded-control ease-standard group-open:bg-surface-sunken relative inline-flex size-11 cursor-pointer list-none items-center justify-center transition-colors duration-120 [&::-webkit-details-marker]:hidden"
+        className="text-ink hover:bg-surface-sunken rounded-control ease-standard group-open:bg-surface-sunken relative inline-flex size-11 cursor-pointer list-none items-center justify-center transition-[color,background-color] duration-120 [&::-webkit-details-marker]:hidden"
       >
         <Icon name="menu" className="group-open:hidden" />
         <Icon name="x" className="hidden group-open:block" />
@@ -109,4 +136,25 @@ export function MobileNav({
       </div>
     </details>
   );
+}
+
+/**
+ * Calls `onNavigate` when the address changes (a link, `router.push` after
+ * sign-out, Back or Forward), never on the first render. Its own component so
+ * that `useSearchParams`, which needs a Suspense boundary, has one of its own
+ * and cannot hold up the header.
+ */
+function NavigationWatcher({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const key = `${pathname}?${search}`;
+  const previous = useRef(key);
+
+  useEffect(() => {
+    if (previous.current === key) return;
+    previous.current = key;
+    onNavigate();
+  }, [key, onNavigate]);
+
+  return null;
 }

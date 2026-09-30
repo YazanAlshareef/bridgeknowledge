@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { NotFoundView } from "@/components/ui/not-found-view";
 import { PageSkeleton, ResultsSkeleton } from "@/components/ui/page-skeleton";
-import { SiteFooter } from "@/components/ui/site-footer";
+import { SiteFooter, type SiteFooterViewer } from "@/components/ui/site-footer";
 import {
   SiteHeaderView,
   type SiteHeaderViewProps,
@@ -19,6 +19,7 @@ import { SITE_COPY } from "@/components/ui/site-copy";
 // only exist inside a mounted app, so they are stood in for here.
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
 }));
 
@@ -76,7 +77,7 @@ describe("SkipLink", () => {
 
 describe("SiteFooter", () => {
   it("is an ink band and carries the compliance line and the year", () => {
-    const html = render(<SiteFooter locale="en" />);
+    const html = render(<SiteFooter locale="en" viewer={{ role: null }} />);
     expect(html).toContain("bg-band");
     expect(html).toContain("text-band-ink");
     expect(html).toContain(escaped(SITE_COPY.en.footerCompliance));
@@ -89,10 +90,51 @@ describe("SiteFooter", () => {
   });
 
   it("renders in Arabic with the Arabic compliance line", () => {
-    const html = render(<SiteFooter locale="ar" />);
+    const html = render(<SiteFooter locale="ar" viewer={{ role: null }} />);
     expect(html).toContain(escaped(SITE_COPY.ar.footerCompliance));
     expect(html).toContain("بريدج نولدج");
     expect(html).toContain("English");
+  });
+});
+
+describe("SiteFooter for who is looking", () => {
+  const footer = (role: SiteFooterViewer["role"], locale: "en" | "ar" = "en") =>
+    render(<SiteFooter locale={locale} viewer={{ role }} />);
+
+  it("a visitor is offered Sign in, Create account and Saved schools", () => {
+    const html = footer(null);
+    expect(html).toContain('href="/login"');
+    expect(html).toContain('href="/register"');
+    expect(html).toContain('href="/compare"');
+  });
+
+  it("a signed-in student is not offered Sign in or Create account", () => {
+    const html = footer("student");
+    expect(html).not.toContain('href="/login"');
+    expect(html).not.toContain('href="/register"');
+    expect(html).toContain('href="/compare"');
+    expect(html).toContain('href="/dashboard"');
+  });
+
+  it("school and admin accounts get no Saved schools, and their own home", () => {
+    const school = footer("school");
+    expect(school).not.toContain('href="/compare"');
+    expect(school).toContain('href="/school"');
+    expect(school).not.toContain('href="/login"');
+    const admin = footer("admin");
+    expect(admin).not.toContain('href="/compare"');
+    expect(admin).toContain('href="/admin/claims"');
+  });
+
+  it("parents and agents keep Saved schools", () => {
+    expect(footer("parent")).toContain('href="/compare"');
+    expect(footer("agent")).toContain('href="/compare"');
+  });
+
+  it("says the same in Arabic", () => {
+    const html = footer("student", "ar");
+    expect(html).not.toContain('href="/login"');
+    expect(html).toContain("لوحتي");
   });
 });
 
@@ -105,13 +147,15 @@ describe("NotFoundView", () => {
     expect(html).toContain('tabindex="-1"');
     expect(html).toContain('href="/schools"');
     expect(html).toContain("Find a school");
-    expect(html).toContain("Go home");
+    expect(html).toContain("Go to the homepage");
   });
 
   it("says it in Arabic", () => {
     const html = render(<NotFoundView locale="ar" />);
-    expect(html).toContain("ما لقينا هذه الصفحة");
+    expect(html).toContain("ما لقينا هالصفحة");
+    expect(html).not.toContain("هذه");
     expect(html).toContain("ابحث عن معهد");
+    expect(html).toContain("ارجع للصفحة الرئيسية");
     expect(html).toContain('href="/"');
   });
 });
@@ -167,6 +211,35 @@ describe("SiteHeaderView", () => {
     expect(html).toContain("/schools?country=gb&amp;city=london");
     expect(html).toContain("/schools?courseType=general_english");
     expect(html).toContain("All destinations");
+  });
+
+  it("without the catalogue, Destinations and Courses are plain links to the search", () => {
+    const html = header({ catalogue: null });
+    expect(html).toContain("Destinations");
+    expect(html).toContain("Courses");
+    expect(html).not.toContain("/schools?country=");
+    expect(html).not.toContain("/schools?courseType=");
+    expect(html).not.toContain("All destinations");
+    // Still a working header: the search, and the way in.
+    expect(html).toContain('href="/schools"');
+    expect(html).toContain('href="/login"');
+  });
+
+  it("'All destinations' and 'All courses' are the same colour", () => {
+    const html = header();
+    const link = (label: string) =>
+      html.match(new RegExp(`<a [^>]*class="([^"]*)"[^>]*>${label}</a>`))![1];
+    const colour = (classes: string) =>
+      classes.split(" ").filter((c) => /^text-(ink|accent)$/.test(c));
+    expect(colour(link("All destinations"))).toEqual(["text-accent"]);
+    expect(colour(link("All courses"))).toEqual(["text-accent"]);
+  });
+
+  it("the brand link is a 44px target", () => {
+    const anchor = header().match(/<a [^>]*href="\/"[^>]*>/)![0];
+    const brand = anchor.match(/class="([^"]*)"/)![1];
+    expect(brand).toContain("min-h-11");
+    expect(brand).toContain("inline-flex");
   });
 
   it("does not link a How it works page until it exists", () => {
@@ -231,6 +304,26 @@ describe("SiteHeaderView", () => {
     }
     expect(html).toContain('aria-label="Menu"');
   });
+});
+
+describe("the header, menus and footer do not fade their focus ring in", () => {
+  // `transition-colors` includes `outline-color`, so on focus the ring
+  // animates from currentColor to its colour instead of appearing at once.
+  for (const file of [
+    "site-header-view.tsx",
+    "mobile-nav.tsx",
+    "menu.tsx",
+    "site-footer.tsx",
+  ]) {
+    it(`${file} transitions colour and background only`, () => {
+      const source = readFileSync(
+        join(process.cwd(), "src/components/ui", file),
+        "utf8",
+      );
+      expect(source).not.toMatch(/\btransition-colors\b/);
+      expect(source).toContain("transition-[color,background-color]");
+    });
+  }
 });
 
 describe("the shell uses only the current token names", () => {
