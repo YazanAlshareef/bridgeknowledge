@@ -18,9 +18,25 @@
  * both did).
  */
 export const FIELD_BASE_CLASS =
-  "border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token border text-base sm:text-sm";
+  "border-line-strong bg-surface text-ink placeholder:text-ink-muted focus:border-accent aria-invalid:border-danger rounded-control border text-base transition-colors duration-120 ease-standard sm:text-sm";
 
 /** The usual field: full width, standard padding. */
 export const FIELD_CLASS = `${FIELD_BASE_CLASS} w-full px-3 py-2`;
 
 export const LABEL_CLASS = "text-ink mb-1 block text-sm font-medium";
+
+/** Helper text under a field. Linked to the field by `aria-describedby`. */
+export const HINT_CLASS = "text-ink-muted mt-1 block text-sm";
+
+/**
+ * Error text under a field. Colour is never the only carrier of the error:
+ * the components that use this class put an icon and the message itself in it.
+ */
+export const ERROR_CLASS = "text-danger mt-1 flex items-start gap-1.5 text-sm";
+
+/**
+ * One checkbox or radio row. `min-h-11` makes the whole row the 44px touch
+ * target, and the row is a `<label>`, so the text is clickable too.
+ */
+export const CHOICE_ROW_CLASS =
+  "text-ink flex min-h-11 cursor-pointer items-center gap-3 text-base sm:text-sm";

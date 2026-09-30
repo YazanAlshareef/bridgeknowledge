@@ -1,0 +1,60 @@
+import { cn } from "@/lib/cn";
+
+import { LABEL_CLASS } from "./field";
+
+export interface SegmentedOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * A single-choice control drawn as connected segments (for example
+ * "Any / Under 12 / Over 12" or a sort order).
+ *
+ * It is a fieldset of native radio inputs, so it needs no JavaScript: arrow
+ * keys move the selection, the chosen value is submitted with the form, and
+ * it reads as a labelled radio group to a screen reader. The radios are
+ * visually hidden (`sr-only`) and the label text is what you see; the
+ * `peer-*` classes on the sibling text draw the checked and focus states.
+ * Checked is shown by a raised surface AND a border, not by colour alone.
+ */
+export function SegmentedControl({
+  name,
+  legend,
+  options,
+  defaultValue,
+  hideLegend = false,
+  className,
+}: {
+  name: string;
+  legend: string;
+  options: readonly SegmentedOption[];
+  /** Falls back to the first option, so the group always has a value. */
+  defaultValue?: string;
+  /** Keep the legend for assistive technology but do not show it. */
+  hideLegend?: boolean;
+  className?: string;
+}) {
+  const selected = defaultValue ?? options[0]?.value;
+  return (
+    <fieldset className={cn("min-w-0", className)}>
+      <legend className={hideLegend ? "sr-only" : LABEL_CLASS}>{legend}</legend>
+      <div className="bg-surface-sunken rounded-control inline-flex max-w-full p-1">
+        {options.map((option) => (
+          <label key={option.value} className="relative flex cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              defaultChecked={option.value === selected}
+              className="peer sr-only"
+            />
+            <span className="text-ink-muted peer-checked:bg-surface peer-checked:text-ink peer-checked:border-line-strong rounded-control hover:text-ink peer-focus-visible:outline-accent ease-standard inline-flex h-9 items-center border border-transparent px-4 text-sm font-medium transition-colors duration-120 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 pointer-coarse:h-11">
+              {option.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
