@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { signOut } from "./helpers";
+
 /**
  * A parent links to their child's account and applies for them (D-0023).
  * The student has to accept first; until then the parent sees nothing.
@@ -27,11 +29,6 @@ async function register(
   await page.waitForURL(/\/dashboard/);
 }
 
-async function signOut(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL("/");
-}
-
 async function signIn(page: Page, email: string): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
@@ -54,7 +51,7 @@ test("a parent links to a student, who accepts, then applies for them", async ({
   await register(page, /parent or guardian/i, "Mona", parentEmail);
   await page.getByLabel("Your child's email address").fill(studentEmail);
   await page.getByRole("button", { name: "Send request" }).click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator('p[role="status"]')).toContainText(
     "they will see your request",
   );
   // Nothing is listed until the student accepts: a pending row would tell

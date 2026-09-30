@@ -310,7 +310,7 @@ export default async function DesignSystemPage() {
   const t = SAMPLE[locale];
 
   return (
-    <main>
+    <main id="main" tabIndex={-1}>
       <Container className="pt-8">
         <Breadcrumbs
           locale={locale}

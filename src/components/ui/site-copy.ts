@@ -26,6 +26,24 @@ export interface SiteCopy {
   createAccount: string;
   signOut: string;
   menu: string;
+  skipToContent: string;
+  account: string;
+  /** Visually hidden, on the account trigger, when a message is unread. */
+  newMessages: string;
+  /** The visible short label of the header's saved-schools link. */
+  saved: string;
+  /** Accessible name of that link. `count` is 0 when nothing is saved. */
+  savedAria: (count: number) => string;
+  /** Column headings in the footer. */
+  footerDiscover: string;
+  savedSchools: string;
+  footerAccount: string;
+  footerLanguage: string;
+  copyright: (year: number) => string;
+  notFoundTitle: string;
+  notFoundBody: string;
+  goHome: string;
+  loading: string;
   /** Label naming the OTHER language — the one a click switches to. */
   switchLanguage: string;
   switchLanguageAria: string;
@@ -51,6 +69,22 @@ export const SITE_COPY = {
     createAccount: "Create account",
     signOut: "Sign out",
     menu: "Menu",
+    skipToContent: "Skip to content",
+    account: "Account",
+    newMessages: "New messages",
+    saved: "Saved",
+    savedAria: (count) =>
+      count > 0 ? `Saved schools, ${count}` : "Saved schools",
+    footerDiscover: "Discover",
+    savedSchools: "Saved schools",
+    footerAccount: "Account",
+    footerLanguage: "Language",
+    copyright: (year) => `© ${year} Bridge Knowledge`,
+    notFoundTitle: "We couldn't find that page",
+    notFoundBody:
+      "The link may be out of date, or the address may have a typo. You can search for a school or go back to the homepage.",
+    goHome: "Go home",
+    loading: "Loading…",
     switchLanguage: "عربي",
     switchLanguageAria: "التصفح بالعربي",
     schoolsCount: (n) => `${n} ${n === 1 ? "school" : "schools"}`,
@@ -75,6 +109,22 @@ export const SITE_COPY = {
     createAccount: "إنشاء حساب",
     signOut: "تسجيل الخروج",
     menu: "القائمة",
+    skipToContent: "انتقل إلى المحتوى",
+    account: "حسابي",
+    newMessages: "رسائل جديدة",
+    saved: "المحفوظة",
+    savedAria: (count) =>
+      count > 0 ? `المعاهد المحفوظة، ${count}` : "المعاهد المحفوظة",
+    footerDiscover: "استكشف",
+    savedSchools: "المعاهد المحفوظة",
+    footerAccount: "الحساب",
+    footerLanguage: "اللغة",
+    copyright: (year) => `© ${year} بريدج نولدج`,
+    notFoundTitle: "ما لقينا هذه الصفحة",
+    notFoundBody:
+      "ممكن الرابط قديم أو فيه خطأ في العنوان. تقدر تبحث عن معهد أو ترجع للصفحة الرئيسية.",
+    goHome: "الصفحة الرئيسية",
+    loading: "جارٍ التحميل…",
     switchLanguage: "English",
     switchLanguageAria: "Browse in English",
     schoolsCount: (n) => arabicCount(n, ARABIC_NOUNS.school),

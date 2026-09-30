@@ -9,13 +9,14 @@ import { Menu, MenuButton, MenuLink } from "@/components/ui/menu";
 import { Sheet } from "@/components/ui/sheet";
 import { StickyActionBar } from "@/components/ui/sticky-action-bar";
 import { Tabs } from "@/components/ui/tabs";
-import { ToastProvider, useToast } from "@/components/ui/toast";
+import { useToast } from "@/components/ui/toast";
 import type { Locale } from "@/lib/locale";
 
 /**
  * Client-only demos for /dev/design-system: everything that holds state.
- * The ToastProvider is mounted here, locally; the site layout does not mount
- * one yet (W1 does).
+ * The site layout mounts the one ToastProvider, so `useToast` works here as it
+ * does on any page. The region lifts itself above the StickyActionBar this
+ * page renders (see `[data-toast-region]` in globals.css).
  */
 
 const COPY: Record<
@@ -142,11 +143,7 @@ export function TabsDemo({ locale }: { locale: Locale }) {
 }
 
 export function OverlayDemos({ locale }: { locale: Locale }) {
-  return (
-    <ToastProvider locale={locale} raised>
-      <OverlayDemosInner locale={locale} />
-    </ToastProvider>
-  );
+  return <OverlayDemosInner locale={locale} />;
 }
 
 function OverlayDemosInner({ locale }: { locale: Locale }) {

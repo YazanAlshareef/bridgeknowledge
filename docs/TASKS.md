@@ -70,8 +70,12 @@ Only a person can do these, and several block launch.
 
 Deferred from the W0 design-system reviews; each names the wave that owns it.
 
-- **W1:** header and footer touch targets, skip link, `/favicon.ico`, the hero
-  gradient and CTA slab; remove legacy aliases page by page (finished W7).
+- **W1 (done):** header and footer touch targets, skip link, favicon, designed
+  404 and error states. **Still open:** wiring the loading skeletons
+  (`PageSkeleton`, `ResultsSkeleton`) needs a no-JavaScript-safe approach, since
+  `loading.tsx` hides the page without JS and turns a `notFound()` into a 200;
+  the hero gradient and CTA slab (W3); remove legacy aliases page by page
+  (finished W7).
 - **W3:** decide how a CityCard reads against paper in dark mode (the band is
   1.04:1 against paper).
 - **W5:** AnchorTabs 16px gutter and an overflow cue.

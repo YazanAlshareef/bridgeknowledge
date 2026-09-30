@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
+import { SkipLink } from "@/components/ui/skip-link";
+import { ToastProvider } from "@/components/ui/toast";
 import { publicEnv } from "@/lib/env";
 import { direction } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
@@ -39,15 +41,21 @@ export default async function RootLayout({
   // Chosen per request (cookie, then Accept-Language) — see D-0019. Every
   // page is translated. A new page that is not yet must mark its own
   // <main lang="en" dir="ltr">, so English text never renders right-aligned
-  // inside an Arabic page.
+  // inside an Arabic page. Every page's <main> also carries id="main" and
+  // tabIndex={-1}: it is what the skip link jumps to.
   const locale = await currentLocale();
 
   return (
     <html lang={locale} dir={direction(locale)} className="h-full antialiased">
       <body className="bg-paper text-ink flex min-h-full flex-col">
-        <SiteHeader locale={locale} />
-        {children}
-        <SiteFooter locale={locale} />
+        <ToastProvider locale={locale}>
+          {/* First in the tab order, before the header. Every page's <main>
+              is the target: id="main" and tabIndex={-1}. */}
+          <SkipLink locale={locale} />
+          <SiteHeader locale={locale} />
+          {children}
+          <SiteFooter locale={locale} />
+        </ToastProvider>
       </body>
     </html>
   );

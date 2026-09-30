@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { signOut } from "./helpers";
+
 /**
  * Registration through to a submitted application.
  *
@@ -43,8 +45,7 @@ test.describe("registration through to an application", () => {
     // out first — the duplicate check runs against the same session that
     // just registered, which is the realistic case (a mistaken double
     // sign-up), not against a stale one.
-    await page.getByRole("button", { name: "Sign out" }).click();
-    await page.waitForURL("/");
+    await signOut(page);
 
     await page.goto("/register");
     await page.getByLabel("First name").fill("Again");
@@ -142,7 +143,7 @@ test.describe("the account's language", () => {
 
     // Register while browsing in Arabic: that becomes the account's language.
     await page.goto("/");
-    await page.getByRole("button", { name: "عربي" }).click();
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 
     // The registration page is in Arabic too, so the labels are Arabic.
@@ -155,9 +156,11 @@ test.describe("the account's language", () => {
     await page.waitForURL(/\/dashboard/);
 
     // Sign out, and switch this browser to English.
-    await page.getByRole("button", { name: "تسجيل الخروج" }).click();
-    await page.waitForURL("/");
-    await page.getByRole("button", { name: "English" }).click();
+    await signOut(page);
+    await page
+      .locator("header")
+      .getByRole("button", { name: "English" })
+      .click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 
     // Signing in restores the account's language.

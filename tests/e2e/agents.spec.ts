@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { signOut } from "./helpers";
+
 /**
  * An agent represents a student and applies for them (D-0026). The student
  * has to accept first; until then the agent has nobody to apply for.
@@ -25,11 +27,6 @@ async function register(
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL(/\/dashboard/);
-}
-
-async function signOut(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL("/");
 }
 
 async function signIn(page: Page, email: string): Promise<void> {
@@ -74,7 +71,7 @@ test("an agent asks, the student accepts, and the agent applies for them", async
   await page.goto("/dashboard");
   await page.getByLabel("The student's email address").fill(studentEmail);
   await page.getByRole("button", { name: "Send request" }).click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator('p[role="status"]')).toContainText(
     "they will see your request",
   );
   // Nothing is listed until the student accepts: a pending row would tell

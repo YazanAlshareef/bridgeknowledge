@@ -132,7 +132,8 @@ export function Menu({
   );
 }
 
-const ITEM_CLASS =
+/** The look of a row in a Menu panel; also worn by the sign-out button. */
+export const MENU_ITEM_CLASS =
   "text-ink hover:bg-surface-sunken rounded-control ease-standard flex min-h-11 w-full items-center gap-2 px-3 text-start text-sm transition-colors duration-120";
 
 /** A link inside a Menu. */
@@ -143,7 +144,7 @@ export function MenuLink({
   ...rest
 }: Omit<ComponentPropsWithoutRef<typeof Link>, "href"> & { href: string }) {
   return (
-    <Link href={href} className={cn(ITEM_CLASS, className)} {...rest}>
+    <Link href={href} className={cn(MENU_ITEM_CLASS, className)} {...rest}>
       {children}
     </Link>
   );
@@ -157,7 +158,7 @@ export function MenuButton({
   ...rest
 }: ComponentPropsWithoutRef<"button">) {
   return (
-    <button type={type} className={cn(ITEM_CLASS, className)} {...rest}>
+    <button type={type} className={cn(MENU_ITEM_CLASS, className)} {...rest}>
       {children}
     </button>
   );
