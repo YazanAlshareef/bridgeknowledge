@@ -27,6 +27,17 @@ export interface CountryOption {
   slug: string;
   schoolCount: number;
   cities: CityOption[];
+  /**
+   * The ISO 4217 codes this country's schools actually bill in: the currencies
+   * of the published courses of its listable schools, sorted by code. Never
+   * empty (a country with no listable school is not listed at all).
+   *
+   * Searching `country` together with any of these returns at least one
+   * school, which is what lets a UI default a budget currency from the chosen
+   * country instead of guessing one. The country's own national currency is
+   * not implied: a London school may bill in SAR.
+   */
+  currencies: string[];
 }
 
 export interface DestinationsResult {

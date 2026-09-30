@@ -1,23 +1,30 @@
+import Link from "next/link";
+
 import { courseTypeLabel } from "@/components/discovery/catalog-labels";
+import { Button, buttonClassName } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import type { Locale } from "@/lib/locale";
 import type { DestinationsResult } from "@/server/services/destinations.types";
 
 import { HOME_COPY } from "./home-copy";
-import { FIELD_BASE_CLASS, LABEL_CLASS } from "@/components/ui/field";
-import { cn } from "@/lib/cn";
-
-const FIELD = cn(FIELD_BASE_CLASS, "w-full px-3 py-2.5");
 
 /**
- * The "get started" search — LSI's quote widget, made into a real search.
+ * The search question: "Where do you want to study English?".
  *
  * A plain GET form to `/schools`, so it works before JavaScript loads and the
  * result is a linkable URL. Its field names ARE the search API's parameter
- * names (`name`, `country`, `courseType`), so the results page reads them
- * straight back. Empty fields submit as `name=` and are ignored there.
+ * names (`country`, `courseType`, `name`), so the results page reads them
+ * straight back. An empty field submits as `country=` and is ignored there.
+ *
+ * It is the page's one primary action, on a light panel inside the ink band.
+ * `data-surface` tells the focus ring the ground under it is light again, so
+ * every control shows the cobalt ring rather than the band's light one. The
+ * fields are the shared Select and Input (44px, a 3:1 `control-border`, 16px
+ * text on a phone so iOS does not zoom).
  *
  * Options come from the live catalogue, so nothing here can lead to an empty
- * page by construction — no destination or course type without schools.
+ * page by construction: no destination or course type without schools.
  */
 export function HeroSearch({
   locale,
@@ -33,50 +40,28 @@ export function HeroSearch({
     <form
       action="/schools"
       method="get"
-      className="border-border-subtle bg-surface-raised rounded-token-lg border p-4 sm:p-5"
+      data-surface
+      className="bg-surface text-ink rounded-panel p-5 sm:p-8"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label htmlFor="home-search-name" className={LABEL_CLASS}>
-            {copy.searchLabel}
-          </label>
-          <input
-            id="home-search-name"
-            name="name"
-            type="search"
-            placeholder={copy.searchPlaceholder}
-            className={FIELD}
-          />
-        </div>
+      <fieldset className="min-w-0">
+        <legend className="text-h3 mb-5 font-semibold text-balance rtl:tracking-normal">
+          {copy.searchLegend}
+        </legend>
 
-        <div>
-          <label htmlFor="home-search-country" className={LABEL_CLASS}>
-            {copy.destinationLabel}
-          </label>
-          <select
-            id="home-search-country"
-            name="country"
-            defaultValue=""
-            className={FIELD}
-          >
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:items-end">
+          <Select name="country" label={copy.destinationLabel} defaultValue="">
             <option value="">{copy.anyDestination}</option>
             {catalogue.countries.map((country) => (
               <option key={country.code} value={country.code}>
                 {isAr ? (country.nameAr ?? country.nameEn) : country.nameEn}
               </option>
             ))}
-          </select>
-        </div>
+          </Select>
 
-        <div>
-          <label htmlFor="home-search-course-type" className={LABEL_CLASS}>
-            {copy.courseTypeLabel}
-          </label>
-          <select
-            id="home-search-course-type"
+          <Select
             name="courseType"
+            label={copy.courseTypeLabel}
             defaultValue=""
-            className={FIELD}
           >
             <option value="">{copy.anyCourseType}</option>
             {catalogue.courseTypes.map((type) => (
@@ -84,16 +69,41 @@ export function HeroSearch({
                 {courseTypeLabel(type, isAr)}
               </option>
             ))}
-          </select>
-        </div>
-      </div>
+          </Select>
 
-      <button
-        type="submit"
-        className="bg-primary text-ink-inverted hover:bg-primary-hover rounded-token mt-4 w-full px-5 py-3 text-base font-semibold sm:w-auto"
-      >
-        {copy.searchButton}
-      </button>
+          <Input
+            name="name"
+            type="search"
+            label={copy.searchLabel}
+            placeholder={copy.searchPlaceholder}
+            autoComplete="off"
+            wrapperClassName="md:col-span-2 lg:col-span-1"
+          />
+
+          <Button
+            type="submit"
+            iconStart="search"
+            className="w-full md:col-span-2 lg:col-span-1 lg:w-auto lg:px-8"
+          >
+            {copy.searchButton}
+          </Button>
+        </div>
+      </fieldset>
+
+      <div className="border-line mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-5">
+        {/* Both are plain links: the first jumps to the guided finder further
+            down (which needs script, and says so if it is missing), the second
+            is the unfiltered list. */}
+        <a href="#finder" className={buttonClassName("link", "font-medium")}>
+          {copy.helpMeChoose}
+        </a>
+        <Link
+          href="/schools"
+          className={buttonClassName("link", "font-medium")}
+        >
+          {copy.browseAll}
+        </Link>
+      </div>
     </form>
   );
 }

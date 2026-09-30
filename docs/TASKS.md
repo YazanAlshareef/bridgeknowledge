@@ -74,7 +74,7 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
   404 and error states. **Still open:** wiring the loading skeletons
   (`PageSkeleton`, `ResultsSkeleton`) needs a no-JavaScript-safe approach, since
   `loading.tsx` hides the page without JS and turns a `notFound()` into a 200;
-  the hero gradient and CTA slab (W3); remove legacy aliases page by page
+  (the hero gradient and CTA slab went in W3); remove legacy aliases page by page
   (finished W7). Icons: SVG (`icon.svg`), `favicon.ico` (32px) and a 180px
   `apple-icon.png`, all the same arch mark.
 - **W1 fix pass, deferred:**
@@ -98,8 +98,27 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
   stops a school or admin account being an application's student, and
   `visibleApplicationsScope` fails closed for one where `canAccessApplication`
   would allow it.
-- **W3:** decide how a CityCard reads against paper in dark mode (the band is
-  1.04:1 against paper).
+- **W3 (partly addressed, W8):** a CityCard carries a `band-line` hairline, so
+  in dark mode its edge reads at 1.19:1 against paper; that is only partly
+  enough. The dark page is close to one black field (band and sunken are both
+  1.04:1 against paper, and the hero panel is 1.11:1 against the band). W8 should
+  consider a lighter dark `surface-sunken` or `band` step.
+- **W3/W8, not changed:** two solid-cobalt actions share the first viewport at
+  1440 (the header's Create account and the hero's Search), and on a 390x844
+  phone the display headline pushes Search below the fold. Decide whether the
+  header CTA goes outline on `/` and whether the display size steps down on a
+  phone.
+- **D-0030 note:** the clause that keeps the `--bk-primary*` properties "so the
+  hero WebGL panel keeps reading a valid colour" is spent: W3 deleted the panel
+  and the properties. The record is not edited (records are append-only).
+- **W3, for W4:** `/schools` now forwards `minPrice`, `maxPrice`, `minDuration`
+  and `maxDuration` (and `level`) to the service, so the guided finder's answers
+  are honoured, but the filter bar does not offer them and drops them when
+  another filter changes; W4's page replaces that. `maxPrice` is not unit-aware
+  (it compares against every course's `price_amount_minor`, per week or per
+  course), so "per week" is not enforced by the API.
+- **W3, for W7:** the FAQ is still on the homepage (the W3 brief) although D-0030
+  puts it on `/how-it-works`; move `Faq` when that page lands.
 - **W5:** AnchorTabs 16px gutter and an overflow cue.
 - **W9:** stronger selected-segment cue in SegmentedControl; `Menu` flip logic
   should test that the other edge fits and re-measure on resize; split the toast

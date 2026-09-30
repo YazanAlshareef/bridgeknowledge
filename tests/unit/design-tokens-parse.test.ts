@@ -39,7 +39,7 @@ describe("design token parser", () => {
     expect(() => colourTokens("--bk-x: #12345;")).toThrow(/--bk-x/);
   });
 
-  it("skips non-colour families, legacy references and var() references", () => {
+  it("skips non-colour families and var() references", () => {
     expect(
       colourTokens(`
         --bk-space-4: 1rem;
@@ -47,8 +47,6 @@ describe("design token parser", () => {
         --bk-shadow-overlay: 0 8px 24px -8px rgb(14 17 22 / 0.18);
         --bk-duration-fast: 120ms;
         --bk-ease-standard: cubic-bezier(0.2, 0, 0, 1);
-        --bk-primary: var(--bk-accent);
-        --bk-primary-hover: var(--bk-accent-hover);
         --bk-focus: var(--bk-accent);
         --bk-ink: #0e1116;
       `),

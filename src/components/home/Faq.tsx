@@ -1,42 +1,45 @@
+import { Accordion } from "@/components/ui/accordion";
+import { Container } from "@/components/ui/container";
 import type { Locale } from "@/lib/locale";
 
 import { HOME_COPY } from "./home-copy";
 import { SectionHeading } from "./section-heading";
 
 /**
- * Questions families actually ask, answered truthfully — the accordion both
- * reference sites end with.
+ * Questions families actually ask, answered truthfully.
  *
- * Native `<details>`: keyboard-operable, announced correctly by screen
- * readers, and fully usable with JavaScript off. Several can be open at
- * once, which is the right behaviour for a reference list (a reader
- * comparing two answers should not have one snap shut).
+ * D-0030 keeps an FAQ off the homepage and puts it on `/how-it-works`; that
+ * page arrives in W7, and until it does this stays here (the W3 brief). When
+ * W7 lands, move this whole component, not a copy of it.
+ *
+ * The shared Accordion is native `<details>`: keyboard-operable, announced
+ * correctly by screen readers, and fully usable with JavaScript off. It is
+ * given no `name`, so several rows can be open at once, which is the right
+ * behaviour for a reference list (a reader comparing two answers should not
+ * have one snap shut).
  */
 export function Faq({ locale }: { locale: Locale }) {
   const copy = HOME_COPY[locale];
 
   return (
-    <section aria-labelledby="faq-heading">
-      <SectionHeading id="faq-heading" title={copy.faqTitle} />
+    <section aria-labelledby="faq-heading" className="bg-surface-sunken">
+      <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="min-w-0">
+          <SectionHeading id="faq-heading" title={copy.faqTitle} />
+        </div>
 
-      <div className="border-border-subtle divide-border-subtle mt-6 max-w-3xl divide-y border-y">
-        {copy.faq.map((item) => (
-          <details key={item.q} className="group">
-            <summary className="text-ink hover:text-primary flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
-              {item.q}
-              <span
-                aria-hidden="true"
-                className="text-primary shrink-0 text-xl leading-none transition-transform group-open:rotate-45"
-              >
-                +
+        <Accordion
+          className="min-w-0"
+          items={copy.faq.map((item) => ({
+            title: item.q,
+            content: (
+              <span className="block max-w-prose text-base leading-relaxed">
+                {item.a}
               </span>
-            </summary>
-            <p className="text-ink-muted pb-5 text-base leading-relaxed">
-              {item.a}
-            </p>
-          </details>
-        ))}
-      </div>
+            ),
+          }))}
+        />
+      </Container>
     </section>
   );
 }

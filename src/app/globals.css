@@ -16,6 +16,72 @@
  * measured in tests/unit/design-tokens-contrast.test.ts, which fails the
  * build rather than letting an unreadable pair ship.
  */
+/*
+ * Metric-matched fallbacks for the two webfonts (D-0030), so the page does not
+ * reflow when they swap in. Plex is 2 to 6 percent narrower than the system
+ * face it replaces and has taller ascent and descent; at the hero's display
+ * size that moved the headline by up to 90px and the search form with it (a
+ * layout shift of 0.12 on a 320px phone). Each face below is a LOCAL system
+ * face, scaled and re-aligned to Plex's metrics (size-adjust, and the ascent
+ * and descent overrides divided by it, the way `next/font` does), so the
+ * fallback text occupies the same box the webfont will.
+ *
+ * Measured, not guessed: widths are the ratio of Plex to Arial (and Arial Bold
+ * for 600) over the hero copy in Chromium, ascent and descent are from the
+ * font files' hhea table (Plex Sans 1025/275, Plex Sans Arabic 1085/415 per
+ * 1000). Arial, Liberation Sans and Helvetica share one set of advance widths.
+ * The Arabic face is tuned against DejaVu Sans, the only Arabic system face
+ * available where this was measured; on a device whose Arabic fallback is
+ * another face (Geeza Pro, Noto) it is a best effort and never worse than no
+ * adjustment on the Latin side. `unicode-range` keeps each face to its own
+ * script, so a Latin face never catches Arabic glyphs and the reverse.
+ *
+ * They sit after the webfonts in `--font-sans` and are used only until the
+ * webfont arrives. Re-measure if the weights or the typeface change.
+ */
+@font-face {
+  font-family: "Plex Sans Fallback";
+  font-weight: 400 500;
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 100%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-024F, U+2000-206F, U+20A0-20CF;
+}
+@font-face {
+  font-family: "Plex Sans Fallback";
+  font-weight: 600;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("Helvetica Bold");
+  size-adjust: 95.9%;
+  ascent-override: 106.9%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-024F, U+2000-206F, U+20A0-20CF;
+}
+@font-face {
+  font-family: "Plex Arabic Fallback";
+  font-weight: 400 500;
+  src: local("Arial"), local("DejaVu Sans");
+  size-adjust: 89.4%;
+  ascent-override: 121.4%;
+  descent-override: 46.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Plex Arabic Fallback";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("DejaVu Sans Bold");
+  size-adjust: 93%;
+  ascent-override: 116.7%;
+  descent-override: 44.6%;
+  line-gap-override: 0%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 :root {
   /* Native controls (checkbox, radio, scrollbars, select popups, the textarea
      resizer) follow the theme instead of staying light in dark mode. */
@@ -87,12 +153,6 @@
   --bk-duration-slow: 320ms;
   --bk-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --bk-ease-emphasised: cubic-bezier(0.3, 0, 0, 1);
-
-  /* Legacy property names, kept as references (not values) because the hero
-     WebGL panel still reads them. Removed with the legacy utility aliases. */
-  --bk-primary: var(--bk-accent);
-  --bk-primary-hover: var(--bk-accent-hover);
-  --bk-primary-subtle: var(--bk-accent-subtle);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -202,9 +262,9 @@
    * them are the fallback while the files load, and carry Arabic if they fail.
    */
   --font-sans:
-    "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui,
-    -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Arial,
-    sans-serif;
+    "IBM Plex Sans", "IBM Plex Sans Arabic", "Plex Sans Fallback",
+    "Plex Arabic Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
 
   /*
    * Legacy aliases — removed as each page moves to the new names (W1–W7).

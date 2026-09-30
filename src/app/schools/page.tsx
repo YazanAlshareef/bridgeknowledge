@@ -73,6 +73,32 @@ function readLevel(params: SearchParams): string {
   return one(params.level);
 }
 
+/**
+ * The price and length bounds, passed straight through (as strings, the way
+ * the API takes them) so a link from the homepage's guided finder such as
+ * `/schools?currency=GBP&maxPrice=30000&minDuration=5&maxDuration=12` is
+ * honoured instead of silently listing schools outside the visitor's answers.
+ * Like `level`, they are not validated here: a bad value reaches the service,
+ * which rejects it, and the page shows its invalid-search state. The filter
+ * bar does not offer them yet (W4 replaces it), so changing another filter
+ * there still drops them.
+ */
+const RANGE_PARAMS = [
+  "minPrice",
+  "maxPrice",
+  "minDuration",
+  "maxDuration",
+] as const;
+
+function readRange(params: SearchParams): Record<string, string> {
+  const range: Record<string, string> = {};
+  for (const key of RANGE_PARAMS) {
+    const value = one(params[key]);
+    if (value) range[key] = value;
+  }
+  return range;
+}
+
 function readFilters(params: SearchParams): FilterValues {
   const sort = one(params.sort);
 
@@ -97,9 +123,11 @@ function toServiceParams(
   filters: FilterValues,
   page: number,
   level: string,
+  range: Record<string, string>,
 ): Record<string, string | number> {
   return {
     page,
+    ...range,
     ...(level ? { level } : {}),
     ...(filters.name ? { name: filters.name } : {}),
     ...(filters.country ? { country: filters.country } : {}),
@@ -121,7 +149,7 @@ export default async function SchoolsPage({
 
   const [catalogue, results, locale] = await Promise.all([
     destinations.list(anonymousActor),
-    safeSearch(filters, page, readLevel(params)),
+    safeSearch(filters, page, readLevel(params), readRange(params)),
     currentLocale(),
   ]);
   const copy = COPY[locale];
@@ -172,11 +200,16 @@ export default async function SchoolsPage({
  * a correctable mistake, so the message is shown in place with the filters
  * still usable.
  */
-async function safeSearch(filters: FilterValues, page: number, level: string) {
+async function safeSearch(
+  filters: FilterValues,
+  page: number,
+  level: string,
+  range: Record<string, string>,
+) {
   try {
     return await schoolSearch.search(
       anonymousActor,
-      toServiceParams(filters, page, level),
+      toServiceParams(filters, page, level, range),
     );
   } catch (caught) {
     if (caught instanceof AppError && caught.code === "validation_failed") {

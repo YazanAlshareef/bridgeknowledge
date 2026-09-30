@@ -22,20 +22,20 @@ tool integration reads from.
    the actual colours/dimensions.
 2. **Tailwind exposure** — a `@theme inline { }` block maps each `--bk-*`
    property to a `--color-*` / `--radius-*` / `--font-*` Tailwind theme key,
-   which is what generates the utility classes (`bg-primary`, `rounded-token`,
+   which is what generates the utility classes (`bg-accent`, `rounded-card`,
    etc.).
 
 ```css
 :root {
-  --bk-primary: #0c5f57;
+  --bk-accent: #2743e3;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bk-primary: #3ecfbd; /* NOT an algorithmic inversion — chosen */
+    --bk-accent: #8fa0ff; /* NOT an algorithmic inversion — chosen */
   }
 }
 @theme inline {
-  --color-primary: var(--bk-primary); /* generates bg-primary, text-primary */
+  --color-accent: var(--bk-accent); /* generates bg-accent, text-accent */
 }
 ```
 
@@ -55,8 +55,8 @@ a style preference, it is how a real accessibility bug shipped once
 **When importing a palette from Figma:**
 
 1. Map each Figma colour to an existing `--bk-*` name if it plays the same
-   semantic role (primary, surface, danger, …). Do not invent a second
-   "brand blue" token sitting beside `--bk-primary`.
+   semantic role (accent, surface, danger, …). Do not invent a second
+   "brand blue" token sitting beside `--bk-accent`.
 2. If it's genuinely new, add `--bk-<name>` under `:root`, a **deliberately
    chosen** dark-mode value under the media query, and expose it via
    `@theme inline`.
@@ -85,7 +85,7 @@ src/components/
   discovery/     the school catalogue (SchoolCard, SchoolFilterBar, ...)
   auth/          AuthForm
   journey/       JourneyTimeline, FlightBookingDemo
-  visual/        Reveal, HeroVisual (WebGL hero)
+  visual/        Reveal
 ```
 
 **Architecture:** plain React function components, no class components, no
@@ -140,10 +140,10 @@ copy-pasted `SchoolCard` — see the "no cookie-cutter card grid" rule in
   motion beyond what CSS transitions can express reasonably, that is a
   decision to evaluate (framer-motion, GSAP, …), not an assumption — record
   the trade-off (bundle cost vs. expressiveness) if one gets added.
-- **No 3D/canvas library.** The one WebGL surface (`hero-canvas.tsx`) is
-  hand-written GLSL, deliberately not three.js — see its file comment for
-  the bundle-size reasoning. Do not add three.js for a second decorative
-  panel without re-deriving that trade-off for the new case.
+- **No 3D/canvas library.** The homepage hero's WebGL panel was removed in
+  W3 and replaced by a static SVG contour drawing (`ContourPattern`). Do not
+  add three.js or a canvas for a decorative panel without recording the
+  bundle-size trade-off as a decision.
 
 ---
 
