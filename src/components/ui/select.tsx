@@ -20,6 +20,7 @@ export function Select({
   id: idProp,
   className,
   wrapperClassName,
+  "aria-describedby": describedByProp,
   children,
   ...rest
 }: Omit<ComponentPropsWithoutRef<"select">, "aria-invalid"> & {
@@ -46,7 +47,7 @@ export function Select({
             "h-11 w-full appearance-none ps-3 pe-10",
             className,
           )}
-          {...fieldAria(id, hint, error)}
+          {...fieldAria(id, hint, error, describedByProp)}
           {...rest}
         >
           {children}

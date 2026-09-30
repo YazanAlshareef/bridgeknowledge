@@ -152,6 +152,7 @@ export function CityCard({
     <div
       role="img"
       aria-label={copy.label(cityName, countryName)}
+      data-band
       className={cn(
         "bg-band rounded-card relative isolate w-full overflow-hidden",
         variant === "tile" ? "aspect-[4/3]" : "aspect-[21/9]",

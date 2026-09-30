@@ -29,9 +29,9 @@ export function FilterChip({
     <label
       className={cn(
         CHIP_BASE,
-        "group border-line-strong bg-surface text-ink hover:bg-surface-sunken relative cursor-pointer",
+        "group border-control-border bg-surface text-ink hover:bg-surface-sunken relative cursor-pointer",
         "has-checked:bg-accent-subtle has-checked:border-accent",
-        "has-focus-visible:outline-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+        "has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
         className,
       )}
     >

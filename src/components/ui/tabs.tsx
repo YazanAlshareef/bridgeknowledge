@@ -50,7 +50,10 @@ export function AnchorTabs({
         className,
       )}
     >
-      <ul className="flex [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden">
+      {/* scroll-px-4: a link focused with Tab is scrolled clear of the strip's
+          edge. Without it Chrome treats a link with 2px showing as visible
+          and leaves it hidden. */}
+      <ul className="flex scroll-px-4 [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden">
         {items.map((item) => (
           <li key={item.id} className="shrink-0">
             <a

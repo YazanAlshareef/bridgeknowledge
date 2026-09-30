@@ -16,7 +16,9 @@ export interface SegmentedOption {
  * it reads as a labelled radio group to a screen reader. The radios are
  * visually hidden (`sr-only`) and the label text is what you see; the
  * `peer-*` classes on the sibling text draw the checked and focus states.
- * Checked is shown by a raised surface AND a border, not by colour alone.
+ * Checked is shown by a raised surface AND a border, not by colour alone. The
+ * track has a `control-border` outline (3:1), the boundary that says where the
+ * control is.
  */
 export function SegmentedControl({
   name,
@@ -39,7 +41,7 @@ export function SegmentedControl({
   return (
     <fieldset className={cn("min-w-0", className)}>
       <legend className={hideLegend ? "sr-only" : LABEL_CLASS}>{legend}</legend>
-      <div className="bg-surface-sunken rounded-control inline-flex max-w-full p-1">
+      <div className="bg-surface-sunken border-control-border rounded-control inline-flex max-w-full border p-1">
         {options.map((option) => (
           <label key={option.value} className="relative flex cursor-pointer">
             <input
@@ -49,7 +51,7 @@ export function SegmentedControl({
               defaultChecked={option.value === selected}
               className="peer sr-only"
             />
-            <span className="text-ink-muted peer-checked:bg-surface peer-checked:text-ink peer-checked:border-line-strong rounded-control hover:text-ink peer-focus-visible:outline-accent ease-standard inline-flex h-9 items-center border border-transparent px-4 text-sm font-medium transition-colors duration-120 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 pointer-coarse:h-11">
+            <span className="text-ink-muted peer-checked:bg-surface peer-checked:text-ink peer-checked:border-line-strong rounded-control hover:text-ink peer-focus-visible:outline-focus ease-standard inline-flex h-9 items-center border border-transparent px-4 text-sm font-medium transition-colors duration-120 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 pointer-coarse:h-11">
               {option.label}
             </span>
           </label>

@@ -65,7 +65,18 @@ export function useToast(): ToastApi {
  * over one or focus is inside it, and they can always be dismissed.
  *
  * A toast is for a low-stakes confirmation ("Saved to your shortlist"). An
- * error the person must act on belongs in the page, next to what failed.
+ * error the person must act on belongs in the page, next to what failed. A
+ * `danger` toast therefore does NOT leave on its own: it stays until it is
+ * dismissed, so it cannot vanish before a keyboard or screen-reader user has
+ * reached it.
+ *
+ * **Limitation: do not raise a toast while a modal Dialog or Sheet is open.**
+ * `showModal()` makes everything outside the dialog inert, and the toast
+ * region is outside it. The toast would be invisible or unclickable behind the
+ * backdrop, and inert content is dropped from the accessibility tree, so it
+ * would not be announced either. Close the overlay first, then toast (the
+ * design-system page does exactly that). Raising the region into the top
+ * layer does not help: inertness is decided by the modal, not by stacking.
  */
 export function ToastProvider({
   locale,
@@ -86,6 +97,7 @@ export function ToastProvider({
   const dismiss = useCallback((id: number) => {
     setToasts((current) => current.filter((entry) => entry.id !== id));
   }, []);
+  const regionRef = useRef<HTMLDivElement>(null);
 
   const toast = useCallback(({ message, tone = "neutral" }: ToastOptions) => {
     const id = nextId.current++;
@@ -98,6 +110,7 @@ export function ToastProvider({
     <ToastContext.Provider value={api}>
       {children}
       <div
+        ref={regionRef}
         role="status"
         aria-live="polite"
         className={cn(
@@ -129,6 +142,10 @@ function ToastItem({
   dismissLabel: string;
   onDismiss: (id: number) => void;
 }) {
+  const itemRef = useRef<HTMLDivElement>(null);
+  // Where focus was before it entered this toast, so a keyboard dismissal can
+  // hand it back instead of dropping it on <body>.
+  const returnFocusTo = useRef<HTMLElement | null>(null);
   const remaining = useRef(AUTO_DISMISS_MS);
   const startedAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -138,10 +155,12 @@ function ToastItem({
   const focused = useRef(false);
 
   const start = useCallback(() => {
+    // An error stays until it is dismissed (see ToastProvider).
+    if (entry.tone === "danger") return;
     if (timer.current !== null) return;
     startedAt.current = Date.now();
     timer.current = setTimeout(() => onDismiss(entry.id), remaining.current);
-  }, [entry.id, onDismiss]);
+  }, [entry.id, entry.tone, onDismiss]);
 
   const pause = useCallback(() => {
     if (timer.current === null) return;
@@ -165,8 +184,30 @@ function ToastItem({
     if (!hovered.current && !focused.current) start();
   };
 
+  /**
+   * Dismiss from the button. If focus was inside this toast, move it to
+   * another toast's button, or back to where it came from, before the button
+   * unmounts and takes focus with it.
+   */
+  const dismissFromButton = () => {
+    const item = itemRef.current;
+    const hadFocus = item?.contains(document.activeElement) ?? false;
+    let next: HTMLElement | null = null;
+    if (hadFocus && item) {
+      const sibling = item.nextElementSibling ?? item.previousElementSibling;
+      next = sibling?.querySelector<HTMLElement>("button") ?? null;
+      if (!next && returnFocusTo.current?.isConnected) {
+        next = returnFocusTo.current;
+      }
+    }
+    onDismiss(entry.id);
+    if (next) requestAnimationFrame(() => next.focus());
+  };
+
   return (
     <div
+      ref={itemRef}
+      data-band
       onMouseEnter={() => {
         hovered.current = true;
         pause();
@@ -175,8 +216,15 @@ function ToastItem({
         hovered.current = false;
         resumeIfIdle();
       }}
-      onFocus={() => {
+      onFocus={(event) => {
         focused.current = true;
+        const from = event.relatedTarget;
+        if (
+          from instanceof HTMLElement &&
+          !event.currentTarget.contains(from)
+        ) {
+          returnFocusTo.current = from;
+        }
         pause();
       }}
       onBlur={() => {
@@ -197,7 +245,7 @@ function ToastItem({
       <button
         type="button"
         aria-label={dismissLabel}
-        onClick={() => onDismiss(entry.id)}
+        onClick={dismissFromButton}
         className="hover:bg-band-line rounded-control ease-standard inline-flex size-11 shrink-0 items-center justify-center transition-colors duration-120"
       >
         <Icon name="x" size={18} />

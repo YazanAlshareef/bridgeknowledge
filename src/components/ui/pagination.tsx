@@ -4,6 +4,7 @@ import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
 import { Icon } from "./icon";
+import { VisuallyHidden } from "./visually-hidden";
 
 const COPY: Record<
   Locale,
@@ -66,8 +67,14 @@ const ITEM =
  * every page has its own URL. `href` builds that URL from a page number.
  *
  * Previous and next are links, except at the ends, where they are
- * `aria-disabled` spans: a disabled link that still navigates is a trap.
- * Every target is 44px square.
+ * `role="link" aria-disabled="true"` spans with an `aria-label`: not
+ * navigable (a disabled link that still navigates is a trap), but announced
+ * as "Previous page, link, dimmed" instead of vanishing. `aria-label` is only
+ * valid on an element with a role, which is why the role is there. The current
+ * page is a span named by real, visually hidden text ("Page 5") beside its
+ * visible number. Every target is 44px square.
+ *
+ * `page` is clamped to 1..totalPages.
  */
 export function Pagination({
   page,
@@ -84,15 +91,16 @@ export function Pagination({
 }) {
   if (totalPages <= 1) return null;
   const copy = COPY[locale];
-  const items = pageWindow(page, totalPages);
+  const current = Math.min(Math.max(1, Math.trunc(page) || 1), totalPages);
+  const items = pageWindow(current, totalPages);
 
   return (
     <nav aria-label={copy.nav} className={className}>
       <ul className="flex flex-wrap items-center justify-center gap-1">
         <li>
-          {page > 1 ? (
+          {current > 1 ? (
             <Link
-              href={href(page - 1)}
+              href={href(current - 1)}
               rel="prev"
               aria-label={copy.prev}
               className={cn(ITEM, "text-ink hover:bg-surface-sunken")}
@@ -101,6 +109,7 @@ export function Pagination({
             </Link>
           ) : (
             <span
+              role="link"
               aria-disabled="true"
               aria-label={copy.prev}
               className={cn(ITEM, "text-ink-muted opacity-60")}
@@ -122,18 +131,18 @@ export function Pagination({
           ) : (
             <li
               key={item}
-              className={item === page ? undefined : "hidden sm:list-item"}
+              className={item === current ? undefined : "hidden sm:list-item"}
             >
-              {item === page ? (
+              {item === current ? (
                 <span
                   aria-current="page"
-                  aria-label={copy.page(item)}
                   className={cn(
                     ITEM,
                     "border-accent bg-accent-subtle text-ink border font-semibold",
                   )}
                 >
-                  {item}
+                  <VisuallyHidden>{copy.page(item)}</VisuallyHidden>
+                  <span aria-hidden="true">{item}</span>
                 </span>
               ) : (
                 <Link
@@ -154,9 +163,9 @@ export function Pagination({
         </li>
 
         <li>
-          {page < totalPages ? (
+          {current < totalPages ? (
             <Link
-              href={href(page + 1)}
+              href={href(current + 1)}
               rel="next"
               aria-label={copy.next}
               className={cn(ITEM, "text-ink hover:bg-surface-sunken")}
@@ -165,6 +174,7 @@ export function Pagination({
             </Link>
           ) : (
             <span
+              role="link"
               aria-disabled="true"
               aria-label={copy.next}
               className={cn(ITEM, "text-ink-muted opacity-60")}

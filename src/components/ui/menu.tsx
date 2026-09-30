@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   useEffect,
   useRef,
+  useState,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
@@ -21,6 +22,8 @@ import { Icon } from "./icon";
  *
  * `align` is a logical edge: `end` lines the panel up with the trigger's
  * inline-end edge (right in English, left in Arabic), `start` the opposite.
+ * If the panel would run off the screen on that edge, it opens on the other
+ * one, and it is never wider than the viewport minus a 1rem gutter.
  *
  * This is an "actions or links" popover, not an ARIA `role="menu"`: a real
  * menu needs arrow-key roving focus, and a disclosure of ordinary links is
@@ -42,10 +45,29 @@ export function Menu({
   className?: string;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // Set when the panel, on the edge `align` asks for, would run off the
+  // screen: it then opens on the other edge instead.
+  const [flipped, setFlipped] = useState(false);
 
   useEffect(() => {
     const details = ref.current;
     if (!details) return;
+
+    // A screen edge collision. A panel is 12rem or more and is anchored to one
+    // edge of its trigger; near the opposite side of a narrow phone that puts a
+    // third of it off the screen. Measure once it is open and, if it overflows
+    // either side, switch to the other edge. `max-w-[calc(100vw-2rem)]` on the
+    // panel is the backstop for a panel wider than the screen.
+    const onToggle = () => {
+      const panel = panelRef.current;
+      if (!details.open || !panel) return;
+      const box = panel.getBoundingClientRect();
+      const margin = 8;
+      if (box.left < margin || box.right > window.innerWidth - margin) {
+        setFlipped((current) => !current);
+      }
+    };
 
     const close = (refocus: boolean) => {
       if (!details.open) return;
@@ -71,11 +93,13 @@ export function Menu({
       if (next && !details.contains(next)) close(false);
     };
 
+    details.addEventListener("toggle", onToggle);
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     details.addEventListener("click", onClick);
     details.addEventListener("focusout", onFocusOut);
     return () => {
+      details.removeEventListener("toggle", onToggle);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
       details.removeEventListener("click", onClick);
@@ -94,9 +118,10 @@ export function Menu({
         />
       </summary>
       <div
+        ref={panelRef}
         className={cn(
-          "border-line bg-surface rounded-card shadow-overlay absolute z-30 mt-2 min-w-48 border p-1",
-          align === "end" ? "end-0" : "start-0",
+          "border-line bg-surface rounded-card shadow-overlay absolute z-30 mt-2 max-w-[calc(100vw-2rem)] min-w-48 border p-1",
+          (align === "end") !== flipped ? "end-0" : "start-0",
           panelClassName,
         )}
       >

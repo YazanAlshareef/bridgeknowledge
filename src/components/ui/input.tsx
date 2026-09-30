@@ -16,6 +16,7 @@ export function Input({
   id: idProp,
   className,
   wrapperClassName,
+  "aria-describedby": describedByProp,
   ...rest
 }: Omit<ComponentPropsWithoutRef<"input">, "aria-invalid"> & {
   label: string;
@@ -36,7 +37,7 @@ export function Input({
       <input
         id={id}
         className={cn(FIELD_BASE_CLASS, "h-11 w-full px-3", className)}
-        {...fieldAria(id, hint, error)}
+        {...fieldAria(id, hint, error, describedByProp)}
         {...rest}
       />
     </FormField>

@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   type MouseEvent,
+  type PointerEvent,
   type SyntheticEvent,
 } from "react";
 
@@ -23,6 +24,16 @@ import {
  *   and re-added, and relying on it silently is how it breaks.
  * - **Backdrop click.** A press that STARTS on the backdrop and ends on it.
  *   Selecting text inside the dialog and releasing outside must not close it.
+ *   "On the backdrop" is decided by where the pointer IS (its coordinates
+ *   against the dialog's bounding box), not by what the event target is. The
+ *   `<dialog>` element is the target for its own padding, gaps and any strip
+ *   not covered by a child (the top of a bottom sheet, beside the drag
+ *   handle), so a target check closed the sheet when someone grabbed it.
+ * - **Native close.** Escape is intercepted (`cancel`), but a
+ *   `<form method="dialog">`, or the browser's own second-Escape rule, closes
+ *   the element without a cancelable `cancel`. The `close` event tells the
+ *   parent, so `open` cannot stay true over a closed element with the scroll
+ *   still locked. If the parent declines, the dialog is opened again.
  * - **Scroll lock.** A modal dialog does not stop the page behind it from
  *   scrolling. `overflow: hidden` on `<html>` while any overlay is open,
  *   counted so two overlays do not unlock each other.
@@ -49,6 +60,16 @@ function unlockScroll() {
   }
 }
 
+/** Is the pointer outside the dialog's box? (Its backdrop.) */
+const outsideBox = (
+  dialog: HTMLDialogElement,
+  x: number,
+  y: number,
+): boolean => {
+  const box = dialog.getBoundingClientRect();
+  return x < box.left || x > box.right || y < box.top || y > box.bottom;
+};
+
 export function useModalDialog({
   open,
   onClose,
@@ -61,8 +82,10 @@ export function useModalDialog({
   const pressStartedOnBackdrop = useRef(false);
   // The latest callback without re-running the open/close effect.
   const onCloseRef = useRef(onClose);
+  const openRef = useRef(open);
   useEffect(() => {
     onCloseRef.current = onClose;
+    openRef.current = open;
   });
 
   useEffect(() => {
@@ -91,20 +114,51 @@ export function useModalDialog({
   }, []);
 
   const onPointerDown = useCallback(
-    (event: SyntheticEvent<HTMLDialogElement>) => {
-      pressStartedOnBackdrop.current = event.target === event.currentTarget;
+    (event: PointerEvent<HTMLDialogElement>) => {
+      pressStartedOnBackdrop.current =
+        event.target === event.currentTarget &&
+        outsideBox(event.currentTarget, event.clientX, event.clientY);
     },
     [],
   );
 
   const onClick = useCallback((event: MouseEvent<HTMLDialogElement>) => {
-    // A click whose target is the <dialog> itself landed on its backdrop:
-    // the panel's own content sits in a child element.
+    // `detail` is 0 for a click made by the keyboard or assistive technology,
+    // which has no position: never a backdrop click.
     const onBackdrop =
-      event.target === event.currentTarget && pressStartedOnBackdrop.current;
+      pressStartedOnBackdrop.current &&
+      event.detail > 0 &&
+      event.target === event.currentTarget &&
+      outsideBox(event.currentTarget, event.clientX, event.clientY);
     pressStartedOnBackdrop.current = false;
     if (onBackdrop) onCloseRef.current();
   }, []);
 
-  return { ref, dialogProps: { onCancel, onPointerDown, onClick } };
+  const onNativeClose = useCallback(
+    (event: SyntheticEvent<HTMLDialogElement>) => {
+      // Our own close() in the effect cleanup also fires this, after `open`
+      // went false, and needs no second call.
+      if (!openRef.current) return;
+      const dialog = event.currentTarget;
+      onCloseRef.current();
+      // If the parent declined, the element is closed while `open` is still
+      // true. Put it back rather than leave a locked page with nothing on it.
+      requestAnimationFrame(() => {
+        if (openRef.current && dialog.isConnected && !dialog.open) {
+          dialog.showModal();
+        }
+      });
+    },
+    [],
+  );
+
+  return {
+    ref,
+    dialogProps: {
+      onCancel,
+      onClose: onNativeClose,
+      onPointerDown,
+      onClick,
+    },
+  };
 }

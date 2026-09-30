@@ -7,14 +7,22 @@ import { Icon, type IconName } from "./icon";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "link";
 export type ButtonSize = "sm" | "md" | "lg";
 
+/*
+ * `disabled:not-aria-busy:opacity-60`: a button that is disabled dims, but a
+ * LOADING button (disabled and `aria-busy`) keeps full colour. Its label is
+ * something the person must read ("Saving"), and 60% white on cobalt over
+ * paper is about 2.3:1. The spinner and aria-busy carry the busy state.
+ */
+const DIM = "disabled:not-aria-busy:opacity-60";
+
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    "bg-accent text-accent-ink hover:bg-accent-hover disabled:opacity-60",
-  secondary:
-    "border border-line-strong bg-surface text-ink hover:bg-surface-sunken disabled:opacity-60",
-  ghost: "text-ink hover:bg-surface-sunken disabled:opacity-60",
-  // A link that happens to be a button element: no height, no padding.
-  link: "text-accent underline-offset-4 hover:underline disabled:opacity-60",
+  primary: `bg-accent text-accent-ink hover:bg-accent-hover ${DIM}`,
+  secondary: `border border-line-strong bg-surface text-ink hover:bg-surface-sunken ${DIM}`,
+  ghost: `text-ink hover:bg-surface-sunken ${DIM}`,
+  // A link that happens to be a button element: no padding and no fixed
+  // height, but a 24px minimum target (44px on a touch screen), and
+  // underlined for the same reason TextLink is.
+  link: `text-accent hover:text-accent-hover min-h-6 pointer-coarse:min-h-11 underline decoration-1 underline-offset-4 hover:decoration-2 ${DIM}`,
 };
 
 /**

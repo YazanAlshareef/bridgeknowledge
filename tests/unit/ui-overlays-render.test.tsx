@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -123,6 +125,41 @@ describe("PriceTag", () => {
     expect(html).not.toMatch(/[٠-٩]/);
   });
 
+  it("a missing price says so and drops the prefix and unit", () => {
+    for (const [amount, currency] of [
+      [null, "GBP"],
+      [undefined, "GBP"],
+      [24000, null],
+      [24000, undefined],
+      [24000, "XX"],
+    ] as const) {
+      const html = render(
+        <PriceTag
+          amountMinor={amount}
+          currency={currency}
+          locale="en"
+          from
+          unit="week"
+        />,
+      );
+      expect(html).toContain("Price on request");
+      // "From Price on request / week" read as a price. It is not one.
+      expect(html).not.toContain("From");
+      expect(html).not.toContain("/ week");
+    }
+    const ar = render(
+      <PriceTag
+        amountMinor={null}
+        currency="GBP"
+        locale="ar"
+        from
+        unit="total"
+      />,
+    );
+    expect(ar).toContain("السعر عند الطلب");
+    expect(ar).not.toContain("إجمالي");
+  });
+
   it("does not present a missing price as free", () => {
     const html = render(
       <PriceTag amountMinor={Number.NaN} currency="GBP" locale="en" />,
@@ -214,6 +251,27 @@ describe("Tabs", () => {
   });
 });
 
+describe("Tabs with a value that matches no tab", () => {
+  const tabs = [
+    { id: "a", label: "A", panel: "Panel A" },
+    { id: "b", label: "B", panel: "Panel B" },
+  ];
+
+  it("falls back to the first tab, so the tablist stays reachable", () => {
+    for (const html of [
+      render(<Tabs tabs={tabs} label="S" value="typo" />),
+      render(<Tabs tabs={tabs} label="S" defaultValue="typo" />),
+    ]) {
+      // Exactly one tab is in the tab order and it is the first.
+      expect(
+        html.match(/tabindex="0"[^>]*role="tab"|role="tab"[^>]*tabindex="0"/g),
+      ).toHaveLength(1);
+      expect(html).toMatch(/aria-selected="true"[^>]*>A</);
+      expect(html.match(/hidden=""/g)).toHaveLength(1);
+    }
+  });
+});
+
 describe("Dialog and Sheet", () => {
   it("render closed: no open attribute, named by the title", () => {
     const dialog = render(
@@ -276,6 +334,15 @@ describe("Menu", () => {
     expect(html).toContain("end-0");
   });
 
+  it("caps the panel at the viewport width so it cannot overflow a phone", () => {
+    const html = render(
+      <Menu trigger="Account">
+        <a href="/x">Profile</a>
+      </Menu>,
+    );
+    expect(html).toContain("max-w-[calc(100vw-2rem)]");
+  });
+
   it("can align to the start edge", () => {
     expect(
       render(
@@ -300,6 +367,39 @@ describe("ToastProvider", () => {
 });
 
 describe("StickyActionBar", () => {
+  it("marks itself so globals.css can reserve room below the footer", () => {
+    // The bar sits in <main>, and the footer comes after it, so padding in
+    // <main> cannot help: the bar covers the last ~5rem of the DOCUMENT, which
+    // is the footer. The room is reserved on <body> by a :has() rule keyed on
+    // this attribute.
+    expect(render(<StickyActionBar>Go</StickyActionBar>)).toContain(
+      'data-action-bar="phone"',
+    );
+    expect(
+      render(<StickyActionBar mobileOnly={false}>Go</StickyActionBar>),
+    ).toContain('data-action-bar="always"');
+  });
+
+  it("does not claim room when it is in flow", () => {
+    expect(
+      render(<StickyActionBar fixed={false}>Go</StickyActionBar>),
+    ).not.toContain("data-action-bar");
+  });
+
+  it("has a rule in globals.css that pads the body for it, on phones only for the phone bar", () => {
+    const css = readFileSync(
+      join(process.cwd(), "src/app/globals.css"),
+      "utf-8",
+    );
+    expect(css).toMatch(
+      /body:has\(\[data-action-bar\]\)\s*\{[^}]*padding-bottom:[^;}]*safe-area-inset-bottom/,
+    );
+    // The phone-only bar gives the room back from `sm` (40rem) up.
+    expect(css).toMatch(
+      /@media \(min-width: 40rem\)\s*\{\s*body:has\(\[data-action-bar="phone"\]\)[^}]*padding-bottom:\s*0/,
+    );
+  });
+
   it("is fixed, safe-area aware and phone-only by default", () => {
     const html = render(<StickyActionBar>Go</StickyActionBar>);
     expect(html).toContain("fixed");

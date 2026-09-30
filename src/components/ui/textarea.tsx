@@ -13,6 +13,7 @@ export function Textarea({
   id: idProp,
   className,
   wrapperClassName,
+  "aria-describedby": describedByProp,
   rows = 4,
   ...rest
 }: Omit<ComponentPropsWithoutRef<"textarea">, "aria-invalid"> & {
@@ -35,7 +36,7 @@ export function Textarea({
         id={id}
         rows={rows}
         className={cn(FIELD_BASE_CLASS, "w-full px-3 py-2", className)}
-        {...fieldAria(id, hint, error)}
+        {...fieldAria(id, hint, error, describedByProp)}
         {...rest}
       />
     </FormField>

@@ -61,7 +61,9 @@ export function Icon({
       strokeLinejoin="round"
       className={cn(
         "shrink-0",
-        DIRECTIONAL.has(name) && "rtl:-scale-x-100",
+        // `bk-mirror` (globals.css) flips by the element's OWN direction, so
+        // a chevron in a `dir="ltr"` island on an Arabic page stays put.
+        DIRECTIONAL.has(name) && "bk-mirror",
         className,
       )}
       {...a11y}

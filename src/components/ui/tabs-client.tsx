@@ -30,7 +30,7 @@ export interface TabItem {
  * the first and last.
  *
  * Controlled with `value` + `onValueChange`, or uncontrolled with
- * `defaultValue` (falls back to the first tab). Every panel stays in the DOM
+ * `defaultValue`. A value that matches no tab falls back to the first tab. Every panel stays in the DOM
  * (inactive ones `hidden`), so each tab's `aria-controls` always resolves.
  */
 export function Tabs({
@@ -51,7 +51,13 @@ export function Tabs({
 }) {
   const base = useId();
   const [internal, setInternal] = useState(defaultValue ?? tabs[0]?.id);
-  const selected = value ?? internal;
+  // A `value` or `defaultValue` that matches no tab (a typo, or tabs replaced
+  // after mount) would leave every tab at tabindex -1, and the whole tablist
+  // unreachable by keyboard. Fall back to the first tab.
+  const requested = value ?? internal;
+  const selected = tabs.some((tab) => tab.id === requested)
+    ? requested
+    : tabs[0]?.id;
   const listRef = useRef<HTMLDivElement>(null);
 
   const select = (id: string, focus: boolean) => {

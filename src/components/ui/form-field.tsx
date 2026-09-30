@@ -18,12 +18,22 @@ export function fieldIds(id: string) {
   return { hint: `${id}-hint`, error: `${id}-error` };
 }
 
-/** The attributes that tie a control to its hint and error text. */
-export function fieldAria(id: string, hint?: string, error?: string) {
+/**
+ * The attributes that tie a control to its hint and error text. `extra` is a
+ * caller's own `aria-describedby`: it is appended, not substituted, so passing
+ * one never silently disconnects the hint or the error.
+ */
+export function fieldAria(
+  id: string,
+  hint?: string,
+  error?: string,
+  extra?: string,
+) {
   const ids = fieldIds(id);
   const describedBy =
-    [hint && ids.hint, error && ids.error].filter(Boolean).join(" ") ||
-    undefined;
+    [hint && ids.hint, error && ids.error, extra?.trim()]
+      .filter(Boolean)
+      .join(" ") || undefined;
   return {
     "aria-invalid": error ? (true as const) : undefined,
     "aria-describedby": describedBy,
