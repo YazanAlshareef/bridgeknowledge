@@ -2,13 +2,37 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
-type ButtonVariant = "primary" | "secondary";
+import { Icon, type IconName } from "./icon";
+
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "link";
+export type ButtonSize = "sm" | "md" | "lg";
+
+/*
+ * `disabled:not-aria-busy:opacity-60`: a button that is disabled dims, but a
+ * LOADING button (disabled and `aria-busy`) keeps full colour. Its label is
+ * something the person must read ("Saving"), and 60% white on cobalt over
+ * paper is about 2.3:1. The spinner and aria-busy carry the busy state.
+ */
+const DIM = "disabled:not-aria-busy:opacity-60";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    "bg-primary text-ink-inverted hover:bg-primary-hover disabled:bg-ink-muted",
-  secondary:
-    "border border-border-subtle bg-surface-raised text-ink hover:bg-surface-muted",
+  primary: `bg-accent text-accent-ink hover:bg-accent-hover ${DIM}`,
+  secondary: `border border-line-strong bg-surface text-ink hover:bg-surface-sunken ${DIM}`,
+  ghost: `text-ink hover:bg-surface-sunken ${DIM}`,
+  // A link that happens to be a button element: no padding and no fixed
+  // height, but a 24px minimum target (44px on a touch screen), and
+  // underlined for the same reason TextLink is.
+  link: `text-accent hover:text-accent-hover min-h-6 pointer-coarse:min-h-11 underline decoration-1 underline-offset-4 hover:decoration-2 ${DIM}`,
+};
+
+/**
+ * Sizes. `sm` is 36px on a mouse and 44px on a touch screen, so it can sit in
+ * dense desktop UI without becoming a small target on a phone.
+ */
+const SIZE_CLASSES: Record<ButtonSize, string> = {
+  sm: "h-9 gap-1.5 px-3 text-sm pointer-coarse:h-11",
+  md: "h-11 gap-2 px-5 text-sm",
+  lg: "h-13 gap-2 px-6 text-base",
 };
 
 /**
@@ -16,13 +40,18 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
  * is invalid HTML (two nested interactive elements, focused twice and
  * announced confusingly), so a link that should look like a button uses
  * this class string instead.
+ *
+ * `variant` and `className` keep their original positions, so every existing
+ * `buttonClassName("secondary")` call is unchanged; `size` is appended.
  */
 export function buttonClassName(
   variant: ButtonVariant = "primary",
   className?: string,
+  size: ButtonSize = "md",
 ): string {
   return cn(
-    "rounded-token inline-flex h-11 items-center justify-center px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed",
+    "rounded-control inline-flex items-center justify-center font-medium transition-colors duration-120 ease-standard disabled:cursor-not-allowed",
+    variant === "link" ? "gap-1.5 text-sm" : SIZE_CLASSES[size],
     VARIANT_CLASSES[variant],
     className,
   );
@@ -30,16 +59,44 @@ export function buttonClassName(
 
 export function Button({
   variant = "primary",
+  size = "md",
+  iconStart,
+  iconEnd,
+  loading = false,
+  disabled,
   className,
   children,
   ...rest
 }: ComponentPropsWithoutRef<"button"> & {
   variant?: ButtonVariant;
+  size?: ButtonSize;
+  iconStart?: IconName;
+  iconEnd?: IconName;
+  /**
+   * Shows a spinner, sets `aria-busy` and disables the button, so a second
+   * click cannot submit twice. The label stays, so the width does not jump.
+   */
+  loading?: boolean;
   children: ReactNode;
 }) {
   return (
-    <button className={buttonClassName(variant, className)} {...rest}>
+    <button
+      className={buttonClassName(variant, className, size)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...rest}
+    >
+      {loading ? (
+        <Icon
+          name="loader"
+          size={18}
+          className="animate-spin motion-reduce:animate-none"
+        />
+      ) : (
+        iconStart && <Icon name={iconStart} size={18} />
+      )}
       {children}
+      {iconEnd && <Icon name={iconEnd} size={18} />}
     </button>
   );
 }

@@ -3,13 +3,16 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { colourTokens } from "./css-tokens";
+
 /**
  * Contrast and completeness checks on the design tokens.
  *
- * `--bk-text-inverted` was declared once in `:root` and never overridden for
- * dark mode, while `--bk-primary` flips to a bright teal there. White on that
- * teal is 1.86:1 — a primary button's label was very nearly invisible in dark
- * mode. Nothing caught it: the CSS is valid, the build passes, and no
+ * The label token on the primary colour (then `--bk-text-inverted`, now
+ * `--bk-accent-ink`) was declared once in `:root` and never overridden for
+ * dark mode, while the primary colour flipped to a bright teal there. White on
+ * that teal is 1.86:1 — a primary button's label was very nearly invisible in
+ * dark mode. Nothing caught it: the CSS is valid, the build passes, and no
  * component is wrong. Only measuring the pair finds it.
  *
  * So this file measures the pairs, in both modes, from the real stylesheet.
@@ -18,13 +21,7 @@ import { describe, expect, it } from "vitest";
 const CSS = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf-8");
 
 function declarations(body: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [, name, value] of body.matchAll(
-    /(--bk-[a-z0-9-]+):\s*(#[0-9a-fA-F]{6})/g,
-  )) {
-    out[name] = value.toLowerCase();
-  }
-  return out;
+  return colourTokens(body);
 }
 
 function section(pattern: RegExp): Record<string, string> {
@@ -43,6 +40,11 @@ const dark = { ...light, ...darkOverrides };
 
 /** WCAG 2.1 relative luminance. */
 function luminance(hex: string): number {
+  if (hex.length !== 7) {
+    throw new Error(
+      `${hex} has an alpha channel; contrast cannot be measured without a known background. Use an opaque colour token.`,
+    );
+  }
   const channels = [1, 3, 5].map(
     (i) => parseInt(hex.slice(i, i + 2), 16) / 255,
   );
@@ -66,33 +68,70 @@ function contrast(foreground: string, background: string): number {
  * through.
  */
 const PAIRS: ReadonlyArray<readonly [string, string]> = [
-  ["--bk-text", "--bk-surface"],
-  ["--bk-text", "--bk-surface-raised"],
-  ["--bk-text", "--bk-surface-muted"],
-  ["--bk-text", "--bk-primary-subtle"],
-  ["--bk-text", "--bk-accent-subtle"],
-  ["--bk-text-muted", "--bk-surface"],
-  ["--bk-text-muted", "--bk-surface-raised"],
-  ["--bk-text-muted", "--bk-surface-muted"],
-  // Timestamps on the viewer's own messages (MessageThread).
-  ["--bk-text-muted", "--bk-primary-subtle"],
-  // The pair that was broken: a button label on the brand colour.
-  ["--bk-text-inverted", "--bk-primary"],
-  ["--bk-text-inverted", "--bk-primary-hover"],
-  ["--bk-primary", "--bk-surface"],
-  ["--bk-primary", "--bk-surface-muted"],
-  ["--bk-primary", "--bk-surface-raised"],
-  ["--bk-primary", "--bk-primary-subtle"],
+  // Text on every surface it can sit on.
+  ["--bk-ink", "--bk-paper"],
+  ["--bk-ink", "--bk-surface"],
+  ["--bk-ink", "--bk-surface-sunken"],
+  ["--bk-ink", "--bk-accent-subtle"],
+  ["--bk-ink-muted", "--bk-paper"],
+  ["--bk-ink-muted", "--bk-surface"],
+  ["--bk-ink-muted", "--bk-surface-sunken"],
+  ["--bk-ink-muted", "--bk-accent-subtle"],
+  // Links, selection and focus colour.
+  ["--bk-accent", "--bk-paper"],
   ["--bk-accent", "--bk-surface"],
-  ["--bk-accent", "--bk-surface-muted"],
+  ["--bk-accent", "--bk-surface-sunken"],
   ["--bk-accent", "--bk-accent-subtle"],
-  ["--bk-danger", "--bk-surface"],
+  ["--bk-accent-hover", "--bk-paper"],
+  ["--bk-accent-hover", "--bk-surface"],
+  // The pair that once broke: a button label on the accent colour.
+  ["--bk-accent-ink", "--bk-accent"],
+  ["--bk-accent-ink", "--bk-accent-hover"],
+  // Ink bands are dark in both modes.
+  ["--bk-band-ink", "--bk-band"],
+  ["--bk-band-muted", "--bk-band"],
+  ["--bk-band-accent", "--bk-band"],
+  // Status: as text on the page, and as text on its own tinted background.
+  ["--bk-ink", "--bk-success-subtle"],
+  ["--bk-ink", "--bk-warning-subtle"],
+  ["--bk-ink", "--bk-danger-subtle"],
+  ["--bk-success", "--bk-paper"],
   ["--bk-success", "--bk-surface"],
+  ["--bk-success", "--bk-success-subtle"],
+  ["--bk-warning", "--bk-paper"],
   ["--bk-warning", "--bk-surface"],
+  ["--bk-warning", "--bk-warning-subtle"],
+  ["--bk-danger", "--bk-paper"],
+  ["--bk-danger", "--bk-surface"],
+  ["--bk-danger", "--bk-danger-subtle"],
+];
+
+/**
+ * Non-text pairings: the focus ring and the boundary of a form control
+ * (WCAG 1.4.11, 3:1). `--bk-focus` is `--bk-accent` everywhere except inside a
+ * band, where it is `--bk-band-accent` (see the wiring test below), so the
+ * ring is measured as those two colours on the surfaces they sit against.
+ */
+const NON_TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  // Focus ring on every light-mode surface, and on the tinted selection fill.
+  ["--bk-accent", "--bk-paper"],
+  ["--bk-accent", "--bk-surface"],
+  ["--bk-accent", "--bk-surface-sunken"],
+  ["--bk-accent", "--bk-accent-subtle"],
+  // Focus ring on an ink band: accent on band is only 2.7:1 in light mode,
+  // which is why the band has its own focus colour.
+  ["--bk-band-accent", "--bk-band"],
+  // A field's border is the only thing that says "type here". `line-strong`
+  // stays decorative; `control-border` is the one that must be seen.
+  ["--bk-control-border", "--bk-paper"],
+  ["--bk-control-border", "--bk-surface"],
+  ["--bk-control-border", "--bk-surface-sunken"],
 ];
 
 /** WCAG 2.1 AA for body text. */
 const AA_NORMAL = 4.5;
+/** WCAG 2.1 non-text contrast (1.4.11). */
+const AA_NON_TEXT = 3;
 
 describe("design token contrast", () => {
   for (const mode of ["light", "dark"] as const) {
@@ -116,6 +155,64 @@ describe("design token contrast", () => {
       }
     });
   }
+
+  for (const mode of ["light", "dark"] as const) {
+    const tokens = mode === "light" ? light : dark;
+    describe(`${mode} non-text`, () => {
+      for (const [fg, bg] of NON_TEXT_PAIRS) {
+        it(`${fg} on ${bg} meets 3:1`, () => {
+          const foreground = tokens[fg];
+          const background = tokens[bg];
+          expect(foreground, `${fg} is not defined in ${mode}`).toBeDefined();
+          expect(background, `${bg} is not defined in ${mode}`).toBeDefined();
+          const ratio = contrast(foreground, background);
+          expect(
+            ratio,
+            `${fg} (${foreground}) on ${bg} (${background}) in ${mode} is ${ratio.toFixed(2)}:1`,
+          ).toBeGreaterThanOrEqual(AA_NON_TEXT);
+        });
+      }
+    });
+  }
+
+  describe("focus ring wiring", () => {
+    // The pairs above measure accent and band-accent. These make sure the
+    // stylesheet actually uses them that way: measuring a colour nothing
+    // draws is worse than not measuring it.
+    it("defaults --bk-focus to the accent", () => {
+      expect(
+        /:root\s*\{[^}]*--bk-focus:\s*var\(--bk-accent\)/.test(CSS),
+        ":root must declare --bk-focus: var(--bk-accent)",
+      ).toBe(true);
+    });
+
+    it("switches --bk-focus to band-accent inside a band", () => {
+      const rule = CSS.match(
+        /(\.bg-band,\s*\.bk-band,\s*\[data-band\])\s*\{([^}]*)\}/,
+      );
+      expect(rule, "no band scope rule found in globals.css").not.toBeNull();
+      expect(rule![2]).toMatch(/--bk-focus:\s*var\(--bk-band-accent\)/);
+    });
+
+    it("resets --bk-focus to the accent on a light surface inside a band", () => {
+      // The property inherits: without this, a Menu, Dialog or card that sits
+      // inside a band draws its ring in band-accent (2.4:1 on white).
+      const rule = CSS.match(
+        /(\.bk-surface,\s*\[data-surface\])\s*\{([^}]*)\}/,
+      );
+      expect(rule, "no light-surface reset rule in globals.css").not.toBeNull();
+      expect(rule![2]).toMatch(/--bk-focus:\s*var\(--bk-accent\)/);
+    });
+
+    it("draws the global focus ring with --bk-focus", () => {
+      expect(
+        /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--bk-focus\)/.test(
+          CSS,
+        ),
+        "the global :focus-visible rule must use var(--bk-focus)",
+      ).toBe(true);
+    });
+  });
 
   it("gives every colour token a deliberate dark-mode value", () => {
     // A token that keeps its light value in dark mode may be correct — the

@@ -7,6 +7,13 @@ import { publicEnv } from "@/lib/env";
 import { direction } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -37,7 +44,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} dir={direction(locale)} className="h-full antialiased">
-      <body className="bg-surface text-ink flex min-h-full flex-col">
+      <body className="bg-paper text-ink flex min-h-full flex-col">
         <SiteHeader locale={locale} />
         {children}
         <SiteFooter locale={locale} />

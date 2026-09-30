@@ -1,0 +1,69 @@
+import { cn } from "@/lib/cn";
+import { formatMoney } from "@/lib/format-money";
+import type { Locale } from "@/lib/locale";
+
+const COPY: Record<
+  Locale,
+  { from: string; per: Record<"week" | "total", string> }
+> = {
+  en: { from: "From", per: { week: "/ week", total: "total" } },
+  ar: { from: "من", per: { week: "/ أسبوع", total: "إجمالي" } },
+};
+
+/**
+ * A price, made of what the system actually holds: an integer amount in the
+ * currency's minor unit and its ISO 4217 code. The digits and the symbol come
+ * from `formatMoney` (Intl, the currency's own exponent, Western digits in
+ * Arabic), never from arithmetic here, and the currency is never converted:
+ * a price in one currency is shown in that currency or not at all.
+ *
+ * `from` prefixes "From" for a starting price. `unit` appends "/ week" or
+ * "total". `tabular-nums` keeps a column of these aligned; it is not optional
+ * on a price (bridge-design 4a).
+ *
+ * A missing amount or currency (`null`, `undefined`, NaN, or a code that is
+ * not ISO 4217) renders formatMoney's "Price on request" ALONE, so a school
+ * with no published price does not read as free, and does not read as
+ * "From Price on request / week" either: the prefix and the unit belong to a
+ * real amount. The props take `null` because that is what an optional column
+ * gives you.
+ */
+export function PriceTag({
+  amountMinor,
+  currency,
+  locale,
+  unit,
+  from = false,
+  className,
+}: {
+  amountMinor: number | null | undefined;
+  currency: string | null | undefined;
+  locale: Locale;
+  unit?: "week" | "total";
+  from?: boolean;
+  className?: string;
+}) {
+  const copy = COPY[locale];
+  const text = formatMoney(amountMinor, currency, locale);
+  // formatMoney's unavailable text is the same for every reason it has no
+  // price, so comparing with a fully missing price is the whole test.
+  const available = text !== formatMoney(null, null, locale);
+
+  if (!available) {
+    return (
+      <span className={cn("text-ink-muted tabular-nums", className)}>
+        {text}
+      </span>
+    );
+  }
+
+  return (
+    <span className={cn("text-ink tabular-nums", className)}>
+      {from && <span className="text-ink-muted text-sm">{copy.from} </span>}
+      <span className="font-semibold">{text}</span>
+      {unit && (
+        <span className="text-ink-muted text-sm"> {copy.per[unit]}</span>
+      )}
+    </span>
+  );
+}

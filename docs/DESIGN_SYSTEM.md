@@ -1,11 +1,13 @@
 # Design system
 
-Last reviewed: 2026-09-25
+Last reviewed: 2026-09-30
 
-**Status: a decided starting identity, not a finished brand.** D-0016
-(`docs/DECISIONS.md`) records the current palette and the reasoning behind it.
-Nothing here is locked — change the tokens, propose new values, do not work
-around them.
+**Status: a decided direction, "Ink & Paper".** D-0030 (`docs/DECISIONS.md`)
+records the palette, typeface and reasoning. The typed source of every value is
+`src/design/tokens.ts`; `src/app/globals.css` mirrors it, and
+`tests/unit/design-tokens-sync.test.ts` fails the build if they differ. Nothing
+here is locked — change the tokens, propose new values, do not work around
+them.
 
 ## The one rule
 
@@ -14,11 +16,11 @@ around them.
 Tokens are CSS custom properties in `src/app/globals.css`, exposed to Tailwind
 through `@theme inline`. This is what makes a full visual redirection a
 one-file change rather than a repo-wide find-and-replace — which matters
-because the identity has already changed once (D-0016) and may again.
+because the identity has already changed once (D-0016 to D-0030) and may again.
 
 ```tsx
 // Yes
-<div className="bg-surface-muted text-ink-muted">
+<div className="bg-surface-sunken text-ink-muted">
 
 // No
 <div className="bg-[#f6f7f9] text-[#5a6472]">
@@ -26,19 +28,19 @@ because the identity has already changed once (D-0016) and may again.
 
 ### A Tailwind v4 trap worth knowing
 
-The v3 shorthand `rounded-[--radius-token]` **compiles silently to invalid
-CSS** in v4 — you get `border-radius:--radius-token`, no error, and no rounded
+The v3 shorthand `rounded-[--radius-card]` **compiles silently to invalid
+CSS** in v4 — you get `border-radius:--radius-card`, no error, and no rounded
 corners. Lint, typecheck and the build all pass.
 
-Use the theme namespace. A token named `--radius-token` under `@theme inline`
-generates the utility `rounded-token`:
+Use the theme namespace. A token named `--radius-card` under `@theme inline`
+generates the utility `rounded-card`:
 
 ```tsx
 // Yes
-<div className="rounded-token">
+<div className="rounded-card">
 
 // No — silently produces invalid CSS in Tailwind v4
-<div className="rounded-[--radius-token]">
+<div className="rounded-[--radius-card]">
 ```
 
 After adding a token, confirm it in the compiled CSS rather than assuming.
@@ -47,33 +49,89 @@ After adding a token, confirm it in the compiled CSS rather than assuming.
 
 ### Colour
 
-| Token                 | Utility                       | Light     | Dark      | Purpose                        |
-| --------------------- | ----------------------------- | --------- | --------- | ------------------------------ |
-| `--bk-surface`        | `bg-surface`                  | `#ffffff` | `#0c1413` | Page background                |
-| `--bk-surface-muted`  | `bg-surface-muted`            | `#f4f6f6` | `#131d1c` | Secondary panels               |
-| `--bk-surface-raised` | `bg-surface-raised`           | `#ffffff` | `#172322` | Cards                          |
-| `--bk-border`         | `border-border-subtle`        | `#dfe4e4` | `#263433` | Dividers                       |
-| `--bk-text`           | `text-ink`                    | `#10201e` | `#e9efee` | Body text                      |
-| `--bk-text-muted`     | `text-ink-muted`              | `#54605e` | `#9aa8a6` | Secondary text                 |
-| `--bk-text-inverted`  | `text-ink-inverted`           | `#ffffff` | `#04231f` | Text on `--bk-primary`         |
-| `--bk-primary`        | `bg-primary` / `text-primary` | `#0c5f57` | `#3ecfbd` | Primary action                 |
-| `--bk-primary-hover`  | `bg-primary-hover`            | `#08453f` | `#6fe0d2` | Primary action, hovered        |
-| `--bk-primary-subtle` | `bg-primary-subtle`           | `#e2f0ee` | `#0f2e2b` | Tinted primary background      |
-| `--bk-accent`         | `text-accent` / `bg-accent`   | `#8a5600` | `#e8b45e` | Emphasis away from the primary |
-| `--bk-accent-subtle`  | `bg-accent-subtle`            | `#fbf0dc` | `#2a2013` | Tinted accent background       |
-| `--bk-success`        | `text-success`                | `#197a4b` | `#4ade80` | Confirmed states               |
-| `--bk-warning`        | `text-warning`                | `#8a5a07` | `#fbbf24` | Needs attention                |
-| `--bk-danger`         | `text-danger`                 | `#b4232b` | `#f87171` | Rejection, destructive         |
+| Token                 | Utility                     | Light     | Dark      | Purpose                         |
+| --------------------- | --------------------------- | --------- | --------- | ------------------------------- |
+| `--bk-paper`          | `bg-paper`                  | `#F6F4EF` | `#0B0D11` | Page background                 |
+| `--bk-surface`        | `bg-surface`                | `#FFFFFF` | `#13161C` | Cards                           |
+| `--bk-surface-sunken` | `bg-surface-sunken`         | `#EFECE5` | `#0F1216` | Recessed areas                  |
+| `--bk-ink`            | `text-ink`                  | `#0E1116` | `#F1EFEA` | Body text                       |
+| `--bk-ink-muted`      | `text-ink-muted`            | `#5A606B` | `#A3A8B2` | Secondary text                  |
+| `--bk-line`           | `border-line`               | `#E2DED5` | `#262A33` | Hairlines                       |
+| `--bk-line-strong`    | `border-line-strong`        | `#CFCAC0` | `#3A3F4A` | Decorative rules (not measured) |
+| `--bk-control-border` | `border-control-border`     | `#87837A` | `#6B7180` | Form control boundary (3:1)     |
+| `--bk-accent`         | `bg-accent` / `text-accent` | `#2743E3` | `#8FA0FF` | Primary action, focus, links    |
+| `--bk-accent-hover`   | `bg-accent-hover`           | `#1E36C4` | `#A9B6FF` | Accent, hovered                 |
+| `--bk-accent-ink`     | `text-accent-ink`           | `#FFFFFF` | `#0B0D11` | Text on `--bk-accent`           |
+| `--bk-accent-subtle`  | `bg-accent-subtle`          | `#E8ECFF` | `#1A2150` | Tinted accent background        |
+| `--bk-band`           | `bg-band`                   | `#0E1116` | `#05070A` | Ink bands (dark in both modes)  |
+| `--bk-band-ink`       | `text-band-ink`             | `#F6F4EF` | `#F1EFEA` | Text on a band                  |
+| `--bk-band-muted`     | `text-band-muted`           | `#A3A8B2` | `#A3A8B2` | Secondary text on a band        |
+| `--bk-band-line`      | `border-band-line`          | `#262A33` | `#1C2029` | Hairlines on a band             |
+| `--bk-band-accent`    | `text-band-accent`          | `#8FA0FF` | `#8FA0FF` | Links and actions on a band     |
+| `--bk-success`        | `text-success`              | `#157347` | `#5BD08F` | Confirmed states                |
+| `--bk-warning`        | `text-warning`              | `#8A5A00` | `#F2C063` | Needs attention                 |
+| `--bk-danger`         | `text-danger`               | `#B42318` | `#FF8A80` | Rejection, destructive          |
+| `--bk-success-subtle` | `bg-success-subtle`         | `#E3F4EA` | `#12301F` | Success background              |
+| `--bk-warning-subtle` | `bg-warning-subtle`         | `#FBEFD3` | `#33260A` | Warning background              |
+| `--bk-danger-subtle`  | `bg-danger-subtle`          | `#FDE8E5` | `#3A1512` | Danger background               |
 
-The deep teal-green primary and the dark-gold accent are **decided** — see
-D-0016 for the reasoning and what it took to get there (a first version read
-as a generic gradient hero; contours replaced it). They are not a locked
-brand: a real identity pass can still change them, but that is a new decision
-record, not a quiet edit.
+The palette is **decided** — see D-0030. Cobalt is the only accent: one primary
+action per screen. Ink bands (hero, journey, footer) are dark in both colour
+modes and use the `band-*` tokens, never `ink` or `accent`.
 
-**`--bk-text-inverted` is the token that broke once.** In dark mode
-`--bk-primary` flips to a LIGHT teal, so the label on a primary button has to
-be dark, not white. Leaving it inheriting `#ffffff` from `:root` put a button
+**`control-border` is the border of anything you type into or pick from.** A
+field's fill is 1.1:1 against the page, so its border is the only thing that
+says "type here", and WCAG 1.4.11 asks 3:1 for it. `control-border` is measured
+against `paper`, `surface` and `surface-sunken` in both modes
+(`#87837A`: 3.4, 3.8, 3.2 in light; `#6B7180`: 4.0, 3.7, 3.8 in dark). Use it
+for `Input`, `Select`, `Textarea`, `RangeInputs`, `FilterChip` and the
+`SegmentedControl` track (`FIELD_BASE_CLASS` already does). `line` and
+`line-strong` stay **decorative**: a divider, a card edge, a table rule.
+Native checkboxes and radios draw their own border in the browser; with
+`color-scheme: light dark` on `:root` they follow the theme.
+
+### Ink bands and the focus ring
+
+The global `:focus-visible` ring is `2px solid var(--bk-focus)`, and
+`--bk-focus` is `--bk-accent` (a reference, not a colour of its own; both
+values are already measured). Cobalt on the ink band is only 2.7:1 in light
+mode, so **inside a band `--bk-focus` becomes `--bk-band-accent`** (7.8:1). The
+property inherits, so every link and button inside a band picks the light ring
+up with no per-component work.
+
+- A band is anything with `bg-band`, the `bk-band` class or a `data-band`
+  attribute. All current bands use `bg-band` and need nothing more. Put
+  `data-band` on the wrapper of anything dark that is not `bg-band` (Toast and
+  CityCard carry it explicitly).
+- W1's hero, journey and footer: use `bg-band` on the section and do not set
+  focus colours yourself. Do not use `text-accent` or `outline-accent` on a
+  band.
+- If a component draws its ring on a wrapper (`has-focus-visible:`,
+  `peer-focus-visible:`), use `outline-focus`, not `outline-accent`.
+- Do **not** put `data-band` (or `bg-band` / `bk-band`) on a focusable element
+  whose ring is drawn OUTSIDE the band (a card that is itself a link, on
+  paper): the ring would be the light band colour on a light page. Put it on the
+  dark child inside the link.
+- The reverse holds too: a **light surface inside a band** (a Menu panel, a
+  Dialog or Sheet rendered inside the hero, a white card in the journey band)
+  inherits the light ring and gets 2.4:1 on white. Give it `data-surface` (or
+  the `bk-surface` class), which resets `--bk-focus` to the accent. Menu, Dialog
+  and Sheet already carry it.
+- Contrast is tested: `tests/unit/design-tokens-contrast.test.ts` has a
+  non-text (3:1) list for accent on paper, surface, sunken and accent-subtle,
+  and band-accent on band, in both modes, plus checks that the stylesheet
+  really wires `--bk-focus` that way.
+
+**Legacy aliases.** The previous utility names (`bg-surface-muted`,
+`bg-surface-raised`, `border-border-subtle`, `text-ink-inverted`,
+`bg-primary` and its `-hover` / `-subtle`, `rounded-token`,
+`rounded-token-lg`) still resolve, mapped onto the tokens above, so pages that
+have not been redesigned keep working. They are removed as each page moves
+(W1 to W7). Do not use them in new code.
+
+**The label on the accent is the token that broke once.** In dark mode the
+accent flips to a LIGHT colour, so the label on a primary button has to be
+dark, not white. Leaving it inheriting white from light mode once put a button
 label at 1.86:1 contrast. Every colour token now needs a _deliberate_ dark
 value — `tests/unit/design-tokens-contrast.test.ts` enforces this structurally
 (a colour token that silently inherits its light value fails the build) and
@@ -93,30 +151,57 @@ steps rather than inventing intermediate values.
 
 ### Radius
 
-`--bk-radius` (0.625rem) → `rounded-token`, for controls and inputs.
-`--bk-radius-lg` (1rem) → `rounded-token-lg`, for cards and panels.
+`--bk-radius-control` (0.625rem) → `rounded-control`, for inputs and buttons.
+`--bk-radius-card` (1rem) → `rounded-card`, for cards.
+`--bk-radius-panel` (1.5rem) → `rounded-panel`, for large surfaces.
+Pills use `rounded-full`.
+
+### Shadow
+
+Two only, both for things that float above the page: `--bk-shadow-overlay` →
+`shadow-overlay` (popover, dropdown, dialog) and `--bk-shadow-sheet` →
+`shadow-sheet` (bottom sheet). A static card gets a border, not a shadow.
 
 ### Type
 
-System font stack, deliberately **not** a webfont:
+IBM Plex Sans with IBM Plex Sans Arabic, self-hosted through `@fontsource`
+(weights 400, 500, 600; `font-display: swap`), imported in `src/app/layout.tsx`
+— D-0030. The system faces follow as fallback and carry Arabic if the files
+fail:
 
 ```
-ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-"Helvetica Neue", "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif
+"IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui,
+-apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Arial,
+sans-serif
 ```
 
-Two reasons, both load-bearing (D-0001): the build must not depend on a
-network fetch, and the stack must include Arabic faces for the GCC audience.
-If a brand typeface is chosen later, it must be **self-hosted** and must have
-**real Arabic coverage** — a Latin-only display face looks broken in half the
-product. Typographic quality until then comes from scale, weight, measure and
-rhythm, not from a font swap.
+Self-hosted, so the build never depends on a network fetch, and the face has
+real Arabic coverage. Any future change of typeface must keep both properties.
+`html[lang="ar"]` scales the root to 106.25% because Plex Sans Arabic sets
+smaller than the Latin face.
+
+| Utility        | Size                           | Line height | Tracking |
+| -------------- | ------------------------------ | ----------- | -------- |
+| `text-display` | `clamp(2.75rem, 6vw, 5.5rem)`  | 1.02        | -0.03em  |
+| `text-h1`      | `clamp(2rem, 4vw, 2.5rem)`     | 1.1         | -0.02em  |
+| `text-h2`      | `clamp(1.625rem, 3vw, 2rem)`   | 1.15        | -0.015em |
+| `text-h3`      | 1.375rem                       | 1.3         |          |
+| body           | 1rem                           | 1.6         |          |
+| `text-sm`      | 0.875rem                       | 1.5         |          |
+| `text-eyebrow` | 0.75rem, weight 600, uppercase | 1rem        | 0.08em   |
+
+`tabular-nums` is applied per element (prices), not globally.
 
 ### Motion
 
-CSS-only, defined at the bottom of `globals.css`: `.bk-reveal` /
-`.bk-reveal-in` transition opacity and a small `translateY`, gated entirely
-inside `@media (prefers-reduced-motion: no-preference)`. The `Reveal`
+Tokens: durations `--bk-duration-fast/base/slow` (120, 200, 320 ms) and
+easings `--bk-ease-standard` and `--bk-ease-emphasised` (`ease-standard`,
+`ease-emphasised`). CSS-only, defined at the bottom of `globals.css`:
+`.bk-reveal` / `.bk-reveal-in` transition opacity and a small `translateY` at
+the slow duration with the emphasised easing, gated entirely inside
+`@media (prefers-reduced-motion: no-preference)`. A global
+`prefers-reduced-motion: reduce` rule also collapses any other animation or
+transition to effectively nothing. The `Reveal`
 component (`src/components/visual/Reveal.tsx`) applies the hidden class from
 JavaScript, never from server-rendered markup — content is visible by
 default and only becomes hideable once an `IntersectionObserver` exists to
@@ -134,28 +219,129 @@ text, not SVG — there has been no icon need beyond that. Per the
 across platforms and are read aloud by their Unicode name). When a real icon
 is needed, use inline SVG or a small self-hosted set with real stroke-width
 consistency, sized off the type scale, coloured with `currentColor` so it
-inherits `text-ink` / `text-primary` / etc. rather than a hard-coded fill.
+inherits `text-ink` / `text-accent` / etc. rather than a hard-coded fill.
 Non-directional icons (a clock, a magnifier, a checkmark) never mirror in
 RTL; directional ones always do.
 
 ## Components
 
-`src/components/ui/` — cross-cutting primitives:
+### The reference page
 
-- `Container` — standard page gutter and max width.
-- `Button` — `primary` / `secondary` variants.
+`/dev/design-system` renders every primitive below, in English or Arabic
+(follow the header toggle), with a forced right-to-left block at the bottom
+for checking mirroring on any page. It is where a primitive is looked at in a
+real browser at 390 and 1440 px, and where `tests/e2e/design-system.spec.ts`
+drives the dialog, sheet, tabs, menu and toast by keyboard. It returns 404
+when `VERCEL_ENV` is `production`, and is `noindex` everywhere else. When
+you add or change a primitive, add it there.
+
+### `src/components/ui/` — primitives
+
+Server components need no JavaScript. Client components are marked "client";
+those with a native equivalent below are the ones the Android and iOS apps
+should mirror in behaviour, not in code.
+
+| Component                        | File                                           | Runs   | Native equivalent                                         |
+| -------------------------------- | ---------------------------------------------- | ------ | --------------------------------------------------------- |
+| `Button`, `buttonClassName`      | `button.tsx`                                   | server | `Button` / `FilledButton`, `OutlinedButton`, `TextButton` |
+| `IconButton`                     | `icon-button.tsx`                              | server | `Button` with an icon label / `IconButton`                |
+| `TextLink`                       | `text-link.tsx`                                | server | `Link` / `ClickableText`                                  |
+| `Icon`                           | `icon.tsx`, `icon-paths.ts`                    | server | SF Symbols / Material Symbols (`Icon`)                    |
+| `Input`, `Textarea`              | `input.tsx`, `textarea.tsx`                    | server | `TextField` / `OutlinedTextField`                         |
+| `Select`                         | `select.tsx`                                   | server | `Picker` / `ExposedDropdownMenuBox`                       |
+| `FormField`, `field.ts`          | `form-field.tsx`, `field.ts`                   | server | (structure; label, hint and error text of a field)        |
+| `Checkbox`, `Radio`              | `checkbox.tsx`, `radio.tsx`                    | server | `Toggle` / `Checkbox`, `RadioButton`                      |
+| `SegmentedControl`               | `segmented-control.tsx`                        | server | `Picker(.segmented)` / `SegmentedButton`                  |
+| `FilterChip`, `RemovableChip`    | `filter-chip.tsx`                              | server | custom toggle / `FilterChip`, `InputChip`                 |
+| `RangeInputs`                    | `range-inputs.tsx`                             | server | two `TextField`s (or `Slider`) / `RangeSlider`            |
+| `Badge`                          | `badge.tsx`                                    | server | custom label / `Badge`                                    |
+| `Card`                           | `card.tsx`                                     | server | grouped `VStack` / `OutlinedCard`                         |
+| `Divider`                        | `divider.tsx`                                  | server | `Divider` / `HorizontalDivider`                           |
+| `Heading`, `Eyebrow`             | `heading.tsx`                                  | server | `Text` with a title style / `Text(style = ...)`           |
+| `Breadcrumbs`                    | `breadcrumbs.tsx`                              | server | `NavigationStack` back stack / top app bar back           |
+| `Pagination`                     | `pagination.tsx`                               | server | paged list, load on scroll / `Paging 3`                   |
+| `Stepper`                        | `stepper.tsx`                                  | server | custom step list / custom step list                       |
+| `Skeleton`, `SkeletonText`       | `skeleton.tsx`                                 | server | `.redacted(reason: .placeholder)` / shimmer placeholder   |
+| `EmptyState`, `ErrorState`       | `empty-state.tsx`, `error-state.tsx`           | server | `ContentUnavailableView` / empty-state layout             |
+| `VisuallyHidden`                 | `visually-hidden.tsx`                          | server | `accessibilityLabel` / `contentDescription`               |
+| `Dialog`                         | `dialog.tsx`                                   | client | `.alert` / `.sheet` / `AlertDialog`                       |
+| `Sheet`                          | `sheet.tsx`                                    | client | `.sheet` / `ModalBottomSheet`                             |
+| `Menu`, `MenuLink`, `MenuButton` | `menu.tsx`                                     | client | `Menu` / `DropdownMenu`                                   |
+| `Tabs`                           | `tabs.tsx` (re-export), `tabs-client.tsx`      | client | `TabView` / `TabRow`                                      |
+| `AnchorTabs`                     | `tabs.tsx` (server), `AnchorTabsSpy` is client | server | `ScrollViewReader` section jump / `ScrollableTabRow`      |
+| `Accordion`                      | `accordion.tsx`                                | server | `DisclosureGroup` / expandable `ListItem`                 |
+| `ToastProvider`, `useToast`      | `toast.tsx`                                    | client | custom banner / `Snackbar`                                |
+| `StickyActionBar`                | `sticky-action-bar.tsx`                        | server | `.safeAreaInset(edge: .bottom)` / `BottomAppBar`          |
+| `PriceTag`                       | `price-tag.tsx`                                | server | `Text` with `FormatStyle.currency` / `NumberFormat`       |
+| `FactList`                       | `fact-list.tsx`                                | server | `LabeledContent` / two-column `Row`                       |
+| `CityCard`                       | `city-card.tsx`                                | server | generated `Canvas` illustration / `Canvas`                |
+| `Container`                      | `container.tsx`                                | server | (page gutter and max width)                               |
+
+Rules that hold across them:
+
+- **Dialog, Sheet, Menu and Toast** are behaviour, not just looks. Dialog and
+  Sheet share `use-modal-dialog.ts` (a native `<dialog>` with `showModal()`,
+  controlled `open`, Escape and backdrop close, focus returned to the opener,
+  `overflow: hidden` on `<html>` while open). Menu is a `<details>` that works
+  without JavaScript. Toast owns an always-mounted polite live region; the
+  provider is **not** in the site layout yet (W1 mounts it), so a page needs
+  `ToastProvider` around whatever calls `useToast`. Pass `raised` when the
+  page has a `StickyActionBar`, or the toast covers the primary action. A
+  `danger` toast does not auto-dismiss. **Never toast while a modal Dialog or
+  Sheet is open**: `showModal()` makes everything outside it inert, so the
+  toast would be unclickable and unannounced. Close the overlay first. Dialog
+  and Sheet also report a close that did not come through Escape (a
+  `<form method="dialog">`, the browser's own rule) to `onClose`, and decide a
+  backdrop click from pointer coordinates, not from the event target, so the
+  padding and handle strip of a sheet are inside it.
+- **StickyActionBar** sets `data-action-bar`, and `globals.css` pads the
+  bottom of `<body>` (5rem plus the safe area) while one is on the page, so the
+  footer and its compliance sentence can scroll clear of it. Pages need no
+  `pb-24`. The room is only claimed where the bar shows.
+- **Fixed UI and focus.** `html` has `scroll-padding-top: 7rem` (header plus the
+  section strip) and `scroll-padding-bottom: 5.5rem` (the action bar), so Tab
+  and Shift+Tab never leave a focused control under either (WCAG 2.2 2.4.11).
+  A new sticky element taller than that raises the numbers in `globals.css`.
+- **Links are underlined at rest** (`TextLink`, `Button variant="link"`):
+  cobalt against body text is 2.7:1, so colour alone cannot mark a link.
+- **RangeInputs** accepts Arabic-Indic and Persian digits. Read the submitted
+  value with `parseWholeNumber` from `src/lib/numerals.ts`.
+- **Tabs** are the WAI-ARIA tabs pattern with a roving tabindex. In RTL
+  ArrowLeft moves to the next tab. **AnchorTabs** are links, not ARIA tabs.
+- **Directional icons** (`chevron-left/right`, `arrow-left/right`) mirror in
+  RTL; nothing else does. `Icon` does it with the `bk-mirror` class (an
+  inherited `--bk-flip` set by the nearest `dir` attribute), not with `rtl:`:
+  the `rtl:` variant also matches inside a `dir="ltr"` island of an Arabic
+  page, and rewriting it with `:dir()` does not help because the build's
+  browser targets make Lightning CSS turn `:dir()` into `:lang()`. `Pagination` keeps only the current page and
+  "of N" below `sm`, because nine 44 px targets do not fit a phone row.
+- **PriceTag** formats through `src/lib/format-money.ts` and always shows the
+  currency's full precision (`£240.00`, `¥1,500`) so a column aligns. It never
+  converts currency.
+- **CityCard** is a generated, labelled illustration ("Illustration" on its
+  face and in its `aria-label`) until real photographs exist. Its contour
+  pattern is a pure function of `seed` (use the city slug); there is no
+  `Math.random`, so server and client markup match.
+- **Focus ring.** The global `:focus-visible` rule lives in `@layer base`, so a
+  component may move the ring to a wrapper with `outline-none` (RangeInputs
+  does), coloured `outline-focus`. Do not otherwise remove it. See "Ink bands
+  and the focus ring" above for bands.
+
+### Site chrome (still on the legacy token aliases until W1)
+
 - `SiteHeader` — server component; renders the signed-in state on first
   paint. Destinations and Courses menus built from `DestinationsService`, so
   they only offer what the catalogue has. Native `<details>` menus, enhanced
-  by `NavMenus` (one open at a time, Escape and outside-click close).
+  by `NavMenus` (one open at a time, Escape and outside-click close). `Menu`
+  is the reusable form of the same behaviour; W1 migrates the header to it.
 - `SiteFooter` — site links and the compliance line, in both languages.
 - `LocaleToggle` — a form POST to `/api/v1/preferences/locale`, so it works
   without JavaScript. Labelled in the language it switches to.
 - `site-copy.ts` — header and footer strings, `Record<Locale, …>`.
-- `field.ts` — `FIELD_CLASS` and `LABEL_CLASS` for every text input, select
-  and textarea. 16px on phones, because iOS zooms on smaller fields.
 - `SignOutButton` — a POST, deliberately not a link (signing out mutates
   state; a GET that mutates can be triggered by prefetch).
+
+### Feature components
 
 `src/components/discovery/` — the school catalogue:
 `SchoolCard`, `SchoolList`, `SchoolFilterBar`, `SchoolDetailHeader`,
@@ -189,15 +375,14 @@ and applicants always see the payment-safety warning (D-0020).
 hand-written WebGL panel, dynamically imported, desktop and full-motion only,
 `aria-hidden` with no text over it).
 
-Still to build, when a real screen needs one — not speculatively: select,
-checkbox/radio styled to match (currently plain native controls with
-`accent-primary`), modal, tabs, table, toast, stepper. Build each in
-`src/components/ui/` when the need is real.
+Still to build, when a real screen needs one: a data table.
 
 ## Accessibility — requirements, not aspirations
 
 - **Focus is always visible.** `globals.css` sets a `:focus-visible` outline
-  globally. Never remove it.
+  globally (`--bk-focus`, 3:1 on every surface and on bands). Never remove it.
+- **Form control borders are 3:1** (`control-border`), and `color-scheme` is
+  `light dark` so native controls follow the theme.
 - Text contrast meets WCAG AA (4.5:1 body, 3:1 large text), enforced by
   `tests/unit/design-tokens-contrast.test.ts` in **both** colour schemes.
 - Never use colour alone to carry meaning. An application status needs a
@@ -244,7 +429,7 @@ D-0014.
 
 ## Interaction patterns
 
-- Transitions are short (150–520ms) and apply to opacity, colour and
+- Transitions are short (120–320ms) and apply to opacity, colour and
   transform only.
 - Respect `prefers-reduced-motion` — see Motion above.
 - Every destructive or state-changing action is a real mutation with a

@@ -7,7 +7,10 @@
  * - `text-base` on phones, `sm:text-sm` above. iOS Safari zooms the whole
  *   page when a field under 16px takes focus, and does not zoom back out.
  *   Several fields were 14px everywhere and did exactly that.
- * - No `outline-none`. The focus ring comes from the global `:focus-visible`
+ * - `border-control-border`, not `border-line-strong`. The border is the ONLY
+ *   thing that says "type here" (a field's fill is 1.1:1 against the page), so
+ *   it is held to 3:1 (WCAG 1.4.11). `line-strong` is decorative and is 1.5:1.
+ * - No `outline-none` on a field itself. The ring comes from the global `:focus-visible`
  *   rule in `globals.css`; the border colour change is an addition to it,
  *   not a replacement.
  *
@@ -18,9 +21,25 @@
  * both did).
  */
 export const FIELD_BASE_CLASS =
-  "border-border-subtle bg-surface text-ink placeholder-ink-muted focus:border-primary rounded-token border text-base sm:text-sm";
+  "border-control-border bg-surface text-ink placeholder:text-ink-muted focus:border-accent aria-invalid:border-danger rounded-control border text-base transition-colors duration-120 ease-standard sm:text-sm";
 
 /** The usual field: full width, standard padding. */
 export const FIELD_CLASS = `${FIELD_BASE_CLASS} w-full px-3 py-2`;
 
 export const LABEL_CLASS = "text-ink mb-1 block text-sm font-medium";
+
+/** Helper text under a field. Linked to the field by `aria-describedby`. */
+export const HINT_CLASS = "text-ink-muted mt-1 block text-sm";
+
+/**
+ * Error text under a field. Colour is never the only carrier of the error:
+ * the components that use this class put an icon and the message itself in it.
+ */
+export const ERROR_CLASS = "text-danger mt-1 flex items-start gap-1.5 text-sm";
+
+/**
+ * One checkbox or radio row. `min-h-11` makes the whole row the 44px touch
+ * target, and the row is a `<label>`, so the text is clickable too.
+ */
+export const CHOICE_ROW_CLASS =
+  "text-ink flex min-h-11 cursor-pointer items-center gap-3 text-base sm:text-sm";
