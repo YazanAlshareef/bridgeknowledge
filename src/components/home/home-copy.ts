@@ -1,3 +1,4 @@
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import type { Locale } from "@/lib/locale";
 import type { CourseType, JourneyStage } from "@/server/domain/enums";
 
@@ -22,6 +23,8 @@ export interface HomeCopy {
   eyebrow: string;
   title: string;
   lead: string;
+  /** The hero form's question: the `<legend>` of its fieldset. */
+  searchLegend: string;
   searchLabel: string;
   searchPlaceholder: string;
   destinationLabel: string;
@@ -30,6 +33,7 @@ export interface HomeCopy {
   anyCourseType: string;
   searchButton: string;
   browseAll: string;
+  helpMeChoose: string;
 
   statsLabel: string;
   statSchools: string;
@@ -45,6 +49,11 @@ export interface HomeCopy {
   destinationsLead: string;
   countriesNav: string;
   viewCountry: (country: string, count: number) => string;
+  /** "3 schools", counted correctly for the language. */
+  schoolCount: (count: number) => string;
+  /** Heading over the school rows for the chosen country. */
+  schoolsIn: (country: string) => string;
+  from: string;
 
   whyTitle: string;
   why: { title: string; body: string }[];
@@ -67,6 +76,7 @@ export const HOME_COPY = {
     eyebrow: "Bridge Knowledge",
     title: "Study English abroad, without guessing your way through it.",
     lead: "Compare English language schools, apply in a few steps, and follow every stage afterwards — from your offer to your first day of class.",
+    searchLegend: "Where do you want to study English?",
     searchLabel: "Search by school name",
     searchPlaceholder: "Part of a school's name",
     destinationLabel: "Destination",
@@ -75,6 +85,7 @@ export const HOME_COPY = {
     anyCourseType: "Any course type",
     searchButton: "Search",
     browseAll: "Browse all schools",
+    helpMeChoose: "Help me choose",
 
     statsLabel: "The catalogue today",
     statSchools: "schools listed",
@@ -104,6 +115,9 @@ export const HOME_COPY = {
     countriesNav: "Countries",
     viewCountry: (country, count) =>
       `View all ${count} ${count === 1 ? "school" : "schools"} in ${country}`,
+    schoolCount: (count) => `${count} ${count === 1 ? "school" : "schools"}`,
+    schoolsIn: (country) => `Schools in ${country}`,
+    from: "From",
 
     whyTitle: "Why Bridge Knowledge",
     why: [
@@ -206,6 +220,7 @@ export const HOME_COPY = {
     eyebrow: "بريدج نولدج",
     title: "ادرس الإنجليزي بالخارج، وأنت فاهم كل خطوة.",
     lead: "قارن بين معاهد اللغة الإنجليزية، وقدّم طلبك بخطوات بسيطة، وتابع كل مرحلة بعدها من القبول إلى أول يوم دراسة.",
+    searchLegend: "وين تبي تدرس الإنجليزي؟",
     searchLabel: "ابحث باسم المعهد",
     searchPlaceholder: "جزء من اسم المعهد",
     destinationLabel: "الوجهة",
@@ -214,6 +229,7 @@ export const HOME_COPY = {
     anyCourseType: "كل أنواع الدورات",
     searchButton: "ابحث",
     browseAll: "تصفح كل المعاهد",
+    helpMeChoose: "ساعدني أختار",
 
     statsLabel: "المتوفر في الموقع اليوم",
     // Labels, not counted nouns: "المعاهد" under any figure reads correctly,
@@ -242,6 +258,9 @@ export const HOME_COPY = {
       "اختر دولة وشوف بعض معاهدها. كل سعر معروض بالعملة اللي يتعامل فيها المعهد نفسه.",
     countriesNav: "الدول",
     viewCountry: (country, count) => `شوف كل معاهد ${country} (${count})`,
+    schoolCount: (count) => arabicCount(count, ARABIC_NOUNS.school),
+    schoolsIn: (country) => `معاهد ${country}`,
+    from: "تبدأ من",
 
     whyTitle: "ليش تختار بريدج نولدج؟",
     why: [

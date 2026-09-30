@@ -1,48 +1,54 @@
 import Link from "next/link";
 
+import { buttonClassName } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { Heading } from "@/components/ui/heading";
 import type { Locale } from "@/lib/locale";
 
 import { HOME_COPY } from "./home-copy";
 
 /**
- * The closing call to action — Masiratna's "مستقبلك يبدأ من هنا" band and
- * LSI's "Your new language awaits", in the brand colour.
+ * The closing call to action, on paper: the footer that follows is an ink
+ * band, and a second ink band right above it would read as one long block.
  *
- * Solid primary, not a gradient (`bridge-design` §6). Both links use
- * `ink-inverted` on `primary`, a pair already measured against WCAG AA in
- * both colour schemes by `tests/unit/design-tokens-contrast.test.ts`.
+ * One primary action (create an account) and one quiet alternative (browse),
+ * which is what "one accent action per screen" asks for. The buttons come from
+ * `buttonClassName`, because a link that navigates must not wrap a `<button>`.
  */
 export function ClosingCta({ locale }: { locale: Locale }) {
   const copy = HOME_COPY[locale];
 
   return (
-    <section
-      aria-labelledby="cta-heading"
-      className="bg-primary rounded-token-lg px-6 py-10 sm:px-10 sm:py-12"
-    >
-      <h2
-        id="cta-heading"
-        className="text-ink-inverted text-2xl font-bold tracking-tight sm:text-3xl"
-      >
-        {copy.ctaTitle}
-      </h2>
-      <p className="text-ink-inverted mt-3 max-w-xl text-base leading-relaxed">
-        {copy.ctaLead}
-      </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link
-          href="/register"
-          className="bg-surface-raised text-ink hover:bg-surface-muted rounded-token px-5 py-3 text-base font-semibold"
-        >
-          {copy.ctaPrimary}
-        </Link>
-        <Link
-          href="/schools"
-          className="border-ink-inverted text-ink-inverted rounded-token border px-5 py-3 text-base font-semibold hover:underline"
-        >
-          {copy.ctaSecondary}
-        </Link>
-      </div>
+    <section aria-labelledby="cta-heading">
+      <Container className="py-16 sm:py-24">
+        <div className="border-line border-t pt-12">
+          <Heading
+            level={2}
+            size="h1"
+            id="cta-heading"
+            className="text-ink max-w-xl"
+          >
+            {copy.ctaTitle}
+          </Heading>
+          <p className="text-ink-muted mt-4 max-w-xl text-base leading-relaxed">
+            {copy.ctaLead}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/register"
+              className={buttonClassName("primary", undefined, "lg")}
+            >
+              {copy.ctaPrimary}
+            </Link>
+            <Link
+              href="/schools"
+              className={buttonClassName("secondary", undefined, "lg")}
+            >
+              {copy.ctaSecondary}
+            </Link>
+          </div>
+        </div>
+      </Container>
     </section>
   );
 }

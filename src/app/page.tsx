@@ -1,16 +1,12 @@
-import Link from "next/link";
-
+import { CatalogueStrip } from "@/components/home/CatalogueStrip";
 import { ClosingCta } from "@/components/home/ClosingCta";
-import { CourseTypeGrid } from "@/components/home/CourseTypeGrid";
+import { CourseTypeList } from "@/components/home/CourseTypeList";
 import { DestinationExplorer } from "@/components/home/DestinationExplorer";
 import { Faq } from "@/components/home/Faq";
-import { HeroSearch } from "@/components/home/HeroSearch";
-import { HOME_COPY } from "@/components/home/home-copy";
+import { FinderSection } from "@/components/home/FinderSection";
+import { Hero } from "@/components/home/Hero";
 import { HowItWorks } from "@/components/home/HowItWorks";
-import { StatsRow } from "@/components/home/StatsRow";
 import { WhySection } from "@/components/home/WhySection";
-import { Container } from "@/components/ui/container";
-import { HeroVisual } from "@/components/visual/HeroVisual";
 import { currentLocale } from "@/lib/locale-server";
 import { anonymousActor } from "@/server/auth/context";
 import { DestinationsService } from "@/server/services/destinations.service";
@@ -30,13 +26,18 @@ type Props = { searchParams: Promise<{ destination?: string }> };
 /**
  * The homepage.
  *
- * Structure follows the two reference sites the design was drawn from
- * (masiratna.com and lsi.edu, see docs/DECISIONS.md D-0019): search first,
- * then entry points by course and destination, what the platform does, how
- * the journey runs, honest answers, and one closing call to action.
+ * Its job is to say what Bridge Knowledge is and who it serves, and to start
+ * discovery. Top to bottom: an ink hero that leads with the search question,
+ * the guided finder, a strip of catalogue counts, the journey on an ink band,
+ * the destination explorer, course types, why Bridge Knowledge, the FAQ and
+ * one closing call to action. Bands alternate paper and ink.
+ *
+ * A server component. The only client code on it is the guided finder (and the
+ * existing scroll reveal), and everything works without either: the hero form
+ * is a plain GET to `/schools`.
  *
  * Every figure and every option on it comes from the live catalogue. Nothing
- * on this page is invented — no counts, ratings, testimonials or logos.
+ * on this page is invented: no counts, ratings, testimonials, logos or photos.
  */
 export default async function HomePage({ searchParams }: Props) {
   const [locale, catalogue, params] = await Promise.all([
@@ -44,7 +45,6 @@ export default async function HomePage({ searchParams }: Props) {
     destinations.list(anonymousActor),
     searchParams,
   ]);
-  const copy = HOME_COPY[locale];
 
   // The explorer opens on the requested country, else the one with the most
   // schools — the fullest first impression the catalogue can honestly give.
@@ -63,81 +63,22 @@ export default async function HomePage({ searchParams }: Props) {
 
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-      {/*
-        The homepage's job is to start a search, so the search is the first
-        thing on it. The decorative panel is LAST in source order so a
-        screen reader reaches the headline and the form before it.
-      */}
-      <Container className="py-12 sm:py-16">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <div className="min-w-0">
-            <p className="text-primary text-sm font-semibold tracking-wide uppercase">
-              {copy.eyebrow}
-            </p>
-            <h1 className="text-ink mt-3 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
-              {copy.title}
-            </h1>
-            <p className="text-ink-muted mt-5 text-lg leading-relaxed">
-              {copy.lead}
-            </p>
-
-            <div className="mt-8">
-              <HeroSearch locale={locale} catalogue={catalogue} />
-            </div>
-
-            <Link
-              href="/schools"
-              className="text-primary mt-4 inline-flex items-center gap-1 text-sm font-semibold hover:underline"
-            >
-              {copy.browseAll}
-              <span aria-hidden="true" className="inline-block rtl:rotate-180">
-                →
-              </span>
-            </Link>
-          </div>
-
-          <div className="min-w-0 lg:h-full lg:min-h-[26rem]">
-            <HeroVisual />
-          </div>
-        </div>
-      </Container>
-
-      <Container className="pb-16 sm:pb-20">
-        <StatsRow locale={locale} catalogue={catalogue} />
-      </Container>
-
-      <Container className="pb-16 sm:pb-20">
-        <CourseTypeGrid locale={locale} courseTypes={catalogue.courseTypes} />
-      </Container>
-
+      <Hero locale={locale} catalogue={catalogue} />
+      <FinderSection locale={locale} catalogue={catalogue} />
+      <CatalogueStrip locale={locale} catalogue={catalogue} />
+      <HowItWorks locale={locale} />
       {selected && (
-        <div className="bg-surface-muted py-16 sm:py-20">
-          <Container>
-            <DestinationExplorer
-              locale={locale}
-              countries={catalogue.countries}
-              selected={selected}
-              schools={explorerSchools}
-            />
-          </Container>
-        </div>
+        <DestinationExplorer
+          locale={locale}
+          countries={catalogue.countries}
+          selected={selected}
+          schools={explorerSchools}
+        />
       )}
-
-      <Container className="py-16 sm:py-20">
-        <WhySection locale={locale} />
-      </Container>
-
-      <Container className="pb-16 sm:pb-20">
-        <HowItWorks locale={locale} />
-      </Container>
-
-      <Container className="pb-16 sm:pb-20">
-        <Faq locale={locale} />
-      </Container>
-
-      <Container className="pb-16 sm:pb-24">
-        <ClosingCta locale={locale} />
-      </Container>
+      <CourseTypeList locale={locale} courseTypes={catalogue.courseTypes} />
+      <WhySection locale={locale} />
+      <Faq locale={locale} />
+      <ClosingCta locale={locale} />
     </main>
   );
 }

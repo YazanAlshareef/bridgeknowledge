@@ -74,7 +74,7 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
   404 and error states. **Still open:** wiring the loading skeletons
   (`PageSkeleton`, `ResultsSkeleton`) needs a no-JavaScript-safe approach, since
   `loading.tsx` hides the page without JS and turns a `notFound()` into a 200;
-  the hero gradient and CTA slab (W3); remove legacy aliases page by page
+  (the hero gradient and CTA slab went in W3); remove legacy aliases page by page
   (finished W7). Icons: SVG (`icon.svg`), `favicon.ico` (32px) and a 180px
   `apple-icon.png`, all the same arch mark.
 - **W1 fix pass, deferred:**
@@ -98,8 +98,15 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
   stops a school or admin account being an application's student, and
   `visibleApplicationsScope` fails closed for one where `canAccessApplication`
   would allow it.
-- **W3:** decide how a CityCard reads against paper in dark mode (the band is
-  1.04:1 against paper).
+- **W3 (done):** a CityCard now carries a `band-line` hairline, so in dark mode
+  (band 1.04:1 against paper) its edge still reads.
+- **W3, open for W4:** `/schools` does not read `maxPrice`, `minDuration` or
+  `maxDuration` yet, so the guided finder's budget and length answers are in
+  the link but not applied until W4. `maxPrice` is also not unit-aware (it
+  compares against every course's `price_amount_minor`, per week or per
+  course), so "per week" is not enforced by the API.
+- **W3, for W7:** the FAQ is still on the homepage (the W3 brief) although D-0030
+  puts it on `/how-it-works`; move `Faq` when that page lands.
 - **W5:** AnchorTabs 16px gutter and an overflow cue.
 - **W9:** stronger selected-segment cue in SegmentedControl; `Menu` flip logic
   should test that the other edge fits and re-measure on resize; split the toast

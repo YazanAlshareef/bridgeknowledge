@@ -398,20 +398,30 @@ edit could drift from the audit trail in `application_status_events`),
 search — see its file comment before extending it), `journey-labels.ts`
 (stage copy, and `APPLICATION_STATUS_LABEL` for both audiences).
 
-`src/components/home/` — the homepage sections, each a server component
-taking `locale`: `HeroSearch` (GET form, works without JavaScript),
-`StatsRow` (counted, never rounded up), `CourseTypeGrid`,
-`DestinationExplorer` (country tabs are links with `aria-current`),
-`WhySection`, `HowItWorks`, `Faq` (native `<details>`), `ClosingCta`. All copy
-is in `home-copy.ts`.
+`src/components/home/` — the homepage sections (W3), each a server component
+taking `locale` except the guided finder. In page order: `Hero` (ink band, the
+one `h1`, a static `ContourPattern` backdrop) holding `HeroSearch` (a GET form
+on a light `data-surface` panel, works without JavaScript); `FinderSection`
+around `GuidedFinder` (the one client component: four questions, one at a time,
+ending in a `/schools` link built by the pure `buildFinderUrl` in
+`finder-url.ts`); `CatalogueStrip` (counted, static, `tabular-nums`, omitted
+when there are no schools); `HowItWorks` (the nine stages on an ink band);
+`DestinationExplorer` (country tabs are links with `aria-current`, city tiles
+are `CityCard`s, school rows show each school's own currency); `CourseTypeList`
+(an editorial list, not a card grid); `WhySection`; `Faq` (the shared
+`Accordion`; it moves to `/how-it-works` in W7, see D-0030); `ClosingCta`. Copy
+is in `home-copy.ts`, and the finder's in `finder-copy.ts` so the client bundle
+does not carry the rest.
+
+`src/components/ui/contour-pattern.tsx` — the topographic contours as a
+decorative SVG (`ContourPattern`), shared by `CityCard` and the hero. Pure in
+`(seed, variant)`, mirrors in RTL, for a dark surface only.
 
 `src/components/journey/MessageThread` — the applicant ↔ school thread.
 Times render on the client (the server cannot know the reader's time zone),
 and applicants always see the payment-safety warning (D-0020).
 
-`src/components/visual/` — `Reveal`, `HeroVisual` / `hero-canvas.tsx` (a
-hand-written WebGL panel, dynamically imported, desktop and full-motion only,
-`aria-hidden` with no text over it).
+`src/components/visual/` — `Reveal` only. The WebGL hero panel is gone (W3).
 
 Still to build, when a real screen needs one: a data table.
 

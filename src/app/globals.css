@@ -87,12 +87,6 @@
   --bk-duration-slow: 320ms;
   --bk-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --bk-ease-emphasised: cubic-bezier(0.3, 0, 0, 1);
-
-  /* Legacy property names, kept as references (not values) because the hero
-     WebGL panel still reads them. Removed with the legacy utility aliases. */
-  --bk-primary: var(--bk-accent);
-  --bk-primary-hover: var(--bk-accent-hover);
-  --bk-primary-subtle: var(--bk-accent-subtle);
 }
 
 @media (prefers-color-scheme: dark) {

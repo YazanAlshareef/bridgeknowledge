@@ -85,7 +85,7 @@ src/components/
   discovery/     the school catalogue (SchoolCard, SchoolFilterBar, ...)
   auth/          AuthForm
   journey/       JourneyTimeline, FlightBookingDemo
-  visual/        Reveal, HeroVisual (WebGL hero)
+  visual/        Reveal
 ```
 
 **Architecture:** plain React function components, no class components, no
@@ -140,10 +140,10 @@ copy-pasted `SchoolCard` — see the "no cookie-cutter card grid" rule in
   motion beyond what CSS transitions can express reasonably, that is a
   decision to evaluate (framer-motion, GSAP, …), not an assumption — record
   the trade-off (bundle cost vs. expressiveness) if one gets added.
-- **No 3D/canvas library.** The one WebGL surface (`hero-canvas.tsx`) is
-  hand-written GLSL, deliberately not three.js — see its file comment for
-  the bundle-size reasoning. Do not add three.js for a second decorative
-  panel without re-deriving that trade-off for the new case.
+- **No 3D/canvas library.** The homepage hero's WebGL panel was removed in
+  W3 and replaced by a static SVG contour drawing (`ContourPattern`). Do not
+  add three.js or a canvas for a decorative panel without recording the
+  bundle-size trade-off as a decision.
 
 ---
 

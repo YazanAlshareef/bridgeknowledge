@@ -1,7 +1,13 @@
 import Link from "next/link";
 
-import { SchoolCard } from "@/components/discovery/SchoolCard";
+import { PriceList } from "@/components/discovery/price-list";
 import { MetaLine } from "@/components/discovery/meta-line";
+import { CityCard } from "@/components/ui/city-card";
+import { Container } from "@/components/ui/container";
+import { Heading } from "@/components/ui/heading";
+import { Icon } from "@/components/ui/icon";
+import { TextLink } from "@/components/ui/text-link";
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 import type { CountryOption } from "@/server/services/destinations.types";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
@@ -9,8 +15,11 @@ import type { SchoolSearchResult } from "@/server/services/school-search.types";
 import { HOME_COPY } from "./home-copy";
 import { SectionHeading } from "./section-heading";
 
+/** How many city tiles to show for one country. The rest are one click away. */
+const MAX_CITY_TILES = 6;
+
 /**
- * Country tabs over real school cards — LSI's destination explorer.
+ * Country tabs over generated city cards and a short list of real schools.
  *
  * The "tabs" are links (`/?destination=gb#destinations`), not a client-side
  * widget: the chosen country lives in the URL, so it works without
@@ -18,9 +27,11 @@ import { SectionHeading } from "./section-heading";
  * navigation rather than an ARIA tablist, so the selected one is marked with
  * `aria-current`, which is what a link-based switcher should use.
  *
- * Prices on the cards are the schools' real lowest published prices, one line
- * per billing currency, never converted (D-0014) — LSI's "Courses from €420",
- * made honest across currencies.
+ * City tiles are CityCards: a generated contour drawing with the city's name,
+ * labelled "Illustration" on its face. They are the page's imagery until real
+ * photographs exist (D-0030), and each is a link to that city's schools. The
+ * school rows are the schools' real lowest published prices, one line per
+ * billing currency, never converted (D-0014).
  */
 export function DestinationExplorer({
   locale,
@@ -38,71 +49,128 @@ export function DestinationExplorer({
   const countryName = (c: CountryOption) =>
     isAr ? (c.nameAr ?? c.nameEn) : c.nameEn;
 
+  const cities = [...selected.cities]
+    .sort(
+      (a, b) => b.schoolCount - a.schoolCount || a.slug.localeCompare(b.slug),
+    )
+    .slice(0, MAX_CITY_TILES);
+
   return (
     <section id="destinations" aria-labelledby="destinations-heading">
-      <SectionHeading
-        id="destinations-heading"
-        title={copy.destinationsTitle}
-        lead={copy.destinationsLead}
-      />
+      <Container className="py-16 sm:py-24">
+        <SectionHeading
+          id="destinations-heading"
+          title={copy.destinationsTitle}
+          lead={copy.destinationsLead}
+        />
 
-      <nav aria-label={copy.countriesNav} className="mt-6">
-        <ul className="flex flex-wrap gap-2">
-          {countries.map((country) => {
-            const isSelected = country.code === selected.code;
-            return (
-              <li key={country.code}>
-                <Link
-                  href={`/?destination=${country.code}#destinations`}
-                  scroll={false}
-                  aria-current={isSelected ? "true" : undefined}
-                  className={
-                    isSelected
-                      ? "bg-primary text-ink-inverted rounded-token border-primary inline-flex items-center gap-2 border px-4 py-2 text-sm font-semibold"
-                      : "border-border-subtle text-ink hover:border-primary rounded-token inline-flex items-center gap-2 border px-4 py-2 text-sm font-medium"
-                  }
-                >
-                  {countryName(country)}
-                  <span
-                    className={
+        <nav aria-label={copy.countriesNav} className="mt-8">
+          <ul className="flex flex-wrap gap-2">
+            {countries.map((country) => {
+              const isSelected = country.code === selected.code;
+              return (
+                <li key={country.code}>
+                  <Link
+                    href={`/?destination=${country.code}#destinations`}
+                    scroll={false}
+                    aria-current={isSelected ? "true" : undefined}
+                    className={cn(
+                      "rounded-full border px-4 py-2 text-sm font-medium",
+                      "ease-standard inline-flex min-h-11 items-center gap-2 transition-colors duration-120",
                       isSelected
-                        ? "text-ink-inverted text-xs tabular-nums"
-                        : "text-ink-muted text-xs tabular-nums"
-                    }
+                        ? "border-ink bg-ink text-paper"
+                        : "border-line-strong text-ink hover:border-ink",
+                    )}
                   >
-                    {country.schoolCount}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+                    {countryName(country)}
+                    <span
+                      className={cn(
+                        "text-xs tabular-nums",
+                        isSelected ? "text-paper" : "text-ink-muted",
+                      )}
+                    >
+                      {country.schoolCount}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
-      <MetaLine
-        className="text-ink-muted mt-5 text-sm"
-        items={selected.cities.map((city) =>
-          isAr ? (city.nameAr ?? city.nameEn) : city.nameEn,
+        {cities.length > 0 && (
+          <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3">
+            {cities.map((city) => {
+              const name = isAr ? (city.nameAr ?? city.nameEn) : city.nameEn;
+              return (
+                <li key={city.id} className="min-w-0">
+                  <Link
+                    href={`/schools?country=${selected.code}&city=${city.slug}`}
+                    className="group block"
+                  >
+                    <CityCard
+                      cityName={name}
+                      countryName={countryName(selected)}
+                      locale={locale}
+                      seed={city.slug}
+                    />
+                    <span className="text-ink group-hover:text-accent mt-3 flex items-center justify-between gap-3 text-sm font-medium">
+                      <span>{copy.schoolCount(city.schoolCount)}</span>
+                      <Icon name="arrow-right" size={18} />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         )}
-      />
 
-      <ul className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {schools.map((school) => (
-          <li key={school.id} className="flex">
-            <SchoolCard school={school} locale={locale} className="w-full" />
-          </li>
-        ))}
-      </ul>
+        {schools.length > 0 && (
+          <div className="mt-14">
+            <Heading level={3} size="h3" className="text-ink">
+              {copy.schoolsIn(countryName(selected))}
+            </Heading>
+            <ul className="border-line mt-4 border-t">
+              {schools.map((school) => (
+                <li
+                  key={school.id}
+                  className="border-line flex flex-wrap items-start justify-between gap-x-8 gap-y-2 border-b py-5"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={`/schools/${school.slug}`}
+                      className="text-ink hover:text-accent text-lg font-semibold"
+                    >
+                      <bdi>{school.name}</bdi>
+                    </Link>
+                    <MetaLine
+                      className="mt-1"
+                      items={[
+                        isAr
+                          ? (school.city.nameAr ?? school.city.nameEn)
+                          : school.city.nameEn,
+                        countryName(selected),
+                      ]}
+                    />
+                  </div>
+                  <div className="shrink-0">
+                    <span className="text-ink-muted block text-sm">
+                      {copy.from}
+                    </span>
+                    <PriceList prices={school.prices} locale={locale} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-      <Link
-        href={`/schools?country=${selected.code}`}
-        className="text-primary mt-6 inline-flex items-center gap-1 text-sm font-semibold hover:underline"
-      >
-        {copy.viewCountry(countryName(selected), selected.schoolCount)}
-        <span aria-hidden="true" className="inline-block rtl:rotate-180">
-          →
-        </span>
-      </Link>
+        <p className="mt-8">
+          <TextLink href={`/schools?country=${selected.code}`}>
+            {copy.viewCountry(countryName(selected), selected.schoolCount)}
+          </TextLink>
+        </p>
+      </Container>
     </section>
   );
 }
