@@ -14,6 +14,7 @@ import {
 } from "@/server/db/schema";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 import type {
+  CourseDetailResult,
   SchoolDetailResult,
   SchoolSearchResult,
 } from "@/server/services/school-search.types";
@@ -53,6 +54,18 @@ const REQUIRED_SEARCH_KEYS: Record<keyof SchoolSearchResult, true> = {
   activeCourseCount: true,
   coverImageUrl: true,
   coverImageAlt: true,
+  courseTypes: true,
+  lessonsPerWeek: true,
+  minEntryLevel: true,
+  ageRange: true,
+  weeks: true,
+};
+
+const REQUIRED_COURSE_DETAIL_KEYS: Record<keyof CourseDetailResult, true> = {
+  course: true,
+  school: true,
+  accommodations: true,
+  otherCourses: true,
 };
 
 const REQUIRED_DETAIL_KEYS: Record<keyof SchoolDetailResult, true> = {
@@ -200,6 +213,22 @@ describe("school search response contract", () => {
     expect(Object.keys(detail).sort()).toEqual(
       Object.keys(REQUIRED_DETAIL_KEYS).sort(),
     );
+  });
+
+  it("returns every key the course detail result type promises", async () => {
+    const detail = await service.getCourse(
+      anonymousActor,
+      fixture.schoolSlug,
+      "bk-contract-course-gbp",
+    );
+
+    expect(Object.keys(detail).sort()).toEqual(
+      Object.keys(REQUIRED_COURSE_DETAIL_KEYS).sort(),
+    );
+    // The sibling list, not this course: the SAR course is the other one.
+    expect(detail.otherCourses.map((c) => c.slug)).toEqual([
+      "bk-contract-course-sar",
+    ]);
   });
 
   it("never exposes a single cross-currency price field", async () => {

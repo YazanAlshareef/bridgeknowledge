@@ -158,9 +158,11 @@ test.describe("header", () => {
     expect(box!.y).toBeGreaterThanOrEqual(63);
     expect(box!.height).toBeGreaterThan(PHONE.height - 80);
     // The page behind does not scroll while it is open.
-    expect(
-      await page.evaluate(() => document.documentElement.style.overflow),
-    ).toBe("hidden");
+    // `toggle` fires as a queued task after the panel opens, so poll rather
+    // than read once.
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.style.overflow))
+      .toBe("hidden");
     // Rows are thumb-sized.
     const row = await panel
       .getByRole("link", { name: "Find a school" })
@@ -170,9 +172,9 @@ test.describe("header", () => {
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(button).toBeFocused();
-    expect(
-      await page.evaluate(() => document.documentElement.style.overflow),
-    ).toBe("");
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.style.overflow))
+      .toBe("");
     await page.context().close();
   });
 
@@ -212,7 +214,7 @@ test.describe("header", () => {
     await page.locator('header a[href="/"]').first().dispatchEvent("click");
     await expect(page).toHaveURL(/\/$/);
     await expect(menu).toHaveCount(0);
-    expect(await locked()).toBe("");
+    await expect.poll(locked).toBe("");
 
     await button.click();
     await expect(menu).toHaveCount(1);
@@ -221,7 +223,7 @@ test.describe("header", () => {
       .dispatchEvent("click");
     await expect(page).toHaveURL(/\/compare$/);
     await expect(menu).toHaveCount(0);
-    expect(await locked()).toBe("");
+    await expect.poll(locked).toBe("");
 
     // And a press anywhere outside the panel closes it, as it does a Menu.
     await button.click();
@@ -231,7 +233,7 @@ test.describe("header", () => {
       .first()
       .dispatchEvent("pointerdown");
     await expect(menu).toHaveCount(0);
-    expect(await locked()).toBe("");
+    await expect.poll(locked).toBe("");
     await page.context().close();
   });
 

@@ -57,6 +57,7 @@ describe("filter bar values are accepted by the search API", () => {
       "currency",
       "minDuration",
       "maxDuration",
+      "level",
       "sort",
     ]);
 

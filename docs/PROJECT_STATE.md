@@ -60,6 +60,7 @@ Every capability a page has is also here, so a mobile app can use it.
 | `auth/logout-all`                            | POST                |
 | `auth/me`                                    | GET                 |
 | `schools`, `schools/[slug]`                  | GET                 |
+| `schools/[slug]/courses/[courseSlug]`        | GET                 |
 | `destinations`                               | GET                 |
 | `shortlist`                                  | GET, POST           |
 | `shortlist/[id]`                             | DELETE              |

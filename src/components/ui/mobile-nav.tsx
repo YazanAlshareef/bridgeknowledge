@@ -65,14 +65,18 @@ export function MobileNav({
     const root = document.documentElement;
     const desktop = window.matchMedia(DESKTOP);
 
+    const sync = () => {
+      root.style.overflow = details.open ? "hidden" : "";
+    };
+
     const close = (refocus: boolean) => {
       if (!details.open) return;
       details.open = false;
+      // The browser fires `toggle` as a QUEUED task after `open` changes, so
+      // relying on it alone leaves the scroll lock on for a moment after the
+      // panel is gone. Lift it now; the later `toggle` is then a no-op.
+      sync();
       if (refocus) details.querySelector("summary")?.focus();
-    };
-
-    const sync = () => {
-      root.style.overflow = details.open ? "hidden" : "";
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close(true);

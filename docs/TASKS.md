@@ -90,6 +90,8 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     the SSR response and its status untouched; a page-local `<Suspense>` placed
     after the `notFound()` checks is the other safe option (JS-on users only).
     Then wire `PageSkeleton` / `ResultsSkeleton` to it.
+- **W2 review, deferred to W4:** `search-controls.tsx` drops level, price and
+  duration when another filter changes; removed in W4.
 - **Application access rule (authz review):** consider a database check that
   `applications.student_user_id` is a student or parent role
   account (a trigger, since it crosses a table). Today only the service layer

@@ -41,6 +41,11 @@ const school: SchoolSearchResult = {
   activeCourseCount: 3,
   coverImageUrl: null,
   coverImageAlt: null,
+  courseTypes: ["general_english"],
+  lessonsPerWeek: { min: 15, max: 20 },
+  minEntryLevel: "A2",
+  ageRange: { min: 16, max: null },
+  weeks: { min: 2, max: null },
 };
 
 describe("SchoolCard rendering", () => {
