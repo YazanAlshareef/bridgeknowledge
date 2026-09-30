@@ -142,6 +142,16 @@ const SAMPLE = {
       action: "Clear filters",
     },
     loading: "Loading",
+    ui: {
+      disabled: "Disabled",
+      retry: "Retry",
+      search: "Search",
+      back: "Back",
+      continue: "Continue",
+      save: "Save",
+      close: "Close",
+      linkButton: "Link styled as button",
+    },
     link: "Read the guide",
     external: "Partner site",
     cities: [
@@ -153,9 +163,9 @@ const SAMPLE = {
   },
   ar: {
     tagline: "ادرس الإنجليزية في الخارج",
-    lead: "قارن بين المدارس والدورات والسكن، ثم قدّم من مكان واحد.",
-    body: "تساعدك جسر المعرفة في العثور على مدارس اللغة الإنجليزية ومقارنتها. لا نصدر تأشيرات ولا موافقات.",
-    small: "الاعتمادات كما أوردتها المدرسة.",
+    lead: "قارن بين المعاهد والدورات والسكن، وقدّم طلبك من مكان واحد.",
+    body: "بريدج نولدج منصة تساعدك تلقى معاهد اللغة الإنجليزية وتقارن بينها. ما نصدر تأشيرات ولا موافقات.",
+    small: "الاعتمادات كما ذكرها المعهد.",
     eyebrow: "عنوان صغير",
     name: "الاسم الكامل",
     hint: "كما يظهر في جواز سفرك.",
@@ -175,35 +185,45 @@ const SAMPLE = {
     price: "السعر",
     weeks: "الأسابيع",
     weeksSuffix: "أسبوع",
-    badge: ["محايد", "مميز", "نجاح", "تنبيه", "خطأ"],
-    cardTitle: "بطاقة مدرسة",
-    cardBody: "البطاقة الثابتة تفصلها خطوط رفيعة لا ظل.",
+    badge: ["عادي", "معلومة", "نجاح", "تنبيه", "خطأ"],
+    cardTitle: "بطاقة معهد",
+    cardBody: "البطاقة الثابتة يفصلها خط رفيع، بدون ظل.",
     cardLink: "بطاقة تفاعلية",
-    metaLine: ["لندن", "المملكة المتحدة", "تأسست 1998"],
+    metaLine: ["لندن", "المملكة المتحدة", "تأسس عام 1998"],
     facts: [
       ["مدة الدورة", "من أسبوع إلى 48 أسبوعًا"],
       ["الحصص أسبوعيًا", "20"],
       ["الحد الأدنى للعمر", "16"],
       ["مواعيد البدء", "كل يوم اثنين"],
     ],
-    crumbs: ["الرئيسية", "المدارس", "لندن", "مدرسة تجريبية"],
+    crumbs: ["الرئيسية", "المعاهد", "لندن", "معهد تجريبي"],
     steps: [
-      ["اختر", "قارن بين المدارس"],
+      ["اختر", "قارن بين المعاهد"],
       ["قدّم", "أرسل بياناتك"],
-      ["أكّد", "انتظر ردّ المدرسة"],
-      ["سافر", "ابدأ الدراسة"],
+      ["أكّد", "انتظر ردّ المعهد"],
+      ["الوصول", "ابدأ الدراسة"],
     ],
     accordion: [
-      ["ما رقاقة الفلتر؟", "زر على شكل حبة يفعّل فلترًا أو يلغيه."],
-      ["هل تُفتح وحدها؟", "لا. تُفتح الصفوف وتُغلق باستقلال."],
-      ["هل يُفتح صف واحد فقط؟", "نعم، عندما يكون للمجموعة اسم."],
+      ["ما هو زر الفلتر؟", "زر بشكل حبة يشغّل فلتر أو يطفيه."],
+      ["هل تنفتح لحالها؟", "لا. كل صف ينفتح وينقفل لحاله."],
+      ["هل ينفتح صف واحد بس؟", "نعم، لما يكون للمجموعة اسم."],
     ],
     empty: {
-      title: "لا توجد مدارس مطابقة بعد",
-      description: "جرّب إزالة أحد الفلاتر.",
-      action: "مسح الفلاتر",
+      title: "ما فيه معاهد مطابقة للحين",
+      description: "جرّب تشيل أحد الفلاتر.",
+      action: "امسح الفلاتر",
     },
     loading: "جارٍ التحميل",
+    ui: {
+      disabled: "معطّل",
+      retry: "إعادة المحاولة",
+      search: "بحث",
+      back: "رجوع",
+      continue: "متابعة",
+      save: "حفظ",
+      close: "إغلاق",
+      linkButton: "رابط بشكل زر",
+    },
     link: "اقرأ الدليل",
     external: "موقع الشريك",
     cities: [
@@ -219,11 +239,14 @@ function Section({
   id,
   title,
   note,
+  sample = false,
   children,
 }: {
   id: string;
   title: string;
   note?: string;
+  /** The section shows invented example content; say so, visibly. */
+  sample?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -237,6 +260,12 @@ function Section({
         <Heading level={2} id={`${id}-heading`}>
           {title}
         </Heading>
+        {sample && (
+          <p className="text-ink-muted mt-2 text-sm font-medium">
+            Sample data: invented for this page, not a real school, price or
+            date.
+          </p>
+        )}
         {note && (
           <p dir="auto" className="text-ink-muted mt-2 max-w-prose text-sm">
             {note}
@@ -310,7 +339,7 @@ export default async function DesignSystemPage() {
         className="mt-6"
       />
 
-      <Container className="pb-24">
+      <Container className="pb-12">
         <Section id="colour" title="Colour" note={t.colourNote}>
           <ColourSwatches />
         </Section>
@@ -455,7 +484,7 @@ export default async function DesignSystemPage() {
                 <div
                   key={dir}
                   dir={dir}
-                  className="border-line bg-surface rounded-card flex items-center gap-4 border p-4"
+                  className="border-line bg-surface rounded-card flex flex-wrap items-center gap-x-4 gap-y-3 border p-4"
                 >
                   <span className="text-ink-muted w-8 text-xs">{dir}</span>
                   {[...DIRECTIONAL].map((name) => (
@@ -484,34 +513,42 @@ export default async function DesignSystemPage() {
                     </Button>
                   ))}
                   <Button variant={variant} disabled>
-                    Disabled
+                    {t.ui.disabled}
                   </Button>
                   <Button variant={variant} loading>
-                    Loading
+                    {t.loading}
                   </Button>
                 </div>
               </Sub>
             ))}
             <Sub title="With icons (arrow mirrors in RTL)">
               <div className="flex flex-wrap items-center gap-3">
-                <Button iconStart="search">Search</Button>
+                <Button iconStart="search">{t.ui.search}</Button>
                 <Button variant="secondary" iconEnd="arrow-right">
-                  Continue
+                  {t.ui.continue}
                 </Button>
                 <Button variant="ghost" iconStart="arrow-left">
-                  Back
+                  {t.ui.back}
                 </Button>
                 <a href="#buttons" className={buttonClassName("secondary")}>
-                  Link styled as button
+                  {t.ui.linkButton}
                 </a>
               </div>
             </Sub>
             <Sub title="Icon buttons">
               <div className="flex flex-wrap items-center gap-3">
-                <IconButton icon="heart" label="Save" />
-                <IconButton icon="heart" label="Save" variant="secondary" />
-                <IconButton icon="search" label="Search" variant="primary" />
-                <IconButton icon="x" label="Close" size="sm" />
+                <IconButton icon="heart" label={t.ui.save} />
+                <IconButton
+                  icon="heart"
+                  label={t.ui.save}
+                  variant="secondary"
+                />
+                <IconButton
+                  icon="search"
+                  label={t.ui.search}
+                  variant="primary"
+                />
+                <IconButton icon="x" label={t.ui.close} size="sm" />
               </div>
             </Sub>
           </div>
@@ -545,7 +582,7 @@ export default async function DesignSystemPage() {
             <div>
               <Checkbox label={t.agree} name="ds-agree" />
               <Checkbox label={t.receive} name="ds-receive" defaultChecked />
-              <Checkbox label="Disabled" name="ds-disabled" disabled />
+              <Checkbox label={t.ui.disabled} name="ds-disabled" disabled />
             </div>
             <SegmentedControl
               name="ds-sort"
@@ -602,7 +639,7 @@ export default async function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="cards" title="Cards">
+        <Section id="cards" title="Cards" sample>
           <div className="grid gap-4 md:grid-cols-2">
             <Card as="article" className="p-6">
               <Heading level={3}>{t.cardTitle}</Heading>
@@ -629,7 +666,7 @@ export default async function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="facts" title="Fact list">
+        <Section id="facts" title="Fact list" sample>
           <FactList
             items={t.facts.map(([label, value]) => ({ label, value }))}
           />
@@ -638,6 +675,7 @@ export default async function DesignSystemPage() {
         <Section
           id="price"
           title="Price"
+          sample
           note="Integer minor units and an ISO code, formatted by Intl. Never converted."
         >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -704,7 +742,11 @@ export default async function DesignSystemPage() {
           />
         </Section>
 
-        <Section id="navigation" title="Breadcrumbs, pagination, stepper">
+        <Section
+          id="navigation"
+          title="Breadcrumbs, pagination, stepper"
+          sample
+        >
           <Sub title="Breadcrumbs">
             <Breadcrumbs
               locale={locale}
@@ -802,7 +844,7 @@ export default async function DesignSystemPage() {
           <ErrorState
             locale={locale}
             headingLevel={3}
-            action={<Button variant="secondary">Retry</Button>}
+            action={<Button variant="secondary">{t.ui.retry}</Button>}
           />
         </Section>
 
@@ -827,6 +869,7 @@ export default async function DesignSystemPage() {
         <Section
           id="rtl"
           title="RTL check"
+          sample
           note="Forced right-to-left with Arabic copy, whatever the page language. Chevrons and arrows must mirror; clocks and ticks must not."
         >
           <RtlBlock />
@@ -917,7 +960,9 @@ function MotionDemo() {
   return (
     <button
       type="button"
-      className="group border-line-strong bg-surface rounded-card block w-full max-w-md space-y-3 border p-4 text-start"
+      aria-label="Motion demo: hover or focus to run"
+      lang="en"
+      className="group border-control-border bg-surface rounded-card block w-full max-w-md space-y-3 border p-4 text-start"
     >
       {rows.map(([label, classes]) => (
         <span key={label} className="block">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -36,7 +36,7 @@ const COPY: Record<
     toastLabels: { neutral: string; success: string; danger: string };
     tabsLabel: string;
     tabs: [string, string, string];
-    tabPanels: [string, string, string];
+    tabPanels: [ReactNode, ReactNode, ReactNode];
     selected: string;
     showBar: string;
     hideBar: string;
@@ -47,7 +47,7 @@ const COPY: Record<
 > = {
   en: {
     openDialog: "Open dialog",
-    dialogTitle: "Remove from shortlist?",
+    dialogTitle: "Remove from saved schools?",
     dialogBody: "The school stays in the catalogue. You can save it again.",
     cancel: "Cancel",
     confirm: "Remove",
@@ -60,7 +60,7 @@ const COPY: Record<
     menuItems: ["Account", "Sign out"],
     toasts: {
       neutral: "Preference saved.",
-      success: "Saved to your shortlist.",
+      success: "School saved.",
       danger: "Could not save. Try again.",
     },
     toastLabels: { neutral: "Neutral", success: "Success", danger: "Danger" },
@@ -80,35 +80,38 @@ const COPY: Record<
   },
   ar: {
     openDialog: "افتح النافذة",
-    dialogTitle: "إزالة من القائمة المختصرة؟",
-    dialogBody: "تبقى المدرسة في الدليل. يمكنك حفظها مرة أخرى.",
+    dialogTitle: "إزالة من المعاهد المحفوظة؟",
+    dialogBody: "يبقى المعهد في الدليل. تقدر تحفظه مرة ثانية.",
     cancel: "إلغاء",
     confirm: "إزالة",
     openSheet: "افتح اللوحة",
-    sheetTitle: "التصفية",
+    sheetTitle: "الفلاتر",
     sheetBody:
-      "اللوحة تحمل مهمة أطول: مجموعة فلاتر أو نموذج قصير. يمرّر المحتوى بينما يبقى الرأس والإجراء ظاهرين.",
+      "اللوحة للمهام الأطول، مثل مجموعة فلاتر أو نموذج قصير. المحتوى يتمرّر ويبقى الرأس والزر ظاهرين.",
     sheetFooter: "اعرض النتائج",
     menuTrigger: "القائمة",
     menuItems: ["الحساب", "تسجيل الخروج"],
     toasts: {
       neutral: "تم حفظ التفضيل.",
-      success: "تم الحفظ في قائمتك المختصرة.",
-      danger: "تعذّر الحفظ. حاول مرة أخرى.",
+      success: "تم حفظ المعهد.",
+      danger: "ما انحفظ. جرّب مرة ثانية.",
     },
     toastLabels: { neutral: "محايد", success: "نجاح", danger: "خطأ" },
     tabsLabel: "تبويبات تجريبية",
     tabs: ["نظرة عامة", "الدورات", "السكن"],
     tabPanels: [
       "لوحة النظرة العامة. تنقّل بين التبويبات بالأسهم.",
-      "لوحة الدورات. تنقلك Home وEnd إلى أول تبويب وآخره.",
+      <>
+        لوحة الدورات. مفتاحا <bdi>Home</bdi> و<bdi>End</bdi> ينقلانك إلى أول
+        تبويب وآخره.
+      </>,
       "لوحة السكن. في العربية تتبع الأسهم اتجاه القراءة.",
     ],
     selected: "التبويب المحدد",
     showBar: "أظهر الشريط الثابت",
     hideBar: "أخفِ الشريط الثابت",
     barAction: "ابدأ الطلب",
-    barNote: "يثبت أسفل الشاشة على الهاتف.",
+    barNote: "يثبت في أسفل الشاشة على الجوال.",
     fieldLabel: "الاسم",
   },
 };
@@ -132,7 +135,7 @@ export function TabsDemo({ locale }: { locale: Locale }) {
         }))}
       />
       <p className="text-ink-muted mt-4 text-sm" data-testid="tabs-value">
-        {copy.selected}: {value}
+        {copy.selected}: <bdi>{value}</bdi>
       </p>
     </div>
   );
@@ -172,7 +175,7 @@ function OverlayDemosInner({ locale }: { locale: Locale }) {
         </Button>
         <Menu
           trigger={copy.menuTrigger}
-          className="border-line-strong rounded-control border"
+          className="border-control-border rounded-control border"
         >
           <MenuLink href="#overlays">{copy.menuItems[0]}</MenuLink>
           <MenuButton onClick={() => toast({ message: copy.toasts.neutral })}>
