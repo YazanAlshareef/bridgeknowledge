@@ -35,6 +35,7 @@ const catalogue: SiteHeaderViewProps["catalogue"] = {
       nameEn: "United Kingdom",
       nameAr: "المملكة المتحدة",
       schoolCount: 3,
+      currencies: ["GBP"],
       cities: [
         {
           id: "c1",

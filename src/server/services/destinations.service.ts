@@ -86,6 +86,7 @@ export class DestinationsService {
         slug: row.countrySlug,
         schoolCount: 0,
         cities: [] as CityOption[],
+        currencies: [] as string[],
       };
 
       country.cities.push({
@@ -102,19 +103,36 @@ export class DestinationsService {
 
     const publishedCourse = and(eq(courses.status, PUBLISHED), listableSchool);
 
-    const [currencyRows, courseTypeRows] = await Promise.all([
-      db()
-        .selectDistinct({ currency: courses.priceCurrency })
-        .from(courses)
-        .innerJoin(schools, eq(courses.schoolId, schools.id))
-        .where(publishedCourse)
-        .orderBy(asc(courses.priceCurrency)),
-      db()
-        .selectDistinct({ courseType: courses.courseType })
-        .from(courses)
-        .innerJoin(schools, eq(courses.schoolId, schools.id))
-        .where(publishedCourse),
-    ]);
+    const [currencyRows, courseTypeRows, countryCurrencyRows] =
+      await Promise.all([
+        db()
+          .selectDistinct({ currency: courses.priceCurrency })
+          .from(courses)
+          .innerJoin(schools, eq(courses.schoolId, schools.id))
+          .where(publishedCourse)
+          .orderBy(asc(courses.priceCurrency)),
+        db()
+          .selectDistinct({ courseType: courses.courseType })
+          .from(courses)
+          .innerJoin(schools, eq(courses.schoolId, schools.id))
+          .where(publishedCourse),
+        // Which currencies each country's schools bill in, on the same
+        // "published course of a listable school" rule as everything above.
+        db()
+          .selectDistinct({
+            countryCode: cities.countryCode,
+            currency: courses.priceCurrency,
+          })
+          .from(courses)
+          .innerJoin(schools, eq(courses.schoolId, schools.id))
+          .innerJoin(cities, eq(schools.cityId, cities.id))
+          .where(publishedCourse)
+          .orderBy(asc(cities.countryCode), asc(courses.priceCurrency)),
+      ]);
+
+    for (const row of countryCurrencyRows) {
+      byCountry.get(row.countryCode)?.currencies.push(row.currency);
+    }
 
     // Kept in `COURSE_TYPES` order rather than alphabetical, so a menu reads
     // General → Intensive → … the way the enum was deliberately ordered.

@@ -125,3 +125,34 @@ export function buildFinderUrl(answers: FinderAnswers): string {
   const query = params.toString();
   return query ? `/schools?${query}` : "/schools";
 }
+
+export type FinderStepKey = "goal" | "destination" | "budget" | "length";
+
+/**
+ * The questions the finder asks, in order, for a catalogue: one with no course
+ * types has no goal question, and so on; length is always asked. The section
+ * heading and the finder both count from this, so "four questions" is never
+ * written where there are three.
+ */
+export function finderStepKeys(options: {
+  courseTypes: number;
+  countries: number;
+  currencies: number;
+}): FinderStepKey[] {
+  return [
+    ...(options.courseTypes > 0 ? (["goal"] as const) : []),
+    ...(options.countries > 0 ? (["destination"] as const) : []),
+    ...(options.currencies > 0 ? (["budget"] as const) : []),
+    "length",
+  ];
+}
+
+/**
+ * The currency to start the budget question on. A budget with no currency is
+ * refused by the search API, and a currency the chosen country's schools do not
+ * bill in returns nothing, so the default comes from the country: its first
+ * billing currency, or "" (the person must choose) when no country is chosen.
+ */
+export function defaultCurrency(countryCurrencies: readonly string[]): string {
+  return countryCurrencies[0] ?? "";
+}

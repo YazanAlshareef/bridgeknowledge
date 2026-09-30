@@ -1,4 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** The guided finder's form, named by its (question-counted) heading. */
+const finderForm = (page: Page) =>
+  page.getByRole("form", { name: /^Narrow the list in \w+ questions$/ });
+const AMOUNT_LABEL = /Most you.d pay per week/;
 
 test.describe("public homepage", () => {
   test("renders the value proposition and journey stages", async ({ page }) => {
@@ -190,6 +195,7 @@ test.describe("public homepage", () => {
 
   test("opens the destination explorer on a chosen country", async ({
     page,
+    request,
   }) => {
     await page.goto("/");
 
@@ -198,7 +204,8 @@ test.describe("public homepage", () => {
     });
     const countries = explorer.getByRole("navigation", { name: "Countries" });
     const second = countries.getByRole("link").nth(1);
-    const name = (await second.innerText()).replace(/\s*\d+\s*$/, "");
+    const { data } = await (await request.get("/api/v1/destinations")).json();
+    const name: string = data.countries[1].nameEn;
 
     await second.click();
     await expect(page).toHaveURL(/\?destination=[a-z]{2}#destinations$/);
@@ -349,8 +356,17 @@ test.describe("public homepage", () => {
   }) => {
     const { data } = await (await request.get("/api/v1/destinations")).json();
     const courseType: string = data.courseTypes[0];
-    const country: string = data.countries[0].code;
-    const currency: string = data.currencies[0];
+    // A country whose billing currency is NOT the alphabetically first one in
+    // the catalogue: the case that once defaulted to the wrong currency and
+    // landed on "No schools found".
+    const country = data.countries.find(
+      (c: { currencies: string[] }) => c.currencies[0] !== data.currencies[0],
+    );
+    expect(
+      country,
+      "the seed has a country not billing in currencies[0]",
+    ).toBeTruthy();
+    const currency: string = country.currencies[0];
     // The amount in the currency's own minor unit: 300 major units.
     const exponent = new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -363,9 +379,7 @@ test.describe("public homepage", () => {
     await page.getByRole("link", { name: "Help me choose" }).click();
     await expect(page).toHaveURL(/#finder$/);
 
-    const finder = page.getByRole("form", {
-      name: "Get your best-fit options in 30 seconds",
-    });
+    const finder = finderForm(page);
     const choose = (value: string) =>
       finder
         .locator("label")
@@ -386,50 +400,133 @@ test.describe("public homepage", () => {
     await expect(
       finder.getByRole("radio", { name: "Not sure yet" }),
     ).toBeFocused();
-    await choose(country);
+    await choose(country.code);
     await next.click();
 
     await expect(
       finder.getByRole("group", { name: "What is your budget per week?" }),
     ).toBeVisible();
-    await finder.getByLabel("Currency").selectOption(currency);
-    // A fraction is refused, with a reason, and does not advance.
-    await finder.getByLabel("Most per week").fill("300.5");
-    await expect(finder.getByText(/whole number/)).toBeVisible();
+    // The currency was defaulted from the country, not left on the first one.
+    const currencySelect = finder.getByLabel("Currency");
+    await expect(currencySelect).toHaveValue(currency);
+    const amount = finder.getByLabel(AMOUNT_LABEL);
+    // A fraction is refused, with a reason, and does not advance...
+    await amount.fill("300.5");
     await next.click();
+    await expect(finder.getByText(/whole number/)).toBeVisible();
     await expect(
       finder.getByRole("group", { name: "What is your budget per week?" }),
     ).toBeVisible();
-    await finder.getByLabel("Most per week").fill("300");
+    await amount.fill("300");
     await next.click();
 
     await finder.getByText("5 to 12 weeks").click();
-    await finder.getByRole("link", { name: "Show my schools" }).click();
+    await finder.getByRole("button", { name: "Show my schools" }).click();
 
     await expect(page).toHaveURL(/\/schools\?/);
     const params = Object.fromEntries(new URL(page.url()).searchParams);
     expect(params).toEqual({
       courseType,
-      country,
+      country: country.code,
       currency,
       maxPrice,
       minDuration: "5",
       maxDuration: "12",
     });
-    // The results page opens on a real, error-free search.
+    // The results page opens on a real, error-free search...
     await expect(
       page.getByRole("heading", { level: 1, name: "Find a school" }),
     ).toBeVisible();
     await expect(
       page.getByRole("alert").filter({ hasText: /could not be run/i }),
     ).toHaveCount(0);
+    // ...and the same search through the API says how many schools it finds,
+    // so a page that ignored a filter, or an empty default, would differ.
+    const api = await (
+      await request.get(`/api/v1/schools?${new URL(page.url()).searchParams}`)
+    ).json();
+    await expect(page.getByRole("link", { name: /view school/i })).toHaveCount(
+      api.data.data.length,
+    );
+  });
+
+  test("with no destination the currency is left for the person to choose", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const finder = finderForm(page);
+    const next = finder.getByRole("button", { name: "Next" });
+    await next.click(); // goal: not sure
+    await next.click(); // destination: not sure
+
+    const currency = finder.getByLabel("Currency");
+    await expect(currency).toHaveValue("");
+    await expect(currency.locator("option").first()).toHaveText(
+      "Choose a currency",
+    );
+
+    // A budget with no currency is not accepted, and says why.
+    await finder.getByLabel(AMOUNT_LABEL).fill("300");
+    await next.click();
+    await expect(
+      finder.getByText("Choose the currency this amount is in."),
+    ).toBeVisible();
+    await expect(
+      finder.getByRole("group", { name: "What is your budget per week?" }),
+    ).toBeVisible();
+    await expect(currency).toBeFocused();
+
+    await currency.selectOption({ index: 1 });
+    await next.click();
+    await expect(
+      finder.getByRole("group", { name: "How long do you want to study?" }),
+    ).toBeVisible();
+  });
+
+  test("the budget hint is read with the field, and an error waits for the person to finish", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const finder = finderForm(page);
+    const next = finder.getByRole("button", { name: "Next" });
+    await next.click();
+    await next.click();
+
+    const amount = finder.getByLabel(AMOUNT_LABEL);
+    await finder.getByLabel("Currency").selectOption({ index: 1 });
+    await expect(amount).toHaveAccessibleDescription(
+      /in the currency the school charges in/,
+    );
+    // Mid-keystroke "300." is not yet an error...
+    await amount.click();
+    await page.keyboard.type("300.");
+    await expect(finder.getByText(/whole number/)).toHaveCount(0);
+    // ...once they leave the field it is.
+    await page.keyboard.press("Tab");
+    await expect(finder.getByText(/whole number/)).toBeVisible();
+  });
+
+  test("Enter on the last question opens the results", async ({ page }) => {
+    await page.goto("/");
+    const finder = finderForm(page);
+    const next = finder.getByRole("button", { name: "Next" });
+    await next.click();
+    await next.click();
+    await next.click();
+    // Choose with the keyboard: the group's one tab stop is the checked
+    // radio, and an arrow moves the choice.
+    await finder.getByRole("radio", { name: "Any length" }).focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(
+      finder.getByRole("radio", { name: "Up to 4 weeks" }),
+    ).toBeChecked();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/schools\?.*maxDuration=4/);
   });
 
   test("the guided finder can be skipped end to end", async ({ page }) => {
     await page.goto("/");
-    const finder = page.getByRole("form", {
-      name: "Get your best-fit options in 30 seconds",
-    });
+    const finder = finderForm(page);
     for (let i = 0; i < 3; i++) {
       await finder.getByRole("button", { name: "Next" }).click();
     }
@@ -439,24 +536,307 @@ test.describe("public homepage", () => {
       finder.getByRole("group", { name: "What is your budget per week?" }),
     ).toBeVisible();
     await finder.getByRole("button", { name: "Next" }).click();
-    await finder.getByRole("link", { name: "Show my schools" }).click();
+    await finder.getByRole("button", { name: "Show my schools" }).click();
     await expect(page).toHaveURL(/\/schools$/);
   });
 
-  test("without JavaScript the finder says so and the hero search still works", async ({
+  test("the finder buttons stay put from question to question, in both languages", async ({
     browser,
+    baseURL,
   }) => {
+    test.setTimeout(120_000);
+    for (const locale of ["en", "ar"]) {
+      for (const width of [320, 390, 1440]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+        });
+        await context.addCookies([
+          { name: "bk_locale", value: locale, url: baseURL! },
+        ]);
+        const page = await context.newPage();
+        await page.goto("/");
+        const finder = page.locator("#finder form");
+        const footer = finder.locator("button[type=submit]");
+        const positions: number[] = [];
+        for (let step = 0; step < 4; step++) {
+          positions.push(
+            // Page coordinates: the click scrolls, the layout must not move.
+            await footer.evaluate(
+              (el) => el.getBoundingClientRect().top + window.scrollY,
+            ),
+          );
+          if (step < 3) await footer.click();
+        }
+        expect(
+          Math.max(...positions) - Math.min(...positions),
+          `${locale} ${width}: button top per question ${positions}`,
+        ).toBeLessThanOrEqual(1);
+        await context.close();
+      }
+    }
+  });
+
+  test("the finder is real markup before it hydrates, and does not move when it does", async ({
+    browser,
+    request,
+  }) => {
+    // The first question is in the server's HTML, in a GET form to /schools.
+    const html = await (await request.get("/")).text();
+    expect(html).toMatch(/<form[^>]*action="\/schools"[^>]*method="get"/);
+    expect(html).toMatch(/<input type="radio"[^>]*name="courseType"/);
+
+    // Same height with and without script, at a phone and a desktop width.
+    for (const width of [390, 1440]) {
+      const heights: number[] = [];
+      for (const javaScriptEnabled of [false, true]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          javaScriptEnabled,
+        });
+        const page = await context.newPage();
+        await page.goto("/");
+        await page.waitForLoadState("networkidle");
+        heights.push(
+          await page
+            .locator("#finder")
+            .evaluate((el) => el.getBoundingClientRect().height),
+        );
+        await context.close();
+      }
+      expect(
+        Math.abs(heights[0]! - heights[1]!),
+        `#finder height at ${width}: no-JS ${heights[0]}, hydrated ${heights[1]}`,
+      ).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test("without JavaScript the finder's first question still filters", async ({
+    browser,
+    request,
+  }) => {
+    const { data } = await (await request.get("/api/v1/destinations")).json();
+    const courseType: string = data.courseTypes[0];
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/");
-    // The fallback sits in a <noscript>, which Playwright's script-off mode
-    // does not un-hide; a real browser with scripting off shows it.
-    expect(await page.locator("#finder noscript").innerHTML()).toContain(
-      "need JavaScript",
+    const finder = finderForm(page);
+    await finder
+      .locator("label")
+      .filter({
+        has: page.locator(`input[type="radio"][value="${courseType}"]`),
+      })
+      .click();
+    await finder.getByRole("button", { name: "Show my schools" }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/schools\\?.*courseType=${courseType}`),
     );
-    await expect(page.locator("#finder form")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Search" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Find a school" }),
+    ).toBeVisible();
     await context.close();
+  });
+
+  test("the results page applies the budget and length it is given", async ({
+    page,
+    request,
+  }) => {
+    const { data } = await (await request.get("/api/v1/destinations")).json();
+    const country = data.countries[0];
+    const currency: string = country.currencies[0];
+    const exponent = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+    }).resolvedOptions().maximumFractionDigits!;
+    const cases: Record<string, string>[] = [
+      // Every price is above 1 major unit: nothing fits.
+      { maxPrice: String(1 * 10 ** exponent) },
+      // No course runs 500 weeks or more.
+      { minDuration: "500" },
+      // A generous budget and any length: the schools that bill in it.
+      { maxPrice: String(100_000 * 10 ** exponent) },
+    ];
+    let sawEmpty = false;
+    let sawSome = false;
+    for (const extra of cases) {
+      const query = new URLSearchParams({
+        country: country.code,
+        currency,
+        ...extra,
+      });
+      const api = await (await request.get(`/api/v1/schools?${query}`)).json();
+      await page.goto(`/schools?${query}`);
+      await expect(
+        page.getByRole("link", { name: /view school/i }),
+        `${query}`,
+      ).toHaveCount(api.data.data.length);
+      if (api.data.data.length === 0) {
+        sawEmpty = true;
+        await expect(page.getByText("No schools found")).toBeVisible();
+      } else sawSome = true;
+    }
+    expect(sawEmpty && sawSome, "the cases cover both outcomes").toBe(true);
+  });
+
+  test("city names are never cut off a tile, on any small phone, in either language", async ({
+    browser,
+    baseURL,
+    request,
+  }) => {
+    test.setTimeout(120_000);
+    const { data } = await (await request.get("/api/v1/destinations")).json();
+    const codes: string[] = data.countries.map((c: { code: string }) => c.code);
+    for (const locale of ["en", "ar"]) {
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 800 },
+      });
+      await context.addCookies([
+        { name: "bk_locale", value: locale, url: baseURL! },
+      ]);
+      const page = await context.newPage();
+      for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const code of codes) {
+          await page.goto(`/?destination=${code}`);
+          const cut = await page.evaluate(() =>
+            [...document.querySelectorAll("#destinations [role=img]")]
+              .filter((card) => {
+                const name = card.querySelector("p")!.getBoundingClientRect();
+                const box = card.getBoundingClientRect();
+                return name.top < box.top || name.bottom > box.bottom;
+              })
+              .map((card) => card.querySelector("p")!.textContent),
+          );
+          expect(cut, `${locale} ${width} ${code}`).toEqual([]);
+        }
+      }
+      await context.close();
+    }
+  });
+
+  test("the destination explorer's names, targets and borders", async ({
+    browser,
+    request,
+  }) => {
+    const { data } = await (await request.get("/api/v1/destinations")).json();
+    const [first, second] = data.countries;
+
+    // A phone with a touch screen: every link is a 44px target, the price
+    // sits under the school's name.
+    const touch = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const phone = await touch.newPage();
+    await phone.goto("/");
+    const explorer = phone.getByRole("region", {
+      name: /where you can study/i,
+    });
+    const rows = explorer.locator("ul").last().getByRole("link");
+    const heights = await rows.evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect().height),
+    );
+    expect(heights.length).toBeGreaterThan(0);
+    for (const h of heights) expect(h).toBeGreaterThanOrEqual(43.5);
+    const viewAll = explorer.getByRole("link", {
+      name: /^View all \d+ schools? in /,
+    });
+    expect(
+      (await viewAll.boundingBox())!.height,
+      "View all link height on touch",
+    ).toBeGreaterThanOrEqual(43.5);
+    // Stacked on a phone: the price block starts below the school name.
+    const stacked = await explorer
+      .locator("ul")
+      .last()
+      .locator("li")
+      .first()
+      .evaluate((li) => getComputedStyle(li).flexDirection);
+    expect(stacked).toBe("column");
+    await touch.close();
+
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    const region = page.getByRole("region", { name: /where you can study/i });
+    const row = await region
+      .locator("ul")
+      .last()
+      .locator("li")
+      .first()
+      .evaluate((li) => getComputedStyle(li).flexDirection);
+    expect(row).toBe("row");
+
+    // The pill is announced with its count as a phrase, not "Australia3".
+    const plural = (n: number) => `${n} ${n === 1 ? "school" : "schools"}`;
+    const pills = region.getByRole("navigation", { name: "Countries" });
+    await expect(
+      pills.getByRole("link", {
+        name: `${second.nameEn}, ${plural(second.schoolCount)}`,
+      }),
+    ).toBeVisible();
+    // An unselected pill's border is the 3:1 control border, not the hairline.
+    const border = await pills
+      .getByRole("link", {
+        name: `${second.nameEn}, ${plural(second.schoolCount)}`,
+      })
+      .evaluate((el) => getComputedStyle(el).borderTopColor);
+    expect(border).toBe("rgb(135, 131, 122)");
+
+    // A city tile's link is named for the city, not for its illustration.
+    await page.goto(`/?destination=${first.code}`);
+    const city = first.cities[0];
+    await expect(
+      page
+        .getByRole("region", { name: /where you can study/i })
+        .getByRole("link", {
+          name: `${city.nameEn}, ${first.nameEn}, ${plural(city.schoolCount)}`,
+        }),
+    ).toHaveCount(1);
+    await expect(page.getByText("Illustration").first()).toBeVisible();
+    await context.close();
+  });
+
+  test("the hero does not shift when the webfonts swap in", async ({
+    browser,
+    baseURL,
+  }) => {
+    // The 90px reflow of the display headline moved the search form under the
+    // thumb: 0.12 CLS at 320px. Metric-matched fallbacks keep it small.
+    for (const locale of ["en", "ar"]) {
+      for (const width of [320, 390]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 800 },
+        });
+        await context.addCookies([
+          { name: "bk_locale", value: locale, url: baseURL! },
+        ]);
+        const page = await context.newPage();
+        await page.addInitScript(() => {
+          (window as unknown as { __cls: number }).__cls = 0;
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              const shift = entry as PerformanceEntry & {
+                value: number;
+                hadRecentInput: boolean;
+              };
+              if (!shift.hadRecentInput)
+                (window as unknown as { __cls: number }).__cls += shift.value;
+            }
+          }).observe({ type: "layout-shift", buffered: true });
+        });
+        await page.goto("/");
+        await page.waitForLoadState("networkidle");
+        await page.waitForTimeout(800);
+        const cls = await page.evaluate(
+          () => (window as unknown as { __cls: number }).__cls,
+        );
+        expect(cls, `CLS ${locale} ${width}`).toBeLessThan(0.05);
+        await context.close();
+      }
+    }
   });
 
   test("states plainly that the platform is not a government authority", async ({

@@ -10,16 +10,15 @@ import type { LengthChoice } from "./finder-url";
  * would ship the FAQ and every section's text to the browser for nothing.
  *
  * The same rules as `home-copy.ts` apply: nothing here may claim more than the
- * finder does (it builds a search link, it does not recommend or rank), and
- * the Arabic is written for Gulf readers, with no em dashes.
+ * finder does (it builds a search link, it does not recommend, rank or match),
+ * and the Arabic is written for Gulf readers, with no em dashes.
  */
 export interface FinderCopy {
-  title: string;
+  /** Counted from the questions actually asked, never a typed "four". */
+  title: (questions: number) => string;
   lead: string;
-  /** Shown instead of the questions when JavaScript is off. */
-  noScript: string;
   progress: (step: number, total: number) => string;
-  /** The four step names, in order: goal, destination, budget, length. */
+  /** The step names, in order: goal, destination, budget, length. */
   stepLabels: [string, string, string, string];
   goalQuestion: string;
   destinationQuestion: string;
@@ -28,6 +27,8 @@ export interface FinderCopy {
   budgetQuestion: string;
   budgetHint: string;
   currencyLabel: string;
+  currencyPlaceholder: string;
+  currencyRequired: string;
   budgetAmountLabel: string;
   budgetError: string;
   lengthQuestion: string;
@@ -37,14 +38,23 @@ export interface FinderCopy {
   finish: string;
 }
 
+const EN_COUNT = ["zero", "one", "two", "three", "four", "five", "six"];
+
+/** "بسؤال واحد", "بسؤالين", "بثلاثة أسئلة", "بأربعة أسئلة". */
+function arQuestions(n: number): string {
+  if (n === 1) return "بسؤال واحد";
+  if (n === 2) return "بسؤالين";
+  const words: Record<number, string> = { 3: "ثلاثة", 4: "أربعة" };
+  return `ب${words[n] ?? n} أسئلة`;
+}
+
 export const FINDER_COPY = {
   en: {
-    title: "Get your best-fit options in 30 seconds",
-    lead: "Four short questions. Your answers become filters on the school search. Nothing is saved, and you don't need an account.",
-    noScript:
-      "The guided questions need JavaScript. You can still use the search above, or browse every school.",
+    title: (questions) =>
+      `Narrow the list in ${EN_COUNT[questions] ?? questions} ${questions === 1 ? "question" : "questions"}`,
+    lead: "Answer what you know and skip the rest. Your answers become filters on the school search. Nothing is saved, and you don't need an account.",
     progress: (step, total) => `Question ${step} of ${total}`,
-    stepLabels: ["Goal", "Country", "Budget", "Length"],
+    stepLabels: ["Goal", "Destination", "Budget", "Length"],
     goalQuestion: "What do you want to study?",
     destinationQuestion: "Where would you like to study?",
     notSure: "Not sure yet",
@@ -52,7 +62,9 @@ export const FINDER_COPY = {
     budgetHint:
       "The most you would pay for a week of study, in the currency the school charges in. You can skip this.",
     currencyLabel: "Currency",
-    budgetAmountLabel: "Most per week",
+    currencyPlaceholder: "Choose a currency",
+    currencyRequired: "Choose the currency this amount is in.",
+    budgetAmountLabel: "Most you'd pay per week",
     budgetError: "Enter a whole number, like 300, or leave it empty.",
     lengthQuestion: "How long do you want to study?",
     lengths: {
@@ -66,12 +78,10 @@ export const FINDER_COPY = {
     finish: "Show my schools",
   },
   ar: {
-    title: "خيارات تناسبك في 30 ثانية",
-    lead: "أربعة أسئلة سريعة، وإجاباتك تتحول لفلاتر في البحث عن المعاهد. ما ينحفظ منها شي، وما تحتاج حساب.",
-    noScript:
-      "الأسئلة تحتاج جافاسكربت. تقدر تستخدم البحث فوق، أو تتصفح كل المعاهد.",
+    title: (questions) => `ضيّق القائمة ${arQuestions(questions)}`,
+    lead: "جاوب على اللي تعرفه وتخطَّ الباقي. إجاباتك تتحول لفلاتر في البحث عن المعاهد. ما ينحفظ منها شي، وما تحتاج حساب.",
     progress: (step, total) => `السؤال ${step} من ${total}`,
-    stepLabels: ["الهدف", "الدولة", "الميزانية", "المدة"],
+    stepLabels: ["الهدف", "الوجهة", "الميزانية", "المدة"],
     goalQuestion: "وش تبي تدرس؟",
     destinationQuestion: "وين تبي تدرس؟",
     notSure: "للحين ما قررت",
@@ -79,8 +89,10 @@ export const FINDER_COPY = {
     budgetHint:
       "أعلى مبلغ تبي تدفعه لأسبوع دراسة، بالعملة اللي يتعامل فيها المعهد. تقدر تتخطى هالسؤال.",
     currencyLabel: "العملة",
-    budgetAmountLabel: "أعلى مبلغ في الأسبوع",
-    budgetError: "اكتب رقم صحيح، مثل 300، أو خلّه فاضي.",
+    currencyPlaceholder: "اختر العملة",
+    currencyRequired: "اختر العملة اللي يتعامل فيها هالمبلغ.",
+    budgetAmountLabel: "أعلى مبلغ تدفعه في الأسبوع",
+    budgetError: "اكتب رقم بدون كسور، مثل 300، أو خلّه فاضي.",
     lengthQuestion: "كم مدة الدراسة اللي تبيها؟",
     lengths: {
       any: "أي مدة",
@@ -90,6 +102,6 @@ export const FINDER_COPY = {
     },
     next: "التالي",
     back: "رجوع",
-    finish: "اعرض المعاهد المناسبة",
+    finish: "اعرض المعاهد",
   },
 } satisfies Record<Locale, FinderCopy>;

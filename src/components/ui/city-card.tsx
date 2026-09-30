@@ -56,25 +56,36 @@ export function CityCard({
       aria-label={copy.label(cityName, countryName)}
       data-band
       className={cn(
-        "bg-band border-band-line rounded-card relative isolate w-full overflow-hidden border",
-        variant === "tile" ? "aspect-[4/3]" : "aspect-[21/9]",
+        "bg-band border-band-line rounded-card relative isolate grid w-full grid-cols-[minmax(0,1fr)] overflow-hidden border",
         className,
       )}
     >
       <ContourPattern seed={seed} variant={variant} />
-      <div className="flex h-full items-end justify-between gap-3 p-4 sm:p-6">
-        <div className="min-w-0">
-          <p
-            className={cn(
-              "text-band-ink font-semibold text-balance rtl:tracking-normal",
-              variant === "banner" ? "text-display" : "text-h2",
-            )}
-          >
-            {cityName}
-          </p>
-          <p className="text-band-muted mt-1 text-sm">{countryName}</p>
+      {/* The shape, as an empty box in the same grid cell as the text: the
+          cell is as tall as the taller of the two, so the tile is at least
+          4:3 (or 21:9) and GROWS when a long or Arabic name wraps. An
+          `overflow-hidden` box with `aspect-ratio` alone never grows, and
+          clipped the name off its top edge. */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "col-start-1 row-start-1",
+          variant === "tile" ? "aspect-[4/3]" : "aspect-[21/9]",
+        )}
+      />
+      <div className="col-start-1 row-start-1 min-w-0 self-end p-4 sm:p-6">
+        <p
+          className={cn(
+            "text-band-ink font-semibold text-balance rtl:tracking-normal",
+            variant === "banner" ? "text-display" : "text-h3 sm:text-h2",
+          )}
+        >
+          {cityName}
+        </p>
+        <div className="text-band-muted mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+          <p>{countryName}</p>
+          <p className="text-xs">{copy.illustration}</p>
         </div>
-        <p className="text-band-muted shrink-0 text-xs">{copy.illustration}</p>
       </div>
     </div>
   );

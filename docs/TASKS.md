@@ -98,12 +98,24 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
   stops a school or admin account being an application's student, and
   `visibleApplicationsScope` fails closed for one where `canAccessApplication`
   would allow it.
-- **W3 (done):** a CityCard now carries a `band-line` hairline, so in dark mode
-  (band 1.04:1 against paper) its edge still reads.
-- **W3, open for W4:** `/schools` does not read `maxPrice`, `minDuration` or
-  `maxDuration` yet, so the guided finder's budget and length answers are in
-  the link but not applied until W4. `maxPrice` is also not unit-aware (it
-  compares against every course's `price_amount_minor`, per week or per
+- **W3 (partly addressed, W8):** a CityCard carries a `band-line` hairline, so
+  in dark mode its edge reads at 1.19:1 against paper; that is only partly
+  enough. The dark page is close to one black field (band and sunken are both
+  1.04:1 against paper, and the hero panel is 1.11:1 against the band). W8 should
+  consider a lighter dark `surface-sunken` or `band` step.
+- **W3/W8, not changed:** two solid-cobalt actions share the first viewport at
+  1440 (the header's Create account and the hero's Search), and on a 390x844
+  phone the display headline pushes Search below the fold. Decide whether the
+  header CTA goes outline on `/` and whether the display size steps down on a
+  phone.
+- **D-0030 note:** the clause that keeps the `--bk-primary*` properties "so the
+  hero WebGL panel keeps reading a valid colour" is spent: W3 deleted the panel
+  and the properties. The record is not edited (records are append-only).
+- **W3, for W4:** `/schools` now forwards `minPrice`, `maxPrice`, `minDuration`
+  and `maxDuration` (and `level`) to the service, so the guided finder's answers
+  are honoured, but the filter bar does not offer them and drops them when
+  another filter changes; W4's page replaces that. `maxPrice` is not unit-aware
+  (it compares against every course's `price_amount_minor`, per week or per
   course), so "per week" is not enforced by the API.
 - **W3, for W7:** the FAQ is still on the homepage (the W3 brief) although D-0030
   puts it on `/how-it-works`; move `Faq` when that page lands.

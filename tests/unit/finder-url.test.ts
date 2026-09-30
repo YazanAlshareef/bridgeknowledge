@@ -5,6 +5,8 @@ import {
   MAX_BUDGET_MINOR,
   budgetToMinorUnits,
   buildFinderUrl,
+  defaultCurrency,
+  finderStepKeys,
   isBudgetValid,
   type FinderAnswers,
 } from "@/components/home/finder-url";
@@ -140,5 +142,27 @@ describe("buildFinderUrl", () => {
       new URLSearchParams({ minDuration: "13" }),
     );
     expect([...params(buildFinderUrl(answers({ length: "any" })))]).toEqual([]);
+  });
+});
+
+describe("finderStepKeys", () => {
+  it("asks only the questions the catalogue can answer", () => {
+    expect(
+      finderStepKeys({ courseTypes: 8, countries: 7, currencies: 6 }),
+    ).toEqual(["goal", "destination", "budget", "length"]);
+    expect(
+      finderStepKeys({ courseTypes: 8, countries: 7, currencies: 0 }),
+    ).toEqual(["goal", "destination", "length"]);
+    expect(
+      finderStepKeys({ courseTypes: 0, countries: 0, currencies: 0 }),
+    ).toEqual(["length"]);
+  });
+});
+
+describe("defaultCurrency", () => {
+  it("is the country's first billing currency, and empty with no country", () => {
+    expect(defaultCurrency(["EUR"])).toBe("EUR");
+    expect(defaultCurrency(["GBP", "SAR"])).toBe("GBP");
+    expect(defaultCurrency([])).toBe("");
   });
 });

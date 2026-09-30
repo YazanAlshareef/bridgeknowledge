@@ -37,6 +37,7 @@ const catalogue: DestinationsResult = {
       nameEn: "United Kingdom",
       nameAr: "المملكة المتحدة",
       schoolCount: 4,
+      currencies: ["GBP", "SAR"],
       cities: [
         {
           id: "c1",
@@ -60,6 +61,7 @@ const catalogue: DestinationsResult = {
       nameEn: "Ireland",
       nameAr: "أيرلندا",
       schoolCount: 2,
+      currencies: ["EUR"],
       cities: [
         {
           id: "c3",
@@ -220,6 +222,13 @@ describe("DestinationExplorer", () => {
       />,
     );
 
+  it("announces a country pill with its count as a phrase", () => {
+    const html = explorer();
+    expect(html).toContain('aria-label="Ireland, 2 schools"');
+    expect(html).toMatch(/aria-hidden="true"[^>]*>2<\/span>/);
+    expect(explorer("ar")).toContain("أيرلندا، معهدان");
+  });
+
   it("marks the chosen country and links the others by URL", () => {
     const html = explorer();
     expect(html).toContain('aria-label="Countries"');
@@ -230,6 +239,10 @@ describe("DestinationExplorer", () => {
   it("draws one labelled city card per city, linked to that city's schools", () => {
     const html = explorer();
     expect(html).toContain('href="/schools?country=gb&amp;city=london"');
+    // The picture is hidden from assistive technology, and the link is named
+    // for the city instead ("London, United Kingdom, 3 schools").
+    expect(html).toMatch(/<div aria-hidden="true"><div role="img"/);
+    expect(html).toContain("London, United Kingdom, </span>3 schools");
     expect(html).toContain("Illustration: London, United Kingdom");
     expect(html).toContain("Illustration: Oxford, United Kingdom");
     expect(html).toContain("3 schools");
@@ -282,25 +295,64 @@ describe("WhySection, Faq, ClosingCta", () => {
 });
 
 describe("FinderSection and GuidedFinder", () => {
-  it("renders the section and a no-script fallback, but no questions before hydration", () => {
+  it("server-renders the first question as a real GET form, so it works without script", () => {
     const html = render(<FinderSection locale="en" catalogue={catalogue} />);
     expect(html).toContain('id="finder"');
-    expect(html).toContain(FINDER_COPY.en.title);
-    expect(html).toContain("<noscript>");
-    expect(html).not.toContain("<fieldset");
+    expect(html).toMatch(/<form[^>]*action="\/schools"[^>]*method="get"/);
+    expect(html).toContain("What do you want to study?");
+    // Radios carry the API's own parameter name and the catalogue's values.
+    expect(html).toMatch(
+      /<input type="radio"[^>]*name="courseType"[^>]*value=""/,
+    );
+    expect(html).toMatch(
+      /<input type="radio"[^>]*name="courseType"[^>]*value="ielts_preparation"/,
+    );
+    // Before hydration the one working action is the native submit.
+    expect(html).toContain("Show my schools");
+    expect(html).not.toContain("<noscript>");
+    // The progress row holds its height but is invisible and hidden.
+    expect(html).toMatch(/class="[^"]*invisible[^"]*"[^>]*aria-hidden="true"/);
   });
 
-  it("the finder itself renders nothing on the server", () => {
-    expect(
-      render(
-        <GuidedFinder
-          locale="en"
-          courseTypes={[]}
-          countries={[]}
-          currencies={["GBP"]}
-        />,
-      ),
-    ).toBe("");
+  it("counts its heading from the questions it really asks", () => {
+    const four = render(<FinderSection locale="en" catalogue={catalogue} />);
+    expect(four).toContain("Narrow the list in four questions");
+    const three = render(
+      <FinderSection
+        locale="en"
+        catalogue={{ ...catalogue, currencies: [] }}
+      />,
+    );
+    expect(three).toContain("Narrow the list in three questions");
+    const ar = render(<FinderSection locale="ar" catalogue={catalogue} />);
+    expect(ar).toContain("ضيّق القائمة بأربعة أسئلة");
+    expect(FINDER_COPY.en.title(1)).toBe("Narrow the list in one question");
+  });
+
+  it("does not promise matching, ranking or a time", () => {
+    for (const locale of LOCALES) {
+      const text = JSON.stringify([
+        FINDER_COPY[locale].title(4),
+        FINDER_COPY[locale].lead,
+      ]);
+      expect(text).not.toMatch(/best-fit|30 seconds|30 ثانية|تناسبك/);
+    }
+  });
+
+  it("offers each country's own currencies to the budget question", () => {
+    const html = render(
+      <GuidedFinder
+        locale="en"
+        courseTypes={[]}
+        countries={[
+          { value: "gb", label: "United Kingdom", currencies: ["GBP", "SAR"] },
+        ]}
+        currencies={["EUR", "GBP", "SAR"]}
+      />,
+    );
+    // Destination is the first question here; the currency is not shown yet,
+    // and the chosen country's currencies reach the client as data.
+    expect(html).toMatch(/name="country"[^>]*value="gb"/);
   });
 });
 

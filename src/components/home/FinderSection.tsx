@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { courseTypeLabel } from "@/components/discovery/catalog-labels";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
@@ -8,18 +6,16 @@ import type { DestinationsResult } from "@/server/services/destinations.types";
 
 import { GuidedFinder } from "./GuidedFinder";
 import { FINDER_COPY } from "./finder-copy";
-import { HOME_COPY } from "./home-copy";
+import { finderStepKeys } from "./finder-url";
 
 /**
- * "Get your best-fit options in 30 seconds": the section around the guided
- * finder, which is the one client component on the page.
+ * The section around the guided finder ("Narrow the list in four questions"), which is the one client component on the page.
  *
  * The server prepares the finder's options from the live catalogue (labels
  * already in the reader's language) and hands them down as plain data. The
  * hero's "Help me choose" link points at `#finder`, which is this section. The
- * questions need script; without it the finder renders nothing and the
- * `<noscript>` paragraph points at the search above and the full list, so the
- * section never dead-ends.
+ * first question is real markup in a real GET form, so the section is the same
+ * height with or without script and never dead-ends (see `GuidedFinder`).
  */
 export function FinderSection({
   locale,
@@ -30,6 +26,11 @@ export function FinderSection({
 }) {
   const copy = FINDER_COPY[locale];
   const isAr = locale === "ar";
+  const questions = finderStepKeys({
+    courseTypes: catalogue.courseTypes.length,
+    countries: catalogue.countries.length,
+    currencies: catalogue.currencies.length,
+  }).length;
 
   return (
     <section id="finder" aria-labelledby="finder-heading">
@@ -41,7 +42,7 @@ export function FinderSection({
             id="finder-heading"
             className="text-ink max-w-md"
           >
-            {copy.title}
+            {copy.title(questions)}
           </Heading>
           <p className="text-ink-muted mt-4 max-w-md text-base leading-relaxed">
             {copy.lead}
@@ -58,20 +59,10 @@ export function FinderSection({
             countries={catalogue.countries.map((country) => ({
               value: country.code,
               label: isAr ? (country.nameAr ?? country.nameEn) : country.nameEn,
+              currencies: country.currencies,
             }))}
             currencies={catalogue.currencies}
           />
-          <noscript>
-            <p className="text-ink-muted text-base">
-              {copy.noScript}{" "}
-              <Link
-                href="/schools"
-                className="text-accent underline underline-offset-4"
-              >
-                {HOME_COPY[locale].browseAll}
-              </Link>
-            </p>
-          </noscript>
         </div>
       </Container>
     </section>

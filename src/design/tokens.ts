@@ -103,7 +103,7 @@ export const motion = {
 
 export const type = {
   family: {
-    sans: '"IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif',
+    sans: '"IBM Plex Sans", "IBM Plex Sans Arabic", "Plex Sans Fallback", "Plex Arabic Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif',
   },
   scale: {
     display: {

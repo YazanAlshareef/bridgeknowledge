@@ -22,20 +22,20 @@ tool integration reads from.
    the actual colours/dimensions.
 2. **Tailwind exposure** — a `@theme inline { }` block maps each `--bk-*`
    property to a `--color-*` / `--radius-*` / `--font-*` Tailwind theme key,
-   which is what generates the utility classes (`bg-primary`, `rounded-token`,
+   which is what generates the utility classes (`bg-accent`, `rounded-card`,
    etc.).
 
 ```css
 :root {
-  --bk-primary: #0c5f57;
+  --bk-accent: #2743e3;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bk-primary: #3ecfbd; /* NOT an algorithmic inversion — chosen */
+    --bk-accent: #8fa0ff; /* NOT an algorithmic inversion — chosen */
   }
 }
 @theme inline {
-  --color-primary: var(--bk-primary); /* generates bg-primary, text-primary */
+  --color-accent: var(--bk-accent); /* generates bg-accent, text-accent */
 }
 ```
 
@@ -55,8 +55,8 @@ a style preference, it is how a real accessibility bug shipped once
 **When importing a palette from Figma:**
 
 1. Map each Figma colour to an existing `--bk-*` name if it plays the same
-   semantic role (primary, surface, danger, …). Do not invent a second
-   "brand blue" token sitting beside `--bk-primary`.
+   semantic role (accent, surface, danger, …). Do not invent a second
+   "brand blue" token sitting beside `--bk-accent`.
 2. If it's genuinely new, add `--bk-<name>` under `:root`, a **deliberately
    chosen** dark-mode value under the media query, and expose it via
    `@theme inline`.

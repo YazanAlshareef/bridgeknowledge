@@ -119,6 +119,21 @@ beforeAll(async () => {
         status: "published",
       },
       {
+        // A second billing currency at the same school, so a country can
+        // report more than one.
+        id: randomUUID(),
+        schoolId: fx.liveSchool,
+        slug: "bk-dest-course-sar",
+        name: "Destinations Course (SAR)",
+        courseType: "general_english",
+        minWeeks: 2,
+        priceAmountMinor: 90000,
+        priceCurrency: "SAR",
+        priceUnit: "per_week",
+        enrolmentFeeMinor: 0,
+        status: "published",
+      },
+      {
         // Draft course on the courseless school — still not reachable.
         id: randomUUID(),
         schoolId: fx.courselessSchool,
@@ -273,3 +288,62 @@ describe("destinations exclude what a visitor cannot reach", () => {
     expect(country?.cities).toHaveLength(1);
   });
 });
+
+describe("each country reports the currencies its schools bill in", () => {
+  it("lists exactly the billing currencies of the country's published courses", async () => {
+    const { countries: offered } = await destinations.list(actor);
+    const country = offered.find((c) => c.code === fx.country);
+
+    // GBP and SAR are published; ZWL is only on a draft course of a school no
+    // visitor can reach.
+    expect(country?.currencies).toEqual(["GBP", "SAR"]);
+  });
+
+  it("agrees with search: every (country, currency) pair returns a school", async () => {
+    // The guided finder defaults its budget currency from this list. A pair
+    // that returns nothing would put the visitor on "No schools found".
+    const { countries: offered, currencies } = await destinations.list(actor);
+
+    for (const country of offered) {
+      expect(country.currencies.length).toBeGreaterThan(0);
+      for (const currency of country.currencies) {
+        expect(currencies).toContain(currency);
+        const result = await search.search(actor, {
+          country: country.code,
+          currency,
+          pageSize: 1,
+        });
+        expect(
+          result.data.length,
+          `${country.code} in ${currency}`,
+        ).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("does not list a currency the country has no listable course in", async () => {
+    const { countries: offered } = await destinations.list(actor);
+    for (const country of offered) {
+      for (const currency of currencyUniverse(offered)) {
+        if (country.currencies.includes(currency)) continue;
+        const result = await search.search(actor, {
+          country: country.code,
+          currency,
+          pageSize: 1,
+        });
+        expect(result.data, `${country.code} in ${currency}`).toHaveLength(0);
+      }
+    }
+  });
+
+  it("is sorted by currency code", async () => {
+    const { countries: offered } = await destinations.list(actor);
+    for (const country of offered) {
+      expect(country.currencies).toEqual([...country.currencies].sort());
+    }
+  });
+});
+
+function currencyUniverse(offered: { currencies: string[] }[]): string[] {
+  return [...new Set(offered.flatMap((c) => c.currencies))];
+}

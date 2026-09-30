@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import { TextLink } from "@/components/ui/text-link";
+import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 import type { CountryOption } from "@/server/services/destinations.types";
@@ -46,6 +47,8 @@ export function DestinationExplorer({
 }) {
   const copy = HOME_COPY[locale];
   const isAr = locale === "ar";
+  // The comma a screen reader pauses on, in the language's own form.
+  const comma = isAr ? "،" : ",";
   const countryName = (c: CountryOption) =>
     isAr ? (c.nameAr ?? c.nameEn) : c.nameEn;
 
@@ -74,16 +77,20 @@ export function DestinationExplorer({
                     href={`/?destination=${country.code}#destinations`}
                     scroll={false}
                     aria-current={isSelected ? "true" : undefined}
+                    // "Australia, 3 schools": a phrase, not "Australia3". The
+                    // visible text is contained in it (WCAG 2.5.3).
+                    aria-label={`${countryName(country)}${comma} ${copy.schoolCount(country.schoolCount)}`}
                     className={cn(
                       "rounded-full border px-4 py-2 text-sm font-medium",
                       "ease-standard inline-flex min-h-11 items-center gap-2 transition-colors duration-120",
                       isSelected
                         ? "border-ink bg-ink text-paper"
-                        : "border-line-strong text-ink hover:border-ink",
+                        : "border-control-border text-ink hover:border-ink",
                     )}
                   >
-                    {countryName(country)}
+                    <span>{countryName(country)}</span>
                     <span
+                      aria-hidden="true"
                       className={cn(
                         "text-xs tabular-nums",
                         isSelected ? "text-paper" : "text-ink-muted",
@@ -108,14 +115,27 @@ export function DestinationExplorer({
                     href={`/schools?country=${selected.code}&city=${city.slug}`}
                     className="group block"
                   >
-                    <CityCard
-                      cityName={name}
-                      countryName={countryName(selected)}
-                      locale={locale}
-                      seed={city.slug}
-                    />
+                    {/* The card is a picture with its words in it; the link is
+                        named "Brighton, United Kingdom, 1 school", not by the
+                        picture's "Illustration: ..." label (the visible
+                        "Illustration" tag stays on the card). */}
+                    <div aria-hidden="true">
+                      <CityCard
+                        cityName={name}
+                        countryName={countryName(selected)}
+                        locale={locale}
+                        seed={city.slug}
+                      />
+                    </div>
                     <span className="text-ink group-hover:text-accent mt-3 flex items-center justify-between gap-3 text-sm font-medium">
-                      <span>{copy.schoolCount(city.schoolCount)}</span>
+                      <span>
+                        <VisuallyHidden>
+                          {name}
+                          {comma} {countryName(selected)}
+                          {comma}{" "}
+                        </VisuallyHidden>
+                        {copy.schoolCount(city.schoolCount)}
+                      </span>
                       <Icon name="arrow-right" size={18} />
                     </span>
                   </Link>
@@ -134,12 +154,12 @@ export function DestinationExplorer({
               {schools.map((school) => (
                 <li
                   key={school.id}
-                  className="border-line flex flex-wrap items-start justify-between gap-x-8 gap-y-2 border-b py-5"
+                  className="border-line flex flex-col gap-2 border-b py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-8"
                 >
                   <div className="min-w-0">
                     <Link
                       href={`/schools/${school.slug}`}
-                      className="text-ink hover:text-accent text-lg font-semibold"
+                      className="text-ink hover:text-accent text-lg font-semibold pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
                     >
                       <bdi>{school.name}</bdi>
                     </Link>
@@ -166,7 +186,10 @@ export function DestinationExplorer({
         )}
 
         <p className="mt-8">
-          <TextLink href={`/schools?country=${selected.code}`}>
+          <TextLink
+            href={`/schools?country=${selected.code}`}
+            className="pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+          >
             {copy.viewCountry(countryName(selected), selected.schoolCount)}
           </TextLink>
         </p>
