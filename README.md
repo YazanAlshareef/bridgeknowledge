@@ -111,6 +111,15 @@ for one does not reach the other.
 `.claude/settings.json` enables the caveman and claude-code-setup plugins
 from their marketplaces. Nothing here needs an API key.
 
+Also in `.claude/`:
+
+- Hooks: Prettier runs on every file Claude edits; edits to committed
+  migrations (`drizzle/NNNN_*.sql`, `drizzle/meta/`) are refused.
+- Skills: `/pr-gate` (the section 13 merge gate as steps) and
+  `/new-migration` (schema change to tested migration).
+- Agents: `authz-reviewer` (access control) and `rtl-a11y-reviewer`
+  (Arabic/RTL, accessibility, copy, checked in a browser).
+
 ## Environment
 
 Copy `.env.example` to `.env.local`. Never commit a real credential — CI fails
