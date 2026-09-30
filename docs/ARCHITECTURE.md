@@ -150,7 +150,7 @@ below. The full route list is in `docs/PROJECT_STATE.md`.
 
 Anonymous access is allowed; only published records are ever returned.
 
-- `GET /api/v1/schools` — paged search. Parameters (unknown keys are a 400):
+- `GET /api/v1/schools` — paged search. Parameters (unknown keys, like any invalid value, are a 422 `validation_failed`):
   `page`, `pageSize` (max 50), `name`, `country`, `city` (slug), `courseType`,
   `currency`, `minPrice`/`maxPrice` (integer minor units; **require
   `currency`**), `minDuration`/`maxDuration` (weeks, matched as an overlap with
@@ -168,17 +168,19 @@ Anonymous access is allowed; only published records are ever returned.
   school.
 
 Each search result also carries a summary derived from the school's PUBLISHED
-courses (one grouped query per page, never a join on the main query). An unset
+courses (one grouped query per page, never a join on the main query). They
+cover ALL published courses, not only the courses matched by the active
+filters, as `prices` already does. An unset
 limit on any course means that course is open on that side, so it opens the
 school-level bound:
 
-| Field            | Rule                                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `courseTypes`    | Distinct types, in `COURSE_TYPES` order.                                                                                                                           |
-| `lessonsPerWeek` | `{ min, max }` over courses that set it; `null` if none does.                                                                                                      |
-| `minEntryLevel`  | Lowest `min_english_level`; `null` if any course has no minimum (open to all levels).                                                                              |
-| `ageRange`       | `{ min, max }`: smallest `min_age`, largest `max_age`; a side is `null` if any course sets no limit on it; the whole value is `null` when neither side is limited. |
-| `weeks`          | `{ min, max }`: shortest `min_weeks`; `max` is `null` if any course is open-ended.                                                                                 |
+| Field            | Rule                                                                                                                                                                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `courseTypes`    | Distinct types, in `COURSE_TYPES` order.                                                                                                                                                                                                                       |
+| `lessonsPerWeek` | `{ min, max }` over courses that set it; `null` if none does.                                                                                                                                                                                                  |
+| `minEntryLevel`  | Lowest `min_english_level`; `null` if any course has no minimum (open to all levels).                                                                                                                                                                          |
+| `ageRange`       | `{ min, max }`: smallest `min_age`, largest `max_age`; a side is `null` if any course sets no limit on it; the whole value is `null` when neither side is limited. A 16+ course beside a course with no age limits gives `null`, not `{ min: 16, max: null }`. |
+| `weeks`          | `{ min, max }`: shortest `min_weeks`; `max` is `null` if any course is open-ended.                                                                                                                                                                             |
 
 ### Services
 

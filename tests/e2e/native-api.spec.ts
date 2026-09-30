@@ -210,9 +210,15 @@ test("a native app reads one course of a school, and filters search by level", a
   expect(page.data[0]).toHaveProperty("minEntryLevel");
 
   const bad = await app.get("/api/v1/schools?level=Z9");
-  expect(bad.status()).toBeGreaterThanOrEqual(400);
-  expect(bad.status()).toBeLessThan(500);
+  expect(bad.status()).toBe(422);
   expect((await bad.json()).error.code).toBe("validation_failed");
+
+  // An encoded NUL in the path is a validation failure, not a server error.
+  const nul = await app.get(
+    "/api/v1/schools/thames-language-institute/courses/%00",
+  );
+  expect(nul.status()).toBe(422);
+  expect((await nul.json()).error.code).toBe("validation_failed");
 
   await app.dispose();
 });

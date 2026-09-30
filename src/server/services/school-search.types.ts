@@ -93,7 +93,9 @@ export interface SchoolPriceEntry {
  * PUBLISHED courses only. Where a course leaves a limit unset, that means the
  * course is open on that side, so an unset limit on ANY published course makes
  * the school-level bound open too — a school is never described as narrower
- * than its widest course.
+ * than its widest course. They cover ALL of the school's published courses,
+ * not only the courses matched by the filters of the search that returned it,
+ * exactly as `prices` does.
  */
 export interface SchoolSearchResult {
   id: string;
@@ -139,12 +141,19 @@ export interface SchoolSearchResult {
    */
   minEntryLevel: CefrLevel | null;
   /**
-   * Ages the school's published courses cover, or null when no published
-   * course sets any age limit.
+   * Ages the school's published courses cover, or null when the school
+   * imposes no age limit overall.
    *
    * `min` is the smallest `min_age`, and `max` the largest `max_age`. Either
    * is null when ANY published course leaves that side unset (a course with
-   * no maximum age takes students of any older age, so the school does too).
+   * no maximum age takes students of any older age, so the school does too),
+   * and the whole value is null when both sides end up null.
+   *
+   * Examples: a school with a 16+ course and a course with no age limits has
+   * `ageRange: null`, NOT `{ min: 16, max: null }`. Courses (16+) and (up to
+   * 25) give null too, since each side is opened by a different course.
+   * Courses (no min, up to 12) and (8 to 17) give `{ min: null, max: 17 }`;
+   * (16+) and (18 to 25) give `{ min: 16, max: null }`.
    */
   ageRange: { min: number | null; max: number | null } | null;
   /**

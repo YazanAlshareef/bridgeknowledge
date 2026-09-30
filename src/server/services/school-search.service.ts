@@ -726,6 +726,13 @@ async function selectPublishedAccommodations(
   return rows satisfies AccommodationSummary[];
 }
 
+/**
+ * Rejects a slug that cannot name anything: empty, over-long, or containing a
+ * NUL byte. Postgres cannot store 0x00 in a text value and raises an error for
+ * it, which would surface as a 500 for what is a caller mistake, so it is
+ * refused here as a validation failure instead. (A `%00` in a URL reaches the
+ * service already decoded, so this is where it is caught.)
+ */
 function requireSlug(value: string, label: string): void {
   if (typeof value !== "string" || value.trim().length === 0) {
     throw validationFailed(`${label} slug is required`);
@@ -734,6 +741,9 @@ function requireSlug(value: string, label: string): void {
     throw validationFailed(
       `${label} slug must be at most ${MAX_SLUG_LENGTH} characters`,
     );
+  }
+  if (value.includes("\0")) {
+    throw validationFailed(`${label} slug contains an invalid character`);
   }
 }
 
@@ -856,9 +866,7 @@ export class SchoolSearchService {
     // Public catalogue: any Actor (including anonymous) may read it.
     void actor;
 
-    if (!slug || slug.trim().length === 0) {
-      throw validationFailed("School slug is required");
-    }
+    requireSlug(slug, "School");
 
     const school = await selectPublishedSchoolBySlug(slug);
     if (!school) {
