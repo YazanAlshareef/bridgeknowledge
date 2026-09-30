@@ -1,4 +1,15 @@
-import { and, eq, gte, ilike, inArray, lte, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  isNull,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 
 import { db } from "@/server/db/client";
 import {
@@ -9,8 +20,12 @@ import {
   accommodations,
   schoolImages,
 } from "@/server/db/schema";
-import type { CourseType, PublicationStatus } from "@/server/domain/enums";
-import { COURSE_TYPES } from "@/server/domain/enums";
+import type {
+  CefrLevel,
+  CourseType,
+  PublicationStatus,
+} from "@/server/domain/enums";
+import { CEFR_LEVELS, COURSE_TYPES } from "@/server/domain/enums";
 import { type Actor } from "@/server/auth/context";
 import { notFound, validationFailed } from "@/server/errors";
 import { z } from "zod";
@@ -19,6 +34,7 @@ import type {
   AccommodationSummary,
   CityRef,
   CountryRef,
+  CourseDetailResult,
   CourseSummary,
   PaginatedResult,
   SchoolDetailResult,
@@ -26,6 +42,9 @@ import type {
   SchoolPriceEntry,
   SchoolSearchResult,
 } from "./school-search.types";
+
+/** Longest slug accepted by the by-slug reads; slugs are short identifiers. */
+const MAX_SLUG_LENGTH = 200;
 
 /**
  * The only publication status this service ever reads.
@@ -100,6 +119,13 @@ const schoolSearchParamsSchema = z
       .min(1)
       .max(MAX_DURATION_WEEKS)
       .optional(),
+    /**
+     * The student's CURRENT English level. Matches schools with a published
+     * course they could join: one with no minimum, or a minimum at or below
+     * this level. Combined with the other course criteria inside the same
+     * EXISTS, so a single course must satisfy all of them.
+     */
+    level: z.enum(CEFR_LEVELS).optional(),
     sort: z.enum(SORT_ORDERS).default("name"),
   })
   .strict()
@@ -134,6 +160,7 @@ export type {
   SchoolPriceEntry,
   SchoolSearchResult,
   SchoolDetailResult,
+  CourseDetailResult,
   PaginatedResult,
   CityRef,
   CountryRef,
@@ -296,6 +323,21 @@ function buildSchoolConditions(params: SchoolSearchQuery): SQL[] {
     courseConditions.push(lte(courses.priceAmountMinor, params.maxPrice));
   }
 
+  // English level: the course admits a student at `level` when it has no
+  // minimum or its minimum is at or below that level. `cefr_level` is a
+  // Postgres enum, so `<=` follows declaration order, A1 < ... < C2 — pinned
+  // to CEFR_LEVELS by a test in tests/integration/school-search-enrichment.
+  // `or()` parenthesises, so the disjunction cannot escape the EXISTS
+  // conjunction the way the minDuration fragment once did.
+  if (params.level !== undefined) {
+    courseConditions.push(
+      or(
+        isNull(courses.minEnglishLevel),
+        lte(courses.minEnglishLevel, params.level satisfies CefrLevel),
+      ),
+    );
+  }
+
   // Duration overlap: the course can accommodate the requested window.
   if (params.minDuration !== undefined) {
     // The parentheses are load-bearing. Without them SQL binds AND tighter
@@ -405,6 +447,91 @@ async function fetchPricesBySchool(
   return pricesBySchool;
 }
 
+type CourseDerived = Pick<
+  SchoolSearchResult,
+  "courseTypes" | "lessonsPerWeek" | "minEntryLevel" | "ageRange" | "weeks"
+>;
+
+/**
+ * Course-derived summary fields, for a page of schools.
+ *
+ * A third grouped query over PUBLISHED courses, keyed by school, for the same
+ * reason as `fetchPricesBySchool`: joining courses onto the main query fans
+ * the school row out. One row per school comes back.
+ *
+ * Every "open" rule rests on comparing `count(col)` (rows with the column set;
+ * aggregates skip NULLs) with `count(*)`: when they differ, at least one
+ * published course leaves that limit unset, which means that course is open on
+ * that side, so the school-level bound is open too. `min()`/`max()` alone would
+ * silently ignore the unrestricted course and understate what the school
+ * accepts.
+ *
+ * `min(min_english_level)` is Postgres's enum aggregate and follows enum
+ * declaration order (A1 < ... < C2), the same order the `level` filter uses.
+ */
+async function fetchCourseSummariesBySchool(
+  schoolIds: string[],
+): Promise<Map<string, CourseDerived>> {
+  const summaries = new Map<string, CourseDerived>();
+  if (schoolIds.length === 0) return summaries;
+
+  const rows = await db()
+    .select({
+      schoolId: courses.schoolId,
+      courseTypes: sql<
+        string[]
+      >`array_agg(distinct ${courses.courseType}::text)`,
+      total: sql<number>`count(*)::int`,
+      lessonsSet: sql<number>`count(${courses.lessonsPerWeek})::int`,
+      minLessons: sql<number | null>`min(${courses.lessonsPerWeek})`,
+      maxLessons: sql<number | null>`max(${courses.lessonsPerWeek})`,
+      levelSet: sql<number>`count(${courses.minEnglishLevel})::int`,
+      lowestLevel: sql<CefrLevel | null>`min(${courses.minEnglishLevel})::text`,
+      minAgeSet: sql<number>`count(${courses.minAge})::int`,
+      maxAgeSet: sql<number>`count(${courses.maxAge})::int`,
+      lowestMinAge: sql<number | null>`min(${courses.minAge})`,
+      highestMaxAge: sql<number | null>`max(${courses.maxAge})`,
+      shortestWeeks: sql<number>`min(${courses.minWeeks})`,
+      maxWeeksSet: sql<number>`count(${courses.maxWeeks})::int`,
+      longestWeeks: sql<number | null>`max(${courses.maxWeeks})`,
+    })
+    .from(courses)
+    .where(
+      and(eq(courses.status, PUBLISHED), inArray(courses.schoolId, schoolIds)),
+    )
+    .groupBy(courses.schoolId);
+
+  for (const row of rows) {
+    const minAge = row.minAgeSet < row.total ? null : row.lowestMinAge;
+    const maxAge = row.maxAgeSet < row.total ? null : row.highestMaxAge;
+
+    summaries.set(row.schoolId, {
+      courseTypes: COURSE_TYPES.filter((type) =>
+        row.courseTypes.includes(type),
+      ),
+      lessonsPerWeek:
+        row.lessonsSet === 0 ||
+        row.minLessons === null ||
+        row.maxLessons === null
+          ? null
+          : { min: row.minLessons, max: row.maxLessons },
+      minEntryLevel: row.levelSet < row.total ? null : row.lowestLevel,
+      // No limit on either side is "no age restriction", the same thing as no
+      // course setting one, so it is null rather than { min: null, max: null }.
+      ageRange:
+        minAge === null && maxAge === null
+          ? null
+          : { min: minAge, max: maxAge },
+      weeks: {
+        min: row.shortestWeeks,
+        max: row.maxWeeksSet < row.total ? null : row.longestWeeks,
+      },
+    });
+  }
+
+  return summaries;
+}
+
 /**
  * One `SchoolSearchResult` per school matching `where`, with its prices.
  *
@@ -455,27 +582,159 @@ async function selectSchoolResults(
   // happens here — never in the main query — so a school teaching in two
   // currencies yields ONE row with TWO price entries. Amounts stay grouped
   // by currency and are never combined across currencies.
-  const pricesBySchool = await fetchPricesBySchool(schoolRows.map((r) => r.id));
+  const schoolIds = schoolRows.map((r) => r.id);
+  const [pricesBySchool, derivedBySchool] = await Promise.all([
+    fetchPricesBySchool(schoolIds),
+    fetchCourseSummariesBySchool(schoolIds),
+  ]);
 
-  return schoolRows.map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    city: toCityRef(row),
-    country: toCountryRef(row),
-    summary: row.summary,
-    accreditations: row.accreditations ?? [],
-    yearFounded: row.yearFounded,
-    // A check constraint guarantees url and alt are both set or both null,
-    // so a card can never render an image a screen reader cannot describe.
-    coverImageUrl: row.coverImageUrl,
-    coverImageAlt: row.coverImageAlt,
-    // Sorted by currency code so output is deterministic.
-    prices: (pricesBySchool.get(row.id) ?? []).sort((a, b) =>
-      a.currency.localeCompare(b.currency),
-    ),
-    activeCourseCount: row.activeCourseCount,
-  }));
+  return schoolRows.flatMap((row) => {
+    // A school whose last published course vanished between the two queries
+    // has nothing to summarise, and search never returns such a school.
+    const derived = derivedBySchool.get(row.id);
+    if (!derived) return [];
+
+    return {
+      ...derived,
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      city: toCityRef(row),
+      country: toCountryRef(row),
+      summary: row.summary,
+      accreditations: row.accreditations ?? [],
+      yearFounded: row.yearFounded,
+      // A check constraint guarantees url and alt are both set or both null,
+      // so a card can never render an image a screen reader cannot describe.
+      coverImageUrl: row.coverImageUrl,
+      coverImageAlt: row.coverImageAlt,
+      // Sorted by currency code so output is deterministic.
+      prices: (pricesBySchool.get(row.id) ?? []).sort((a, b) =>
+        a.currency.localeCompare(b.currency),
+      ),
+      activeCourseCount: row.activeCourseCount,
+    } satisfies SchoolSearchResult;
+  });
+}
+
+/**
+ * The columns of `CourseSummary`, selected once.
+ *
+ * `getBySlug` and `getCourse` both return course rows in this shape. The select
+ * lists exactly the fields of the DTO, so `satisfies CourseSummary` at the call
+ * site stops compiling if a column is dropped here or added to the type.
+ */
+const COURSE_SUMMARY_COLUMNS = {
+  id: courses.id,
+  slug: courses.slug,
+  name: courses.name,
+  courseType: courses.courseType,
+  description: courses.description,
+  lessonsPerWeek: courses.lessonsPerWeek,
+  minWeeks: courses.minWeeks,
+  maxWeeks: courses.maxWeeks,
+  minAge: courses.minAge,
+  maxAge: courses.maxAge,
+  minEnglishLevel: courses.minEnglishLevel,
+  priceAmountMinor: courses.priceAmountMinor,
+  priceCurrency: courses.priceCurrency,
+  priceUnit: courses.priceUnit,
+  enrolmentFeeMinor: courses.enrolmentFeeMinor,
+};
+
+const ACCOMMODATION_SUMMARY_COLUMNS = {
+  id: accommodations.id,
+  name: accommodations.name,
+  accommodationType: accommodations.accommodationType,
+  description: accommodations.description,
+  priceAmountMinor: accommodations.priceAmountMinor,
+  priceCurrency: accommodations.priceCurrency,
+  priceUnit: accommodations.priceUnit,
+  isFemaleOnly: accommodations.isFemaleOnly,
+  isMaleOnly: accommodations.isMaleOnly,
+};
+
+/**
+ * A published school by slug, with its city and country; undefined when the
+ * slug is unknown or the school is not published. Shared by `getBySlug` and
+ * `getCourse`, so the two cannot disagree about what "published" means.
+ */
+async function selectPublishedSchoolBySlug(slug: string) {
+  const rows = await db()
+    .select({
+      id: schools.id,
+      slug: schools.slug,
+      name: schools.name,
+      description: schools.description,
+      websiteUrl: schools.websiteUrl,
+      summary: schools.summary,
+      accreditations: schools.accreditations,
+      yearFounded: schools.yearFounded,
+      coverImageUrl: schools.coverImageUrl,
+      coverImageAlt: schools.coverImageAlt,
+      cityId: schools.cityId,
+      countryCode: cities.countryCode,
+      cityNameEn: cities.nameEn,
+      cityNameAr: cities.nameAr,
+      citySlug: cities.slug,
+      countryNameEn: countries.nameEn,
+      countryNameAr: countries.nameAr,
+      countrySlug: countries.slug,
+    })
+    .from(schools)
+    .innerJoin(cities, eq(schools.cityId, cities.id))
+    .innerJoin(countries, eq(cities.countryCode, countries.code))
+    .where(and(eq(schools.slug, slug), eq(schools.status, PUBLISHED)))
+    .limit(1);
+
+  return rows[0];
+}
+
+/** A school's published courses, in a stable display order. */
+async function selectPublishedCourses(
+  schoolId: string,
+): Promise<CourseSummary[]> {
+  const rows = await db()
+    .select(COURSE_SUMMARY_COLUMNS)
+    .from(courses)
+    .where(and(eq(courses.schoolId, schoolId), eq(courses.status, PUBLISHED)))
+    // Without an ORDER BY, Postgres is free to return these rows in any
+    // order it likes, and to return a DIFFERENT order for the same query a
+    // moment later. A course list that reshuffles between two identical
+    // requests is a page the reader cannot trust. `id` breaks ties, since
+    // nothing stops a school naming two courses the same.
+    .orderBy(courses.name, courses.id);
+
+  return rows satisfies CourseSummary[];
+}
+
+/** A school's published accommodation, in a stable display order. */
+async function selectPublishedAccommodations(
+  schoolId: string,
+): Promise<AccommodationSummary[]> {
+  const rows = await db()
+    .select(ACCOMMODATION_SUMMARY_COLUMNS)
+    .from(accommodations)
+    .where(
+      and(
+        eq(accommodations.schoolId, schoolId),
+        eq(accommodations.status, PUBLISHED),
+      ),
+    )
+    .orderBy(accommodations.name, accommodations.id);
+
+  return rows satisfies AccommodationSummary[];
+}
+
+function requireSlug(value: string, label: string): void {
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw validationFailed(`${label} slug is required`);
+  }
+  if (value.length > MAX_SLUG_LENGTH) {
+    throw validationFailed(
+      `${label} slug must be at most ${MAX_SLUG_LENGTH} characters`,
+    );
+  }
 }
 
 export class SchoolSearchService {
@@ -601,91 +860,15 @@ export class SchoolSearchService {
       throw validationFailed("School slug is required");
     }
 
-    // Fetch school with city and country
-    const schoolResult = await db()
-      .select({
-        id: schools.id,
-        slug: schools.slug,
-        name: schools.name,
-        description: schools.description,
-        websiteUrl: schools.websiteUrl,
-        summary: schools.summary,
-        accreditations: schools.accreditations,
-        yearFounded: schools.yearFounded,
-        coverImageUrl: schools.coverImageUrl,
-        coverImageAlt: schools.coverImageAlt,
-        cityId: schools.cityId,
-        countryCode: cities.countryCode,
-        cityNameEn: cities.nameEn,
-        cityNameAr: cities.nameAr,
-        citySlug: cities.slug,
-        countryNameEn: countries.nameEn,
-        countryNameAr: countries.nameAr,
-        countrySlug: countries.slug,
-      })
-      .from(schools)
-      .innerJoin(cities, eq(schools.cityId, cities.id))
-      .innerJoin(countries, eq(cities.countryCode, countries.code))
-      .where(and(eq(schools.slug, slug), eq(schools.status, PUBLISHED)))
-      .limit(1);
-
-    if (schoolResult.length === 0) {
+    const school = await selectPublishedSchoolBySlug(slug);
+    if (!school) {
       throw notFound(`School "${slug}" not found`);
     }
 
-    const school = schoolResult[0];
-
-    // Fetch published courses for this school
-    const courseResults = await db()
-      .select({
-        id: courses.id,
-        slug: courses.slug,
-        name: courses.name,
-        courseType: courses.courseType,
-        description: courses.description,
-        lessonsPerWeek: courses.lessonsPerWeek,
-        minWeeks: courses.minWeeks,
-        maxWeeks: courses.maxWeeks,
-        minAge: courses.minAge,
-        maxAge: courses.maxAge,
-        minEnglishLevel: courses.minEnglishLevel,
-        priceAmountMinor: courses.priceAmountMinor,
-        priceCurrency: courses.priceCurrency,
-        priceUnit: courses.priceUnit,
-        enrolmentFeeMinor: courses.enrolmentFeeMinor,
-      })
-      .from(courses)
-      .where(
-        and(eq(courses.schoolId, school.id), eq(courses.status, PUBLISHED)),
-      )
-      // Without an ORDER BY, Postgres is free to return these rows in any
-      // order it likes, and to return a DIFFERENT order for the same query a
-      // moment later. A course list that reshuffles between two identical
-      // requests is a page the reader cannot trust. `id` breaks ties, since
-      // nothing stops a school naming two courses the same.
-      .orderBy(courses.name, courses.id);
-
-    // Fetch published accommodations for this school
-    const accommodationResults = await db()
-      .select({
-        id: accommodations.id,
-        name: accommodations.name,
-        accommodationType: accommodations.accommodationType,
-        description: accommodations.description,
-        priceAmountMinor: accommodations.priceAmountMinor,
-        priceCurrency: accommodations.priceCurrency,
-        priceUnit: accommodations.priceUnit,
-        isFemaleOnly: accommodations.isFemaleOnly,
-        isMaleOnly: accommodations.isMaleOnly,
-      })
-      .from(accommodations)
-      .where(
-        and(
-          eq(accommodations.schoolId, school.id),
-          eq(accommodations.status, PUBLISHED),
-        ),
-      )
-      .orderBy(accommodations.name, accommodations.id);
+    const [courseResults, accommodationResults] = await Promise.all([
+      selectPublishedCourses(school.id),
+      selectPublishedAccommodations(school.id),
+    ]);
 
     // Gallery, ordered for display. `position` is deliberately not unique per
     // school (reordering would be impossible if it were), so `id` breaks ties
@@ -719,13 +902,76 @@ export class SchoolSearchService {
       // the same rule as search: one entry per currency, never a comparison
       // between them.
       prices: lowestPerCurrency(courseResults),
-      // Each select above lists exactly the fields of its DTO, so these were
-      // 28 lines of `.map()` that renamed nothing. `satisfies` keeps the
-      // guarantee the map was pretending to provide: if a column is dropped
-      // from the query or added to the DTO, this stops compiling.
+      // Each select lists exactly the fields of its DTO, so there is no
+      // `.map()` renaming anything; `satisfies` at each select keeps the
+      // guarantee: if a column is dropped from the query or added to the DTO,
+      // that stops compiling.
       images: imageResults satisfies SchoolImage[],
-      courses: courseResults satisfies CourseSummary[],
-      accommodations: accommodationResults satisfies AccommodationSummary[],
+      courses: courseResults,
+      accommodations: accommodationResults,
+    };
+  }
+
+  /**
+   * One published course of a published school, with the context a course
+   * page needs.
+   *
+   * Public catalogue, like `getBySlug`: any Actor, anonymous included. It is
+   * 404 — never 403, never a leak of which half was wrong — when the school is
+   * not published, the course is not published, or the course belongs to a
+   * different school: the course is looked up among THIS school's published
+   * courses, so a slug from another school simply is not there.
+   */
+  async getCourse(
+    actor: Actor,
+    schoolSlug: string,
+    courseSlug: string,
+  ): Promise<CourseDetailResult> {
+    // Public catalogue: any Actor (including anonymous) may read it.
+    void actor;
+
+    requireSlug(schoolSlug, "School");
+    requireSlug(courseSlug, "Course");
+
+    const school = await selectPublishedSchoolBySlug(schoolSlug);
+    if (!school) {
+      throw notFound(`Course "${courseSlug}" not found`);
+    }
+
+    const [publishedCourses, accommodationResults] = await Promise.all([
+      selectPublishedCourses(school.id),
+      selectPublishedAccommodations(school.id),
+    ]);
+
+    const course = publishedCourses.find((c) => c.slug === courseSlug);
+    if (!course) {
+      throw notFound(`Course "${courseSlug}" not found`);
+    }
+
+    return {
+      course,
+      school: {
+        id: school.id,
+        slug: school.slug,
+        name: school.name,
+        city: toCityRef(school),
+        country: toCountryRef(school),
+        accreditations: school.accreditations ?? [],
+        coverImageUrl: school.coverImageUrl,
+        coverImageAlt: school.coverImageAlt,
+      },
+      accommodations: accommodationResults,
+      otherCourses: publishedCourses
+        .filter((c) => c.id !== course.id)
+        .map((c) => ({
+          id: c.id,
+          slug: c.slug,
+          name: c.name,
+          courseType: c.courseType,
+          priceAmountMinor: c.priceAmountMinor,
+          priceCurrency: c.priceCurrency,
+          priceUnit: c.priceUnit,
+        })),
     };
   }
 

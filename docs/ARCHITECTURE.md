@@ -143,7 +143,42 @@ file that knows about status codes.
 server-side and returned as a generic 500. Stack traces, SQL and table names
 are never returned to a client.
 
-Implemented so far: `GET /api/v1/health`.
+Implemented so far: `GET /api/v1/health`, and the public catalogue reads
+below. The full route list is in `docs/PROJECT_STATE.md`.
+
+#### Public catalogue reads
+
+Anonymous access is allowed; only published records are ever returned.
+
+- `GET /api/v1/schools` — paged search. Parameters (unknown keys are a 400):
+  `page`, `pageSize` (max 50), `name`, `country`, `city` (slug), `courseType`,
+  `currency`, `minPrice`/`maxPrice` (integer minor units; **require
+  `currency`**), `minDuration`/`maxDuration` (weeks, matched as an overlap with
+  a course's `minWeeks`..`maxWeeks`), `level` and `sort`. `level` is the
+  student's current CEFR level (`A1`..`C2`): it matches schools with a
+  published course that has no minimum level or one at or below it, and is
+  evaluated in the same `EXISTS` as the other course filters, so ONE course must
+  satisfy every course criterion together.
+- `GET /api/v1/schools/[slug]` — a school with all its published courses,
+  accommodation and gallery.
+- `GET /api/v1/schools/[slug]/courses/[courseSlug]` — one published course with
+  its school, the school's published accommodation and the school's other
+  published courses (`{ course, school, accommodations, otherCourses }`). 404
+  when the school or course is unpublished or the course belongs to another
+  school.
+
+Each search result also carries a summary derived from the school's PUBLISHED
+courses (one grouped query per page, never a join on the main query). An unset
+limit on any course means that course is open on that side, so it opens the
+school-level bound:
+
+| Field            | Rule                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `courseTypes`    | Distinct types, in `COURSE_TYPES` order.                                                                                                                           |
+| `lessonsPerWeek` | `{ min, max }` over courses that set it; `null` if none does.                                                                                                      |
+| `minEntryLevel`  | Lowest `min_english_level`; `null` if any course has no minimum (open to all levels).                                                                              |
+| `ageRange`       | `{ min, max }`: smallest `min_age`, largest `max_age`; a side is `null` if any course sets no limit on it; the whole value is `null` when neither side is limited. |
+| `weeks`          | `{ min, max }`: shortest `min_weeks`; `max` is `null` if any course is open-ended.                                                                                 |
 
 ### Services
 

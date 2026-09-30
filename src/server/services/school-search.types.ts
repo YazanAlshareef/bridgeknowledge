@@ -34,6 +34,8 @@
  * them optional would ship school pages with no photographs.
  */
 
+import type { CefrLevel, CourseType } from "@/server/domain/enums";
+
 /** A school's city, as returned by the discovery endpoints. */
 export interface CityRef {
   id: string;
@@ -83,7 +85,16 @@ export interface SchoolPriceEntry {
   lowestPriceMinor: number;
 }
 
-/** A school as it appears in list, grid and comparison views. */
+/**
+ * A school as it appears in list, grid and comparison views.
+ *
+ * The course-derived summary fields (`courseTypes`, `lessonsPerWeek`,
+ * `minEntryLevel`, `ageRange`, `weeks`) are computed over the school's
+ * PUBLISHED courses only. Where a course leaves a limit unset, that means the
+ * course is open on that side, so an unset limit on ANY published course makes
+ * the school-level bound open too — a school is never described as narrower
+ * than its widest course.
+ */
 export interface SchoolSearchResult {
   id: string;
   slug: string;
@@ -113,6 +124,34 @@ export interface SchoolSearchResult {
   prices: SchoolPriceEntry[];
   /** Total published courses, counted once across all currencies. */
   activeCourseCount: number;
+  /** Distinct course types among published courses, in `COURSE_TYPES` order. */
+  courseTypes: CourseType[];
+  /**
+   * Smallest and largest `lessons_per_week` among published courses that set
+   * one. Null when no published course sets it.
+   */
+  lessonsPerWeek: { min: number; max: number } | null;
+  /**
+   * The LOWEST `min_english_level` among published courses, in CEFR order —
+   * BUT null if any published course has no minimum, because that course is
+   * open to every level and the school therefore has no entry requirement.
+   * Null is "open to all levels", not "unknown".
+   */
+  minEntryLevel: CefrLevel | null;
+  /**
+   * Ages the school's published courses cover, or null when no published
+   * course sets any age limit.
+   *
+   * `min` is the smallest `min_age`, and `max` the largest `max_age`. Either
+   * is null when ANY published course leaves that side unset (a course with
+   * no maximum age takes students of any older age, so the school does too).
+   */
+  ageRange: { min: number | null; max: number | null } | null;
+  /**
+   * `min` is the shortest `min_weeks` among published courses. `max` is the
+   * longest `max_weeks`, or null if any published course is open-ended.
+   */
+  weeks: { min: number; max: number | null };
   /** Single lead photograph. Null until the school uploads one. */
   coverImageUrl: string | null;
   /** Required whenever `coverImageUrl` is set; enforced by a check constraint. */
@@ -181,6 +220,37 @@ export interface SchoolDetailResult {
   images: SchoolImage[];
   courses: CourseSummary[];
   accommodations: AccommodationSummary[];
+}
+
+/**
+ * One published course with the context a course page needs: its school,
+ * the school's accommodation, and the school's other courses.
+ */
+export interface CourseDetailResult {
+  course: CourseSummary;
+  school: {
+    id: string;
+    slug: string;
+    name: string;
+    city: CityRef;
+    country: CountryRef;
+    accreditations: string[];
+    coverImageUrl: string | null;
+    coverImageAlt: string | null;
+  };
+  /** The school's published accommodation, ordered as on the school page. */
+  accommodations: AccommodationSummary[];
+  /** The school's OTHER published courses, by name. */
+  otherCourses: Pick<
+    CourseSummary,
+    | "id"
+    | "slug"
+    | "name"
+    | "courseType"
+    | "priceAmountMinor"
+    | "priceCurrency"
+    | "priceUnit"
+  >[];
 }
 
 /** Envelope for any paginated list endpoint. */

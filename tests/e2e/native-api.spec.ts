@@ -168,3 +168,51 @@ test("signing out everywhere revokes every token on the account", async ({
 
   await app.dispose();
 });
+
+test("a native app reads one course of a school, and filters search by level", async ({
+  playwright,
+  baseURL,
+}) => {
+  const app = await cookieless(playwright, baseURL);
+
+  // Anonymous: the course page is public catalogue content.
+  const found = await app.get(
+    "/api/v1/schools/thames-language-institute/courses/general-english",
+  );
+  expect(found.status()).toBe(200);
+  const { data } = await found.json();
+  expect(data.course.slug).toBe("general-english");
+  expect(data.school.slug).toBe("thames-language-institute");
+  // Money is an integer in minor units, never a float.
+  expect(Number.isInteger(data.course.priceAmountMinor)).toBe(true);
+  expect(Array.isArray(data.otherCourses)).toBe(true);
+  expect(
+    data.otherCourses.some(
+      (c: { slug: string }) => c.slug === "general-english",
+    ),
+    "the course itself is not among its siblings",
+  ).toBe(false);
+
+  // A bogus course is the standard error envelope, not an empty 200.
+  const missing = await app.get(
+    "/api/v1/schools/thames-language-institute/courses/no-such-course",
+  );
+  expect(missing.status()).toBe(404);
+  expect((await missing.json()).error.code).toBe("not_found");
+
+  // The level filter is accepted, and a bad level is a 4xx envelope.
+  const filtered = await app.get("/api/v1/schools?level=B1");
+  expect(filtered.status()).toBe(200);
+  // Search is paged, so the envelope's `data` is itself `{ data, pagination }`.
+  const { data: page } = await filtered.json();
+  expect(page.data.length).toBeGreaterThan(0);
+  expect(page.data[0]).toHaveProperty("courseTypes");
+  expect(page.data[0]).toHaveProperty("minEntryLevel");
+
+  const bad = await app.get("/api/v1/schools?level=Z9");
+  expect(bad.status()).toBeGreaterThanOrEqual(400);
+  expect(bad.status()).toBeLessThan(500);
+  expect((await bad.json()).error.code).toBe("validation_failed");
+
+  await app.dispose();
+});

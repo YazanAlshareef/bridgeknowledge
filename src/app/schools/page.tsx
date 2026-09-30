@@ -63,6 +63,16 @@ function one(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
 }
 
+/**
+ * The student's level, passed straight through so a shared link such as
+ * `/schools?level=B1` filters. Not validated here: an unknown value reaches
+ * the service, which rejects it, and the page shows its invalid-search state
+ * instead of silently ignoring the filter. Absent means no level filter.
+ */
+function readLevel(params: SearchParams): string {
+  return one(params.level);
+}
+
 function readFilters(params: SearchParams): FilterValues {
   const sort = one(params.sort);
 
@@ -86,9 +96,11 @@ function readFilters(params: SearchParams): FilterValues {
 function toServiceParams(
   filters: FilterValues,
   page: number,
+  level: string,
 ): Record<string, string | number> {
   return {
     page,
+    ...(level ? { level } : {}),
     ...(filters.name ? { name: filters.name } : {}),
     ...(filters.country ? { country: filters.country } : {}),
     ...(filters.city ? { city: filters.city } : {}),
@@ -109,7 +121,7 @@ export default async function SchoolsPage({
 
   const [catalogue, results, locale] = await Promise.all([
     destinations.list(anonymousActor),
-    safeSearch(filters, page),
+    safeSearch(filters, page, readLevel(params)),
     currentLocale(),
   ]);
   const copy = COPY[locale];
@@ -160,11 +172,11 @@ export default async function SchoolsPage({
  * a correctable mistake, so the message is shown in place with the filters
  * still usable.
  */
-async function safeSearch(filters: FilterValues, page: number) {
+async function safeSearch(filters: FilterValues, page: number, level: string) {
   try {
     return await schoolSearch.search(
       anonymousActor,
-      toServiceParams(filters, page),
+      toServiceParams(filters, page, level),
     );
   } catch (caught) {
     if (caught instanceof AppError && caught.code === "validation_failed") {
