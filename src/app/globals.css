@@ -346,6 +346,28 @@ body:has([data-action-bar]) {
   }
 }
 
+/*
+ * The toast region lives in the root layout, which cannot know whether a page
+ * renders a StickyActionBar, so the region lifts itself the same way the body
+ * makes room: whenever a bar is on the page, clear it. Unlayered on purpose:
+ * it has to beat the region's own `bottom-*` utilities, which sit in a layer.
+ */
+body:has([data-action-bar]) [data-toast-region] {
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 40rem) {
+  body:has([data-action-bar="phone"]):not(:has([data-action-bar="always"]))
+    [data-toast-region] {
+    bottom: 1.5rem;
+  }
+}
+
+/* The skip link lands focus on <main>, which is not a control: no ring. */
+#main:focus {
+  outline: none;
+}
+
 /**
  * Scroll-reveal animation.
  *

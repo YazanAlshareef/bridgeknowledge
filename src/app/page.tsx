@@ -62,7 +62,7 @@ export default async function HomePage({ searchParams }: Props) {
     : [];
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       {/*
         The homepage's job is to start a search, so the search is the first
         thing on it. The decorative panel is LAST in source order so a

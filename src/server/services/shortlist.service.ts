@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, countDistinct, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { requireUser, type Actor } from "@/server/auth/context";
@@ -11,6 +11,7 @@ import {
   shortlistItems,
 } from "@/server/db/schema";
 import type { PublicationStatus } from "@/server/domain/enums";
+import { canKeepShortlist } from "@/server/domain/shortlist";
 import { notFound, validationFailed } from "@/server/errors";
 import { SchoolSearchService } from "./school-search.service";
 import type {
@@ -244,6 +245,31 @@ export class ShortlistService {
 
     const schoolIds = [...new Set(rows.map((row) => row.schoolId))];
     return new SchoolSearchService().byIds(actor, schoolIds);
+  }
+
+  /**
+   * How many schools the actor has saved, counted the way the comparison page
+   * shows them: one per school (saved for two courses is one), and only
+   * schools that are still published. One indexed count, for the header.
+   *
+   * Zero, without touching the database, for a visitor and for the account
+   * types the site offers no shortlist to (`SHORTLIST_ROLES`, a presentation
+   * rule: the other methods here do not enforce it).
+   */
+  async countSavedSchools(actor: Actor): Promise<number> {
+    if (actor.kind !== "user" || !canKeepShortlist(actor.role)) return 0;
+
+    const [row] = await db()
+      .select({ saved: countDistinct(shortlistItems.schoolId) })
+      .from(shortlistItems)
+      .innerJoin(schools, eq(schools.id, shortlistItems.schoolId))
+      .where(
+        and(
+          eq(shortlistItems.userId, actor.userId),
+          eq(schools.status, PUBLISHED),
+        ),
+      );
+    return Number(row?.saved ?? 0);
   }
 
   /** Whether this actor has already saved a given school. */

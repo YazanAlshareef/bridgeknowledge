@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { cn } from "@/lib/cn";
+import { MENU_ITEM_CLASS } from "./menu";
 
 /**
  * Sign out.
@@ -12,6 +12,9 @@ import { cn } from "@/lib/cn";
  * be triggered by anything that prefetches a URL — including the browser
  * itself. `router.refresh()` afterwards so every server component re-renders
  * as anonymous instead of serving a cached signed-in view.
+ *
+ * Looks like a row in a Menu unless `className` is given, which replaces the
+ * look entirely (the mobile menu draws larger rows).
  */
 export function SignOutButton({
   label = "Sign out",
@@ -36,10 +39,7 @@ export function SignOutButton({
         router.push("/");
         router.refresh();
       }}
-      className={cn(
-        "text-ink-muted hover:text-ink text-sm font-medium disabled:opacity-60",
-        className,
-      )}
+      className={`${className ?? MENU_ITEM_CLASS} disabled:opacity-60`}
     >
       {label}
     </button>

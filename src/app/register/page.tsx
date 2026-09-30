@@ -31,7 +31,7 @@ export default async function RegisterPage({ searchParams }: Props) {
   const copy = AUTH_COPY[locale];
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Container className="max-w-lg py-12 sm:py-16">
         <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
           {copy.registerTitle}

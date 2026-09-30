@@ -284,9 +284,9 @@ Rules that hold across them:
   controlled `open`, Escape and backdrop close, focus returned to the opener,
   `overflow: hidden` on `<html>` while open). Menu is a `<details>` that works
   without JavaScript. Toast owns an always-mounted polite live region; the
-  provider is **not** in the site layout yet (W1 mounts it), so a page needs
-  `ToastProvider` around whatever calls `useToast`. Pass `raised` when the
-  page has a `StickyActionBar`, or the toast covers the primary action. A
+  provider is mounted once in the site layout, so any client component can
+  call `useToast`. The region lifts itself above a `StickyActionBar`
+  (`[data-toast-region]` in `globals.css`); `raised` still forces it. A
   `danger` toast does not auto-dismiss. **Never toast while a modal Dialog or
   Sheet is open**: `showModal()` makes everything outside it inert, so the
   toast would be unclickable and unannounced. Close the overlay first. Dialog
@@ -327,19 +327,57 @@ Rules that hold across them:
   does), coloured `outline-focus`. Do not otherwise remove it. See "Ink bands
   and the focus ring" above for bands.
 
-### Site chrome (still on the legacy token aliases until W1)
+### Site chrome
 
-- `SiteHeader` — server component; renders the signed-in state on first
-  paint. Destinations and Courses menus built from `DestinationsService`, so
-  they only offer what the catalogue has. Native `<details>` menus, enhanced
-  by `NavMenus` (one open at a time, Escape and outside-click close). `Menu`
-  is the reusable form of the same behaviour; W1 migrates the header to it.
-- `SiteFooter` — site links and the compliance line, in both languages.
+- `SkipLink` — first focusable element in the layout, "Skip to content",
+  targeting `#main`. Every page's `<main>` carries `id="main"` and
+  `tabIndex={-1}` (a page with no `<main>` gets one), and `globals.css` draws no
+  ring on `#main` itself.
+- `SiteHeader` (data) and `SiteHeaderView` (markup) — server components. The
+  header is sticky, 64px, translucent paper with a hairline. The blur is drawn
+  by a separate child layer, never by the header: `backdrop-filter` makes the
+  header the containing block of the phone menu's `position: fixed` panel and
+  collapses it to 64px. Desktop (`lg`+): Destinations and Courses `Menu`s built
+  from `DestinationsService` (so they only offer what the catalogue has), Find a
+  school, Saved (heart and count), `LocaleToggle`, and an account `Menu` or
+  Sign in and Create account. Below `lg`: brand, Saved heart and `MobileNav`.
+  Saved appears only for student, parent and agent accounts (the ones the Save
+  button is for) and counts distinct schools, as the comparison page does. An
+  accent dot on the account trigger (and on the phone menu button) marks
+  unread messages, with a spoken "New messages". There is no "How it works"
+  link until that page exists (W7).
+- `MobileNav` — client. A native `<details>` (works with JavaScript off) whose
+  panel is fixed under the header and fills the screen, with 48px rows. Adds
+  Escape, close on navigation, close on tabbing out, close on resize to
+  desktop, and a scroll lock on `<html>`.
+- `SiteFooter` — an ink band (`bg-band`): brand and tagline, Discover, Account
+  and Language columns, then the compliance line and the copyright year. The
+  links are static; the band switches the focus ring to `band-accent` itself.
+- `NotFoundView` — the 404 page behind `src/app/not-found.tsx`; renders its own
+  `<main id="main">`.
+- `PageSkeleton`, `ResultsSkeleton` — designed loading states (heading bar and
+  cards; filter column and six cards), **deliberately not wired to any
+  `loading.tsx`**. A `loading.tsx` makes Next stream the page behind a Suspense
+  boundary, and React ships the real content inside `<div hidden>` for a script
+  to swap in. With JavaScript off the visitor is left on the skeleton for good
+  (`tests/e2e/homepage.spec.ts` "without JavaScript" fails), and a `notFound()`
+  thrown inside the boundary answers 200 instead of 404. Both are regressions
+  this product does not accept. If a route needs a loading state, put a
+  `<Suspense>` around the slow part only after settling how it degrades without
+  JavaScript; `tests/e2e/shell.spec.ts` fails if a boundary appears on `/` or
+  `/schools`.
+- `ErrorNotice` — the error page (`error.tsx`, `global-error.tsx`); always
+  shows English and Arabic together, because the layout may be what failed.
 - `LocaleToggle` — a form POST to `/api/v1/preferences/locale`, so it works
-  without JavaScript. Labelled in the language it switches to.
-- `site-copy.ts` — header and footer strings, `Record<Locale, …>`.
+  without JavaScript. Labelled in the language it switches to; `onBand` draws it
+  for the footer.
+- `site-copy.ts` — chrome strings, `Record<Locale, …>`.
 - `SignOutButton` — a POST, deliberately not a link (signing out mutates
-  state; a GET that mutates can be triggered by prefetch).
+  state; a GET that mutates can be triggered by prefetch). Wears the `Menu`
+  row look unless given a `className`.
+- `src/app/icon.svg` — the favicon: a bridge arch on the band colour. An SVG
+  file cannot read CSS tokens, so it holds the two `band` / `band-ink` hex
+  values as literals; change them with the tokens.
 
 ### Feature components
 

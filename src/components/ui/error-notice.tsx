@@ -3,21 +3,25 @@
 import Link from "next/link";
 
 import { Button, buttonClassName } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
+
+import { SITE_COPY } from "./site-copy";
 
 const COPY = {
   en: {
     title: "Something went wrong on our side",
     body: "This page could not load. The problem is ours, not yours. Try again in a moment.",
     retry: "Try again",
-    home: "Go to the homepage",
+    home: SITE_COPY.en.goHome,
     reference: "Reference",
   },
   ar: {
     title: "صار خلل من عندنا",
     body: "ما قدرنا نفتح هالصفحة، والمشكلة من جهتنا مو منك. جرّب مرة ثانية بعد شوي.",
     retry: "جرّب مرة ثانية",
-    home: "ارجع للصفحة الرئيسية",
+    home: SITE_COPY.ar.goHome,
     reference: "رقم المرجع",
   },
 } satisfies Record<Locale, Record<string, string>>;
@@ -42,23 +46,30 @@ export function ErrorNotice({
   onRetry: () => void;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-10 px-4 py-16">
-      {(["en", "ar"] as const).map((locale) => {
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-10 px-4 py-16 sm:px-6"
+    >
+      {(["en", "ar"] as const).map((locale, index) => {
         const copy = COPY[locale];
         return (
           <section
             key={locale}
             lang={locale}
             dir={locale === "ar" ? "rtl" : "ltr"}
-            className="text-start"
+            className={cn(
+              "text-start",
+              index > 0 && "border-line border-t pt-10",
+            )}
           >
-            <h1 className="text-ink text-2xl font-bold tracking-tight">
+            <Heading level={1} size="h2">
               {copy.title}
-            </h1>
-            <p className="text-ink-muted mt-2 text-base leading-relaxed">
+            </Heading>
+            <p className="text-ink-muted mt-3 text-base leading-relaxed">
               {copy.body}
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Button onClick={onRetry}>{copy.retry}</Button>
               <Link href="/" className={buttonClassName("secondary")}>
                 {copy.home}

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { anonymousActor, type Actor } from "@/server/auth/context";
@@ -10,6 +10,7 @@ import {
   conversationParticipants,
   conversations,
   courses,
+  messages,
   schools,
   studentProfiles,
   users,
@@ -42,6 +43,13 @@ const ids = {
   pendingGuardian: randomUUID(),
   schoolAdmin: randomUUID(),
   otherSchoolAdmin: randomUUID(),
+  // A separate applicant for the header-flag tests, so the other tests'
+  // threads do not decide what "unread" means here.
+  fresh: randomUUID(),
+  freshSchoolAdmin: randomUUID(),
+  platformAdmin: randomUUID(),
+  assignedAgent: randomUUID(),
+  otherAgent: randomUUID(),
 };
 
 let schoolId: string;
@@ -50,7 +58,7 @@ let applicationId: string;
 
 function user(
   userId: string,
-  role: "student" | "parent" | "school",
+  role: "student" | "parent" | "school" | "agent" | "admin",
   extra: Partial<Extract<Actor, { kind: "user" }>> = {},
 ): Actor {
   return {
@@ -87,7 +95,11 @@ beforeAll(async () => {
           ? ("school" as const)
           : name.toLowerCase().includes("guardian")
             ? ("parent" as const)
-            : ("student" as const),
+            : name.toLowerCase().includes("agent")
+              ? ("agent" as const)
+              : name.toLowerCase().includes("admin")
+                ? ("admin" as const)
+                : ("student" as const),
         status: "active" as const,
       })),
     );
@@ -122,7 +134,7 @@ afterAll(async () => {
   // which must go before the users they reference.
   await db()
     .delete(applications)
-    .where(eq(applications.studentUserId, ids.owner));
+    .where(inArray(applications.studentUserId, [ids.owner, ids.fresh]));
   await db()
     .delete(users)
     .where(inArray(users.id, Object.values(ids)));
@@ -355,5 +367,223 @@ describe("MessagingService", () => {
       messaging.send(owner, applicationId, { body: "One too many" }),
     ).rejects.toMatchObject({ code: "rate_limited" });
     await clearAttemptsWithPrefix(`message:${ids.owner}`);
+  });
+});
+
+describe("MessagingService.hasUnread", () => {
+  const applicant = user(ids.fresh, "student");
+  const agentActor = user(ids.assignedAgent, "agent");
+  const otherAgentActor = user(ids.otherAgent, "agent");
+  // A parent with an ACTIVE guardianship of the applicant: exactly what the
+  // session builder produces. Once revoked, the id is simply not in the list.
+  const activeGuardian = user(ids.guardian, "parent", {
+    guardedStudentIds: [ids.fresh],
+  });
+  const revokedGuardian = user(ids.guardian, "parent");
+  const admin = user(randomUUID(), "admin");
+  let draftId: string;
+  let submittedId: string;
+  // A school of its own with no other applications: the shared school above
+  // has other tests' unread threads, which would decide these answers.
+  let school: Actor;
+
+  beforeAll(async () => {
+    const [course] = await db()
+      .select({ id: courses.id, schoolId: courses.schoolId })
+      .from(courses)
+      .where(
+        and(eq(courses.status, "published"), ne(courses.schoolId, schoolId)),
+      )
+      .limit(1);
+    school = user(ids.freshSchoolAdmin, "school", {
+      schoolIds: [course.schoolId],
+    });
+    const draft = await applicationsService.create(applicant, {
+      courseId: course.id,
+      durationWeeks: 4,
+    });
+    draftId = draft.id;
+    const sent = await applicationsService.create(applicant, {
+      courseId: course.id,
+      durationWeeks: 4,
+    });
+    await applicationsService.transition(applicant, sent.id, "submitted");
+    submittedId = sent.id;
+    await db()
+      .update(applications)
+      .set({ assignedAgentUserId: ids.assignedAgent })
+      .where(eq(applications.id, submittedId));
+  });
+
+  it("is false for everyone while no thread exists", async () => {
+    for (const actor of [applicant, activeGuardian, agentActor, school]) {
+      expect(await messaging.hasUnread(actor)).toBe(false);
+    }
+  });
+
+  it("is true for the applicant when the school has written", async () => {
+    await messaging.send(school, submittedId, { body: "Welcome" });
+    expect(await messaging.hasUnread(applicant)).toBe(true);
+    // The writer has read their own message.
+    expect(await messaging.hasUnread(school)).toBe(false);
+  });
+
+  it("reaches an ACTIVE guardian and the assigned agent, and no one else", async () => {
+    expect(await messaging.hasUnread(activeGuardian)).toBe(true);
+    expect(await messaging.hasUnread(agentActor)).toBe(true);
+
+    // A revoked guardian is not in `guardedStudentIds`; another agent was
+    // never assigned; a stranger and a pending guardian have neither.
+    expect(await messaging.hasUnread(revokedGuardian)).toBe(false);
+    expect(await messaging.hasUnread(otherAgentActor)).toBe(false);
+    expect(await messaging.hasUnread(stranger)).toBe(false);
+    expect(await messaging.hasUnread(pendingGuardian)).toBe(false);
+    // A student never sees another student's thread, whatever the role check.
+    expect(await messaging.hasUnread(owner)).toBe(false);
+  });
+
+  it("agrees with unreadCounts for every actor above", async () => {
+    for (const actor of [
+      applicant,
+      activeGuardian,
+      agentActor,
+      otherAgentActor,
+      revokedGuardian,
+      stranger,
+      school,
+    ]) {
+      const counts = await messaging.unreadCounts(actor, [
+        submittedId,
+        draftId,
+      ]);
+      expect(await messaging.hasUnread(actor)).toBe(
+        [...counts.values()].some((n) => n > 0),
+      );
+    }
+  });
+
+  it("clears when the reader reads, and only for that reader", async () => {
+    await messaging.markRead(applicant, submittedId);
+    expect(await messaging.hasUnread(applicant)).toBe(false);
+    // Reading is per person: the guardian has not read it yet.
+    expect(await messaging.hasUnread(activeGuardian)).toBe(true);
+    await messaging.markRead(activeGuardian, submittedId);
+    expect(await messaging.hasUnread(activeGuardian)).toBe(false);
+  });
+
+  it("shows the school an applicant's message only after it is submitted", async () => {
+    // A message on a draft: the applicant's own thread, invisible to the
+    // school (no access before submission).
+    await messaging.send(applicant, draftId, { body: "Draft question" });
+    expect(await messaging.hasUnread(school)).toBe(false);
+
+    // On the submitted application it does count, for the school's staff of
+    // that school and not for another school's.
+    await messaging.send(applicant, submittedId, { body: "Question" });
+    expect(await messaging.hasUnread(school)).toBe(true);
+    expect(await messaging.hasUnread(otherSchool)).toBe(false);
+    // The applicant's side does not see its own message as new.
+    expect(await messaging.hasUnread(applicant)).toBe(false);
+  });
+
+  it("is false for an administrator and a visitor, without a query error", async () => {
+    expect(await messaging.hasUnread(admin)).toBe(false);
+    expect(await messaging.hasUnread(anonymousActor)).toBe(false);
+  });
+
+  it("is false for a school account that administers no school", async () => {
+    expect(
+      await messaging.hasUnread(
+        user(randomUUID(), "school", { schoolIds: [] }),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("who counts as the other side", () => {
+  const applicant = user(ids.fresh, "student");
+  const admin = user(ids.platformAdmin, "admin");
+  const activeGuardian = user(ids.guardian, "parent", {
+    guardedStudentIds: [ids.fresh],
+  });
+  let staff: Actor;
+  let colleague: Actor;
+  let threadId: string;
+
+  beforeAll(async () => {
+    const [course] = await db()
+      .select({ id: courses.id, schoolId: courses.schoolId })
+      .from(courses)
+      .where(
+        and(eq(courses.status, "published"), ne(courses.schoolId, schoolId)),
+      )
+      .limit(1);
+    staff = user(ids.freshSchoolAdmin, "school", {
+      schoolIds: [course.schoolId],
+    });
+    colleague = user(ids.otherSchoolAdmin, "school", {
+      schoolIds: [course.schoolId],
+    });
+    const created = await applicationsService.create(applicant, {
+      courseId: course.id,
+      durationWeeks: 4,
+    });
+    await applicationsService.transition(applicant, created.id, "submitted");
+    threadId = created.id;
+  });
+
+  const unread = async (actor: Actor) =>
+    (await messaging.unreadCounts(actor, [threadId])).get(threadId) ?? 0;
+
+  it("does not count an administrator's own note as unread for that administrator", async () => {
+    await messaging.send(staff, threadId, { body: "Opening message" });
+    // The note goes in directly, with no read marker for the administrator:
+    // the state a note is in before `send` stamps the writer as having read.
+    const [conversation] = await db()
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(eq(conversations.applicationId, threadId));
+    await db().insert(messages).values({
+      conversationId: conversation.id,
+      senderUserId: ids.platformAdmin,
+      body: "Platform note",
+    });
+
+    // Only the school's opening message is new to the administrator; the
+    // administrator's own note is not.
+    expect(await unread(admin)).toBe(1);
+    // An administrator has no application scope of its own, so the header's
+    // flag is false for one, as it always was.
+    expect(await messaging.hasUnread(admin)).toBe(false);
+    // The note is new to both sides: the applicant has two (the school's
+    // opening message and the note), the school one (the note).
+    expect(await unread(applicant)).toBe(2);
+    expect(await unread(staff)).toBe(1);
+  });
+
+  it("does not show a guardian's message as new to the student, but does to the school", async () => {
+    await messaging.markRead(applicant, threadId);
+    await messaging.markRead(staff, threadId);
+    await messaging.send(activeGuardian, threadId, { body: "From the parent" });
+    expect(await unread(applicant)).toBe(0);
+    expect(await unread(staff)).toBe(1);
+  });
+
+  it("does not show a colleague's message as new to other staff", async () => {
+    await messaging.markRead(applicant, threadId);
+    await messaging.send(colleague, threadId, { body: "From a colleague" });
+    expect(await unread(staff)).toBe(1); // still only the parent's
+    expect(await unread(applicant)).toBe(1);
+  });
+
+  it("never counts a deleted message", async () => {
+    await messaging.markRead(applicant, threadId);
+    await messaging.send(staff, threadId, { body: "Sent then removed" });
+    expect(await unread(applicant)).toBe(1);
+    await db()
+      .update(messages)
+      .set({ deletedAt: new Date() })
+      .where(eq(messages.body, "Sent then removed"));
+    expect(await unread(applicant)).toBe(0);
   });
 });

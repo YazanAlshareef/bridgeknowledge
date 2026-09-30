@@ -111,6 +111,7 @@ export function ToastProvider({
       <div
         role="status"
         aria-live="polite"
+        data-toast-region
         className={cn(
           "pointer-events-none fixed inset-x-4 z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:end-6 sm:bottom-6 sm:items-end",
           raised

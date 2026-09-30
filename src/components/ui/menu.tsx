@@ -109,7 +109,7 @@ export function Menu({
 
   return (
     <details ref={ref} className={cn("group relative inline-block", className)}>
-      <summary className="text-ink hover:bg-surface-sunken rounded-control ease-standard group-open:bg-surface-sunken inline-flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium transition-colors duration-120 [&::-webkit-details-marker]:hidden">
+      <summary className="text-ink hover:bg-surface-sunken rounded-control ease-standard group-open:bg-surface-sunken inline-flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium transition-[color,background-color] duration-120 [&::-webkit-details-marker]:hidden">
         {trigger}
         <Icon
           name="chevron-down"
@@ -132,18 +132,41 @@ export function Menu({
   );
 }
 
-const ITEM_CLASS =
-  "text-ink hover:bg-surface-sunken rounded-control ease-standard flex min-h-11 w-full items-center gap-2 px-3 text-start text-sm transition-colors duration-120";
+/** The shape of a row in a Menu panel, without a text colour. */
+const MENU_ITEM_SHAPE =
+  "hover:bg-surface-sunken rounded-control ease-standard flex min-h-11 w-full items-center gap-2 px-3 text-start text-sm transition-[color,background-color] duration-120";
 
-/** A link inside a Menu. */
+/** The look of a row in a Menu panel; also worn by the sign-out button. */
+export const MENU_ITEM_CLASS = `text-ink ${MENU_ITEM_SHAPE}`;
+
+/**
+ * A link inside a Menu.
+ *
+ * `tone="accent"` is for the closing "see everything" row. It is a prop, not
+ * a `className` override, because `cn` does not resolve two conflicting
+ * utilities: `text-accent` next to a base `text-ink` is decided by
+ * stylesheet order, and ink won.
+ */
 export function MenuLink({
   href,
   className,
+  tone = "default",
   children,
   ...rest
-}: Omit<ComponentPropsWithoutRef<typeof Link>, "href"> & { href: string }) {
+}: Omit<ComponentPropsWithoutRef<typeof Link>, "href"> & {
+  href: string;
+  tone?: "default" | "accent";
+}) {
   return (
-    <Link href={href} className={cn(ITEM_CLASS, className)} {...rest}>
+    <Link
+      href={href}
+      className={cn(
+        tone === "accent" ? "text-accent font-medium" : "text-ink",
+        MENU_ITEM_SHAPE,
+        className,
+      )}
+      {...rest}
+    >
       {children}
     </Link>
   );
@@ -157,7 +180,7 @@ export function MenuButton({
   ...rest
 }: ComponentPropsWithoutRef<"button">) {
   return (
-    <button type={type} className={cn(ITEM_CLASS, className)} {...rest}>
+    <button type={type} className={cn(MENU_ITEM_CLASS, className)} {...rest}>
       {children}
     </button>
   );

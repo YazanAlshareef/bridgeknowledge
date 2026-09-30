@@ -2,7 +2,11 @@ import { and, asc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { canAccessApplication } from "@/server/auth/application-access";
-import { requireUser, type Actor } from "@/server/auth/context";
+import {
+  requireUser,
+  type Actor,
+  type AuthenticatedActor,
+} from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import {
   applications,
@@ -17,6 +21,7 @@ import {
 } from "@/server/db/schema";
 import { notFound, validationFailed } from "@/server/errors";
 import { consumeAttempt, MESSAGE_LIMIT } from "@/server/security/rate-limit";
+import { visibleApplicationsScope } from "@/server/auth/application-scope";
 
 /** Long enough for a real question with context; short enough to bound abuse. */
 export const MESSAGE_MAX_LENGTH = 4000;
@@ -283,11 +288,6 @@ export class MessagingService {
       .map((subject) => subject.id);
     if (readable.length === 0) return counts;
 
-    const fromOtherSide =
-      user.role === "school"
-        ? ne(users.role, "school")
-        : inArray(users.role, ["school", "admin"]);
-
     const rows = await db()
       .select({
         applicationId: conversations.applicationId,
@@ -306,12 +306,7 @@ export class MessagingService {
       .where(
         and(
           inArray(conversations.applicationId, readable),
-          isNull(messages.deletedAt),
-          fromOtherSide,
-          or(
-            isNull(conversationParticipants.lastReadAt),
-            gt(messages.createdAt, conversationParticipants.lastReadAt),
-          ),
+          unreadFromOtherSide(user),
         ),
       )
       .groupBy(conversations.applicationId);
@@ -320,6 +315,46 @@ export class MessagingService {
       if (row.applicationId) counts.set(row.applicationId, row.unread);
     }
     return counts;
+  }
+
+  /**
+   * Whether ANY application the actor may see has a message from the other
+   * side they have not read: the header's "new messages" dot.
+   *
+   * One query, one row at most, however many applications the actor can see
+   * (a school with thousands of applications pays no more than a student
+   * with one). It answers what `unreadCounts` would over every application
+   * the actor may read, for every role but administrator (who has no
+   * application scope, so is always false).
+   *
+   * "Which messages" is `unreadFromOtherSide`, the condition `unreadCounts`
+   * uses. "Which applications" is `visibleApplicationsScope`, a SECOND
+   * encoding of `canAccessApplication` (SQL against TypeScript), also behind
+   * `listForActor`; `tests/integration/application-scope.test.ts` pins the
+   * two together, so a change to the rule must change both or that test
+   * fails.
+   *
+   * A visitor, and any actor that is not a signed-in user, has none.
+   */
+  async hasUnread(actor: Actor): Promise<boolean> {
+    if (actor.kind !== "user") return false;
+
+    const [row] = await db()
+      .select({ one: sql<number>`1` })
+      .from(conversations)
+      .innerJoin(applications, eq(applications.id, conversations.applicationId))
+      .innerJoin(messages, eq(messages.conversationId, conversations.id))
+      .innerJoin(users, eq(users.id, messages.senderUserId))
+      .leftJoin(
+        conversationParticipants,
+        and(
+          eq(conversationParticipants.conversationId, conversations.id),
+          eq(conversationParticipants.userId, actor.userId),
+        ),
+      )
+      .where(and(visibleApplicationsScope(actor), unreadFromOtherSide(actor)))
+      .limit(1);
+    return row !== undefined;
   }
 
   /**
@@ -351,4 +386,40 @@ export class MessagingService {
     }
     return row;
   }
+}
+
+/**
+ * The messages that count as unread for `user`, as a condition over
+ * `messages`, `users` (the sender) and the reader's `conversation_participants`
+ * row (left-joined, so a thread never read has none).
+ *
+ * "The other side", not "anyone else": a second staff member at the school
+ * should not see a colleague's reply as new, nor a student their own
+ * guardian's. A school viewer counts applicant-side messages; anyone else
+ * counts school (and platform) messages. Deleted messages never count, and
+ * neither do the viewer's own, whatever their role (an administrator writes
+ * on the "school" side of this rule and would otherwise be told their own note
+ * is new).
+ *
+ * This says which MESSAGES count, not which applications the viewer may see.
+ * An administrator passes `canAccessApplication` for every application, but
+ * `visibleApplicationsScope` gives an administrator no applications, so
+ * `hasUnread` is false for one while `unreadCounts` answers for whatever ids
+ * it is handed.
+ */
+function unreadFromOtherSide(user: AuthenticatedActor) {
+  const fromOtherSide =
+    user.role === "school"
+      ? ne(users.role, "school")
+      : inArray(users.role, ["school", "admin"]);
+
+  return and(
+    isNull(messages.deletedAt),
+    ne(messages.senderUserId, user.userId),
+    fromOtherSide,
+    or(
+      isNull(conversationParticipants.lastReadAt),
+      gt(messages.createdAt, conversationParticipants.lastReadAt),
+    ),
+  );
 }

@@ -21,7 +21,7 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="bg-surface text-ink flex min-h-full flex-col">
+      <body className="bg-paper text-ink flex min-h-full flex-col">
         <title>Bridge Knowledge</title>
         <ErrorNotice digest={error.digest} onRetry={retry} />
       </body>

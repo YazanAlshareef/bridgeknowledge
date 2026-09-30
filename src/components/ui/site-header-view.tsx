@@ -1,0 +1,390 @@
+import Link from "next/link";
+
+import { courseTypeLabel } from "@/components/discovery/catalog-labels";
+import type { Locale } from "@/lib/locale";
+import type { UserRole } from "@/server/domain/enums";
+import type { DestinationsResult } from "@/server/services/destinations.types";
+
+import { buttonClassName } from "./button";
+import { Container } from "./container";
+import { Icon } from "./icon";
+import { LocaleToggle } from "./locale-toggle";
+import { Menu, MenuLink } from "./menu";
+import { MobileNav } from "./mobile-nav";
+import { SignOutButton } from "./sign-out-button";
+import { SITE_COPY } from "./site-copy";
+import { accountLink } from "./site-nav";
+import { VisuallyHidden } from "./visually-hidden";
+
+export interface SiteHeaderViewProps {
+  locale: Locale;
+  /**
+   * The live catalogue, or null when it could not be read: Destinations and
+   * Courses are then plain links to the search rather than menus, and the
+   * rest of the header still works.
+   */
+  catalogue: Pick<DestinationsResult, "countries" | "courseTypes"> | null;
+  /** The signed-in user's role, or null for a visitor. */
+  role: UserRole | null;
+  /**
+   * How many schools the user has saved, or null when this visitor cannot
+   * save any (anonymous, school and admin accounts): the link is then absent
+   * rather than a heart that goes nowhere.
+   */
+  savedCount: number | null;
+  /** Whether the other side has written to the user and they have not read it. */
+  hasUnread: boolean;
+}
+
+/** A top-level link in the desktop bar. 44px tall on touch, as the menus are. */
+const NAV_LINK =
+  "text-ink hover:bg-surface-sunken rounded-control ease-standard inline-flex min-h-11 items-center px-3 text-sm font-medium transition-[color,background-color] duration-120";
+
+/** A full-width row in the phone menu. 48px: a thumb, not a cursor. */
+const ROW =
+  "text-ink hover:bg-surface-sunken rounded-control ease-standard flex min-h-12 items-center justify-between gap-3 px-3 text-base font-medium transition-[color,background-color] duration-120";
+
+/** A link inside a desktop menu panel that is not a plain row. */
+const PANEL_LINK =
+  "hover:underline underline-offset-4 inline-flex min-h-8 items-center pointer-coarse:min-h-11";
+
+/** The saved-schools count. Accent on a small pill: a count, not decoration. */
+const BADGE =
+  "bg-accent text-accent-ink h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs leading-none font-semibold tabular-nums";
+
+const localName = (
+  isAr: boolean,
+  en: string | null,
+  ar: string | null,
+): string => (isAr ? (ar ?? en) : (en ?? ar)) ?? "";
+
+/**
+ * The site's primary navigation, as a pure function of what it is told.
+ *
+ * `SiteHeader` (the server component every page mounts) fetches the actor, the
+ * catalogue and the two counts, and hands them here; keeping the markup apart
+ * from the queries is what lets it be rendered in a unit test.
+ *
+ * Every link in the Destinations and Courses menus comes from the live
+ * catalogue, so each returns at least one school: the same no-dead-ends rule
+ * as the search filters.
+ *
+ * The desktop menus are the `Menu` primitive and the phone menu is
+ * `MobileNav`; both are native `<details>`, so navigation works with
+ * JavaScript off.
+ *
+ * The header is a stack of two layers on purpose. The translucent, blurred
+ * paper is drawn by its own absolutely positioned child, not by the header:
+ * `backdrop-filter` on an element makes it the containing block for any
+ * `position: fixed` descendant, which would shrink the phone menu's panel to
+ * the 64px of the header.
+ */
+export function SiteHeaderView({
+  locale,
+  catalogue,
+  role,
+  savedCount,
+  hasUnread,
+}: SiteHeaderViewProps) {
+  const copy = SITE_COPY[locale];
+  const isAr = locale === "ar";
+  const signedIn = role !== null;
+
+  const { href: accountHref, label: accountLabel } = accountLink(
+    role ?? "student",
+    copy,
+  );
+
+  const saved = savedCount === null ? null : Math.max(0, savedCount);
+  const savedText = saved !== null && saved > 99 ? "99+" : String(saved);
+
+  return (
+    <header className="sticky top-0 z-40">
+      <div
+        aria-hidden="true"
+        className="bg-paper/85 border-line absolute inset-0 -z-10 border-b backdrop-blur"
+      />
+      <Container className="text-ink flex h-16 items-center gap-2 lg:gap-4">
+        <Link
+          href="/"
+          className="text-ink inline-flex min-h-11 shrink-0 items-center text-lg font-semibold tracking-tight rtl:tracking-normal"
+        >
+          {copy.brand}
+        </Link>
+
+        {/* Desktop */}
+        <nav
+          aria-label={copy.primaryNav}
+          className="ms-4 hidden min-w-0 items-center gap-1 lg:flex"
+        >
+          {catalogue ? (
+            <>
+              <Menu
+                trigger={copy.destinations}
+                align="start"
+                panelClassName="w-xl"
+              >
+                <div className="p-4">
+                  <ul className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                    {catalogue!.countries.map((country) => (
+                      <li key={country.code}>
+                        <Link
+                          href={`/schools?country=${country.code}`}
+                          className="text-ink hover:text-accent ease-standard flex min-h-8 items-baseline justify-between gap-3 font-semibold transition-[color,background-color] duration-120 pointer-coarse:min-h-11 pointer-coarse:items-center"
+                        >
+                          <span>
+                            {localName(isAr, country.nameEn, country.nameAr)}
+                          </span>
+                          <span className="text-ink-muted text-xs font-normal tabular-nums">
+                            {copy.schoolsCount(country.schoolCount)}
+                          </span>
+                        </Link>
+                        <ul className="mt-0.5 flex flex-wrap gap-x-4">
+                          {country.cities.map((city) => (
+                            <li key={city.id}>
+                              <Link
+                                href={`/schools?country=${country.code}&city=${city.slug}`}
+                                className={`text-ink-muted hover:text-ink text-sm ${PANEL_LINK}`}
+                              >
+                                {localName(isAr, city.nameEn, city.nameAr)}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href="/schools"
+                    className={`text-accent border-line mt-4 w-full border-t pt-3 text-sm font-medium ${PANEL_LINK}`}
+                  >
+                    {copy.allDestinations}
+                  </Link>
+                </div>
+              </Menu>
+
+              <Menu trigger={copy.courses} align="start" panelClassName="w-64">
+                <ul>
+                  {catalogue!.courseTypes.map((type) => (
+                    <li key={type}>
+                      <MenuLink href={`/schools?courseType=${type}`}>
+                        {courseTypeLabel(type, isAr)}
+                      </MenuLink>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-line mt-1 border-t pt-1">
+                  <MenuLink href="/schools" tone="accent">
+                    {copy.allCourses}
+                  </MenuLink>
+                </div>
+              </Menu>
+            </>
+          ) : (
+            <>
+              <Link href="/schools" className={NAV_LINK}>
+                {copy.destinations}
+              </Link>
+              <Link href="/schools" className={NAV_LINK}>
+                {copy.courses}
+              </Link>
+            </>
+          )}
+
+          <Link href="/schools" className={NAV_LINK}>
+            {copy.findSchool}
+          </Link>
+        </nav>
+
+        <div className="ms-auto flex items-center gap-1 lg:gap-2">
+          {saved !== null && (
+            <Link
+              href="/compare"
+              aria-label={copy.savedAria(saved)}
+              className="text-ink hover:bg-surface-sunken rounded-control ease-standard inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2.5 text-sm font-medium transition-[color,background-color] duration-120"
+            >
+              <span className="relative inline-flex">
+                <Icon name="heart" />
+                {/* Phone: the number rides on the heart, there is no label. */}
+                {saved > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className={`${BADGE} ring-paper absolute -end-3.5 -top-2.5 inline-flex ring-2 lg:hidden`}
+                  >
+                    {savedText}
+                  </span>
+                )}
+              </span>
+              <span className="hidden lg:inline">{copy.saved}</span>
+              {/* Desktop: the number follows the label. */}
+              {saved > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={`${BADGE} -ms-1 hidden lg:inline-flex`}
+                >
+                  {savedText}
+                </span>
+              )}
+            </Link>
+          )}
+
+          <div className="hidden items-center gap-2 lg:flex">
+            <LocaleToggle locale={locale} />
+            {signedIn ? (
+              <Menu
+                align="end"
+                trigger={
+                  <>
+                    <span className="relative inline-flex">
+                      <Icon name="user" size={18} />
+                      {hasUnread && (
+                        <span
+                          aria-hidden="true"
+                          className="bg-accent ring-paper absolute -end-1.5 -top-1 size-2.5 rounded-full ring-2"
+                        />
+                      )}
+                    </span>
+                    {copy.account}
+                    {hasUnread && (
+                      <VisuallyHidden>{copy.newMessages}</VisuallyHidden>
+                    )}
+                  </>
+                }
+              >
+                <MenuLink href={accountHref}>{accountLabel}</MenuLink>
+                <SignOutButton label={copy.signOut} />
+              </Menu>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className={buttonClassName("ghost", undefined, "sm")}
+                >
+                  {copy.signIn}
+                </Link>
+                <Link
+                  href="/register"
+                  className={buttonClassName("primary", undefined, "sm")}
+                >
+                  {copy.createAccount}
+                </Link>
+              </>
+            )}
+          </div>
+
+          <MobileNav
+            label={hasUnread ? `${copy.menu}, ${copy.newMessages}` : copy.menu}
+            indicator={hasUnread}
+          >
+            <nav
+              aria-label={copy.primaryNav}
+              className="mx-auto max-w-xl px-4 pt-3 pb-10 sm:px-6"
+            >
+              <ul>
+                <li>
+                  <Link href="/schools" className={ROW}>
+                    {copy.findSchool}
+                    <Icon name="search" className="text-ink-muted" />
+                  </Link>
+                </li>
+                {saved !== null && (
+                  <li>
+                    <Link href="/compare" className={ROW}>
+                      {copy.savedSchools}
+                      <span className="text-ink-muted text-sm tabular-nums">
+                        {saved > 0 ? saved : null}
+                      </span>
+                    </Link>
+                  </li>
+                )}
+              </ul>
+
+              {catalogue && (
+                <>
+                  <MobileHeading>{copy.destinations}</MobileHeading>
+                  <ul>
+                    {catalogue.countries.map((country) => (
+                      <li key={country.code}>
+                        <Link
+                          href={`/schools?country=${country.code}`}
+                          className={ROW}
+                        >
+                          {localName(isAr, country.nameEn, country.nameAr)}
+                          <span className="text-ink-muted text-sm font-normal tabular-nums">
+                            {copy.schoolsCount(country.schoolCount)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <MobileHeading>{copy.courses}</MobileHeading>
+                  <ul>
+                    {catalogue.courseTypes.map((type) => (
+                      <li key={type}>
+                        <Link
+                          href={`/schools?courseType=${type}`}
+                          className={ROW}
+                        >
+                          {courseTypeLabel(type, isAr)}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              <div className="border-line mt-6 border-t pt-6">
+                {signedIn ? (
+                  <ul>
+                    <li>
+                      <Link href={accountHref} className={ROW}>
+                        {accountLabel}
+                        {hasUnread && (
+                          <>
+                            <span
+                              aria-hidden="true"
+                              className="bg-accent size-2.5 rounded-full"
+                            />
+                            <VisuallyHidden>{copy.newMessages}</VisuallyHidden>
+                          </>
+                        )}
+                      </Link>
+                    </li>
+                    <li>
+                      <SignOutButton label={copy.signOut} className={ROW} />
+                    </li>
+                  </ul>
+                ) : (
+                  <div className="grid gap-3">
+                    <Link
+                      href="/register"
+                      className={buttonClassName("primary", "w-full")}
+                    >
+                      {copy.createAccount}
+                    </Link>
+                    <Link
+                      href="/login"
+                      className={buttonClassName("secondary", "w-full")}
+                    >
+                      {copy.signIn}
+                    </Link>
+                  </div>
+                )}
+                <LocaleToggle locale={locale} className="mt-6" />
+              </div>
+            </nav>
+          </MobileNav>
+        </div>
+      </Container>
+    </header>
+  );
+}
+
+function MobileHeading({ children }: { children: string }) {
+  return (
+    <p className="text-eyebrow text-ink-muted mt-6 mb-1 px-3 font-medium uppercase rtl:tracking-normal">
+      {children}
+    </p>
+  );
+}

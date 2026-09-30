@@ -115,7 +115,7 @@ export default async function SchoolsPage({
   const copy = COPY[locale];
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Container className="py-8 sm:py-12">
         <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
           {copy.title}

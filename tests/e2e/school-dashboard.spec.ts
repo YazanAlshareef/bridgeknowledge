@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 
 import { expect, test } from "@playwright/test";
 
+import { signOut } from "./helpers";
+
 /**
  * The school's own side of an application: claiming a listing at
  * registration, seeing an application land on `/school`, answering the
@@ -83,8 +85,7 @@ test("a school sees a submitted application and moves it into review", async ({
   const messages = page.getByRole("list", { name: "Messages" });
   await expect(messages.getByText(question)).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL("/");
+  await signOut(page);
 
   // A school administrator registers and claims that same school.
   const schoolAdminEmail = uniqueEmail("school-admin");
@@ -112,8 +113,7 @@ test("a school sees a submitted application and moves it into review", async ({
     page.getByRole("heading", { level: 1, name: "Waiting for approval" }),
   ).toBeVisible();
   await expect(page.getByText(reference)).toHaveCount(0);
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL("/");
+  await signOut(page);
 
   // An administrator approves it. Made the only way an administrator can be
   // made: the promote script, against the database.
@@ -140,8 +140,7 @@ test("a school sees a submitted application and moves it into review", async ({
   await expect(
     page.getByRole("listitem").filter({ hasText: schoolAdminEmail }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL("/");
+  await signOut(page);
 
   // Back as the school: now the applications are there.
   await page.goto("/login");

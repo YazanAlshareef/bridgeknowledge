@@ -70,8 +70,32 @@ Only a person can do these, and several block launch.
 
 Deferred from the W0 design-system reviews; each names the wave that owns it.
 
-- **W1:** header and footer touch targets, skip link, `/favicon.ico`, the hero
-  gradient and CTA slab; remove legacy aliases page by page (finished W7).
+- **W1 (done):** header and footer touch targets, skip link, favicon, designed
+  404 and error states. **Still open:** wiring the loading skeletons
+  (`PageSkeleton`, `ResultsSkeleton`) needs a no-JavaScript-safe approach, since
+  `loading.tsx` hides the page without JS and turns a `notFound()` into a 200;
+  the hero gradient and CTA slab (W3); remove legacy aliases page by page
+  (finished W7). Icons: SVG (`icon.svg`), `favicon.ico` (32px) and a 180px
+  `apple-icon.png`, all the same arch mark.
+- **W1 fix pass, deferred:**
+  - _Inert page behind the phone menu (M6)._ While the phone menu is open,
+    swipe-navigating screen readers can still reach `<main>` and the footer
+    behind the full-screen panel (closing on `focusout` covers only Tab). Set
+    `inert` on the header's siblings while it is open, or document it as a
+    disclosure.
+  - _Loading-state strategy._ A root or `/schools` `loading.tsx` turns
+    `notFound()` into a streamed 200 and hides the page without JavaScript.
+    Recommended: pending UI for client transitions only (`useLinkStatus` on the
+    header and card links, a pending state on the search form), which leaves
+    the SSR response and its status untouched; a page-local `<Suspense>` placed
+    after the `notFound()` checks is the other safe option (JS-on users only).
+    Then wire `PageSkeleton` / `ResultsSkeleton` to it.
+- **Application access rule (authz review):** consider a database check that
+  `applications.student_user_id` is a student or parent role
+  account (a trigger, since it crosses a table). Today only the service layer
+  stops a school or admin account being an application's student, and
+  `visibleApplicationsScope` fails closed for one where `canAccessApplication`
+  would allow it.
 - **W3:** decide how a CityCard reads against paper in dark mode (the band is
   1.04:1 against paper).
 - **W5:** AnchorTabs 16px gutter and an overflow cue.

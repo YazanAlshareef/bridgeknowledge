@@ -21,9 +21,12 @@ import { SITE_COPY } from "./site-copy";
 export function LocaleToggle({
   locale,
   className,
+  onBand = false,
 }: {
   locale: Locale;
   className?: string;
+  /** Drawn for a dark ink band (the footer) instead of for paper. */
+  onBand?: boolean;
 }) {
   const pathname = usePathname() ?? "/";
   const target: Locale = locale === "ar" ? "en" : "ar";
@@ -50,7 +53,12 @@ export function LocaleToggle({
         // A tooltip rather than aria-label: the accessible name stays the
         // visible word, which is what voice-control users say to click it.
         title={copy.switchLanguageAria}
-        className="border-border-subtle text-ink hover:bg-surface-muted rounded-token border px-2.5 py-1 text-sm font-medium"
+        className={
+          (onBand
+            ? "border-band-line text-band-ink hover:bg-band-line"
+            : "border-line-strong text-ink hover:bg-surface-sunken") +
+          " rounded-control ease-standard inline-flex min-h-9 items-center border px-3 text-sm font-medium transition-colors duration-120 pointer-coarse:min-h-11"
+        }
       >
         {copy.switchLanguage}
       </button>

@@ -56,7 +56,7 @@ test.describe("public homepage", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 
     // The toggle is labelled in the language it switches TO.
-    await page.getByRole("button", { name: "عربي" }).click();
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
 
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
@@ -70,13 +70,16 @@ test.describe("public homepage", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 
-    await page.getByRole("button", { name: "English" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "English" })
+      .click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   });
 
   test("searches and opens a school in Arabic", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "عربي" }).click();
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
 
     await page.goto("/schools");
     await expect(page.locator("main")).not.toHaveAttribute("dir", "ltr");
@@ -95,7 +98,7 @@ test.describe("public homepage", () => {
     // The query holds the visitor's filters. Found in review: the switch
     // returned to the bare path and silently cleared them.
     await page.goto("/schools?country=gb");
-    await page.getByRole("button", { name: "عربي" }).click();
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page).toHaveURL(/\/schools\?country=gb$/);
   });
@@ -107,7 +110,7 @@ test.describe("public homepage", () => {
     const page = await context.newPage();
 
     await page.goto("/schools");
-    await page.getByRole("button", { name: "عربي" }).click();
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
 
     await expect(page).toHaveURL(/\/schools$/);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -128,7 +131,7 @@ test.describe("public homepage", () => {
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(/\/dashboard/);
 
-    await page.getByRole("button", { name: "عربي" }).click();
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("لوحتي");
 
@@ -170,7 +173,7 @@ test.describe("public homepage", () => {
 
   test("signs in and registers in Arabic", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "عربي" }).click();
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
 
     await page.goto("/login");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
