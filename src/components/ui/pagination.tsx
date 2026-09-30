@@ -7,19 +7,27 @@ import { Icon } from "./icon";
 
 const COPY: Record<
   Locale,
-  { nav: string; prev: string; next: string; page: (n: number) => string }
+  {
+    nav: string;
+    prev: string;
+    next: string;
+    page: (n: number) => string;
+    of: (total: number) => string;
+  }
 > = {
   en: {
     nav: "Pagination",
     prev: "Previous page",
     next: "Next page",
     page: (n) => `Page ${n}`,
+    of: (total) => `of ${total}`,
   },
   ar: {
     nav: "التنقل بين الصفحات",
     prev: "الصفحة السابقة",
     next: "الصفحة التالية",
     page: (n) => `صفحة ${n}`,
+    of: (total) => `من ${total}`,
   },
 };
 
@@ -104,11 +112,18 @@ export function Pagination({
 
         {items.map((item, index) =>
           item === null ? (
-            <li key={`gap-${index}`} aria-hidden="true">
+            <li
+              key={`gap-${index}`}
+              aria-hidden="true"
+              className="hidden sm:list-item"
+            >
               <span className={cn(ITEM, "text-ink-muted")}>…</span>
             </li>
           ) : (
-            <li key={item}>
+            <li
+              key={item}
+              className={item === page ? undefined : "hidden sm:list-item"}
+            >
               {item === page ? (
                 <span
                   aria-current="page"
@@ -132,6 +147,11 @@ export function Pagination({
             </li>
           ),
         )}
+
+        {/* Phones show only the current page, so say how many there are. */}
+        <li className="text-ink-muted px-1 text-sm sm:hidden">
+          {copy.of(totalPages)}
+        </li>
 
         <li>
           {page < totalPages ? (

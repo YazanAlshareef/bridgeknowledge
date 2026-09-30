@@ -181,22 +181,99 @@ RTL; directional ones always do.
 
 ## Components
 
-`src/components/ui/` — cross-cutting primitives:
+### The reference page
 
-- `Container` — standard page gutter and max width.
-- `Button` — `primary` / `secondary` variants.
+`/dev/design-system` renders every primitive below, in English or Arabic
+(follow the header toggle), with a forced right-to-left block at the bottom
+for checking mirroring on any page. It is where a primitive is looked at in a
+real browser at 390 and 1440 px, and where `tests/e2e/design-system.spec.ts`
+drives the dialog, sheet, tabs, menu and toast by keyboard. It returns 404
+when `VERCEL_ENV` is `production`, and is `noindex` everywhere else. When
+you add or change a primitive, add it there.
+
+### `src/components/ui/` — primitives
+
+Server components need no JavaScript. Client components are marked "client";
+those with a native equivalent below are the ones the Android and iOS apps
+should mirror in behaviour, not in code.
+
+| Component                        | File                                           | Runs   | Native equivalent                                         |
+| -------------------------------- | ---------------------------------------------- | ------ | --------------------------------------------------------- |
+| `Button`, `buttonClassName`      | `button.tsx`                                   | server | `Button` / `FilledButton`, `OutlinedButton`, `TextButton` |
+| `IconButton`                     | `icon-button.tsx`                              | server | `Button` with an icon label / `IconButton`                |
+| `TextLink`                       | `text-link.tsx`                                | server | `Link` / `ClickableText`                                  |
+| `Icon`                           | `icon.tsx`, `icon-paths.ts`                    | server | SF Symbols / Material Symbols (`Icon`)                    |
+| `Input`, `Textarea`              | `input.tsx`, `textarea.tsx`                    | server | `TextField` / `OutlinedTextField`                         |
+| `Select`                         | `select.tsx`                                   | server | `Picker` / `ExposedDropdownMenuBox`                       |
+| `FormField`, `field.ts`          | `form-field.tsx`, `field.ts`                   | server | (structure; label, hint and error text of a field)        |
+| `Checkbox`, `Radio`              | `checkbox.tsx`, `radio.tsx`                    | server | `Toggle` / `Checkbox`, `RadioButton`                      |
+| `SegmentedControl`               | `segmented-control.tsx`                        | server | `Picker(.segmented)` / `SegmentedButton`                  |
+| `FilterChip`, `RemovableChip`    | `filter-chip.tsx`                              | server | custom toggle / `FilterChip`, `InputChip`                 |
+| `RangeInputs`                    | `range-inputs.tsx`                             | server | two `TextField`s (or `Slider`) / `RangeSlider`            |
+| `Badge`                          | `badge.tsx`                                    | server | custom label / `Badge`                                    |
+| `Card`                           | `card.tsx`                                     | server | grouped `VStack` / `OutlinedCard`                         |
+| `Divider`                        | `divider.tsx`                                  | server | `Divider` / `HorizontalDivider`                           |
+| `Heading`, `Eyebrow`             | `heading.tsx`                                  | server | `Text` with a title style / `Text(style = ...)`           |
+| `Breadcrumbs`                    | `breadcrumbs.tsx`                              | server | `NavigationStack` back stack / top app bar back           |
+| `Pagination`                     | `pagination.tsx`                               | server | paged list, load on scroll / `Paging 3`                   |
+| `Stepper`                        | `stepper.tsx`                                  | server | custom step list / custom step list                       |
+| `Skeleton`, `SkeletonText`       | `skeleton.tsx`                                 | server | `.redacted(reason: .placeholder)` / shimmer placeholder   |
+| `EmptyState`, `ErrorState`       | `empty-state.tsx`, `error-state.tsx`           | server | `ContentUnavailableView` / empty-state layout             |
+| `VisuallyHidden`                 | `visually-hidden.tsx`                          | server | `accessibilityLabel` / `contentDescription`               |
+| `Dialog`                         | `dialog.tsx`                                   | client | `.alert` / `.sheet` / `AlertDialog`                       |
+| `Sheet`                          | `sheet.tsx`                                    | client | `.sheet` / `ModalBottomSheet`                             |
+| `Menu`, `MenuLink`, `MenuButton` | `menu.tsx`                                     | client | `Menu` / `DropdownMenu`                                   |
+| `Tabs`                           | `tabs.tsx` (re-export), `tabs-client.tsx`      | client | `TabView` / `TabRow`                                      |
+| `AnchorTabs`                     | `tabs.tsx` (server), `AnchorTabsSpy` is client | server | `ScrollViewReader` section jump / `ScrollableTabRow`      |
+| `Accordion`                      | `accordion.tsx`                                | server | `DisclosureGroup` / expandable `ListItem`                 |
+| `ToastProvider`, `useToast`      | `toast.tsx`                                    | client | custom banner / `Snackbar`                                |
+| `StickyActionBar`                | `sticky-action-bar.tsx`                        | server | `.safeAreaInset(edge: .bottom)` / `BottomAppBar`          |
+| `PriceTag`                       | `price-tag.tsx`                                | server | `Text` with `FormatStyle.currency` / `NumberFormat`       |
+| `FactList`                       | `fact-list.tsx`                                | server | `LabeledContent` / two-column `Row`                       |
+| `CityCard`                       | `city-card.tsx`                                | server | generated `Canvas` illustration / `Canvas`                |
+| `Container`                      | `container.tsx`                                | server | (page gutter and max width)                               |
+
+Rules that hold across them:
+
+- **Dialog, Sheet, Menu and Toast** are behaviour, not just looks. Dialog and
+  Sheet share `use-modal-dialog.ts` (a native `<dialog>` with `showModal()`,
+  controlled `open`, Escape and backdrop close, focus returned to the opener,
+  `overflow: hidden` on `<html>` while open). Menu is a `<details>` that works
+  without JavaScript. Toast owns an always-mounted polite live region; the
+  provider is **not** in the site layout yet (W1 mounts it), so a page needs
+  `ToastProvider` around whatever calls `useToast`. Pass `raised` when the
+  page has a `StickyActionBar`, or the toast covers the primary action.
+- **Tabs** are the WAI-ARIA tabs pattern with a roving tabindex. In RTL
+  ArrowLeft moves to the next tab. **AnchorTabs** are links, not ARIA tabs.
+- **Directional icons** (`chevron-left/right`, `arrow-left/right`) mirror in
+  RTL; nothing else does. `Pagination` keeps only the current page and
+  "of N" below `sm`, because nine 44 px targets do not fit a phone row.
+- **PriceTag** formats through `src/lib/format-money.ts` and always shows the
+  currency's full precision (`£240.00`, `¥1,500`) so a column aligns. It never
+  converts currency.
+- **CityCard** is a generated, labelled illustration ("Illustration" on its
+  face and in its `aria-label`) until real photographs exist. Its contour
+  pattern is a pure function of `seed` (use the city slug); there is no
+  `Math.random`, so server and client markup match.
+- **Focus ring.** The global `:focus-visible` rule lives in `@layer base`, so a
+  component may move the ring to a wrapper with `outline-none` (RangeInputs
+  does). Do not otherwise remove it.
+
+### Site chrome (still on the legacy token aliases until W1)
+
 - `SiteHeader` — server component; renders the signed-in state on first
   paint. Destinations and Courses menus built from `DestinationsService`, so
   they only offer what the catalogue has. Native `<details>` menus, enhanced
-  by `NavMenus` (one open at a time, Escape and outside-click close).
+  by `NavMenus` (one open at a time, Escape and outside-click close). `Menu`
+  is the reusable form of the same behaviour; W1 migrates the header to it.
 - `SiteFooter` — site links and the compliance line, in both languages.
 - `LocaleToggle` — a form POST to `/api/v1/preferences/locale`, so it works
   without JavaScript. Labelled in the language it switches to.
 - `site-copy.ts` — header and footer strings, `Record<Locale, …>`.
-- `field.ts` — `FIELD_CLASS` and `LABEL_CLASS` for every text input, select
-  and textarea. 16px on phones, because iOS zooms on smaller fields.
 - `SignOutButton` — a POST, deliberately not a link (signing out mutates
   state; a GET that mutates can be triggered by prefetch).
+
+### Feature components
 
 `src/components/discovery/` — the school catalogue:
 `SchoolCard`, `SchoolList`, `SchoolFilterBar`, `SchoolDetailHeader`,
@@ -230,10 +307,7 @@ and applicants always see the payment-safety warning (D-0020).
 hand-written WebGL panel, dynamically imported, desktop and full-motion only,
 `aria-hidden` with no text over it).
 
-Still to build, when a real screen needs one — not speculatively: select,
-checkbox/radio styled to match (currently plain native controls with
-`accent-primary`, a legacy alias), modal, tabs, table, toast, stepper. Build each in
-`src/components/ui/` when the need is real.
+Still to build, when a real screen needs one: a data table.
 
 ## Accessibility — requirements, not aspirations
 

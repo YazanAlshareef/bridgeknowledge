@@ -7,7 +7,7 @@
  * - `text-base` on phones, `sm:text-sm` above. iOS Safari zooms the whole
  *   page when a field under 16px takes focus, and does not zoom back out.
  *   Several fields were 14px everywhere and did exactly that.
- * - No `outline-none`. The focus ring comes from the global `:focus-visible`
+ * - No `outline-none` on a field itself. The ring comes from the global `:focus-visible`
  *   rule in `globals.css`; the border colour change is an addition to it,
  *   not a replacement.
  *

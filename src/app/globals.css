@@ -219,10 +219,19 @@ body {
   line-height: 1.6;
 }
 
-/* Never remove focus rings; keyboard users need them. */
-:focus-visible {
-  outline: 2px solid var(--bk-accent);
-  outline-offset: 2px;
+/*
+ * Never remove focus rings; keyboard users need them.
+ *
+ * In `@layer base` so a component can move the ring to a wrapper with
+ * `outline-none` (RangeInputs draws it around the whole box). Unlayered, this
+ * rule beat every utility and the input showed two rings, one inside the
+ * other. Nothing else in the repo uses `outline-none`.
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--bk-accent);
+    outline-offset: 2px;
+  }
 }
 
 /**
