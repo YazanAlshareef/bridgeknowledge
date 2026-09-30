@@ -8,6 +8,96 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0030 — Visual direction: "Ink & Paper"
+
+**Status:** Accepted
+**Date:** 2026-09-30
+Decided by Yazan. Amends D-0001 and D-0016 (typography and palette).
+
+### Context
+
+The teal identity of D-0016 was always a placeholder chosen to be
+inoffensive, and `bridge-design` section 7 was left empty on purpose, waiting
+for the human to set a direction. That direction now exists. D-0001 and
+D-0016 also both keep a system font stack, which carries the Arabic
+fallbacks but gives the product no typographic identity of its own.
+
+### Decision
+
+**Palette.** Warm paper, near-black ink and one cobalt accent. Every colour
+has a chosen value in both modes; the full table lives in
+`src/design/tokens.ts`, and every pair below is at least 4.5:1.
+
+| Role      | Token                                   | Light                             | Dark                              |
+| --------- | --------------------------------------- | --------------------------------- | --------------------------------- |
+| Page      | `paper`                                 | `#F6F4EF`                         | `#0B0D11`                         |
+| Card      | `surface`                               | `#FFFFFF`                         | `#13161C`                         |
+| Sunken    | `surface-sunken`                        | `#EFECE5`                         | `#0F1216`                         |
+| Text      | `ink` / `ink-muted`                     | `#0E1116` / `#5A606B`             | `#F1EFEA` / `#A3A8B2`             |
+| Hairline  | `line` / `line-strong`                  | `#E2DED5` / `#CFCAC0`             | `#262A33` / `#3A3F4A`             |
+| Accent    | `accent` / `accent-hover`               | `#2743E3` / `#1E36C4`             | `#8FA0FF` / `#A9B6FF`             |
+| On accent | `accent-ink` / `accent-subtle`          | `#FFFFFF` / `#E8ECFF`             | `#0B0D11` / `#1A2150`             |
+| Ink band  | `band` and `band-ink/muted/line/accent` | `#0E1116`                         | `#05070A`                         |
+| Status    | `success` / `warning` / `danger`        | `#157347` / `#8A5A00` / `#B42318` | `#5BD08F` / `#F2C063` / `#FF8A80` |
+
+Bands (hero, journey, footer) are dark in both modes. Status colours also
+have `-subtle` tints for backgrounds, and the ink on each is measured.
+
+**Typography.** IBM Plex Sans with IBM Plex Sans Arabic, self-hosted through
+`@fontsource` at weights 400, 500 and 600 with `font-display: swap`. This
+amends the system-font stance of D-0001 and D-0016: the reasons behind it
+(no build-time network fetch, real Arabic coverage) are met by self-hosting a
+face that has Arabic, which is exactly the bar `bridge-design` set for a
+brand typeface. The system faces stay in the stack as fallback. Arabic pages
+scale the root to 106.25% because Plex Sans Arabic sets smaller than the
+Latin face.
+
+**Shape and elevation.** Radius `control` 10px, `card` 16px, `panel` 24px and
+`pill`. Only two shadows exist, `overlay` and `sheet`, both for things that
+float above the page; nothing static gets one.
+
+**Motion.** Durations 120, 200 and 320 ms; easings `standard` and
+`emphasised`. Everything stops under `prefers-reduced-motion: reduce`.
+
+**Icons.** A local SVG set traced from Lucide (ISC licence), with no
+dependency added.
+
+**Imagery.** No stock photography. Until real photographs exist, schools and
+destinations use generated, labelled "city cards". Photographs, when they
+arrive, follow the guide in `bridge-design` section 7.
+
+**Amendments to the section 6 bans.**
+
+- An FAQ is allowed on `/how-it-works`. It is still not allowed on the
+  homepage.
+- A catalogue strip of counts is allowed only when every number is computed
+  from the database. A number typed into markup is still an invented number.
+
+**Tokens as source.** `src/design/tokens.ts` is the typed source.
+`src/app/globals.css` mirrors it, and `tests/unit/design-tokens-sync.test.ts`
+fails the build if they differ. The file has no imports so the values can
+later be exported to Swift and Kotlin for the native apps.
+
+### Consequences
+
+- The site pays for its typeface: six small font files (three Latin, three
+  Arabic), roughly proportional to the weights used. Weights are held to
+  400/500/600 for that reason.
+- The old utility names (`bg-primary`, `bg-surface-raised`, `rounded-token`
+  and the rest) remain as **legacy aliases** in `@theme inline`, so the whole
+  site changes palette at once without component edits. They are removed as
+  each page moves to the new names, and all of them by W7. New code must not
+  use them.
+- `accent` now means cobalt, not the old gold. The legacy `--bk-primary*`
+  custom properties stay as references to the accent so the hero WebGL panel
+  keeps reading a valid colour until it is redone.
+- The old tokens `--bk-text*`, `--bk-border` and `--bk-radius*` are gone;
+  nothing outside `globals.css` read them.
+- D-0001 and D-0016 are otherwise unchanged. D-0016's teal palette and
+  contoured hero are superseded by this record for palette purposes only.
+
+---
+
 ## D-0029 — A request's cookie and bearer token are both tried
 
 **Status:** Accepted
@@ -675,7 +765,7 @@ review — and all of them block a public launch.
 
 ## D-0016 — Visual direction: deep teal, a contoured hero, and a motion budget
 
-**Status:** Accepted
+**Status:** Accepted, amended by D-0030
 **Date:** 2026-09-25
 
 ### Decision
@@ -1479,7 +1569,7 @@ that will be crossed.
 
 ## D-0001 — Next.js 16, TypeScript, Tailwind, PostgreSQL, Drizzle
 
-**Status:** Accepted
+**Status:** Accepted, amended by D-0030
 **Date:** 2026-09-23
 
 **Decision.** TypeScript (strict), Next.js 16 App Router, React 19, Tailwind

@@ -25,24 +25,38 @@ through `@theme inline`. The `--bk-*` properties hold the values; the
 
 ```tsx
 // Yes
-<div className="bg-surface-muted text-ink-muted border-border-subtle">
+<div className="bg-surface-sunken text-ink-muted border-line">
 
 // No
 <div className="bg-[#f6f7f9] text-[#5a6472]">
 <div style={{ backgroundColor: "#f6f7f9" }}>
 ```
 
-The reason is not tidiness. The visual identity is genuinely undecided — the
-teal primary is a placeholder chosen to be inoffensive. When the real identity
-lands it has to be a one-file change. Every hard-coded colour is a place that
-silently keeps the old brand, and you will not find it by looking at a
-screenshot.
+The reason is not tidiness. The identity is set in one place
+(`src/design/tokens.ts`, mirrored in `globals.css`), so a future change is a
+one-file change. Every hard-coded colour is a place that silently keeps the
+old brand, and you will not find it by looking at a screenshot.
 
-The current utilities: `bg-surface`, `bg-surface-muted`, `bg-surface-raised`,
-`border-border-subtle`, `text-ink`, `text-ink-muted`, `text-ink-inverted`,
-`bg-primary` / `text-primary`, `bg-primary-hover`, `bg-primary-subtle`,
-`text-success`, `text-warning`, `text-danger`, `rounded-token`,
-`rounded-token-lg`.
+The current utilities:
+
+- Colour: `bg-paper`, `bg-surface`, `bg-surface-sunken`, `text-ink`,
+  `text-ink-muted`, `border-line`, `border-line-strong`, `bg-accent` /
+  `text-accent`, `bg-accent-hover`, `text-accent-ink`, `bg-accent-subtle`,
+  `bg-band`, `text-band-ink`, `text-band-muted`, `border-band-line`,
+  `text-band-accent`, and `success` / `warning` / `danger` plus their
+  `-subtle` backgrounds.
+- Shape: `rounded-control`, `rounded-card`, `rounded-panel`, `rounded-full`
+  for pills.
+- Elevation and motion: `shadow-overlay`, `shadow-sheet`, `ease-standard`,
+  `ease-emphasised`.
+- Type: `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-eyebrow`.
+
+**Legacy aliases.** `bg-surface-muted`, `bg-surface-raised`,
+`border-border-subtle`, `text-ink-inverted`, `bg-primary` / `text-primary`,
+`bg-primary-hover`, `bg-primary-subtle`, `rounded-token` and
+`rounded-token-lg` still work and map onto the new tokens, so pages not yet
+redesigned keep rendering. They go as each page moves (W1 to W7). Do not use
+them in new code.
 
 **If you need a value that does not exist, add a token — do not inline one.**
 Add the `--bk-*` property under `:root`, give it a real dark-theme value under
@@ -57,23 +71,23 @@ rather than inventing intermediate values, so rhythm survives a redesign.
 This one has already bitten this repo once, and nothing in the toolchain
 catches it.
 
-The Tailwind v3 shorthand `rounded-[--radius-token]` **compiles silently to
-invalid CSS** in v4. You get `border-radius: --radius-token`, no error, no
+The Tailwind v3 shorthand `rounded-[--radius-card]` **compiles silently to
+invalid CSS** in v4. You get `border-radius: --radius-card`, no error, no
 rounded corners. `pnpm lint`, `pnpm typecheck` and `pnpm build` all pass.
 
-Use the theme namespace instead. A token named `--radius-token` under
-`@theme inline` generates the utility `rounded-token`:
+Use the theme namespace instead. A token named `--radius-card` under
+`@theme inline` generates the utility `rounded-card`:
 
 ```tsx
 // Yes
-<div className="rounded-token-lg">
+<div className="rounded-card">
 
-// No — compiles to `border-radius: --bk-radius-lg`, which is invalid
-<div className="rounded-[--bk-radius-lg]">
+// No — compiles to `border-radius: --bk-radius-card`, which is invalid
+<div className="rounded-[--bk-radius-card]">
 
 // Valid CSS, but still wrong here: it bypasses the theme namespace and
 // couples the component to the raw --bk-* property name
-<div className="rounded-[var(--bk-radius-lg)]">
+<div className="rounded-[var(--bk-radius-card)]">
 ```
 
 The trap is specifically a **bare custom property inside arbitrary-value
@@ -246,62 +260,76 @@ this product needs.
   the same object.
 - **No decorative drop shadows.** A shadow should mean elevation: something
   floats above the page (a popover, a dropdown, a modal). A shadow on a
-  static card means nothing. Use `border-border-subtle` and
-  `bg-surface-raised` to separate surfaces.
+  static card means nothing. Use `border-line` and `bg-surface` to separate
+  surfaces. Only `shadow-overlay` and `shadow-sheet` exist.
 - **No emoji as icons.** 🎓 📚 ✈️ ✅ render differently on every platform, are
   read aloud by screen readers as their Unicode names, and are usually a
   stand-in for not having chosen an icon set. Use SVG icons, or text.
   (Emoji as _content_ — inside a message a user actually typed — is fine.)
 - **No filler marketing sections.** Do not add a features strip, a stats band,
   a "why choose us" row or an FAQ accordion that nobody asked for. Build the
-  screen that was requested.
+  screen that was requested. Two exceptions, per D-0030: an FAQ is allowed on
+  `/how-it-works` (never the homepage), and a catalogue strip of counts is
+  allowed only when every number is computed from the database.
 - **No invented numbers for visual balance.** "10,000+ students" to fill a
   space is a lie with a number in it. See §5.
 
-### On the font stack
+### On the font
 
-`globals.css` deliberately uses a system font stack. This is the one item on
-the usual slop list that is **a considered decision here, not a default** — it
-is documented in `docs/DESIGN_SYSTEM.md` for two reasons: the build must not
-depend on a network fetch, and the stack must carry Arabic faces
-(`"Noto Sans Arabic"`, `"Geeza Pro"`) for the GCC audience.
+The typeface is **IBM Plex Sans with IBM Plex Sans Arabic**, self-hosted
+through `@fontsource` at weights 400, 500 and 600 only (D-0030, which amends
+the earlier system-font stance). It is a considered decision, not a default,
+so the rules are:
 
-So the rule is not "add a webfont". The rule is:
+- Do not swap in another webfont (Inter, Poppins, Montserrat) to make
+  something look designed.
+- Do not add a Google Fonts `<link>` or a `next/font` network fetch. Fonts are
+  imported from `@fontsource` in `layout.tsx`.
+- Do not load another weight. Hierarchy comes from scale, weight within
+  400/500/600, measure and rhythm.
+- Arabic uses Plex Sans Arabic, and `html[lang="ar"]` scales the root to
+  106.25% for optical match. Do not undo that per component.
+- Change the typeface through `docs/DECISIONS.md`, not in passing.
 
-- Do not swap in a generic webfont (Inter, Poppins, Montserrat) to make
-  something look designed. That is the slop version of typography.
-- Do not add a Google Fonts `<link>` or `next/font` network fetch.
-- When a brand typeface is eventually chosen it must be **self-hosted** and
-  must have **real Arabic coverage**. A Latin-only display face will look
-  broken in half the product.
-- Until then, get typographic quality from scale, weight, measure and rhythm
-  rather than from a font swap. A system stack set well beats Poppins set
-  badly.
+## 7. Visual direction: "Ink & Paper"
 
-Treat this as a deliberate placeholder with a stated replacement bar, and
-change it through `docs/DECISIONS.md`, not in passing.
+Set by D-0030 (`docs/DECISIONS.md`). This takes precedence over any earlier
+aesthetic assumption. The values live in `src/design/tokens.ts`.
 
-## 7. Visual direction — TODO
-
-> **This section is intentionally empty. Do not fill it in.**
->
-> The human developer is sourcing design references and will write this
-> section. Until it exists, there is no agreed aesthetic direction for Bridge
-> Knowledge beyond the neutral token scaffold and the constraints above.
->
-> If you are building a screen now: stay neutral, stay on tokens, and solve the
-> information problem. Do not invent a look, do not pick a "vibe", and do not
-> propose a palette as though it were settled. Proposing token _values_ in a
-> pull request is welcome; declaring a direction is not.
->
-> When this section is written, it takes precedence over any aesthetic
-> assumption elsewhere in this skill.
+- **Roles.** `paper` is the page, `surface` is a card on it, `surface-sunken`
+  is a recessed area. `ink` is text, `ink-muted` is secondary text. `line` is
+  a hairline, `line-strong` a control border.
+- **One accent per screen.** Cobalt (`accent`) is the primary action,
+  selection, focus and links. One primary action per view; everything else is
+  ink, outline or link. Never use it as decoration, and never as a second
+  brand colour.
+- **Ink bands.** Hero, journey and footer sit on `band` with `band-ink`,
+  `band-muted`, `band-line` and `band-accent`. They are dark in both modes.
+  Do not use `text-ink` or `text-accent` on a band.
+- **Type.** `text-display` for the one hero headline, `text-h1` to `text-h3`
+  for headings, `text-eyebrow` (uppercase, tracked) for labels above a
+  heading. Body is 1rem at 1.6. Weights 400, 500 and 600 only. `tabular-nums`
+  stays per element (prices), never global.
+- **Radius.** `rounded-control` for inputs and buttons, `rounded-card` for
+  cards, `rounded-panel` for large surfaces, `rounded-full` for pills.
+- **Shadows.** Only `shadow-overlay` (popover, dropdown, dialog) and
+  `shadow-sheet` (bottom sheet). Never on a static card.
+- **Motion.** 120, 200 or 320 ms with `ease-standard` or `ease-emphasised`.
+  It must be safe under `prefers-reduced-motion`; content is visible without
+  it.
+- **Icons.** The local SVG set traced from Lucide (ISC), `currentColor`,
+  consistent stroke width. Directional icons mirror in RTL. No icon
+  dependency, no emoji.
+- **Imagery.** No stock photography. Until real photos exist, use generated,
+  labelled "city cards". When photographs arrive: natural light, real
+  students, no posed stock, 3:2, no text inside the image.
 
 ## 8. Before you call a UI change done
 
 1. No hex values, no `rgb()`, no arbitrary colour utilities in the component.
-2. Any new token exists under `:root`, has a chosen dark value, and is exposed
-   in `@theme inline`.
+2. Any new token exists in `src/design/tokens.ts` and under `:root`, has a
+   chosen dark value, is exposed in `@theme inline`, and is in the contrast
+   test if it carries text.
 3. No `rounded-[--...]` or other bare-custom-property arbitrary values, and no
    `var()` workaround either; new utilities confirmed in the compiled CSS.
 4. Logical properties throughout; directional icons mirror.

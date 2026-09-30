@@ -1,11 +1,13 @@
 # Design system
 
-Last reviewed: 2026-09-25
+Last reviewed: 2026-09-30
 
-**Status: a decided starting identity, not a finished brand.** D-0016
-(`docs/DECISIONS.md`) records the current palette and the reasoning behind it.
-Nothing here is locked — change the tokens, propose new values, do not work
-around them.
+**Status: a decided direction, "Ink & Paper".** D-0030 (`docs/DECISIONS.md`)
+records the palette, typeface and reasoning. The typed source of every value is
+`src/design/tokens.ts`; `src/app/globals.css` mirrors it, and
+`tests/unit/design-tokens-sync.test.ts` fails the build if they differ. Nothing
+here is locked — change the tokens, propose new values, do not work around
+them.
 
 ## The one rule
 
@@ -14,11 +16,11 @@ around them.
 Tokens are CSS custom properties in `src/app/globals.css`, exposed to Tailwind
 through `@theme inline`. This is what makes a full visual redirection a
 one-file change rather than a repo-wide find-and-replace — which matters
-because the identity has already changed once (D-0016) and may again.
+because the identity has already changed once (D-0016 to D-0030) and may again.
 
 ```tsx
 // Yes
-<div className="bg-surface-muted text-ink-muted">
+<div className="bg-surface-sunken text-ink-muted">
 
 // No
 <div className="bg-[#f6f7f9] text-[#5a6472]">
@@ -26,19 +28,19 @@ because the identity has already changed once (D-0016) and may again.
 
 ### A Tailwind v4 trap worth knowing
 
-The v3 shorthand `rounded-[--radius-token]` **compiles silently to invalid
-CSS** in v4 — you get `border-radius:--radius-token`, no error, and no rounded
+The v3 shorthand `rounded-[--radius-card]` **compiles silently to invalid
+CSS** in v4 — you get `border-radius:--radius-card`, no error, and no rounded
 corners. Lint, typecheck and the build all pass.
 
-Use the theme namespace. A token named `--radius-token` under `@theme inline`
-generates the utility `rounded-token`:
+Use the theme namespace. A token named `--radius-card` under `@theme inline`
+generates the utility `rounded-card`:
 
 ```tsx
 // Yes
-<div className="rounded-token">
+<div className="rounded-card">
 
 // No — silently produces invalid CSS in Tailwind v4
-<div className="rounded-[--radius-token]">
+<div className="rounded-[--radius-card]">
 ```
 
 After adding a token, confirm it in the compiled CSS rather than assuming.
@@ -47,33 +49,45 @@ After adding a token, confirm it in the compiled CSS rather than assuming.
 
 ### Colour
 
-| Token                 | Utility                       | Light     | Dark      | Purpose                        |
-| --------------------- | ----------------------------- | --------- | --------- | ------------------------------ |
-| `--bk-surface`        | `bg-surface`                  | `#ffffff` | `#0c1413` | Page background                |
-| `--bk-surface-muted`  | `bg-surface-muted`            | `#f4f6f6` | `#131d1c` | Secondary panels               |
-| `--bk-surface-raised` | `bg-surface-raised`           | `#ffffff` | `#172322` | Cards                          |
-| `--bk-border`         | `border-border-subtle`        | `#dfe4e4` | `#263433` | Dividers                       |
-| `--bk-text`           | `text-ink`                    | `#10201e` | `#e9efee` | Body text                      |
-| `--bk-text-muted`     | `text-ink-muted`              | `#54605e` | `#9aa8a6` | Secondary text                 |
-| `--bk-text-inverted`  | `text-ink-inverted`           | `#ffffff` | `#04231f` | Text on `--bk-primary`         |
-| `--bk-primary`        | `bg-primary` / `text-primary` | `#0c5f57` | `#3ecfbd` | Primary action                 |
-| `--bk-primary-hover`  | `bg-primary-hover`            | `#08453f` | `#6fe0d2` | Primary action, hovered        |
-| `--bk-primary-subtle` | `bg-primary-subtle`           | `#e2f0ee` | `#0f2e2b` | Tinted primary background      |
-| `--bk-accent`         | `text-accent` / `bg-accent`   | `#8a5600` | `#e8b45e` | Emphasis away from the primary |
-| `--bk-accent-subtle`  | `bg-accent-subtle`            | `#fbf0dc` | `#2a2013` | Tinted accent background       |
-| `--bk-success`        | `text-success`                | `#197a4b` | `#4ade80` | Confirmed states               |
-| `--bk-warning`        | `text-warning`                | `#8a5a07` | `#fbbf24` | Needs attention                |
-| `--bk-danger`         | `text-danger`                 | `#b4232b` | `#f87171` | Rejection, destructive         |
+| Token                 | Utility                     | Light     | Dark      | Purpose                        |
+| --------------------- | --------------------------- | --------- | --------- | ------------------------------ |
+| `--bk-paper`          | `bg-paper`                  | `#F6F4EF` | `#0B0D11` | Page background                |
+| `--bk-surface`        | `bg-surface`                | `#FFFFFF` | `#13161C` | Cards                          |
+| `--bk-surface-sunken` | `bg-surface-sunken`         | `#EFECE5` | `#0F1216` | Recessed areas                 |
+| `--bk-ink`            | `text-ink`                  | `#0E1116` | `#F1EFEA` | Body text                      |
+| `--bk-ink-muted`      | `text-ink-muted`            | `#5A606B` | `#A3A8B2` | Secondary text                 |
+| `--bk-line`           | `border-line`               | `#E2DED5` | `#262A33` | Hairlines                      |
+| `--bk-line-strong`    | `border-line-strong`        | `#CFCAC0` | `#3A3F4A` | Control borders (decorative)   |
+| `--bk-accent`         | `bg-accent` / `text-accent` | `#2743E3` | `#8FA0FF` | Primary action, focus, links   |
+| `--bk-accent-hover`   | `bg-accent-hover`           | `#1E36C4` | `#A9B6FF` | Accent, hovered                |
+| `--bk-accent-ink`     | `text-accent-ink`           | `#FFFFFF` | `#0B0D11` | Text on `--bk-accent`          |
+| `--bk-accent-subtle`  | `bg-accent-subtle`          | `#E8ECFF` | `#1A2150` | Tinted accent background       |
+| `--bk-band`           | `bg-band`                   | `#0E1116` | `#05070A` | Ink bands (dark in both modes) |
+| `--bk-band-ink`       | `text-band-ink`             | `#F6F4EF` | `#F1EFEA` | Text on a band                 |
+| `--bk-band-muted`     | `text-band-muted`           | `#A3A8B2` | `#A3A8B2` | Secondary text on a band       |
+| `--bk-band-line`      | `border-band-line`          | `#262A33` | `#1C2029` | Hairlines on a band            |
+| `--bk-band-accent`    | `text-band-accent`          | `#8FA0FF` | `#8FA0FF` | Links and actions on a band    |
+| `--bk-success`        | `text-success`              | `#157347` | `#5BD08F` | Confirmed states               |
+| `--bk-warning`        | `text-warning`              | `#8A5A00` | `#F2C063` | Needs attention                |
+| `--bk-danger`         | `text-danger`               | `#B42318` | `#FF8A80` | Rejection, destructive         |
+| `--bk-success-subtle` | `bg-success-subtle`         | `#E3F4EA` | `#12301F` | Success background             |
+| `--bk-warning-subtle` | `bg-warning-subtle`         | `#FBEFD3` | `#33260A` | Warning background             |
+| `--bk-danger-subtle`  | `bg-danger-subtle`          | `#FDE8E5` | `#3A1512` | Danger background              |
 
-The deep teal-green primary and the dark-gold accent are **decided** — see
-D-0016 for the reasoning and what it took to get there (a first version read
-as a generic gradient hero; contours replaced it). They are not a locked
-brand: a real identity pass can still change them, but that is a new decision
-record, not a quiet edit.
+The palette is **decided** — see D-0030. Cobalt is the only accent: one primary
+action per screen. Ink bands (hero, journey, footer) are dark in both colour
+modes and use the `band-*` tokens, never `ink` or `accent`.
 
-**`--bk-text-inverted` is the token that broke once.** In dark mode
-`--bk-primary` flips to a LIGHT teal, so the label on a primary button has to
-be dark, not white. Leaving it inheriting `#ffffff` from `:root` put a button
+**Legacy aliases.** The previous utility names (`bg-surface-muted`,
+`bg-surface-raised`, `border-border-subtle`, `text-ink-inverted`,
+`bg-primary` and its `-hover` / `-subtle`, `rounded-token`,
+`rounded-token-lg`) still resolve, mapped onto the tokens above, so pages that
+have not been redesigned keep working. They are removed as each page moves
+(W1 to W7). Do not use them in new code.
+
+**The label on the accent is the token that broke once.** In dark mode the
+accent flips to a LIGHT colour, so the label on a primary button has to be
+dark, not white. Leaving it inheriting white from light mode once put a button
 label at 1.86:1 contrast. Every colour token now needs a _deliberate_ dark
 value — `tests/unit/design-tokens-contrast.test.ts` enforces this structurally
 (a colour token that silently inherits its light value fails the build) and
@@ -93,30 +107,57 @@ steps rather than inventing intermediate values.
 
 ### Radius
 
-`--bk-radius` (0.625rem) → `rounded-token`, for controls and inputs.
-`--bk-radius-lg` (1rem) → `rounded-token-lg`, for cards and panels.
+`--bk-radius-control` (0.625rem) → `rounded-control`, for inputs and buttons.
+`--bk-radius-card` (1rem) → `rounded-card`, for cards.
+`--bk-radius-panel` (1.5rem) → `rounded-panel`, for large surfaces.
+Pills use `rounded-full`.
+
+### Shadow
+
+Two only, both for things that float above the page: `--bk-shadow-overlay` →
+`shadow-overlay` (popover, dropdown, dialog) and `--bk-shadow-sheet` →
+`shadow-sheet` (bottom sheet). A static card gets a border, not a shadow.
 
 ### Type
 
-System font stack, deliberately **not** a webfont:
+IBM Plex Sans with IBM Plex Sans Arabic, self-hosted through `@fontsource`
+(weights 400, 500, 600; `font-display: swap`), imported in `src/app/layout.tsx`
+— D-0030. The system faces follow as fallback and carry Arabic if the files
+fail:
 
 ```
-ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-"Helvetica Neue", "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif
+"IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui,
+-apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Arial,
+sans-serif
 ```
 
-Two reasons, both load-bearing (D-0001): the build must not depend on a
-network fetch, and the stack must include Arabic faces for the GCC audience.
-If a brand typeface is chosen later, it must be **self-hosted** and must have
-**real Arabic coverage** — a Latin-only display face looks broken in half the
-product. Typographic quality until then comes from scale, weight, measure and
-rhythm, not from a font swap.
+Self-hosted, so the build never depends on a network fetch, and the face has
+real Arabic coverage. Any future change of typeface must keep both properties.
+`html[lang="ar"]` scales the root to 106.25% because Plex Sans Arabic sets
+smaller than the Latin face.
+
+| Utility        | Size                           | Line height | Tracking |
+| -------------- | ------------------------------ | ----------- | -------- |
+| `text-display` | `clamp(2.75rem, 6vw, 5.5rem)`  | 1.02        | -0.03em  |
+| `text-h1`      | `clamp(2rem, 4vw, 2.5rem)`     | 1.1         | -0.02em  |
+| `text-h2`      | `clamp(1.625rem, 3vw, 2rem)`   | 1.15        | -0.015em |
+| `text-h3`      | 1.375rem                       | 1.3         |          |
+| body           | 1rem                           | 1.6         |          |
+| `text-sm`      | 0.875rem                       | 1.5         |          |
+| `text-eyebrow` | 0.75rem, weight 600, uppercase | 1rem        | 0.08em   |
+
+`tabular-nums` is applied per element (prices), not globally.
 
 ### Motion
 
-CSS-only, defined at the bottom of `globals.css`: `.bk-reveal` /
-`.bk-reveal-in` transition opacity and a small `translateY`, gated entirely
-inside `@media (prefers-reduced-motion: no-preference)`. The `Reveal`
+Tokens: durations `--bk-duration-fast/base/slow` (120, 200, 320 ms) and
+easings `--bk-ease-standard` and `--bk-ease-emphasised` (`ease-standard`,
+`ease-emphasised`). CSS-only, defined at the bottom of `globals.css`:
+`.bk-reveal` / `.bk-reveal-in` transition opacity and a small `translateY` at
+the slow duration with the emphasised easing, gated entirely inside
+`@media (prefers-reduced-motion: no-preference)`. A global
+`prefers-reduced-motion: reduce` rule also collapses any other animation or
+transition to effectively nothing. The `Reveal`
 component (`src/components/visual/Reveal.tsx`) applies the hidden class from
 JavaScript, never from server-rendered markup — content is visible by
 default and only becomes hideable once an `IntersectionObserver` exists to
@@ -134,7 +175,7 @@ text, not SVG — there has been no icon need beyond that. Per the
 across platforms and are read aloud by their Unicode name). When a real icon
 is needed, use inline SVG or a small self-hosted set with real stroke-width
 consistency, sized off the type scale, coloured with `currentColor` so it
-inherits `text-ink` / `text-primary` / etc. rather than a hard-coded fill.
+inherits `text-ink` / `text-accent` / etc. rather than a hard-coded fill.
 Non-directional icons (a clock, a magnifier, a checkmark) never mirror in
 RTL; directional ones always do.
 
@@ -191,7 +232,7 @@ hand-written WebGL panel, dynamically imported, desktop and full-motion only,
 
 Still to build, when a real screen needs one — not speculatively: select,
 checkbox/radio styled to match (currently plain native controls with
-`accent-primary`), modal, tabs, table, toast, stepper. Build each in
+`accent-primary`, a legacy alias), modal, tabs, table, toast, stepper. Build each in
 `src/components/ui/` when the need is real.
 
 ## Accessibility — requirements, not aspirations
@@ -244,7 +285,7 @@ D-0014.
 
 ## Interaction patterns
 
-- Transitions are short (150–520ms) and apply to opacity, colour and
+- Transitions are short (120–320ms) and apply to opacity, colour and
   transform only.
 - Respect `prefers-reduced-motion` — see Motion above.
 - Every destructive or state-changing action is a real mutation with a
