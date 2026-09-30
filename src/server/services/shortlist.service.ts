@@ -253,7 +253,8 @@ export class ShortlistService {
    * schools that are still published. One indexed count, for the header.
    *
    * Zero, without touching the database, for a visitor and for the account
-   * types that keep no shortlist.
+   * types the site offers no shortlist to (`SHORTLIST_ROLES`, a presentation
+   * rule: the other methods here do not enforce it).
    */
   async countSavedSchools(actor: Actor): Promise<number> {
     if (actor.kind !== "user" || !canKeepShortlist(actor.role)) return 0;

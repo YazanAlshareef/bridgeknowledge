@@ -90,6 +90,12 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     the SSR response and its status untouched; a page-local `<Suspense>` placed
     after the `notFound()` checks is the other safe option (JS-on users only).
     Then wire `PageSkeleton` / `ResultsSkeleton` to it.
+- **Application access rule (authz review):** consider a database check that
+  `applications.student_user_id` is a student or parent role
+  account (a trigger, since it crosses a table). Today only the service layer
+  stops a school or admin account being an application's student, and
+  `visibleApplicationsScope` fails closed for one where `canAccessApplication`
+  would allow it.
 - **W3:** decide how a CityCard reads against paper in dark mode (the band is
   1.04:1 against paper).
 - **W5:** AnchorTabs 16px gutter and an overflow cue.

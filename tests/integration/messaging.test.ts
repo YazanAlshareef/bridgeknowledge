@@ -10,6 +10,7 @@ import {
   conversationParticipants,
   conversations,
   courses,
+  messages,
   schools,
   studentProfiles,
   users,
@@ -46,6 +47,7 @@ const ids = {
   // threads do not decide what "unread" means here.
   fresh: randomUUID(),
   freshSchoolAdmin: randomUUID(),
+  platformAdmin: randomUUID(),
   assignedAgent: randomUUID(),
   otherAgent: randomUUID(),
 };
@@ -95,7 +97,9 @@ beforeAll(async () => {
             ? ("parent" as const)
             : name.toLowerCase().includes("agent")
               ? ("agent" as const)
-              : ("student" as const),
+              : name.toLowerCase().includes("admin")
+                ? ("admin" as const)
+                : ("student" as const),
         status: "active" as const,
       })),
     );
@@ -493,5 +497,93 @@ describe("MessagingService.hasUnread", () => {
         user(randomUUID(), "school", { schoolIds: [] }),
       ),
     ).toBe(false);
+  });
+});
+
+describe("who counts as the other side", () => {
+  const applicant = user(ids.fresh, "student");
+  const admin = user(ids.platformAdmin, "admin");
+  const activeGuardian = user(ids.guardian, "parent", {
+    guardedStudentIds: [ids.fresh],
+  });
+  let staff: Actor;
+  let colleague: Actor;
+  let threadId: string;
+
+  beforeAll(async () => {
+    const [course] = await db()
+      .select({ id: courses.id, schoolId: courses.schoolId })
+      .from(courses)
+      .where(
+        and(eq(courses.status, "published"), ne(courses.schoolId, schoolId)),
+      )
+      .limit(1);
+    staff = user(ids.freshSchoolAdmin, "school", {
+      schoolIds: [course.schoolId],
+    });
+    colleague = user(ids.otherSchoolAdmin, "school", {
+      schoolIds: [course.schoolId],
+    });
+    const created = await applicationsService.create(applicant, {
+      courseId: course.id,
+      durationWeeks: 4,
+    });
+    await applicationsService.transition(applicant, created.id, "submitted");
+    threadId = created.id;
+  });
+
+  const unread = async (actor: Actor) =>
+    (await messaging.unreadCounts(actor, [threadId])).get(threadId) ?? 0;
+
+  it("does not count an administrator's own note as unread for that administrator", async () => {
+    await messaging.send(staff, threadId, { body: "Opening message" });
+    // The note goes in directly, with no read marker for the administrator:
+    // the state a note is in before `send` stamps the writer as having read.
+    const [conversation] = await db()
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(eq(conversations.applicationId, threadId));
+    await db().insert(messages).values({
+      conversationId: conversation.id,
+      senderUserId: ids.platformAdmin,
+      body: "Platform note",
+    });
+
+    // Only the school's opening message is new to the administrator; the
+    // administrator's own note is not.
+    expect(await unread(admin)).toBe(1);
+    // An administrator has no application scope of its own, so the header's
+    // flag is false for one, as it always was.
+    expect(await messaging.hasUnread(admin)).toBe(false);
+    // The note is new to both sides: the applicant has two (the school's
+    // opening message and the note), the school one (the note).
+    expect(await unread(applicant)).toBe(2);
+    expect(await unread(staff)).toBe(1);
+  });
+
+  it("does not show a guardian's message as new to the student, but does to the school", async () => {
+    await messaging.markRead(applicant, threadId);
+    await messaging.markRead(staff, threadId);
+    await messaging.send(activeGuardian, threadId, { body: "From the parent" });
+    expect(await unread(applicant)).toBe(0);
+    expect(await unread(staff)).toBe(1);
+  });
+
+  it("does not show a colleague's message as new to other staff", async () => {
+    await messaging.markRead(applicant, threadId);
+    await messaging.send(colleague, threadId, { body: "From a colleague" });
+    expect(await unread(staff)).toBe(1); // still only the parent's
+    expect(await unread(applicant)).toBe(1);
+  });
+
+  it("never counts a deleted message", async () => {
+    await messaging.markRead(applicant, threadId);
+    await messaging.send(staff, threadId, { body: "Sent then removed" });
+    expect(await unread(applicant)).toBe(1);
+    await db()
+      .update(messages)
+      .set({ deletedAt: new Date() })
+      .where(eq(messages.body, "Sent then removed"));
+    expect(await unread(applicant)).toBe(0);
   });
 });

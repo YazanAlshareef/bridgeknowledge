@@ -43,7 +43,7 @@ import {
   notFound,
   validationFailed,
 } from "@/server/errors";
-import { visibleApplicationsScope } from "./application-scope";
+import { visibleApplicationsScope } from "@/server/auth/application-scope";
 
 const PUBLISHED = "published" satisfies PublicationStatus;
 
@@ -333,12 +333,18 @@ export class ApplicationService {
   /**
    * Applications this actor may see, newest first.
    *
-   * One endpoint, branched by role, rather than a separate route per actor
-   * type: a school actor gets every application to a school it administers;
-   * everyone else gets applications where THEY are the student. A parent's
-   * own applications come back here; applications they guard on someone
-   * else's behalf are fetched by student id through `listForStudent`, which
-   * runs the guardianship check.
+   * One endpoint, branched by role. Which applications each role gets is
+   * `visibleApplicationsScope` (`src/server/auth/application-scope.ts`):
+   *
+   * - a student: their own;
+   * - a parent: their own, and those of the students they are an ACTIVE
+   *   guardian of (being recorded on an application grants nothing);
+   * - an agent: the applications assigned to them;
+   * - school staff: applications to their own schools, once submitted;
+   * - an administrator: none here (they read by id).
+   *
+   * That SQL is pinned to the single-row rule, `canAccessApplication`, by
+   * `tests/integration/application-scope.test.ts`.
    */
   async listForActor(actor: Actor): Promise<ApplicationSummary[]> {
     const user = requireUser(actor);

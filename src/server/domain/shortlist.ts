@@ -1,9 +1,14 @@
 import type { UserRole } from "./enums";
 
 /**
- * The account types that keep a shortlist (the ones the Save button is for).
- * School and admin accounts have none: nothing for them to save, count or
- * compare, so the header and footer do not offer them a way to it.
+ * The account types the site OFFERS a shortlist to (the ones the Save button
+ * is for): the header shows the Saved link and count, and the footer the
+ * Saved schools link, to these roles only.
+ *
+ * Presentation only. `ShortlistService` does not enforce it: `add`, `list`,
+ * `compare` and `remove` take any signed-in account, so a school or admin
+ * account that calls `POST /api/v1/shortlist` can still save. Only
+ * `countSavedSchools` follows it (0 for the other roles).
  */
 export const SHORTLIST_ROLES: ReadonlySet<UserRole> = new Set<UserRole>([
   "student",

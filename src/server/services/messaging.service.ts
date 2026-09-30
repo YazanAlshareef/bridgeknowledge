@@ -21,7 +21,7 @@ import {
 } from "@/server/db/schema";
 import { notFound, validationFailed } from "@/server/errors";
 import { consumeAttempt, MESSAGE_LIMIT } from "@/server/security/rate-limit";
-import { visibleApplicationsScope } from "./application-scope";
+import { visibleApplicationsScope } from "@/server/auth/application-scope";
 
 /** Long enough for a real question with context; short enough to bound abuse. */
 export const MESSAGE_MAX_LENGTH = 4000;
@@ -323,11 +323,16 @@ export class MessagingService {
    *
    * One query, one row at most, however many applications the actor can see
    * (a school with thousands of applications pays no more than a student
-   * with one). Same answer as `unreadCounts` over every visible application
-   * and it cannot drift from it: "which applications" is
-   * `visibleApplicationsScope` (the set-based form of
-   * `canAccessApplication`, also behind `listForActor`) and "which messages"
-   * is `unreadFromOtherSide` (also behind `unreadCounts`).
+   * with one). It answers what `unreadCounts` would over every application
+   * the actor may read, for every role but administrator (who has no
+   * application scope, so is always false).
+   *
+   * "Which messages" is `unreadFromOtherSide`, the condition `unreadCounts`
+   * uses. "Which applications" is `visibleApplicationsScope`, a SECOND
+   * encoding of `canAccessApplication` (SQL against TypeScript), also behind
+   * `listForActor`; `tests/integration/application-scope.test.ts` pins the
+   * two together, so a change to the rule must change both or that test
+   * fails.
    *
    * A visitor, and any actor that is not a signed-in user, has none.
    */
@@ -391,7 +396,16 @@ export class MessagingService {
  * "The other side", not "anyone else": a second staff member at the school
  * should not see a colleague's reply as new, nor a student their own
  * guardian's. A school viewer counts applicant-side messages; anyone else
- * counts school (and platform) messages. Deleted messages never count.
+ * counts school (and platform) messages. Deleted messages never count, and
+ * neither do the viewer's own, whatever their role (an administrator writes
+ * on the "school" side of this rule and would otherwise be told their own note
+ * is new).
+ *
+ * This says which MESSAGES count, not which applications the viewer may see.
+ * An administrator passes `canAccessApplication` for every application, but
+ * `visibleApplicationsScope` gives an administrator no applications, so
+ * `hasUnread` is false for one while `unreadCounts` answers for whatever ids
+ * it is handed.
  */
 function unreadFromOtherSide(user: AuthenticatedActor) {
   const fromOtherSide =
@@ -401,6 +415,7 @@ function unreadFromOtherSide(user: AuthenticatedActor) {
 
   return and(
     isNull(messages.deletedAt),
+    ne(messages.senderUserId, user.userId),
     fromOtherSide,
     or(
       isNull(conversationParticipants.lastReadAt),
