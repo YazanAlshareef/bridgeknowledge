@@ -1,51 +1,55 @@
 @import "tailwindcss";
 
 /**
- * Design tokens — Bridge Knowledge.
+ * Design tokens — Bridge Knowledge, "Ink & Paper".
  *
- * The visual direction is recorded in docs/DECISIONS.md D-0016. Change values
- * HERE rather than putting literal colours in components: every hard-coded hex
- * is a place that silently keeps the old brand, and a screenshot will not find
- * it.
+ * The visual direction is recorded in docs/DECISIONS.md D-0030. These values
+ * mirror src/design/tokens.ts, the typed source; tests/unit/
+ * design-tokens-sync.test.ts fails the build if the two disagree. Change
+ * values in BOTH, rather than putting literal colours in components: every
+ * hard-coded hex is a place that silently keeps the old brand, and a
+ * screenshot will not find it.
  *
  * Every colour token has a deliberately chosen dark value. Deriving one by
  * inverting the light value produces muddy greys, and leaving one to inherit
- * is how a primary button's label ended up at 1.86:1. Both modes are measured
- * in tests/unit/design-tokens-contrast.test.ts, which fails the build rather
- * than letting an unreadable pair ship.
+ * is how a primary button's label once ended up at 1.86:1. Both modes are
+ * measured in tests/unit/design-tokens-contrast.test.ts, which fails the
+ * build rather than letting an unreadable pair ship.
  */
 :root {
-  /* Surfaces — a faint green cast, so white areas sit with the brand rather
-     than against it. */
+  /* Surfaces */
+  --bk-paper: #f6f4ef;
   --bk-surface: #ffffff;
-  --bk-surface-muted: #f4f6f6;
-  --bk-surface-raised: #ffffff;
-  --bk-border: #dfe4e4;
+  --bk-surface-sunken: #efece5;
 
   /* Text */
-  --bk-text: #10201e;
-  --bk-text-muted: #54605e;
-  /* "Inverted" = the opposite of the usual text colour for the surface it
-     sits on. In light mode that is white on the deep teal. */
-  --bk-text-inverted: #ffffff;
+  --bk-ink: #0e1116;
+  --bk-ink-muted: #5a606b;
 
-  /* Brand — a deep teal-green. Chosen to read as institutional rather than
-     playful: the audience is families committing serious money to a child's
-     education abroad, and a startup palette undercuts that. Green also sits
-     comfortably in a Gulf context without resorting to pastiche. */
-  --bk-primary: #0c5f57;
-  --bk-primary-hover: #08453f;
-  --bk-primary-subtle: #e2f0ee;
+  /* Hairlines */
+  --bk-line: #e2ded5;
+  --bk-line-strong: #cfcac0;
 
-  /* Accent — a dark gold, for the few places that need emphasis away from the
-     primary. Deliberately NOT a second brand colour competing with the teal. */
-  --bk-accent: #8a5600;
-  --bk-accent-subtle: #fbf0dc;
+  /* Cobalt accent: primary action, selection, focus, links. */
+  --bk-accent: #2743e3;
+  --bk-accent-hover: #1e36c4;
+  --bk-accent-ink: #ffffff;
+  --bk-accent-subtle: #e8ecff;
+
+  /* Ink bands — dark in both modes. */
+  --bk-band: #0e1116;
+  --bk-band-ink: #f6f4ef;
+  --bk-band-muted: #a3a8b2;
+  --bk-band-line: #262a33;
+  --bk-band-accent: #8fa0ff;
 
   /* Status */
-  --bk-success: #197a4b;
-  --bk-warning: #8a5a07;
-  --bk-danger: #b4232b;
+  --bk-success: #157347;
+  --bk-warning: #8a5a00;
+  --bk-danger: #b42318;
+  --bk-success-subtle: #e3f4ea;
+  --bk-warning-subtle: #fbefd3;
+  --bk-danger-subtle: #fde8e5;
 
   /* Spacing scale, in rem. Keep layout on these steps. */
   --bk-space-1: 0.25rem;
@@ -56,85 +60,168 @@
   --bk-space-8: 2rem;
   --bk-space-12: 3rem;
 
-  --bk-radius: 0.625rem;
-  --bk-radius-lg: 1rem;
+  --bk-radius-control: 0.625rem;
+  --bk-radius-card: 1rem;
+  --bk-radius-panel: 1.5rem;
+
+  /* Only two shadows: things that float above the page. */
+  --bk-shadow-overlay:
+    0 8px 24px -8px rgb(14 17 22 / 0.18), 0 2px 6px -2px rgb(14 17 22 / 0.1);
+  --bk-shadow-sheet: 0 -12px 40px -12px rgb(14 17 22 / 0.28);
+
+  --bk-duration-fast: 120ms;
+  --bk-duration-base: 200ms;
+  --bk-duration-slow: 320ms;
+  --bk-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --bk-ease-emphasised: cubic-bezier(0.3, 0, 0, 1);
+
+  /* Legacy property names, kept as references (not values) because the hero
+     WebGL panel still reads them. Removed with the legacy utility aliases. */
+  --bk-primary: var(--bk-accent);
+  --bk-primary-hover: var(--bk-accent-hover);
+  --bk-primary-subtle: var(--bk-accent-subtle);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bk-surface: #0c1413;
-    --bk-surface-muted: #131d1c;
-    --bk-surface-raised: #172322;
-    --bk-border: #263433;
+    --bk-paper: #0b0d11;
+    --bk-surface: #13161c;
+    --bk-surface-sunken: #0f1216;
 
-    --bk-text: #e9efee;
-    --bk-text-muted: #9aa8a6;
-    /*
-     * In dark mode --bk-primary is a LIGHT teal, so a label on it has to be
-     * dark. Leaving this inheriting #ffffff from :root put a primary button's
-     * text at 1.86:1 — effectively unreadable — and 1.48:1 on hover. A dark
-     * teal rather than flat black so it still belongs to the brand.
-     */
-    --bk-text-inverted: #04231f;
+    --bk-ink: #f1efea;
+    --bk-ink-muted: #a3a8b2;
 
-    --bk-primary: #3ecfbd;
-    --bk-primary-hover: #6fe0d2;
-    --bk-primary-subtle: #0f2e2b;
+    --bk-line: #262a33;
+    --bk-line-strong: #3a3f4a;
 
-    --bk-accent: #e8b45e;
-    --bk-accent-subtle: #2a2013;
+    /* In dark mode the accent is LIGHT, so the label on it has to be dark. */
+    --bk-accent: #8fa0ff;
+    --bk-accent-hover: #a9b6ff;
+    --bk-accent-ink: #0b0d11;
+    --bk-accent-subtle: #1a2150;
 
-    --bk-success: #4ade80;
-    --bk-warning: #fbbf24;
-    --bk-danger: #f87171;
+    /* Bands stay dark; declared anyway so every colour has a dark value. */
+    --bk-band: #05070a;
+    --bk-band-ink: #f1efea;
+    --bk-band-muted: #a3a8b2;
+    --bk-band-line: #1c2029;
+    --bk-band-accent: #8fa0ff;
+
+    --bk-success: #5bd08f;
+    --bk-warning: #f2c063;
+    --bk-danger: #ff8a80;
+    --bk-success-subtle: #12301f;
+    --bk-warning-subtle: #33260a;
+    --bk-danger-subtle: #3a1512;
+
+    --bk-shadow-overlay:
+      0 8px 24px -8px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.35);
+    --bk-shadow-sheet: 0 -12px 40px -12px rgb(0 0 0 / 0.6);
   }
 }
 
-/* Expose the tokens to Tailwind utilities (bg-surface, text-muted, ...). */
+/* Expose the tokens to Tailwind utilities (bg-paper, text-ink, ...). */
 @theme inline {
+  --color-paper: var(--bk-paper);
   --color-surface: var(--bk-surface);
-  --color-surface-muted: var(--bk-surface-muted);
-  --color-surface-raised: var(--bk-surface-raised);
-  --color-border-subtle: var(--bk-border);
+  --color-surface-sunken: var(--bk-surface-sunken);
 
-  --color-ink: var(--bk-text);
-  --color-ink-muted: var(--bk-text-muted);
-  --color-ink-inverted: var(--bk-text-inverted);
+  --color-ink: var(--bk-ink);
+  --color-ink-muted: var(--bk-ink-muted);
 
-  --color-primary: var(--bk-primary);
-  --color-primary-hover: var(--bk-primary-hover);
-  --color-primary-subtle: var(--bk-primary-subtle);
+  --color-line: var(--bk-line);
+  --color-line-strong: var(--bk-line-strong);
 
   --color-accent: var(--bk-accent);
+  --color-accent-hover: var(--bk-accent-hover);
+  --color-accent-ink: var(--bk-accent-ink);
   --color-accent-subtle: var(--bk-accent-subtle);
+
+  --color-band: var(--bk-band);
+  --color-band-ink: var(--bk-band-ink);
+  --color-band-muted: var(--bk-band-muted);
+  --color-band-line: var(--bk-band-line);
+  --color-band-accent: var(--bk-band-accent);
 
   --color-success: var(--bk-success);
   --color-warning: var(--bk-warning);
   --color-danger: var(--bk-danger);
+  --color-success-subtle: var(--bk-success-subtle);
+  --color-warning-subtle: var(--bk-warning-subtle);
+  --color-danger-subtle: var(--bk-danger-subtle);
 
-  --radius-token: var(--bk-radius);
-  --radius-token-lg: var(--bk-radius-lg);
+  --radius-control: var(--bk-radius-control);
+  --radius-card: var(--bk-radius-card);
+  --radius-panel: var(--bk-radius-panel);
+
+  --shadow-overlay: var(--bk-shadow-overlay);
+  --shadow-sheet: var(--bk-shadow-sheet);
+
+  --ease-standard: var(--bk-ease-standard);
+  --ease-emphasised: var(--bk-ease-emphasised);
+
+  /* Type scale: text-display, text-h1, text-h2, text-h3, text-eyebrow. */
+  --text-display: clamp(2.75rem, 6vw, 5.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: clamp(2rem, 4vw, 2.5rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.625rem, 3vw, 2rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: 1.375rem;
+  --text-h3--line-height: 1.3;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.08em;
 
   /*
-   * System font stack. Deliberately NOT a webfont: the build must not depend
-   * on a network fetch, and the Arabic fallbacks matter for the GCC audience.
-   * See docs/DECISIONS.md D-0001. Typographic quality comes from scale,
-   * weight and measure, not from swapping in Inter.
+   * IBM Plex Sans with IBM Plex Sans Arabic, self-hosted through @fontsource
+   * (imported in layout.tsx; font-display: swap) — D-0030. Deliberately NOT a
+   * network font: the build must not depend on a fetch. The system faces after
+   * them are the fallback while the files load, and carry Arabic if they fail.
    */
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+    "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Arial,
+    sans-serif;
+
+  /*
+   * Legacy aliases — removed as each page moves to the new names (W1–W7).
+   * Do not use in new code.
+   */
+  --color-surface-muted: var(--bk-surface-sunken);
+  --color-surface-raised: var(--bk-surface);
+  --color-border-subtle: var(--bk-line);
+  --color-ink-inverted: var(--bk-accent-ink);
+  --color-primary: var(--bk-accent);
+  --color-primary-hover: var(--bk-accent-hover);
+  --color-primary-subtle: var(--bk-accent-subtle);
+  --radius-token: var(--bk-radius-control);
+  --radius-token-lg: var(--bk-radius-card);
+}
+
+/*
+ * Plex Sans Arabic sets smaller than Plex Sans Latin at the same font size,
+ * so Arabic text looks undersized beside it. Scaling the root by 6.25% (16px
+ * to 17px) restores the optical match; rem-based spacing follows.
+ */
+html[lang="ar"] {
+  font-size: 106.25%;
 }
 
 body {
-  background: var(--bk-surface);
-  color: var(--bk-text);
+  background: var(--bk-paper);
+  color: var(--bk-ink);
   font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 /* Never remove focus rings; keyboard users need them. */
 :focus-visible {
-  outline: 2px solid var(--bk-primary);
+  outline: 2px solid var(--bk-accent);
   outline-offset: 2px;
 }
 
@@ -155,12 +242,24 @@ body {
     opacity: 0;
     transform: translateY(12px);
     transition:
-      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity var(--bk-duration-slow) var(--bk-ease-emphasised),
+      transform var(--bk-duration-slow) var(--bk-ease-emphasised);
   }
 
   .bk-reveal-in {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Belt and braces: anything else that animates or scrolls smoothly stops. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

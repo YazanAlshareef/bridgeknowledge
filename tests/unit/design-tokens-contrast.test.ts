@@ -6,10 +6,11 @@ import { describe, expect, it } from "vitest";
 /**
  * Contrast and completeness checks on the design tokens.
  *
- * `--bk-text-inverted` was declared once in `:root` and never overridden for
- * dark mode, while `--bk-primary` flips to a bright teal there. White on that
- * teal is 1.86:1 — a primary button's label was very nearly invisible in dark
- * mode. Nothing caught it: the CSS is valid, the build passes, and no
+ * The label token on the primary colour (then `--bk-text-inverted`, now
+ * `--bk-accent-ink`) was declared once in `:root` and never overridden for
+ * dark mode, while the primary colour flipped to a bright teal there. White on
+ * that teal is 1.86:1 — a primary button's label was very nearly invisible in
+ * dark mode. Nothing caught it: the CSS is valid, the build passes, and no
  * component is wrong. Only measuring the pair finds it.
  *
  * So this file measures the pairs, in both modes, from the real stylesheet.
@@ -66,29 +67,42 @@ function contrast(foreground: string, background: string): number {
  * through.
  */
 const PAIRS: ReadonlyArray<readonly [string, string]> = [
-  ["--bk-text", "--bk-surface"],
-  ["--bk-text", "--bk-surface-raised"],
-  ["--bk-text", "--bk-surface-muted"],
-  ["--bk-text", "--bk-primary-subtle"],
-  ["--bk-text", "--bk-accent-subtle"],
-  ["--bk-text-muted", "--bk-surface"],
-  ["--bk-text-muted", "--bk-surface-raised"],
-  ["--bk-text-muted", "--bk-surface-muted"],
-  // Timestamps on the viewer's own messages (MessageThread).
-  ["--bk-text-muted", "--bk-primary-subtle"],
-  // The pair that was broken: a button label on the brand colour.
-  ["--bk-text-inverted", "--bk-primary"],
-  ["--bk-text-inverted", "--bk-primary-hover"],
-  ["--bk-primary", "--bk-surface"],
-  ["--bk-primary", "--bk-surface-muted"],
-  ["--bk-primary", "--bk-surface-raised"],
-  ["--bk-primary", "--bk-primary-subtle"],
+  // Text on every surface it can sit on.
+  ["--bk-ink", "--bk-paper"],
+  ["--bk-ink", "--bk-surface"],
+  ["--bk-ink", "--bk-surface-sunken"],
+  ["--bk-ink", "--bk-accent-subtle"],
+  ["--bk-ink-muted", "--bk-paper"],
+  ["--bk-ink-muted", "--bk-surface"],
+  ["--bk-ink-muted", "--bk-surface-sunken"],
+  ["--bk-ink-muted", "--bk-accent-subtle"],
+  // Links, selection and focus colour.
+  ["--bk-accent", "--bk-paper"],
   ["--bk-accent", "--bk-surface"],
-  ["--bk-accent", "--bk-surface-muted"],
+  ["--bk-accent", "--bk-surface-sunken"],
   ["--bk-accent", "--bk-accent-subtle"],
-  ["--bk-danger", "--bk-surface"],
+  ["--bk-accent-hover", "--bk-paper"],
+  ["--bk-accent-hover", "--bk-surface"],
+  // The pair that once broke: a button label on the accent colour.
+  ["--bk-accent-ink", "--bk-accent"],
+  ["--bk-accent-ink", "--bk-accent-hover"],
+  // Ink bands are dark in both modes.
+  ["--bk-band-ink", "--bk-band"],
+  ["--bk-band-muted", "--bk-band"],
+  ["--bk-band-accent", "--bk-band"],
+  // Status: as text on the page, and as text on its own tinted background.
+  ["--bk-ink", "--bk-success-subtle"],
+  ["--bk-ink", "--bk-warning-subtle"],
+  ["--bk-ink", "--bk-danger-subtle"],
+  ["--bk-success", "--bk-paper"],
   ["--bk-success", "--bk-surface"],
+  ["--bk-success", "--bk-success-subtle"],
+  ["--bk-warning", "--bk-paper"],
   ["--bk-warning", "--bk-surface"],
+  ["--bk-warning", "--bk-warning-subtle"],
+  ["--bk-danger", "--bk-paper"],
+  ["--bk-danger", "--bk-surface"],
+  ["--bk-danger", "--bk-danger-subtle"],
 ];
 
 /** WCAG 2.1 AA for body text. */
