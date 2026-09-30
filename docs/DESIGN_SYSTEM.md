@@ -49,34 +49,72 @@ After adding a token, confirm it in the compiled CSS rather than assuming.
 
 ### Colour
 
-| Token                 | Utility                     | Light     | Dark      | Purpose                        |
-| --------------------- | --------------------------- | --------- | --------- | ------------------------------ |
-| `--bk-paper`          | `bg-paper`                  | `#F6F4EF` | `#0B0D11` | Page background                |
-| `--bk-surface`        | `bg-surface`                | `#FFFFFF` | `#13161C` | Cards                          |
-| `--bk-surface-sunken` | `bg-surface-sunken`         | `#EFECE5` | `#0F1216` | Recessed areas                 |
-| `--bk-ink`            | `text-ink`                  | `#0E1116` | `#F1EFEA` | Body text                      |
-| `--bk-ink-muted`      | `text-ink-muted`            | `#5A606B` | `#A3A8B2` | Secondary text                 |
-| `--bk-line`           | `border-line`               | `#E2DED5` | `#262A33` | Hairlines                      |
-| `--bk-line-strong`    | `border-line-strong`        | `#CFCAC0` | `#3A3F4A` | Control borders (decorative)   |
-| `--bk-accent`         | `bg-accent` / `text-accent` | `#2743E3` | `#8FA0FF` | Primary action, focus, links   |
-| `--bk-accent-hover`   | `bg-accent-hover`           | `#1E36C4` | `#A9B6FF` | Accent, hovered                |
-| `--bk-accent-ink`     | `text-accent-ink`           | `#FFFFFF` | `#0B0D11` | Text on `--bk-accent`          |
-| `--bk-accent-subtle`  | `bg-accent-subtle`          | `#E8ECFF` | `#1A2150` | Tinted accent background       |
-| `--bk-band`           | `bg-band`                   | `#0E1116` | `#05070A` | Ink bands (dark in both modes) |
-| `--bk-band-ink`       | `text-band-ink`             | `#F6F4EF` | `#F1EFEA` | Text on a band                 |
-| `--bk-band-muted`     | `text-band-muted`           | `#A3A8B2` | `#A3A8B2` | Secondary text on a band       |
-| `--bk-band-line`      | `border-band-line`          | `#262A33` | `#1C2029` | Hairlines on a band            |
-| `--bk-band-accent`    | `text-band-accent`          | `#8FA0FF` | `#8FA0FF` | Links and actions on a band    |
-| `--bk-success`        | `text-success`              | `#157347` | `#5BD08F` | Confirmed states               |
-| `--bk-warning`        | `text-warning`              | `#8A5A00` | `#F2C063` | Needs attention                |
-| `--bk-danger`         | `text-danger`               | `#B42318` | `#FF8A80` | Rejection, destructive         |
-| `--bk-success-subtle` | `bg-success-subtle`         | `#E3F4EA` | `#12301F` | Success background             |
-| `--bk-warning-subtle` | `bg-warning-subtle`         | `#FBEFD3` | `#33260A` | Warning background             |
-| `--bk-danger-subtle`  | `bg-danger-subtle`          | `#FDE8E5` | `#3A1512` | Danger background              |
+| Token                 | Utility                     | Light     | Dark      | Purpose                         |
+| --------------------- | --------------------------- | --------- | --------- | ------------------------------- |
+| `--bk-paper`          | `bg-paper`                  | `#F6F4EF` | `#0B0D11` | Page background                 |
+| `--bk-surface`        | `bg-surface`                | `#FFFFFF` | `#13161C` | Cards                           |
+| `--bk-surface-sunken` | `bg-surface-sunken`         | `#EFECE5` | `#0F1216` | Recessed areas                  |
+| `--bk-ink`            | `text-ink`                  | `#0E1116` | `#F1EFEA` | Body text                       |
+| `--bk-ink-muted`      | `text-ink-muted`            | `#5A606B` | `#A3A8B2` | Secondary text                  |
+| `--bk-line`           | `border-line`               | `#E2DED5` | `#262A33` | Hairlines                       |
+| `--bk-line-strong`    | `border-line-strong`        | `#CFCAC0` | `#3A3F4A` | Decorative rules (not measured) |
+| `--bk-control-border` | `border-control-border`     | `#87837A` | `#6B7180` | Form control boundary (3:1)     |
+| `--bk-accent`         | `bg-accent` / `text-accent` | `#2743E3` | `#8FA0FF` | Primary action, focus, links    |
+| `--bk-accent-hover`   | `bg-accent-hover`           | `#1E36C4` | `#A9B6FF` | Accent, hovered                 |
+| `--bk-accent-ink`     | `text-accent-ink`           | `#FFFFFF` | `#0B0D11` | Text on `--bk-accent`           |
+| `--bk-accent-subtle`  | `bg-accent-subtle`          | `#E8ECFF` | `#1A2150` | Tinted accent background        |
+| `--bk-band`           | `bg-band`                   | `#0E1116` | `#05070A` | Ink bands (dark in both modes)  |
+| `--bk-band-ink`       | `text-band-ink`             | `#F6F4EF` | `#F1EFEA` | Text on a band                  |
+| `--bk-band-muted`     | `text-band-muted`           | `#A3A8B2` | `#A3A8B2` | Secondary text on a band        |
+| `--bk-band-line`      | `border-band-line`          | `#262A33` | `#1C2029` | Hairlines on a band             |
+| `--bk-band-accent`    | `text-band-accent`          | `#8FA0FF` | `#8FA0FF` | Links and actions on a band     |
+| `--bk-success`        | `text-success`              | `#157347` | `#5BD08F` | Confirmed states                |
+| `--bk-warning`        | `text-warning`              | `#8A5A00` | `#F2C063` | Needs attention                 |
+| `--bk-danger`         | `text-danger`               | `#B42318` | `#FF8A80` | Rejection, destructive          |
+| `--bk-success-subtle` | `bg-success-subtle`         | `#E3F4EA` | `#12301F` | Success background              |
+| `--bk-warning-subtle` | `bg-warning-subtle`         | `#FBEFD3` | `#33260A` | Warning background              |
+| `--bk-danger-subtle`  | `bg-danger-subtle`          | `#FDE8E5` | `#3A1512` | Danger background               |
 
 The palette is **decided** — see D-0030. Cobalt is the only accent: one primary
 action per screen. Ink bands (hero, journey, footer) are dark in both colour
 modes and use the `band-*` tokens, never `ink` or `accent`.
+
+**`control-border` is the border of anything you type into or pick from.** A
+field's fill is 1.1:1 against the page, so its border is the only thing that
+says "type here", and WCAG 1.4.11 asks 3:1 for it. `control-border` is measured
+against `paper`, `surface` and `surface-sunken` in both modes
+(`#87837A`: 3.4, 3.8, 3.2 in light; `#6B7180`: 4.0, 3.7, 3.8 in dark). Use it
+for `Input`, `Select`, `Textarea`, `RangeInputs`, `FilterChip` and the
+`SegmentedControl` track (`FIELD_BASE_CLASS` already does). `line` and
+`line-strong` stay **decorative**: a divider, a card edge, a table rule.
+Native checkboxes and radios draw their own border in the browser; with
+`color-scheme: light dark` on `:root` they follow the theme.
+
+### Ink bands and the focus ring
+
+The global `:focus-visible` ring is `2px solid var(--bk-focus)`, and
+`--bk-focus` is `--bk-accent` (a reference, not a colour of its own; both
+values are already measured). Cobalt on the ink band is only 2.7:1 in light
+mode, so **inside a band `--bk-focus` becomes `--bk-band-accent`** (7.8:1). The
+property inherits, so every link and button inside a band picks the light ring
+up with no per-component work.
+
+- A band is anything with `bg-band`, the `bk-band` class or a `data-band`
+  attribute. All current bands use `bg-band` and need nothing more. Put
+  `data-band` on the wrapper of anything dark that is not `bg-band` (Toast and
+  CityCard carry it explicitly).
+- W1's hero, journey and footer: use `bg-band` on the section and do not set
+  focus colours yourself. Do not use `text-accent` or `outline-accent` on a
+  band.
+- If a component draws its ring on a wrapper (`has-focus-visible:`,
+  `peer-focus-visible:`), use `outline-focus`, not `outline-accent`.
+- Do **not** put `data-band` on a focusable element whose ring is drawn OUTSIDE
+  the band (a card that is itself a link, on paper): the ring would be the light
+  band colour on a light page. Put it on the dark child inside the link.
+- Contrast is tested: `tests/unit/design-tokens-contrast.test.ts` has a
+  non-text (3:1) list for accent on paper, surface, sunken and accent-subtle,
+  and band-accent on band, in both modes, plus checks that the stylesheet
+  really wires `--bk-focus` that way.
 
 **Legacy aliases.** The previous utility names (`bg-surface-muted`,
 `bg-surface-raised`, `border-border-subtle`, `text-ink-inverted`,
@@ -242,11 +280,34 @@ Rules that hold across them:
   without JavaScript. Toast owns an always-mounted polite live region; the
   provider is **not** in the site layout yet (W1 mounts it), so a page needs
   `ToastProvider` around whatever calls `useToast`. Pass `raised` when the
-  page has a `StickyActionBar`, or the toast covers the primary action.
+  page has a `StickyActionBar`, or the toast covers the primary action. A
+  `danger` toast does not auto-dismiss. **Never toast while a modal Dialog or
+  Sheet is open**: `showModal()` makes everything outside it inert, so the
+  toast would be unclickable and unannounced. Close the overlay first. Dialog
+  and Sheet also report a close that did not come through Escape (a
+  `<form method="dialog">`, the browser's own rule) to `onClose`, and decide a
+  backdrop click from pointer coordinates, not from the event target, so the
+  padding and handle strip of a sheet are inside it.
+- **StickyActionBar** sets `data-action-bar`, and `globals.css` pads the
+  bottom of `<body>` (5rem plus the safe area) while one is on the page, so the
+  footer and its compliance sentence can scroll clear of it. Pages need no
+  `pb-24`. The room is only claimed where the bar shows.
+- **Fixed UI and focus.** `html` has `scroll-padding-top: 7rem` (header plus the
+  section strip) and `scroll-padding-bottom: 5.5rem` (the action bar), so Tab
+  and Shift+Tab never leave a focused control under either (WCAG 2.2 2.4.11).
+  A new sticky element taller than that raises the numbers in `globals.css`.
+- **Links are underlined at rest** (`TextLink`, `Button variant="link"`):
+  cobalt against body text is 2.7:1, so colour alone cannot mark a link.
+- **RangeInputs** accepts Arabic-Indic and Persian digits. Read the submitted
+  value with `parseWholeNumber` from `src/lib/numerals.ts`.
 - **Tabs** are the WAI-ARIA tabs pattern with a roving tabindex. In RTL
   ArrowLeft moves to the next tab. **AnchorTabs** are links, not ARIA tabs.
 - **Directional icons** (`chevron-left/right`, `arrow-left/right`) mirror in
-  RTL; nothing else does. `Pagination` keeps only the current page and
+  RTL; nothing else does. `Icon` does it with the `bk-mirror` class (an
+  inherited `--bk-flip` set by the nearest `dir` attribute), not with `rtl:`:
+  the `rtl:` variant also matches inside a `dir="ltr"` island of an Arabic
+  page, and rewriting it with `:dir()` does not help because the build's
+  browser targets make Lightning CSS turn `:dir()` into `:lang()`. `Pagination` keeps only the current page and
   "of N" below `sm`, because nine 44 px targets do not fit a phone row.
 - **PriceTag** formats through `src/lib/format-money.ts` and always shows the
   currency's full precision (`£240.00`, `¥1,500`) so a column aligns. It never
@@ -257,7 +318,8 @@ Rules that hold across them:
   `Math.random`, so server and client markup match.
 - **Focus ring.** The global `:focus-visible` rule lives in `@layer base`, so a
   component may move the ring to a wrapper with `outline-none` (RangeInputs
-  does). Do not otherwise remove it.
+  does), coloured `outline-focus`. Do not otherwise remove it. See "Ink bands
+  and the focus ring" above for bands.
 
 ### Site chrome (still on the legacy token aliases until W1)
 
@@ -312,7 +374,9 @@ Still to build, when a real screen needs one: a data table.
 ## Accessibility — requirements, not aspirations
 
 - **Focus is always visible.** `globals.css` sets a `:focus-visible` outline
-  globally. Never remove it.
+  globally (`--bk-focus`, 3:1 on every surface and on bands). Never remove it.
+- **Form control borders are 3:1** (`control-border`), and `color-scheme` is
+  `light dark` so native controls follow the theme.
 - Text contrast meets WCAG AA (4.5:1 body, 3:1 large text), enforced by
   `tests/unit/design-tokens-contrast.test.ts` in **both** colour schemes.
 - Never use colour alone to carry meaning. An application status needs a

@@ -35,6 +35,7 @@ has a chosen value in both modes; the full table lives in
 | Sunken    | `surface-sunken`                        | `#EFECE5`                         | `#0F1216`                         |
 | Text      | `ink` / `ink-muted`                     | `#0E1116` / `#5A606B`             | `#F1EFEA` / `#A3A8B2`             |
 | Hairline  | `line` / `line-strong`                  | `#E2DED5` / `#CFCAC0`             | `#262A33` / `#3A3F4A`             |
+| Control   | `control-border`                        | `#87837A`                         | `#6B7180`                         |
 | Accent    | `accent` / `accent-hover`               | `#2743E3` / `#1E36C4`             | `#8FA0FF` / `#A9B6FF`             |
 | On accent | `accent-ink` / `accent-subtle`          | `#FFFFFF` / `#E8ECFF`             | `#0B0D11` / `#1A2150`             |
 | Ink band  | `band` and `band-ink/muted/line/accent` | `#0E1116`                         | `#05070A`                         |
@@ -42,6 +43,16 @@ has a chosen value in both modes; the full table lives in
 
 Bands (hero, journey, footer) are dark in both modes. Status colours also
 have `-subtle` tints for backgrounds, and the ink on each is measured.
+
+`line` and `line-strong` are decorative separators. `control-border` is the
+boundary of a form control and is held to 3:1 against paper, surface and
+sunken (WCAG 1.4.11), because a field's fill is 1.1:1 against the page and the
+border is the only thing that says "type here". The focus ring is
+`--bk-focus`: the accent by default and `band-accent` inside a band, since
+cobalt on the ink band is 2.7:1 in light mode. Both are measured in
+`tests/unit/design-tokens-contrast.test.ts`. (Added in the W0 fix pass, after
+review, before merge; the first table above had no control token and a single
+focus colour.)
 
 **Typography.** IBM Plex Sans with IBM Plex Sans Arabic, self-hosted through
 `@fontsource` at weights 400, 500 and 600 with `font-display: swap`. This

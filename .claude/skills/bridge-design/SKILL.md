@@ -42,6 +42,7 @@ The current utilities:
 - Colour: `bg-paper`, `bg-surface`, `bg-surface-sunken`, `text-ink`,
   `text-ink-muted`, `border-line`, `border-line-strong`, `bg-accent` /
   `text-accent`, `bg-accent-hover`, `text-accent-ink`, `bg-accent-subtle`,
+  `border-control-border`, `outline-focus`,
   `bg-band`, `text-band-ink`, `text-band-muted`, `border-band-line`,
   `text-band-accent`, and `success` / `warning` / `danger` plus their
   `-subtle` backgrounds.
@@ -298,14 +299,29 @@ aesthetic assumption. The values live in `src/design/tokens.ts`.
 
 - **Roles.** `paper` is the page, `surface` is a card on it, `surface-sunken`
   is a recessed area. `ink` is text, `ink-muted` is secondary text. `line` is
-  a hairline, `line-strong` a control border.
+  a hairline and `line-strong` a heavier decorative rule; **neither is a
+  control border**. `control-border` (`border-control-border`) is the boundary
+  of an input, select, textarea, range field, filter chip or segmented track:
+  it is held to 3:1 against paper, surface and sunken.
 - **One accent per screen.** Cobalt (`accent`) is the primary action,
   selection, focus and links. One primary action per view; everything else is
   ink, outline or link. Never use it as decoration, and never as a second
   brand colour.
 - **Ink bands.** Hero, journey and footer sit on `band` with `band-ink`,
   `band-muted`, `band-line` and `band-accent`. They are dark in both modes.
-  Do not use `text-ink` or `text-accent` on a band.
+  Do not use `text-ink` or `text-accent` on a band. **Focus on a band:** use
+  `bg-band` (or `data-band` / `bk-band` on a dark wrapper that is not
+  `bg-band`) and the focus ring switches to `band-accent` by itself
+  (`--bk-focus`); cobalt on the band is only 2.7:1 in light mode. Never set
+  `outline-accent` or a ring colour by hand there, and use `outline-focus`
+  when a component draws the ring on a wrapper. Do not put `data-band` on a
+  focusable element that draws its ring outside the band; put it on the dark
+  child.
+- **Links and controls.** A link in running text is underlined at rest
+  (`TextLink`): cobalt is under 3:1 against ink, so colour is not enough. A
+  fixed bottom bar (`StickyActionBar`) reserves its own room; do not add
+  `pb-24`. Never toast while a Dialog or Sheet is open (the toast is inert
+  behind it).
 - **Type.** `text-display` for the one hero headline, `text-h1` to `text-h3`
   for headings, `text-eyebrow` (uppercase, tracked) for labels above a
   heading. Body is 1rem at 1.6. Weights 400, 500 and 600 only. `tabular-nums`

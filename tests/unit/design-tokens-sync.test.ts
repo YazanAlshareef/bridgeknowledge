@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { color, motion, radius, shadow, space, type } from "@/design/tokens";
 
+import { colourTokens, normaliseHex } from "./css-tokens";
+
 /**
  * src/design/tokens.ts is the typed source; src/app/globals.css mirrors it.
  * If they drift, the site and any native app built from the typed source
@@ -41,31 +43,35 @@ const theme = declarations(themeBlock);
 
 const norm = (value: string) => value.replace(/\s+/g, " ").trim().toLowerCase();
 
-/** A value that is a colour literal (not a var() reference). */
-const isHex = (value: string) => /^#[0-9a-f]{6}$/.test(value);
+/**
+ * Colour tokens, read by the shared parser. It accepts 3, 4, 6 and 8 digit hex
+ * and THROWS on any other colour syntax, so a token written as `rgb(...)` or
+ * `oklch(...)` fails here instead of escaping the comparison below.
+ */
+const lightColours = colourTokens(lightBlock);
+const darkColours = colourTokens(darkBlock);
 
 describe("design tokens: tokens.ts and globals.css agree", () => {
   for (const [key, pair] of Object.entries(color)) {
     it(`colour --bk-${key} matches in light and dark`, () => {
       expect(
-        light[`--bk-${key}`],
+        lightColours[`--bk-${key}`],
         `--bk-${key} is missing from the light :root block`,
-      ).toBe(pair.light.toLowerCase());
+      ).toBe(normaliseHex(pair.light));
       expect(
-        dark[`--bk-${key}`],
+        darkColours[`--bk-${key}`],
         `--bk-${key} is missing from the dark block or differs from tokens.ts`,
-      ).toBe(pair.dark.toLowerCase());
+      ).toBe(normaliseHex(pair.dark));
     });
   }
 
   it("has no colour in the CSS that tokens.ts does not declare", () => {
     for (const [mode, decls] of [
-      ["light", light],
-      ["dark", dark],
+      ["light", lightColours],
+      ["dark", darkColours],
     ] as const) {
-      const extra = Object.entries(decls)
-        .filter(([, value]) => isHex(value))
-        .map(([name]) => name.replace(/^--bk-/, ""))
+      const extra = Object.keys(decls)
+        .map((name) => name.replace(/^--bk-/, ""))
         .filter((key) => !(key in color));
       expect(
         extra,

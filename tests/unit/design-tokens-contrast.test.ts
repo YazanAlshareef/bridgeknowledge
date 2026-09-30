@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { colourTokens } from "./css-tokens";
+
 /**
  * Contrast and completeness checks on the design tokens.
  *
@@ -19,13 +21,7 @@ import { describe, expect, it } from "vitest";
 const CSS = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf-8");
 
 function declarations(body: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [, name, value] of body.matchAll(
-    /(--bk-[a-z0-9-]+):\s*(#[0-9a-fA-F]{6})/g,
-  )) {
-    out[name] = value.toLowerCase();
-  }
-  return out;
+  return colourTokens(body);
 }
 
 function section(pattern: RegExp): Record<string, string> {
@@ -44,6 +40,11 @@ const dark = { ...light, ...darkOverrides };
 
 /** WCAG 2.1 relative luminance. */
 function luminance(hex: string): number {
+  if (hex.length !== 7) {
+    throw new Error(
+      `${hex} has an alpha channel; contrast cannot be measured without a known background. Use an opaque colour token.`,
+    );
+  }
   const channels = [1, 3, 5].map(
     (i) => parseInt(hex.slice(i, i + 2), 16) / 255,
   );
@@ -105,8 +106,32 @@ const PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["--bk-danger", "--bk-danger-subtle"],
 ];
 
+/**
+ * Non-text pairings: the focus ring and the boundary of a form control
+ * (WCAG 1.4.11, 3:1). `--bk-focus` is `--bk-accent` everywhere except inside a
+ * band, where it is `--bk-band-accent` (see the wiring test below), so the
+ * ring is measured as those two colours on the surfaces they sit against.
+ */
+const NON_TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  // Focus ring on every light-mode surface, and on the tinted selection fill.
+  ["--bk-accent", "--bk-paper"],
+  ["--bk-accent", "--bk-surface"],
+  ["--bk-accent", "--bk-surface-sunken"],
+  ["--bk-accent", "--bk-accent-subtle"],
+  // Focus ring on an ink band: accent on band is only 2.7:1 in light mode,
+  // which is why the band has its own focus colour.
+  ["--bk-band-accent", "--bk-band"],
+  // A field's border is the only thing that says "type here". `line-strong`
+  // stays decorative; `control-border` is the one that must be seen.
+  ["--bk-control-border", "--bk-paper"],
+  ["--bk-control-border", "--bk-surface"],
+  ["--bk-control-border", "--bk-surface-sunken"],
+];
+
 /** WCAG 2.1 AA for body text. */
 const AA_NORMAL = 4.5;
+/** WCAG 2.1 non-text contrast (1.4.11). */
+const AA_NON_TEXT = 3;
 
 describe("design token contrast", () => {
   for (const mode of ["light", "dark"] as const) {
@@ -130,6 +155,54 @@ describe("design token contrast", () => {
       }
     });
   }
+
+  for (const mode of ["light", "dark"] as const) {
+    const tokens = mode === "light" ? light : dark;
+    describe(`${mode} non-text`, () => {
+      for (const [fg, bg] of NON_TEXT_PAIRS) {
+        it(`${fg} on ${bg} meets 3:1`, () => {
+          const foreground = tokens[fg];
+          const background = tokens[bg];
+          expect(foreground, `${fg} is not defined in ${mode}`).toBeDefined();
+          expect(background, `${bg} is not defined in ${mode}`).toBeDefined();
+          const ratio = contrast(foreground, background);
+          expect(
+            ratio,
+            `${fg} (${foreground}) on ${bg} (${background}) in ${mode} is ${ratio.toFixed(2)}:1`,
+          ).toBeGreaterThanOrEqual(AA_NON_TEXT);
+        });
+      }
+    });
+  }
+
+  describe("focus ring wiring", () => {
+    // The pairs above measure accent and band-accent. These make sure the
+    // stylesheet actually uses them that way: measuring a colour nothing
+    // draws is worse than not measuring it.
+    it("defaults --bk-focus to the accent", () => {
+      expect(
+        /:root\s*\{[^}]*--bk-focus:\s*var\(--bk-accent\)/.test(CSS),
+        ":root must declare --bk-focus: var(--bk-accent)",
+      ).toBe(true);
+    });
+
+    it("switches --bk-focus to band-accent inside a band", () => {
+      const rule = CSS.match(
+        /(\.bg-band,\s*\.bk-band,\s*\[data-band\])\s*\{([^}]*)\}/,
+      );
+      expect(rule, "no band scope rule found in globals.css").not.toBeNull();
+      expect(rule![2]).toMatch(/--bk-focus:\s*var\(--bk-band-accent\)/);
+    });
+
+    it("draws the global focus ring with --bk-focus", () => {
+      expect(
+        /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--bk-focus\)/.test(
+          CSS,
+        ),
+        "the global :focus-visible rule must use var(--bk-focus)",
+      ).toBe(true);
+    });
+  });
 
   it("gives every colour token a deliberate dark-mode value", () => {
     // A token that keeps its light value in dark mode may be correct — the

@@ -10,6 +10,10 @@
  * It is plain data with no imports, on purpose: the same values can later be
  * exported to Swift and Kotlin for the native apps without dragging a web
  * framework along. Colour keys become `--bk-<key>` in CSS.
+ *
+ * The focus ring colour, `--bk-focus`, is deliberately not a key here: it is a
+ * reference, not a value. It is `--bk-accent` by default and `--bk-band-accent`
+ * inside a band, and both of those are measured (see globals.css).
  */
 
 /** Every colour has a deliberately chosen value in both modes. */
@@ -23,10 +27,14 @@ export const color = {
   ink: { light: "#0E1116", dark: "#F1EFEA" },
   "ink-muted": { light: "#5A606B", dark: "#A3A8B2" },
 
-  // Hairlines. `line-strong` is for control borders; it is decorative and has
-  // no text pairing, so it is not part of the contrast test.
+  // Hairlines. `line` and `line-strong` are DECORATIVE separators (a divider,
+  // a card edge, a table rule) and are not measured. The boundary of a form
+  // control is not decorative: it is the only thing that says "type here", so
+  // it has its own token, `control-border`, held to 3:1 against paper, surface
+  // and surface-sunken in both modes (WCAG 1.4.11).
   line: { light: "#E2DED5", dark: "#262A33" },
   "line-strong": { light: "#CFCAC0", dark: "#3A3F4A" },
+  "control-border": { light: "#87837A", dark: "#6B7180" },
 
   // Cobalt: primary action, selection, focus and links. One per screen.
   accent: { light: "#2743E3", dark: "#8FA0FF" },
@@ -39,7 +47,7 @@ export const color = {
   "band-ink": { light: "#F6F4EF", dark: "#F1EFEA" }, // text on band
   "band-muted": { light: "#A3A8B2", dark: "#A3A8B2" },
   "band-line": { light: "#262A33", dark: "#1C2029" },
-  "band-accent": { light: "#8FA0FF", dark: "#8FA0FF" }, // links on a band
+  "band-accent": { light: "#8FA0FF", dark: "#8FA0FF" }, // links and focus ring on a band
 
   // Status. The -subtle tints are backgrounds; `ink` must be AA on them.
   success: { light: "#157347", dark: "#5BD08F" },

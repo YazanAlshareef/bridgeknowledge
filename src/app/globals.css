@@ -17,6 +17,10 @@
  * build rather than letting an unreadable pair ship.
  */
 :root {
+  /* Native controls (checkbox, radio, scrollbars, select popups, the textarea
+     resizer) follow the theme instead of staying light in dark mode. */
+  color-scheme: light dark;
+
   /* Surfaces */
   --bk-paper: #f6f4ef;
   --bk-surface: #ffffff;
@@ -26,15 +30,24 @@
   --bk-ink: #0e1116;
   --bk-ink-muted: #5a606b;
 
-  /* Hairlines */
+  /* Hairlines: decorative separators, not measured. */
   --bk-line: #e2ded5;
   --bk-line-strong: #cfcac0;
+  /* The boundary of a form control. 3:1 on paper, surface and sunken. */
+  --bk-control-border: #87837a;
 
   /* Cobalt accent: primary action, selection, focus, links. */
   --bk-accent: #2743e3;
   --bk-accent-hover: #1e36c4;
   --bk-accent-ink: #ffffff;
   --bk-accent-subtle: #e8ecff;
+
+  /*
+   * The focus ring. A reference, not a colour: accent by default, and
+   * band-accent inside a band (see .bg-band / .bk-band / [data-band] below),
+   * because cobalt on the ink band is only 2.7:1 in light mode.
+   */
+  --bk-focus: var(--bk-accent);
 
   /* Ink bands — dark in both modes. */
   --bk-band: #0e1116;
@@ -93,6 +106,7 @@
 
     --bk-line: #262a33;
     --bk-line-strong: #3a3f4a;
+    --bk-control-border: #6b7180;
 
     /* In dark mode the accent is LIGHT, so the label on it has to be dark. */
     --bk-accent: #8fa0ff;
@@ -131,6 +145,11 @@
 
   --color-line: var(--bk-line);
   --color-line-strong: var(--bk-line-strong);
+  --color-control-border: var(--bk-control-border);
+
+  /* `outline-focus` / `ring-focus`: the band-aware focus colour. Use it when a
+     component draws the ring on a wrapper; the global rule covers the rest. */
+  --color-focus: var(--bk-focus);
 
   --color-accent: var(--bk-accent);
   --color-accent-hover: var(--bk-accent-hover);
@@ -226,11 +245,90 @@ body {
  * `outline-none` (RangeInputs draws it around the whole box). Unlayered, this
  * rule beat every utility and the input showed two rings, one inside the
  * other. Nothing else in the repo uses `outline-none`.
+ *
+ * The colour is `--bk-focus`, not `--bk-accent`: the ring has to be 3:1
+ * against whatever it is drawn on, and cobalt on an ink band is 2.7:1 in light
+ * mode. A band sets `--bk-focus` to `--bk-band-accent`, and the property
+ * inherits, so every link and button inside it picks the light ring up with no
+ * per-component work. See "Ink bands and the focus ring" in
+ * docs/DESIGN_SYSTEM.md.
  */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--bk-accent);
+    outline: 2px solid var(--bk-focus);
     outline-offset: 2px;
+  }
+
+  /*
+   * A band is any element with `data-band`, the `bk-band` class, or the
+   * `bg-band` utility (which every current band uses). Put `data-band` on the
+   * wrapper of anything dark that is not `bg-band`. Do NOT put it on a
+   * focusable element that draws its ring OUTSIDE the band: the ring would be
+   * light on paper. Put it on the dark child inside it instead.
+   */
+  .bg-band,
+  .bk-band,
+  [data-band] {
+    --bk-focus: var(--bk-band-accent);
+  }
+
+  /*
+   * Keep a focused control clear of the sticky header (4rem) plus the sticky
+   * section strip (2.75rem) above it, and the fixed bottom action bar below
+   * it (about 5rem with the safe area). Without this, Tab and Shift+Tab scroll
+   * a control to the very edge of the viewport, behind the bar (WCAG 2.2
+   * 2.4.11 Focus Not Obscured). Harmless on pages with neither.
+   */
+  html {
+    scroll-padding-top: 7rem;
+    scroll-padding-bottom: 5.5rem;
+  }
+}
+
+/*
+ * Mirror in right-to-left, by the element's OWN direction.
+ *
+ * Tailwind's `rtl:` variant includes `[dir="rtl"] *`, which matches every
+ * descendant of an RTL ancestor, so a chevron inside an explicit
+ * `dir="ltr"` island (an English address, an email, a code sample on an
+ * Arabic page) would still mirror. Overriding the variant with `:dir(rtl)` does
+ * not help: the build's browser targets make Lightning CSS rewrite `:dir()`
+ * into `:lang(ar), :lang(fa), ...`, which matches by LANGUAGE and so matches
+ * the island too. The reliable form is an inherited custom property set by the
+ * nearest `dir` attribute. `dir="auto"` sets neither and inherits.
+ *
+ * `bk-mirror` is what the directional Icon uses. Other `rtl:` utilities in the
+ * codebase are typographic (tracking) or predate this and keep the variant.
+ */
+:root {
+  --bk-flip: 1;
+}
+[dir="rtl"] {
+  --bk-flip: -1;
+}
+[dir="ltr"] {
+  --bk-flip: 1;
+}
+.bk-mirror {
+  scale: var(--bk-flip) 1;
+}
+
+/*
+ * Room for the fixed StickyActionBar. It sits in <main> and the site footer
+ * comes after it, so what it covers at the end of the page is the footer.
+ * Padding the body (the last thing in the document) leaves the whole footer
+ * scrollable clear of it. 5rem is the bar's height: 1px border, two 0.75rem
+ * paddings and a control row of up to 3.25rem (a `lg` button), plus the safe
+ * area the bar adds for the home indicator. `data-action-bar="phone"` is the
+ * default bar, hidden from `sm` (40rem) up, so it gives the room back there.
+ */
+body:has([data-action-bar]) {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 40rem) {
+  body:has([data-action-bar="phone"]):not(:has([data-action-bar="always"])) {
+    padding-bottom: 0;
   }
 }
 
