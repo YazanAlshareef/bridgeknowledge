@@ -1,62 +1,166 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Icon } from "@/components/ui/icon";
+import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
+
+import { DISCOVERY_COPY } from "./search-copy";
 
 export interface SaveSchoolButtonProps {
   schoolId: string;
-  schoolSlug: string;
+  schoolName: string;
   signedIn: boolean;
   /** Whether this school is already on the actor's shortlist. */
   initiallySaved: boolean;
-  /** The shortlist row id, needed to remove it. Undefined when not saved. */
-  shortlistItemId?: string;
+  /**
+   * The shortlist rows for this school, needed to remove it (a school saved
+   * once for itself and once for a course has two). Empty when not saved.
+   */
+  shortlistItemIds?: readonly string[];
+  /** Where to come back to after signing in: an internal path with its query. */
+  returnTo: string;
   locale?: Locale;
+  /** `icon` is the 44px heart on a card; `labelled` is the page-level button. */
+  variant?: "icon" | "labelled";
+  className?: string;
 }
+
+const SHORTLIST = "/api/v1/shortlist";
+
+/** The row ids the server holds for one school, from the shortlist itself. */
+async function lookupItemIds(schoolId: string): Promise<string[]> {
+  const response = await fetch(SHORTLIST, {
+    headers: { accept: "application/json" },
+  });
+  if (!response.ok) return [];
+  const body = (await response.json()) as {
+    data?: Array<{ id: string; school: { id: string } }>;
+  };
+  return (body.data ?? [])
+    .filter((entry) => entry.school.id === schoolId)
+    .map((entry) => entry.id);
+}
+
+const ITEM_BASE =
+  "text-ink hover:bg-surface-sunken ease-standard inline-flex items-center justify-center border transition-colors duration-120";
 
 /**
  * Save or remove a school from the signed-in user's shortlist.
  *
- * An anonymous visitor is sent to sign in rather than shown a disabled
- * control: the action is real, it just needs an identity to attach to.
+ * Optimistic: the heart flips at once and is reconciled with the server's
+ * answer, and rolled back (with a toast that says so) if the request fails.
+ * The server is the truth for the row ids: a save returns no id, so the
+ * shortlist is read back to learn it, which is what lets the NEXT click remove
+ * the school. (The first version stored no id after a save, so save then
+ * unsave posted a second save and the school could not be removed.)
+ *
+ * While a request is in flight further clicks are ignored (`aria-disabled`,
+ * not `disabled`, so focus stays on the button). A signed-out visitor gets a
+ * real link to sign in, which returns to `returnTo`.
+ *
+ * `router.refresh()` after each change keeps the header's saved count honest.
  */
 export function SaveSchoolButton({
   schoolId,
-  schoolSlug,
+  schoolName,
   signedIn,
   initiallySaved,
-  shortlistItemId,
+  shortlistItemIds = [],
+  returnTo,
   locale = "en",
+  variant = "labelled",
+  className,
 }: SaveSchoolButtonProps) {
   const router = useRouter();
-  const isAr = locale === "ar";
+  const { toast } = useToast();
+  const copy = DISCOVERY_COPY[locale];
+
+  const serverKey = `${initiallySaved}|${shortlistItemIds.join(",")}`;
+  const [seenKey, setSeenKey] = useState(serverKey);
   const [saved, setSaved] = useState(initiallySaved);
-  const [itemId, setItemId] = useState(shortlistItemId);
+  const [itemIds, setItemIds] = useState<readonly string[]>(shortlistItemIds);
   const [pending, setPending] = useState(false);
 
-  async function toggle() {
-    if (!signedIn) {
-      router.push(`/login?next=/schools/${schoolSlug}`);
-      return;
-    }
+  // When the server's own answer changes (after `router.refresh()`, or a
+  // different page of results), follow it. Adjusted during render, not in an
+  // effect, so there is no frame of the stale heart.
+  if (serverKey !== seenKey && !pending) {
+    setSeenKey(serverKey);
+    setSaved(initiallySaved);
+    setItemIds(shortlistItemIds);
+  }
 
+  const className44 =
+    variant === "icon"
+      ? cn(ITEM_BASE, "border-line bg-surface size-11 rounded-full", className)
+      : cn(
+          ITEM_BASE,
+          "border-line-strong bg-surface rounded-control h-11 gap-2 px-4 text-sm font-medium",
+          className,
+        );
+
+  if (!signedIn) {
+    const href = `/login?next=${encodeURIComponent(returnTo)}`;
+    return variant === "icon" ? (
+      <Link
+        href={href}
+        aria-label={copy.card.signInToSave(schoolName)}
+        className={className44}
+      >
+        <Icon name="heart" />
+      </Link>
+    ) : (
+      <Link href={href} className={className44}>
+        <Icon name="heart" size={18} />
+        {copy.save.saveLabel}
+      </Link>
+    );
+  }
+
+  async function toggle() {
+    if (pending) return;
     setPending(true);
+    const wasSaved = saved;
+    setSaved(!wasSaved);
+
     try {
-      if (saved && itemId) {
-        await fetch(`/api/v1/shortlist/${itemId}`, { method: "DELETE" });
-        setSaved(false);
-        setItemId(undefined);
+      if (wasSaved) {
+        const ids =
+          itemIds.length > 0 ? itemIds : await lookupItemIds(schoolId);
+        for (const id of ids) {
+          const response = await fetch(`${SHORTLIST}/${id}`, {
+            method: "DELETE",
+          });
+          if (!response.ok) throw new Error(`remove ${response.status}`);
+        }
+        setItemIds([]);
+        toast({ message: copy.save.removedToast });
       } else {
-        const response = await fetch("/api/v1/shortlist", {
+        const response = await fetch(SHORTLIST, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ schoolId }),
         });
-        if (response.ok) setSaved(true);
+        if (response.status === 401) {
+          // The session ended since the page was drawn.
+          router.push(`/login?next=${encodeURIComponent(returnTo)}`);
+          setSaved(wasSaved);
+          return;
+        }
+        if (!response.ok) throw new Error(`save ${response.status}`);
+        // A save returns no row id; read the shortlist back to learn it.
+        setItemIds(await lookupItemIds(schoolId).catch(() => []));
+        toast({ message: copy.save.savedToast });
       }
       router.refresh();
+    } catch {
+      setSaved(wasSaved);
+      toast({ message: copy.save.failedToast, tone: "danger" });
     } finally {
       setPending(false);
     }
@@ -66,18 +170,19 @@ export function SaveSchoolButton({
     <button
       type="button"
       onClick={toggle}
-      disabled={pending}
       aria-pressed={saved}
-      className="border-border-subtle bg-surface text-ink hover:bg-surface-muted rounded-token inline-flex items-center gap-2 border px-3 py-1.5 text-sm font-medium disabled:opacity-60"
+      aria-disabled={pending || undefined}
+      aria-busy={pending || undefined}
+      aria-label={variant === "icon" ? copy.card.save(schoolName) : undefined}
+      className={className44}
     >
-      <span aria-hidden="true">{saved ? "★" : "☆"}</span>
-      {saved
-        ? isAr
-          ? "محفوظ"
-          : "Saved"
-        : isAr
-          ? "احفظ المعهد"
-          : "Save school"}
+      <Icon
+        name="heart"
+        size={variant === "icon" ? 20 : 18}
+        className={cn(saved && "text-accent fill-current")}
+      />
+      {variant === "labelled" &&
+        (saved ? copy.save.savedLabel : copy.save.saveLabel)}
     </button>
   );
 }

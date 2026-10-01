@@ -1,18 +1,37 @@
-import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { CityCard } from "@/components/ui/city-card";
+import { FactList, type Fact } from "@/components/ui/fact-list";
+import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
-import { direction, type Locale } from "@/lib/locale";
+import { direction, intlLocale, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
-import { AccreditationLine, MetaLine } from "./meta-line";
-import { PriceList } from "./price-list";
+import { courseTypeLabel } from "./catalog-labels";
+import { MetaLine } from "./meta-line";
+import { SaveSchoolButton } from "./SaveSchoolButton";
+import { DISCOVERY_COPY } from "./search-copy";
+
+/** How many course-type badges a card shows before it says "+n more". */
+const MAX_TYPE_BADGES = 3;
+
+/** What the card needs to draw the save heart; omit it to draw none. */
+export interface SchoolCardSave {
+  signedIn: boolean;
+  saved: boolean;
+  /** The shortlist rows for this school (needed to remove it). */
+  itemIds: readonly string[];
+  /** The page to come back to after signing in. */
+  returnTo: string;
+}
 
 export interface SchoolCardProps {
   school: SchoolSearchResult;
   locale?: Locale;
-  /** Omit to render a plain link to /schools/[slug] instead of a callback. */
-  onSelect?: (slug: string) => void;
-  onCompareToggle?: (school: SchoolSearchResult) => void;
-  isCompared?: boolean;
+  save?: SchoolCardSave;
   className?: string;
 }
 
@@ -26,21 +45,48 @@ function localisedName(
 }
 
 /**
- * One school in a list or grid.
+ * "A, B and C" in the page's language, with each name its own `<bdi>`: the
+ * school writes its accreditations in English, and an isolate keeps their
+ * punctuation put inside an Arabic line.
+ */
+function accreditationList(accreditations: string[], locale: Locale) {
+  const formatter = new Intl.ListFormat(intlLocale(locale), {
+    style: "short",
+    type: "unit",
+  });
+  let index = 0;
+  return formatter
+    .formatToParts(accreditations)
+    .map((part, position) =>
+      part.type === "element" ? (
+        <bdi key={position}>{accreditations[index++]}</bdi>
+      ) : (
+        <span key={position}>{part.value}</span>
+      ),
+    );
+}
+
+/**
+ * One school in the results.
  *
- * Presentational only: it fetches nothing and owns no state. Every label is
- * bilingual and every horizontal offset uses logical properties (`ms`/`me`,
- * `text-start`) so the same markup lays out correctly in Arabic.
+ * Presentational and server-rendered: it fetches nothing and owns no state
+ * (the save heart is the one client island, and is optional). The whole card
+ * is one link, the school's name, stretched over the card with a pseudo
+ * element; the save button sits above it. Every fact on it is something the
+ * search service computed from published courses, and nothing is converted,
+ * summed or ranked across currencies: a school that prices in two currencies
+ * shows two lines.
+ *
+ * Accreditations are the school's own claims and are worded that way.
  */
 export function SchoolCard({
   school,
   locale = "en",
-  onSelect,
-  onCompareToggle,
-  isCompared = false,
+  save,
   className,
 }: SchoolCardProps) {
   const isAr = locale === "ar";
+  const copy = DISCOVERY_COPY[locale].card;
   const cityName = localisedName(
     locale,
     school.city.nameEn,
@@ -53,44 +99,53 @@ export function SchoolCard({
   );
   const href = `/schools/${school.slug}`;
 
-  return (
-    <article
-      dir={direction(locale)}
-      lang={locale}
-      // Hover shifts the border, not a shadow: `bridge-design` reserves
-      // shadows for things that genuinely float (menus, dialogs), and a
-      // static card that grows one on hover is decoration, not elevation.
-      className={cn(
-        "border-border-subtle bg-surface-raised hover:border-primary rounded-token-lg flex min-w-0 flex-col overflow-hidden border transition-colors",
-        className,
-      )}
-    >
-      {school.coverImageUrl && (
+  const facts: Fact[] = [
+    ...(school.lessonsPerWeek
+      ? [
+          {
+            label: copy.lessons,
+            value:
+              school.lessonsPerWeek.min === school.lessonsPerWeek.max
+                ? String(school.lessonsPerWeek.min)
+                : `${school.lessonsPerWeek.min}–${school.lessonsPerWeek.max}`,
+          },
+        ]
+      : []),
+    {
+      label: copy.length,
+      value: copy.weeks(school.weeks.min, school.weeks.max),
+    },
+    {
+      label: copy.entryLevel,
+      // Null means no published course sets a minimum: open to every level.
+      value: school.minEntryLevel ?? copy.allLevels,
+    },
+    ...(school.ageRange
+      ? [
+          {
+            label: copy.ages,
+            value: copy.ageRange(school.ageRange.min, school.ageRange.max),
+          },
+        ]
+      : []),
+  ];
+
+  const shownTypes = school.courseTypes.slice(0, MAX_TYPE_BADGES);
+  const hiddenTypes = school.courseTypes.length - shownTypes.length;
+
+  let media: ReactNode;
+  if (school.coverImageUrl) {
+    media =
+      (
         /*
-         * A plain <img>, not next/image. School photographs are third-party
-         * URLs on hosts that are not known ahead of time, and next/image
-         * would need `remotePatterns` wide enough to proxy arbitrary remote
-         * hosts through this origin.
-         *
-         * The image is `absolute inset-0` inside an `aspect-[3/2]` wrapper
-         * rather than sized directly, and that positioning is load-bearing,
-         * not decorative: dropping HTML `width`/`height` attributes was not
-         * enough on its own. Even unset, the browser still reads the loaded
-         * resource's own intrinsic size (here, the placeholder SVG's own
-         * `viewBox`, 1200×800) and a real school photo would carry the same
-         * kind of native size. A flex or grid ancestor computing its own
-         * automatic minimum size — which every ancestor up to the page body
-         * does by default — uses that intrinsic size, not the rendered CSS
-         * size, so a 1200px-wide image forced its entire containing column
-         * wider than the viewport. That was invisible in a quick look and
-         * only showed up as a horizontal scrollbar once this was actually
-         * screenshotted at phone width. Taking the image out of normal flow
-         * with `absolute` removes it from that calculation entirely — an
-         * out-of-flow element contributes nothing to an ancestor's intrinsic
-         * size — which no amount of `w-full` or `min-w-0` on an in-flow
-         * image achieves.
+         * A plain <img>, not next/image: school photographs are third-party
+         * URLs on hosts not known ahead of time. It is `absolute inset-0`
+         * inside an aspect-ratio box, which is load-bearing: an in-flow image
+         * contributes its intrinsic size (a 1200px photo) to every flex and
+         * grid ancestor's automatic minimum width and forced a horizontal
+         * scrollbar on phones. Out of flow, it contributes nothing.
          */
-        <div className="bg-surface-muted relative aspect-[3/2] w-full overflow-hidden">
+        <div className="bg-surface-sunken rounded-card relative aspect-[21/9] overflow-hidden md:aspect-[4/3]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={school.coverImageUrl}
@@ -100,120 +155,132 @@ export function SchoolCard({
             className="absolute inset-0 h-full w-full object-cover"
           />
         </div>
-      )}
+      );
+  } else {
+    // Until real photographs exist (D-0030): a labelled drawing of the city.
+    // One element: a strip above the details on a phone, a tile beside them from `md`.
+    const names = {
+      cityName: cityName ?? school.name,
+      countryName: countryName ?? "",
+      locale,
+      seed: school.city.slug,
+    };
+    media = <CityCard variant="card" {...names} />;
+  }
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-3">
+  return (
+    <Card
+      as="article"
+      interactive
+      dir={direction(locale)}
+      lang={locale}
+      className={cn("flex min-w-0 flex-col md:flex-row", className)}
+    >
+      <div className="p-3 md:w-64 md:shrink-0 md:p-4 md:pe-0">{media}</div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-5">
+        <div className="pe-12">
           <MetaLine
-            className="text-sm"
             items={[
               cityName && (
                 <span className="text-ink font-medium">{cityName}</span>
               ),
               countryName,
-              school.yearFounded &&
-                (isAr
-                  ? `تأسس عام ${school.yearFounded}`
-                  : `Est. ${school.yearFounded}`),
+              school.yearFounded && copy.established(school.yearFounded),
             ]}
           />
+          <h3 className="text-h3 mt-1 font-semibold text-balance rtl:tracking-normal">
+            <Link
+              href={href}
+              prefetch={false}
+              className="hover:text-accent after:rounded-card after:absolute after:inset-0"
+            >
+              <bdi>{school.name}</bdi>
+            </Link>
+          </h3>
 
-          {onCompareToggle && (
-            <label className="text-ink-muted hover:text-ink flex shrink-0 cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={isCompared}
-                onChange={() => onCompareToggle(school)}
-                className="border-border-subtle accent-primary h-4 w-4"
-              />
-              {/* Naming the school keeps every checkbox on the page distinct
-                  when they are read out of context. */}
-              <span className="sr-only">
-                {isAr
-                  ? `إضافة ${school.name} إلى المقارنة`
-                  : `Compare ${school.name}`}
-              </span>
-              <span aria-hidden="true">{isAr ? "مقارنة" : "Compare"}</span>
-            </label>
+          {school.courseTypes.length > 0 && (
+            <ul
+              aria-label={copy.courseTypes}
+              className="mt-3 flex flex-wrap gap-2"
+            >
+              {shownTypes.map((type) => (
+                <li key={type}>
+                  <Badge>{courseTypeLabel(type, isAr)}</Badge>
+                </li>
+              ))}
+              {hiddenTypes > 0 && (
+                <li>
+                  <Badge>{copy.moreTypes(hiddenTypes)}</Badge>
+                </li>
+              )}
+            </ul>
           )}
         </div>
 
-        <h3 className="text-ink mt-2 text-lg leading-snug font-semibold tracking-tight">
-          {onSelect ? (
-            <button
-              type="button"
-              onClick={() => onSelect(school.slug)}
-              className="hover:text-primary text-start"
-            >
-              <bdi>{school.name}</bdi>
-            </button>
-          ) : (
-            <a href={href} className="hover:text-primary">
-              <bdi>{school.name}</bdi>
-            </a>
-          )}
-        </h3>
-
         {school.summary && (
-          <p className="text-ink-muted mt-2 line-clamp-2 text-sm leading-relaxed">
+          <p className="text-ink-muted line-clamp-2 text-sm leading-relaxed">
             {/* Listings are written by the school, usually in English. <bdi>
                 isolates that run inside an Arabic card, so its full stop
-                stays at the end of the sentence instead of jumping to the
-                front, while the card itself stays right-aligned. */}
+                stays at the end of the sentence. */}
             <bdi>{school.summary}</bdi>
           </p>
         )}
 
-        {school.accreditations.length > 0 && (
-          <div className="border-border-subtle mt-4 border-t pt-3">
-            <h4 className="text-ink-muted text-sm">
-              {isAr
-                ? "اعتمادات يذكرها المعهد عن نفسه"
-                : "Accreditations reported by the school"}
-            </h4>
-            <AccreditationLine
-              accreditations={school.accreditations}
-              className="mt-1"
-            />
-          </div>
-        )}
+        <FactList
+          items={facts}
+          className="[&_dd]:text-base [&_dd]:font-medium"
+        />
 
-        <div className="border-border-subtle mt-auto flex items-end justify-between gap-4 border-t pt-4">
-          <div>
-            <span className="text-ink-muted block text-sm">
-              {isAr ? "تبدأ من" : "From"}
-            </span>
-            <PriceList prices={school.prices} locale={locale} />
-            <span className="text-ink-muted block text-sm">
-              {isAr
-                ? arabicCount(school.activeCourseCount, ARABIC_NOUNS.course)
-                : `${school.activeCourseCount} ${school.activeCourseCount === 1 ? "course" : "courses"}`}
-            </span>
+        <div className="border-line mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t pt-4">
+          <div className="min-w-0 flex-1 basis-56">
+            {school.accreditations.length > 0 && (
+              // The school's own claims, as plain text: never a badge or a
+              // tick, which would say the platform checked them.
+              <p className="text-ink-muted text-sm">
+                {copy.reported}{" "}
+                <span className="text-ink">
+                  {accreditationList(school.accreditations, locale)}
+                </span>
+              </p>
+            )}
           </div>
 
-          {onSelect ? (
-            <button
-              type="button"
-              onClick={() => onSelect(school.slug)}
-              className={SECONDARY_ACTION}
-            >
-              {isAr ? "تفاصيل المعهد" : "View school"}
-            </button>
-          ) : (
-            <a href={href} className={cn(SECONDARY_ACTION, "no-underline")}>
-              {isAr ? "تفاصيل المعهد" : "View school"}
-            </a>
-          )}
+          <div className="text-start">
+            <p className="text-ink-muted text-sm">{copy.from}</p>
+            {school.prices.length === 0 ? (
+              <PriceTag amountMinor={null} currency={null} locale={locale} />
+            ) : (
+              school.prices.map((price) => (
+                <p key={price.currency}>
+                  <PriceTag
+                    amountMinor={price.lowestPriceMinor}
+                    currency={price.currency}
+                    locale={locale}
+                    unit="week"
+                    className="text-lg"
+                  />
+                </p>
+              ))
+            )}
+          </div>
         </div>
       </div>
-    </article>
+
+      {save && (
+        <div className="absolute end-3 top-3 z-10">
+          <SaveSchoolButton
+            schoolId={school.id}
+            schoolName={school.name}
+            signedIn={save.signedIn}
+            initiallySaved={save.saved}
+            shortlistItemIds={save.itemIds}
+            returnTo={save.returnTo}
+            locale={locale}
+            variant="icon"
+          />
+        </div>
+      )}
+    </Card>
   );
 }
-
-/**
- * Matches `Button variant="secondary"` but stays inline, so the anchor and the
- * button forms of the same action are visually identical. Kept here rather than
- * widening the shared Button to take an `as` prop for one caller.
- */
-const SECONDARY_ACTION =
-  "border-border-subtle bg-surface-raised text-ink hover:bg-surface-muted rounded-token inline-flex h-10 shrink-0 items-center justify-center border px-4 text-sm font-medium transition-colors";

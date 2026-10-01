@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_FILTERS } from "@/components/discovery/SchoolFilterBar";
-import type { FilterValues } from "@/components/discovery/SchoolFilterBar";
+import { EMPTY_FILTERS } from "@/components/discovery/search-filters";
+import {
+  toServiceParams,
+  withSort,
+  type FilterValues,
+} from "@/components/discovery/search-filters";
 import { anonymousActor } from "@/server/auth/context";
 import { COURSE_TYPES } from "@/server/domain/enums";
 import { DestinationsService } from "@/server/services/destinations.service";
@@ -55,6 +59,7 @@ describe("filter bar values are accepted by the search API", () => {
       "minPrice",
       "maxPrice",
       "currency",
+      "priceUnit",
       "minDuration",
       "maxDuration",
       "level",
@@ -97,6 +102,39 @@ describe("filter bar values are accepted by the search API", () => {
         `courseType "${courseType}" was rejected`,
       ).resolves.toBeDefined();
     }
+  });
+
+  it("accepts everything the page itself sends, with every filter on", async () => {
+    // The page's own translation of the URL into service parameters, fed to
+    // the real service: a key the page sends that the strict schema does not
+    // know (`priceUnit` was one before the API had it) is a 422 on /schools.
+    const filters: FilterValues = {
+      name: "a",
+      country: "gb",
+      city: "london",
+      courseType: "general_english",
+      level: "B1",
+      currency: "GBP",
+      minPrice: "1000",
+      maxPrice: "1000000",
+      priceUnit: "per_week",
+      minDuration: "1",
+      maxDuration: "52",
+      sort: "price_asc",
+    };
+    await expect(
+      search.search(actor, toServiceParams(filters, 1)),
+    ).resolves.toBeDefined();
+    // And the sort control's own per-week price sort.
+    await expect(
+      search.search(
+        actor,
+        toServiceParams(
+          withSort({ ...EMPTY_FILTERS, currency: "GBP" }, "price_desc"),
+          1,
+        ),
+      ),
+    ).resolves.toBeDefined();
   });
 
   it("accepts a real country and city pairing from destinations", async () => {

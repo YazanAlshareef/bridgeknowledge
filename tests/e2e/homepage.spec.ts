@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openSchool, schoolLinks } from "./helpers";
+
 /** The guided finder's form, named by its (question-counted) heading. */
 const finderForm = (page: Page) =>
   page.getByRole("form", { name: /^Narrow the list in \w+ questions$/ });
@@ -44,16 +46,19 @@ test.describe("public homepage", () => {
     await courseTypes.getByRole("link").first().click();
 
     await expect(page).toHaveURL(new RegExp(`/schools\\?courseType=${first}`));
-    // The filter bar reflects the incoming URL, not just the results — a
-    // visitor arriving from this link can see what narrowed the list and
-    // change or clear it from here.
+    // The filter panel reflects the incoming URL, not just the results: a
+    // visitor arriving from this link can see what narrowed the list (a
+    // chip, and the chip in the panel is on) and change or clear it from here.
     await expect(
-      page.getByRole("combobox", { name: "Course type" }),
-    ).toHaveValue(first);
+      page.locator(".bk-filters-desktop").getByRole("checkbox", {
+        checked: true,
+      }),
+    ).toHaveAttribute("value", first);
+    await expect(
+      page.getByRole("list", { name: "Applied filters" }).getByRole("link"),
+    ).toHaveCount(1);
     // And the list is not empty: every offered type has a school.
-    await expect(
-      page.getByRole("link", { name: /view school/i }).first(),
-    ).toBeVisible();
+    await expect(schoolLinks(page).first()).toBeVisible();
   });
 
   test("switches to Arabic and back, right to left", async ({ page }) => {
@@ -92,7 +97,7 @@ test.describe("public homepage", () => {
       "دوّر على معهد",
     );
 
-    await page.getByRole("link", { name: "تفاصيل المعهد" }).first().click();
+    await openSchool(page);
     await expect(page).toHaveURL(/\/schools\/[a-z0-9-]+$/);
     await expect(page.getByRole("link", { name: /كل المعاهد/ })).toBeVisible();
     // The compliance line is translated, not left in English.
@@ -142,7 +147,7 @@ test.describe("public homepage", () => {
 
     // Start an application and reach the journey, in Arabic.
     await page.goto("/schools");
-    await page.getByRole("link", { name: "تفاصيل المعهد" }).first().click();
+    await openSchool(page);
     await page.getByRole("button", { name: "بدء الطلب" }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
     await expect(page.getByRole("heading", { name: "رحلتك" })).toBeVisible();
@@ -358,7 +363,7 @@ test.describe("public homepage", () => {
     const courseType: string = data.courseTypes[0];
     // A country whose billing currency is NOT the alphabetically first one in
     // the catalogue: the case that once defaulted to the wrong currency and
-    // landed on "No schools found".
+    // landed on an empty results page.
     const country = data.countries.find(
       (c: { currencies: string[] }) => c.currencies[0] !== data.currencies[0],
     );
@@ -430,6 +435,8 @@ test.describe("public homepage", () => {
       country: country.code,
       currency,
       maxPrice,
+      // "Per week" is enforced by the API only with the unit.
+      priceUnit: "per_week",
       minDuration: "5",
       maxDuration: "12",
     });
@@ -445,9 +452,7 @@ test.describe("public homepage", () => {
     const api = await (
       await request.get(`/api/v1/schools?${new URL(page.url()).searchParams}`)
     ).json();
-    await expect(page.getByRole("link", { name: /view school/i })).toHaveCount(
-      api.data.data.length,
-    );
+    await expect(schoolLinks(page)).toHaveCount(api.data.data.length);
   });
 
   test("with no destination the currency is left for the person to choose", async ({
@@ -665,13 +670,14 @@ test.describe("public homepage", () => {
       });
       const api = await (await request.get(`/api/v1/schools?${query}`)).json();
       await page.goto(`/schools?${query}`);
-      await expect(
-        page.getByRole("link", { name: /view school/i }),
-        `${query}`,
-      ).toHaveCount(api.data.data.length);
+      await expect(schoolLinks(page), `${query}`).toHaveCount(
+        api.data.data.length,
+      );
       if (api.data.data.length === 0) {
         sawEmpty = true;
-        await expect(page.getByText("No schools found")).toBeVisible();
+        await expect(
+          page.getByText("No schools match these filters"),
+        ).toBeVisible();
       } else sawSome = true;
     }
     expect(sawEmpty && sawSome, "the cases cover both outcomes").toBe(true);
@@ -889,9 +895,7 @@ test.describe("school search", () => {
   test("lists schools and opens one", async ({ page }) => {
     await page.goto("/schools");
 
-    const firstSchool = page
-      .getByRole("link", { name: /view school/i })
-      .first();
+    const firstSchool = schoolLinks(page).first();
     await expect(firstSchool).toBeVisible();
     await firstSchool.click();
 
@@ -906,14 +910,13 @@ test.describe("school search", () => {
   test("keeps a filtered search in the URL", async ({ page }) => {
     await page.goto("/schools?country=gb");
 
-    await expect(page.getByRole("combobox", { name: "Country" })).toHaveValue(
-      "gb",
-    );
+    const country = page
+      .getByRole("complementary", { name: "Filters" })
+      .getByRole("combobox", { name: "Destination country" });
+    await expect(country).toHaveValue("gb");
     // Reloading the same address must reproduce the same search.
     await page.reload();
-    await expect(page.getByRole("combobox", { name: "Country" })).toHaveValue(
-      "gb",
-    );
+    await expect(country).toHaveValue("gb");
   });
 
   test("says which currency a price sort is using", async ({ page }) => {
@@ -928,8 +931,9 @@ test.describe("school search", () => {
   });
 
   test("explains a bad query string instead of erroring", async ({ page }) => {
-    // A price sort with no currency is rejected by the API. A hand-edited or
-    // stale link must not produce a 500 page.
+    // A price sort with no currency is a mistake the page names itself, in the
+    // visitor's language, beside the field. A hand-edited or stale link must
+    // not produce a 500 page.
     const response = await page.goto("/schools?sort=price_asc");
 
     expect(response?.status()).toBe(200);
@@ -937,8 +941,16 @@ test.describe("school search", () => {
     // announcer on every page, so a bare alert lookup is ambiguous.
     const alert = page
       .getByRole("alert")
+      .filter({ hasText: /check your filters/i });
+    await expect(alert).toContainText(/choose a currency to sort by price/i);
+
+    // A value only the service can judge keeps its English message.
+    const bad = await page.goto("/schools?level=Z9");
+    expect(bad?.status()).toBe(200);
+    const rejected = page
+      .getByRole("alert")
       .filter({ hasText: /that search could not be run/i });
-    await expect(alert).toContainText(/currency/i);
+    await expect(rejected).toContainText(/level/i);
   });
 
   test("returns 404 for a school that does not exist", async ({ page }) => {

@@ -111,12 +111,27 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
 - **D-0030 note:** the clause that keeps the `--bk-primary*` properties "so the
   hero WebGL panel keeps reading a valid colour" is spent: W3 deleted the panel
   and the properties. The record is not edited (records are append-only).
-- **W3, for W4:** `/schools` now forwards `minPrice`, `maxPrice`, `minDuration`
-  and `maxDuration` (and `level`) to the service, so the guided finder's answers
-  are honoured, but the filter bar does not offer them and drops them when
-  another filter changes; W4's page replaces that. `maxPrice` is not unit-aware
-  (it compares against every course's `price_amount_minor`, per week or per
-  course), so "per week" is not enforced by the API.
+- **W3, for W4 (done in W4):** `/schools` forwards and offers `minPrice`,
+  `maxPrice`, `minDuration`, `maxDuration` and `level`, and the API has an
+  optional `priceUnit` so "per week" is enforced. The finder sends
+  `priceUnit=per_week`.
+- **W4, follow-ups:**
+  - Search results' `prices` are the lowest per currency over ALL published
+    courses and carry no unit, while the card labels them "/ week". True for
+    the whole seed (every course is `per_week`); add a `priceUnit` to
+    `SchoolPriceEntry` (and group by it) before a per-course price is
+    published, or the card would mislabel it.
+  - The seed's `coverImageUrl` is a grey "PLACEHOLDER" SVG, so every card shows
+    it rather than the generated city tile (the brief: a cover image wins when
+    present). Decide whether placeholder covers should be dropped from the seed
+    now that the city tile exists.
+  - The filter panel does not show a live count ("Show 12 schools"); it needs a
+    count endpoint or a client search call.
+  - e2e pagination needs more than 20 schools: `pnpm e2e:pager add|remove`
+    inserts 22 "Zz Pager NN" schools for the tests that need them.
+  - Native Arabic read of the new `/schools` strings (`search-copy.ts`): the
+    level names, "الاعتمادات حسب ما يذكره المعهد:", the empty-state suggestion
+    "شيل «…» عشان تشوف …", the toasts "انحفظ المعهد" / "انشال من المعاهد المحفوظة".
 - **W3, for W7:** the FAQ is still on the homepage (the W3 brief) although D-0030
   puts it on `/how-it-works`; move `Faq` when that page lands.
 - **W5:** AnchorTabs 16px gutter and an overflow cue.

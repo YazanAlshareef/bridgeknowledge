@@ -305,7 +305,9 @@ Rules that hold across them:
 - **Links are underlined at rest** (`TextLink`, `Button variant="link"`):
   cobalt against body text is 2.7:1, so colour alone cannot mark a link.
 - **RangeInputs** accepts Arabic-Indic and Persian digits. Read the submitted
-  value with `parseWholeNumber` from `src/lib/numerals.ts`.
+  value with `parseWholeNumber` from `src/lib/numerals.ts`. `disabled`,
+  `invalid` and `describedBy` are for a range that means nothing yet or is
+  wrong; say why in text beside it.
 - **Tabs** are the WAI-ARIA tabs pattern with a roving tabindex. In RTL
   ArrowLeft moves to the next tab. **AnchorTabs** are links, not ARIA tabs.
 - **Directional icons** (`chevron-left/right`, `arrow-left/right`) mirror in
@@ -321,7 +323,9 @@ Rules that hold across them:
 - **CityCard** is a generated, labelled illustration ("Illustration" on its
   face and in its `aria-label`) until real photographs exist. Its contour
   pattern is a pure function of `seed` (use the city slug); there is no
-  `Math.random`, so server and client markup match.
+  `Math.random`, so server and client markup match. `variant="card"` is one
+  element that is a 21:9 strip on a phone and a 4:3 tile from `md`, for a card
+  in a list (so the drawing is in the page once).
 - **Focus ring.** The global `:focus-visible` rule lives in `@layer base`, so a
   component may move the ring to a wrapper with `outline-none` (RangeInputs
   does), coloured `outline-focus`. Do not otherwise remove it. See "Ink bands
@@ -382,10 +386,26 @@ Rules that hold across them:
 ### Feature components
 
 `src/components/discovery/` — the school catalogue:
-`SchoolCard`, `SchoolList`, `SchoolFilterBar`, `SchoolDetailHeader`,
-`CourseList`, `AccommodationList`, `ComparisonTable`, `PriceList`, `MetaLine`,
-`SaveSchoolButton`, `StartApplicationPanel`, `EmptyState`, `ErrorState`,
-`LoadingSkeleton`, plus `catalog-labels.ts` (exhaustive enum → label maps).
+`SchoolCard`, `SchoolList`, `SchoolDetailHeader`, `CourseList`,
+`AccommodationList`, `ComparisonTable`, `PriceList`, `MetaLine`,
+`SaveSchoolButton`, `StartApplicationPanel`, plus `catalog-labels.ts`
+(exhaustive enum → label maps).
+
+`/schools` (W4) is built from: `FilterPanel` (client: a sticky sidebar from
+`lg`, a "Filters (n)" button opening a bottom `Sheet` below it, each holding a
+`FilterForm`), `FilterForm` (client; a real `<form method="get">` that works
+without JavaScript, with JavaScript it validates and navigates without a page
+load), `ActiveFilters` (removable chips, each a link to the same search without
+it), `ResultsHeader` (the true total, the range showing, `SortControl`),
+`SchoolCard` (one link, the title, stretched over the card; the save heart is a
+separate `z-10` island) and `SchoolList`. All copy is in `search-copy.ts`
+(en and ar). The pure rules are in `search-filters.ts`: parse a URL, write a
+URL, convert price boxes between MAJOR units (the form) and MINOR units (the
+URL), validate, and build the chips. **A price (or a price sort) needs a
+currency:** the boxes and the price sorts are disabled until one is chosen, and
+every price the UI sends carries `priceUnit=per_week`. A plain form post sends
+the boxes as `minPriceMajor` / `maxPriceMajor`; the page converts them and
+redirects to the clean address.
 
 `src/components/auth/` — `AuthForm` (shared shape for register/login; never
 sees a session token, since the server sets an httpOnly cookie).

@@ -153,12 +153,24 @@ Anonymous access is allowed; only published records are ever returned.
 - `GET /api/v1/schools` — paged search. Parameters (unknown keys, like any invalid value, are a 422 `validation_failed`):
   `page`, `pageSize` (max 50), `name`, `country`, `city` (slug), `courseType`,
   `currency`, `minPrice`/`maxPrice` (integer minor units; **require
-  `currency`**), `minDuration`/`maxDuration` (weeks, matched as an overlap with
+  `currency`**), `priceUnit` (optional: `per_week`, `per_course` or `per_night`;
+  see below), `minDuration`/`maxDuration` (weeks, matched as an overlap with
   a course's `minWeeks`..`maxWeeks`), `level` and `sort`. `level` is the
   student's current CEFR level (`A1`..`C2`): it matches schools with a
   published course that has no minimum level or one at or below it, and is
   evaluated in the same `EXISTS` as the other course filters, so ONE course must
   satisfy every course criterion together.
+  `priceUnit` says which unit the price bounds and a price sort mean. Without
+  it `minPrice`/`maxPrice` compare minor units against every published course
+  whatever its `price_unit`, so "at most 300" also matches a 150.00 whole-course
+  package. With it, the unit is one more criterion on the same course inside the
+  same `EXISTS` (so one course must satisfy the unit, the currency and the
+  bounds together), and a price sort orders by the lowest price in that unit and
+  currency. It is a filter on its own too, like `currency`: a school qualifies
+  if it has a published course priced in that unit. Absent, behaviour is
+  unchanged. The web filters send `priceUnit=per_week` whenever they send a
+  price. Result `prices` are still the lowest per currency over all published
+  courses and carry no unit (a follow-up, see `docs/TASKS.md`).
 - `GET /api/v1/schools/[slug]` — a school with all its published courses,
   accommodation and gallery.
 - `GET /api/v1/schools/[slug]/courses/[courseSlug]` — one published course with

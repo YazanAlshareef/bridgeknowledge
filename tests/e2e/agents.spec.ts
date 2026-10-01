@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { signOut } from "./helpers";
+import { signOut, openSchool } from "./helpers";
 
 /**
  * An agent represents a student and applies for them (D-0026). The student
@@ -39,10 +39,7 @@ async function signIn(page: Page, email: string): Promise<void> {
 
 async function openFirstSchool(page: Page): Promise<void> {
   await page.goto("/schools");
-  await page
-    .getByRole("link", { name: /view school/i })
-    .first()
-    .click();
+  await openSchool(page);
   await page.waitForURL(/\/schools\/[^/]+$/);
 }
 

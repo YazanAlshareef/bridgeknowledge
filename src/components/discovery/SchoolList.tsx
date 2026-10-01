@@ -1,61 +1,56 @@
-import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
-import { SchoolCard } from "./SchoolCard";
+import { SchoolCard, type SchoolCardSave } from "./SchoolCard";
+import { DISCOVERY_COPY } from "./search-copy";
 
 export interface SchoolListProps {
   schools: SchoolSearchResult[];
   locale?: Locale;
-  onSelectSchool?: (slug: string) => void;
-  onCompareToggle?: (school: SchoolSearchResult) => void;
-  comparedSlugs?: string[];
+  /**
+   * The signed-in visitor's saved rows by school id, and where to return to
+   * after signing in. Omit to draw no save hearts.
+   */
+  saving?: {
+    signedIn: boolean;
+    itemIdsBySchool: ReadonlyMap<string, readonly string[]>;
+    returnTo: string;
+  };
 }
 
 /**
- * A responsive grid of {@link SchoolCard}. Presentational only — it does not
- * fetch, paginate or filter; the caller decides what subset of schools to pass.
+ * The results as a list of cards, one per row. Presentational only: it does
+ * not fetch, paginate or filter; the caller decides what to pass, and the
+ * count above it is the caller's too (a page of results is not the total).
  */
 export function SchoolList({
   schools,
   locale = "en",
-  onSelectSchool,
-  onCompareToggle,
-  comparedSlugs = [],
+  saving,
 }: SchoolListProps) {
-  const isAr = locale === "ar";
+  const copy = DISCOVERY_COPY[locale];
 
   return (
-    <div dir={direction(locale)} lang={locale} className="w-full min-w-0">
-      <p className="text-ink-muted mb-4 text-sm">
-        {isAr ? (
-          // Arabic puts the noun form after the number and changes it with
-          // the count, so the phrase comes whole from arabicCount.
-          <span className="text-ink font-semibold">
-            {arabicCount(schools.length, ARABIC_NOUNS.school)}
-          </span>
-        ) : (
-          <>
-            <span className="text-ink font-semibold tabular-nums">
-              {schools.length}
-            </span>{" "}
-            {schools.length === 1 ? "school" : "schools"}
-          </>
-        )}
-      </p>
-
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {schools.map((school) => (
-          <SchoolCard
-            key={school.id}
-            school={school}
-            locale={locale}
-            onSelect={onSelectSchool}
-            onCompareToggle={onCompareToggle}
-            isCompared={comparedSlugs.includes(school.slug)}
-          />
-        ))}
-      </div>
-    </div>
+    <ul
+      dir={direction(locale)}
+      lang={locale}
+      aria-label={copy.results.label}
+      className="grid w-full min-w-0 grid-cols-1 gap-4"
+    >
+      {schools.map((school) => {
+        const itemIds = saving?.itemIdsBySchool.get(school.id) ?? [];
+        const save: SchoolCardSave | undefined = saving && {
+          signedIn: saving.signedIn,
+          saved: itemIds.length > 0,
+          itemIds,
+          returnTo: saving.returnTo,
+        };
+        return (
+          <li key={school.id} className="min-w-0">
+            <SchoolCard school={school} locale={locale} save={save} />
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -121,6 +121,9 @@ export function toMajorUnitString(
  * because prices sit in tabular columns beside one another and a column whose
  * decimals come and go does not align.
  *
+ * `options.trimWholeAmounts` is for places that name a threshold rather than
+ * list a price (an applied-filter chip): "£240" instead of "£240.00".
+ *
  * Returns a localised "price on request" rather than a zero or an empty string
  * when either the amount or the currency is missing: a school with no published
  * price has no price, and rendering that as "0" would be a lie about the cost.
@@ -129,6 +132,7 @@ export function formatMoney(
   amountMinor: number | null | undefined,
   currencyCode: string | null | undefined,
   locale: Locale = "en",
+  options: { trimWholeAmounts?: boolean } = {},
 ): string {
   if (
     amountMinor === null ||
@@ -149,9 +153,14 @@ export function formatMoney(
     // The cast is a type-level formality, not a runtime risk:
     // `toMajorUnitString` only ever returns digits with an optional leading
     // `-` and one `.`, which is exactly what `StringNumericLiteral` describes.
+    // `trimWholeAmounts` drops ".00" from a whole amount only ("£240", for a
+    // filter chip), never an amount with minor units ("£240.50" stays), so it
+    // cannot change what a number means. Prices in a list keep full precision.
+    const whole = options.trimWholeAmounts && /^-?\d+(\.0+)?$/.test(major);
     const parts = new Intl.NumberFormat(tag, {
       style: "currency",
       currency: code,
+      ...(whole ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}),
     }).formatToParts(major as `${number}`);
 
     if (locale !== "ar") return parts.map((part) => part.value).join("");

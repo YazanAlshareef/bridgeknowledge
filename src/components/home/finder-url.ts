@@ -98,6 +98,8 @@ export function isBudgetValid(budget: string, currency: string): boolean {
  * The `/schools` URL for a set of answers. Empty answers are omitted, so
  * "not sure" leaves a filter off rather than sending `country=`.
  *
+ * `priceUnit=per_week` goes with every price, for the reason above.
+ *
  * `currency` is added if and only if a price is: the search API rejects a
  * price with no currency, and a currency with no price would quietly narrow
  * the results to schools that bill in it, which nobody asked for. An invalid
@@ -112,6 +114,9 @@ export function buildFinderUrl(answers: FinderAnswers): string {
   if (maxPrice !== null) {
     params.set("currency", answers.currency.toUpperCase());
     params.set("maxPrice", String(maxPrice));
+    // The budget is "per week". Without the unit the API compares the amount
+    // with every course's price, whether that is per week or per course.
+    params.set("priceUnit", "per_week");
   }
 
   const weeks = LENGTH_WEEKS[answers.length];

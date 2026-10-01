@@ -23,9 +23,10 @@ import {
 import type {
   CefrLevel,
   CourseType,
+  PriceUnit,
   PublicationStatus,
 } from "@/server/domain/enums";
-import { CEFR_LEVELS, COURSE_TYPES } from "@/server/domain/enums";
+import { CEFR_LEVELS, COURSE_TYPES, PRICE_UNITS } from "@/server/domain/enums";
 import { type Actor } from "@/server/auth/context";
 import { notFound, validationFailed } from "@/server/errors";
 import { z } from "zod";
@@ -107,6 +108,15 @@ const schoolSearchParamsSchema = z
     minPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
     maxPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
     currency: z.string().length(3).optional(),
+    /**
+     * Which price unit `minPrice`, `maxPrice` and a price sort mean. Without
+     * it a bound compares minor units whatever each course's `price_unit` is,
+     * so "at most 300 a week" also matches a 150.00 whole-course package.
+     * With it, the unit is one more criterion on the SAME course inside the
+     * EXISTS, so a single course must satisfy the unit, the currency and the
+     * bounds together. Optional: absent changes nothing.
+     */
+    priceUnit: z.enum(PRICE_UNITS).optional(),
     minDuration: z.coerce
       .number()
       .int()
@@ -313,6 +323,15 @@ function buildSchoolConditions(params: SchoolSearchQuery): SQL[] {
     );
   }
 
+  // The price unit is a course criterion like the currency: the course the
+  // bounds are tested against must be priced in it. The value is a member of
+  // the PRICE_UNITS enum (Zod), and is bound as a parameter either way.
+  if (params.priceUnit) {
+    courseConditions.push(
+      eq(courses.priceUnit, params.priceUnit satisfies PriceUnit),
+    );
+  }
+
   // Price bounds apply WITHIN the requested currency only (Zod requires
   // currency whenever a price bound is present). Amounts are never compared
   // across currencies.
@@ -398,6 +417,7 @@ function buildOrderBy(params: SchoolSearchQuery): SQL[] {
            where ${eq(courses.schoolId, schools.id)}
              and ${eq(courses.status, PUBLISHED)}
              and ${eq(courses.priceCurrency, priceSortCurrency)}
+             ${params.priceUnit ? sql`and ${eq(courses.priceUnit, params.priceUnit satisfies PriceUnit)}` : sql``}
         ) ${params.sort === "price_asc" ? sql`asc` : sql`desc`} nulls last`,
         ...nameOrder,
       ]

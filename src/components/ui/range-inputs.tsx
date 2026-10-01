@@ -48,6 +48,9 @@ export function RangeInputs({
   defaultMax,
   prefix,
   suffix,
+  disabled = false,
+  invalid = false,
+  describedBy,
   className,
 }: {
   legend: string;
@@ -58,6 +61,16 @@ export function RangeInputs({
   defaultMax?: string | number;
   prefix?: string;
   suffix?: string;
+  /**
+   * Both boxes disabled (and so left out of a form post), for a range that
+   * means nothing yet, such as a price before a currency is chosen. The field
+   * dims; say why in text next to it (`describedBy`), not by colour.
+   */
+  disabled?: boolean;
+  /** Marks both boxes `aria-invalid` and draws the danger border. */
+  invalid?: boolean;
+  /** Id of the hint or error text that describes the pair. */
+  describedBy?: string;
   className?: string;
 }) {
   const id = useId();
@@ -84,6 +97,8 @@ export function RangeInputs({
           className={cn(
             FIELD_BASE_CLASS,
             "focus-within:border-accent has-focus-visible:outline-focus flex h-11 cursor-text items-center gap-2 px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+            invalid && "border-danger",
+            disabled && "bg-surface-sunken cursor-not-allowed opacity-60",
           )}
         >
           {prefix && (
@@ -96,6 +111,9 @@ export function RangeInputs({
             inputMode="numeric"
             pattern={DIGITS_PATTERN}
             aria-labelledby={labelId}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            disabled={disabled}
             defaultValue={defaultValue}
             className="text-ink min-w-0 flex-1 bg-transparent tabular-nums outline-none"
           />
