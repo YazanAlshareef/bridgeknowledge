@@ -6,7 +6,7 @@
  *
  * The seed has exactly 20 schools, one page, so pagination cannot be driven
  * without more. These are named "Zz Pager NN" (they sort last, so no other
- * test's "first school" changes) and each has one GBP course. `remove` is
+ * test's "first school" changes) and each has one GBP weekly course, and "Zz Pager 01" also a whole-course package. `remove` is
  * idempotent and `add` starts from a clean slate.
  */
 import { inArray, like } from "drizzle-orm";
@@ -57,6 +57,23 @@ async function add(): Promise<void> {
       enrolmentFeeMinor: 0,
       status: "published",
     });
+    if (index === 1) {
+      // One school with a whole-course package as well, so a result shows a
+      // weekly price and a package price each with its own unit.
+      await db().insert(courses).values({
+        schoolId: school!.id,
+        slug: "package",
+        name: "Summer package",
+        courseType: "general_english",
+        minWeeks: 4,
+        maxWeeks: 4,
+        priceAmountMinor: 90000,
+        priceCurrency: "GBP",
+        priceUnit: "per_course",
+        enrolmentFeeMinor: 0,
+        status: "published",
+      });
+    }
   }
 }
 

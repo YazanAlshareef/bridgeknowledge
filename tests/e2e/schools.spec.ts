@@ -500,6 +500,24 @@ test.describe("browsing", () => {
     await expect(page).toHaveURL(/\/schools$/);
   });
 
+  test("a weekly price and a package price each say what they are per", async ({
+    page,
+  }) => {
+    await visit(page, "/schools?name=Zz+Pager+01");
+    const card = page.locator("main article").first();
+    await expect(card).toContainText(/£200\.00\s*\/ week/);
+    await expect(card).toContainText(/£900\.00\s*per course/);
+
+    // Naming the unit narrows the card to it, so it agrees with the filter.
+    await visit(
+      page,
+      "/schools?name=Zz+Pager+01&currency=GBP&maxPrice=95000&priceUnit=per_week",
+    );
+    const weekly = page.locator("main article").first();
+    await expect(weekly).toContainText(/\/ week/);
+    await expect(weekly).not.toContainText("per course");
+  });
+
   test("a page past the end lands on the last page", async ({ page }) => {
     await visit(page, "/schools?name=Zz+Pager&page=99");
     await expect(page).toHaveURL(/page=2$/);
