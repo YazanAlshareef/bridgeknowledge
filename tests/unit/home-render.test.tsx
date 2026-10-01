@@ -91,7 +91,7 @@ const school: SchoolSearchResult = {
   summary: null,
   accreditations: [],
   yearFounded: null,
-  prices: [{ currency: "GBP", lowestPriceMinor: 24000 }],
+  prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],
   activeCourseCount: 2,
   coverImageUrl: null,
   coverImageAlt: null,

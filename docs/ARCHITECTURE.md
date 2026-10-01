@@ -169,8 +169,20 @@ Anonymous access is allowed; only published records are ever returned.
   currency. It is a filter on its own too, like `currency`: a school qualifies
   if it has a published course priced in that unit. Absent, behaviour is
   unchanged. The web filters send `priceUnit=per_week` whenever they send a
-  price. Result `prices` are still the lowest per currency over all published
-  courses and carry no unit (a follow-up, see `docs/TASKS.md`).
+  price or a price sort.
+  Each result's `prices` is one entry per currency AND unit
+  (`{ currency, unit, lowestPriceMinor }`, sorted by currency, then
+  `per_week`, `per_course`, `per_night`), so a weekly price and a package are
+  never merged into one "lowest": a UI labels each line with its own unit. When
+  `priceUnit` is in the query the entries are limited to that unit, and, when
+  there are price bounds, to the bounded currency and the matching courses
+  (the lowest MATCHING price), and the price sort uses the same unit and
+  bounds, so the figure a card shows, the filter that matched it and its place
+  in the order agree. Without `priceUnit` the entries cover every published
+  course. The school page and the shortlist use the same grouping.
+  Every free-text parameter (`name`, `country`, `city`, `currency`) rejects a
+  NUL byte (`\u0000`) with a 422 `validation_failed`: Postgres cannot store it
+  and answered 500.
 - `GET /api/v1/schools/[slug]` — a school with all its published courses,
   accommodation and gallery.
 - `GET /api/v1/schools/[slug]/courses/[courseSlug]` — one published course with
@@ -182,7 +194,7 @@ Anonymous access is allowed; only published records are ever returned.
 Each search result also carries a summary derived from the school's PUBLISHED
 courses (one grouped query per page, never a join on the main query). They
 cover ALL published courses, not only the courses matched by the active
-filters, as `prices` already does. An unset
+filters (`prices` is the one exception: it follows `priceUnit` and price bounds, above). An unset
 limit on any course means that course is open on that side, so it opens the
 school-level bound:
 

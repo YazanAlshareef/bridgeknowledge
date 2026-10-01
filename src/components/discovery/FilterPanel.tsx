@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useSyncExternalStore, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
@@ -59,6 +59,14 @@ export function FilterPanel({
   const [openCount, setOpenCount] = useState(0);
   const [waiting, setWaiting] = useState(false);
   const ids = useId();
+  // False until the page is interactive. Exposed as `data-hydrated` so a test
+  // (or a script) can tell that a selection made now will not be reset by
+  // hydration; nothing else reads it.
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   // Closes once the navigation it started has finished. Adjusted during
   // render rather than in an effect, so no frame shows a finished search
@@ -69,6 +77,9 @@ export function FilterPanel({
   }
 
   function apply(href: string) {
+    // The Apply button is aria-disabled while busy, not disabled (so focus
+    // stays on it); a second press from the keyboard must not navigate twice.
+    if (pending) return;
     setWaiting(true);
     startTransition(() => {
       router.push(href);
@@ -109,6 +120,7 @@ export function FilterPanel({
   return (
     <aside
       aria-label={copy.panel.title}
+      data-hydrated={hydrated}
       className="lg:sticky lg:top-24 lg:self-start"
     >
       <noscript>

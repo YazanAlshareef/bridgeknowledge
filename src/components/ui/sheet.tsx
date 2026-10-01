@@ -73,7 +73,9 @@ export function Sheet({
         aria-hidden="true"
         className="bg-line-strong mx-auto mt-3 h-1 w-10 shrink-0 rounded-full sm:hidden"
       />
-      <div className="flex shrink-0 items-start justify-between gap-4 px-6 pt-4 sm:pt-5">
+      {/* A hairline always, so scrolled content that slides up under the title
+          does not read as part of it. */}
+      <div className="border-line flex shrink-0 items-start justify-between gap-4 border-b px-6 pt-4 pb-4 sm:pt-5">
         <div className="min-w-0 pt-2">
           <h2
             id={titleId}

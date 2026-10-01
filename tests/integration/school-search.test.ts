@@ -356,10 +356,11 @@ describe("SchoolSearchService - Integration", () => {
 
         expect(matches.length).toBe(1);
         const school = matches[0];
-        // Sorted by currency code for deterministic output.
+        // Sorted by currency code for deterministic output; each line says
+        // what it is per.
         expect(school.prices).toEqual([
-          { currency: "GBP", lowestPriceMinor: 45000 },
-          { currency: "SAR", lowestPriceMinor: 11111 },
+          { currency: "GBP", unit: "per_week", lowestPriceMinor: 45000 },
+          { currency: "SAR", unit: "per_week", lowestPriceMinor: 11111 },
         ]);
         // Counted once across all currencies.
         expect(school.activeCourseCount).toBe(2);

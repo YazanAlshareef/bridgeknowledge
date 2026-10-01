@@ -2,12 +2,30 @@ import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format-money";
 import type { Locale } from "@/lib/locale";
 
+export type PriceTagUnit = "week" | "course" | "night" | "total";
+
 const COPY: Record<
   Locale,
-  { from: string; per: Record<"week" | "total", string> }
+  { from: string; per: Record<PriceTagUnit, string> }
 > = {
-  en: { from: "From", per: { week: "/ week", total: "total" } },
-  ar: { from: "من", per: { week: "/ أسبوع", total: "إجمالي" } },
+  en: {
+    from: "From",
+    per: {
+      week: "/ week",
+      course: "per course",
+      night: "per night",
+      total: "total",
+    },
+  },
+  ar: {
+    from: "من",
+    per: {
+      week: "/ أسبوع",
+      course: "لكل دورة",
+      night: "لكل ليلة",
+      total: "إجمالي",
+    },
+  },
 };
 
 /**
@@ -17,8 +35,8 @@ const COPY: Record<
  * Arabic), never from arithmetic here, and the currency is never converted:
  * a price in one currency is shown in that currency or not at all.
  *
- * `from` prefixes "From" for a starting price. `unit` appends "/ week" or
- * "total". `tabular-nums` keeps a column of these aligned; it is not optional
+ * `from` prefixes "From" for a starting price. `unit` appends "/ week",
+ * "per course", "per night" or "total" (say which; never assume a week). `tabular-nums` keeps a column of these aligned; it is not optional
  * on a price (bridge-design 4a).
  *
  * A missing amount or currency (`null`, `undefined`, NaN, or a code that is
@@ -39,7 +57,7 @@ export function PriceTag({
   amountMinor: number | null | undefined;
   currency: string | null | undefined;
   locale: Locale;
-  unit?: "week" | "total";
+  unit?: PriceTagUnit;
   from?: boolean;
   className?: string;
 }) {

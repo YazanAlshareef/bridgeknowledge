@@ -12,6 +12,7 @@ import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
 import { courseTypeLabel } from "./catalog-labels";
 import { MetaLine } from "./meta-line";
+import { priceTagUnit } from "./price-list";
 import { SaveSchoolButton } from "./SaveSchoolButton";
 import { DISCOVERY_COPY } from "./search-copy";
 
@@ -104,10 +105,10 @@ export function SchoolCard({
       ? [
           {
             label: copy.lessons,
-            value:
-              school.lessonsPerWeek.min === school.lessonsPerWeek.max
-                ? String(school.lessonsPerWeek.min)
-                : `${school.lessonsPerWeek.min}–${school.lessonsPerWeek.max}`,
+            value: copy.lessonsRange(
+              school.lessonsPerWeek.min,
+              school.lessonsPerWeek.max,
+            ),
           },
         ]
       : []),
@@ -229,7 +230,8 @@ export function SchoolCard({
 
         <FactList
           items={facts}
-          className="[&_dd]:text-base [&_dd]:font-medium"
+          // Values sit on one line across the row even when a label wraps.
+          className="[&_dd]:text-base [&_dd]:font-medium [&>div]:flex [&>div]:flex-col [&>div]:justify-between"
         />
 
         <div className="border-line mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t pt-4">
@@ -252,12 +254,12 @@ export function SchoolCard({
               <PriceTag amountMinor={null} currency={null} locale={locale} />
             ) : (
               school.prices.map((price) => (
-                <p key={price.currency}>
+                <p key={`${price.currency}-${price.unit}`}>
                   <PriceTag
                     amountMinor={price.lowestPriceMinor}
                     currency={price.currency}
                     locale={locale}
-                    unit="week"
+                    unit={priceTagUnit(price.unit)}
                     className="text-lg"
                   />
                 </p>

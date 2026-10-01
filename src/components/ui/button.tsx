@@ -50,7 +50,7 @@ export function buttonClassName(
   size: ButtonSize = "md",
 ): string {
   return cn(
-    "rounded-control inline-flex items-center justify-center font-medium transition-colors duration-120 ease-standard disabled:cursor-not-allowed",
+    "rounded-control inline-flex items-center justify-center font-medium transition-colors duration-120 ease-standard disabled:cursor-not-allowed aria-busy:pointer-events-none",
     variant === "link" ? "gap-1.5 text-sm" : SIZE_CLASSES[size],
     VARIANT_CLASSES[variant],
     className,
@@ -73,8 +73,14 @@ export function Button({
   iconStart?: IconName;
   iconEnd?: IconName;
   /**
-   * Shows a spinner, sets `aria-busy` and disables the button, so a second
-   * click cannot submit twice. The label stays, so the width does not jump.
+   * Shows a spinner and sets `aria-busy` and `aria-disabled`. It is NOT the
+   * native `disabled`: a focused button that becomes disabled drops keyboard
+   * focus to the document body, which strands a keyboard user at the top of
+   * the page after every submit. The mouse cannot press it (`pointer-events`),
+   * but a keyboard still can, and Button is a server component with no click
+   * handler of its own: a caller that must not run twice guards its own
+   * handler while busy (FilterPanel does). The label stays, so the width does
+   * not jump.
    */
   loading?: boolean;
   children: ReactNode;
@@ -82,8 +88,9 @@ export function Button({
   return (
     <button
       className={buttonClassName(variant, className, size)}
-      disabled={disabled || loading}
+      disabled={disabled}
       aria-busy={loading || undefined}
+      aria-disabled={loading || undefined}
       {...rest}
     >
       {loading ? (

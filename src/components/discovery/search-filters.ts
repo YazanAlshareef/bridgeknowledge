@@ -12,11 +12,16 @@
  * 300.00 GBP); the form works in MAJOR units, and the conversion is done on
  * digit strings with the currency's own exponent, never with a float.
  */
-import { budgetToMinorUnits } from "@/components/home/finder-url";
+import { MAX_BUDGET_MINOR } from "@/components/home/finder-url";
 import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
-import { formatMoney, toMajorUnitString } from "@/lib/format-money";
+import {
+  formatMoney,
+  minorUnitExponent,
+  toMajorUnitString,
+} from "@/lib/format-money";
 import type { Locale } from "@/lib/locale";
 import { normaliseDigits } from "@/lib/numerals";
+import { CEFR_LEVELS, COURSE_TYPES } from "@/server/domain/enums";
 import type {
   CityOption,
   CountryOption,
@@ -122,24 +127,54 @@ const digits = (value: string): string => normaliseDigits(value.trim());
 export type AmountKind = "min" | "max";
 
 /**
+ * What a price box accepts for a currency: up to `decimals` decimal places (the
+ * currency's own exponent: 2 for GBP, 0 for JPY, 3 for KWD) and an amount no
+ * larger than the API's ceiling, in MAJOR units.
+ */
+export function priceBounds(currency: string): {
+  decimals: number;
+  maxMajor: number;
+} {
+  const decimals = minorUnitExponent(currency || "GBP");
+  return { decimals, maxMajor: Math.floor(MAX_BUDGET_MINOR / 10 ** decimals) };
+}
+
+/**
  * A typed amount in MAJOR units to the URL's MINOR units.
  *
  * `empty`: nothing typed (or a minimum of 0, which bounds nothing).
- * `invalid`: not a whole number, a maximum of 0, or above the API's ceiling.
- * Whole major units only: "300.50" is refused, not rounded.
+ * `invalid`: not a number, more decimal places than the currency has, a
+ * maximum of 0, or above the API's ceiling.
+ *
+ * Done on digit strings, never floats: the integer digits followed by the
+ * fraction padded to the currency's exponent, so "250.5" in GBP is 25050 with
+ * nothing rounded. "3,5" is refused (a comma is a thousands separator in one
+ * language and a decimal point in another), and so is "250.555" in GBP.
  */
 export function amountToMinor(
   raw: string,
   currency: string,
   kind: AmountKind,
 ): { kind: "empty" } | { kind: "invalid" } | { kind: "ok"; minor: string } {
-  const typed = digits(raw);
+  // U+066B is the Arabic decimal separator.
+  const typed = digits(raw).replace("٫", ".");
   if (typed === "") return { kind: "empty" };
-  if (kind === "min" && /^0+$/.test(typed)) return { kind: "empty" };
-  const minor = budgetToMinorUnits(typed, currency);
-  return minor === null
-    ? { kind: "invalid" }
-    : { kind: "ok", minor: String(minor) };
+  const match = /^([0-9]+)(?:\.([0-9]+))?$/.exec(typed);
+  if (!match || !currency) return { kind: "invalid" };
+
+  const exponent = minorUnitExponent(currency);
+  const fraction = match[2] ?? "";
+  if (fraction.length > exponent) return { kind: "invalid" };
+
+  const minor = Number(
+    `${match[1]}${fraction.padEnd(exponent, "0")}`.replace(/^0+(?=\d)/, ""),
+  );
+  if (!Number.isSafeInteger(minor) || minor > MAX_BUDGET_MINOR) {
+    return { kind: "invalid" };
+  }
+  if (minor === 0)
+    return kind === "min" ? { kind: "empty" } : { kind: "invalid" };
+  return { kind: "ok", minor: String(minor) };
 }
 
 /**
@@ -164,16 +199,38 @@ export type FieldErrorKey =
   | "priceRange"
   | "durationInvalid"
   | "durationRange"
-  | "sortNeedsCurrency";
+  | "sortNeedsCurrency"
+  | "sortInvalid"
+  | "levelInvalid"
+  | "courseTypeInvalid"
+  | "currencyInvalid";
 
+/**
+ * The mistakes the page can name itself, per field. A value only the service
+ * can judge (a name that is too long, a stray control character) is not here:
+ * it reaches the service and comes back as its own English message.
+ */
 export interface FieldErrors {
   price?: FieldErrorKey;
   duration?: FieldErrorKey;
+  level?: FieldErrorKey;
+  courseType?: FieldErrorKey;
+  currency?: FieldErrorKey;
   sort?: FieldErrorKey;
 }
 
+/** In the order the results-area alert lists them. */
+export const FIELD_ERROR_ORDER = [
+  "price",
+  "duration",
+  "level",
+  "courseType",
+  "currency",
+  "sort",
+] as const satisfies ReadonlyArray<keyof FieldErrors>;
+
 export const hasFieldErrors = (errors: FieldErrors): boolean =>
-  Boolean(errors.price || errors.duration || errors.sort);
+  FIELD_ERROR_ORDER.some((field) => Boolean(errors[field]));
 
 export interface ParsedSearch {
   filters: FilterValues;
@@ -255,6 +312,13 @@ export function parseSearch(params: RawParams): ParsedSearch {
     priceBoxes.max = minorToAmountBox(filters.maxPrice, filters.currency);
     if ((filters.minPrice || filters.maxPrice) && !filters.currency) {
       errors.price = "priceNeedsCurrency";
+    } else if (
+      [filters.minPrice, filters.maxPrice].some(
+        (value) => value !== "" && !/^[0-9]+$/.test(value),
+      )
+    ) {
+      // A hand-written `maxPrice=12abc`: say so in the visitor's language.
+      errors.price = "priceInvalid";
     }
   }
 
@@ -280,8 +344,27 @@ export function parseSearch(params: RawParams): ParsedSearch {
     errors.duration = "durationRange";
   }
 
-  if (isPriceSort(filters.sort) && !filters.currency) {
+  if (sortRaw !== "" && !(SORT_ORDERS as readonly string[]).includes(sortRaw)) {
+    errors.sort = "sortInvalid";
+  } else if (isPriceSort(filters.sort) && !filters.currency) {
     errors.sort = "sortNeedsCurrency";
+  }
+
+  // Values the page knows the whole list of, so it can say which one is wrong.
+  if (
+    filters.level &&
+    !(CEFR_LEVELS as readonly string[]).includes(filters.level)
+  ) {
+    errors.level = "levelInvalid";
+  }
+  if (
+    filters.courseType &&
+    !(COURSE_TYPES as readonly string[]).includes(filters.courseType)
+  ) {
+    errors.courseType = "courseTypeInvalid";
+  }
+  if (filters.currency && !/^[A-Za-z]{3}$/.test(filters.currency)) {
+    errors.currency = "currencyInvalid";
   }
 
   // A price (or a price sort) is per week in this UI. The panel always says so
@@ -314,9 +397,15 @@ function withUnit(filters: FilterValues): FilterValues {
   return { ...filters, priceUnit: needsUnit(filters) ? filters.priceUnit : "" };
 }
 
-/** The same, with a price (or price sort) made explicitly per week. */
-function withWeeklyUnit(filters: FilterValues): FilterValues {
-  return { ...filters, priceUnit: needsUnit(filters) ? WEEKLY_UNIT : "" };
+/**
+ * The same, with a price (or price sort) made explicitly per week. A unit the
+ * address already names is kept: the UI never rewrites what it was given.
+ */
+export function withWeeklyUnit(filters: FilterValues): FilterValues {
+  return {
+    ...filters,
+    priceUnit: needsUnit(filters) ? filters.priceUnit || WEEKLY_UNIT : "",
+  };
 }
 
 /** The known parameters the request actually carried, raw first values. */
@@ -424,6 +513,12 @@ export interface ActiveFilter {
   label: string;
   /** The same search without this filter, back on page 1. */
   href: string;
+  /**
+   * The part of `label` that is the visitor's own text or an English token
+   * (a typed name, "B1", "GBP"). A renderer isolates it (`<bdi>`) so it keeps
+   * its own direction inside an Arabic label.
+   */
+  isolate?: string;
 }
 
 /** The same search with one filter taken off (and what depended on it). */
@@ -471,8 +566,14 @@ export function withoutFilter(
   return next;
 }
 
+const isMinor = (value: string): boolean => /^[0-9]+$/.test(value);
+
+/**
+ * A price bound that can be shown: digits only. A hand-written `maxPrice=12abc`
+ * is not a price, and a chip for it would read "≤ Price on request".
+ */
 export const hasPrice = (filters: FilterValues): boolean =>
-  filters.minPrice !== "" || filters.maxPrice !== "";
+  isMinor(filters.minPrice) || isMinor(filters.maxPrice);
 
 export const hasDuration = (filters: FilterValues): boolean =>
   filters.minDuration !== "" || filters.maxDuration !== "";
@@ -538,7 +639,8 @@ export function priceLabel(filters: FilterValues, locale: Locale): string {
       trimWholeAmounts: true,
     });
   const unit = PRICE_UNIT_WORD[locale][filters.priceUnit] ?? "";
-  const { minPrice, maxPrice } = filters;
+  const minPrice = isMinor(filters.minPrice) ? filters.minPrice : "";
+  const maxPrice = isMinor(filters.maxPrice) ? filters.maxPrice : "";
   if (minPrice && maxPrice) {
     return `${money(minPrice)} – ${money(maxPrice)}${unit}`;
   }
@@ -594,9 +696,11 @@ export function buildActiveFilters(
   const isAr = locale === "ar";
   return activeFilterKeys(filters).map((key) => {
     let label: string;
+    let isolate: string | undefined;
     switch (key) {
       case "name":
         label = context.copy.name(filters.name);
+        isolate = filters.name;
         break;
       case "country": {
         const country = context.countries.find(
@@ -620,9 +724,11 @@ export function buildActiveFilters(
         break;
       case "level":
         label = context.copy.level(filters.level);
+        isolate = filters.level;
         break;
       case "currency":
-        label = context.copy.currency(filters.currency.toUpperCase());
+        isolate = filters.currency.toUpperCase();
+        label = context.copy.currency(isolate);
         break;
       case "price":
         label = priceLabel(filters, locale);
@@ -631,6 +737,14 @@ export function buildActiveFilters(
         label = durationLabel(filters, locale);
         break;
     }
-    return { key, label, href: buildSearchHref(withoutFilter(filters, key)) };
+    // `withWeeklyUnit`: what remains may still be a price sort (or a price),
+    // which is per week; dropping the unit would make the sort fall back to
+    // the lowest price over every unit.
+    return {
+      key,
+      label,
+      href: buildSearchHref(withWeeklyUnit(withoutFilter(filters, key))),
+      ...(isolate ? { isolate } : {}),
+    };
   });
 }

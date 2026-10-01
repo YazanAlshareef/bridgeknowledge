@@ -9,13 +9,13 @@
  * Schools and prices below are INVENTED for development. They are not real
  * businesses and the figures are not real quotes.
  *
- * The same rule governs the images. Every seeded photograph is a generated
- * placeholder from `public/seed/`, and each one says "PLACEHOLDER — not a real
- * photograph of a real school" inside the artwork itself, so a screenshot that
- * escapes into a deck or a demo cannot be mistaken for a real campus. Do not
- * replace them with stock photography of real buildings: an invented school
- * illustrated with a real school's building is exactly the misrepresentation
- * docs/AI_HANDOFF.md forbids.
+ * The same rule governs the images: there are none. A seeded school has no
+ * cover image and no gallery, so a card shows the designed, labelled city tile
+ * (D-0030) instead of a grey "PLACEHOLDER" slab, and a school page shows no
+ * photo section. Do not seed stock photography of real buildings: an invented
+ * school illustrated with a real school's building is exactly the
+ * misrepresentation docs/AI_HANDOFF.md forbids. (Databases seeded before this
+ * are cleaned by migration 0008.)
  *
  * Idempotent: safe to run repeatedly. Run it with `pnpm db:seed`.
  */
@@ -27,7 +27,6 @@ import {
   countries,
   courses,
   promotionCodes,
-  schoolImages,
   schools,
 } from "@/server/db/schema";
 import type { Database } from "@/server/db/client";
@@ -359,54 +358,6 @@ const SCHOOLS = [
 ] as const;
 
 /**
- * Placeholder artwork, served from `public/seed/`. Local files rather than a
- * remote placeholder service: seeding must work with no network, and a seeded
- * row must never depend on a third party still being up.
- */
-const PLACEHOLDER = {
-  campus: "/seed/placeholder-campus.svg",
-  classroom: "/seed/placeholder-classroom.svg",
-  residence: "/seed/placeholder-residence.svg",
-  city: "/seed/placeholder-city.svg",
-} as const;
-
-/**
- * Alt text for seeded images.
- *
- * It names the placeholder rather than describing a building, because there is
- * no building — describing scenery that does not exist would put a fiction in
- * the one place a screen reader user has to trust.
- */
-function galleryFor(schoolName: string) {
-  return [
-    {
-      url: PLACEHOLDER.campus,
-      alt: `Placeholder image standing in for a photograph of ${schoolName}. No real photograph is on file.`,
-      caption: "Campus",
-      position: 0,
-    },
-    {
-      url: PLACEHOLDER.classroom,
-      alt: `Placeholder image standing in for a classroom photograph at ${schoolName}.`,
-      caption: "Classroom",
-      position: 1,
-    },
-    {
-      url: PLACEHOLDER.residence,
-      alt: `Placeholder image standing in for a student accommodation photograph at ${schoolName}.`,
-      caption: "Student accommodation",
-      position: 2,
-    },
-    {
-      url: PLACEHOLDER.city,
-      alt: `Placeholder image standing in for a photograph of the area around ${schoolName}.`,
-      caption: "Around the school",
-      position: 3,
-    },
-  ];
-}
-
-/**
  * Load the demo catalogue into `database`. Idempotent: every insert is
  * `onConflictDoNothing`, so running it twice changes nothing.
  *
@@ -450,8 +401,6 @@ export async function seedCatalogue(database: Database): Promise<void> {
         summary: school.summary,
         accreditations: [...school.accreditations],
         yearFounded: school.yearFounded,
-        coverImageUrl: PLACEHOLDER.campus,
-        coverImageAlt: `Placeholder image standing in for a photograph of ${school.name}. No real photograph is on file.`,
         status: "published",
       })
       .onConflictDoNothing();
@@ -525,17 +474,6 @@ export async function seedCatalogue(database: Database): Promise<void> {
     }
 
     await database
-      .insert(schoolImages)
-      .values(
-        galleryFor(school.name).map((image) => ({
-          ...image,
-          schoolId: school.id,
-        })),
-      )
-      // Unique on (school_id, url), so re-running adds nothing.
-      .onConflictDoNothing();
-
-    await database
       .insert(accommodations)
       .values([
         {
@@ -600,11 +538,7 @@ export async function seedCatalogue(database: Database): Promise<void> {
   const [{ count: courseCount }] = await database
     .select({ count: sql<number>`count(*)::int` })
     .from(courses);
-  const [{ count: imageCount }] = await database
-    .select({ count: sql<number>`count(*)::int` })
-    .from(schoolImages);
-
   console.warn(
-    `Seed complete: ${schoolCount} schools, ${courseCount} courses, ${imageCount} placeholder images.`,
+    `Seed complete: ${schoolCount} schools, ${courseCount} courses.`,
   );
 }

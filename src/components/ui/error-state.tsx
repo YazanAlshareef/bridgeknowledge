@@ -20,8 +20,7 @@ const DEFAULTS: Record<Locale, { title: string; description: string }> = {
 /**
  * A failure inside a page: a search that errored, a panel that could not
  * load. `role="alert"` so it is announced when it appears. For a whole-page
- * failure use ErrorNotice; the older discovery/ErrorState.tsx stays until its
- * pages migrate.
+ * failure use ErrorNotice.
  *
  * Do not put internals in `description` (no stack, no SQL, no ids); give the
  * person something to do, through `action`.

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { PRICE_UNITS } from "@/server/domain/enums";
 import { anonymousActor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import {
@@ -255,6 +256,8 @@ describe("school search response contract", () => {
       // malformed code is a ten-fold rendering error, not a cosmetic one.
       expect(entry.currency).toMatch(/^[A-Z]{3}$/);
       expect(Number.isInteger(entry.lowestPriceMinor)).toBe(true);
+      // And the unit it is per: a price with no unit cannot be labelled.
+      expect(PRICE_UNITS).toContain(entry.unit);
     }
   });
 

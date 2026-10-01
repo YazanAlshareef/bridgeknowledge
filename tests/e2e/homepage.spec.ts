@@ -50,7 +50,7 @@ test.describe("public homepage", () => {
     // visitor arriving from this link can see what narrowed the list (a
     // chip, and the chip in the panel is on) and change or clear it from here.
     await expect(
-      page.locator(".bk-filters-desktop").getByRole("checkbox", {
+      page.locator(".bk-filters-desktop").getByRole("radio", {
         checked: true,
       }),
     ).toHaveAttribute("value", first);
@@ -676,7 +676,7 @@ test.describe("public homepage", () => {
       if (api.data.data.length === 0) {
         sawEmpty = true;
         await expect(
-          page.getByText("No schools match these filters"),
+          page.getByRole("heading", { name: "No schools match these filters" }),
         ).toBeVisible();
       } else sawSome = true;
     }
@@ -944,13 +944,21 @@ test.describe("school search", () => {
       .filter({ hasText: /check your filters/i });
     await expect(alert).toContainText(/choose a currency to sort by price/i);
 
+    // A value the page can check against its own lists is named in the
+    // visitor's language, not as a raw schema message.
+    const level = await page.goto("/schools?level=Z9");
+    expect(level?.status()).toBe(200);
+    await expect(
+      page.getByRole("alert").filter({ hasText: /check your filters/i }),
+    ).toContainText(/English level is not one we offer/i);
+
     // A value only the service can judge keeps its English message.
-    const bad = await page.goto("/schools?level=Z9");
+    const bad = await page.goto(`/schools?name=${"a".repeat(201)}`);
     expect(bad?.status()).toBe(200);
     const rejected = page
       .getByRole("alert")
       .filter({ hasText: /that search could not be run/i });
-    await expect(rejected).toContainText(/level/i);
+    await expect(rejected).toContainText(/name/i);
   });
 
   test("returns 404 for a school that does not exist", async ({ page }) => {

@@ -27,6 +27,7 @@ export function ActiveFilters({
         <li key={filter.key}>
           <RemovableChip
             label={filter.label}
+            isolate={filter.isolate}
             locale={locale}
             href={filter.href}
           />

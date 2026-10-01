@@ -15,7 +15,7 @@ import { CEFR_LEVELS } from "@/server/domain/enums";
 import type { CountryOption } from "@/server/services/destinations.types";
 
 import { courseTypeLabel } from "./catalog-labels";
-import { DISCOVERY_COPY } from "./search-copy";
+import { DISCOVERY_COPY, fieldErrorText } from "./search-copy";
 import {
   buildSearchHref,
   filtersFromForm,
@@ -119,14 +119,14 @@ export function FilterForm({
 
   // The boxes mean nothing without a currency. Left enabled while a value is
   // already in them (a hand-written address), so it is not silently dropped.
-  const priceSortLocked = hydrated && currency === "";
-  const priceOption = (label: string) =>
-    priceSortLocked ? `${label} (${copy.sortOptions.needsCurrency})` : label;
   const priceDisabled = hydrated && currency === "" && !priceTyped;
 
   const priceErrorId = `${formId}-price-error`;
   const priceHintId = `${formId}-price-hint`;
   const durationErrorId = `${formId}-duration-error`;
+  const courseTypeErrorId = `${formId}-course-type-error`;
+  const text = (key: Parameters<typeof fieldErrorText>[1]) =>
+    fieldErrorText(locale, key, currency);
 
   function changeCountry(next: string) {
     setCountry(next);
@@ -143,12 +143,14 @@ export function FilterForm({
 
   function changeCurrency(next: string) {
     setCurrency(next);
-    // A price sort cannot outlive its currency.
+    // A price sort (kept in a hidden field: the sort is chosen above the
+    // results) cannot outlive its currency.
     if (next === "" && isPriceSort(sort)) setSort("name");
     setErrors((current) => ({
       ...current,
       price: undefined,
       sort: undefined,
+      currency: undefined,
     }));
   }
 
@@ -202,6 +204,8 @@ export function FilterForm({
       {/* Names the unit for a plain post; the page drops it when there is
           no price to be per week. */}
       <input type="hidden" name="priceUnit" value="per_week" />
+      {/* The sort is chosen above the results; Apply keeps it. */}
+      <input type="hidden" name="sort" value={sort} />
 
       <Input
         label={copy.panel.name}
@@ -255,21 +259,44 @@ export function FilterForm({
       {courseTypes.length > 0 && (
         <fieldset className="min-w-0">
           <legend className={LABEL_CLASS}>{copy.panel.courseType}</legend>
-          <div className="flex flex-wrap gap-2">
-            {courseTypes.map((type) => (
+          {/* One course type at a time, so radios: a screen reader says "radio
+              button, 2 of 4", arrow keys move the choice, and without
+              JavaScript two cannot be ticked and one silently dropped. */}
+          <div
+            className="flex flex-wrap gap-2"
+            aria-describedby={errors.courseType ? courseTypeErrorId : undefined}
+          >
+            {[
+              { value: "", label: copy.panel.anyCourseType },
+              ...courseTypes.map((type) => ({
+                value: type,
+                label: courseTypeLabel(type, isAr),
+              })),
+            ].map((option) => (
               <FilterChip
-                key={type}
+                key={option.value || "any"}
+                type="radio"
                 name="courseType"
-                value={type}
-                checked={courseType === type}
-                // One course type at a time: choosing a second replaces the
-                // first, choosing the same one clears it.
-                onChange={() => setCourseType(courseType === type ? "" : type)}
+                value={option.value}
+                checked={courseType === option.value}
+                onChange={() => {
+                  setCourseType(option.value);
+                  setErrors((current) => ({
+                    ...current,
+                    courseType: undefined,
+                  }));
+                }}
               >
-                {courseTypeLabel(type, isAr)}
+                {option.label}
               </FilterChip>
             ))}
           </div>
+          {errors.courseType && (
+            <FieldError
+              id={courseTypeErrorId}
+              message={text(errors.courseType)}
+            />
+          )}
         </fieldset>
       )}
 
@@ -278,6 +305,7 @@ export function FilterForm({
         name="level"
         defaultValue={values.level}
         hint={copy.panel.levelHint}
+        error={errors.level ? text(errors.level) : undefined}
       >
         <option value="">{copy.panel.anyLevel}</option>
         {CEFR_LEVELS.map((level) => (
@@ -293,6 +321,7 @@ export function FilterForm({
         value={currency}
         onChange={(event) => changeCurrency(event.target.value)}
         hint={copy.panel.currencyHint}
+        error={errors.currency ? text(errors.currency) : undefined}
       >
         <option value="">{copy.panel.anyCurrency}</option>
         {currencyChoices.map((code) => (
@@ -314,9 +343,10 @@ export function FilterForm({
           disabled={priceDisabled}
           invalid={Boolean(errors.price)}
           describedBy={errors.price ? priceErrorId : priceHintId}
+          decimal
         />
         {errors.price ? (
-          <FieldError id={priceErrorId} message={copy.errors[errors.price]} />
+          <FieldError id={priceErrorId} message={text(errors.price)} />
         ) : (
           <span id={priceHintId} className={HINT_CLASS}>
             {priceDisabled
@@ -339,32 +369,8 @@ export function FilterForm({
           describedBy={errors.duration ? durationErrorId : undefined}
         />
         {errors.duration && (
-          <FieldError
-            id={durationErrorId}
-            message={copy.errors[errors.duration]}
-          />
+          <FieldError id={durationErrorId} message={text(errors.duration)} />
         )}
-      </div>
-
-      <div>
-        <Select
-          label={copy.panel.sort}
-          name="sort"
-          value={sort}
-          onChange={(event) => {
-            setSort(event.target.value as SortOrder);
-            setErrors((current) => ({ ...current, sort: undefined }));
-          }}
-          error={errors.sort ? copy.errors[errors.sort] : undefined}
-        >
-          <option value="name">{copy.sortOptions.name}</option>
-          <option value="price_asc" disabled={priceSortLocked}>
-            {priceOption(copy.sortOptions.price_asc)}
-          </option>
-          <option value="price_desc" disabled={priceSortLocked}>
-            {priceOption(copy.sortOptions.price_desc)}
-          </option>
-        </Select>
       </div>
     </form>
   );

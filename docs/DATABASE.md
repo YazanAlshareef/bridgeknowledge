@@ -255,8 +255,11 @@ implemented and a seeded account with no auth record would be misleading.
 
 Schools and prices in the seed are **invented for development**. They are not
 real businesses and the figures are not real quotes. The same rule covers the
-images: every seeded photograph is a generated SVG placeholder under
-`public/seed/`, and the artwork itself renders the words "PLACEHOLDER — not a
-real photograph" so a screenshot cannot be mistaken for a real campus. Alt
-text names the placeholder rather than describing a building, since there is
-no building to describe.
+images: the seed writes **none**. A seeded school has no `cover_image_url` and
+no `school_images` rows, so a card shows the designed, labelled city tile
+(D-0030) instead of a grey "PLACEHOLDER" slab. (Until W4 the seed wrote
+generated SVG placeholders from `public/seed/`; migration
+`0008_remove_seed_placeholder_images` is data-only and idempotent and clears
+them from databases seeded before, matching only the `/seed/placeholder-%`
+paths so a real photograph is never touched. The SVG files stay in
+`public/seed/`, unused.)

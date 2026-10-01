@@ -11,6 +11,7 @@ import {
   buildSearchHref,
   buildSearchQuery,
   withSort,
+  WEEKLY_UNIT,
   type FilterValues,
   type SortOrder,
 } from "./search-filters";
@@ -45,6 +46,13 @@ export function SortControl({
   const hidden = [...new URLSearchParams(buildSearchQuery(values, 1))].filter(
     ([key]) => key !== "sort",
   );
+  // Without JavaScript the order is posted as it is, so the unit a price sort
+  // is per has to travel with it: with a currency a price sort is possible,
+  // and without the unit it would fall back to the lowest price over every
+  // unit. The page drops it again when the order is not a price one.
+  if (values.currency !== "" && !hidden.some(([key]) => key === "priceUnit")) {
+    hidden.push(["priceUnit", WEEKLY_UNIT]);
+  }
 
   return (
     <form

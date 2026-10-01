@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { SchoolCard } from "@/components/discovery/SchoolCard";
+import { PriceList } from "@/components/discovery/price-list";
 import { ToastProvider } from "@/components/ui/toast";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
@@ -44,7 +45,7 @@ const school: SchoolSearchResult = {
   summary: "A fixture school used to assert the card renders a price.",
   accreditations: [],
   yearFounded: 2001,
-  prices: [{ currency: "GBP", lowestPriceMinor: 24000 }],
+  prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],
   activeCourseCount: 3,
   coverImageUrl: null,
   coverImageAlt: null,
@@ -71,6 +72,61 @@ describe("SchoolCard rendering", () => {
     expect(html).not.toContain(">24000<");
   });
 
+  describe("price units", () => {
+    const priced = (prices: SchoolSearchResult["prices"]) =>
+      renderToStaticMarkup(<SchoolCard school={{ ...school, prices }} />);
+
+    it("says / week only for a weekly price", () => {
+      const html = priced([
+        { currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 },
+      ]);
+      expect(html).toContain("/ week");
+    });
+
+    it("says what a package or a nightly price is per, never a week", () => {
+      const course = priced([
+        { currency: "GBP", unit: "per_course", lowestPriceMinor: 110000 },
+      ]);
+      expect(course).toContain("per course");
+      expect(course).not.toContain("/ week");
+
+      const night = priced([
+        { currency: "GBP", unit: "per_night", lowestPriceMinor: 9000 },
+      ]);
+      expect(night).toContain("per night");
+      expect(night).not.toContain("/ week");
+    });
+
+    it("shows a weekly price and a package as two lines, each with its own unit", () => {
+      const html = priced([
+        { currency: "GBP", unit: "per_week", lowestPriceMinor: 40000 },
+        { currency: "GBP", unit: "per_course", lowestPriceMinor: 10000 },
+      ]);
+      expect(html).toMatch(/400\.00[^]*?\/ week/);
+      expect(html).toMatch(/100\.00[^]*?per course/);
+      expect(
+        html.match(/<p><span class="text-ink tabular-nums text-lg">/g),
+      ).toHaveLength(2);
+    });
+
+    it("is in Arabic too", () => {
+      const html = renderToStaticMarkup(
+        <SchoolCard
+          school={{
+            ...school,
+            prices: [
+              { currency: "GBP", unit: "per_course", lowestPriceMinor: 110000 },
+              { currency: "SAR", unit: "per_week", lowestPriceMinor: 90000 },
+            ],
+          }}
+          locale="ar"
+        />,
+      );
+      expect(html).toContain("لكل دورة");
+      expect(html).toContain("/ أسبوع");
+    });
+  });
+
   it("keeps a price in tabular figures so a column of them lines up", () => {
     const html = renderToStaticMarkup(<SchoolCard school={school} />);
     expect(html).toMatch(
@@ -86,8 +142,8 @@ describe("SchoolCard rendering", () => {
     const dualCurrency: SchoolSearchResult = {
       ...school,
       prices: [
-        { currency: "GBP", lowestPriceMinor: 24000 },
-        { currency: "SAR", lowestPriceMinor: 111100 },
+        { currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 },
+        { currency: "SAR", unit: "per_week", lowestPriceMinor: 111100 },
       ],
     };
 
@@ -109,7 +165,7 @@ describe("SchoolCard rendering", () => {
     // at the bank, not on the page.
     const kuwaiti: SchoolSearchResult = {
       ...school,
-      prices: [{ currency: "KWD", lowestPriceMinor: 250000 }],
+      prices: [{ currency: "KWD", unit: "per_week", lowestPriceMinor: 250000 }],
     };
 
     const html = renderToStaticMarkup(<SchoolCard school={kuwaiti} />);
@@ -128,7 +184,7 @@ describe("SchoolCard rendering", () => {
 
   it("shows the facts the service computed", () => {
     const html = renderToStaticMarkup(<SchoolCard school={school} />);
-    expect(html).toContain("Lessons per week");
+    expect(html).toContain("Lessons a week");
     expect(html).toContain("15–20");
     expect(html).toContain("2+ weeks"); // open-ended
     expect(html).toContain("Minimum level");
@@ -157,7 +213,7 @@ describe("SchoolCard rendering", () => {
         }}
       />,
     );
-    expect(html).not.toContain("Lessons per week");
+    expect(html).not.toContain("Lessons a week");
     expect(html).not.toContain(">Ages<");
     expect(html).not.toContain("Est.");
     expect(html).not.toMatch(/null|undefined|NaN/);
@@ -261,7 +317,11 @@ describe("SchoolCard rendering", () => {
     );
 
     expect(html).toContain('dir="rtl"');
-    expect(html).toContain("حصص في الأسبوع");
+    expect(html).toContain("حصص أسبوعيًا");
+    // A range reads "from X to Y" in Arabic, as the lengths and ages do: a dash
+    // shows as "30–20" in a right-to-left line.
+    expect(html).toContain("من 15 إلى 20");
+    expect(html).not.toContain("15–20");
     expect(html).toContain("تأسس عام 2001");
     // The school's own English summary is isolated, so its full stop does
     // not jump to the front of the line in a right-to-left card.
@@ -337,5 +397,21 @@ describe("SchoolCard rendering", () => {
       );
       expect(html).toContain('aria-label="Sign in to save Render Test School"');
     });
+  });
+});
+
+describe("PriceList", () => {
+  it("labels each line with its own unit", () => {
+    const html = renderToStaticMarkup(
+      <PriceList
+        prices={[
+          { currency: "GBP", unit: "per_week", lowestPriceMinor: 40000 },
+          { currency: "GBP", unit: "per_course", lowestPriceMinor: 10000 },
+        ]}
+      />,
+    );
+    expect(html).toContain("/ week");
+    expect(html).toContain("per course");
+    expect(html.match(/<p>/g)).toHaveLength(2);
   });
 });

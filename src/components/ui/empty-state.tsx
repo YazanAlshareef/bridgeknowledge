@@ -8,9 +8,7 @@ import { Icon, type IconName } from "./icon";
 /**
  * "Nothing here" — a title, one line of explanation, and a way out. Generic:
  * the caller supplies the words (in the page's locale) and the action, so the
- * same component serves an empty shortlist and an empty search. The older
- * src/components/discovery/EmptyState.tsx is school-search specific and stays
- * until its pages migrate.
+ * same component serves an empty shortlist and an empty search.
  *
  * Say what is true. If data does not exist yet, say that; do not dress an
  * empty area up as content.

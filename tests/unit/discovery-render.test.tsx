@@ -11,7 +11,10 @@ import {
   buildActiveFilters,
   type FilterValues,
 } from "@/components/discovery/search-filters";
-import { DISCOVERY_COPY } from "@/components/discovery/search-copy";
+import {
+  DISCOVERY_COPY,
+  fieldErrorText,
+} from "@/components/discovery/search-copy";
 import type { CountryOption } from "@/server/services/destinations.types";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
@@ -106,7 +109,6 @@ describe("FilterForm", () => {
       "maxPriceMajor",
       "minDuration",
       "maxDuration",
-      "sort",
     ]) {
       expect(html, name).toContain(`name="${name}"`);
     }
@@ -119,13 +121,67 @@ describe("FilterForm", () => {
       "Currency",
       "Price per week",
       "Course length",
-      "Sort by",
     ]) {
       expect(html, label).toContain(label);
     }
+    // The sort is chosen above the results, not twice: a hidden field only
+    // keeps it through Apply.
+    expect(html).toContain('<input type="hidden" name="sort" value="name"/>');
+    expect(html).not.toContain(">Sort by<");
     // Price boxes are major units; the URL's minor-unit names are never sent.
     expect(html).not.toContain('name="minPrice"');
     expect(html).not.toContain('name="maxPrice"');
+  });
+
+  it("offers the course types as one group of radios, with Any", () => {
+    const html = renderToStaticMarkup(
+      <FilterForm
+        {...baseProps({ values: f({ courseType: "ielts_preparation" }) })}
+      />,
+    );
+    const radios = html.match(/<input[^>]*name="courseType"[^>]*>/g) ?? [];
+    // Any, then each type.
+    expect(radios).toHaveLength(3);
+    for (const radio of radios) expect(radio).toContain('type="radio"');
+    expect(html).not.toMatch(
+      /<input[^>]*type="checkbox"[^>]*name="courseType"/,
+    );
+    expect(radios[0]).toContain('value=""');
+    expect(html).toContain(">Any<");
+    // The chosen one is checked, and only it.
+    expect(radios.filter((r) => r.includes("checked"))).toHaveLength(1);
+    expect(radios[2]).toContain("checked");
+  });
+
+  it("accepts a decimal in the price boxes, with a numeric keypad that has a point", () => {
+    const html = renderToStaticMarkup(
+      <FilterForm {...baseProps({ priceBoxes: { min: "", max: "250.50" } })} />,
+    );
+    const tag = (name: string) =>
+      html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
+    expect(tag("minPriceMajor")).toContain('inputMode="decimal"');
+    expect(tag("maxPriceMajor")).toContain('inputMode="decimal"');
+    expect(tag("maxPriceMajor")).toContain('value="250.50"');
+    // Duration stays whole numbers.
+    expect(tag("minDuration")).toContain('inputMode="numeric"');
+  });
+
+  it("says what is wrong with a level, a course type and a currency beside the field", () => {
+    const html = renderToStaticMarkup(
+      <FilterForm
+        {...baseProps({
+          values: f({ level: "Z9", courseType: "pottery", currency: "GBPX" }),
+          serverErrors: {
+            level: "levelInvalid",
+            courseType: "courseTypeInvalid",
+            currency: "currencyInvalid",
+          },
+        })}
+      />,
+    );
+    expect(html).toContain("That English level is not one we offer");
+    expect(html).toContain("That course type is not one we offer");
+    expect(html).toContain("A currency is three letters");
   });
 
   it("offers every CEFR level and every course type it is given", () => {
@@ -271,12 +327,12 @@ describe("ActiveFilters", () => {
     expect(html).toContain('aria-label="Remove filter: United Kingdom"');
   });
 
-  it("offers Clear all from two filters, not one", () => {
+  it("offers Clear filters from two filters, not one", () => {
     expect(
       renderToStaticMarkup(
         <ActiveFilters filters={chips(f({ country: "gb" }))} locale="en" />,
       ),
-    ).not.toContain("Clear all");
+    ).not.toContain("Clear filters");
     expect(
       renderToStaticMarkup(
         <ActiveFilters
@@ -284,7 +340,7 @@ describe("ActiveFilters", () => {
           locale="en"
         />,
       ),
-    ).toContain("Clear all");
+    ).toContain("Clear filters");
   });
 
   it("removes a filter's dependants with it, and says so in Arabic", () => {
@@ -303,7 +359,7 @@ describe("ActiveFilters", () => {
       />,
     );
     expect(html).toContain("إزالة الفلتر:");
-    expect(html).toContain("مسح الكل");
+    expect(html).toContain("مسح الفلاتر");
   });
 });
 
@@ -320,6 +376,56 @@ describe("ResultsHeader", () => {
     );
     expect(html).toContain("48 schools");
     expect(html).toContain("Showing 21–40");
+  });
+
+  it("hides the range when everything fits on one page", () => {
+    const html = renderToStaticMarkup(
+      <ResultsHeader
+        total={5}
+        page={1}
+        pageSize={20}
+        values={f()}
+        locale="en"
+      />,
+    );
+    expect(html).toContain("5 schools");
+    expect(html).not.toContain("Showing");
+    expect(
+      renderToStaticMarkup(
+        <ResultsHeader
+          total={20}
+          page={1}
+          pageSize={20}
+          values={f()}
+          locale="en"
+        />,
+      ),
+    ).not.toContain("Showing");
+    expect(
+      renderToStaticMarkup(
+        <ResultsHeader
+          total={21}
+          page={1}
+          pageSize={20}
+          values={f()}
+          locale="en"
+        />,
+      ),
+    ).toContain("Showing 1–20");
+  });
+
+  it("does not make its own live region: the page keeps one that persists", () => {
+    const html = renderToStaticMarkup(
+      <ResultsHeader
+        total={5}
+        page={1}
+        pageSize={20}
+        values={f()}
+        locale="en"
+      />,
+    );
+    expect(html).not.toContain('role="status"');
+    expect(html).not.toContain("aria-live");
   });
 
   it("clips the range on the last page and singularises one school", () => {
@@ -344,7 +450,8 @@ describe("ResultsHeader", () => {
       />,
     );
     expect(one).toContain("1 school<");
-    expect(one).toContain("Showing 1<");
+    // One page: "Showing 1" under "1 school" says nothing, so it is not there.
+    expect(one).not.toContain("Showing");
   });
 
   it("uses the Arabic count forms", () => {
@@ -376,6 +483,44 @@ describe("ResultsHeader", () => {
     );
     expect(html).toMatch(/Sorted by price in GBP/);
     expect(html).toMatch(/never converted between currencies/);
+  });
+
+  it("sends the weekly unit with the no-script sort form when a price sort is possible", () => {
+    const withCurrency = renderToStaticMarkup(
+      <ResultsHeader
+        total={3}
+        page={1}
+        pageSize={20}
+        values={f({ currency: "GBP" })}
+        locale="en"
+      />,
+    );
+    // Without it the sort falls back to the lowest price over every unit.
+    expect(withCurrency).toContain(
+      '<input type="hidden" name="priceUnit" value="per_week"/>',
+    );
+    // No currency, no price sort possible, no unit.
+    const without = renderToStaticMarkup(
+      <ResultsHeader
+        total={3}
+        page={1}
+        pageSize={20}
+        values={f()}
+        locale="en"
+      />,
+    );
+    expect(without).not.toContain('name="priceUnit"');
+    // Not twice when the address already carries it.
+    const already = renderToStaticMarkup(
+      <ResultsHeader
+        total={3}
+        page={1}
+        pageSize={20}
+        values={f({ currency: "GBP", maxPrice: "1", priceUnit: "per_week" })}
+        locale="en"
+      />,
+    );
+    expect(already.match(/name="priceUnit"/g)).toHaveLength(1);
   });
 
   it("disables the price sorts until there is a currency", () => {
@@ -432,7 +577,7 @@ describe("SchoolList", () => {
     summary: null,
     accreditations: [],
     yearFounded: null,
-    prices: [{ currency: "GBP", lowestPriceMinor: 24000 }],
+    prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],
     activeCourseCount: 1,
     courseTypes: ["general_english"],
     lessonsPerWeek: null,
@@ -449,5 +594,63 @@ describe("SchoolList", () => {
     );
     expect(html).toContain('aria-label="School results"');
     expect(html.match(/<li class="min-w-0">/g)).toHaveLength(2);
+  });
+});
+
+describe("isolated typed text in Arabic", () => {
+  it("wraps a typed name in <bdi> so its punctuation stays put", () => {
+    const html = renderToStaticMarkup(
+      <ActiveFilters
+        filters={buildActiveFilters(
+          f({ name: "St. Giles.", level: "B1" }),
+          { countries, copy: DISCOVERY_COPY.ar.chips },
+          "ar",
+        )}
+        locale="ar"
+      />,
+    );
+    expect(html).toContain("الاسم: <bdi>St. Giles.</bdi>");
+    expect(html).toContain("المستوى <bdi>B1</bdi>");
+    // The accessible name stays plain text.
+    expect(html).toContain('aria-label="إزالة الفلتر: الاسم: St. Giles."');
+  });
+});
+
+describe("fieldErrorText", () => {
+  it("names the real bounds of the chosen currency", () => {
+    expect(fieldErrorText("en", "priceInvalid", "GBP")).toBe(
+      "Enter an amount between 1 and 10,000,000, with at most 2 decimal places.",
+    );
+    expect(fieldErrorText("en", "priceInvalid", "JPY")).toBe(
+      "Enter a whole number between 1 and 1,000,000,000.",
+    );
+    expect(fieldErrorText("en", "priceInvalid", "KWD")).toBe(
+      "Enter an amount between 1 and 1,000,000, with at most 3 decimal places.",
+    );
+  });
+
+  it("is in Arabic, with Western digits", () => {
+    const text = fieldErrorText("ar", "priceInvalid", "GBP");
+    expect(text).toContain("10,000,000");
+    expect(text).toContain("خانتان عشريتان");
+    expect(text).not.toMatch(/[٠-٩]/);
+  });
+
+  it("is plain text for every other key, in both languages", () => {
+    for (const locale of ["en", "ar"] as const) {
+      for (const key of [
+        "priceNeedsCurrency",
+        "priceRange",
+        "durationInvalid",
+        "durationRange",
+        "sortNeedsCurrency",
+        "sortInvalid",
+        "levelInvalid",
+        "courseTypeInvalid",
+        "currencyInvalid",
+      ] as const) {
+        expect(fieldErrorText(locale, key, "GBP").length).toBeGreaterThan(10);
+      }
+    }
   });
 });

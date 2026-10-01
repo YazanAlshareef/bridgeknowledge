@@ -1,7 +1,7 @@
 import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
-import type { Locale } from "@/lib/locale";
+import { intlLocale, type Locale } from "@/lib/locale";
 
-import type { FieldErrorKey } from "./search-filters";
+import { priceBounds, type FieldErrorKey } from "./search-filters";
 
 /**
  * Every string on the /schools discovery page, in both languages. Gulf
@@ -17,7 +17,6 @@ export interface DiscoveryCopy {
     lead: string;
     invalidTitle: string;
     fieldErrorsTitle: string;
-    fieldErrorsBody: string;
     newSearch: string;
   };
   panel: {
@@ -28,6 +27,7 @@ export interface DiscoveryCopy {
     city: string;
     anyCity: string;
     courseType: string;
+    anyCourseType: string;
     level: string;
     anyLevel: string;
     levelHint: string;
@@ -39,8 +39,6 @@ export interface DiscoveryCopy {
     priceDisabledHint: string;
     durationLegend: string;
     weeksSuffix: string;
-    sort: string;
-    sortHint: string;
     apply: string;
     reset: string;
     showResults: string;
@@ -53,7 +51,10 @@ export interface DiscoveryCopy {
     /** Added in brackets to a price option that cannot be chosen yet. */
     needsCurrency: string;
   };
-  errors: Record<FieldErrorKey, string>;
+  errors: Record<Exclude<FieldErrorKey, "priceInvalid">, string> & {
+    /** `max` is the largest amount in the currency, `decimals` its places. */
+    priceInvalid: (max: string, decimals: number) => string;
+  };
   chips: {
     label: string;
     clearAll: string;
@@ -62,6 +63,8 @@ export interface DiscoveryCopy {
     currency: (value: string) => string;
   };
   results: {
+    /** The results column's landmark name (the list inside has its own). */
+    region: string;
     label: string;
     count: (total: number) => string;
     range: (from: number, to: number) => string;
@@ -73,6 +76,7 @@ export interface DiscoveryCopy {
     from: string;
     courseTypes: string;
     lessons: string;
+    lessonsRange: (min: number, max: number) => string;
     length: string;
     entryLevel: string;
     allLevels: string;
@@ -88,10 +92,11 @@ export interface DiscoveryCopy {
     signInToSave: (name: string) => string;
   };
   save: {
-    savedLabel: string;
     saveLabel: string;
     savedToast: string;
     removedToast: string;
+    /** When removing also removed a course saved from the school's page. */
+    removedWithCoursesToast: string;
     failedToast: string;
   };
   empty: {
@@ -99,7 +104,8 @@ export interface DiscoveryCopy {
     description: string;
     reset: string;
     suggestions: string;
-    suggestion: (label: string, count: number) => string;
+    /** The text before and after the (isolated) filter label. */
+    suggestion: (count: number) => readonly [string, string];
     noCatalogueTitle: string;
     noCatalogueDescription: string;
   };
@@ -111,12 +117,10 @@ const EN: DiscoveryCopy = {
     title: "Find a school",
     description:
       "Search English language schools by destination, city, course type and price.",
-    lead: "Every school below is listed with the accreditations it reports and the prices it publishes. Accreditations are reported by the school, not verified: Bridge Knowledge does not verify accreditation claims independently.",
+    lead: "Every school below is listed with the accreditations it reports and the prices it publishes. Accreditations are reported by the school; we do not verify them.",
     invalidTitle: "That search could not be run",
     fieldErrorsTitle: "Check your filters",
-    fieldErrorsBody:
-      "One or more filters need attention. They are marked in the filter panel.",
-    newSearch: "Start a new search",
+    newSearch: "Clear filters",
   },
   panel: {
     title: "Filters",
@@ -126,6 +130,7 @@ const EN: DiscoveryCopy = {
     city: "City",
     anyCity: "Any city",
     courseType: "Course type",
+    anyCourseType: "Any",
     level: "Your English level",
     anyLevel: "Any level",
     levelHint: "Shows schools with a course you can join at this level.",
@@ -134,14 +139,12 @@ const EN: DiscoveryCopy = {
     currencyHint:
       "Shows schools that bill in it. Needed for a price range or a price sort.",
     priceLegend: "Price per week",
-    priceHint: "Whole numbers, in the currency above.",
+    priceHint: "In the currency above.",
     priceDisabledHint: "Choose a currency to set a price.",
     durationLegend: "Course length",
     weeksSuffix: "wks",
-    sort: "Sort by",
-    sortHint: "Price sorts need a currency.",
     apply: "Apply filters",
-    reset: "Reset",
+    reset: "Clear filters",
     showResults: "Show results",
     filtersButton: (count) => (count > 0 ? `Filters (${count})` : "Filters"),
   },
@@ -153,21 +156,30 @@ const EN: DiscoveryCopy = {
   },
   errors: {
     priceNeedsCurrency: "Choose a currency to filter by price.",
-    priceInvalid:
-      "Enter whole numbers only. The maximum must be more than 0 and the amount not absurdly large.",
+    priceInvalid: (max, decimals) =>
+      decimals === 0
+        ? `Enter a whole number between 1 and ${max}.`
+        : `Enter an amount between 1 and ${max}, with at most ${decimals} decimal ${decimals === 1 ? "place" : "places"}.`,
     priceRange: "The minimum price is more than the maximum.",
     durationInvalid: "Enter whole weeks, from 1 to 520.",
     durationRange: "The shortest length is more than the longest.",
     sortNeedsCurrency: "Choose a currency to sort by price.",
+    sortInvalid:
+      "That sort order is not one we offer. Choose one above the results.",
+    levelInvalid: "That English level is not one we offer. Choose A1 to C2.",
+    courseTypeInvalid:
+      "That course type is not one we offer. Choose one from the list.",
+    currencyInvalid: "A currency is three letters, such as GBP.",
   },
   chips: {
     label: "Applied filters",
-    clearAll: "Clear all",
+    clearAll: "Clear filters",
     name: (value) => `Name: ${value}`,
     level: (value) => `Level ${value}`,
     currency: (value) => `Currency: ${value}`,
   },
   results: {
+    region: "Search results",
     label: "School results",
     count: (total) => `${total} ${total === 1 ? "school" : "schools"}`,
     range: (from, to) =>
@@ -180,7 +192,8 @@ const EN: DiscoveryCopy = {
   card: {
     from: "From",
     courseTypes: "Course types",
-    lessons: "Lessons per week",
+    lessons: "Lessons a week",
+    lessonsRange: (min, max) => (min === max ? String(min) : `${min}–${max}`),
     length: "Course length",
     entryLevel: "Minimum level",
     allLevels: "All levels",
@@ -206,20 +219,23 @@ const EN: DiscoveryCopy = {
     signInToSave: (name) => `Sign in to save ${name}`,
   },
   save: {
-    savedLabel: "Saved",
     saveLabel: "Save school",
     savedToast: "School saved",
     removedToast: "Removed from saved schools",
+    removedWithCoursesToast:
+      "Removed from saved schools, with the courses you saved there",
     failedToast: "That did not work. Your saved schools were not changed.",
   },
   empty: {
     title: "No schools match these filters",
     description:
       "Try removing a filter, or reset them all to see every school.",
-    reset: "Reset filters",
+    reset: "Clear filters",
     suggestions: "Or loosen one filter",
-    suggestion: (label, count) =>
-      `Remove “${label}” to see ${count} ${count === 1 ? "school" : "schools"}`,
+    suggestion: (count) => [
+      "Remove “",
+      `” to see ${count} ${count === 1 ? "school" : "schools"}`,
+    ],
     noCatalogueTitle: "No schools are listed yet",
     noCatalogueDescription: "Check back soon. Nothing is hidden by a filter.",
   },
@@ -238,11 +254,10 @@ const AR: DiscoveryCopy = {
     title: "دوّر على معهد",
     description:
       "ابحث عن معاهد اللغة الإنجليزية حسب الوجهة والمدينة ونوع الدورة والسعر.",
-    lead: "كل معهد هنا معروض مع الاعتمادات اللي يذكرها عن نفسه والأسعار اللي ينشرها. الاعتمادات يذكرها المعهد نفسه ولا نتحقق منها: بريدج نولدج ما تتحقق من الاعتمادات بشكل مستقل.",
+    lead: "كل معهد هنا معروض مع الاعتمادات والأسعار اللي ينشرها. الاعتمادات يذكرها المعهد نفسه، ونحن ما نتحقق منها.",
     invalidTitle: "ما قدرنا ننفذ هذا البحث",
     fieldErrorsTitle: "راجع الفلاتر",
-    fieldErrorsBody: "في فلتر أو أكثر يحتاج تعديل. حددناها لك في لوحة الفلاتر.",
-    newSearch: "ابدأ بحث جديد",
+    newSearch: "مسح الفلاتر",
   },
   panel: {
     title: "الفلاتر",
@@ -252,6 +267,7 @@ const AR: DiscoveryCopy = {
     city: "المدينة",
     anyCity: "أي مدينة",
     courseType: "نوع الدورة",
+    anyCourseType: "أي نوع",
     level: "مستواك في الإنجليزي",
     anyLevel: "أي مستوى",
     levelHint: "يعرض المعاهد اللي فيها دورة تقدر تلتحق فيها بهذا المستوى.",
@@ -260,14 +276,12 @@ const AR: DiscoveryCopy = {
     currencyHint:
       "يعرض المعاهد اللي تسعّر بهذي العملة. مطلوبة لتحديد السعر أو للترتيب حسب السعر.",
     priceLegend: "السعر في الأسبوع",
-    priceHint: "أرقام صحيحة، بالعملة اللي فوق.",
+    priceHint: "بالعملة اللي فوق.",
     priceDisabledHint: "اختر عملة عشان تحدد السعر.",
     durationLegend: "مدة الدورة",
     weeksSuffix: "أسبوع",
-    sort: "ترتيب النتائج",
-    sortHint: "الترتيب حسب السعر يحتاج عملة.",
     apply: "طبّق الفلاتر",
-    reset: "إعادة ضبط",
+    reset: "مسح الفلاتر",
     showResults: "اعرض النتائج",
     filtersButton: (count) => (count > 0 ? `الفلاتر (${count})` : "الفلاتر"),
   },
@@ -279,21 +293,30 @@ const AR: DiscoveryCopy = {
   },
   errors: {
     priceNeedsCurrency: "اختر عملة عشان تفلتر حسب السعر.",
-    priceInvalid:
-      "اكتب أرقام صحيحة فقط. الحد الأعلى لازم يكون أكبر من 0 والمبلغ معقول.",
+    priceInvalid: (max, decimals) =>
+      decimals === 0
+        ? `اكتب رقم صحيح من 1 إلى ${max}.`
+        : `اكتب مبلغ من 1 إلى ${max}، بحد أقصى ${decimals} ${decimals === 1 ? "خانة عشرية" : decimals === 2 ? "خانتان عشريتان" : "خانات عشرية"}.`,
     priceRange: "الحد الأدنى للسعر أكبر من الحد الأعلى.",
     durationInvalid: "اكتب عدد أسابيع صحيح، من 1 إلى 520.",
     durationRange: "أقصر مدة أكبر من أطول مدة.",
     sortNeedsCurrency: "اختر عملة عشان ترتّب حسب السعر.",
+    sortInvalid:
+      "هذا الترتيب مو من الخيارات المتاحة. اختر ترتيب من فوق النتائج.",
+    levelInvalid: "هذا المستوى مو من الخيارات المتاحة. اختر من A1 إلى C2.",
+    courseTypeInvalid:
+      "نوع الدورة هذا مو من الخيارات المتاحة. اختر من القائمة.",
+    currencyInvalid: "العملة ثلاثة أحرف، مثل GBP.",
   },
   chips: {
     label: "الفلاتر المطبّقة",
-    clearAll: "مسح الكل",
+    clearAll: "مسح الفلاتر",
     name: (value) => `الاسم: ${value}`,
     level: (value) => `المستوى ${value}`,
     currency: (value) => `العملة: ${value}`,
   },
   results: {
+    region: "نتائج البحث",
     label: "نتائج المعاهد",
     count: (total) => arabicCount(total, ARABIC_NOUNS.school),
     range: (from, to) =>
@@ -306,7 +329,9 @@ const AR: DiscoveryCopy = {
   card: {
     from: "تبدأ من",
     courseTypes: "أنواع الدورات",
-    lessons: "حصص في الأسبوع",
+    lessons: "حصص أسبوعيًا",
+    lessonsRange: (min, max) =>
+      min === max ? String(min) : `من ${min} إلى ${max}`,
     length: "مدة الدورة",
     entryLevel: "أقل مستوى",
     allLevels: "كل المستويات",
@@ -332,19 +357,22 @@ const AR: DiscoveryCopy = {
     signInToSave: (name) => `سجّل دخولك عشان تحفظ ${name}`,
   },
   save: {
-    savedLabel: "محفوظ",
     saveLabel: "احفظ المعهد",
     savedToast: "انحفظ المعهد",
     removedToast: "انشال من المعاهد المحفوظة",
+    removedWithCoursesToast:
+      "انشال من المعاهد المحفوظة، مع الدورات اللي حفظتها فيه",
     failedToast: "ما تمت العملية. المعاهد المحفوظة ما تغيّرت.",
   },
   empty: {
     title: "ما فيه معاهد تطابق هذي الفلاتر",
     description: "جرّب تشيل فلتر، أو أعد ضبطها كلها عشان تشوف كل المعاهد.",
-    reset: "إعادة ضبط الفلاتر",
+    reset: "مسح الفلاتر",
     suggestions: "أو خفّف فلتر واحد",
-    suggestion: (label, count) =>
-      `شيل «${label}» عشان تشوف ${arabicCount(count, ARABIC_NOUNS.school)}`,
+    suggestion: (count) => [
+      "شيل «",
+      `» عشان تشوف ${arabicCount(count, ARABIC_NOUNS.school)}`,
+    ],
     noCatalogueTitle: "ما فيه معاهد معروضة للحين",
     noCatalogueDescription: "ارجع بعد شوي. ما فيه شي مخفي بسبب فلتر.",
   },
@@ -362,3 +390,23 @@ export const DISCOVERY_COPY: Record<Locale, DiscoveryCopy> = {
   en: EN,
   ar: AR,
 };
+
+/**
+ * The message for one field error, in the visitor's language. `priceInvalid`
+ * names the real bounds for the chosen currency (its decimal places and the
+ * largest amount the API takes), formatted with Western digits as the prices
+ * are.
+ */
+export function fieldErrorText(
+  locale: Locale,
+  key: FieldErrorKey,
+  currency: string,
+): string {
+  const errors = DISCOVERY_COPY[locale].errors;
+  if (key !== "priceInvalid") return errors[key];
+  const { decimals, maxMajor } = priceBounds(currency);
+  const max = new Intl.NumberFormat(intlLocale(locale), {
+    numberingSystem: "latn",
+  }).format(maxMajor);
+  return errors.priceInvalid(max, decimals);
+}

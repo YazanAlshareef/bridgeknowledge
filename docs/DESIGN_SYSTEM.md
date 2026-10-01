@@ -307,7 +307,18 @@ Rules that hold across them:
 - **RangeInputs** accepts Arabic-Indic and Persian digits. Read the submitted
   value with `parseWholeNumber` from `src/lib/numerals.ts`. `disabled`,
   `invalid` and `describedBy` are for a range that means nothing yet or is
-  wrong; say why in text beside it.
+  wrong; say why in text beside it. `decimal` allows one decimal point (a
+  price); convert with the currency's exponent, never a float.
+- **Button `loading`** sets `aria-busy` and `aria-disabled`, NOT the native
+  `disabled`: a focused button that becomes disabled drops keyboard focus to
+  the page body. The mouse cannot press it; a keyboard still can, so a caller
+  that must not run twice guards its own handler while busy (Button is a server
+  component and has none).
+- **FilterChip `type="radio"`** is one of an exclusive group (one `name`):
+  announced as a radio, arrow keys move it. The default checkbox is for chips
+  that combine.
+- **Sheet** rules its title off with a hairline, so content scrolled under the
+  title does not read as part of it.
 - **Tabs** are the WAI-ARIA tabs pattern with a roving tabindex. In RTL
   ArrowLeft moves to the next tab. **AnchorTabs** are links, not ARIA tabs.
 - **Directional icons** (`chevron-left/right`, `arrow-left/right`) mirror in

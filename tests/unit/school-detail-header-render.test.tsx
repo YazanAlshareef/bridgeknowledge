@@ -77,8 +77,8 @@ describe("SchoolDetailHeader tuition summary", () => {
     const dualCurrency: SchoolDetailResult = {
       ...school,
       prices: [
-        { currency: "GBP", lowestPriceMinor: 20000 },
-        { currency: "SAR", lowestPriceMinor: 100000 },
+        { currency: "GBP", unit: "per_week", lowestPriceMinor: 20000 },
+        { currency: "SAR", unit: "per_week", lowestPriceMinor: 100000 },
       ],
       courses: [
         course({ slug: "gbp", priceAmountMinor: 20000, priceCurrency: "GBP" }),
@@ -98,8 +98,8 @@ describe("SchoolDetailHeader tuition summary", () => {
     const manyCourses: SchoolDetailResult = {
       ...school,
       prices: [
-        { currency: "GBP", lowestPriceMinor: 18000 },
-        { currency: "SAR", lowestPriceMinor: 45000 },
+        { currency: "GBP", unit: "per_week", lowestPriceMinor: 18000 },
+        { currency: "SAR", unit: "per_week", lowestPriceMinor: 45000 },
       ],
       courses: [
         course({
@@ -141,7 +141,7 @@ describe("SchoolDetailHeader tuition summary", () => {
     // wrong by a factor of ten.
     const kuwaiti: SchoolDetailResult = {
       ...school,
-      prices: [{ currency: "KWD", lowestPriceMinor: 250000 }],
+      prices: [{ currency: "KWD", unit: "per_week", lowestPriceMinor: 250000 }],
       courses: [
         course({ slug: "kwd", priceAmountMinor: 250000, priceCurrency: "KWD" }),
       ],

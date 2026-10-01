@@ -6,11 +6,15 @@ import { ActiveFilters } from "@/components/discovery/ActiveFilters";
 import { FilterPanel } from "@/components/discovery/FilterPanel";
 import { ResultsHeader } from "@/components/discovery/ResultsHeader";
 import { SchoolList } from "@/components/discovery/SchoolList";
-import { DISCOVERY_COPY } from "@/components/discovery/search-copy";
+import {
+  DISCOVERY_COPY,
+  fieldErrorText,
+} from "@/components/discovery/search-copy";
 import {
   activeFilterKeys,
   buildActiveFilters,
   buildSearchHref,
+  FIELD_ERROR_ORDER,
   hasFieldErrors,
   parseSearch,
   toServiceParams,
@@ -165,6 +169,21 @@ export default async function SchoolsPage({
       : undefined;
 
   const empty = "data" in results && results.data.length === 0;
+
+  // What a screen reader hears when the results change: one persistent line
+  // whose text is always set. It must exist in every state (results, none,
+  // field errors, invalid), because a live region that mounts together with
+  // its message, or is removed with its state, is not reliably announced.
+  const announcement =
+    "fieldErrors" in results
+      ? copy.page.fieldErrorsTitle
+      : "error" in results
+        ? copy.page.invalidTitle
+        : results.data.length === 0
+          ? chips.length === 0
+            ? copy.empty.noCatalogueTitle
+            : copy.empty.title
+          : copy.results.count(results.pagination.totalItems);
   const suggestions =
     empty && chips.length > 1
       ? await loosenings(filters, activeFilterKeys(filters))
@@ -191,17 +210,27 @@ export default async function SchoolsPage({
             locale={locale}
           />
 
-          <section aria-label={copy.results.label} className="min-w-0">
+          <section aria-label={copy.results.region} className="min-w-0">
             <div className="flex flex-col gap-4">
+              <p
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                data-results-announcement
+                className="sr-only"
+              >
+                {announcement}
+              </p>
               <ActiveFilters filters={chips} locale={locale} />
 
               {"fieldErrors" in results ? (
                 <FieldErrorsAlert
-                  messages={[
-                    errors.price,
-                    errors.duration,
-                    errors.sort,
-                  ].flatMap((key) => (key ? [copy.errors[key]] : []))}
+                  messages={FIELD_ERROR_ORDER.flatMap((field) => {
+                    const key = errors[field];
+                    return key
+                      ? [fieldErrorText(locale, key, filters.currency)]
+                      : [];
+                  })}
                   locale={locale}
                 />
               ) : "error" in results ? (
@@ -237,16 +266,23 @@ export default async function SchoolsPage({
                                   (c) => c.key === suggestion.key,
                                 );
                                 if (!chip) return null;
+                                const [before, after] = copy.empty.suggestion(
+                                  suggestion.total,
+                                );
                                 return (
                                   <li key={suggestion.key}>
                                     <TextLink
                                       href={chip.href}
                                       className="inline-flex min-h-9 items-center text-sm pointer-coarse:min-h-11"
                                     >
-                                      {copy.empty.suggestion(
-                                        chip.label,
-                                        suggestion.total,
-                                      )}
+                                      {/* One span: the link is a flex box, and
+                                          its children would otherwise be
+                                          separate items read with gaps. */}
+                                      <span>
+                                        {before}
+                                        <bdi>{chip.label}</bdi>
+                                        {after}
+                                      </span>
                                     </TextLink>
                                   </li>
                                 );

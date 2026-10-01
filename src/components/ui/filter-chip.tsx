@@ -11,7 +11,9 @@ const CHIP_BASE =
 
 /**
  * A filter you turn on and off: a pill wrapping a native checkbox, so it
- * submits with a GET form and works without JavaScript.
+ * submits with a GET form and works without JavaScript. `type="radio"` makes
+ * one of a group of exclusive choices (give the group one `name`): it is
+ * announced as a radio button and moves with the arrow keys.
  *
  * The checkbox is `sr-only`; the label is the pill. Selected is shown by the
  * tinted background, the accent border AND a tick, so it is never colour
@@ -21,9 +23,11 @@ const CHIP_BASE =
 export function FilterChip({
   children,
   className,
+  type = "checkbox",
   ...rest
 }: Omit<ComponentPropsWithoutRef<"input">, "type" | "children"> & {
   children: ReactNode;
+  type?: "checkbox" | "radio";
 }) {
   return (
     <label
@@ -35,7 +39,7 @@ export function FilterChip({
         className,
       )}
     >
-      <input type="checkbox" className="sr-only" {...rest} />
+      <input type={type} className="sr-only" {...rest} />
       <Icon name="check" size={16} className="hidden group-has-checked:block" />
       <span>{children}</span>
     </label>
@@ -54,6 +58,7 @@ const REMOVE_LABEL: Record<Locale, (label: string) => string> = {
  */
 export function RemovableChip({
   label,
+  isolate,
   locale,
   href,
   className,
@@ -61,6 +66,12 @@ export function RemovableChip({
 }: Omit<ComponentPropsWithoutRef<"button">, "children" | "aria-label"> & {
   /** The filter's visible text, for example "London". */
   label: string;
+  /**
+   * A part of `label` written by the visitor or in another script (a typed
+   * name): drawn in a `<bdi>` so its punctuation and digits keep their place
+   * inside a right-to-left label.
+   */
+  isolate?: string;
   locale: Locale;
   href?: string;
 }) {
@@ -69,9 +80,20 @@ export function RemovableChip({
     "border-accent bg-accent-subtle text-ink hover:bg-surface-sunken",
     className,
   );
+  const at = isolate ? label.lastIndexOf(isolate) : -1;
   const content = (
     <>
-      <span>{label}</span>
+      <span>
+        {at >= 0 && isolate ? (
+          <>
+            {label.slice(0, at)}
+            <bdi>{isolate}</bdi>
+            {label.slice(at + isolate.length)}
+          </>
+        ) : (
+          label
+        )}
+      </span>
       <Icon name="x" size={16} />
     </>
   );

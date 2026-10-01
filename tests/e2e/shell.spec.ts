@@ -8,7 +8,7 @@ import {
   type APIRequestContext,
 } from "@playwright/test";
 
-import { openSchool } from "./helpers";
+import { openSchool, settled } from "./helpers";
 
 /**
  * The page shell: skip link, header, footer, and the designed 404.
@@ -327,8 +327,10 @@ test.describe("header", () => {
     ] as const) {
       await page.goto("/schools");
       await openSchool(page, index);
-      await page.getByRole("button", { name: "Save school" }).click();
-      await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+      const save = page.getByRole("button", { name: "Save school" });
+      await save.click();
+      await expect(save).toHaveAttribute("aria-pressed", "true");
+      await settled(save);
       await expect(
         header.getByRole("link", { name: `Saved schools, ${count}` }),
       ).toBeVisible();

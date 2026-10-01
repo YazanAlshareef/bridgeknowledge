@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * Sign out from the desktop header. Sign out lives in the account menu, so
@@ -48,4 +48,25 @@ export async function registerStudent(
 export async function openSchool(page: Page, index = 0): Promise<void> {
   await schoolLinks(page).nth(index).click();
   await page.waitForURL(/\/schools\/[a-z0-9-]+$/);
+}
+
+/**
+ * Wait until /schools is interactive. A controlled field changed before
+ * hydration finishes is put back to its server-rendered value, so a test that
+ * goes straight to a select can lose its choice. (No-JavaScript tests never
+ * hydrate: do not call this there.)
+ */
+export async function hydrated(page: Page): Promise<void> {
+  await page
+    .locator('aside[data-hydrated="true"]')
+    .waitFor({ state: "attached" });
+}
+
+/**
+ * Wait for a save heart or save button to finish its request: while busy it is
+ * `aria-busy`, and a click on it is ignored. The heart flips at once
+ * (optimistic), so "pressed" alone does not mean the server has answered.
+ */
+export async function settled(button: Locator): Promise<void> {
+  await expect(button).not.toHaveAttribute("aria-busy", "true");
 }

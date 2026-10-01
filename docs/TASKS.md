@@ -115,23 +115,41 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
   `maxPrice`, `minDuration`, `maxDuration` and `level`, and the API has an
   optional `priceUnit` so "per week" is enforced. The finder sends
   `priceUnit=per_week`.
-- **W4, follow-ups:**
-  - Search results' `prices` are the lowest per currency over ALL published
-    courses and carry no unit, while the card labels them "/ week". True for
-    the whole seed (every course is `per_week`); add a `priceUnit` to
-    `SchoolPriceEntry` (and group by it) before a per-course price is
-    published, or the card would mislabel it.
-  - The seed's `coverImageUrl` is a grey "PLACEHOLDER" SVG, so every card shows
-    it rather than the generated city tile (the brief: a cover image wins when
-    present). Decide whether placeholder covers should be dropped from the seed
-    now that the city tile exists.
+- **W4, follow-ups (after the W4 review fix pass):**
+  - Search `prices` now carry a `unit` and are one line per (currency, unit);
+    the card, school page, compare table and dashboard label each line with its
+    own unit, and `priceUnit` limits the lines to the filter's unit and bounds.
+    A price SORT without `priceUnit` still orders by the lowest over every unit.
+  - Seeded schools no longer have cover images or gallery rows (migration
+    0008 clears old databases); the card shows the city tile. The
+    `public/seed/placeholder-*.svg` files are unused and can be deleted. The
+    school page has no gallery for seeded schools until real photographs exist;
+    when W5 designs the gallery it needs a dark-mode treatment for any
+    placeholder artwork.
   - The filter panel does not show a live count ("Show 12 schools"); it needs a
     count endpoint or a client search call.
   - e2e pagination needs more than 20 schools: `pnpm e2e:pager add|remove`
     inserts 22 "Zz Pager NN" schools for the tests that need them.
   - Native Arabic read of the new `/schools` strings (`search-copy.ts`): the
     level names, "الاعتمادات حسب ما يذكره المعهد:", the empty-state suggestion
-    "شيل «…» عشان تشوف …", the toasts "انحفظ المعهد" / "انشال من المعاهد المحفوظة".
+    "شيل «...» عشان تشوف ...", the toasts, "حصص أسبوعيًا", the decimal-places
+    error, and the invalid level / course type / currency / sort messages.
+  - **Deferred from the W4 review:**
+    - M15: on a short laptop screen (about 600px high) the sticky sidebar shows
+      about three fields above its footer, with no scroll affordance. Add a fade
+      or shadow at the scroll edge, or apply `lg:max-h` only from a minimum
+      viewport height.
+    - The city tile repeats the city and country that the card's MetaLine shows
+      beside it. Decide whether the tile or the line should drop it.
+    - On desktop the empty state shows two cobalt primaries (the panel's Apply
+      and the empty state's "Clear filters"), against the one-accent rule.
+    - `/api/v1/schools` builds its params object with a plain `{}`: a repeated
+      key silently takes the last value and `?__proto__=1` is ignored, so
+      `.strict()` is bypassed for those keys (not a leak, not a 500). Use a
+      null-prototype object or a Map and reject duplicate keys.
+    - The price-sort subquery ignores course type, level and duration (it uses
+      the unit and price bounds only), by design: those narrow which schools
+      match, not which price a school quotes.
 - **W3, for W7:** the FAQ is still on the homepage (the W3 brief) although D-0030
   puts it on `/how-it-works`; move `Faq` when that page lands.
 - **W5:** AnchorTabs 16px gutter and an overflow cue.

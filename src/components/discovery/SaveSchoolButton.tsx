@@ -181,8 +181,9 @@ export function SaveSchoolButton({
         size={variant === "icon" ? 20 : 18}
         className={cn(saved && "text-accent fill-current")}
       />
-      {variant === "labelled" &&
-        (saved ? copy.save.savedLabel : copy.save.saveLabel)}
+      {/* A constant name: the heart and aria-pressed say whether it is on. A
+          label that also changed ("Saved") would be announced twice over. */}
+      {variant === "labelled" && copy.save.saveLabel}
     </button>
   );
 }

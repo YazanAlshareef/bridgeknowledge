@@ -77,19 +77,55 @@ describe("amountToMinor", () => {
     });
   });
 
+  it("accepts decimals up to the currency's own exponent, exactly", () => {
+    // What the page itself writes for ?maxPrice=25050 must be accepted back.
+    expect(amountToMinor("250.50", "GBP", "max")).toEqual({
+      kind: "ok",
+      minor: "25050",
+    });
+    expect(amountToMinor("250.5", "GBP", "max")).toEqual({
+      kind: "ok",
+      minor: "25050",
+    });
+    expect(amountToMinor("0.99", "GBP", "max")).toEqual({
+      kind: "ok",
+      minor: "99",
+    });
+    expect(amountToMinor("250.125", "KWD", "max")).toEqual({
+      kind: "ok",
+      minor: "250125",
+    });
+    expect(amountToMinor("٢٥٠٫٥", "GBP", "max")).toEqual({
+      kind: "ok",
+      minor: "25050",
+    });
+    // JPY has no minor unit: a fraction is refused, not rounded.
+    expect(amountToMinor("250.5", "JPY", "max")).toEqual({ kind: "invalid" });
+    expect(amountToMinor("250.555", "GBP", "max")).toEqual({ kind: "invalid" });
+  });
+
   it("treats nothing, and a minimum of 0, as no bound", () => {
     expect(amountToMinor("", "GBP", "min")).toEqual({ kind: "empty" });
     expect(amountToMinor("  ", "GBP", "max")).toEqual({ kind: "empty" });
     expect(amountToMinor("0", "GBP", "min")).toEqual({ kind: "empty" });
     expect(amountToMinor("000", "GBP", "min")).toEqual({ kind: "empty" });
+    expect(amountToMinor("0.00", "GBP", "min")).toEqual({ kind: "empty" });
   });
 
-  it.each(["0", "3.5", "3,5", "-5", "abc", "1e3", "12 3", "99999999999999"])(
-    "refuses a maximum of %j instead of guessing",
-    (value) => {
-      expect(amountToMinor(value, "GBP", "max")).toEqual({ kind: "invalid" });
-    },
-  );
+  it.each([
+    "0",
+    "3.555",
+    "3,5",
+    "-5",
+    "abc",
+    "1e3",
+    "12 3",
+    "3.",
+    ".5",
+    "99999999999999",
+  ])("refuses a maximum of %j instead of guessing", (value) => {
+    expect(amountToMinor(value, "GBP", "max")).toEqual({ kind: "invalid" });
+  });
 });
 
 describe("minorToAmountBox", () => {
@@ -205,9 +241,43 @@ describe("buildSearchHref / parseSearch round trip", () => {
     expect(parseSearch({ sort: "banana" }).filters.sort).toBe("name");
   });
 
-  it("keeps an unknown level for the service to reject, not silently dropped", () => {
-    expect(parseSearch({ level: "Z9" }).filters.level).toBe("Z9");
+  it("an empty sort is the default, not a mistake", () => {
+    expect(parseSearch({ sort: "" }).errors).toEqual({});
+  });
+
+  it("keeps an unknown level, and says so itself instead of passing the service's message on", () => {
+    const parsed = parseSearch({ level: "Z9" });
+    expect(parsed.filters.level).toBe("Z9");
+    expect(parsed.errors.level).toBe("levelInvalid");
+    expect(parsed.canonicalHref).toBeNull();
     expect(toServiceParams(f({ level: "Z9" }), 1).level).toBe("Z9");
+  });
+
+  it("names a wrong course type, currency or sort the same way", () => {
+    expect(parseSearch({ courseType: "pottery" }).errors.courseType).toBe(
+      "courseTypeInvalid",
+    );
+    expect(parseSearch({ currency: "GBPX" }).errors.currency).toBe(
+      "currencyInvalid",
+    );
+    expect(parseSearch({ currency: "G1" }).errors.currency).toBe(
+      "currencyInvalid",
+    );
+    expect(parseSearch({ sort: "banana" }).errors.sort).toBe("sortInvalid");
+    // The real values are fine, in any case the API accepts for currency.
+    expect(
+      parseSearch({
+        level: "B1",
+        courseType: "general_english",
+        currency: "gbp",
+      }).errors,
+    ).toEqual({});
+  });
+
+  it("names a hand-written price that is not digits", () => {
+    expect(
+      parseSearch({ currency: "GBP", maxPrice: "12abc" }).errors.price,
+    ).toBe("priceInvalid");
   });
 });
 
@@ -322,8 +392,11 @@ describe("price needs a currency (the filter panel's known trap)", () => {
 
   it("refuses a fraction, an impossible range and an absurd amount", () => {
     expect(
-      parseSearch({ currency: "GBP", maxPriceMajor: "3.5" }).errors.price,
+      parseSearch({ currency: "GBP", maxPriceMajor: "3.555" }).errors.price,
     ).toBe("priceInvalid");
+    expect(
+      parseSearch({ currency: "GBP", maxPriceMajor: "3.5" }).errors,
+    ).toEqual({});
     expect(
       parseSearch({ currency: "GBP", maxPriceMajor: "0" }).errors.price,
     ).toBe("priceInvalid");
@@ -549,6 +622,50 @@ describe("active filters", () => {
     ).toEqual({});
   });
 
+  it("keeps the weekly unit when what is left still needs one", () => {
+    // A price chip removed while a price SORT remains: the sort is per week
+    // too, and without the unit it would fall back to the unit-agnostic min.
+    const sorted = f({
+      currency: "GBP",
+      maxPrice: "24000",
+      priceUnit: "per_week",
+      sort: "price_asc",
+    });
+    const chip = buildActiveFilters(sorted, context, "en").find(
+      (c) => c.key === "price",
+    )!;
+    expect(params(chip.href).get("priceUnit")).toBe("per_week");
+    expect(params(chip.href).get("sort")).toBe("price_asc");
+
+    // And every chip href on a search with a price sort carries it.
+    const withOthers = { ...sorted, country: "gb", level: "B1" };
+    for (const other of buildActiveFilters(withOthers, context, "en")) {
+      expect(params(other.href).get("priceUnit"), other.key).toBe("per_week");
+    }
+  });
+
+  it("adds the weekly unit to a price sort that came without one", () => {
+    // `?currency=GBP&sort=price_asc` is valid, and its chips must not keep
+    // dropping the unit it should have had.
+    const chips = buildActiveFilters(
+      f({ currency: "GBP", sort: "price_asc", level: "B1" }),
+      context,
+      "en",
+    );
+    const levelChip = chips.find((c) => c.key === "level")!;
+    expect(params(levelChip.href).get("priceUnit")).toBe("per_week");
+    const currencyChip = chips.find((c) => c.key === "currency")!;
+    // Removing the currency takes the price sort with it, so no unit.
+    expect(params(currencyChip.href).has("priceUnit")).toBe(false);
+  });
+
+  it("keeps a unit the address already names", () => {
+    expect(
+      withSort(f({ currency: "GBP", priceUnit: "per_course" }), "price_asc")
+        .priceUnit,
+    ).toBe("per_course");
+  });
+
   it("removing the currency takes everything that needs it", () => {
     const without = withoutFilter(
       f({
@@ -561,6 +678,47 @@ describe("active filters", () => {
       "currency",
     );
     expect(without).toEqual(EMPTY_FILTERS);
+  });
+
+  it("leaves out a price chip for a value that is not a price", () => {
+    const chips = buildActiveFilters(
+      f({ currency: "GBP", maxPrice: "12abc" }),
+      context,
+      "en",
+    );
+    expect(chips.map((chip) => chip.label)).not.toContain(
+      "≤ Price on request / ",
+    );
+    expect(chips.some((chip) => chip.key === "price")).toBe(false);
+    expect(chips.map((chip) => chip.key)).toEqual(["currency"]);
+    // A real bound beside a bad one is still shown.
+    expect(
+      buildActiveFilters(
+        f({
+          currency: "GBP",
+          minPrice: "x",
+          maxPrice: "24000",
+          priceUnit: "per_week",
+        }),
+        context,
+        "en",
+      )[0]?.label,
+    ).toBe("≤ £240 / week");
+  });
+
+  it("marks the typed part of a chip so a renderer can isolate it", () => {
+    const [name, level, currency] = buildActiveFilters(
+      f({ name: "St. Giles.", level: "B1", currency: "GBP" }),
+      context,
+      "ar",
+    );
+    expect(name?.isolate).toBe("St. Giles.");
+    expect(level?.isolate).toBe("B1");
+    expect(currency?.isolate).toBe("GBP");
+    // Names and places come from the catalogue in the right language already.
+    expect(
+      buildActiveFilters(f({ country: "gb" }), context, "ar")[0]?.isolate,
+    ).toBeUndefined();
   });
 
   it("falls back to the raw value for an unknown country or city", () => {

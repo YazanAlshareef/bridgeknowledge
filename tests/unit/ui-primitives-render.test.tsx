@@ -82,10 +82,15 @@ describe("Icon", () => {
 });
 
 describe("Button", () => {
-  it("loading sets aria-busy, disables the button and shows a spinner", () => {
+  it("loading sets aria-busy and aria-disabled, shows a spinner, and stays focusable", () => {
     const html = render(<Button loading>Save</Button>);
     expect(html).toContain('aria-busy="true"');
-    expect(html).toMatch(/<button[^>]*\sdisabled=""/);
+    expect(html).toContain('aria-disabled="true"');
+    // Not the native attribute: a focused button that becomes `disabled`
+    // drops keyboard focus to the document body.
+    expect(html).not.toMatch(/<button[^>]*\sdisabled=""/);
+    // The mouse cannot press it either; callers guard the keyboard.
+    expect(html).toContain("aria-busy:pointer-events-none");
     expect(html).toContain("animate-spin");
     expect(html).toContain("Save");
   });
@@ -93,7 +98,14 @@ describe("Button", () => {
   it("is not busy or disabled by default", () => {
     const html = render(<Button>Save</Button>);
     expect(html).not.toContain(`aria-busy="true"`);
+    expect(html).not.toContain("aria-disabled");
     expect(html).not.toMatch(/<button[^>]*\sdisabled=""/);
+  });
+
+  it("disabled stays the native attribute, and loading does not add it", () => {
+    expect(render(<Button disabled>Save</Button>)).toMatch(
+      /<button[^>]*\sdisabled=""/,
+    );
   });
 
   it("keeps the old buttonClassName call shape working", () => {

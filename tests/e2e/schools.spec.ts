@@ -8,7 +8,13 @@ import {
   type Page,
 } from "@playwright/test";
 
-import { registerStudent, openSchool, schoolLinks } from "./helpers";
+import {
+  hydrated,
+  openSchool,
+  registerStudent,
+  schoolLinks,
+  settled,
+} from "./helpers";
 
 /**
  * /schools: search, filter, sort, browse.
@@ -47,7 +53,13 @@ async function totalFor(
 
 /** The results column (the sort control above the list), not the sheet's copy. */
 const results = (page: Page) =>
-  page.getByRole("region", { name: /School results|نتائج المعاهد/ });
+  page.getByRole("region", { name: /Search results|نتائج البحث/ });
+
+/** Go to a /schools address and wait until it is interactive. */
+async function visit(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await hydrated(page);
+}
 
 const params = (page: Page) => new URL(page.url()).searchParams;
 
@@ -56,7 +68,7 @@ test.describe("filtering", () => {
     page,
     request,
   }) => {
-    await page.goto("/schools");
+    await visit(page, "/schools");
     const filters = panel(page);
 
     await filters
@@ -103,10 +115,11 @@ test.describe("filtering", () => {
     ).toBeVisible();
   });
 
-  test("a chip removes only its own filter, and Clear all removes the rest", async ({
+  test("a chip removes only its own filter, and Clear filters removes the rest", async ({
     page,
   }) => {
-    await page.goto(
+    await visit(
+      page,
       "/schools?country=gb&level=B1&courseType=ielts_preparation",
     );
     const chips = page.getByRole("list", { name: "Applied filters" });
@@ -119,21 +132,21 @@ test.describe("filtering", () => {
     ).toHaveCount(0);
     await expect(chips.getByRole("link", { name: /Level B1/ })).toBeVisible();
 
-    await chips.getByRole("link", { name: "Clear all" }).click();
+    await chips.getByRole("link", { name: "Clear filters" }).click();
     await expect(page).toHaveURL(/\/schools$/);
     await expect(chips).toHaveCount(0);
   });
 
   test("Reset in the panel returns to the bare search", async ({ page }) => {
-    await page.goto("/schools?country=gb&level=B1");
-    await panel(page).getByRole("link", { name: "Reset" }).click();
+    await visit(page, "/schools?country=gb&level=B1");
+    await panel(page).getByRole("link", { name: "Clear filters" }).click();
     await expect(page).toHaveURL(/\/schools$/);
   });
 
   test("a chip's link works in a new tab (it is a real link)", async ({
     page,
   }) => {
-    await page.goto("/schools?country=gb&level=B1");
+    await visit(page, "/schools?country=gb&level=B1");
     await expect(
       page.getByRole("link", { name: "Remove filter: Level B1" }).first(),
     ).toHaveAttribute("href", "/schools?country=gb");
@@ -152,7 +165,7 @@ test.describe("filtering", () => {
       (c: { code: string }) => c.code !== country.code,
     );
 
-    await page.goto(`/schools?country=${country.code}`);
+    await visit(page, `/schools?country=${country.code}`);
     const city = panel(page).getByRole("combobox", { name: "City" });
     const values = await city
       .locator("option")
@@ -180,7 +193,7 @@ test.describe("filtering", () => {
   });
 
   test("duration and level are applied", async ({ page, request }) => {
-    await page.goto("/schools");
+    await visit(page, "/schools");
     const filters = panel(page);
     await filters
       .getByRole("combobox", { name: "Your English level" })
@@ -212,7 +225,7 @@ test.describe("price needs a currency", () => {
   test("the price boxes and the price sorts wait for a currency", async ({
     page,
   }) => {
-    await page.goto("/schools");
+    await visit(page, "/schools");
     const filters = panel(page);
     const min = filters.getByRole("textbox", { name: "Min" }).first();
     const max = filters.getByRole("textbox", { name: "Max" }).first();
@@ -224,32 +237,59 @@ test.describe("price needs a currency", () => {
       filters.getByText("Choose a currency to set a price."),
     ).toBeVisible();
 
-    const sort = filters.getByRole("combobox", { name: "Sort by" });
-    await expect(sort.locator('option[value="price_asc"]')).toBeDisabled();
-    await expect(sort.locator('option[value="price_desc"]')).toBeDisabled();
-    // The mirrored control above the results says the same.
+    // The sort lives above the results only (once, not twice).
+    await expect(
+      filters.getByRole("combobox", { name: "Sort by" }),
+    ).toHaveCount(0);
     const mirrored = results(page).getByRole("combobox", { name: "Sort by" });
     await expect(mirrored.locator('option[value="price_asc"]')).toBeDisabled();
+    await expect(mirrored.locator('option[value="price_desc"]')).toBeDisabled();
 
     await filters
       .getByRole("combobox", { name: "Currency" })
       .selectOption("GBP");
     await expect(max).toBeEnabled();
     await expect(min).toBeEnabled();
-    await expect(sort.locator('option[value="price_asc"]')).toBeEnabled();
+  });
 
-    // Taking the currency away again disables them and drops a price sort.
-    await sort.selectOption("price_asc");
+  test("clearing the currency in the panel takes a price sort with it", async ({
+    page,
+  }) => {
+    await visit(
+      page,
+      "/schools?currency=GBP&sort=price_asc&priceUnit=per_week",
+    );
+    const filters = panel(page);
     await filters.getByRole("combobox", { name: "Currency" }).selectOption("");
-    await expect(max).toBeDisabled();
-    await expect(sort).toHaveValue("name");
+    await filters.getByRole("button", { name: "Apply filters" }).click();
+    // Not a "choose a currency to sort" error: the sort went with it.
+    await expect(page).toHaveURL(/\/schools$/);
+  });
+
+  test("Apply keeps the current sort", async ({ page }) => {
+    await visit(
+      page,
+      "/schools?currency=GBP&sort=price_desc&priceUnit=per_week",
+    );
+    const filters = panel(page);
+    await filters
+      .getByRole("combobox", { name: "Your English level" })
+      .selectOption("B1");
+    await filters.getByRole("button", { name: "Apply filters" }).click();
+    await expect(page).toHaveURL(/level=B1/);
+    expect(Object.fromEntries(params(page))).toEqual({
+      currency: "GBP",
+      level: "B1",
+      sort: "price_desc",
+      priceUnit: "per_week",
+    });
   });
 
   test("a price sort picks up the unit and sorts the schools by that price", async ({
     page,
     request,
   }) => {
-    await page.goto("/schools?currency=GBP");
+    await visit(page, "/schools?currency=GBP");
     const sort = results(page).getByRole("combobox", { name: "Sort by" });
     await sort.selectOption("price_asc");
 
@@ -329,7 +369,7 @@ test.describe("phone", () => {
     baseURL,
   }) => {
     const page = await newPage(browser, baseURL, PHONE);
-    await page.goto("/schools?country=gb");
+    await visit(page, "/schools?country=gb");
 
     const open = page.getByRole("button", { name: "Filters (1)" });
     await open.focus();
@@ -359,7 +399,7 @@ test.describe("phone", () => {
     request,
   }) => {
     const page = await newPage(browser, baseURL, PHONE);
-    await page.goto("/schools");
+    await visit(page, "/schools");
     await page.getByRole("button", { name: "Filters" }).click();
     const sheet = page.getByRole("dialog", { name: "Filters" });
 
@@ -392,7 +432,7 @@ test.describe("phone", () => {
     baseURL,
   }) => {
     const page = await newPage(browser, baseURL, PHONE);
-    await page.goto("/schools");
+    await visit(page, "/schools");
     const button = page.getByRole("button", { name: "Filters" });
     await button.click();
     const sheet = page.getByRole("dialog", { name: "Filters" });
@@ -436,7 +476,7 @@ test.describe("browsing", () => {
   test("pagination keeps the filters and shows which schools are on the page", async ({
     page,
   }) => {
-    await page.goto("/schools?name=Zz+Pager");
+    await visit(page, "/schools?name=Zz+Pager");
     await expect(
       page.getByRole("heading", { level: 2, name: "22 schools" }),
     ).toBeVisible();
@@ -461,7 +501,7 @@ test.describe("browsing", () => {
   });
 
   test("a page past the end lands on the last page", async ({ page }) => {
-    await page.goto("/schools?name=Zz+Pager&page=99");
+    await visit(page, "/schools?name=Zz+Pager&page=99");
     await expect(page).toHaveURL(/page=2$/);
     await expect(page.getByText("Showing 21–22")).toBeVisible();
   });
@@ -469,7 +509,7 @@ test.describe("browsing", () => {
   test("changing a filter on a later page starts from page 1", async ({
     page,
   }) => {
-    await page.goto("/schools?name=Zz+Pager&page=2");
+    await visit(page, "/schools?name=Zz+Pager&page=2");
     await panel(page)
       .getByRole("combobox", { name: "Your English level" })
       .selectOption("A1");
@@ -483,7 +523,7 @@ test.describe("empty and invalid", () => {
   test("an empty search offers a reset and the filters that would find something", async ({
     page,
   }) => {
-    await page.goto("/schools?name=zzzznothing&country=gb&level=C2");
+    await visit(page, "/schools?name=zzzznothing&country=gb&level=C2");
     await expect(
       page.getByRole("heading", {
         level: 2,
@@ -497,9 +537,11 @@ test.describe("empty and invalid", () => {
       }),
     ).toBeVisible();
 
-    await page
-      .getByRole("main")
-      .getByRole("link", { name: "Reset filters" })
+    // The empty state's own action is the last one in the results column
+    // (the chips' link and the panel's say the same).
+    await results(page)
+      .getByRole("link", { name: "Clear filters" })
+      .last()
       .click();
     await expect(page).toHaveURL(/\/schools$/);
     await expect(schoolLinks(page).first()).toBeVisible();
@@ -527,7 +569,7 @@ test.describe("empty and invalid", () => {
   test("blank fields from a plain form post are tidied from the address", async ({
     page,
   }) => {
-    await page.goto("/schools?name=&country=gb&city=&sort=name&page=1");
+    await visit(page, "/schools?name=&country=gb&city=&sort=name&page=1");
     await expect(page).toHaveURL(/\/schools\?country=gb$/);
   });
 });
@@ -536,7 +578,7 @@ test.describe("saving schools from the results", () => {
   test("a visitor's heart is a link to sign in that returns to the same search", async ({
     page,
   }) => {
-    await page.goto("/schools?country=gb");
+    await visit(page, "/schools?country=gb");
     const heart = page.getByRole("link", { name: /^Sign in to save / }).first();
     await heart.click();
     await expect(page).toHaveURL(/\/login\?next=%2Fschools%3Fcountry%3Dgb$/);
@@ -563,6 +605,7 @@ test.describe("saving schools from the results", () => {
     await heart.click();
     await expect(heart).toHaveAttribute("aria-pressed", "true");
     await expect(toast).toContainText("School saved");
+    await settled(heart);
     await expect(
       header.getByRole("link", { name: "Saved schools, 1" }),
     ).toBeVisible();
@@ -571,6 +614,7 @@ test.describe("saving schools from the results", () => {
     await heart.click();
     await expect(heart).toHaveAttribute("aria-pressed", "false");
     await expect(toast).toContainText("Removed from saved schools");
+    await settled(heart);
     await expect(
       header.getByRole("link", { name: "Saved schools" }),
     ).toHaveAttribute("aria-label", "Saved schools");
@@ -578,6 +622,7 @@ test.describe("saving schools from the results", () => {
     // And save again.
     await heart.click();
     await expect(heart).toHaveAttribute("aria-pressed", "true");
+    await settled(heart);
     await expect(
       header.getByRole("link", { name: "Saved schools, 1" }),
     ).toBeVisible();
@@ -593,20 +638,31 @@ test.describe("saving schools from the results", () => {
     page,
   }) => {
     await registerStudent(page, "Detail");
+    // One constant name, with aria-pressed saying whether it is on.
+    const unsaved = page.getByRole("button", {
+      name: "Save school",
+      pressed: false,
+    });
+    const saved = page.getByRole("button", {
+      name: "Save school",
+      pressed: true,
+    });
     await page.goto("/schools");
     await openSchool(page);
 
-    await page.getByRole("button", { name: "Save school" }).click();
-    await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
-    await page.getByRole("button", { name: "Saved" }).click();
-    await expect(
-      page.getByRole("button", { name: "Save school" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Save school" }).click();
-    await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+    const button = page.getByRole("button", { name: "Save school" });
+    await unsaved.click();
+    await expect(saved).toBeVisible();
+    await settled(button);
+    await saved.click();
+    await expect(unsaved).toBeVisible();
+    await settled(button);
+    await unsaved.click();
+    await expect(saved).toBeVisible();
+    await settled(button);
 
     await page.reload();
-    await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+    await expect(saved).toBeVisible();
   });
 });
 
@@ -644,7 +700,7 @@ test.describe("layout", () => {
         }
 
         // And with the sheet open.
-        await page.goto("/schools?country=gb");
+        await visit(page, "/schools?country=gb");
         await page.getByRole("button", { name: /^(Filters|الفلاتر)/ }).click();
         await expect(page.getByRole("dialog")).toBeVisible();
         await expect
@@ -664,7 +720,7 @@ test.describe("layout", () => {
   test("the skip link is the first stop, and the filters follow the header", async ({
     page,
   }) => {
-    await page.goto("/schools");
+    await visit(page, "/schools");
     await page.keyboard.press("Tab");
     await expect(
       page.getByRole("link", { name: "Skip to content" }),
@@ -696,6 +752,299 @@ test.describe("layout", () => {
     await expect(
       page.getByRole("link", { name: /^إزالة الفلتر: المملكة المتحدة$/ }),
     ).toBeVisible();
+    await page.context().close();
+  });
+});
+
+test.describe("review fixes", () => {
+  test("focus stays on Apply after applying (it is busy, not disabled)", async ({
+    page,
+  }) => {
+    await visit(page, "/schools");
+    const filters = panel(page);
+    await filters
+      .getByRole("combobox", { name: "Your English level" })
+      .selectOption("B1");
+    const apply = filters.getByRole("button", { name: "Apply filters" });
+    await apply.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(page).toHaveURL(/level=B1/);
+    // The focused button must still hold focus once the navigation is done:
+    // a button that turns `disabled` drops focus to <body>.
+    await expect(apply).toBeFocused();
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.tagName))
+      .not.toBe("BODY");
+    await expect(apply).not.toHaveAttribute("aria-disabled", "true");
+    // A second press works.
+    await filters
+      .getByRole("combobox", { name: "Your English level" })
+      .selectOption("A2");
+    await apply.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/level=A2/);
+    await expect(apply).toBeFocused();
+  });
+
+  test("one live region persists and announces an empty result after a client navigation", async ({
+    page,
+  }) => {
+    await visit(page, "/schools?country=gb");
+    const live = results(page).getByRole("status");
+    await expect(live).toHaveCount(1);
+    await expect(live).toHaveText(/^\d+ schools?$/);
+    const handle = await live.elementHandle();
+
+    const filters = panel(page);
+    await filters
+      .getByRole("textbox", { name: "School name" })
+      .fill("zzzznothing");
+    await filters.getByRole("button", { name: "Apply filters" }).click();
+
+    await expect(live).toHaveText("No schools match these filters");
+    // The same element, updated, not one mounted for the occasion: that is
+    // what makes a screen reader announce it.
+    expect(await handle!.evaluate((el) => el.isConnected)).toBe(true);
+    await expect(live).toHaveAttribute("aria-live", "polite");
+
+    // And back to results.
+    await results(page)
+      .getByRole("link", { name: "Clear filters" })
+      .first()
+      .click();
+    await expect(live).toHaveText(/^\d+ schools?$/);
+    expect(await handle!.evaluate((el) => el.isConnected)).toBe(true);
+  });
+
+  test("the region says what happened in every state, on first render too", async ({
+    page,
+  }) => {
+    const states: Array<[string, RegExp | string]> = [
+      ["/schools", /^\d+ schools?$/],
+      [
+        "/schools?name=zzzznothing&country=gb",
+        "No schools match these filters",
+      ],
+      ["/schools?sort=price_asc", "Check your filters"],
+      [`/schools?name=${"a".repeat(201)}`, "That search could not be run"],
+    ];
+    for (const [path, text] of states) {
+      await visit(page, path);
+      const live = results(page).getByRole("status");
+      await expect(live, path).toHaveCount(1);
+      await expect(live, path).toHaveText(text);
+    }
+  });
+
+  test("a price sort submitted without JavaScript still carries the weekly unit", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/schools?currency=GBP");
+    await results(page)
+      .getByRole("combobox", { name: "Sort by" })
+      .selectOption("price_asc");
+    await results(page).getByRole("button", { name: "Sort" }).click();
+    await expect(page).toHaveURL(/sort=price_asc/);
+    expect(Object.fromEntries(params(page))).toEqual({
+      currency: "GBP",
+      sort: "price_asc",
+      priceUnit: "per_week",
+    });
+    await context.close();
+  });
+
+  test("a chip's link keeps the unit while a price sort remains", async ({
+    page,
+  }) => {
+    await visit(
+      page,
+      "/schools?currency=GBP&maxPrice=30000&priceUnit=per_week&sort=price_asc&level=B1",
+    );
+    const chips = page.getByRole("list", { name: "Applied filters" });
+    for (const name of [/Remove filter: ≤/, /Remove filter: Level B1/]) {
+      const href = await chips.getByRole("link", { name }).getAttribute("href");
+      expect(
+        new URL(href!, "http://x").searchParams.get("priceUnit"),
+        href!,
+      ).toBe("per_week");
+    }
+  });
+
+  test("no card shows a seeded placeholder picture; each shows the labelled city tile", async ({
+    page,
+  }) => {
+    await visit(page, "/schools");
+    await expect(schoolLinks(page).first()).toBeVisible();
+    await expect(
+      page.locator('main img[src*="/seed/placeholder"]'),
+    ).toHaveCount(0);
+    await expect(page.locator("main img")).toHaveCount(0);
+    const cards = await page.locator("main article").count();
+    expect(cards).toBeGreaterThan(0);
+    await expect(
+      page
+        .locator("main article")
+        .getByRole("img", { name: /^Illustration: / }),
+    ).toHaveCount(cards);
+  });
+
+  test("a NUL byte is explained, never a 500, on the page and the API", async ({
+    page,
+    request,
+  }) => {
+    for (const query of [
+      "name=%00",
+      "city=%00",
+      "country=%00x",
+      "currency=%00%00%00&sort=price_asc",
+      "currency=%00%00%00&maxPrice=1",
+    ]) {
+      const response = await page.goto(`/schools?${query}`);
+      expect(response?.status(), query).toBe(200);
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Find a school" }),
+        query,
+      ).toBeVisible();
+      await expect(
+        page
+          .getByRole("alert")
+          .filter({ hasText: /./ })
+          .filter({
+            hasText: /could not be run|check your filters/i,
+          }),
+        query,
+      ).toBeVisible();
+
+      const api = await request.get(`/api/v1/schools?${query}`);
+      expect(api.status(), `api ${query}`).toBe(422);
+    }
+  });
+
+  test("the range line is only there when there is more than one page", async ({
+    page,
+  }) => {
+    await visit(page, "/schools");
+    await expect(page.getByText(/^Showing /)).toHaveCount(0);
+  });
+
+  test("course types are radios: one at a time, with Any, with or without JavaScript", async ({
+    browser,
+  }) => {
+    for (const javaScriptEnabled of [true, false]) {
+      const context = await browser.newContext({ javaScriptEnabled });
+      const page = await context.newPage();
+      await page.goto("/schools");
+      const filters = panel(page);
+      const any = filters.getByRole("radio", { name: "Any" });
+      const ielts = filters.getByRole("radio", { name: "IELTS Preparation" });
+      const general = filters.getByRole("radio", { name: "General English" });
+
+      await expect(any).toBeChecked();
+      await ielts.check({ force: true });
+      await general.check({ force: true });
+      await expect(ielts).not.toBeChecked();
+      await expect(general).toBeChecked();
+
+      await filters.getByRole("button", { name: "Apply filters" }).click();
+      await expect(page).toHaveURL(/courseType=general_english/);
+      expect(params(page).getAll("courseType")).toEqual(["general_english"]);
+      await expect(
+        filters.getByRole("radio", { name: "General English" }),
+      ).toBeChecked();
+
+      // Any clears it.
+      await filters.getByRole("radio", { name: "Any" }).check({ force: true });
+      await filters.getByRole("button", { name: "Apply filters" }).click();
+      await expect(page).toHaveURL(/\/schools$/);
+      await context.close();
+    }
+  });
+
+  test("a price written by the page is accepted back (decimals up to the currency's places)", async ({
+    page,
+  }) => {
+    await visit(
+      page,
+      "/schools?currency=GBP&maxPrice=25050&priceUnit=per_week",
+    );
+    const filters = panel(page);
+    await expect(
+      filters.getByRole("textbox", { name: "Max" }).first(),
+    ).toHaveValue("250.50");
+    await filters
+      .getByRole("combobox", { name: "Your English level" })
+      .selectOption("B1");
+    await filters.getByRole("button", { name: "Apply filters" }).click();
+    await expect(page).toHaveURL(/level=B1/);
+    expect(params(page).get("maxPrice")).toBe("25050");
+    await expect(
+      page.getByRole("alert").filter({ hasText: /check your filters/i }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: /Remove filter: ≤ £250\.50 \/ week/ }),
+    ).toBeVisible();
+
+    // Too many places for the currency is refused, beside the field.
+    await filters.getByRole("textbox", { name: "Max" }).first().fill("250.555");
+    await filters.getByRole("button", { name: "Apply filters" }).click();
+    await expect(
+      filters.getByText(
+        /Enter an amount between 1 and 10,000,000, with at most 2 decimal places\./,
+      ),
+    ).toBeVisible();
+  });
+
+  test("a hand-written price that is not digits gets no chip, and a clear message", async ({
+    page,
+  }) => {
+    await visit(page, "/schools?currency=GBP&maxPrice=12abc");
+    await expect(page.getByText("Price on request")).toHaveCount(0);
+    await expect(
+      page.getByRole("alert").filter({ hasText: /check your filters/i }),
+    ).toContainText(/between 1 and 10,000,000/);
+    await expect(
+      page
+        .getByRole("list", { name: "Applied filters" })
+        .getByRole("link", { name: /≤/ }),
+    ).toHaveCount(0);
+  });
+
+  test("one clause on accreditations, and one name for taking filters off", async ({
+    page,
+  }) => {
+    await visit(page, "/schools?country=gb&level=B1");
+    await expect(
+      page.getByText(
+        "Accreditations are reported by the school; we do not verify them.",
+      ),
+    ).toBeVisible();
+    // Chips list, panel and the alert all say "Clear filters".
+    await expect(page.getByRole("link", { name: "Clear filters" })).toHaveCount(
+      2,
+    );
+    await expect(
+      page.getByRole("link", { name: /^(Reset|Clear all)$/ }),
+    ).toHaveCount(0);
+  });
+
+  test("typed text in an Arabic chip is isolated", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, {
+      width: 1280,
+      height: 900,
+      locale: "ar",
+    });
+    await page.goto("/schools?name=St.+Giles.&level=B1");
+    const chips = page.getByRole("list", { name: "الفلاتر المطبّقة" });
+    await expect(chips.locator("bdi", { hasText: "St. Giles." })).toHaveCount(
+      1,
+    );
+    await expect(chips.locator("bdi", { hasText: "B1" })).toHaveCount(1);
     await page.context().close();
   });
 });

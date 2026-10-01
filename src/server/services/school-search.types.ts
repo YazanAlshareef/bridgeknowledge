@@ -34,7 +34,7 @@
  * them optional would ship school pages with no photographs.
  */
 
-import type { CefrLevel, CourseType } from "@/server/domain/enums";
+import type { CefrLevel, CourseType, PriceUnit } from "@/server/domain/enums";
 
 /** A school's city, as returned by the discovery endpoints. */
 export interface CityRef {
@@ -73,15 +73,22 @@ export interface SchoolImage {
 }
 
 /**
- * The lowest published-course price in one currency.
+ * The lowest published-course price in one currency AND price unit.
  *
  * `lowestPriceMinor` is an integer in that currency's own minor unit — and
  * minor units differ: a Kuwaiti dinar is 1000 fils, a Saudi riyal 100 halalas.
  * Format with `formatMoney`, which derives the exponent from the currency
  * code. Never do arithmetic between two entries.
+ *
+ * `unit` says what the amount is per (`per_week`, `per_course`, `per_night`).
+ * A 100.00 whole-course package and a 400.00 weekly course are different
+ * things, so they are different entries, and a UI must label each with its own
+ * unit instead of assuming one. When a search names a `priceUnit` the entries
+ * are limited to it (and, with price bounds, to the matching courses).
  */
 export interface SchoolPriceEntry {
   currency: string;
+  unit: PriceUnit;
   lowestPriceMinor: number;
 }
 
