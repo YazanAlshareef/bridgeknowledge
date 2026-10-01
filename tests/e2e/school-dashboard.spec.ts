@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 
 import { expect, test } from "@playwright/test";
 
-import { signOut } from "./helpers";
+import { signOut, openSchool } from "./helpers";
 
 /**
  * The school's own side of an application: claiming a listing at
@@ -36,10 +36,7 @@ test("a school sees a submitted application and moves it into review", async ({
   // picker at registration lists schools by name, and the assertion later
   // needs to find the SAME school's card on the school dashboard.
   await page.goto("/schools");
-  await page
-    .getByRole("link", { name: /view school/i })
-    .first()
-    .click();
+  await openSchool(page);
   const schoolName = await page.getByRole("heading", { level: 1 }).innerText();
 
   // A student applies to that school.
@@ -53,10 +50,7 @@ test("a school sees a submitted application and moves it into review", async ({
   await page.waitForURL(/\/dashboard/);
 
   await page.goto("/schools");
-  await page
-    .getByRole("link", { name: /view school/i })
-    .first()
-    .click();
+  await openSchool(page);
   await page.getByRole("button", { name: /start application/i }).click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
   await page.getByRole("button", { name: "Submit application" }).click();

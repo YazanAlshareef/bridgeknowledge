@@ -8,6 +8,8 @@ import {
   type APIRequestContext,
 } from "@playwright/test";
 
+import { openSchool, settled } from "./helpers";
+
 /**
  * The page shell: skip link, header, footer, and the designed 404.
  *
@@ -324,12 +326,11 @@ test.describe("header", () => {
       [1, 2],
     ] as const) {
       await page.goto("/schools");
-      await page
-        .getByRole("link", { name: /view school/i })
-        .nth(index)
-        .click();
-      await page.getByRole("button", { name: "Save school" }).click();
-      await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+      await openSchool(page, index);
+      const save = page.getByRole("button", { name: "Save school" });
+      await save.click();
+      await expect(save).toHaveAttribute("aria-pressed", "true");
+      await settled(save);
       await expect(
         header.getByRole("link", { name: `Saved schools, ${count}` }),
       ).toBeVisible();
@@ -354,10 +355,7 @@ test.describe("header", () => {
     test.setTimeout(90_000);
     await registerStudent(page);
     await page.goto("/schools");
-    await page
-      .getByRole("link", { name: /view school/i })
-      .first()
-      .click();
+    await openSchool(page);
     await page.getByRole("button", { name: /start application/i }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
     const applicationId = page

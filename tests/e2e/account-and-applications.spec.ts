@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signOut } from "./helpers";
+import { signOut, openSchool } from "./helpers";
 
 /**
  * Registration through to a submitted application.
@@ -69,10 +69,7 @@ test.describe("registration through to an application", () => {
 
     // Start an application from a real school page.
     await page.goto("/schools");
-    await page
-      .getByRole("link", { name: /view school/i })
-      .first()
-      .click();
+    await openSchool(page);
     await page.getByRole("button", { name: /start application/i }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
 
@@ -107,10 +104,7 @@ test.describe("registration through to an application", () => {
     await page.waitForURL(/\/dashboard/);
 
     await page.goto("/schools");
-    await page
-      .getByRole("link", { name: /view school/i })
-      .first()
-      .click();
+    await openSchool(page);
     await page.getByRole("button", { name: /start application/i }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
 

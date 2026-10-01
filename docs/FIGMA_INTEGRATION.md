@@ -82,7 +82,7 @@ barrel `index.ts` re-exporting its public surface:
 ```
 src/components/
   ui/            cross-cutting primitives (Button, Container, SiteHeader)
-  discovery/     the school catalogue (SchoolCard, SchoolFilterBar, ...)
+  discovery/     the school catalogue (SchoolCard, FilterPanel, ...)
   auth/          AuthForm
   journey/       JourneyTimeline, FlightBookingDemo
   visual/        Reveal

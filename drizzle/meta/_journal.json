@@ -57,6 +57,13 @@
       "when": 1790688800921,
       "tag": "0007_agent_not_student",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1790816110914,
+      "tag": "0008_remove_seed_placeholder_images",
+      "breakpoints": true
     }
   ]
 }

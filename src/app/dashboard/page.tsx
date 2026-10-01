@@ -7,6 +7,7 @@ import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
 import { AgentLinks } from "@/components/agents/AgentLinks";
 import { FamilyLinks } from "@/components/family/FamilyLinks";
 import { Container } from "@/components/ui/container";
+import { priceUnitLabel } from "@/components/discovery/catalog-labels";
 import { formatMoney } from "@/lib/format-money";
 import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import { currentActor } from "@/lib/current-actor";
@@ -298,7 +299,7 @@ export default async function DashboardPage() {
                         sterling one. */}
                     {entry.prices.map((price) => (
                       <p
-                        key={price.currency}
+                        key={`${price.currency}-${price.unit}`}
                         className="text-ink-muted mt-2 text-sm tabular-nums"
                       >
                         {copy.from}{" "}
@@ -306,7 +307,8 @@ export default async function DashboardPage() {
                           price.lowestPriceMinor,
                           price.currency,
                           locale,
-                        )}
+                        )}{" "}
+                        {priceUnitLabel(price.unit, isAr)}
                       </p>
                     ))}
                   </Link>

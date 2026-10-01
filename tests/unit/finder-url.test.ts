@@ -90,9 +90,29 @@ describe("buildFinderUrl", () => {
       country: "gb",
       currency: "GBP",
       maxPrice: "30000",
+      priceUnit: "per_week",
       minDuration: "5",
       maxDuration: "12",
     });
+  });
+
+  it("says the budget is per week, and only when there is a budget", () => {
+    // `maxPrice` compares every course's price whatever its unit; without the
+    // unit "per week" is not enforced and a 150.00 whole-course package passes
+    // a 300.00 weekly budget.
+    const withBudget = params(
+      buildFinderUrl(answers({ currency: "GBP", budget: "300" })),
+    );
+    expect(withBudget.get("priceUnit")).toBe("per_week");
+
+    expect(
+      params(buildFinderUrl(answers({ currency: "GBP" }))).has("priceUnit"),
+    ).toBe(false);
+    expect(
+      params(buildFinderUrl(answers({ currency: "GBP", budget: "3.5" }))).has(
+        "priceUnit",
+      ),
+    ).toBe(false);
   });
 
   it("converts the budget to minor units per currency", () => {

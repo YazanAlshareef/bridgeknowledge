@@ -135,11 +135,13 @@ export default async function SchoolDetailPage({ params }: Props) {
             )
         : [];
 
-  const saved = signedIn
-    ? (await shortlistService.list(actor)).find(
-        (entry) => entry.school.id === school.id,
-      )
-    : undefined;
+  // Every row for this school (saved once for itself and once for a course is
+  // two), so removing it removes them all.
+  const savedItemIds = signedIn
+    ? (await shortlistService.list(actor))
+        .filter((entry) => entry.school.id === school.id)
+        .map((entry) => entry.id)
+    : [];
 
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
@@ -159,10 +161,11 @@ export default async function SchoolDetailPage({ params }: Props) {
           </Link>
           <SaveSchoolButton
             schoolId={school.id}
-            schoolSlug={school.slug}
+            schoolName={school.name}
             signedIn={signedIn}
-            initiallySaved={Boolean(saved)}
-            shortlistItemId={saved?.id}
+            initiallySaved={savedItemIds.length > 0}
+            shortlistItemIds={savedItemIds}
+            returnTo={`/schools/${school.slug}`}
             locale={locale}
           />
         </nav>

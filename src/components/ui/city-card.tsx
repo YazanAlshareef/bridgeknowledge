@@ -19,7 +19,12 @@ const COPY: Record<
   },
 };
 
-export type CityCardVariant = "tile" | "banner";
+/**
+ * `card` is for a card in a list: a 21:9 strip above the details on a phone
+ * and a 4:3 tile beside them from `md`, at tile type size. One element, so the
+ * drawing is in the page once, not once per breakpoint.
+ */
+export type CityCardVariant = "tile" | "banner" | "card";
 
 /**
  * A generated placeholder for a city, until there are real photographs
@@ -60,7 +65,10 @@ export function CityCard({
         className,
       )}
     >
-      <ContourPattern seed={seed} variant={variant} />
+      <ContourPattern
+        seed={seed}
+        variant={variant === "card" ? "banner" : variant}
+      />
       {/* The shape, as an empty box in the same grid cell as the text: the
           cell is as tall as the taller of the two, so the tile is at least
           4:3 (or 21:9) and GROWS when a long or Arabic name wraps. An
@@ -70,7 +78,9 @@ export function CityCard({
         aria-hidden="true"
         className={cn(
           "col-start-1 row-start-1",
-          variant === "tile" ? "aspect-[4/3]" : "aspect-[21/9]",
+          variant === "tile" && "aspect-[4/3]",
+          variant === "banner" && "aspect-[21/9]",
+          variant === "card" && "aspect-[21/9] md:aspect-[4/3]",
         )}
       />
       <div className="col-start-1 row-start-1 min-w-0 self-end p-4 sm:p-6">

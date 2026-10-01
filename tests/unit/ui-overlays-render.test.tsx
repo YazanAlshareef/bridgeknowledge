@@ -303,6 +303,17 @@ describe("Dialog and Sheet", () => {
     expect(html).toContain("aria-describedby=");
   });
 
+  it("rules off its title with a hairline, so scrolled content does not read as part of it", () => {
+    const html = render(
+      <Sheet open={false} onClose={() => {}} title="Filters" locale="en" />,
+    );
+    const header = html.slice(
+      html.indexOf("Filters") - 400,
+      html.indexOf("Filters"),
+    );
+    expect(header).toMatch(/border-line[^"]*border-b|border-b[^"]*border-line/);
+  });
+
   it("puts the sheet footer in a slot only when given", () => {
     const without = render(
       <Sheet open={false} onClose={() => {}} title="T" locale="en" />,

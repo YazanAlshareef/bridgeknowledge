@@ -18,6 +18,7 @@ const COPY: Record<Locale, { min: string; max: string }> = {
  * `parseWholeNumber` (src/lib/numerals.ts) to get the number.
  */
 const DIGITS_PATTERN = "[0-9٠-٩۰-۹]*";
+const DECIMAL_PATTERN = "[0-9٠-٩۰-۹]*([.٫][0-9٠-٩۰-۹]*)?";
 
 /**
  * A minimum and maximum, for a price or an age. It is a fieldset with a
@@ -48,6 +49,10 @@ export function RangeInputs({
   defaultMax,
   prefix,
   suffix,
+  decimal = false,
+  disabled = false,
+  invalid = false,
+  describedBy,
   className,
 }: {
   legend: string;
@@ -58,6 +63,22 @@ export function RangeInputs({
   defaultMax?: string | number;
   prefix?: string;
   suffix?: string;
+  /**
+   * Both boxes disabled (and so left out of a form post), for a range that
+   * means nothing yet, such as a price before a currency is chosen. The field
+   * dims; say why in text next to it (`describedBy`), not by colour.
+   */
+  disabled?: boolean;
+  /**
+   * Allow one decimal point (a price: "250.50"). The numeric keypad then has
+   * a point, and the pattern allows `.` and the Arabic `٫`. Whatever reads
+   * the value converts it with the currency's own exponent.
+   */
+  decimal?: boolean;
+  /** Marks both boxes `aria-invalid` and draws the danger border. */
+  invalid?: boolean;
+  /** Id of the hint or error text that describes the pair. */
+  describedBy?: string;
   className?: string;
 }) {
   const id = useId();
@@ -84,6 +105,8 @@ export function RangeInputs({
           className={cn(
             FIELD_BASE_CLASS,
             "focus-within:border-accent has-focus-visible:outline-focus flex h-11 cursor-text items-center gap-2 px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+            invalid && "border-danger",
+            disabled && "bg-surface-sunken cursor-not-allowed opacity-60",
           )}
         >
           {prefix && (
@@ -93,9 +116,12 @@ export function RangeInputs({
             id={inputId}
             name={name}
             type="text"
-            inputMode="numeric"
-            pattern={DIGITS_PATTERN}
+            inputMode={decimal ? "decimal" : "numeric"}
+            pattern={decimal ? DECIMAL_PATTERN : DIGITS_PATTERN}
             aria-labelledby={labelId}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            disabled={disabled}
             defaultValue={defaultValue}
             className="text-ink min-w-0 flex-1 bg-transparent tabular-nums outline-none"
           />

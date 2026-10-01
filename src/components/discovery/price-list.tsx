@@ -1,19 +1,36 @@
+import { PriceTag, type PriceTagUnit } from "@/components/ui/price-tag";
 import { formatMoney } from "@/lib/format-money";
 import { type Locale } from "@/lib/locale";
+import type { PriceUnit } from "@/server/domain/enums";
 import type { SchoolPriceEntry } from "@/server/services/school-search.types";
 
+/** An entry's unit as the PriceTag says it: "/ week", "per course", "per night". */
+export function priceTagUnit(unit: PriceUnit): PriceTagUnit {
+  switch (unit) {
+    case "per_week":
+      return "week";
+    case "per_course":
+      return "course";
+    case "per_night":
+      return "night";
+  }
+}
+
 /**
- * A school's lowest published price, one line per currency.
+ * A school's lowest published price, one line per currency AND unit, each
+ * saying what it is per.
  *
- * Almost every school prices in a single currency and this renders as one
- * line, indistinguishable from a plain price. The list exists for the school
- * that does not: a London centre running a riyal-priced summer intake prices
- * in GBP and SAR, and those two amounts cannot be reconciled. There is no
- * exchange rate in this system, so the component shows both rather than
- * picking a winner — 24000 pence and 11111 halalas have no common "cheapest".
+ * Almost every school prices in a single currency and unit and this renders as
+ * one line. The list exists for the school that does not: a London centre
+ * running a riyal-priced summer intake prices in GBP and SAR, and a school
+ * with a weekly price and a whole-course package has two figures that are not
+ * on one scale. There is no exchange rate in this system, so each is shown
+ * rather than picking a winner: 24000 pence and 11111 halalas have no common
+ * "cheapest", and neither do a weekly price and a package.
  *
- * The entries arrive sorted by currency code from the service, so the order is
- * stable between requests. Nothing here sums, compares or sorts by amount.
+ * The entries arrive sorted (currency, then unit) from the service, so the
+ * order is stable between requests. Nothing here sums, compares or sorts by
+ * amount.
  */
 export function PriceList({
   prices,
@@ -34,10 +51,15 @@ export function PriceList({
   }
 
   return (
-    <div className="text-ink text-base font-semibold tabular-nums">
+    <div className="text-base tabular-nums">
       {prices.map((price) => (
-        <p key={price.currency}>
-          {formatMoney(price.lowestPriceMinor, price.currency, locale)}
+        <p key={`${price.currency}-${price.unit}`}>
+          <PriceTag
+            amountMinor={price.lowestPriceMinor}
+            currency={price.currency}
+            locale={locale}
+            unit={priceTagUnit(price.unit)}
+          />
         </p>
       ))}
     </div>

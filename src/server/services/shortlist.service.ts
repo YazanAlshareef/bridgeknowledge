@@ -13,7 +13,10 @@ import {
 import type { PublicationStatus } from "@/server/domain/enums";
 import { canKeepShortlist } from "@/server/domain/shortlist";
 import { notFound, validationFailed } from "@/server/errors";
-import { SchoolSearchService } from "./school-search.service";
+import {
+  lowestPerCurrencyAndUnit,
+  SchoolSearchService,
+} from "./school-search.service";
 import type {
   SchoolPriceEntry,
   SchoolSearchResult,
@@ -96,6 +99,7 @@ export class ShortlistService {
       .select({
         schoolId: courses.schoolId,
         currency: courses.priceCurrency,
+        priceUnit: courses.priceUnit,
         amount: courses.priceAmountMinor,
       })
       .from(courses)
@@ -109,16 +113,14 @@ export class ShortlistService {
         ),
       );
 
-    // Lowest per currency, never across them — the same rule the search
-    // service and every price component follow.
-    const lowest = new Map<string, Map<string, number>>();
+    // Lowest per currency and unit, never across them: the same rule, and the
+    // same function, as search and the school page.
+    const pricesBySchool = new Map<string, typeof priceRows>();
     for (const row of priceRows) {
-      const perCurrency = lowest.get(row.schoolId) ?? new Map<string, number>();
-      const current = perCurrency.get(row.currency);
-      if (current === undefined || row.amount < current) {
-        perCurrency.set(row.currency, row.amount);
-      }
-      lowest.set(row.schoolId, perCurrency);
+      pricesBySchool.set(row.schoolId, [
+        ...(pricesBySchool.get(row.schoolId) ?? []),
+        row,
+      ]);
     }
 
     return rows.map((row) => ({
@@ -143,12 +145,13 @@ export class ShortlistService {
             name: row.courseName ?? "",
           }
         : null,
-      prices: [...(lowest.get(row.schoolId) ?? new Map())]
-        .map(([currency, lowestPriceMinor]) => ({
-          currency,
-          lowestPriceMinor: lowestPriceMinor as number,
-        }))
-        .sort((a, b) => a.currency.localeCompare(b.currency)),
+      prices: lowestPerCurrencyAndUnit(
+        (pricesBySchool.get(row.schoolId) ?? []).map((price) => ({
+          priceCurrency: price.currency,
+          priceUnit: price.priceUnit,
+          priceAmountMinor: price.amount,
+        })),
+      ),
     }));
   }
 

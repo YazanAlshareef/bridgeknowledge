@@ -25,6 +25,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "e2e:pager": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/pager-fixture.ts",
     "admin:promote": "tsx --env-file-if-exists=.env.local scripts/promote-admin.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "test:integration": "vitest run --config vitest.integration.config.ts",

@@ -153,12 +153,36 @@ Anonymous access is allowed; only published records are ever returned.
 - `GET /api/v1/schools` — paged search. Parameters (unknown keys, like any invalid value, are a 422 `validation_failed`):
   `page`, `pageSize` (max 50), `name`, `country`, `city` (slug), `courseType`,
   `currency`, `minPrice`/`maxPrice` (integer minor units; **require
-  `currency`**), `minDuration`/`maxDuration` (weeks, matched as an overlap with
+  `currency`**), `priceUnit` (optional: `per_week`, `per_course` or `per_night`;
+  see below), `minDuration`/`maxDuration` (weeks, matched as an overlap with
   a course's `minWeeks`..`maxWeeks`), `level` and `sort`. `level` is the
   student's current CEFR level (`A1`..`C2`): it matches schools with a
   published course that has no minimum level or one at or below it, and is
   evaluated in the same `EXISTS` as the other course filters, so ONE course must
   satisfy every course criterion together.
+  `priceUnit` says which unit the price bounds and a price sort mean. Without
+  it `minPrice`/`maxPrice` compare minor units against every published course
+  whatever its `price_unit`, so "at most 300" also matches a 150.00 whole-course
+  package. With it, the unit is one more criterion on the same course inside the
+  same `EXISTS` (so one course must satisfy the unit, the currency and the
+  bounds together), and a price sort orders by the lowest price in that unit and
+  currency. It is a filter on its own too, like `currency`: a school qualifies
+  if it has a published course priced in that unit. Absent, behaviour is
+  unchanged. The web filters send `priceUnit=per_week` whenever they send a
+  price or a price sort.
+  Each result's `prices` is one entry per currency AND unit
+  (`{ currency, unit, lowestPriceMinor }`, sorted by currency, then
+  `per_week`, `per_course`, `per_night`), so a weekly price and a package are
+  never merged into one "lowest": a UI labels each line with its own unit. When
+  `priceUnit` is in the query the entries are limited to that unit, and, when
+  there are price bounds, to the bounded currency and the matching courses
+  (the lowest MATCHING price), and the price sort uses the same unit and
+  bounds, so the figure a card shows, the filter that matched it and its place
+  in the order agree. Without `priceUnit` the entries cover every published
+  course. The school page and the shortlist use the same grouping.
+  Every free-text parameter (`name`, `country`, `city`, `currency`) rejects a
+  NUL byte (`\u0000`) with a 422 `validation_failed`: Postgres cannot store it
+  and answered 500.
 - `GET /api/v1/schools/[slug]` — a school with all its published courses,
   accommodation and gallery.
 - `GET /api/v1/schools/[slug]/courses/[courseSlug]` — one published course with
@@ -170,7 +194,7 @@ Anonymous access is allowed; only published records are ever returned.
 Each search result also carries a summary derived from the school's PUBLISHED
 courses (one grouped query per page, never a join on the main query). They
 cover ALL published courses, not only the courses matched by the active
-filters, as `prices` already does. An unset
+filters (`prices` is the one exception: it follows `priceUnit` and price bounds, above). An unset
 limit on any course means that course is open on that side, so it opens the
 school-level bound:
 

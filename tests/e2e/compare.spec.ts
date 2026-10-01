@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { openSchool, settled } from "./helpers";
+
 /**
  * Save two schools, then see them side by side.
  *
@@ -28,13 +30,14 @@ test("saves two schools and compares them side by side", async ({ page }) => {
   const names: string[] = [];
   for (const index of [0, 1]) {
     await page.goto("/schools");
-    await page
-      .getByRole("link", { name: /view school/i })
-      .nth(index)
-      .click();
+    await openSchool(page, index);
     names.push(await page.getByRole("heading", { level: 1 }).innerText());
-    await page.getByRole("button", { name: "Save school" }).click();
-    await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+    const save = page.getByRole("button", { name: "Save school" });
+    await save.click();
+    await expect(save).toHaveAttribute("aria-pressed", "true");
+    // The heart flips at once; wait for the server's answer before leaving
+    // the page, or the request is abandoned.
+    await settled(save);
   }
 
   await page.goto("/dashboard");

@@ -55,6 +55,13 @@ export const ARABIC_NOUNS = {
     many: "رسالة جديدة",
     singular: "رسالة جديدة",
   },
+  week: {
+    one: "أسبوع واحد",
+    two: "أسبوعان",
+    few: "أسابيع",
+    many: "أسبوعًا",
+    singular: "أسبوع",
+  },
   course: {
     one: "دورة واحدة",
     two: "دورتان",

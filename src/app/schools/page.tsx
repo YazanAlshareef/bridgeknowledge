@@ -1,52 +1,45 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
+import { ActiveFilters } from "@/components/discovery/ActiveFilters";
+import { FilterPanel } from "@/components/discovery/FilterPanel";
+import { ResultsHeader } from "@/components/discovery/ResultsHeader";
+import { SchoolList } from "@/components/discovery/SchoolList";
 import {
-  EmptyState,
-  SchoolList,
+  DISCOVERY_COPY,
+  fieldErrorText,
+} from "@/components/discovery/search-copy";
+import {
+  activeFilterKeys,
+  buildActiveFilters,
+  buildSearchHref,
+  FIELD_ERROR_ORDER,
+  hasFieldErrors,
+  parseSearch,
+  toServiceParams,
+  withoutFilter,
+  type ActiveFilterKey,
   type FilterValues,
-} from "@/components/discovery";
+} from "@/components/discovery/search-filters";
+import { buttonClassName } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Icon } from "@/components/ui/icon";
+import { Pagination } from "@/components/ui/pagination";
+import { TextLink } from "@/components/ui/text-link";
+import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
-import { anonymousActor } from "@/server/auth/context";
+import { anonymousActor, type Actor } from "@/server/auth/context";
+import { canKeepShortlist } from "@/server/domain/shortlist";
 import { AppError } from "@/server/errors";
 import { DestinationsService } from "@/server/services/destinations.service";
 import { SchoolSearchService } from "@/server/services/school-search.service";
-
-import { SearchControls } from "./search-controls";
-
-const COPY = {
-  en: {
-    title: "Find a school",
-    description:
-      "Search English language schools by destination, city, course type and price.",
-    lead: "Every school below is listed with the accreditations it reports and the prices it publishes. Bridge Knowledge does not verify accreditation claims independently.",
-    invalidTitle: "That search could not be run",
-    newSearch: "Start a new search",
-    pagesLabel: "Search results pages",
-    previous: "Previous",
-    next: "Next",
-    pageOf: (current: number, total: number) => `Page ${current} of ${total}`,
-  },
-  ar: {
-    title: "دوّر على معهد",
-    description:
-      "ابحث عن معاهد اللغة الإنجليزية حسب الوجهة والمدينة ونوع الدورة والسعر.",
-    lead: "كل معهد هنا معروض مع الاعتمادات اللي يذكرها عن نفسه والأسعار اللي ينشرها. بريدج نولدج ما تتحقق من الاعتمادات بشكل مستقل.",
-    invalidTitle: "ما قدرنا ننفذ هذا البحث",
-    newSearch: "ابدأ بحث جديد",
-    pagesLabel: "صفحات نتائج البحث",
-    previous: "السابق",
-    next: "التالي",
-    pageOf: (current: number, total: number) => `صفحة ${current} من ${total}`,
-  },
-} satisfies Record<Locale, Record<string, unknown>>;
-
-type SearchCopy = (typeof COPY)[Locale];
+import { ShortlistService } from "@/server/services/shortlist.service";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const copy = COPY[await currentLocale()];
+  const copy = DISCOVERY_COPY[await currentLocale()].page;
   return { title: copy.title, description: copy.description };
 }
 
@@ -55,144 +48,9 @@ export const dynamic = "force-dynamic";
 
 const schoolSearch = new SchoolSearchService();
 const destinations = new DestinationsService();
+const shortlist = new ShortlistService();
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-/** First value only: `?city=a&city=b` is a malformed request, not a multi-select. */
-function one(value: string | string[] | undefined): string {
-  return (Array.isArray(value) ? value[0] : value) ?? "";
-}
-
-/**
- * The student's level, passed straight through so a shared link such as
- * `/schools?level=B1` filters. Not validated here: an unknown value reaches
- * the service, which rejects it, and the page shows its invalid-search state
- * instead of silently ignoring the filter. Absent means no level filter.
- */
-function readLevel(params: SearchParams): string {
-  return one(params.level);
-}
-
-/**
- * The price and length bounds, passed straight through (as strings, the way
- * the API takes them) so a link from the homepage's guided finder such as
- * `/schools?currency=GBP&maxPrice=30000&minDuration=5&maxDuration=12` is
- * honoured instead of silently listing schools outside the visitor's answers.
- * Like `level`, they are not validated here: a bad value reaches the service,
- * which rejects it, and the page shows its invalid-search state. The filter
- * bar does not offer them yet (W4 replaces it), so changing another filter
- * there still drops them.
- */
-const RANGE_PARAMS = [
-  "minPrice",
-  "maxPrice",
-  "minDuration",
-  "maxDuration",
-] as const;
-
-function readRange(params: SearchParams): Record<string, string> {
-  const range: Record<string, string> = {};
-  for (const key of RANGE_PARAMS) {
-    const value = one(params[key]);
-    if (value) range[key] = value;
-  }
-  return range;
-}
-
-function readFilters(params: SearchParams): FilterValues {
-  const sort = one(params.sort);
-
-  return {
-    name: one(params.name),
-    country: one(params.country),
-    city: one(params.city),
-    courseType: one(params.courseType),
-    currency: one(params.currency),
-    sort:
-      sort === "price_asc" || sort === "price_desc" || sort === "name"
-        ? sort
-        : "name",
-  };
-}
-
-/**
- * The service takes the API's parameter names, and rejects unknown keys under
- * a `.strict()` schema — so empty strings are omitted rather than sent as "".
- */
-function toServiceParams(
-  filters: FilterValues,
-  page: number,
-  level: string,
-  range: Record<string, string>,
-): Record<string, string | number> {
-  return {
-    page,
-    ...range,
-    ...(level ? { level } : {}),
-    ...(filters.name ? { name: filters.name } : {}),
-    ...(filters.country ? { country: filters.country } : {}),
-    ...(filters.city ? { city: filters.city } : {}),
-    ...(filters.courseType ? { courseType: filters.courseType } : {}),
-    ...(filters.currency ? { currency: filters.currency } : {}),
-    ...(filters.sort !== "name" ? { sort: filters.sort } : {}),
-  };
-}
-
-export default async function SchoolsPage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>;
-}) {
-  const params = await searchParams;
-  const filters = readFilters(params);
-  const page = Number.parseInt(one(params.page), 10) || 1;
-
-  const [catalogue, results, locale] = await Promise.all([
-    destinations.list(anonymousActor),
-    safeSearch(filters, page, readLevel(params), readRange(params)),
-    currentLocale(),
-  ]);
-  const copy = COPY[locale];
-
-  return (
-    <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-      <Container className="py-8 sm:py-12">
-        <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
-          {copy.title}
-        </h1>
-        <p className="text-ink-muted mt-2 max-w-2xl text-base">{copy.lead}</p>
-
-        <div className="mt-6">
-          <SearchControls
-            values={filters}
-            destinations={catalogue.countries}
-            currencies={catalogue.currencies}
-            courseTypes={catalogue.courseTypes}
-            locale={locale}
-          />
-        </div>
-
-        <div className="mt-8">
-          {"error" in results ? (
-            <InvalidSearch message={results.error} copy={copy} />
-          ) : results.data.length === 0 ? (
-            <EmptyState locale={locale} />
-          ) : (
-            <>
-              <SchoolList schools={results.data} locale={locale} />
-              <Pagination
-                currentPage={results.pagination.currentPage}
-                totalPages={results.pagination.totalPages}
-                params={params}
-                copy={copy}
-              />
-            </>
-          )}
-        </div>
-      </Container>
-    </main>
-  );
-}
 
 /**
  * A hand-edited query string is user input, and the service rejects bad input
@@ -200,16 +58,11 @@ export default async function SchoolsPage({
  * a correctable mistake, so the message is shown in place with the filters
  * still usable.
  */
-async function safeSearch(
-  filters: FilterValues,
-  page: number,
-  level: string,
-  range: Record<string, string>,
-) {
+async function safeSearch(filters: FilterValues, page: number) {
   try {
     return await schoolSearch.search(
       anonymousActor,
-      toServiceParams(filters, page, level, range),
+      toServiceParams(filters, page),
     );
   } catch (caught) {
     if (caught instanceof AppError && caught.code === "validation_failed") {
@@ -219,101 +72,332 @@ async function safeSearch(
   }
 }
 
-function InvalidSearch({
-  message,
-  copy,
+/**
+ * When a search finds nothing, which single filter, taken off, would find
+ * something, and how much. Asked of the service (a count per candidate), not
+ * guessed, so the suggestion is true. Only the three best are kept.
+ */
+async function loosenings(filters: FilterValues, keys: ActiveFilterKey[]) {
+  const settled = await Promise.allSettled(
+    keys.map(async (key) => {
+      const looser = withoutFilter(filters, key);
+      const result = await schoolSearch.search(anonymousActor, {
+        ...toServiceParams(looser, 1),
+        pageSize: 1,
+      });
+      return { key, total: result.pagination.totalItems };
+    }),
+  );
+  return settled
+    .flatMap((entry) =>
+      entry.status === "fulfilled" && entry.value.total > 0
+        ? [entry.value]
+        : [],
+    )
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 3);
+}
+
+/** The signed-in visitor's saved rows, by school. Never takes the page down. */
+async function savedRows(
+  actor: Actor,
+): Promise<ReadonlyMap<string, readonly string[]>> {
+  const bySchool = new Map<string, string[]>();
+  if (actor.kind !== "user") return bySchool;
+  try {
+    for (const entry of await shortlist.list(actor)) {
+      bySchool.set(entry.school.id, [
+        ...(bySchool.get(entry.school.id) ?? []),
+        entry.id,
+      ]);
+    }
+  } catch {
+    // The hearts show as unsaved; saving still works.
+  }
+  return bySchool;
+}
+
+export default async function SchoolsPage({
+  searchParams,
 }: {
-  message: string;
-  copy: SearchCopy;
+  searchParams: Promise<SearchParams>;
 }) {
+  const parsed = parseSearch(await searchParams);
+  // A plain form post (blank fields, major-unit price boxes, page=1) lands on
+  // the clean address, so what is in the bar is what is being searched.
+  if (parsed.canonicalHref) redirect(parsed.canonicalHref);
+
+  const { filters, page, errors, priceBoxes } = parsed;
+  const [catalogue, locale, actor] = await Promise.all([
+    destinations.list(anonymousActor),
+    currentLocale(),
+    currentActor(),
+  ]);
+  const copy = DISCOVERY_COPY[locale];
+
+  const results = hasFieldErrors(errors)
+    ? ({ fieldErrors: true } as const)
+    : await safeSearch(filters, page);
+
+  // A page past the end (a stale link after the catalogue shrank) is the last
+  // page, not an empty list under a non-zero count.
+  if (
+    "pagination" in results &&
+    results.pagination.totalPages > 0 &&
+    page > results.pagination.totalPages
+  ) {
+    redirect(buildSearchHref(filters, results.pagination.totalPages));
+  }
+
+  const chips = buildActiveFilters(
+    filters,
+    {
+      countries: catalogue.countries,
+      copy: copy.chips,
+    },
+    locale,
+  );
+  const returnTo = buildSearchHref(filters, page);
+
+  const hearts =
+    actor.kind !== "user" || canKeepShortlist(actor.role)
+      ? {
+          signedIn: actor.kind === "user",
+          itemIdsBySchool: await savedRows(actor),
+          returnTo,
+        }
+      : undefined;
+
+  const empty = "data" in results && results.data.length === 0;
+
+  // What a screen reader hears when the results change: one persistent line
+  // whose text is always set. It must exist in every state (results, none,
+  // field errors, invalid), because a live region that mounts together with
+  // its message, or is removed with its state, is not reliably announced.
+  const announcement =
+    "fieldErrors" in results
+      ? copy.page.fieldErrorsTitle
+      : "error" in results
+        ? copy.page.invalidTitle
+        : results.data.length === 0
+          ? chips.length === 0
+            ? copy.empty.noCatalogueTitle
+            : copy.empty.title
+          : copy.results.count(results.pagination.totalItems);
+  const suggestions =
+    empty && chips.length > 1
+      ? await loosenings(filters, activeFilterKeys(filters))
+      : [];
+
+  return (
+    <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
+      <Container className="py-8 sm:py-12">
+        <h1 className="text-h1 font-semibold text-balance rtl:tracking-normal">
+          {copy.page.title}
+        </h1>
+        <p className="text-ink-muted mt-3 max-w-2xl text-base">
+          {copy.page.lead}
+        </p>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-8">
+          <FilterPanel
+            values={filters}
+            priceBoxes={priceBoxes}
+            errors={errors}
+            countries={catalogue.countries}
+            currencies={catalogue.currencies}
+            courseTypes={catalogue.courseTypes}
+            locale={locale}
+          />
+
+          <section aria-label={copy.results.region} className="min-w-0">
+            <div className="flex flex-col gap-4">
+              <p
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                data-results-announcement
+                className="sr-only"
+              >
+                {announcement}
+              </p>
+              <ActiveFilters filters={chips} locale={locale} />
+
+              {"fieldErrors" in results ? (
+                <FieldErrorsAlert
+                  messages={FIELD_ERROR_ORDER.flatMap((field) => {
+                    const key = errors[field];
+                    return key
+                      ? [fieldErrorText(locale, key, filters.currency)]
+                      : [];
+                  })}
+                  locale={locale}
+                />
+              ) : "error" in results ? (
+                <InvalidSearch message={results.error} locale={locale} />
+              ) : results.data.length === 0 ? (
+                chips.length === 0 ? (
+                  <EmptyState
+                    title={copy.empty.noCatalogueTitle}
+                    description={copy.empty.noCatalogueDescription}
+                    icon="search"
+                  />
+                ) : (
+                  <EmptyState
+                    title={copy.empty.title}
+                    description={copy.empty.description}
+                    icon="search"
+                    action={
+                      <div className="flex flex-col items-center gap-5">
+                        <Link
+                          href="/schools"
+                          className={buttonClassName("primary")}
+                        >
+                          {copy.empty.reset}
+                        </Link>
+                        {suggestions.length > 0 && (
+                          <div>
+                            <p className="text-ink-muted text-sm">
+                              {copy.empty.suggestions}
+                            </p>
+                            <ul className="mt-2 grid gap-1">
+                              {suggestions.map((suggestion) => {
+                                const chip = chips.find(
+                                  (c) => c.key === suggestion.key,
+                                );
+                                if (!chip) return null;
+                                const [before, after] = copy.empty.suggestion(
+                                  suggestion.total,
+                                );
+                                return (
+                                  <li key={suggestion.key}>
+                                    <TextLink
+                                      href={chip.href}
+                                      className="inline-flex min-h-9 items-center text-sm pointer-coarse:min-h-11"
+                                    >
+                                      {/* One span: the link is a flex box, and
+                                          its children would otherwise be
+                                          separate items read with gaps. */}
+                                      <span>
+                                        {before}
+                                        <bdi>{chip.label}</bdi>
+                                        {after}
+                                      </span>
+                                    </TextLink>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    }
+                  />
+                )
+              ) : (
+                <>
+                  <ResultsHeader
+                    total={results.pagination.totalItems}
+                    page={results.pagination.currentPage}
+                    pageSize={results.pagination.itemsPerPage}
+                    values={filters}
+                    locale={locale}
+                  />
+                  <SchoolList
+                    schools={results.data}
+                    locale={locale}
+                    saving={hearts}
+                  />
+                  <Pagination
+                    page={results.pagination.currentPage}
+                    totalPages={results.pagination.totalPages}
+                    href={(target) => buildSearchHref(filters, target)}
+                    locale={locale}
+                    className="mt-4"
+                  />
+                </>
+              )}
+            </div>
+          </section>
+        </div>
+      </Container>
+    </main>
+  );
+}
+
+function AlertCard({
+  title,
+  children,
+  locale,
+}: {
+  title: string;
+  children: React.ReactNode;
+  locale: Locale;
+}) {
+  const copy = DISCOVERY_COPY[locale].page;
   return (
     <div
       role="alert"
-      className="rounded-token-lg border-danger/30 bg-danger/10 border p-6"
+      className="border-line bg-surface-sunken rounded-card border p-6"
     >
-      <h2 className="text-danger text-base font-semibold">
-        {copy.invalidTitle}
-      </h2>
-      {/* The service's own message, in English: it names the parameter
-          that was wrong, which is the useful part. Isolated so its
-          punctuation stays put inside an Arabic page. */}
-      <p className="text-ink-muted mt-1 text-sm">
-        <bdi lang="en">{message}</bdi>
-      </p>
-      <Link
-        href="/schools"
-        className="text-primary mt-4 inline-block text-sm hover:underline"
-      >
-        {copy.newSearch}
-      </Link>
+      <div className="flex items-start gap-3">
+        <Icon
+          name="alert-triangle"
+          size={22}
+          className="text-danger mt-0.5 shrink-0"
+        />
+        <div className="min-w-0">
+          <h2 className="text-h3 font-semibold rtl:tracking-normal">{title}</h2>
+          {children}
+          <TextLink
+            href="/schools"
+            className="mt-4 inline-flex min-h-9 items-center text-sm pointer-coarse:min-h-11"
+          >
+            {copy.newSearch}
+          </TextLink>
+        </div>
+      </div>
     </div>
   );
 }
 
-/**
- * Links, not buttons: a page of results is a distinct address, so it should be
- * openable in a new tab and reachable without JavaScript.
- */
-function Pagination({
-  currentPage,
-  totalPages,
-  params,
-  copy,
+/** Mistakes the page found itself, in the visitor's language. */
+function FieldErrorsAlert({
+  messages,
+  locale,
 }: {
-  currentPage: number;
-  totalPages: number;
-  params: SearchParams;
-  copy: SearchCopy;
+  messages: string[];
+  locale: Locale;
 }) {
-  if (totalPages <= 1) return null;
-
-  const href = (page: number) => {
-    const query = new URLSearchParams();
-    for (const [key, value] of Object.entries(params)) {
-      if (key !== "page" && typeof value === "string" && value) {
-        query.set(key, value);
-      }
-    }
-    if (page > 1) query.set("page", String(page));
-    const qs = query.toString();
-    return qs ? `/schools?${qs}` : "/schools";
-  };
-
-  const linkClasses =
-    "border-border-subtle text-ink rounded-token hover:bg-surface-muted border px-3 py-2 text-sm";
-
+  const copy = DISCOVERY_COPY[locale].page;
   return (
-    <nav
-      aria-label={copy.pagesLabel}
-      className="mt-8 flex items-center justify-between gap-4"
-    >
-      {currentPage > 1 ? (
-        // `rtl:rotate-180` rather than a different glyph: the arrow points
-        // back, and "back" is the other way in Arabic.
-        <Link href={href(currentPage - 1)} className={linkClasses}>
-          <span aria-hidden="true" className="inline-block rtl:rotate-180">
-            ←
-          </span>{" "}
-          {copy.previous}
-        </Link>
-      ) : (
-        <span />
-      )}
+    <AlertCard title={copy.fieldErrorsTitle} locale={locale}>
+      <ul className="text-ink-muted mt-1 grid gap-1 text-sm">
+        {messages.map((message) => (
+          <li key={message}>{message}</li>
+        ))}
+      </ul>
+    </AlertCard>
+  );
+}
 
-      <span className="text-ink-muted text-sm tabular-nums">
-        {copy.pageOf(currentPage, totalPages)}
-      </span>
-
-      {currentPage < totalPages ? (
-        <Link href={href(currentPage + 1)} className={linkClasses}>
-          {copy.next}{" "}
-          <span aria-hidden="true" className="inline-block rtl:rotate-180">
-            →
-          </span>
-        </Link>
-      ) : (
-        <span />
-      )}
-    </nav>
+/**
+ * The service's own rejection of a value the page cannot judge. Its message is
+ * in English, names the parameter that was wrong (the useful part), and is
+ * isolated so its punctuation stays put inside an Arabic page.
+ */
+function InvalidSearch({
+  message,
+  locale,
+}: {
+  message: string;
+  locale: Locale;
+}) {
+  return (
+    <AlertCard title={DISCOVERY_COPY[locale].page.invalidTitle} locale={locale}>
+      <p className="text-ink-muted mt-1 text-sm">
+        <bdi lang="en">{message}</bdi>
+      </p>
+    </AlertCard>
   );
 }

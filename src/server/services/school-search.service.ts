@@ -23,9 +23,10 @@ import {
 import type {
   CefrLevel,
   CourseType,
+  PriceUnit,
   PublicationStatus,
 } from "@/server/domain/enums";
-import { CEFR_LEVELS, COURSE_TYPES } from "@/server/domain/enums";
+import { CEFR_LEVELS, COURSE_TYPES, PRICE_UNITS } from "@/server/domain/enums";
 import { type Actor } from "@/server/auth/context";
 import { notFound, validationFailed } from "@/server/errors";
 import { z } from "zod";
@@ -91,6 +92,15 @@ const SORT_ORDERS = ["name", "price_asc", "price_desc"] as const;
 
 export type SchoolSortOrder = (typeof SORT_ORDERS)[number];
 
+/**
+ * Free text from a query string. Postgres cannot store 0x00 in a text value
+ * and raises an error for it ("invalid byte sequence for encoding UTF8"),
+ * which surfaced as a 500 for what is a caller mistake; so every free-text
+ * parameter refuses it here and becomes a 422 `validation_failed`.
+ */
+const noNul = (value: string) => !value.includes("\0");
+const NUL_MESSAGE = "must not contain a NUL character";
+
 const schoolSearchParamsSchema = z
   .object({
     page: z.coerce.number().int().min(1).max(MAX_PAGES).default(1),
@@ -100,13 +110,22 @@ const schoolSearchParamsSchema = z
       .min(MIN_PAGE_SIZE)
       .max(MAX_PAGE_SIZE)
       .default(DEFAULT_PAGE_SIZE),
-    name: z.string().min(1).max(200).optional(),
-    country: z.string().length(2).optional(),
-    city: z.string().min(1).max(100).optional(),
+    name: z.string().min(1).max(200).refine(noNul, NUL_MESSAGE).optional(),
+    country: z.string().length(2).refine(noNul, NUL_MESSAGE).optional(),
+    city: z.string().min(1).max(100).refine(noNul, NUL_MESSAGE).optional(),
     courseType: z.enum(COURSE_TYPES).optional(),
     minPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
     maxPrice: z.coerce.number().int().min(0).max(MAX_PRICE_MINOR).optional(),
-    currency: z.string().length(3).optional(),
+    currency: z.string().length(3).refine(noNul, NUL_MESSAGE).optional(),
+    /**
+     * Which price unit `minPrice`, `maxPrice` and a price sort mean. Without
+     * it a bound compares minor units whatever each course's `price_unit` is,
+     * so "at most 300 a week" also matches a 150.00 whole-course package.
+     * With it, the unit is one more criterion on the SAME course inside the
+     * EXISTS, so a single course must satisfy the unit, the currency and the
+     * bounds together. Optional: absent changes nothing.
+     */
+    priceUnit: z.enum(PRICE_UNITS).optional(),
     minDuration: z.coerce
       .number()
       .int()
@@ -170,28 +189,49 @@ export type {
 };
 
 /**
- * Lowest amount per currency, sorted by currency code.
- *
- * The sort makes the output deterministic between requests. Nothing here
- * compares or combines amounts ACROSS currencies, because there is no
- * exchange rate in this system and the minor units differ per currency —
- * a Kuwaiti dinar is 1000 fils, a Saudi riyal 100 halalas.
+ * Order price entries by currency code, then by unit in `PRICE_UNITS` order.
+ * Deterministic output; nothing compares amounts.
  */
-function lowestPerCurrency(
-  rows: readonly { priceCurrency: string; priceAmountMinor: number }[],
+function comparePriceEntries(a: SchoolPriceEntry, b: SchoolPriceEntry): number {
+  return (
+    a.currency.localeCompare(b.currency) ||
+    PRICE_UNITS.indexOf(a.unit) - PRICE_UNITS.indexOf(b.unit)
+  );
+}
+
+/**
+ * Lowest amount per currency AND price unit, sorted by currency code then unit.
+ *
+ * Nothing here compares or combines amounts ACROSS currencies (no exchange
+ * rate in this system; the minor units differ — a Kuwaiti dinar is 1000 fils,
+ * a Saudi riyal 100 halalas) or across units (a whole-course package and a
+ * weekly price are not on one scale either).
+ */
+export function lowestPerCurrencyAndUnit(
+  rows: readonly {
+    priceCurrency: string;
+    priceUnit: string;
+    priceAmountMinor: number;
+  }[],
 ): SchoolPriceEntry[] {
-  const lowest = new Map<string, number>();
+  const lowest = new Map<string, SchoolPriceEntry>();
 
   for (const row of rows) {
-    const current = lowest.get(row.priceCurrency);
-    if (current === undefined || row.priceAmountMinor < current) {
-      lowest.set(row.priceCurrency, row.priceAmountMinor);
+    const key = `${row.priceCurrency}|${row.priceUnit}`;
+    const current = lowest.get(key);
+    if (
+      current === undefined ||
+      row.priceAmountMinor < current.lowestPriceMinor
+    ) {
+      lowest.set(key, {
+        currency: row.priceCurrency,
+        unit: row.priceUnit as PriceUnit,
+        lowestPriceMinor: row.priceAmountMinor,
+      });
     }
   }
 
-  return [...lowest.entries()]
-    .map(([currency, lowestPriceMinor]) => ({ currency, lowestPriceMinor }))
-    .sort((a, b) => a.currency.localeCompare(b.currency));
+  return [...lowest.values()].sort(comparePriceEntries);
 }
 
 /**
@@ -313,6 +353,15 @@ function buildSchoolConditions(params: SchoolSearchQuery): SQL[] {
     );
   }
 
+  // The price unit is a course criterion like the currency: the course the
+  // bounds are tested against must be priced in it. The value is a member of
+  // the PRICE_UNITS enum (Zod), and is bound as a parameter either way.
+  if (params.priceUnit) {
+    courseConditions.push(
+      eq(courses.priceUnit, params.priceUnit satisfies PriceUnit),
+    );
+  }
+
   // Price bounds apply WITHIN the requested currency only (Zod requires
   // currency whenever a price bound is present). Amounts are never compared
   // across currencies.
@@ -372,6 +421,42 @@ function buildSchoolConditions(params: SchoolSearchQuery): SQL[] {
 }
 
 /**
+ * The course conditions that say which prices a query is ABOUT: the unit when
+ * `priceUnit` is given, and, when there are price bounds, the currency and
+ * bounds too. The price lines on a result and the price sort use exactly
+ * these, so the figure a card shows, the filter that matched it and the order
+ * it sits in cannot disagree. (Courses of another type, level or length are
+ * not excluded here: those narrow WHICH SCHOOLS match, not which price a
+ * school quotes.)
+ */
+function priceFocusConditions(
+  params: Pick<
+    SchoolSearchQuery,
+    "priceUnit" | "currency" | "minPrice" | "maxPrice"
+  >,
+): SQL[] {
+  const conditions: SQL[] = [];
+  if (params.priceUnit) {
+    conditions.push(
+      eq(courses.priceUnit, params.priceUnit satisfies PriceUnit),
+    );
+  }
+  if (params.minPrice !== undefined || params.maxPrice !== undefined) {
+    // Zod requires `currency` whenever a bound is present.
+    if (params.currency) {
+      conditions.push(eq(courses.priceCurrency, params.currency.toUpperCase()));
+    }
+    if (params.minPrice !== undefined) {
+      conditions.push(gte(courses.priceAmountMinor, params.minPrice));
+    }
+    if (params.maxPrice !== undefined) {
+      conditions.push(lte(courses.priceAmountMinor, params.maxPrice));
+    }
+  }
+  return conditions;
+}
+
+/**
  * The ORDER BY for a school search.
  */
 function buildOrderBy(params: SchoolSearchQuery): SQL[] {
@@ -390,6 +475,9 @@ function buildOrderBy(params: SchoolSearchQuery): SQL[] {
     throw validationFailed("currency is required when sorting by price");
   }
 
+  // The unit and bounds the query is about (the same as the price lines'),
+  // so the order is by the figure each result shows.
+  const focus = priceFocusConditions(params);
   const nameOrder = [sql`${schools.name} asc`, sql`${schools.id} asc`];
   const orderBy = priceSortCurrency
     ? [
@@ -398,6 +486,7 @@ function buildOrderBy(params: SchoolSearchQuery): SQL[] {
            where ${eq(courses.schoolId, schools.id)}
              and ${eq(courses.status, PUBLISHED)}
              and ${eq(courses.priceCurrency, priceSortCurrency)}
+             ${focus.length > 0 ? sql`and ${and(...focus)}` : sql``}
         ) ${params.sort === "price_asc" ? sql`asc` : sql`desc`} nulls last`,
         ...nameOrder,
       ]
@@ -407,16 +496,20 @@ function buildOrderBy(params: SchoolSearchQuery): SQL[] {
 }
 
 /**
- * Lowest published price per currency, for a page of schools.
+ * Lowest published price per currency and unit, for a page of schools.
  *
  * Deliberately a SECOND query rather than a join onto the main one. Grouping
  * by currency in the main query multiplies the school row by the number of
  * currencies it teaches in, so a school pricing in GBP and SAR came back
  * twice and was counted twice. Grouping here instead keeps one row per school
  * with several price entries hanging off it.
+ *
+ * `focus` limits the lines to the unit (and bounded prices) the query is
+ * about; absent, they cover every published course.
  */
 async function fetchPricesBySchool(
   schoolIds: string[],
+  focus: SQL[] = [],
 ): Promise<Map<string, SchoolPriceEntry[]>> {
   const pricesBySchool = new Map<string, SchoolPriceEntry[]>();
   if (schoolIds.length === 0) return pricesBySchool;
@@ -425,20 +518,26 @@ async function fetchPricesBySchool(
     .select({
       schoolId: courses.schoolId,
       currency: courses.priceCurrency,
+      unit: courses.priceUnit,
       lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(
         Number,
       ),
     })
     .from(courses)
     .where(
-      and(eq(courses.status, PUBLISHED), inArray(courses.schoolId, schoolIds)),
+      and(
+        eq(courses.status, PUBLISHED),
+        inArray(courses.schoolId, schoolIds),
+        ...focus,
+      ),
     )
-    .groupBy(courses.schoolId, courses.priceCurrency);
+    .groupBy(courses.schoolId, courses.priceCurrency, courses.priceUnit);
 
   for (const row of priceRows) {
     const list = pricesBySchool.get(row.schoolId) ?? [];
     list.push({
       currency: row.currency,
+      unit: row.unit,
       lowestPriceMinor: row.lowestPriceMinor,
     });
     pricesBySchool.set(row.schoolId, list);
@@ -543,6 +642,7 @@ async function selectSchoolResults(
   where: SQL | undefined,
   orderBy: SQL[],
   page: { limit: number; offset: number },
+  priceFocus: SQL[] = [],
 ): Promise<SchoolSearchResult[]> {
   // Data: exactly one row per school. No join fan-out onto courses — the
   // published-course count lives in a correlated subquery.
@@ -584,7 +684,7 @@ async function selectSchoolResults(
   // by currency and are never combined across currencies.
   const schoolIds = schoolRows.map((r) => r.id);
   const [pricesBySchool, derivedBySchool] = await Promise.all([
-    fetchPricesBySchool(schoolIds),
+    fetchPricesBySchool(schoolIds, priceFocus),
     fetchCourseSummariesBySchool(schoolIds),
   ]);
 
@@ -608,10 +708,8 @@ async function selectSchoolResults(
       // so a card can never render an image a screen reader cannot describe.
       coverImageUrl: row.coverImageUrl,
       coverImageAlt: row.coverImageAlt,
-      // Sorted by currency code so output is deterministic.
-      prices: (pricesBySchool.get(row.id) ?? []).sort((a, b) =>
-        a.currency.localeCompare(b.currency),
-      ),
+      // Sorted by currency code, then unit, so output is deterministic.
+      prices: (pricesBySchool.get(row.id) ?? []).sort(comparePriceEntries),
       activeCourseCount: row.activeCourseCount,
     } satisfies SchoolSearchResult;
   });
@@ -807,10 +905,12 @@ export class SchoolSearchService {
       };
     }
 
-    const data = await selectSchoolResults(whereClause, orderBy, {
-      limit: pageSize,
-      offset,
-    });
+    const data = await selectSchoolResults(
+      whereClause,
+      orderBy,
+      { limit: pageSize, offset },
+      priceFocusConditions(parsed),
+    );
 
     return {
       data,
@@ -907,9 +1007,9 @@ export class SchoolSearchService {
       coverImageUrl: school.coverImageUrl,
       coverImageAlt: school.coverImageAlt,
       // Derived from the courses already fetched above — no second query, and
-      // the same rule as search: one entry per currency, never a comparison
-      // between them.
-      prices: lowestPerCurrency(courseResults),
+      // the same rule as search: one entry per currency and unit, never a
+      // comparison between them.
+      prices: lowestPerCurrencyAndUnit(courseResults),
       // Each select lists exactly the fields of its DTO, so there is no
       // `.map()` renaming anything; `satisfies` at each select keeps the
       // guarantee: if a column is dropped from the query or added to the DTO,
