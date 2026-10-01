@@ -232,6 +232,20 @@ export interface SchoolDetailResult {
    * per component.
    */
   prices: SchoolPriceEntry[];
+  /** Distinct course types among published courses, in `COURSE_TYPES` order. */
+  courseTypes: CourseType[];
+  /** As on `SchoolSearchResult`: the same rule, built by the same helper. */
+  lessonsPerWeek: { min: number; max: number } | null;
+  /** As on `SchoolSearchResult`. Null is "open to all levels". */
+  minEntryLevel: CefrLevel | null;
+  /** As on `SchoolSearchResult`. Null is "no age limit overall". */
+  ageRange: { min: number | null; max: number | null } | null;
+  /**
+   * As on `SchoolSearchResult`, except that it is null when the school has
+   * no published course at all (a search result always has one; a school page
+   * can be opened for a school that has none yet).
+   */
+  weeks: { min: number; max: number | null } | null;
   /** Gallery, already sorted by `position` ascending. */
   images: SchoolImage[];
   courses: CourseSummary[];

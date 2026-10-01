@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
 import { Icon } from "./icon";
@@ -25,13 +26,22 @@ export interface BreadcrumbItem {
 export function Breadcrumbs({
   items,
   locale,
+  tone = "default",
 }: {
   items: readonly BreadcrumbItem[];
   locale: Locale;
+  /** `band` is for a trail on an ink band. */
+  tone?: "default" | "band";
 }) {
+  const band = tone === "band";
   return (
     <nav aria-label={NAV_LABEL[locale]}>
-      <ol className="text-ink-muted flex flex-wrap items-center gap-x-1 text-sm">
+      <ol
+        className={cn(
+          "flex flex-wrap items-center gap-x-1 text-sm",
+          band ? "text-band-muted" : "text-ink-muted",
+        )}
+      >
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           return (
@@ -40,14 +50,20 @@ export function Breadcrumbs({
                 {isLast || !item.href ? (
                   <span
                     aria-current={isLast ? "page" : undefined}
-                    className="text-ink py-2 font-medium"
+                    className={cn(
+                      "py-2 font-medium",
+                      band ? "text-band-ink" : "text-ink",
+                    )}
                   >
                     {item.label}
                   </span>
                 ) : (
                   <Link
                     href={item.href}
-                    className="hover:text-ink py-2 underline-offset-4 hover:underline pointer-coarse:py-3"
+                    className={cn(
+                      "py-2 underline-offset-4 hover:underline pointer-coarse:py-3",
+                      band ? "hover:text-band-ink" : "hover:text-ink",
+                    )}
                   >
                     {item.label}
                   </Link>

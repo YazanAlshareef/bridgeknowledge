@@ -902,8 +902,10 @@ test.describe("school search", () => {
     // Every card used to link to a page that did not exist.
     await expect(page).toHaveURL(/\/schools\/[a-z0-9-]+$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // The band says the accreditations are the school's own claim (W5
+    // reworded "Accreditations reported by the school" to this one clause).
     await expect(
-      page.getByText(/accreditations reported by the school/i).first(),
+      page.locator("header").getByText("Reported by the school:"),
     ).toBeVisible();
   });
 

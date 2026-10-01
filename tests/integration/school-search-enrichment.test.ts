@@ -42,6 +42,7 @@ const ids = {
   levelMix: randomUUID(),
   duration: randomUUID(),
   detail: randomUUID(),
+  detailEmpty: randomUUID(),
   other: randomUUID(),
   unpublished: randomUUID(),
   accPublished: randomUUID(),
@@ -132,6 +133,7 @@ beforeAll(async () => {
       school(ids.levelMix, "level-mix"),
       school(ids.duration, "duration"),
       school(ids.detail, "detail"),
+      school(ids.detailEmpty, "detail-empty"),
       school(ids.other, "other"),
       school(ids.unpublished, "unpublished", "draft"),
     ]);
@@ -235,6 +237,13 @@ beforeAll(async () => {
       course(ids.detail, "gamma-draft", {
         name: "Gamma Draft",
         status: "draft",
+      }),
+      // A school whose only course is a draft: a page can still be opened.
+      course(ids.detailEmpty, "only-draft", {
+        status: "draft",
+        courseType: "business_english",
+        lessonsPerWeek: 12,
+        minAge: 10,
       }),
       course(ids.other, "elsewhere", { name: "Elsewhere Course" }),
       course(ids.unpublished, "hidden", { name: "Hidden Course" }),
@@ -344,6 +353,74 @@ describe("result enrichment", () => {
     for (const school of result.data) {
       for (const key of keys) expect(school).toHaveProperty(key);
     }
+  });
+});
+
+describe("getBySlug enrichment", () => {
+  it("carries the same derived fields a search result does, for every school", async () => {
+    // One definition: the page and its card are built by the same helper, so
+    // they must agree for the schools that exercise every rule.
+    for (const slug of ["derived", "open", "detail"]) {
+      const [card] = (
+        await service.search(actor, { country: COUNTRY, name: slug })
+      ).data.filter((s) => s.slug === slug);
+      const page = await service.getBySlug(actor, slug);
+      expect(page.courseTypes).toEqual(card!.courseTypes);
+      expect(page.lessonsPerWeek).toEqual(card!.lessonsPerWeek);
+      expect(page.minEntryLevel).toEqual(card!.minEntryLevel);
+      expect(page.ageRange).toEqual(card!.ageRange);
+      expect(page.weeks).toEqual(card!.weeks);
+    }
+  });
+
+  it("derives from PUBLISHED courses only, in canonical order", async () => {
+    const page = await service.getBySlug(actor, "derived");
+    // The draft business course and its 40 lessons, age 10+ and open-ended
+    // length change nothing.
+    expect(page.courseTypes).toEqual(["general_english", "ielts_preparation"]);
+    expect(page.lessonsPerWeek).toEqual({ min: 15, max: 25 });
+    expect(page.minEntryLevel).toBe("A2");
+    expect(page.ageRange).toEqual({ min: 16, max: 30 });
+    expect(page.weeks).toEqual({ min: 2, max: 24 });
+    expect(page.courses.map((c) => c.slug).sort()).toEqual([
+      "general",
+      "ielts",
+    ]);
+  });
+
+  it("is null / open when any published course is unrestricted", async () => {
+    const page = await service.getBySlug(actor, "open");
+    expect(page.lessonsPerWeek).toBeNull();
+    expect(page.minEntryLevel).toBeNull();
+    expect(page.ageRange).toBeNull();
+    expect(page.weeks).toEqual({ min: 4, max: null });
+  });
+
+  it("keeps the unit-carrying price lines beside the derived fields", async () => {
+    const page = await service.getBySlug(actor, "detail");
+    expect(page.prices).toEqual([
+      { currency: "GBP", unit: "per_week", lowestPriceMinor: 25000 },
+      { currency: "SAR", unit: "per_course", lowestPriceMinor: 90000 },
+    ]);
+    // Alpha leaves the maximum age open, beta sets nothing at all.
+    expect(page.ageRange).toBeNull();
+    expect(page.minEntryLevel).toBeNull();
+    expect(page.courseTypes).toEqual(["general_english", "ielts_preparation"]);
+  });
+
+  it("describes a school with no published course as empty, not as open", async () => {
+    const page = await service.getBySlug(actor, "detail-empty");
+    expect(page.courses).toEqual([]);
+    expect(page.prices).toEqual([]);
+    expect(page.courseTypes).toEqual([]);
+    expect(page.lessonsPerWeek).toBeNull();
+    expect(page.minEntryLevel).toBeNull();
+    expect(page.ageRange).toBeNull();
+    expect(page.weeks).toBeNull();
+  });
+
+  it("is still 404 for a draft school", async () => {
+    await expectNotFound(service.getBySlug(actor, "unpublished"));
   });
 });
 

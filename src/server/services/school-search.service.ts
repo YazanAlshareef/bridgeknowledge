@@ -973,10 +973,16 @@ export class SchoolSearchService {
       throw notFound(`School "${slug}" not found`);
     }
 
-    const [courseResults, accommodationResults] = await Promise.all([
-      selectPublishedCourses(school.id),
-      selectPublishedAccommodations(school.id),
-    ]);
+    const [courseResults, accommodationResults, derivedBySchool] =
+      await Promise.all([
+        selectPublishedCourses(school.id),
+        selectPublishedAccommodations(school.id),
+        // The SAME query that builds these fields for a search result, so a
+        // school's page and its card cannot disagree about what "minimum
+        // level" or "ages" mean.
+        fetchCourseSummariesBySchool([school.id]),
+      ]);
+    const derived = derivedBySchool.get(school.id);
 
     // Gallery, ordered for display. `position` is deliberately not unique per
     // school (reordering would be impossible if it were), so `id` breaks ties
@@ -1010,6 +1016,14 @@ export class SchoolSearchService {
       // the same rule as search: one entry per currency and unit, never a
       // comparison between them.
       prices: lowestPerCurrencyAndUnit(courseResults),
+      // A school with no published course has nothing to summarise: no types,
+      // no limits, and no length. (`minEntryLevel: null` there is not "open to
+      // all levels"; the page has no courses to describe.)
+      courseTypes: derived?.courseTypes ?? [],
+      lessonsPerWeek: derived?.lessonsPerWeek ?? null,
+      minEntryLevel: derived?.minEntryLevel ?? null,
+      ageRange: derived?.ageRange ?? null,
+      weeks: derived?.weeks ?? null,
       // Each select lists exactly the fields of its DTO, so there is no
       // `.map()` renaming anything; `satisfies` at each select keeps the
       // guarantee: if a column is dropped from the query or added to the DTO,

@@ -418,6 +418,27 @@ every price the UI sends carries `priceUnit=per_week`. A plain form post sends
 the boxes as `minPriceMajor` / `maxPriceMajor`; the page converts them and
 redirects to the clean address.
 
+A school's page (W5, `/schools/[slug]`) is built from: `SchoolDetailHeader`
+(an ink band: breadcrumb, name, middot meta line, "Reported by the school:",
+the save button, and under a hairline a `FactList` of the price lines and the
+facts `schoolFacts` derives, the same helper the card uses), `AnchorTabs`
+(sticky at `top-16`, one tab per section that has content), `SchoolSection`
+(a real `<section>` named by its `h2`), `SchoolGallery` (client: 3:2 crops, real
+alt, thumbnails that are links) or, with no photograph, a `CityCard`
+`variant="banner"`, `OverviewContent`, `CourseList` of `CourseCard`s (grouped by
+type above six), `AccommodationList` of `AccommodationCard`s, `AboutContent`,
+`StartApplicationPanel` (a sticky column from `lg`) and `SchoolActionBar` (the
+phone's bar). `ApplySelectionProvider` (client context) is what lets the
+"Select" buttons on the cards fill the panel in. Copy is in `school-copy.ts`;
+the pure rules (sections, gallery fallback, grouping, bar price, safe website
+URL) are in `school-sections.ts`. `FactList`, `PriceTag`, `MetaLine`,
+`Breadcrumbs` and `SaveSchoolButton` take a `tone="band"` / `onBand` for use on
+an ink band (`cn` does not resolve class conflicts, so a band colour cannot be
+passed as a `className` override). Sections carry no `scroll-mt`: the page's
+`scroll-padding-top` already clears the header and strip, and a margin would
+stack with it. `AnchorTabsSpy` marks the last section whose top has passed the
+line under the strip, and the last section at the bottom of the page.
+
 `src/components/auth/` — `AuthForm` (shared shape for register/login; never
 sees a session token, since the server sets an httpOnly cookie).
 

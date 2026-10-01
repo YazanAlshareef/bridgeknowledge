@@ -153,23 +153,38 @@ export function Tabs({
 }
 
 /**
- * Scroll-spy for AnchorTabs: marks the link of the section nearest the top of
- * the viewport with `aria-current="true"`. It renders nothing; it finds its
- * own `<nav>` and sets the attribute directly, so the links stay
- * server-rendered and work without it. Without IntersectionObserver (or
- * without JavaScript) the links simply carry no current marker.
+ * Scroll-spy for AnchorTabs: marks the link of the section being read with
+ * `aria-current="true"`. It renders nothing; it finds its own `<nav>` and sets
+ * the attribute directly, so the links stay server-rendered and work without
+ * it. Without JavaScript the links simply carry no current marker.
+ *
+ * The section being read is the last one whose top has passed a line just
+ * below the sticky strip. At the very bottom of the page the last section is
+ * current even when it is too short to reach that line (the page cannot scroll
+ * further), so the final tab is reachable. Above the first section nothing is
+ * current. Work is batched to one pass per frame.
  */
 export function AnchorTabsSpy({ ids }: { ids: readonly string[] }) {
   const marker = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const nav = marker.current?.closest("nav");
-    if (!nav || typeof IntersectionObserver === "undefined") return;
+    if (!nav) return;
 
-    const visible = new Set<string>();
+    let frame = 0;
     const apply = () => {
-      // The first section, in page order, that is in the reading band.
-      const current = ids.find((id) => visible.has(id));
+      frame = 0;
+      const line = nav.getBoundingClientRect().bottom + 24;
+      const root = document.documentElement;
+      const atBottom =
+        window.scrollY + window.innerHeight >= root.scrollHeight - 2;
+      let current: string | undefined;
+      for (const id of ids) {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= line)
+          current = id;
+      }
+      if (atBottom && window.scrollY > 0) current = ids[ids.length - 1];
       for (const link of nav.querySelectorAll<HTMLAnchorElement>("a")) {
         const isCurrent =
           current !== undefined && link.getAttribute("href") === `#${current}`;
@@ -177,24 +192,18 @@ export function AnchorTabsSpy({ ids }: { ids: readonly string[] }) {
         else link.removeAttribute("aria-current");
       }
     };
+    const schedule = () => {
+      if (frame === 0) frame = requestAnimationFrame(apply);
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
-        }
-        apply();
-      },
-      // A band across the upper part of the viewport.
-      { rootMargin: "-15% 0px -70% 0px" },
-    );
-
-    for (const id of ids) {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    }
-    return () => observer.disconnect();
+    apply();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    };
   }, [ids]);
 
   return <span ref={marker} hidden />;

@@ -32,6 +32,7 @@ export function AnchorTabs({
   label,
   spy = true,
   offset = "top-0",
+  contained = false,
   className,
 }: {
   items: readonly AnchorTab[];
@@ -39,6 +40,11 @@ export function AnchorTabs({
   label: string;
   spy?: boolean;
   offset?: string;
+  /**
+   * Line the first label up with the page's `Container` (same max width and
+   * gutter) instead of the viewport edge. The strip's rule stays full width.
+   */
+  contained?: boolean;
   className?: string;
 }) {
   return (
@@ -50,21 +56,23 @@ export function AnchorTabs({
         className,
       )}
     >
-      {/* scroll-px-4: a link focused with Tab is scrolled clear of the strip's
-          edge. Without it Chrome treats a link with 2px showing as visible
-          and leaves it hidden. */}
-      <ul className="flex scroll-px-4 [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden">
-        {items.map((item) => (
-          <li key={item.id} className="shrink-0">
-            <a
-              href={`#${item.id}`}
-              className="text-ink-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink ease-standard inline-flex h-11 items-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-120"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div className={cn(contained && "mx-auto w-full max-w-6xl px-1 sm:px-3")}>
+        {/* scroll-px-4: a link focused with Tab is scrolled clear of the strip's
+            edge. Without it Chrome treats a link with 2px showing as visible
+            and leaves it hidden. */}
+        <ul className="flex scroll-px-4 [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden">
+          {items.map((item) => (
+            <li key={item.id} className="shrink-0">
+              <a
+                href={`#${item.id}`}
+                className="text-ink-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink ease-standard inline-flex h-11 items-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-120"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
       {spy && <AnchorTabsSpy ids={items.map((item) => item.id)} />}
     </nav>
   );

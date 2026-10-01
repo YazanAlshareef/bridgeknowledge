@@ -1,16 +1,30 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
+import { Icon } from "@/components/ui/icon";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { formatMoney } from "@/lib/format-money";
 import type { Locale } from "@/lib/locale";
 import type {
   AccommodationSummary,
   CourseSummary,
 } from "@/server/services/school-search.types";
-import { FIELD_CLASS } from "@/components/ui/field";
+
+import { useApplySelection } from "./apply-selection";
+import { priceUnitLabel } from "./catalog-labels";
+import { applicationErrorMessage, SCHOOL_COPY } from "./school-copy";
+
+/**
+ * A school's own name inside an option's text. It is usually English in an
+ * Arabic list, and a first-strong isolate keeps its punctuation and the price
+ * after it from being reordered around it.
+ */
+const isolate = (text: string) => `\u2068${text}\u2069`;
 
 export interface StartApplicationPanelProps {
   schoolSlug: string;
@@ -35,8 +49,15 @@ export interface StartApplicationPanelProps {
  * Choose a course, optionally an accommodation, and start an application.
  *
  * The quote is captured server-side at the moment of submission, in the
- * course's own currency — this panel only tells the service which course was
- * picked; it never sends a price. See `ApplicationService.create`.
+ * course's own currency; this panel only tells the service which course was
+ * picked and never sends a price. See `ApplicationService.create`.
+ *
+ * The chosen course and accommodation live in `ApplySelectionProvider`, so the
+ * "Select" buttons on the course and accommodation cards fill this form in.
+ * Accommodation is paid to the school and is NOT part of the quote the service
+ * captures, and the form says so beside the field.
+ *
+ * W6 rebuilds this into the course page and an apply sheet.
  */
 export function StartApplicationPanel({
   schoolSlug,
@@ -46,11 +67,11 @@ export function StartApplicationPanel({
   linkedStudents = [],
   locale = "en",
 }: StartApplicationPanelProps) {
+  const copy = SCHOOL_COPY[locale].apply;
   const signedIn = viewer !== "anonymous";
   const router = useRouter();
-  const isAr = locale === "ar";
-  const [courseId, setCourseId] = useState(courses[0]?.id ?? "");
-  const [accommodationId, setAccommodationId] = useState("");
+  const { courseId, selectCourse, accommodationId, setAccommodationId } =
+    useApplySelection();
   // "" means a parent applying for themselves. An agent always applies for
   // someone, so it starts on its first linked student.
   const [applyFor, setApplyFor] = useState(
@@ -59,17 +80,32 @@ export function StartApplicationPanel({
   // An agent with nobody to apply for gets an explanation, not a button.
   const agentWithoutStudents =
     viewer === "agent" && linkedStudents.length === 0;
+  const selectedCourse = courses.find((c) => c.id === courseId) ?? courses[0];
   const [durationWeeks, setDurationWeeks] = useState(
-    String(courses[0]?.minWeeks ?? 2),
+    String(selectedCourse?.minWeeks ?? 2),
   );
+  // Choosing a different course (here, or from a card) starts its duration at
+  // that course's shortest. Adjusted during render, not in an effect, so no
+  // frame shows the old course's weeks.
+  const [durationFor, setDurationFor] = useState(selectedCourse?.id);
+  if (selectedCourse && durationFor !== selectedCourse.id) {
+    setDurationFor(selectedCourse.id);
+    setDurationWeeks(String(selectedCourse.minWeeks));
+  }
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // False until the page is interactive. Exposed as `data-hydrated` so a test
+  // can tell that a choice made now will not be reset by hydration.
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
-  if (courses.length === 0) return null;
-
-  const selectedCourse = courses.find((c) => c.id === courseId);
+  if (courses.length === 0 || !selectedCourse) return null;
 
   async function onSubmit() {
+    if (pending) return;
     if (!signedIn) {
       router.push(`/login?next=/schools/${schoolSlug}`);
       return;
@@ -83,189 +119,156 @@ export function StartApplicationPanel({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          courseId,
+          courseId: selectedCourse!.id,
           ...(accommodationId ? { accommodationId } : {}),
           ...(applyFor ? { studentUserId: applyFor } : {}),
           durationWeeks: Number(durationWeeks) || undefined,
         }),
       });
 
-      const payload = await response.json();
-      if (!response.ok) {
-        setError(payload?.error?.message ?? "Could not start the application.");
+      const payload = (await response.json().catch(() => null)) as {
+        data?: { id: string };
+        error?: { code?: unknown; message?: unknown };
+      } | null;
+      if (!response.ok || !payload?.data?.id) {
+        setError(applicationErrorMessage(locale, payload?.error));
         setPending(false);
         return;
       }
 
       router.push(`/applications/${payload.data.id}`);
     } catch {
-      setError("Could not reach the server. Check your connection.");
+      setError(SCHOOL_COPY[locale].errors.network);
       setPending(false);
     }
   }
 
+  const weeksHint = copy.durationHint(
+    selectedCourse.minWeeks,
+    selectedCourse.maxWeeks,
+  );
+
   return (
     <section
+      id="apply"
       aria-labelledby="apply-heading"
-      className="border-border-subtle bg-surface-raised rounded-token-lg border p-5 sm:p-6"
+      data-hydrated={hydrated}
+      className="border-line bg-surface rounded-card border p-5"
     >
-      <h2 id="apply-heading" className="text-ink text-lg font-semibold">
-        {isAr ? "ابدأ طلبك" : "Start an application"}
-      </h2>
-
-      {error && (
-        <p
-          role="alert"
-          className="rounded-token border-danger/30 bg-danger/10 text-danger mt-3 border px-3 py-2 text-sm"
-        >
-          {error}
-        </p>
+      <Heading level={2} size="h3" id="apply-heading">
+        {copy.heading}
+      </Heading>
+      {viewer !== "other" && !agentWithoutStudents && (
+        <p className="text-ink-muted mt-1 text-sm">{copy.lead}</p>
       )}
 
-      {linkedStudents.length > 0 && (
-        <div className="mt-4">
-          <label
-            htmlFor="apply-for"
-            className="text-ink mb-1 block text-sm font-medium"
-          >
-            {isAr ? "التقديم عن" : "Applying for"}
-          </label>
-          <select
+      <div className="mt-5 space-y-4">
+        {linkedStudents.length > 0 && (
+          <Select
             id="apply-for"
+            label={copy.applyingFor}
             value={applyFor}
             onChange={(event) => setApplyFor(event.target.value)}
-            className={FIELD_CLASS}
           >
-            {viewer !== "agent" && (
-              <option value="">{isAr ? "نفسي" : "Myself"}</option>
-            )}
+            {viewer !== "agent" && <option value="">{copy.myself}</option>}
             {linkedStudents.map((student) => (
               <option key={student.id} value={student.id}>
                 {student.name}
               </option>
             ))}
-          </select>
-        </div>
-      )}
+          </Select>
+        )}
 
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="apply-course"
-            className="text-ink mb-1 block text-sm font-medium"
-          >
-            {isAr ? "الدورة" : "Course"}
-          </label>
-          <select
-            id="apply-course"
-            value={courseId}
-            onChange={(e) => {
-              setCourseId(e.target.value);
-              const course = courses.find((c) => c.id === e.target.value);
-              if (course) setDurationWeeks(String(course.minWeeks));
-            }}
-            className={FIELD_CLASS}
-          >
-            {courses.map((course) => (
-              <option key={course.id} value={course.id}>
-                {course.name} —{" "}
-                {formatMoney(
-                  course.priceAmountMinor,
-                  course.priceCurrency,
-                  locale,
-                )}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="apply-course"
+          label={copy.course}
+          value={selectedCourse.id}
+          onChange={(event) => selectCourse(event.target.value)}
+        >
+          {courses.map((course) => (
+            <option key={course.id} value={course.id}>
+              {`${isolate(course.name)}, ${formatMoney(
+                course.priceAmountMinor,
+                course.priceCurrency,
+                locale,
+              )} ${priceUnitLabel(course.priceUnit, locale === "ar")}`}
+            </option>
+          ))}
+        </Select>
 
-        <div>
-          <label
-            htmlFor="apply-duration"
-            className="text-ink mb-1 block text-sm font-medium"
-          >
-            {isAr ? "المدة (أسابيع)" : "Duration (weeks)"}
-          </label>
-          <input
-            id="apply-duration"
-            type="number"
-            min={selectedCourse?.minWeeks ?? 1}
-            max={selectedCourse?.maxWeeks ?? undefined}
-            value={durationWeeks}
-            onChange={(e) => setDurationWeeks(e.target.value)}
-            className={FIELD_CLASS}
-          />
-        </div>
+        <Input
+          id="apply-duration"
+          type="number"
+          inputMode="numeric"
+          label={copy.duration}
+          hint={weeksHint}
+          min={selectedCourse.minWeeks}
+          max={selectedCourse.maxWeeks ?? undefined}
+          value={durationWeeks}
+          onChange={(event) => setDurationWeeks(event.target.value)}
+        />
 
         {accommodations.length > 0 && (
-          <div className="sm:col-span-2">
-            <label
-              htmlFor="apply-accommodation"
-              className="text-ink mb-1 block text-sm font-medium"
-            >
-              {isAr ? "السكن (اختياري)" : "Accommodation (optional)"}
-            </label>
-            <select
-              id="apply-accommodation"
-              value={accommodationId}
-              onChange={(e) => setAccommodationId(e.target.value)}
-              className={FIELD_CLASS}
-            >
-              <option value="">
-                {isAr ? "بدون سكن الآن" : "No accommodation for now"}
+          <Select
+            id="apply-accommodation"
+            label={copy.accommodation}
+            hint={copy.accommodationHint}
+            value={accommodationId}
+            onChange={(event) => setAccommodationId(event.target.value)}
+          >
+            <option value="">{copy.noAccommodation}</option>
+            {accommodations.map((accommodation) => (
+              <option key={accommodation.id} value={accommodation.id}>
+                {`${isolate(accommodation.name)}, ${formatMoney(
+                  accommodation.priceAmountMinor,
+                  accommodation.priceCurrency,
+                  locale,
+                )} ${priceUnitLabel(accommodation.priceUnit, locale === "ar")}`}
               </option>
-              {accommodations.map((accommodation) => (
-                <option key={accommodation.id} value={accommodation.id}>
-                  {accommodation.name} —{" "}
-                  {formatMoney(
-                    accommodation.priceAmountMinor,
-                    accommodation.priceCurrency,
-                    locale,
-                  )}
-                </option>
-              ))}
-            </select>
-          </div>
+            ))}
+          </Select>
         )}
       </div>
 
       {viewer === "other" ? (
-        <p className="border-border-subtle bg-surface-muted text-ink rounded-token mt-4 border p-3 text-sm">
-          {isAr
-            ? "بدء الطلب متاح لحسابات الطلاب وأولياء الأمور والمستشارين والوكالات. حسابات المعاهد ما تقدر تقدّم من هنا."
-            : "Only a student, a parent, or a counsellor or agency can start an application. School accounts can't apply from here."}
+        <p className="bg-surface-sunken text-ink rounded-control mt-5 p-3 text-sm">
+          {copy.otherRole}
         </p>
       ) : agentWithoutStudents ? (
-        <p className="border-border-subtle bg-surface-muted text-ink rounded-token mt-4 border p-3 text-sm">
-          {isAr
-            ? "عشان تقدّم عن طالب، اطلب منه من لوحتك يسمح لك تمثّله، وبعد ما يوافق ارجع هنا."
-            : "To apply for a student, ask them to let you represent them from your dashboard. Once they accept, come back here."}
+        <p className="bg-surface-sunken text-ink rounded-control mt-5 p-3 text-sm">
+          {copy.agentNoStudents}
         </p>
       ) : (
-        <Button
-          onClick={onSubmit}
-          disabled={pending}
-          className="mt-4 w-full sm:w-auto"
-        >
-          {pending
-            ? isAr
-              ? "جاري الإرسال…"
-              : "Starting…"
-            : signedIn
-              ? isAr
-                ? "بدء الطلب"
-                : "Start application"
-              : isAr
-                ? "سجّل الدخول للبدء"
-                : "Sign in to start"}
-        </Button>
+        <>
+          {error && (
+            <p
+              role="alert"
+              className="border-danger bg-danger-subtle text-ink rounded-control mt-5 flex items-start gap-2 border px-3 py-2 text-sm"
+            >
+              <Icon
+                name="alert-triangle"
+                size={16}
+                className="text-danger mt-0.5 shrink-0"
+              />
+              <span>{error}</span>
+            </p>
+          )}
+          <Button
+            onClick={onSubmit}
+            loading={pending}
+            size="lg"
+            className="mt-5 w-full"
+          >
+            {pending
+              ? copy.starting
+              : signedIn
+                ? copy.start
+                : copy.signInToStart}
+          </Button>
+        </>
       )}
 
-      <p className="text-ink-muted mt-3 text-sm">
-        {isAr
-          ? "السعر اللي تشوفه ينحفظ وقت تقديم طلبك، وأي تغيير بعدها في الأسعار ما يأثر عليه."
-          : "The price shown is locked in at the moment you submit — a later catalogue change never alters it."}
-      </p>
+      <p className="text-ink-muted mt-3 text-sm">{copy.priceLocked}</p>
     </section>
   );
 }

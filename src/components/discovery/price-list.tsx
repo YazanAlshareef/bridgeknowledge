@@ -4,8 +4,14 @@ import { type Locale } from "@/lib/locale";
 import type { PriceUnit } from "@/server/domain/enums";
 import type { SchoolPriceEntry } from "@/server/services/school-search.types";
 
-/** An entry's unit as the PriceTag says it: "/ week", "per course", "per night". */
-export function priceTagUnit(unit: PriceUnit): PriceTagUnit {
+/**
+ * An entry's unit as the PriceTag says it: "/ week", "per course", "per night".
+ * A course or accommodation row types its unit loosely (`string`); a value
+ * outside the enum gets no unit rather than a wrong one.
+ */
+export function priceTagUnit(
+  unit: PriceUnit | string,
+): PriceTagUnit | undefined {
   switch (unit) {
     case "per_week":
       return "week";
@@ -13,6 +19,8 @@ export function priceTagUnit(unit: PriceUnit): PriceTagUnit {
       return "course";
     case "per_night":
       return "night";
+    default:
+      return undefined;
   }
 }
 

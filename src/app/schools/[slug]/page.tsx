@@ -1,17 +1,30 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { cache } from "react";
 
+import { AccommodationList } from "@/components/discovery/AccommodationList";
+import { ApplySelectionProvider } from "@/components/discovery/apply-selection";
+import { CourseList } from "@/components/discovery/CourseList";
+import { SchoolDetailHeader } from "@/components/discovery/SchoolDetailHeader";
 import {
-  AccommodationList,
-  CourseList,
-  SaveSchoolButton,
-  SchoolDetailHeader,
-  StartApplicationPanel,
-} from "@/components/discovery";
+  AboutContent,
+  OverviewContent,
+  SchoolActionBar,
+} from "@/components/discovery/SchoolPageSections";
+import { SchoolGallery } from "@/components/discovery/SchoolGallery";
+import { SCHOOL_COPY } from "@/components/discovery/school-copy";
+import { localisedName } from "@/components/discovery/school-facts";
+import { SchoolSection } from "@/components/discovery/school-section";
+import {
+  galleryImages,
+  schoolSections,
+} from "@/components/discovery/school-sections";
+import { StartApplicationPanel } from "@/components/discovery/StartApplicationPanel";
+import { CityCard } from "@/components/ui/city-card";
 import { Container } from "@/components/ui/container";
+import { Icon } from "@/components/ui/icon";
+import { AnchorTabs } from "@/components/ui/tabs";
 import { currentActor } from "@/lib/current-actor";
-import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { anonymousActor } from "@/server/auth/context";
 import { AppError } from "@/server/errors";
@@ -20,29 +33,6 @@ import type { SchoolDetailResult } from "@/server/services/school-search.types";
 import { AgentLinksService } from "@/server/services/agent-links.service";
 import { GuardianshipService } from "@/server/services/guardianship.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
-
-const COPY = {
-  en: {
-    allSchools: "All schools",
-    breadcrumb: "Breadcrumb",
-    courses: "Courses",
-    accommodation: "Accommodation",
-    photos: "Photos",
-    notFound: "School not found",
-    disclaimer:
-      "Prices and course details are supplied by the school and may change. Bridge Knowledge is an independent platform: it does not verify accreditation claims, and it does not issue visas or government approvals.",
-  },
-  ar: {
-    allSchools: "كل المعاهد",
-    breadcrumb: "مسار التنقل",
-    courses: "الدورات",
-    accommodation: "السكن",
-    photos: "الصور",
-    notFound: "المعهد غير موجود",
-    disclaimer:
-      "الأسعار وتفاصيل الدورات يقدّمها المعهد نفسه وممكن تتغير. بريدج نولدج منصة مستقلة: ما تتحقق من الاعتمادات، وما تصدر تأشيرات ولا موافقات حكومية.",
-  },
-} satisfies Record<Locale, Record<string, string>>;
 
 /** Reads a live database on every request, so it must not be prerendered. */
 export const dynamic = "force-dynamic";
@@ -57,6 +47,14 @@ const agentLinks = new AgentLinksService();
 type Props = { params: Promise<{ slug: string }> };
 
 /**
+ * One read per request, shared by the page and its metadata (React's `cache`),
+ * so a school page costs one catalogue query, not two.
+ */
+const readSchool = cache((slug: string): Promise<SchoolDetailResult> =>
+  schoolSearch.getBySlug(anonymousActor, slug),
+);
+
+/**
  * `notFound()` rather than a 500 for an unknown or unpublished slug.
  *
  * A draft school and a slug that never existed return the SAME 404 on purpose.
@@ -65,7 +63,7 @@ type Props = { params: Promise<{ slug: string }> };
  */
 async function loadSchool(slug: string): Promise<SchoolDetailResult> {
   try {
-    return await schoolSearch.getBySlug(anonymousActor, slug);
+    return await readSchool(slug);
   } catch (caught) {
     if (caught instanceof AppError && caught.code === "not_found") notFound();
     throw caught;
@@ -74,18 +72,49 @@ async function loadSchool(slug: string): Promise<SchoolDetailResult> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const locale = await currentLocale();
+  const copy = SCHOOL_COPY[locale];
 
   try {
-    const school = await schoolSearch.getBySlug(anonymousActor, slug);
+    const school = await readSchool(slug);
+    const city = localisedName(locale, school.city.nameEn, school.city.nameAr);
+    const country = localisedName(
+      locale,
+      school.country.nameEn,
+      school.country.nameAr,
+    );
+    const title = copy.metaTitle(school.name, city);
+    // The school's own summary when it wrote one; otherwise what the
+    // catalogue really holds. Nothing here is invented.
+    const description =
+      school.summary ??
+      copy.metaDescription({
+        name: school.name,
+        city,
+        country,
+        courseCount: school.courses.length,
+      });
+    const [photo] = galleryImages(school);
+    const path = `/schools/${school.slug}`;
+
     return {
-      title: school.name,
-      description:
-        school.summary ??
-        `${school.name} in ${school.city.nameEn}, ${school.country.nameEn}.`,
+      title,
+      description,
+      // Resolved against `metadataBase` (the root layout), so it is absolute.
+      alternates: { canonical: path },
+      openGraph: {
+        type: "website",
+        title,
+        description,
+        url: path,
+        siteName: "Bridge Knowledge",
+        locale: locale === "ar" ? "ar_SA" : "en_GB",
+        ...(photo ? { images: [{ url: photo.url, alt: photo.alt }] } : {}),
+      },
     };
   } catch {
     // The page itself renders the 404; metadata must not throw on the way.
-    return { title: COPY[await currentLocale()].notFound };
+    return { title: copy.notFound };
   }
 }
 
@@ -93,7 +122,7 @@ export default async function SchoolDetailPage({ params }: Props) {
   const { slug } = await params;
   const school = await loadSchool(slug);
   const [actor, locale] = await Promise.all([currentActor(), currentLocale()]);
-  const copy = COPY[locale];
+  const copy = SCHOOL_COPY[locale];
   const signedIn = actor.kind === "user";
 
   // Only a signed-in visitor's own shortlist is ever read here — never
@@ -143,110 +172,137 @@ export default async function SchoolDetailPage({ params }: Props) {
         .map((entry) => entry.id)
     : [];
 
+  const sections = schoolSections(school);
+  const images = galleryImages(school);
+  const hasCourses = school.courses.length > 0;
+  const cityName = localisedName(
+    locale,
+    school.city.nameEn,
+    school.city.nameAr,
+  );
+  const countryName = localisedName(
+    locale,
+    school.country.nameEn,
+    school.country.nameAr,
+  );
+
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-      <Container className="py-8 sm:py-12">
-        <nav
-          aria-label={copy.breadcrumb}
-          className="mb-6 flex items-center justify-between gap-4"
-        >
-          <Link
-            href="/schools"
-            className="text-ink-muted hover:text-ink text-sm"
-          >
-            <span aria-hidden="true" className="inline-block rtl:rotate-180">
-              ←
-            </span>{" "}
-            {copy.allSchools}
-          </Link>
-          <SaveSchoolButton
-            schoolId={school.id}
-            schoolName={school.name}
-            signedIn={signedIn}
-            initiallySaved={savedItemIds.length > 0}
-            shortlistItemIds={savedItemIds}
-            returnTo={`/schools/${school.slug}`}
-            locale={locale}
-          />
-        </nav>
+      <SchoolDetailHeader
+        school={school}
+        locale={locale}
+        save={{
+          signedIn,
+          saved: savedItemIds.length > 0,
+          itemIds: savedItemIds,
+          returnTo: `/schools/${school.slug}`,
+        }}
+      />
 
-        <SchoolDetailHeader school={school} locale={locale} />
+      <AnchorTabs
+        label={copy.nav.label}
+        items={sections.map((id) => ({ id, label: copy.nav[id] }))}
+        offset="top-16"
+        contained
+      />
 
-        <div className="mt-10">
-          <StartApplicationPanel
-            schoolSlug={school.slug}
-            courses={school.courses}
-            accommodations={school.accommodations}
-            linkedStudents={linkedStudents}
-            viewer={
-              actor.kind !== "user"
-                ? "anonymous"
-                : actor.role === "student" || actor.role === "parent"
-                  ? "applicant"
-                  : actor.role === "agent"
-                    ? "agent"
-                    : "other"
-            }
-            locale={locale}
-          />
-        </div>
+      <ApplySelectionProvider firstCourseId={school.courses[0]?.id ?? ""}>
+        <Container className="grid gap-10 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+          <div className="min-w-0 space-y-12 sm:space-y-14">
+            {images.length > 0 ? (
+              <section id="photos" aria-labelledby="photos-heading">
+                <h2 id="photos-heading" className="sr-only">
+                  {copy.gallery.heading}
+                </h2>
+                <SchoolGallery images={images} locale={locale} />
+              </section>
+            ) : (
+              // No photograph yet: a labelled drawing of the city, never a
+              // grey placeholder box (D-0030).
+              <CityCard
+                variant="banner"
+                cityName={cityName ?? school.name}
+                countryName={countryName ?? ""}
+                locale={locale}
+                seed={school.city.slug}
+              />
+            )}
 
-        {/*
-          No heading here: `CourseList` and `AccommodationList` render their
-          own ("Available courses", with a count), and a page-level "Courses"
-          stacked directly above it said the same thing twice. The section is
-          labelled for assistive technology instead, so the landmark survives
-          without the visual duplication.
-        */}
-        <section aria-label={copy.courses} className="mt-10">
-          <CourseList courses={school.courses} locale={locale} />
-        </section>
+            <SchoolSection id="overview" title={copy.overview.heading}>
+              <OverviewContent school={school} locale={locale} />
+            </SchoolSection>
 
-        <section aria-label={copy.accommodation} className="mt-10">
-          <AccommodationList
-            accommodations={school.accommodations}
-            locale={locale}
-          />
-        </section>
+            {sections.includes("courses") && (
+              <SchoolSection
+                id="courses"
+                title={copy.courses.heading}
+                meta={copy.courses.count(school.courses.length)}
+              >
+                <CourseList
+                  courses={school.courses}
+                  locale={locale}
+                  selectable
+                />
+              </SchoolSection>
+            )}
 
-        {school.images.length > 0 && (
-          <section aria-labelledby="gallery-heading" className="mt-10">
-            <h3
-              id="gallery-heading"
-              className="text-ink text-base font-semibold"
-            >
-              {copy.photos}
-            </h3>
-            <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {school.images.map((image) => (
-                <li key={image.id}>
-                  <figure className="border-border-subtle bg-surface-muted rounded-token-lg overflow-hidden border">
-                    <div className="relative aspect-[4/3] w-full">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={image.url}
-                        alt={image.alt}
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover"
-                      />
-                    </div>
-                    {image.caption && (
-                      <figcaption className="text-ink-muted p-3 text-sm">
-                        <bdi>{image.caption}</bdi>
-                      </figcaption>
-                    )}
-                  </figure>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+            {sections.includes("accommodation") && (
+              <SchoolSection
+                id="accommodation"
+                title={copy.accommodation.heading}
+                meta={copy.accommodation.count(school.accommodations.length)}
+              >
+                <p className="bg-surface-sunken text-ink rounded-control flex items-start gap-2 p-3 text-sm">
+                  <Icon
+                    name="info"
+                    size={18}
+                    className="text-ink-muted mt-0.5 shrink-0"
+                  />
+                  <span>{copy.accommodation.note}</span>
+                </p>
+                <AccommodationList
+                  accommodations={school.accommodations}
+                  locale={locale}
+                  selectable={hasCourses}
+                />
+              </SchoolSection>
+            )}
 
-        <p className="border-border-subtle bg-surface-muted text-ink-muted rounded-token mt-12 border p-4 text-sm">
+            {sections.includes("about") && (
+              <SchoolSection id="about" title={copy.about.heading}>
+                <AboutContent school={school} locale={locale} />
+              </SchoolSection>
+            )}
+          </div>
+
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <StartApplicationPanel
+              schoolSlug={school.slug}
+              courses={school.courses}
+              accommodations={school.accommodations}
+              linkedStudents={linkedStudents}
+              viewer={
+                actor.kind !== "user"
+                  ? "anonymous"
+                  : actor.role === "student" || actor.role === "parent"
+                    ? "applicant"
+                    : actor.role === "agent"
+                      ? "agent"
+                      : "other"
+              }
+              locale={locale}
+            />
+          </div>
+        </Container>
+      </ApplySelectionProvider>
+
+      <Container className="pb-12">
+        <p className="bg-surface-sunken text-ink-muted rounded-card p-4 text-sm">
           {copy.disclaimer}
         </p>
       </Container>
+
+      {hasCourses && <SchoolActionBar prices={school.prices} locale={locale} />}
     </main>
   );
 }
