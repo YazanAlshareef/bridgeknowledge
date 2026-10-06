@@ -158,8 +158,8 @@ When reviewing another agent's work:
   `uniqueIndex()`.
 - **Tailwind v4 dropped the v3 `rounded-[--my-var]` shorthand.** It compiles
   silently to invalid CSS (`border-radius:--my-var`) rather than erroring. Use
-  the theme namespace instead: `--radius-token` in `@theme inline` generates
-  `rounded-token`. After adding a token, check the compiled CSS in `.next`
+  the theme namespace instead: `--radius-control` in `@theme inline` generates
+  `rounded-control`. After adding a token, check the compiled CSS in `.next`
   rather than assuming — nothing in lint, typecheck or the build catches it.
 - `src/server/db/schema/promotions.ts` and `applications.ts` import each other.
   This is safe only because Drizzle's `references(() => ...)` is lazy. Do not

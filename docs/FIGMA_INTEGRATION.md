@@ -193,7 +193,7 @@ components, no `lucide-react` / `heroicons` / similar dependency installed.
    can do directly (see the WebGL and motion decisions above).
 2. Size off the type scale (`h-4 w-4`, `h-5 w-5`, matching adjacent text),
    colour with `currentColor` so an icon inherits `text-ink` /
-   `text-primary` / `text-danger` rather than a baked-in fill — this is what
+   `text-accent` / `text-danger` rather than a baked-in fill — this is what
    lets one icon set work in both colour schemes with zero per-icon dark
    variants.
 3. **No emoji as icons** — the `bridge-design` skill names this explicitly
