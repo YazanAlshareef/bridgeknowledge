@@ -393,6 +393,9 @@ Done in W7b (restyle and re-structure; no service, route or contract change):
 - Not done here, by instruction: removing the legacy token aliases (a separate
   W7c step after W7a and W7b merge, with its own decision record). Nothing W7b
   touched uses a legacy name.
+- W7c (D-0032): the legacy token aliases are removed and a unit test guards
+  `src/`. Nothing was deferred. (Older unit tests still quote the removed names
+  in `not.toMatch` assertions; that is deliberate and outside `src/`.)
 
 Follow-ups and honest limits:
 

@@ -52,12 +52,14 @@ The current utilities:
   `ease-emphasised`.
 - Type: `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-eyebrow`.
 
-**Legacy aliases.** `bg-surface-muted`, `bg-surface-raised`,
-`border-border-subtle`, `text-ink-inverted`, `bg-primary` / `text-primary`,
-`bg-primary-hover`, `bg-primary-subtle`, `rounded-token` and
-`rounded-token-lg` still work and map onto the new tokens, so pages not yet
-redesigned keep rendering. They go as each page moves (W1 to W7). Do not use
-them in new code.
+**Legacy aliases are removed (D-0032).** The old names (`bg-surface-muted`,
+`bg-surface-raised`, `border-border-subtle`, `text-ink-inverted`,
+`bg-primary` / `text-primary` and their `-hover` / `-subtle`, `rounded-token`,
+`rounded-token-lg`) no longer exist. A utility that names one compiles to
+nothing and raises no error, so the element silently loses its colour or radius.
+Use `bg-surface-sunken`, `bg-surface`, `border-line`, `text-accent-ink`,
+`bg-accent` / `text-accent` (`-hover`, `-subtle`), `rounded-control` and
+`rounded-card`. A unit test scans `src/` for them.
 
 **If you need a value that does not exist, add a token — do not inline one.**
 Add the `--bk-*` property under `:root`, give it a real dark-theme value under

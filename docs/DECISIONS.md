@@ -121,6 +121,53 @@ at 830px).
 
 ---
 
+## D-0032 — Legacy token aliases removed
+
+**Status:** Accepted
+**Date:** 2026-10-06
+Completes the migration begun in D-0030.
+
+### Decision
+
+The nine legacy aliases in `@theme inline` are deleted from
+`src/app/globals.css`: `--color-primary`, `--color-primary-hover`,
+`--color-primary-subtle`, `--color-surface-muted`, `--color-surface-raised`,
+`--color-border-subtle`, `--color-ink-inverted`, `--radius-token` and
+`--radius-token-lg`. The utilities they generated (`bg-primary`,
+`bg-surface-muted`, `border-border-subtle`, `text-ink-inverted`,
+`rounded-token`, and the rest) no longer exist. The replacements are
+`accent`, `accent-hover`, `accent-subtle`, `surface-sunken`, `surface`, `line`,
+`accent-ink`, `rounded-control` and `rounded-card`.
+
+### Reason
+
+D-0030 kept the old names so the whole site could change palette without
+editing every component, and said they would go once each page moved. W1 to W7b
+moved every page. Nothing under `src/` used an alias any more (W7c found none
+left to rewrite), so the block was dead weight with one live risk: a new
+component written from memory with `bg-primary` would still compile, in the
+wrong system, and no new page would be told.
+
+### Consequences
+
+- The reverse risk is now the one to watch. A utility naming a removed token
+  compiles to nothing, with no error, so an element quietly loses its colour or
+  radius. `tests/unit/no-legacy-token-aliases.test.ts` scans every file under
+  `src/`, comments included, and fails if a removed name appears in a class or
+  a custom property.
+- The compiled stylesheet no longer carries the rules the aliases generated,
+  and holds no `border-radius:--` rule.
+- Before and after screenshots of home, schools, school, course, compare,
+  how-it-works, login, dashboard and an application, in light and dark at 390
+  and 1440 (English), are pixel-identical apart from a randomly generated
+  application reference code and anti-aliasing noise of at most one or two
+  levels in one channel, which two renders of the same build also show.
+- `src/design/tokens.ts` never mirrored the aliases, so it is unchanged.
+- Older records are not edited: D-0030 still describes the aliases as they
+  were.
+
+---
+
 ## D-0031 — The dark ink band is lifted above the page
 
 **Status:** Accepted
