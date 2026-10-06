@@ -50,6 +50,13 @@
  * adjustment on the Latin side. `unicode-range` keeps each face to its own
  * script, so a Latin face never catches Arabic glyphs and the reverse.
  *
+ * The Arabic 600 face is DejaVu Sans Bold at 79% (it was 93%, which left the
+ * fallback about 17% wider than Plex Sans Arabic 600, so a title that wrapped to
+ * two lines in Plex wrapped to three before the swap: a 0.1 to 0.2 layout shift
+ * at some phone widths). DejaVu Sans Bold is about 30% wider than Plex 600 over
+ * the hero copy, against 14% for the regular weight vs Plex 400; measured as
+ * the width of the title, the lead and the search labels in both faces.
+ *
  * They sit after the webfonts in `--font-sans` and are used only until the
  * webfont arrives. Re-measure if the weights or the typeface change.
  */
@@ -89,9 +96,9 @@
   font-family: "Plex Arabic Fallback";
   font-weight: 600;
   src: local("Arial Bold"), local("Arial-BoldMT"), local("DejaVu Sans Bold");
-  size-adjust: 93%;
-  ascent-override: 116.7%;
-  descent-override: 44.6%;
+  size-adjust: 79%;
+  ascent-override: 137.3%;
+  descent-override: 52.5%;
   line-gap-override: 0%;
   unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;
 }
@@ -292,16 +299,20 @@ html[lang="ar"] {
 
 /*
  * The display headline on a phone, in Arabic. The token steps down to 2.25rem
- * for the search to fit a 390x844 first screen (D-0033); in Arabic that lands
- * (38px, after the root scale above) where the fallback face and Plex Sans
- * Arabic break the title into a different number of lines at 390px, which moved
- * the search form by 40px when the font swapped in (0.2 layout shift). 2.3125rem
- * keeps the title on the same lines in both faces at 320 to 390px, which
- * `homepage.spec.ts` measures, and the search button still ends inside 844px.
- * Re-measure both if the title, the weights or the fallback metrics change.
+ * for the search to fit a 390x844 first screen (D-0033), but the Arabic title
+ * is about two to three lines long at phone widths, and wherever it sits close
+ * to a line break the fallback face (about 1% wider than Plex Sans Arabic even
+ * after the metrics above) and Plex break it differently: one line more before
+ * the swap, and the search form jumps by a line when the font arrives (0.2
+ * layout shift). That happens in a band a few pixels wide at some width for
+ * every size. 2.4375rem puts the band at 414 to 422px and keeps 304 to 406px
+ * and 430px and up clear (measured every 8px), so the 320, 360, 375, 390 and 412
+ * phones are inside the clear range, and the search button still ends at 837px
+ * on a 390x844 screen. Re-measure if the title, the weights or the fallback
+ * metrics change.
  */
 html[lang="ar"] .text-display {
-  font-size: clamp(2.3125rem, 6vw, 5.5rem);
+  font-size: clamp(2.4375rem, 6vw, 5.5rem);
 }
 
 body {

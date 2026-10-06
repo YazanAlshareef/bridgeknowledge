@@ -497,13 +497,17 @@ Follow-ups and honest limits:
   filter change, 320 ms for a card), and not at all while one waits for the
   server (capped at 0.8 s). That is the browser, not a choice. A slow server
   therefore gets no animation rather than a longer freeze.
-- **The Arabic fallback face at weight 600 is about 15% wider than Plex Sans
-  Arabic** on this machine (400 matches to 0.1%), so the hero title's line
-  breaks before and after the font swap differ at some widths between 320 and
-  430px (about 0.2 layout shift at 412 and 430px with the current Arabic
-  display size; 0 at 320 to 390px, which `homepage.spec.ts` measures). The
-  `size-adjust` of the 600 face in `globals.css` should be re-measured; it was
-  left alone here.
+- **The Arabic fallback faces depend on the system font.** The 600 face was
+  tuned to 93% and was about 17% too wide against Plex Sans Arabic 600; it is
+  now 79% (DejaVu Sans Bold, measured on the title, lead and search labels).
+  That is exact only where `local("DejaVu Sans Bold")` (or Arial Bold) exists.
+  Where it does not, the page falls back to whatever Arabic face the system
+  has, unadjusted, and the title can wrap differently before and after the swap
+  (a 0.1 to 0.2 layout shift). The CI runner is such a case (its shift at 320px
+  was 0.15 with the old numbers where this machine's was 0.02). The e2e test
+  therefore measures the swap in a state it controls and checks the fallback
+  face loaded before it asks for a tight shift (see `homepage.spec.ts`).
+
 - **The withdraw and reject confirm dialogs in the application journey are
   mounted only while asking** (`{asking && <Dialog open />}`), so they have an
   entrance and no exit. Keeping them mounted would put the question in the page

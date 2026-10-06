@@ -99,11 +99,11 @@ hero's Search), which breaks "one primary action per screen". The header's is
 the one to demote: it is a second path to something the hero already offers.
 On a 390x844 phone the 44px display headline took four lines and pushed Search
 to 906px; at 36px it is three lines and Search ends at 836px, inside the screen.
-Arabic keeps a slightly larger step (`2.3125rem`, 39px after the root scale):
-at 2.25rem the fallback face and Plex Sans Arabic wrapped the title differently
-at 390px and the search form jumped 40px when the font swapped in (a layout
-shift of 0.2), where 2.3125rem wraps both the same at 320 to 390px (Search ends
-at 830px).
+Arabic keeps a larger step (`2.4375rem`, 41px after the root scale): the title
+is two to three lines long on a phone, and at some width for every size the
+fallback face and Plex Sans Arabic break it differently, so the search form jumps
+a line when the font swaps in (a layout shift of 0.2). At 2.4375rem that width is
+414 to 422px and 304 to 406px is clear; Search ends at 837px on a 390x844 screen.
 
 ### Consequences
 
@@ -113,11 +113,10 @@ at 830px).
   both are at least as small on a phone as before and read the same.
 - A screen of 360px wide still wraps the English headline to four lines and ends
   the Search button at 873px; the 390x844 case is the one decided. The Arabic
-  fallback's weight-600 face is about 15% wider than Plex Sans Arabic here (400
-  matches to 0.1%), so the title's line breaks are fragile: some widths between
-  320 and 430px still break differently before and after the swap. That is the
-  metric-matched fallback's to fix (re-measure it), not a reason to move the
-  headline again.
+  fallback's weight-600 face was set at 93% and was about 17% wider than Plex
+  Sans Arabic 600 (DejaVu Sans Bold is about 30% wider; the regular weight
+  matched); it is now 79% and within about 1%, and the title's line breaks
+  differ before and after the swap only in a band a few pixels wide.
 
 ---
 
