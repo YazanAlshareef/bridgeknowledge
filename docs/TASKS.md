@@ -257,8 +257,8 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
   should test that the other edge fits and re-measure on resize; split the toast
   live text from its dismiss button and cap stacked danger toasts; e2e Tab-stop
   walk should test all four corners of the focused rect; a demo that declines
-  `onClose` to cover the native-close re-open path; add `@source not` for
-  `docs/*.md` so Tailwind stops compiling the "wrong" example classes.
+  `onClose` to cover the native-close re-open path; (the `@source not` for
+  `docs/` was done in W7b).
 - **Needs a native Arabic reader:** the new strings in RangeInputs, Stepper,
   ErrorState and the dev page (register, "معلومة"/"عادي" badge words, "الوصول").
 - **Toast during a modal** is inert by design of `showModal()`; documented, not
@@ -372,6 +372,89 @@ to `shortlist-client.ts`, behaviour unchanged).
   claims page shows the city and country in English on the Arabic page (the
   claims service returns only the English names); the old pending claims in a
   long queue would benefit from a count in the heading.
+
+## W7b: dashboard, application page, school queue
+
+Done in W7b (restyle and re-structure; no service, route or contract change):
+
+- `/dashboard`: a next-step card (`nextStepFor`, pure and tested), applications
+  as cards with a status Badge, the STORED quoted total with its unit in the
+  label, an unread badge, a saved-schools summary aside, designed empty states.
+- `/applications/[id]`: breadcrumbs, a quote block (stored total, ISO code,
+  weeks covered), the journey as a numbered rail 01 to 09, the withdraw / reject
+  / rescind confirmation on the W0 `Dialog`, message bubbles on the new tokens,
+  a W0 `Textarea` composer with a polite "Message sent." status line, and a
+  Demo badge on the flight simulation.
+- `/school`: the queue as cards with status Badges; claim states as Badges.
+- `globals.css` no longer lets Tailwind scan `docs/`, `.claude/`, `CLAUDE.md`,
+  `AGENTS.md` or `README.md` (`@source not`), so the quoted wrong examples no
+  longer compile into dead rules (`border-radius:--radius-card` is gone from
+  the shipped CSS). This closes the W9 item above.
+- Not done here, by instruction: removing the legacy token aliases (a separate
+  W7c step after W7a and W7b merge, with its own decision record). Nothing W7b
+  touched uses a legacy name.
+
+Follow-ups and honest limits:
+
+- **The brief's "resubmit" does not exist.** `withdrawn` is terminal in the
+  state machine (`TRANSITIONS.withdrawn = []`), so there is no apply, submit,
+  withdraw, resubmit flow; a family starts a new application. The e2e keeps the
+  withdraw confirmation and its focus rules.
+- An application's quote label says "for N weeks" from `duration_weeks` and says
+  only "Quoted total" when that is null: `ApplicationSummary` carries no price
+  unit, so a per-course total and an older per-week application with no stored
+  weeks cannot be told apart. Adding `priceUnit` to the summary would let the
+  label say "whole course" (a service change, not made here).
+- The confirm dialog is mounted only while it asks (so its question is not in
+  the page otherwise, which the Arabic e2e asserts with `toHaveCount(0)`), and
+  `ConfirmAction` moves focus to the safe choice in an effect that runs after
+  the dialog's own `showModal()`.
+- The "current" step on the rail is the server's `currentStage` while that step
+  is open (see `currentJourneyStage`); `current_stage` is only advanced by
+  status changes, so after the flight or visa steps are completed the rail falls
+  back to the first step still in progress.
+- Pending guardian and agent link requests drive the dashboard's "answer the
+  request" step; there is still no email, so a student only learns of one by
+  signing in.
+- **Review fix pass (W7b round 2).** Fixed: long unbroken names no longer push
+  the school queue, the school's application page, a parent's dashboard or the
+  thread sideways (`wrap-anywhere`, `min-w-0`; e2e with a 51-letter name at 390
+  and 1440 in both languages); a step before the current one no longer reads
+  "In progress" (`railStates`: it is "Earlier step", with its own marker); the
+  dashboard links and the confirm triggers are 36px with a mouse and 44px on
+  touch; the other side's bubble has a hairline; one Arabic quote term; a draft
+  says "Total when you started"; the next-step subject no longer uses a
+  possessive; the length fact is not repeated beside the quote; the `#family`
+  and `#representation` targets take focus. Deferred: (a) the application page's
+  note ("the price you were quoted when you applied") and QuoteBlock label still
+  read as a firm quote on a draft; (b) stage descriptions are in the applicant's
+  voice when a school reads them (pre-existing; needs school-voice strings in
+  both languages); (c) `FamilyLinks` and `AgentLinks` (W7a's files) got one class each (`wrap-anywhere` on the person's name) so a long linked name cannot widen the dashboard; W7a should keep it when it restyles them;
+  (d) a per-course price with `duration_weeks` set (only possible through the
+  API; the web form sends none) would read "for N weeks"; (e) the native date
+  input shows `mm/dd/yyyy` on an Arabic page (browser behaviour).
+- **Needs a native Arabic reader**, the new strings. Dashboard
+  (`dashboard-copy.ts`): "خطوتك الجاية", "وصلك عرض قبول من …", "افتح الطلب وراجع
+  العرض، وبعدها اقبله عشان تكمّل.", "راجع العرض", "… بانتظار المستندات", "افتح
+  الطلب وراسل المعهد عن اللي يحتاجه.", "اقرأها ورد عليها من الطلب.", "اقرأ
+  الرسائل", "فيه طلب ينتظر ردك", "ولي أمرك طلب يربط حسابه بحسابك. اقبله أو
+  ارفضه من القسم اللي تحت.", "مستشار أو وكالة طلب يمثّلك. …", "شوف الطلب",
+  "أرسل طلبك إلى …" / "أرسل الطلب إلى …", "المسودة محفوظة هنا، والمعهد ما يشوفها
+  إلا لما ترسلها.", "راجع وأرسل", "كمّل رحلتك مع …", "افتح الطلب وكمّل المراحل
+  الجاية: إرشادات التأشيرة والسكن والرحلة.", "كمّل", "… قدّم قبول مشروط",
+  "المعهد بيأكد القبول لما تكتمل الشروط. شوف الطلب ورسائله عشان تعرف المطلوب.",
+  "بانتظار …", "المعهد يراجع الطلب. القرار يظهر في الطلب، وما فيه تنبيهات
+  بالإيميل للحين.", "مسجّل في …", "افتح الطلب عشان تشوف الرحلة والرسائل.",
+  "اربط حساب ولدك أو بنتك", "اربط حساب", "اطلب من طالب يوافق إنك تمثّله",
+  "الوكيل يقدّم بس عن طالب وافق عليه. أرسل طلب من القسم اللي تحت.", "أضف طالب",
+  "دوّر على معهد وقدّم عن طالب مربوط معك", "افتح صفحة دورة واختر الطالب من
+  «التقديم عن».", "دوّر على معهد وابدأ طلبك", "تبدأه بدقيقة، وتقدر تخليه
+  مسودة.", "طلب {اسم}", and the split empty states ("ما عندك طلبات للحين",
+  "دوّر على معهد وابدأ الطلب لولدك أو بنتك بعد ما يتربط حسابهم، ما ياخذ إلا
+  دقيقة.", "ما حفظت شي للحين"). Shared (`application-copy.ts`): "السعر
+  المعروض" (the same term as the application page), "السعر المعروض لمدة …", "لمدة …",
+  "الإجمالي وقت ما بدأت الطلب" (a draft) and, on the rail, "مرحلة سابقة". Application page: "المدة"
+  (only when there is no quote), "تاريخ البدء". Journey: "تجريبي" (the Demo badge) and "تم إرسال الرسالة.".
 
 ## Platform
 

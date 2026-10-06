@@ -88,6 +88,16 @@ export const STEP_STATUS_LABEL: Record<
 };
 
 /**
+ * The word for a step that is still `in_progress` in the data but sits before
+ * the current step (see `railStates`): passed on, not finished, and not "In
+ * progress" beside the step that is.
+ */
+export const EARLIER_STEP_LABEL: Record<Locale, string> = {
+  en: "Earlier step",
+  ar: "مرحلة سابقة",
+};
+
+/**
  * An application's status in words, for each side of it and each locale.
  *
  * Two audiences, deliberately different: the applicant reads "Not

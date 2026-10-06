@@ -68,7 +68,7 @@ export function ConsentLinkRow({
       className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4"
     >
       <div className="min-w-0">
-        <p className="text-ink font-medium">
+        <p className="text-ink font-medium wrap-anywhere">
           <bdi>{name}</bdi>
           {request && (
             <span className="text-ink-muted font-normal"> {request}</span>

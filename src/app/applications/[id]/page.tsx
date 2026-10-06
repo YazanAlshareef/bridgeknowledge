@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { Container } from "@/components/ui/container";
+import { QuoteBlock } from "@/components/application/QuotedTotal";
+import { StatusBadge } from "@/components/application/StatusBadge";
+import { COURSE_COPY } from "@/components/discovery/course-copy";
 import { JourneyTimeline } from "@/components/journey/JourneyTimeline";
 import { MessageThread } from "@/components/journey/MessageThread";
-import { formatMoney } from "@/lib/format-money";
+import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { Container } from "@/components/ui/container";
+import { FactList, type Fact } from "@/components/ui/fact-list";
+import { Heading } from "@/components/ui/heading";
+import { Icon } from "@/components/ui/icon";
 import { currentActor } from "@/lib/current-actor";
-import type { Locale } from "@/lib/locale";
+import { intlLocale, type Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { AppError } from "@/server/errors";
 import { ApplicationService } from "@/server/services/application.service";
@@ -41,6 +47,8 @@ const COPY = {
     journeySchool: "Application journey",
     journeyApplicant: "Your journey",
     messages: "Messages",
+    length: "Length",
+    starts: "Starts",
   },
   ar: {
     backSchool: "الطلبات",
@@ -54,6 +62,8 @@ const COPY = {
     journeySchool: "مراحل الطلب",
     journeyApplicant: "رحلتك",
     messages: "الرسائل",
+    length: "المدة",
+    starts: "تاريخ البدء",
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -81,90 +91,128 @@ export default async function ApplicationDetailPage({ params }: Props) {
   }
 
   const isSchool = actor.role === "school";
+  const statusLabel =
+    APPLICATION_STATUS_LABEL[locale][isSchool ? "school" : "applicant"][
+      application.status
+    ];
+
+  // What was applied for: the weeks and the start date the application kept.
+  const facts: Fact[] = [];
+  // The weeks are already in the quote block's "For N weeks"; say them here
+  // only when there is no quote to carry them.
+  if (
+    application.durationWeeks !== null &&
+    application.quotedTotalMinor === null
+  ) {
+    facts.push({
+      label: copy.length,
+      value: COURSE_COPY[locale].apply.weeksLabel(application.durationWeeks),
+    });
+  }
+  if (application.intendedStartDate) {
+    facts.push({
+      label: copy.starts,
+      // A calendar date (YYYY-MM-DD) parses as UTC midnight, so it is
+      // formatted in UTC too; otherwise a reader west of UTC sees the day
+      // before.
+      value: new Date(application.intendedStartDate).toLocaleDateString(
+        intlLocale(locale),
+        { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" },
+      ),
+    });
+  }
 
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-      <Container className="max-w-3xl py-8 sm:py-12">
-        <Link
-          href={isSchool ? "/school" : "/dashboard"}
-          className="text-ink-muted hover:text-ink text-sm"
-        >
-          <span aria-hidden="true" className="inline-block rtl:rotate-180">
-            ←
-          </span>{" "}
-          {isSchool ? copy.backSchool : copy.backApplicant}
-        </Link>
-
-        <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-ink-muted text-sm tracking-wide uppercase">
-              {application.reference}
-            </p>
-            <h1 className="text-ink mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              {isSchool
-                ? `${application.student.firstName} ${application.student.lastName}`
-                : application.school.name}
-            </h1>
-            <p className="text-ink-muted mt-1 text-base">
-              {isSchool
-                ? `${application.course.name} · ${application.school.name}`
-                : `${application.course.name} · ${(isAr ? application.city.nameAr : null) ?? application.city.nameEn}${isAr ? "، " : ", "}${(isAr ? application.country.nameAr : null) ?? application.country.nameEn}`}
-            </p>
-          </div>
-          {application.quotedTotalMinor !== null && (
-            <div className="border-border-subtle bg-surface-muted rounded-token-lg border p-4 text-end">
-              <span className="text-ink-muted block text-sm">
-                {isSchool ? copy.quotedTotalSchool : copy.quotedTotal}
-              </span>
-              <span className="text-ink text-lg font-semibold tabular-nums">
-                {formatMoney(
-                  application.quotedTotalMinor,
-                  application.quotedCurrency,
-                  locale,
-                )}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <p className="border-border-subtle bg-surface-muted text-ink-muted rounded-token mt-6 border p-4 text-sm">
-          {isSchool ? copy.quoteNoteSchool : copy.quoteNoteApplicant}
-        </p>
-
-        <h2 className="text-ink mt-10 text-xl font-semibold tracking-tight">
-          {isSchool ? copy.journeySchool : copy.journeyApplicant}
-        </h2>
-        <div className="mt-4">
-          <JourneyTimeline
-            application={application}
-            viewerRole={actor.role}
+      <Container className="py-8 sm:py-12">
+        <div className="mx-auto max-w-3xl">
+          <Breadcrumbs
             locale={locale}
+            items={[
+              {
+                label: isSchool ? copy.backSchool : copy.backApplicant,
+                href: isSchool ? "/school" : "/dashboard",
+              },
+              { label: application.reference },
+            ]}
           />
-        </div>
 
-        <section aria-labelledby="messages-heading" className="mt-12">
-          <h2
-            id="messages-heading"
-            className="text-ink text-xl font-semibold tracking-tight"
-          >
-            {copy.messages}
-          </h2>
-          <div className="mt-4">
-            <MessageThread
-              applicationId={application.id}
-              initialMessages={messages}
-              viewerSide={isSchool ? "school" : "applicant"}
-              counterpartName={
-                isSchool
+          <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <Heading level={1} className="wrap-anywhere">
+                {isSchool
                   ? `${application.student.firstName} ${application.student.lastName}`
-                  : application.school.name
-              }
-              maxLength={MESSAGE_MAX_LENGTH}
-              locale={locale}
-              isDraft={application.status === "draft"}
-            />
+                  : application.school.name}
+              </Heading>
+              <p className="text-ink-muted mt-2 text-base wrap-anywhere">
+                {isSchool
+                  ? `${application.course.name} · ${application.school.name}`
+                  : `${application.course.name} · ${(isAr ? application.city.nameAr : null) ?? application.city.nameEn}${isAr ? "، " : ", "}${(isAr ? application.country.nameAr : null) ?? application.country.nameEn}`}
+              </p>
+              <div className="mt-3">
+                <StatusBadge status={application.status} label={statusLabel} />
+              </div>
+            </div>
+            {application.quotedTotalMinor !== null && (
+              // The figure stored when the application was submitted, never
+              // the catalogue's price today.
+              <QuoteBlock
+                label={isSchool ? copy.quotedTotalSchool : copy.quotedTotal}
+                quoted={{
+                  amountMinor: application.quotedTotalMinor,
+                  currency: application.quotedCurrency,
+                  weeks: application.durationWeeks,
+                }}
+                locale={locale}
+              />
+            )}
           </div>
-        </section>
+
+          {facts.length > 0 && (
+            <FactList items={facts} columns={3} className="mt-6" />
+          )}
+
+          <p className="bg-surface-sunken text-ink-muted rounded-control mt-6 flex gap-3 p-4 text-sm">
+            <Icon name="info" size={18} className="mt-0.5" />
+            <span>
+              {isSchool ? copy.quoteNoteSchool : copy.quoteNoteApplicant}
+            </span>
+          </p>
+
+          <section aria-labelledby="journey-heading" className="mt-12">
+            <Heading level={2} size="h3" id="journey-heading">
+              {isSchool ? copy.journeySchool : copy.journeyApplicant}
+            </Heading>
+            <div className="mt-5">
+              <JourneyTimeline
+                application={application}
+                viewerRole={actor.role}
+                locale={locale}
+              />
+            </div>
+          </section>
+
+          <section aria-labelledby="messages-heading" className="mt-12">
+            <Heading level={2} size="h3" id="messages-heading">
+              {copy.messages}
+            </Heading>
+            <div className="mt-5">
+              <MessageThread
+                applicationId={application.id}
+                initialMessages={messages}
+                viewerSide={isSchool ? "school" : "applicant"}
+                counterpartName={
+                  isSchool
+                    ? `${application.student.firstName} ${application.student.lastName}`
+                    : application.school.name
+                }
+                maxLength={MESSAGE_MAX_LENGTH}
+                locale={locale}
+                isDraft={application.status === "draft"}
+              />
+            </div>
+          </section>
+        </div>
       </Container>
     </main>
   );

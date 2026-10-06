@@ -1,9 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog } from "@/components/ui/dialog";
+import { Icon } from "@/components/ui/icon";
+import { Input } from "@/components/ui/input";
+import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import type {
   ApplicationDetail,
   JourneyStep,
@@ -19,6 +31,12 @@ import type { Locale } from "@/lib/locale";
 
 import { JOURNEY_COPY, type JourneyCopy } from "./journey-copy";
 import {
+  currentJourneyStage,
+  railStates,
+  type RailState,
+} from "./journey-progress";
+import {
+  EARLIER_STEP_LABEL,
   STAGE_DESCRIPTION,
   STAGE_LABEL,
   STEP_STATUS_LABEL,
@@ -28,15 +46,20 @@ import {
  * The locale and its copy, for the stage components below. A context rather
  * than a prop because it would otherwise thread through every one of them.
  */
-const JourneyLocale = createContext<{ locale: Locale; copy: JourneyCopy }>({
+const JourneyLocale = createContext<{
+  locale: Locale;
+  copy: JourneyCopy;
+  /** The last failed change's message, for a dialog that is showing. */
+  error: string | null;
+}>({
   locale: "en",
   copy: JOURNEY_COPY.en,
+  error: null,
 });
 
 function useJourney() {
   return useContext(JourneyLocale);
 }
-import { FIELD_BASE_CLASS, FIELD_CLASS } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 
 export interface JourneyTimelineProps {
@@ -45,14 +68,6 @@ export interface JourneyTimelineProps {
   viewerRole: UserRole;
   locale?: Locale;
 }
-
-const DOT_CLASS: Record<JourneyStepStatus, string> = {
-  complete: "bg-success",
-  in_progress: "bg-primary",
-  blocked: "bg-danger",
-  not_started: "bg-border-subtle",
-  not_applicable: "bg-border-subtle",
-};
 
 /** Stages the applicant completes; a school only reads them. */
 const APPLICANT_STAGES: ReadonlySet<JourneyStage> = new Set([
@@ -89,8 +104,12 @@ export function JourneyTimeline({
   // these changes (withdraw, reject, accept) cannot be undone.
   const inFlight = useRef(false);
 
-  async function transition(status: string, stage: JourneyStage) {
-    if (inFlight.current) return;
+  /** Resolves true when the server accepted the change, false when it did not. */
+  async function transition(
+    status: string,
+    stage: JourneyStage,
+  ): Promise<boolean> {
+    if (inFlight.current) return false;
     inFlight.current = true;
     // The stage whose card asked, so ITS buttons show the pending state. It
     // used to be "application" for every transition, which left the offer
@@ -109,13 +128,15 @@ export function JourneyTimeline({
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
         setError(payload?.error?.message ?? copy.changeFailed);
-        return;
+        return false;
       }
       router.refresh();
+      return true;
     } catch {
       // A dropped connection used to surface as an unhandled rejection
       // with the button stuck; now it says what happened.
       setError(copy.networkError);
+      return false;
     } finally {
       inFlight.current = false;
       setPendingStage(null);
@@ -156,42 +177,166 @@ export function JourneyTimeline({
     }
   }
 
+  const current = currentJourneyStage(application);
+  const states = railStates(application);
+
   return (
-    <JourneyLocale.Provider value={{ locale, copy }}>
+    <JourneyLocale.Provider value={{ locale, copy, error }}>
       {error && (
         <p
           role="alert"
-          className="rounded-token border-danger/30 bg-danger/10 text-danger mb-4 border px-3 py-2 text-sm"
+          className="border-danger bg-danger-subtle text-ink rounded-control mb-4 flex items-start gap-2 border px-3 py-2 text-sm"
         >
-          {error}
+          <Icon
+            name="alert-triangle"
+            size={18}
+            className="text-danger mt-0.5"
+          />
+          <span>{error}</span>
         </p>
       )}
 
-      <ol className="border-border-subtle space-y-6 border-s ps-6">
-        {application.journey.map((step) => (
-          <li key={step.stage} className="relative">
-            <span
-              aria-hidden="true"
-              className={`rounded-token absolute -start-[1.65rem] mt-1.5 h-3 w-3 ${DOT_CLASS[step.status]}`}
-            />
-            <StageCard
-              application={application}
-              step={step}
-              viewerRole={viewerRole}
-              pending={pendingStage === step.stage}
-              onTransition={(status) => transition(status, step.stage)}
-              onSetStep={setStep}
-            />
-          </li>
-        ))}
+      {/* The nine steps as a numbered rail: a marker and a hairline down the
+          logical start edge, one card per step. The current step carries the
+          accent and `aria-current="step"`; a finished step shows a tick, and
+          says "Complete" in words for a screen reader. */}
+      <ol>
+        {application.journey.map((step, index) => {
+          const isLast = index === application.journey.length - 1;
+          const isCurrent = step.stage === current;
+          return (
+            <li
+              key={step.stage}
+              aria-current={isCurrent ? "step" : undefined}
+              className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4"
+            >
+              <div
+                aria-hidden="true"
+                className="flex flex-col items-center pt-3.5 sm:pt-[1.125rem]"
+              >
+                <StepMarker state={states[index]} />
+                {!isLast && (
+                  <span
+                    className={cn(
+                      "mt-1 w-px flex-1",
+                      step.status === "complete" ? "bg-ink" : "bg-line-strong",
+                    )}
+                  />
+                )}
+              </div>
+              <div className={cn("min-w-0", !isLast && "pb-6")}>
+                <StageCard
+                  application={application}
+                  step={step}
+                  number={String(index + 1).padStart(2, "0")}
+                  current={isCurrent}
+                  state={states[index]}
+                  viewerRole={viewerRole}
+                  pending={pendingStage === step.stage}
+                  onTransition={(status) => transition(status, step.stage)}
+                  onSetStep={setStep}
+                />
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </JourneyLocale.Provider>
+  );
+}
+
+/**
+ * The round marker on the rail. Decorative: the card says the state in words.
+ * Each state has its own shape, so a step under way and one not started are
+ * not the same empty ring: a tick on ink is done, an accent ring with a dot is
+ * the current step, an ink ring with a dot is a step passed on but not marked
+ * done, a half-filled accent ring is a later step already under way, and a
+ * plain ring is not started.
+ */
+function StepMarker({ state }: { state: RailState }) {
+  const base = "flex size-7 shrink-0 items-center justify-center rounded-full";
+  switch (state) {
+    case "complete":
+      return (
+        <span className={cn(base, "bg-ink text-paper")}>
+          <Icon name="check" size={16} />
+        </span>
+      );
+    case "blocked":
+      return (
+        <span
+          className={cn(
+            base,
+            "border-danger bg-danger-subtle text-danger border-2",
+          )}
+        >
+          <Icon name="alert-triangle" size={14} />
+        </span>
+      );
+    case "current":
+      return (
+        <span className={cn(base, "border-accent bg-surface border-2")}>
+          <span className="bg-accent size-2.5 rounded-full" />
+        </span>
+      );
+    case "earlier":
+      return (
+        <span className={cn(base, "border-ink bg-surface border-2")}>
+          <span className="bg-ink size-2 rounded-full" />
+        </span>
+      );
+    case "under_way":
+      return (
+        <span className={cn(base, "border-accent bg-surface border-2")}>
+          <span className="bg-accent size-2.5 rounded-full opacity-40" />
+        </span>
+      );
+    case "upcoming":
+      return (
+        <span className={cn(base, "border-line-strong bg-surface border")} />
+      );
+  }
+}
+
+/** The words for a step's state, shown only where the marker is not enough. */
+function StateLabel({
+  status,
+  state,
+}: {
+  status: JourneyStepStatus;
+  state: RailState;
+}) {
+  const { locale } = useJourney();
+  // A finished step is a tick on the rail; the words are for a screen reader.
+  if (state === "complete") {
+    return <VisuallyHidden>{STEP_STATUS_LABEL[locale][status]}</VisuallyHidden>;
+  }
+  const text =
+    state === "earlier"
+      ? EARLIER_STEP_LABEL[locale]
+      : STEP_STATUS_LABEL[locale][status];
+  return (
+    <span
+      className={cn(
+        "text-eyebrow font-semibold uppercase rtl:tracking-normal rtl:normal-case",
+        state === "blocked"
+          ? "text-danger"
+          : state === "current"
+            ? "text-accent"
+            : "text-ink-muted",
+      )}
+    >
+      {text}
+    </span>
   );
 }
 
 function StageCard({
   application,
   step,
+  number,
+  current,
+  state,
   viewerRole,
   pending,
   onTransition,
@@ -199,9 +344,13 @@ function StageCard({
 }: {
   application: ApplicationDetail;
   step: JourneyStep;
+  /** "01" to "09": a label on the card, not a count a script reads. */
+  number: string;
+  current: boolean;
+  state: RailState;
   viewerRole: UserRole;
   pending: boolean;
-  onTransition: (status: string) => Promise<void>;
+  onTransition: (status: string) => Promise<boolean>;
   onSetStep: (
     stage: JourneyStage,
     status: JourneyStepStatus,
@@ -210,21 +359,36 @@ function StageCard({
 }) {
   const { locale } = useJourney();
   return (
-    <div className="border-border-subtle bg-surface-raised rounded-token-lg border p-4 sm:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-ink font-semibold">
-          {STAGE_LABEL[locale][step.stage]}
-        </h3>
-        <span className="text-ink-muted text-xs font-medium tracking-wide uppercase">
-          {STEP_STATUS_LABEL[locale][step.status]}
-        </span>
+    <div
+      className={cn(
+        "bg-surface rounded-card border p-4 sm:p-5",
+        step.status === "blocked"
+          ? "border-danger"
+          : current
+            ? "border-accent"
+            : "border-line",
+      )}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="flex min-w-0 items-baseline gap-3">
+          <span
+            aria-hidden="true"
+            className="text-ink-muted text-sm font-medium tabular-nums"
+          >
+            {number}
+          </span>
+          <h3 className="text-ink text-lg font-semibold">
+            {STAGE_LABEL[locale][step.stage]}
+          </h3>
+        </div>
+        <StateLabel status={step.status} state={state} />
       </div>
       <p className="text-ink-muted mt-1 text-sm">
         {STAGE_DESCRIPTION[locale][step.stage]}
       </p>
 
       {step.note && (
-        <p className="border-border-subtle text-ink mt-3 border-t pt-3 text-sm">
+        <p className="border-line text-ink mt-3 border-t pt-3 text-sm wrap-anywhere">
           {/* Notes are stored as written (often English); isolated so
               their punctuation stays put in an Arabic page. */}
           <bdi>{step.note}</bdi>
@@ -245,6 +409,16 @@ function StageCard({
   );
 }
 
+/** A finished stage's one line: a tick and the words, in the success colour. */
+function DoneNote({ children }: { children: ReactNode }) {
+  return (
+    <p className="text-success flex items-center gap-2 text-sm font-medium">
+      <Icon name="check" size={16} />
+      <span>{children}</span>
+    </p>
+  );
+}
+
 function StageBody({
   application,
   step,
@@ -257,7 +431,7 @@ function StageBody({
   step: JourneyStep;
   viewerRole: UserRole;
   pending: boolean;
-  onTransition: (status: string) => Promise<void>;
+  onTransition: (status: string) => Promise<boolean>;
   onSetStep: (
     stage: JourneyStage,
     status: JourneyStepStatus,
@@ -347,11 +521,7 @@ function StageBody({
           application.status,
         )
       ) {
-        return (
-          <p className="text-success text-sm font-medium">
-            {copy.offerAccepted}
-          </p>
-        );
+        return <DoneNote>{copy.offerAccepted}</DoneNote>;
       }
       return <p className="text-ink-muted text-sm">{copy.waitingOnSchool}</p>;
 
@@ -370,11 +540,7 @@ function StageBody({
 
     case "flight":
       if (step.status === "complete") {
-        return (
-          <p className="text-success text-sm font-medium">
-            {copy.flightRecorded}
-          </p>
-        );
+        return <DoneNote>{copy.flightRecorded}</DoneNote>;
       }
       return (
         <FlightBookingDemo
@@ -406,9 +572,7 @@ function StageBody({
 
     case "study": {
       if (step.status === "complete") {
-        return (
-          <p className="text-success text-sm font-medium">{copy.studyDone}</p>
-        );
+        return <DoneNote>{copy.studyDone}</DoneNote>;
       }
       const arrived =
         application.journey.find((s) => s.stage === "arrival")?.status ===
@@ -447,7 +611,7 @@ function SchoolApplicationActions({
 }: {
   status: ApplicationDetail["status"];
   pending: boolean;
-  onTransition: (status: string) => Promise<void>;
+  onTransition: (status: string) => Promise<boolean>;
 }) {
   const { copy } = useJourney();
   if (status === "submitted") {
@@ -478,22 +642,20 @@ function SchoolApplicationActions({
         )}
         {status === "under_review" && (
           <>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               disabled={pending}
               onClick={() => onTransition("conditional_offer")}
-              className="text-primary text-sm hover:underline disabled:opacity-60"
             >
               {copy.makeConditionalOffer}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
               disabled={pending}
               onClick={() => onTransition("offer_issued")}
-              className="text-primary text-sm hover:underline disabled:opacity-60"
             >
               {copy.issueOffer}
-            </button>
+            </Button>
           </>
         )}
         <ConfirmAction
@@ -517,7 +679,7 @@ function SchoolAcceptanceActions({
 }: {
   status: ApplicationDetail["status"];
   pending: boolean;
-  onTransition: (status: string) => Promise<void>;
+  onTransition: (status: string) => Promise<boolean>;
 }) {
   const { copy } = useJourney();
   switch (status) {
@@ -577,9 +739,7 @@ function SchoolAcceptanceActions({
       );
 
     case "enrolled":
-      return (
-        <p className="text-success text-sm font-medium">{copy.enrolled}</p>
-      );
+      return <DoneNote>{copy.enrolled}</DoneNote>;
 
     default:
       return <p className="text-ink-muted text-sm">{copy.noDecisionYet}</p>;
@@ -603,27 +763,20 @@ function VisaStage({
   const [date, setDate] = useState("");
 
   if (step.status === "complete") {
-    return <p className="text-success text-sm font-medium">{copy.recorded}</p>;
+    return <DoneNote>{copy.recorded}</DoneNote>;
   }
 
   return (
     <div className="space-y-3">
       <p className="text-ink-muted text-sm">{copy.visaGuidance}</p>
-      <div>
-        <label
-          htmlFor="visa-date"
-          className="text-ink mb-1 block text-sm font-medium"
-        >
-          {copy.visaDateLabel}
-        </label>
-        <input
-          id="visa-date"
-          type="date"
-          value={date}
-          onChange={(event) => setDate(event.target.value)}
-          className={cn(FIELD_BASE_CLASS, "px-3 py-2")}
-        />
-      </div>
+      <Input
+        id="visa-date"
+        type="date"
+        label={copy.visaDateLabel}
+        value={date}
+        onChange={(event) => setDate(event.target.value)}
+        wrapperClassName="sm:max-w-xs"
+      />
       <Button
         disabled={pending || !date}
         onClick={() =>
@@ -657,11 +810,7 @@ function AccommodationStage({
 }) {
   const { copy } = useJourney();
   if (step.status === "complete") {
-    return (
-      <p className="text-success text-sm font-medium">
-        {copy.accommodationConfirmed}
-      </p>
-    );
+    return <DoneNote>{copy.accommodationConfirmed}</DoneNote>;
   }
 
   if (!application.accommodation) {
@@ -670,7 +819,7 @@ function AccommodationStage({
 
   return (
     <div className="space-y-3">
-      <p className="text-ink text-sm">
+      <p className="text-ink text-sm wrap-anywhere">
         <bdi>{application.accommodation.name}</bdi>
       </p>
       <Button
@@ -701,30 +850,26 @@ function PreDepartureStage({
   const [checked, setChecked] = useState<Set<number>>(new Set());
 
   if (step.status === "complete") {
-    return <p className="text-success text-sm font-medium">{copy.allSet}</p>;
+    return <DoneNote>{copy.allSet}</DoneNote>;
   }
 
   const allChecked = checked.size === copy.checklist.length;
 
   return (
     <div className="space-y-3">
-      <ul className="space-y-2">
+      <ul>
         {copy.checklist.map((item, index) => (
           <li key={index}>
-            <label className="flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={checked.has(index)}
-                onChange={(event) => {
-                  const next = new Set(checked);
-                  if (event.target.checked) next.add(index);
-                  else next.delete(index);
-                  setChecked(next);
-                }}
-                className="accent-primary mt-0.5"
-              />
-              <span className="text-ink">{item}</span>
-            </label>
+            <Checkbox
+              label={item}
+              checked={checked.has(index)}
+              onChange={(event) => {
+                const next = new Set(checked);
+                if (event.target.checked) next.add(index);
+                else next.delete(index);
+                setChecked(next);
+              }}
+            />
           </li>
         ))}
       </ul>
@@ -755,30 +900,18 @@ function ArrivalStage({
   const [note, setNote] = useState("");
 
   if (step.status === "complete") {
-    return (
-      <p className="text-success text-sm font-medium">
-        {copy.arrivalConfirmed}
-      </p>
-    );
+    return <DoneNote>{copy.arrivalConfirmed}</DoneNote>;
   }
 
   return (
     <div className="space-y-3">
-      <div>
-        <label
-          htmlFor="arrival-note"
-          className="text-ink mb-1 block text-sm font-medium"
-        >
-          {copy.arrivalNoteLabel}
-        </label>
-        <input
-          id="arrival-note"
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          placeholder={copy.arrivalNotePlaceholder}
-          className={FIELD_CLASS}
-        />
-      </div>
+      <Input
+        id="arrival-note"
+        label={copy.arrivalNoteLabel}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+        placeholder={copy.arrivalNotePlaceholder}
+      />
       <Button
         disabled={pending}
         onClick={() => onSetStep("arrival", "complete", note || undefined)}
@@ -790,13 +923,30 @@ function ArrivalStage({
 }
 
 /**
- * A destructive, final action behind a second click.
+ * The button look for the destructive answer in a confirm dialog. Danger text
+ * on the surface and on its own tint are measured pairs; the hairline border
+ * keeps it a button when the tint is off. (Button has no danger variant, and
+ * `cn` does not resolve conflicts, so overriding its colours would be a coin
+ * toss.)
+ */
+const DANGER_BUTTON_CLASS =
+  "rounded-control inline-flex h-11 items-center justify-center border border-danger bg-surface px-5 text-sm font-medium text-danger transition-colors duration-120 ease-standard hover:bg-danger-subtle disabled:cursor-not-allowed disabled:opacity-60";
+
+/**
+ * A destructive, final action behind a confirm dialog.
  *
  * Withdrawing, rejecting and rescinding cannot be undone by the person who
  * did it (the state machine has no way back), so one stray tap must not be
- * enough. The first click asks; the second does it. No modal: the question
- * appears in place, keyboard focus moves to the confirming button, and
- * Cancel restores the original link.
+ * enough. The first click asks, in a modal Dialog; the second does it. Focus
+ * lands on the SAFE choice, so pressing Enter twice (open, then confirm)
+ * cannot withdraw or reject without the person reading the question (found in
+ * review). Escape, the close button and "No" all return focus to the button
+ * that opened it (the dialog hook does that). The dialog is mounted only while
+ * it is asking, so its question is not in the page the rest of the time.
+ *
+ * It stays open while the request runs, and shows the server's refusal inside
+ * itself if there is one: an error drawn on the page would be behind the
+ * modal. When the change is accepted the page is refreshed and this unmounts.
  */
 function ConfirmAction({
   label,
@@ -807,61 +957,77 @@ function ConfirmAction({
   label: string;
   question: string;
   pending: boolean;
-  onConfirm: () => void;
+  onConfirm: () => Promise<boolean>;
 }) {
-  const { copy } = useJourney();
+  const { copy, locale, error } = useJourney();
   const [asking, setAsking] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const wasAsking = useRef(false);
+  const [accepted, setAccepted] = useState(false);
+  const keep = useRef<HTMLButtonElement>(null);
 
-  // Back from the question, focus returns to the button that opened it,
-  // rather than being dropped on the page.
+  // The Dialog's own effect calls showModal() first (a child's effects run
+  // before its parent's), which would focus the close button; this then moves
+  // focus to the safe choice.
   useEffect(() => {
-    if (wasAsking.current && !asking) trigger.current?.focus();
-    wasAsking.current = asking;
+    if (asking) keep.current?.focus();
   }, [asking]);
 
-  if (!asking) {
-    return (
+  return (
+    <>
       <button
-        ref={trigger}
         type="button"
         disabled={pending}
-        onClick={() => setAsking(true)}
-        className="text-danger text-sm hover:underline disabled:opacity-60"
+        onClick={() => {
+          setAccepted(false);
+          setAsking(true);
+        }}
+        className="text-danger inline-flex min-h-9 items-center text-sm underline decoration-1 underline-offset-4 hover:decoration-2 disabled:opacity-60 pointer-coarse:min-h-11"
       >
         {label}
       </button>
-    );
-  }
-
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="border-danger/30 bg-danger/10 rounded-token flex flex-wrap items-center gap-3 border px-3 py-2"
-    >
-      <p className="text-ink text-sm">{question}</p>
-      <button
-        type="button"
-        disabled={pending}
-        onClick={onConfirm}
-        className="text-danger text-sm font-semibold hover:underline disabled:opacity-60"
-      >
-        {copy.confirmYes}
-      </button>
-      {/* Focus lands on the SAFE choice. On the destructive one, pressing
-          Enter twice (open, then confirm) would withdraw or reject without
-          the person ever reading the question (found in review). */}
-      <button
-        type="button"
-        autoFocus
-        disabled={pending}
-        onClick={() => setAsking(false)}
-        className="text-ink-muted text-sm hover:underline"
-      >
-        {copy.confirmNo}
-      </button>
-    </div>
+      {asking && (
+        <Dialog
+          open
+          onClose={() => setAsking(false)}
+          title={label}
+          description={question}
+          locale={locale}
+        >
+          {error && !accepted && (
+            <p
+              role="alert"
+              className="border-danger bg-danger-subtle text-ink rounded-control mb-4 flex items-start gap-2 border px-3 py-2 text-sm"
+            >
+              <Icon
+                name="alert-triangle"
+                size={18}
+                className="text-danger mt-0.5"
+              />
+              <span>{error}</span>
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-3">
+            <button
+              ref={keep}
+              type="button"
+              disabled={pending || accepted}
+              onClick={() => setAsking(false)}
+              className={buttonClassName("secondary")}
+            >
+              {copy.confirmNo}
+            </button>
+            <button
+              type="button"
+              disabled={pending || accepted}
+              onClick={async () => {
+                if (await onConfirm()) setAccepted(true);
+              }}
+              className={DANGER_BUTTON_CLASS}
+            >
+              {copy.confirmYes}
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </>
   );
 }

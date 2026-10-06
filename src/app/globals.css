@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/*
+ * Tailwind scans every text file under the project for class names. The docs,
+ * the agent files and the skills quote wrong examples on purpose
+ * (`rounded-[--radius-card]`, a legacy `bg-primary`), and each quoted example
+ * was compiled into a real, dead rule (`border-radius:--radius-card`) in the
+ * shipped stylesheet. Nothing in them is a class the site uses, so none of it
+ * is scanned. Paths are relative to this file.
+ */
+@source not "../../docs";
+@source not "../../.claude";
+@source not "../../CLAUDE.md";
+@source not "../../AGENTS.md";
+@source not "../../README.md";
+
 /**
  * Design tokens — Bridge Knowledge, "Ink & Paper".
  *
