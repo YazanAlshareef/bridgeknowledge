@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { buttonClassName } from "@/components/ui/button";
-import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
 import { AgentLinks } from "@/components/agents/AgentLinks";
+import { ApplicationCard } from "@/components/application/ApplicationCard";
+import { DASHBOARD_COPY } from "@/components/dashboard/dashboard-copy";
+import { NextStepCard } from "@/components/dashboard/NextStepCard";
+import { nextStepFor } from "@/components/dashboard/next-step";
+import { SavedSchools } from "@/components/dashboard/SavedSchools";
 import { FamilyLinks } from "@/components/family/FamilyLinks";
+import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Container } from "@/components/ui/container";
-import { priceUnitLabel } from "@/components/discovery/catalog-labels";
-import { formatMoney } from "@/lib/format-money";
-import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
+import { Heading } from "@/components/ui/heading";
+import { Icon } from "@/components/ui/icon";
+import { TextLink } from "@/components/ui/text-link";
 import { currentActor } from "@/lib/current-actor";
-import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { requireUser } from "@/server/auth/context";
 import { AgentLinksService } from "@/server/services/agent-links.service";
@@ -21,7 +24,7 @@ import { GuardianshipService } from "@/server/services/guardianship.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: COPY[await currentLocale()].title };
+  return { title: DASHBOARD_COPY[await currentLocale()].title };
 }
 export const dynamic = "force-dynamic";
 
@@ -30,62 +33,6 @@ const messagingService = new MessagingService();
 const shortlistService = new ShortlistService();
 const guardianshipService = new GuardianshipService();
 const agentLinksService = new AgentLinksService();
-
-const COPY = {
-  en: {
-    title: "Your dashboard",
-    signedInAs: (role: string) => `Signed in as ${role}.`,
-    roles: {
-      student: "a student",
-      parent: "a parent",
-      agent: "a counsellor or agency",
-      admin: "an administrator",
-      school: "a school",
-    },
-    applications: "Your applications",
-    findSchool: "Find a school",
-    agentEmpty:
-      "No applications yet. Once a student agrees to let you represent them, open a school's page and choose them under “Applying for”.",
-    empty:
-      "No applications yet. Find a school and start one. It takes a minute.",
-    browse: "Browse schools",
-    saved: "Saved schools",
-    family: "Family",
-    representing: "Students you represent",
-    counsellors: "Counsellors and agencies",
-    forPerson: (name: string) => `For ${name}`,
-    compare: "Compare saved schools",
-    savedEmpty:
-      "Nothing saved yet. Use the save button on a school’s page to keep track of it here.",
-    from: "From",
-  },
-  ar: {
-    title: "لوحتي",
-    signedInAs: (role: string) => `مسجّل الدخول ${role}.`,
-    roles: {
-      student: "كطالب",
-      parent: "كولي أمر",
-      agent: "كمستشار أو وكالة",
-      admin: "كمشرف",
-      school: "كمعهد",
-    },
-    applications: "طلباتك",
-    findSchool: "دوّر على معهد",
-    agentEmpty:
-      "ما عندك طلبات للحين. أول ما يوافق الطالب إنك تمثّله، افتح صفحة أي معهد واختاره من «التقديم عن».",
-    empty: "ما عندك طلبات للحين. دوّر على معهد وابدأ طلبك، ما ياخذ إلا دقيقة.",
-    browse: "تصفح المعاهد",
-    saved: "المعاهد المحفوظة",
-    family: "العائلة",
-    representing: "الطلاب اللي تمثّلهم",
-    counsellors: "المستشارين والوكالات",
-    forPerson: (name: string) => `باسم ${name}`,
-    compare: "قارن المعاهد المحفوظة",
-    savedEmpty:
-      "ما حفظت شي للحين. استخدم زر الحفظ في صفحة المعهد عشان يظهر هنا.",
-    from: "يبدأ من",
-  },
-} satisfies Record<Locale, unknown>;
 
 export default async function DashboardPage() {
   const actor = await currentActor();
@@ -105,8 +52,7 @@ export default async function DashboardPage() {
     shortlistService.list(actor),
     currentLocale(),
   ]);
-  const copy = COPY[locale];
-  const isAr = locale === "ar";
+  const copy = DASHBOARD_COPY[locale];
   const statusLabel = APPLICATION_STATUS_LABEL[locale].applicant;
   const familyLinks =
     user.role === "parent" || user.role === "student"
@@ -121,225 +67,150 @@ export default async function DashboardPage() {
     applications.map((application) => application.id),
   );
 
-  // The same school can be saved twice, for two different courses. The
-  // comparison shows it once, so the link counts schools, not entries.
-  const savedSchoolCount = new Set(shortlist.map((e) => e.school.id)).size;
+  // The next step is worked out from what this page already holds. A student
+  // is asked to answer a link request; a parent or agent never receives one.
+  const nextStep = nextStepFor({
+    role: user.role,
+    applications,
+    unread,
+    pendingRequests: {
+      family: familyLinks.filter(
+        (link) => link.viewerIs === "student" && link.status === "pending",
+      ).length,
+      representation: representationLinks.filter(
+        (link) => link.viewerIs === "student" && link.status === "pending",
+      ).length,
+    },
+    activeLinks:
+      user.role === "parent"
+        ? familyLinks.filter((link) => link.status === "active").length
+        : user.role === "agent"
+          ? representationLinks.filter((link) => link.status === "active")
+              .length
+          : 0,
+  });
+
+  const emptyText =
+    user.role === "agent"
+      ? copy.emptyAgent
+      : user.role === "parent"
+        ? copy.emptyParent
+        : copy.emptyStudent;
+  const showsPeople = user.role === "parent" || user.role === "agent";
 
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Container className="py-8 sm:py-12">
-        <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
-          {copy.title}
-        </h1>
+        <Heading level={1}>{copy.title}</Heading>
         <p className="text-ink-muted mt-2 text-base">
           {copy.signedInAs(copy.roles[user.role])}
         </p>
 
-        <section aria-labelledby="applications-heading" className="mt-10">
-          <div className="flex items-center justify-between">
-            <h2
-              id="applications-heading"
-              className="text-ink text-xl font-semibold tracking-tight"
-            >
-              {copy.applications}
-            </h2>
-            <Link
-              href="/schools"
-              className="text-primary text-sm hover:underline"
-            >
-              {copy.findSchool}{" "}
-              <span aria-hidden="true" className="inline-block rtl:rotate-180">
-                →
-              </span>
-            </Link>
-          </div>
+        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-12">
+          <div className="min-w-0 space-y-12">
+            <NextStepCard step={nextStep} role={user.role} locale={locale} />
 
-          {applications.length === 0 ? (
-            <div className="border-border-subtle bg-surface-muted rounded-token-lg mt-4 border p-8 text-center">
-              {/* An agent applies only for a linked student (D-0026), so
-                  "start one" would point it at a button the server refuses
-                  until a student has accepted. */}
-              <p className="text-ink-muted text-sm">
-                {user.role === "agent" ? copy.agentEmpty : copy.empty}
-              </p>
-              <Link
-                href="/schools"
-                className={buttonClassName("secondary", "mt-4")}
-              >
-                {copy.browse}
-              </Link>
-            </div>
-          ) : (
-            <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {applications.map((application) => (
-                <li key={application.id}>
-                  <Link
-                    href={`/applications/${application.id}`}
-                    className="border-border-subtle bg-surface-raised hover:border-primary rounded-token-lg block border p-5 transition-colors"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-ink-muted text-xs tracking-wide uppercase">
-                          {application.reference}
-                        </p>
-                        <p className="text-ink mt-1 font-semibold">
-                          {application.school.name}
-                        </p>
-                        <p className="text-ink-muted text-sm">
-                          {application.course.name}
-                        </p>
-                        {/* A parent or an agent may hold applications for
-                            several people, so each card says whose it is. */}
-                        {(user.role === "parent" || user.role === "agent") && (
-                          <p className="text-ink-muted text-sm">
-                            {copy.forPerson(
-                              `${application.student.firstName} ${application.student.lastName}`,
-                            )}
-                          </p>
-                        )}
-                      </div>
-                      <span className="border-border-subtle rounded-token text-ink-muted shrink-0 border px-2 py-1 text-xs font-medium">
-                        {statusLabel[application.status]}
-                      </span>
-                    </div>
-                    <div className="mt-2">
-                      <NewMessagesBadge
-                        count={unread.get(application.id) ?? 0}
+            <section aria-labelledby="applications-heading">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <Heading level={2} size="h3" id="applications-heading">
+                  {copy.applications}
+                </Heading>
+                <TextLink
+                  href="/schools"
+                  className="inline-flex items-center gap-1 text-sm font-medium"
+                >
+                  {copy.findSchool}
+                  <Icon name="arrow-right" size={16} />
+                </TextLink>
+              </div>
+
+              {applications.length === 0 ? (
+                <EmptyState
+                  className="mt-4"
+                  icon="book-open"
+                  headingLevel={3}
+                  title={copy.emptyTitle}
+                  description={emptyText}
+                />
+              ) : (
+                <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {applications.map((application) => (
+                    <li key={application.id}>
+                      <ApplicationCard
+                        href={`/applications/${application.id}`}
+                        reference={application.reference}
+                        title={application.school.name}
+                        subtitle={application.course.name}
+                        // A parent or an agent may hold applications for
+                        // several people, so each card says whose it is.
+                        forPerson={
+                          showsPeople
+                            ? copy.forPerson(
+                                `${application.student.firstName} ${application.student.lastName}`,
+                              )
+                            : undefined
+                        }
+                        status={application.status}
+                        statusLabel={statusLabel[application.status]}
+                        unread={unread.get(application.id) ?? 0}
+                        // The figure stored when it was submitted, never the
+                        // catalogue's price today.
+                        quoted={
+                          application.quotedTotalMinor !== null
+                            ? {
+                                amountMinor: application.quotedTotalMinor,
+                                currency: application.quotedCurrency,
+                                weeks: application.durationWeeks,
+                              }
+                            : null
+                        }
                         locale={locale}
                       />
-                    </div>
-                    {application.quotedTotalMinor !== null && (
-                      <p className="text-ink mt-3 text-sm font-semibold tabular-nums">
-                        {formatMoney(
-                          application.quotedTotalMinor,
-                          application.quotedCurrency,
-                          locale,
-                        )}
-                      </p>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-        {(user.role === "parent" || user.role === "student") && (
-          <section aria-labelledby="family-heading" className="mt-12">
-            <h2
-              id="family-heading"
-              className="text-ink text-xl font-semibold tracking-tight"
-            >
-              {copy.family}
-            </h2>
-            <div className="mt-3">
-              <FamilyLinks
-                links={familyLinks}
-                viewerRole={user.role}
-                locale={locale}
-              />
-            </div>
-          </section>
-        )}
+            {(user.role === "parent" || user.role === "student") && (
+              <section aria-labelledby="family-heading" id="family">
+                <Heading level={2} size="h3" id="family-heading">
+                  {copy.family}
+                </Heading>
+                <div className="mt-3">
+                  <FamilyLinks
+                    links={familyLinks}
+                    viewerRole={user.role}
+                    locale={locale}
+                  />
+                </div>
+              </section>
+            )}
 
-        {(user.role === "agent" || user.role === "student") && (
-          <section aria-labelledby="representation-heading" className="mt-12">
-            <h2
-              id="representation-heading"
-              className="text-ink text-xl font-semibold tracking-tight"
-            >
-              {user.role === "agent" ? copy.representing : copy.counsellors}
-            </h2>
-            <div className="mt-3">
-              <AgentLinks
-                links={representationLinks}
-                viewerRole={user.role}
-                locale={locale}
-              />
-            </div>
-          </section>
-        )}
-
-        <section aria-labelledby="shortlist-heading" className="mt-12">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2
-              id="shortlist-heading"
-              className="text-ink text-xl font-semibold tracking-tight"
-            >
-              {copy.saved}
-            </h2>
-            {savedSchoolCount >= 2 && (
-              <Link
-                href="/compare"
-                className="text-primary text-sm font-semibold hover:underline"
+            {(user.role === "agent" || user.role === "student") && (
+              <section
+                aria-labelledby="representation-heading"
+                id="representation"
               >
-                {copy.compare}
-              </Link>
+                <Heading level={2} size="h3" id="representation-heading">
+                  {user.role === "agent" ? copy.representing : copy.counsellors}
+                </Heading>
+                <div className="mt-3">
+                  <AgentLinks
+                    links={representationLinks}
+                    viewerRole={user.role}
+                    locale={locale}
+                  />
+                </div>
+              </section>
             )}
           </div>
 
-          {shortlist.length === 0 ? (
-            <p className="text-ink-muted mt-4 text-sm">{copy.savedEmpty}</p>
-          ) : (
-            <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {shortlist.map((entry) => (
-                <li key={entry.id}>
-                  <Link
-                    href={`/schools/${entry.school.slug}`}
-                    className="border-border-subtle bg-surface-raised hover:border-primary rounded-token-lg block border p-4 transition-colors"
-                  >
-                    <p className="text-ink font-medium">{entry.school.name}</p>
-                    <p className="text-ink-muted text-sm">
-                      {isAr
-                        ? `${entry.school.cityNameAr ?? entry.school.cityNameEn}، ${entry.school.countryNameAr ?? entry.school.countryNameEn}`
-                        : `${entry.school.cityNameEn}, ${entry.school.countryNameEn}`}
-                    </p>
-                    {/* Every currency, one per line: showing only the first
-                        would hide a school's riyal-priced intake behind its
-                        sterling one. */}
-                    {entry.prices.map((price) => (
-                      <p
-                        key={`${price.currency}-${price.unit}`}
-                        className="text-ink-muted mt-2 text-sm tabular-nums"
-                      >
-                        {copy.from}{" "}
-                        {formatMoney(
-                          price.lowestPriceMinor,
-                          price.currency,
-                          locale,
-                        )}{" "}
-                        {priceUnitLabel(price.unit, isAr)}
-                      </p>
-                    ))}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          <aside className="min-w-0">
+            <SavedSchools entries={shortlist} locale={locale} />
+          </aside>
+        </div>
       </Container>
     </main>
-  );
-}
-
-/**
- * "2 new messages" on an application card, or nothing. A filled pill (the
- * one filled element on the card) so it is findable at a glance, and a
- * visually complete phrase so it never depends on colour alone.
- */
-function NewMessagesBadge({
-  count,
-  locale,
-}: {
-  count: number;
-  locale: Locale;
-}) {
-  if (count === 0) return null;
-  return (
-    <span className="bg-primary text-ink-inverted rounded-token inline-block px-2 py-0.5 text-xs font-semibold">
-      {locale === "ar"
-        ? arabicCount(count, ARABIC_NOUNS.newMessage)
-        : `${count} new ${count === 1 ? "message" : "messages"}`}
-    </span>
   );
 }

@@ -81,6 +81,7 @@ export const JOURNEY_COPY = {
     markStudying: "Mark as studying",
 
     flightRecorded: "Flight recorded.",
+    demoBadge: "Demo",
     flightWarningTitle: "Simulated flight search.",
     flightWarning:
       "No airline is connected. These routes, times and prices are illustrative only. Book your real flight with an airline or travel agent, then record it here.",
@@ -117,6 +118,7 @@ export const JOURNEY_COPY = {
     sendNetworkFailed: "The message could not be sent. Check your connection.",
     sending: "Sending…",
     send: "Send message",
+    sentNote: "Message sent.",
   },
   ar: {
     changeFailed: "ما قدرنا نسوي هذا التغيير.",
@@ -186,6 +188,7 @@ export const JOURNEY_COPY = {
     markStudying: "بدأت الدراسة",
 
     flightRecorded: "تم تسجيل الرحلة.",
+    demoBadge: "تجريبي",
     flightWarningTitle: "بحث رحلات تجريبي.",
     flightWarning:
       "ما فيه أي شركة طيران مربوطة. الرحلات والمواعيد والأسعار هنا للتوضيح بس. احجز رحلتك الحقيقية مع شركة الطيران أو وكيل سفر، وبعدها سجّلها هنا.",
@@ -220,6 +223,7 @@ export const JOURNEY_COPY = {
     sendNetworkFailed: "ما قدرنا نرسل الرسالة. تأكد من اتصالك.",
     sending: "جاري الإرسال…",
     send: "أرسل الرسالة",
+    sentNote: "تم إرسال الرسالة.",
   },
 } satisfies Record<Locale, unknown>;
 

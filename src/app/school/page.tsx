@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { ApplicationCard } from "@/components/application/ApplicationCard";
 import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
-import { formatMoney } from "@/lib/format-money";
+import { Heading } from "@/components/ui/heading";
 import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
@@ -83,6 +85,13 @@ const COPY = {
   },
 } satisfies Record<Locale, unknown>;
 
+/** A claim's state, as a Badge tone: the words beside it carry the meaning. */
+const CLAIM_TONE: Record<"pending" | "active" | "rejected", BadgeTone> = {
+  pending: "warning",
+  active: "success",
+  rejected: "danger",
+};
+
 type GroupKey = keyof (typeof COPY)["en"]["groups"];
 
 /**
@@ -127,26 +136,23 @@ export default async function SchoolDashboardPage() {
     return (
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
         <Container className="py-12 sm:py-16">
-          <h1 className="text-ink text-2xl font-bold tracking-tight">
+          <Heading level={1}>
             {hasPending ? copy.pendingTitle : copy.noSchoolTitle}
-          </h1>
+          </Heading>
           <p className="text-ink-muted mt-2 max-w-xl text-base">
             {hasPending ? copy.pendingBody : copy.noSchoolBody}
           </p>
           {claims.length > 0 && (
             <ul className="mt-8 max-w-xl space-y-3">
               {claims.map((claim) => (
-                <li
-                  key={claim.id}
-                  className="border-border-subtle bg-surface-raised rounded-token-lg border p-4"
-                >
+                <Card as="li" key={claim.id} className="p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-ink font-semibold">
                       <bdi>{claim.school.name}</bdi>
                     </p>
-                    <span className="border-border-subtle text-ink-muted rounded-token border px-2 py-0.5 text-xs font-medium">
+                    <Badge tone={CLAIM_TONE[claim.status]}>
                       {copy.claimStatus[claim.status]}
-                    </span>
+                    </Badge>
                   </div>
                   <p className="text-ink-muted text-sm">
                     {isAr
@@ -158,7 +164,7 @@ export default async function SchoolDashboardPage() {
                       {copy.rejectedNote}
                     </p>
                   )}
-                </li>
+                </Card>
               ))}
             </ul>
           )}
@@ -176,16 +182,14 @@ export default async function SchoolDashboardPage() {
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Container className="py-8 sm:py-12">
-        <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
-          {copy.title}
-        </h1>
+        <Heading level={1}>{copy.title}</Heading>
         <p className="text-ink-muted mt-2 text-base">
           {applications.length === 0
             ? copy.none
             : copy.count(applications.length)}
         </p>
 
-        <div className="mt-8 space-y-10">
+        <div className="mt-10 space-y-12">
           {GROUPS.map((group) => {
             const items = applications.filter((a) =>
               group.statuses.includes(a.status),
@@ -196,45 +200,36 @@ export default async function SchoolDashboardPage() {
               <section key={group.key} aria-labelledby={`group-${group.key}`}>
                 <h2
                   id={`group-${group.key}`}
-                  className="text-ink-muted text-sm font-semibold tracking-wide uppercase"
+                  className="text-ink text-lg font-semibold"
                 >
                   {copy.groups[group.key]}{" "}
-                  <span className="tabular-nums">({items.length})</span>
+                  <span className="text-ink-muted font-medium tabular-nums">
+                    ({items.length})
+                  </span>
                 </h2>
-                <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((application) => (
                     <li key={application.id}>
-                      <Link
+                      <ApplicationCard
                         href={`/applications/${application.id}`}
-                        className="border-border-subtle bg-surface-raised hover:border-primary rounded-token-lg block border p-4 transition-colors"
-                      >
-                        <p className="text-ink-muted text-xs tracking-wide uppercase">
-                          {application.reference}
-                        </p>
-                        <p className="text-ink mt-1 font-semibold">
-                          {application.student.firstName}{" "}
-                          {application.student.lastName}
-                        </p>
-                        <p className="text-ink-muted text-sm">
-                          {application.course.name}
-                        </p>
-                        <p className="text-ink-muted text-sm">
-                          {statusLabel[application.status]}
-                        </p>
-                        <NewMessagesBadge
-                          count={unread.get(application.id) ?? 0}
-                          locale={locale}
-                        />
-                        {application.quotedTotalMinor !== null && (
-                          <p className="text-ink mt-2 text-sm font-semibold tabular-nums">
-                            {formatMoney(
-                              application.quotedTotalMinor,
-                              application.quotedCurrency,
-                              locale,
-                            )}
-                          </p>
-                        )}
-                      </Link>
+                        reference={application.reference}
+                        title={`${application.student.firstName} ${application.student.lastName}`}
+                        subtitle={application.course.name}
+                        status={application.status}
+                        statusLabel={statusLabel[application.status]}
+                        unread={unread.get(application.id) ?? 0}
+                        // The figure the applicant was quoted, as stored.
+                        quoted={
+                          application.quotedTotalMinor !== null
+                            ? {
+                                amountMinor: application.quotedTotalMinor,
+                                currency: application.quotedCurrency,
+                                weeks: application.durationWeeks,
+                              }
+                            : null
+                        }
+                        locale={locale}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -244,27 +239,5 @@ export default async function SchoolDashboardPage() {
         </div>
       </Container>
     </main>
-  );
-}
-
-/**
- * "2 new messages" on an application card, or nothing. A filled pill (the
- * one filled element on the card) so it is findable at a glance, and a
- * visually complete phrase so it never depends on colour alone.
- */
-function NewMessagesBadge({
-  count,
-  locale,
-}: {
-  count: number;
-  locale: Locale;
-}) {
-  if (count === 0) return null;
-  return (
-    <span className="bg-primary text-ink-inverted rounded-token inline-block px-2 py-0.5 text-xs font-semibold">
-      {locale === "ar"
-        ? arabicCount(count, ARABIC_NOUNS.newMessage)
-        : `${count} new ${count === 1 ? "message" : "messages"}`}
-    </span>
   );
 }

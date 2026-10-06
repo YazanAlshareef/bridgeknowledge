@@ -501,13 +501,56 @@ and for a rejected duration in Arabic names the course's allowed weeks).
 `src/components/auth/` — `AuthForm` (shared shape for register/login; never
 sees a session token, since the server sets an httpOnly cookie).
 
+`src/components/application/` (W7b) — what the dashboard, the school's queue and
+the application page share. `ApplicationCard` is one link around the whole card
+(reference, title, subtitle, a `StatusBadge`, an `UnreadBadge`, and a quote line)
+so the link's name carries the status and the unread phrase; the page chooses
+the title (the school for an applicant, the applicant for a school) and the
+status wording for its audience. `StatusBadge` takes its tone from
+`APPLICATION_STATUS_TONE`, typed over the enum, and the words from
+`APPLICATION_STATUS_LABEL`; the tone is only a second cue. `QuotedTotalLine`
+(cards) and `QuoteBlock` (the application page) draw the STORED quote
+(`quoted_total_minor` and `quoted_currency`) through `formatMoney`, never the
+catalogue; the label says "for N weeks" whenever the application kept its
+weeks, and claims no unit when it did not. `QuoteBlock` adds the ISO code and
+what the figure covers. Copy is in `application-copy.ts`.
+
+`src/components/dashboard/` (W7b) — `nextStepFor` (pure; `next-step.ts`) names
+ONE thing to do next from the applications' statuses, the unread counts and the
+account's pending link requests: accept an offer, answer a request for
+documents, read a message, answer a link request, submit a draft, continue the
+journey, and then the quiet states (waiting, a conditional offer, enrolled) and
+the two fallbacks for nothing open (link a student first, for a parent or agent
+with nobody linked; otherwise find a school). `NextStepCard` draws it: an
+eyebrow, the title, one sentence, and the page's one primary button, which is a
+link. `SavedSchools` is a summary: the count of distinct schools, a link to
+compare from two, one row per saved entry with its place and every price line in
+its own currency and unit. The dashboard page is a main column (next step,
+applications, family, representation) and a saved-schools aside from `lg`.
+Copy is in `dashboard-copy.ts`; the card's wording never says "submitted" (the
+list below names that status) and never says what Bridge Knowledge will do for
+the family.
+
 `src/components/journey/` — the nine-stage application journey:
 `JourneyTimeline` (orchestrator; every mutation replaces the whole
 application from the server rather than patching local state — an optimistic
-edit could drift from the audit trail in `application_status_events`),
-`FlightBookingDemo` (a deterministic, clearly-labelled simulated flight
-search — see its file comment before extending it), `journey-labels.ts`
-(stage copy, and `APPLICATION_STATUS_LABEL` for both audiences).
+edit could drift from the audit trail in `application_status_events`) draws the
+steps as a numbered rail (W7b): a marker and a hairline down the logical start
+edge, one card per step, "01" to "09" on the cards. The current step (the
+server's `currentStage` while that step is open, else the first in progress,
+else the first not started: `currentJourneyStage` in `journey-progress.ts`)
+carries the accent border and `aria-current="step"`; a finished step is a tick
+on an ink marker and says "Complete" visually hidden; a blocked step has the
+danger border and the word. A withdraw, reject or rescind asks in the W0
+`Dialog`, mounted only while it is asking (so the question is not in the page
+the rest of the time): focus lands on the safe choice ("No, keep it" / "لا،
+خلّه"), and Escape, Close and No hand focus back to the button that opened it.
+It stays open while the request runs and shows a refusal inside itself, since
+an error drawn on the page would be behind the modal. `FlightBookingDemo` (a
+deterministic, clearly-labelled simulated flight search — a Demo badge, the
+warning, "Illustrative" beside every figure — see its file comment before
+extending it), `journey-labels.ts` (stage copy, and `APPLICATION_STATUS_LABEL`
+for both audiences).
 
 `src/components/home/` — the homepage sections (W3), each a server component
 taking `locale` except the guided finder. In page order: `Hero` (ink band, the
@@ -530,7 +573,12 @@ decorative SVG (`ContourPattern`), shared by `CityCard` and the hero. Pure in
 
 `src/components/journey/MessageThread` — the applicant ↔ school thread.
 Times render on the client (the server cannot know the reader's time zone),
-and applicants always see the payment-safety warning (D-0020).
+and applicants always see the payment-safety warning (D-0020). The viewer's own
+messages sit on the end edge in `accent-subtle` and the other side's on the
+start edge in `surface-sunken`; both carry only `ink` and `ink-muted` text (the
+measured pairs), and the sender's name says who it is, so the tint is never the
+only cue. The composer is the W0 `Textarea` with the delivery note as its hint,
+and a polite `role="status"` line, always in the page, says "Message sent."
 
 `src/components/visual/` — `Reveal` only. The WebGL hero panel is gone (W3).
 
@@ -545,8 +593,8 @@ Still to build, when a real screen needs one: a data table.
 - Text contrast meets WCAG AA (4.5:1 body, 3:1 large text), enforced by
   `tests/unit/design-tokens-contrast.test.ts` in **both** colour schemes.
 - Never use colour alone to carry meaning. An application status needs a
-  label, not just a coloured dot (`JourneyTimeline`'s stage dots carry a text
-  status label alongside the colour for exactly this reason).
+  label, not just a coloured dot (`StatusBadge` and the timeline's state labels
+  carry the words alongside the tone for exactly this reason).
 - Every form control has an associated label. A placeholder is not a label.
 - Semantic HTML first. A `<div onClick>` is not a button; signing out is a
   real `<button>` posting to an API route, not a styled `<a>`.
