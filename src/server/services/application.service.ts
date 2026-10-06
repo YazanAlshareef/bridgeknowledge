@@ -30,6 +30,7 @@ import {
   studentProfiles,
 } from "@/server/db/schema";
 import { checkTransition } from "@/server/domain/application-status";
+import { computeQuote, QuoteError, type Quote } from "@/server/domain/quote";
 import {
   JOURNEY_STAGES,
   type ApplicationStatus,
@@ -165,6 +166,8 @@ export class ApplicationService {
         priceCurrency: courses.priceCurrency,
         enrolmentFeeMinor: courses.enrolmentFeeMinor,
         priceUnit: courses.priceUnit,
+        minWeeks: courses.minWeeks,
+        maxWeeks: courses.maxWeeks,
       })
       .from(courses)
       .innerJoin(schools, eq(schools.id, courses.schoolId))
@@ -203,12 +206,21 @@ export class ApplicationService {
      * A later catalogue edit must not silently change what this family was
      * told. Nothing is converted: the amount and its currency travel
      * together, exactly as they do everywhere else in this system.
+     *
+     * `computeQuote` is the same function the course page runs while a family
+     * chooses weeks, so the figure they saw is the figure stored here. It also
+     * enforces the course's own `minWeeks..maxWeeks` and refuses to quote a
+     * per-week price with no weeks: a 422, not a quietly wrong total.
      */
     const weeks = parsed.durationWeeks ?? null;
-    const quotedTotalMinor =
-      weeks !== null && course.priceUnit === "per_week"
-        ? course.priceAmountMinor * weeks + course.enrolmentFeeMinor
-        : course.priceAmountMinor + course.enrolmentFeeMinor;
+    let quote: Quote;
+    try {
+      quote = computeQuote({ ...course, weeks });
+    } catch (error) {
+      if (error instanceof QuoteError) throw validationFailed(error.message);
+      throw error;
+    }
+    const quotedTotalMinor = quote.totalMinor;
 
     // Whose application this is. By default the person applying. A parent
     // may name a child they hold an ACTIVE guardianship of (D-0023); an agent

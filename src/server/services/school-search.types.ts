@@ -284,17 +284,8 @@ export interface CourseDetailResult {
   };
   /** The school's published accommodation, ordered as on the school page. */
   accommodations: AccommodationSummary[];
-  /** The school's OTHER published courses, by name. */
-  otherCourses: Pick<
-    CourseSummary,
-    | "id"
-    | "slug"
-    | "name"
-    | "courseType"
-    | "priceAmountMinor"
-    | "priceCurrency"
-    | "priceUnit"
-  >[];
+  /** The school's OTHER published courses, by name, each a whole summary. */
+  otherCourses: CourseSummary[];
 }
 
 /** Envelope for any paginated list endpoint. */

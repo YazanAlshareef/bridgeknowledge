@@ -704,17 +704,21 @@ describe("getCourse", () => {
     expect(result.accommodations[0].priceAmountMinor).toBe(30000);
 
     // Sibling published courses, by name, excluding this course and the draft.
-    expect(result.otherCourses).toEqual([
-      {
-        id: expect.any(String),
-        slug: "beta",
-        name: "Beta Course",
-        courseType: "ielts_preparation",
-        priceAmountMinor: 90000,
-        priceCurrency: "SAR",
-        priceUnit: "per_course",
-      },
-    ]);
+    expect(result.otherCourses).toHaveLength(1);
+    const [sibling] = result.otherCourses;
+    expect(sibling).toMatchObject({
+      slug: "beta",
+      name: "Beta Course",
+      courseType: "ielts_preparation",
+      priceAmountMinor: 90000,
+      priceCurrency: "SAR",
+      priceUnit: "per_course",
+    });
+    // A sibling is a whole CourseSummary (the course page draws it as a card,
+    // with its facts), not a stub: the same fields as `course`.
+    expect(Object.keys(sibling).sort()).toEqual(
+      Object.keys(result.course).sort(),
+    );
     expect(Object.keys(result).sort()).toEqual([
       "accommodations",
       "course",

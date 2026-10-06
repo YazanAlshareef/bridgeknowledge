@@ -1083,17 +1083,9 @@ export class SchoolSearchService {
         coverImageAlt: school.coverImageAlt,
       },
       accommodations: accommodationResults,
-      otherCourses: publishedCourses
-        .filter((c) => c.id !== course.id)
-        .map((c) => ({
-          id: c.id,
-          slug: c.slug,
-          name: c.name,
-          courseType: c.courseType,
-          priceAmountMinor: c.priceAmountMinor,
-          priceCurrency: c.priceCurrency,
-          priceUnit: c.priceUnit,
-        })),
+      // Whole summaries, so the course page can draw a sibling as a card with
+      // its facts and price. They are the same rows `getBySlug` lists.
+      otherCourses: publishedCourses.filter((c) => c.id !== course.id),
     };
   }
 
