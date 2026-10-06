@@ -94,3 +94,17 @@ export async function tabStripBottom(page: Page): Promise<number> {
     return nav ? nav.getBoundingClientRect().bottom : 0;
   });
 }
+
+/**
+ * Choose the first course on a school's page, as a visitor does by clicking a
+ * card's "Select course" (the application panel starts with nothing chosen, and
+ * Start asks for a course). Waits for the page to be interactive first, because
+ * the Select controls are only drawn once it is.
+ */
+export async function chooseFirstCourse(page: Page): Promise<void> {
+  await schoolReady(page);
+  await page.locator("label:has(input[name='apply-course'])").first().click();
+  await expect(page.locator("input[name='apply-course']:checked")).toHaveCount(
+    1,
+  );
+}

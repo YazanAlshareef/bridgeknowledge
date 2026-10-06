@@ -160,11 +160,21 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
   - `SchoolDetailResult` now carries `courseTypes`, `lessonsPerWeek`,
     `minEntryLevel`, `ageRange` and `weeks` (null when no published course),
     built by the same query as the search result. It is a second statement run
-    beside the course list, so a course published in the gap between them could
-    make the two disagree for that one request.
+    beside the course list, so a course published or unpublished in the gap
+    between them can make the two disagree for that one request (the review saw
+    42 of 400 concurrent calls while a course was being flipped). Accepted: it
+    is display-only (the facts band against the course list, never a quote or
+    an application, which re-read the course) and rare (it needs an edit at the
+    same moment as a page view). Fix it by folding both into one statement or a
+    repeatable-read transaction if the catalogue ever gets live editing.
   - Native Arabic read of the new strings in `school-copy.ts`: the tab labels,
     "عن المعهد", the overview line, "مرة وحدة", the accommodation note, the
-    error messages, and "الأسعار بـ" in the bar.
+    error messages, "الأسعار بعملة" in the bar, "اختر دورة", "اختر الدورة أول.",
+    "سجّل دخولك", and the phrases "نظرة عامة" and "في هذه الصفحة" (MSA register).
+  - The unit is cut off in the closed course `<select>` at 390 in Arabic (a
+    native select clips its text); the full text shows in the open list.
+  - In dark mode the ink band (#05070a) and paper (#0b0d11) are close, so the
+    band's edge nearly disappears; a W0 token choice to revisit in W9.
   - `pnpm e2e:school-page add|remove` inserts the "Zz Page ..." fixture schools
     (photographs, two currencies, eight courses; and a bare one) that
     `school-page.spec.ts` drives.

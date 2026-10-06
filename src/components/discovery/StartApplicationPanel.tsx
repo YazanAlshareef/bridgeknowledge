@@ -1,13 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { TextLink } from "@/components/ui/text-link";
 import { formatMoney } from "@/lib/format-money";
 import type { Locale } from "@/lib/locale";
 import type {
@@ -15,9 +17,10 @@ import type {
   CourseSummary,
 } from "@/server/services/school-search.types";
 
-import { useApplySelection } from "./apply-selection";
-import { priceUnitLabel } from "./catalog-labels";
+import { useApplySelection, useHydrated } from "./apply-selection";
+import { courseTypeLabel, priceUnitLabel } from "./catalog-labels";
 import { applicationErrorMessage, SCHOOL_COPY } from "./school-copy";
+import { applyReturnPath, groupCourses, loginHref } from "./school-sections";
 
 /**
  * A school's own name inside an option's text. It is usually English in an
@@ -70,8 +73,14 @@ export function StartApplicationPanel({
   const copy = SCHOOL_COPY[locale].apply;
   const signedIn = viewer !== "anonymous";
   const router = useRouter();
-  const { courseId, selectCourse, accommodationId, setAccommodationId } =
-    useApplySelection();
+  const {
+    courseId,
+    selectCourse,
+    accommodationId,
+    setAccommodationId,
+    initialWeeks,
+  } = useApplySelection();
+  const hydrated = useHydrated();
   // "" means a parent applying for themselves. An agent always applies for
   // someone, so it starts on its first linked student.
   const [applyFor, setApplyFor] = useState(
@@ -80,34 +89,46 @@ export function StartApplicationPanel({
   // An agent with nobody to apply for gets an explanation, not a button.
   const agentWithoutStudents =
     viewer === "agent" && linkedStudents.length === 0;
-  const selectedCourse = courses.find((c) => c.id === courseId) ?? courses[0];
+  const canSubmit = viewer !== "other" && !agentWithoutStudents;
+
+  // No course is chosen until the visitor chooses one (or comes back from
+  // signing in with one): the panel never fills in a course for them.
+  const selectedCourse = courses.find((c) => c.id === courseId);
   const [durationWeeks, setDurationWeeks] = useState(
-    String(selectedCourse?.minWeeks ?? 2),
+    initialWeeks || (selectedCourse ? String(selectedCourse.minWeeks) : ""),
   );
   // Choosing a different course (here, or from a card) starts its duration at
   // that course's shortest. Adjusted during render, not in an effect, so no
   // frame shows the old course's weeks.
-  const [durationFor, setDurationFor] = useState(selectedCourse?.id);
-  if (selectedCourse && durationFor !== selectedCourse.id) {
-    setDurationFor(selectedCourse.id);
-    setDurationWeeks(String(selectedCourse.minWeeks));
+  const [durationFor, setDurationFor] = useState(selectedCourse?.id ?? "");
+  if ((selectedCourse?.id ?? "") !== durationFor) {
+    setDurationFor(selectedCourse?.id ?? "");
+    setDurationWeeks(selectedCourse ? String(selectedCourse.minWeeks) : "");
   }
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // False until the page is interactive. Exposed as `data-hydrated` so a test
-  // can tell that a choice made now will not be reset by hydration.
-  const hydrated = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
+  const [error, setError] = useState<{
+    message: string;
+    signIn: boolean;
+  } | null>(null);
+  // Set when Start is pressed with nothing chosen; clears itself the moment a
+  // course is.
+  const [courseMissing, setCourseMissing] = useState(false);
 
-  if (courses.length === 0 || !selectedCourse) return null;
+  if (courses.length === 0) return null;
+
+  // Where signing in leads back to: this panel, with the choice made so far.
+  const returnPath = applyReturnPath(schoolSlug, {
+    courseId: selectedCourse?.id ?? "",
+    accommodationId,
+    weeks: durationWeeks,
+  });
+  const signInHref = loginHref(returnPath);
 
   async function onSubmit() {
     if (pending) return;
-    if (!signedIn) {
-      router.push(`/login?next=/schools/${schoolSlug}`);
+    if (!selectedCourse) {
+      setCourseMissing(true);
+      document.getElementById("apply-course")?.focus();
       return;
     }
 
@@ -119,7 +140,7 @@ export function StartApplicationPanel({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          courseId: selectedCourse!.id,
+          courseId: selectedCourse.id,
           ...(accommodationId ? { accommodationId } : {}),
           ...(applyFor ? { studentUserId: applyFor } : {}),
           durationWeeks: Number(durationWeeks) || undefined,
@@ -131,21 +152,34 @@ export function StartApplicationPanel({
         error?: { code?: unknown; message?: unknown };
       } | null;
       if (!response.ok || !payload?.data?.id) {
-        setError(applicationErrorMessage(locale, payload?.error));
+        setError({
+          message: applicationErrorMessage(locale, payload?.error),
+          signIn: payload?.error?.code === "unauthenticated",
+        });
         setPending(false);
         return;
       }
 
       router.push(`/applications/${payload.data.id}`);
     } catch {
-      setError(SCHOOL_COPY[locale].errors.network);
+      setError({ message: SCHOOL_COPY[locale].errors.network, signIn: false });
       setPending(false);
     }
   }
 
-  const weeksHint = copy.durationHint(
-    selectedCourse.minWeeks,
-    selectedCourse.maxWeeks,
+  const weeksHint = selectedCourse
+    ? copy.durationHint(selectedCourse.minWeeks, selectedCourse.maxWeeks)
+    : copy.durationNeedsCourse;
+  const comma = locale === "ar" ? "، " : ", ";
+  const isAr = locale === "ar";
+  const courseOption = (course: CourseSummary) => (
+    <option key={course.id} value={course.id}>
+      {`${isolate(course.name)}${comma}${formatMoney(
+        course.priceAmountMinor,
+        course.priceCurrency,
+        locale,
+      )} ${priceUnitLabel(course.priceUnit, isAr)}`}
+    </option>
   );
 
   return (
@@ -158,9 +192,7 @@ export function StartApplicationPanel({
       <Heading level={2} size="h3" id="apply-heading">
         {copy.heading}
       </Heading>
-      {viewer !== "other" && !agentWithoutStudents && (
-        <p className="text-ink-muted mt-1 text-sm">{copy.lead}</p>
-      )}
+      {canSubmit && <p className="text-ink-muted mt-1 text-sm">{copy.lead}</p>}
 
       <div className="mt-5 space-y-4">
         {linkedStudents.length > 0 && (
@@ -182,18 +214,28 @@ export function StartApplicationPanel({
         <Select
           id="apply-course"
           label={copy.course}
-          value={selectedCourse.id}
+          value={selectedCourse?.id ?? ""}
+          error={
+            courseMissing && !selectedCourse ? copy.courseRequired : undefined
+          }
           onChange={(event) => selectCourse(event.target.value)}
         >
-          {courses.map((course) => (
-            <option key={course.id} value={course.id}>
-              {`${isolate(course.name)}, ${formatMoney(
-                course.priceAmountMinor,
-                course.priceCurrency,
-                locale,
-              )} ${priceUnitLabel(course.priceUnit, locale === "ar")}`}
-            </option>
-          ))}
+          <option value="" disabled>
+            {copy.chooseCourse}
+          </option>
+          {/* The same grouping as the cards: by type above six courses. */}
+          {groupCourses(courses).map((group) =>
+            group.type === null ? (
+              group.courses.map(courseOption)
+            ) : (
+              <optgroup
+                key={group.type}
+                label={courseTypeLabel(group.type, isAr)}
+              >
+                {group.courses.map(courseOption)}
+              </optgroup>
+            ),
+          )}
         </Select>
 
         <Input
@@ -202,8 +244,9 @@ export function StartApplicationPanel({
           inputMode="numeric"
           label={copy.duration}
           hint={weeksHint}
-          min={selectedCourse.minWeeks}
-          max={selectedCourse.maxWeeks ?? undefined}
+          disabled={!selectedCourse}
+          min={selectedCourse?.minWeeks}
+          max={selectedCourse?.maxWeeks ?? undefined}
           value={durationWeeks}
           onChange={(event) => setDurationWeeks(event.target.value)}
         />
@@ -219,11 +262,11 @@ export function StartApplicationPanel({
             <option value="">{copy.noAccommodation}</option>
             {accommodations.map((accommodation) => (
               <option key={accommodation.id} value={accommodation.id}>
-                {`${isolate(accommodation.name)}, ${formatMoney(
+                {`${isolate(accommodation.name)}${comma}${formatMoney(
                   accommodation.priceAmountMinor,
                   accommodation.priceCurrency,
                   locale,
-                )} ${priceUnitLabel(accommodation.priceUnit, locale === "ar")}`}
+                )} ${priceUnitLabel(accommodation.priceUnit, isAr)}`}
               </option>
             ))}
           </Select>
@@ -250,25 +293,45 @@ export function StartApplicationPanel({
                 size={16}
                 className="text-danger mt-0.5 shrink-0"
               />
-              <span>{error}</span>
+              <span>
+                {error.message}
+                {error.signIn && (
+                  <>
+                    {" "}
+                    <TextLink href={signInHref} locale={locale}>
+                      {SCHOOL_COPY[locale].errors.signIn}
+                    </TextLink>
+                  </>
+                )}
+              </span>
             </p>
           )}
-          <Button
-            onClick={onSubmit}
-            loading={pending}
-            size="lg"
-            className="mt-5 w-full"
-          >
-            {pending
-              ? copy.starting
-              : signedIn
-                ? copy.start
-                : copy.signInToStart}
-          </Button>
+          {signedIn ? (
+            <Button
+              onClick={onSubmit}
+              loading={pending}
+              size="lg"
+              className="mt-5 w-full"
+            >
+              {pending ? copy.starting : copy.start}
+            </Button>
+          ) : (
+            // A real link: signing in needs no script, and it carries the
+            // choice made so far back to this panel.
+            <Link
+              href={signInHref}
+              prefetch={false}
+              className={buttonClassName("primary", "mt-5 w-full", "lg")}
+            >
+              {copy.signInToStart}
+            </Link>
+          )}
         </>
       )}
 
-      <p className="text-ink-muted mt-3 text-sm">{copy.priceLocked}</p>
+      {canSubmit && (
+        <p className="text-ink-muted mt-3 text-sm">{copy.priceLocked}</p>
+      )}
     </section>
   );
 }

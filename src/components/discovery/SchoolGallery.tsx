@@ -7,6 +7,7 @@ import { direction, type Locale } from "@/lib/locale";
 import type { SchoolImage } from "@/server/services/school-search.types";
 
 import { SCHOOL_COPY } from "./school-copy";
+import { safeAssetUrl } from "./school-sections";
 
 /**
  * The school's photographs: the chosen one large, the rest as a row of
@@ -78,27 +79,50 @@ export function SchoolGallery({
         >
           {images.map((image, position) => (
             <li key={image.id} className="min-w-0">
-              <a
-                href={image.url}
-                aria-label={copy.show(position + 1, images.length, image.alt)}
-                aria-current={position === index ? "true" : undefined}
-                onClick={(event) => choose(event, position)}
-                className={cn(
+              {(() => {
+                const label = copy.show(position + 1, images.length, image.alt);
+                const frame = cn(
                   "rounded-control bg-surface-sunken relative block aspect-[3/2] w-full overflow-hidden border-2",
                   position === index ? "border-accent" : "border-transparent",
-                )}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={image.url}
-                  alt=""
-                  width={300}
-                  height={200}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              </a>
+                );
+                const picture = (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={image.url}
+                    alt=""
+                    width={300}
+                    height={200}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                );
+                const href = safeAssetUrl(image.url);
+                // A link to the full-size photograph when its address is safe
+                // to link; otherwise a plain button that only swaps the large
+                // photograph.
+                return href ? (
+                  <a
+                    href={href}
+                    aria-label={label}
+                    aria-current={position === index ? "true" : undefined}
+                    onClick={(event) => choose(event, position)}
+                    className={frame}
+                  >
+                    {picture}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={label}
+                    aria-current={position === index ? "true" : undefined}
+                    onClick={() => setIndex(position)}
+                    className={cn(frame, "w-full")}
+                  >
+                    {picture}
+                  </button>
+                );
+              })()}
             </li>
           ))}
         </ul>

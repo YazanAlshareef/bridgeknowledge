@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { direction, type Locale } from "@/lib/locale";
 import type { AccommodationSummary } from "@/server/services/school-search.types";
 
-import { ApplySelectButton } from "./apply-selection";
+import { SelectAccommodationButton } from "./apply-selection";
 import { accommodationTypeLabel } from "./catalog-labels";
 import { priceTagUnit } from "./price-list";
 import { SCHOOL_COPY } from "./school-copy";
@@ -77,11 +77,9 @@ export function AccommodationCard({
           />
         </p>
         {selectable && (
-          <ApplySelectButton
-            kind="accommodation"
+          <SelectAccommodationButton
             id={accommodation.id}
             label={copy.select}
-            selectedLabel={copy.selected}
             ariaLabel={copy.selectNamed(accommodation.name)}
           />
         )}

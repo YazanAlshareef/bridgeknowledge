@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { openSchool, schoolLinks } from "./helpers";
+import { openSchool, schoolLinks, chooseFirstCourse } from "./helpers";
 
 /** The guided finder's form, named by its (question-counted) heading. */
 const finderForm = (page: Page) =>
@@ -148,6 +148,7 @@ test.describe("public homepage", () => {
     // Start an application and reach the journey, in Arabic.
     await page.goto("/schools");
     await openSchool(page);
+    await chooseFirstCourse(page);
     await page.getByRole("button", { name: "بدء الطلب" }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
     await expect(page.getByRole("heading", { name: "رحلتك" })).toBeVisible();

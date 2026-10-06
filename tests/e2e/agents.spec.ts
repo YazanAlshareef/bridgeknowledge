@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { signOut, openSchool } from "./helpers";
+import { signOut, openSchool, chooseFirstCourse } from "./helpers";
 
 /**
  * An agent represents a student and applies for them (D-0026). The student
@@ -90,6 +90,7 @@ test("an agent asks, the student accepts, and the agent applies for them", async
   await expect(
     page.getByLabel("Applying for").getByRole("option", { name: "Myself" }),
   ).toHaveCount(0);
+  await chooseFirstCourse(page);
   await page.getByRole("button", { name: /start application/i }).click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
 

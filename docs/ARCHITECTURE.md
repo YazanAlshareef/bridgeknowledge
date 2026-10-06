@@ -184,7 +184,14 @@ Anonymous access is allowed; only published records are ever returned.
   NUL byte (`\u0000`) with a 422 `validation_failed`: Postgres cannot store it
   and answered 500.
 - `GET /api/v1/schools/[slug]` — a school with all its published courses,
-  accommodation and gallery.
+  accommodation and gallery. It carries the same five course-derived fields as
+  a search result (`courseTypes`, `lessonsPerWeek`, `minEntryLevel`, `ageRange`,
+  `weeks`), built by the same query over published courses and with the same
+  "open" rules. `weeks` is null for a school with no published course (and then
+  `courseTypes` is `[]` and the rest null): `minEntryLevel`, `lessonsPerWeek`
+  and `ageRange` are only meaningful when `weeks !== null`, since a null level
+  means "open to all levels" for a school with courses and "nothing to
+  describe" for one without. `prices` is empty then too.
 - `GET /api/v1/schools/[slug]/courses/[courseSlug]` — one published course with
   its school, the school's published accommodation and the school's other
   published courses (`{ course, school, accommodations, otherCourses }`). 404

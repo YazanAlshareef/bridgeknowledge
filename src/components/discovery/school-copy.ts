@@ -52,7 +52,6 @@ export interface SchoolCopy {
     enrolmentFee: (amount: string) => string;
     select: string;
     selectNamed: (name: string) => string;
-    selected: string;
     view: string;
   };
   accommodation: {
@@ -63,7 +62,6 @@ export interface SchoolCopy {
     maleOnly: string;
     select: string;
     selectNamed: (name: string) => string;
-    selected: string;
   };
   about: {
     heading: string;
@@ -80,6 +78,9 @@ export interface SchoolCopy {
     accommodation: string;
     noAccommodation: string;
     accommodationHint: string;
+    chooseCourse: string;
+    courseRequired: string;
+    durationNeedsCourse: string;
     start: string;
     starting: string;
     signInToStart: string;
@@ -91,13 +92,14 @@ export interface SchoolCopy {
     generic: string;
     network: string;
     unauthenticated: string;
+    /** The link in the message that asks the visitor to sign in again. */
+    signIn: string;
     forbidden: string;
     validation: string;
     rateLimited: string;
     notFound: string;
   };
   bar: {
-    from: string;
     /** Followed by the currencies, as an isolated run. */
     pricesIn: string;
     start: string;
@@ -149,7 +151,6 @@ const EN: SchoolCopy = {
     enrolmentFee: (amount) => `Enrolment fee ${amount}, once`,
     select: "Select course",
     selectNamed: (name) => `Select course: ${name}`,
-    selected: "Selected",
     view: "View course",
   },
   accommodation: {
@@ -160,7 +161,6 @@ const EN: SchoolCopy = {
     maleOnly: "Male students only",
     select: "Select accommodation",
     selectNamed: (name) => `Select accommodation: ${name}`,
-    selected: "Selected",
   },
   about: {
     heading: "About the school",
@@ -182,6 +182,9 @@ const EN: SchoolCopy = {
     accommodation: "Accommodation (optional)",
     noAccommodation: "No accommodation for now",
     accommodationHint: "Paid to the school; not included in a course quote.",
+    chooseCourse: "Choose a course",
+    courseRequired: "Choose a course to start an application.",
+    durationNeedsCourse: "Choose a course first.",
     start: "Start application",
     starting: "Starting…",
     signInToStart: "Sign in to start",
@@ -197,6 +200,7 @@ const EN: SchoolCopy = {
     network: "Could not reach the server. Check your connection.",
     unauthenticated:
       "Your session has ended. Sign in again to start your application.",
+    signIn: "Sign in",
     forbidden:
       "This account cannot apply here. Check who you are applying for.",
     validation: "Check the course and the number of weeks, then try again.",
@@ -205,7 +209,6 @@ const EN: SchoolCopy = {
       "That course or accommodation is no longer listed. Reload the page.",
   },
   bar: {
-    from: "From",
     pricesIn: "Prices in",
     start: "Start application",
   },
@@ -265,7 +268,6 @@ const AR: SchoolCopy = {
     enrolmentFee: (amount) => `رسوم التسجيل ${amount}، مرة وحدة`,
     select: "اختر الدورة",
     selectNamed: (name) => `اختر الدورة: ${name}`,
-    selected: "مختارة",
     view: "شوف الدورة",
   },
   accommodation: {
@@ -283,7 +285,6 @@ const AR: SchoolCopy = {
     maleOnly: "للطلاب فقط",
     select: "اختر السكن",
     selectNamed: (name) => `اختر السكن: ${name}`,
-    selected: "مختار",
   },
   about: {
     heading: "عن المعهد",
@@ -305,6 +306,9 @@ const AR: SchoolCopy = {
     accommodation: "السكن (اختياري)",
     noAccommodation: "بدون سكن الآن",
     accommodationHint: "يُدفع للمعهد، وما يدخل في عرض سعر الدورة.",
+    chooseCourse: "اختر دورة",
+    courseRequired: "اختر دورة عشان تبدأ الطلب.",
+    durationNeedsCourse: "اختر الدورة أول.",
     start: "بدء الطلب",
     starting: "جاري الإرسال…",
     signInToStart: "سجّل الدخول للبدء",
@@ -319,14 +323,14 @@ const AR: SchoolCopy = {
     generic: "ما قدرنا نبدأ الطلب. جرّب مرة ثانية بعد شوي.",
     network: "ما قدرنا نوصل للخادم. تأكد من اتصالك بالإنترنت.",
     unauthenticated: "انتهت جلستك. سجّل دخولك من جديد عشان تبدأ طلبك.",
+    signIn: "سجّل دخولك",
     forbidden: "هذا الحساب ما يقدر يقدّم هنا. تأكد من الشخص اللي تقدّم عنه.",
     validation: "راجع الدورة وعدد الأسابيع وجرّب مرة ثانية.",
     rateLimited: "محاولات كثيرة. انتظر شوي وجرّب مرة ثانية.",
     notFound: "هذي الدورة أو السكن ما عاد معروض. حدّث الصفحة.",
   },
   bar: {
-    from: "تبدأ من",
-    pricesIn: "الأسعار بـ",
+    pricesIn: "الأسعار بعملة",
     start: "بدء الطلب",
   },
   disclaimer:

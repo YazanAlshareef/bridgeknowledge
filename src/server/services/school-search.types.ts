@@ -221,8 +221,11 @@ export interface SchoolDetailResult {
   coverImageUrl: string | null;
   coverImageAlt: string | null;
   /**
-   * Lowest published-course price per currency, sorted by currency code —
-   * the same shape and the same rule as `SchoolSearchResult.prices`.
+   * Lowest published-course price per currency AND price unit, sorted by
+   * currency code then unit: the same shape and the same rule as
+   * `SchoolSearchResult.prices` (one line per `(currency, unit)`; a school
+   * with a weekly price and a whole-course package has two). Empty when the
+   * school has no published course.
    *
    * Derived here rather than in the UI on purpose. A component that reduces
    * over `courses` to find "the cheapest" has to compare `priceAmountMinor`
@@ -232,19 +235,30 @@ export interface SchoolDetailResult {
    * per component.
    */
   prices: SchoolPriceEntry[];
-  /** Distinct course types among published courses, in `COURSE_TYPES` order. */
-  courseTypes: CourseType[];
-  /** As on `SchoolSearchResult`: the same rule, built by the same helper. */
-  lessonsPerWeek: { min: number; max: number } | null;
-  /** As on `SchoolSearchResult`. Null is "open to all levels". */
-  minEntryLevel: CefrLevel | null;
-  /** As on `SchoolSearchResult`. Null is "no age limit overall". */
-  ageRange: { min: number | null; max: number | null } | null;
   /**
-   * As on `SchoolSearchResult`, except that it is null when the school has
-   * no published course at all (a search result always has one; a school page
-   * can be opened for a school that has none yet).
+   * The course-derived summary, over PUBLISHED courses only, built by the same
+   * query as `SchoolSearchResult`'s fields of the same names (so a school's
+   * page and its card cannot disagree), with the same "open" rules: an unset
+   * limit on ANY published course opens the school-level bound.
+   *
+   * **`weeks` is null exactly when the school has no published course** (a
+   * search result always has one; a school page can be opened for a school
+   * that has none yet, or only draft or archived ones). In that case
+   * `courseTypes` is `[]` and the other three are null too, and a null
+   * `minEntryLevel` or `ageRange` then means "nothing to describe", NOT "open
+   * to every level" or "no age limit". Read `minEntryLevel`, `lessonsPerWeek`
+   * and `ageRange` only when `weeks !== null`.
+   *
+   * `courseTypes` is the distinct course types, in `COURSE_TYPES` order.
    */
+  courseTypes: CourseType[];
+  /** As on `SchoolSearchResult`. Null when no published course sets it. */
+  lessonsPerWeek: { min: number; max: number } | null;
+  /** As on `SchoolSearchResult`. Null is "open to all levels" when `weeks !== null`. */
+  minEntryLevel: CefrLevel | null;
+  /** As on `SchoolSearchResult`. Null is "no age limit overall" when `weeks !== null`. */
+  ageRange: { min: number | null; max: number | null } | null;
+  /** As on `SchoolSearchResult`; null when the school has no published course. */
   weeks: { min: number; max: number | null } | null;
   /** Gallery, already sorted by `position` ascending. */
   images: SchoolImage[];

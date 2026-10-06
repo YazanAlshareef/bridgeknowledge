@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { openSchool } from "./helpers";
+import { openSchool, chooseFirstCourse } from "./helpers";
 
 /**
  * A message's time is shown in the reader's time zone, on first load.
@@ -28,6 +28,7 @@ test("shows a message's time in the reader's own time zone", async ({
 
   await page.goto("/schools");
   await openSchool(page);
+  await chooseFirstCourse(page);
   await page.getByRole("button", { name: /start application/i }).click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
 
@@ -73,6 +74,7 @@ test("shows Arabic message times on the Gregorian calendar", async ({
 
   await page.goto("/schools");
   await openSchool(page);
+  await chooseFirstCourse(page);
   await page.getByRole("button", { name: /start application/i }).click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
   await page.getByRole("textbox", { name: /^Message / }).fill("Hello");

@@ -172,6 +172,7 @@ export function AnchorTabsSpy({ ids }: { ids: readonly string[] }) {
     if (!nav) return;
 
     let frame = 0;
+    let shown: string | undefined;
     const apply = () => {
       frame = 0;
       const line = nav.getBoundingClientRect().bottom + 24;
@@ -190,6 +191,27 @@ export function AnchorTabsSpy({ ids }: { ids: readonly string[] }) {
           current !== undefined && link.getAttribute("href") === `#${current}`;
         if (isCurrent) link.setAttribute("aria-current", "true");
         else link.removeAttribute("aria-current");
+      }
+      if (current !== shown) {
+        shown = current;
+        // The strip scrolls sideways when the labels do not fit. Bring the
+        // current tab into it, by moving the strip only: `scrollIntoView`
+        // would also scroll the page.
+        const link = nav.querySelector<HTMLElement>('a[aria-current="true"]');
+        const list = link?.closest("ul");
+        // Not while the strip has keyboard focus: the browser has just scrolled
+        // the focused link into view, and moving the strip again would pull it
+        // back out from under the person using it.
+        if (link && list && !nav.contains(document.activeElement)) {
+          const edge = 16;
+          const l = link.getBoundingClientRect();
+          const u = list.getBoundingClientRect();
+          if (l.left < u.left + edge) {
+            list.scrollBy({ left: l.left - u.left - edge });
+          } else if (l.right > u.right - edge) {
+            list.scrollBy({ left: l.right - u.right + edge });
+          }
+        }
       }
     };
     const schedule = () => {

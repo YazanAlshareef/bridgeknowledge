@@ -8,7 +8,12 @@ import {
   type Page,
 } from "@playwright/test";
 
-import { registerStudent, schoolReady, tabStripBottom } from "./helpers";
+import {
+  registerStudent,
+  schoolReady,
+  signOut,
+  tabStripBottom,
+} from "./helpers";
 
 /**
  * A school's page (W5): the fact band, the anchored tabs, the course and
@@ -424,7 +429,44 @@ test.describe("courses and accommodation", () => {
     ).toContainText(/SAR\s*900\.00\s*\/ week/);
   });
 
-  test("Select course fills the application panel in, and moves focus to it", async ({
+  test("nothing is chosen on load: no card is selected and the panel asks for a course", async ({
+    page,
+  }) => {
+    await visit(page, RICH);
+    const radios = page.getByRole("radio", { name: /^Select course: / });
+    await expect(radios).toHaveCount(8);
+    for (const radio of await radios.all())
+      await expect(radio).not.toBeChecked();
+    await expect(page.locator("section#courses")).not.toContainText("Selected");
+
+    const field = page.getByLabel("Course", { exact: true });
+    await expect(field).toHaveValue("");
+    await expect(field.locator("option").first()).toHaveText("Choose a course");
+    await expect(field.locator("option").first()).toBeDisabled();
+    // The weeks wait for a course.
+    await expect(page.getByLabel("Duration (weeks)")).toBeDisabled();
+  });
+
+  test("the panel lists its courses in the cards' grouped order", async ({
+    page,
+  }) => {
+    await visit(page, RICH);
+    const groups = page.locator("#apply-course optgroup");
+    await expect(groups).toHaveCount(5);
+    await expect(groups.first()).toHaveAttribute("label", "General English");
+    // The same order as the cards' group headings.
+    const headings = await page.locator("section#courses h3").allTextContents();
+    const labels = await groups.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("label")),
+    );
+    expect(headings.map((h) => h.replace(/ \(\d+\)$/, ""))).toEqual(labels);
+
+    // Six or fewer courses are one flat list, as on the cards.
+    await visit(page, SEED);
+    await expect(page.locator("#apply-course optgroup")).toHaveCount(0);
+  });
+
+  test("choosing a card selects it, with a constant label, and fills the panel", async ({
     page,
     request,
   }) => {
@@ -432,19 +474,19 @@ test.describe("courses and accommodation", () => {
     const target = api.courses.find((c) => /IELTS/.test(c.name))!;
     await visit(page, SEED);
 
-    const select = page.getByRole("button", {
+    const radio = page.getByRole("radio", {
       name: `Select course: ${target.name}`,
     });
-    await expect(select).toHaveAttribute("aria-pressed", "false");
-    await select.click();
-
-    await expect(select).toHaveAttribute("aria-pressed", "true");
+    await radio.check({ force: true });
+    await expect(radio).toBeChecked();
+    // The visible word does not change (a speech user says what they see).
+    await expect(page.locator("label", { has: radio })).toHaveText(
+      "Select course",
+    );
     const field = page.getByLabel("Course", { exact: true });
     await expect(field).toHaveValue(target.id);
-    await expect(field).toBeFocused();
-    // Only one course is on at a time.
     await expect(
-      page.locator('section#courses button[aria-pressed="true"]'),
+      page.locator('section#courses input[type="radio"]:checked'),
     ).toHaveCount(1);
 
     // The weeks start at that course's shortest.
@@ -455,14 +497,59 @@ test.describe("courses and accommodation", () => {
       String(course.minWeeks),
     );
 
-    // And choosing in the panel is reflected on the card.
+    // And choosing in the panel is reflected on the cards.
     await field.selectOption(api.courses[0]!.id);
     await expect(
-      page.getByRole("button", {
+      page.getByRole("radio", {
         name: `Select course: ${api.courses[0]!.name}`,
       }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await expect(select).toHaveAttribute("aria-pressed", "false");
+    ).toBeChecked();
+    await expect(radio).not.toBeChecked();
+  });
+
+  test("the cards are one radio group: arrow keys move the choice", async ({
+    page,
+  }) => {
+    await visit(page, SEED);
+    const radios = page.getByRole("radio", { name: /^Select course: / });
+    await radios.first().focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(radios.nth(1)).toBeChecked();
+    await expect(radios.nth(1)).toBeFocused();
+  });
+
+  test("Start application is guarded until a course is chosen", async ({
+    page,
+  }) => {
+    await registerStudent(page, "Guarded");
+    await page.goto(`/schools/${SEED}`);
+    await schoolReady(page);
+    let posted = false;
+    await page.route("**/api/v1/applications", (route) => {
+      if (route.request().method() === "POST") posted = true;
+      return route.continue();
+    });
+
+    await page.getByRole("button", { name: "Start application" }).click();
+    await expect(page.getByLabel("Course", { exact: true })).toBeFocused();
+    await expect(page.locator("#apply-course-error")).toContainText(
+      "Choose a course to start an application.",
+    );
+    await expect(page.getByLabel("Course", { exact: true })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(posted).toBe(false);
+
+    // Choosing clears the message and lets it through.
+    await page
+      .getByRole("radio", { name: /^Select course: / })
+      .first()
+      .check({ force: true });
+    await expect(page.locator("#apply-course-error")).toHaveCount(0);
+    await page.getByRole("button", { name: "Start application" }).click();
+    await page.waitForURL(/\/applications\/[0-9a-f-]+/);
+    expect(posted).toBe(true);
   });
 
   test("Select accommodation fills it in, and choosing it again clears it", async ({
@@ -476,26 +563,29 @@ test.describe("courses and accommodation", () => {
     const button = page.getByRole("button", {
       name: `Select accommodation: ${target.name}`,
     });
+    await expect(button).toHaveText("Select accommodation");
+    await expect(button).toHaveAttribute("aria-pressed", "false");
     await button.click();
     const field = page.getByLabel("Accommodation (optional)");
     await expect(field).toHaveValue(target.id);
     await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(button).toHaveText("Select accommodation");
 
     await button.click();
     await expect(field).toHaveValue("");
     await expect(button).toHaveAttribute("aria-pressed", "false");
   });
 
-  test("on a phone, Select course brings the panel into view", async ({
+  test("on a phone, choosing a course brings the panel into view", async ({
     browser,
     baseURL,
   }) => {
     const page = await newPage(browser, baseURL, PHONE);
     await visit(page, SEED);
     await page
-      .getByRole("button", { name: /^Select course: / })
+      .getByRole("radio", { name: /^Select course: / })
       .nth(1)
-      .click();
+      .click({ force: true });
     await expect
       .poll(async () => {
         const box = await page.locator("section#apply").boundingBox();
@@ -567,6 +657,11 @@ test.describe("the application panel's errors", () => {
     await registerStudent(page, "Panelerr");
     await page.goto(`/schools/${SEED}`);
     await schoolReady(page);
+    // A course has to be chosen before Start does anything.
+    await page
+      .getByRole("radio", { name: /^Select course: / })
+      .first()
+      .check({ force: true });
 
     let mode: "server" | "network" = "server";
     await page.route("**/api/v1/applications", async (route) => {
@@ -608,6 +703,10 @@ test.describe("the application panel's errors", () => {
     await page.reload();
     await schoolReady(page);
     mode = "server";
+    await page
+      .getByRole("radio", { name: /^اختر الدورة: / })
+      .first()
+      .check({ force: true });
     await page.getByRole("button", { name: "بدء الطلب" }).click();
     await expect(alert.last()).toContainText(
       "ما قدرنا نبدأ الطلب. جرّب مرة ثانية بعد شوي.",
@@ -621,12 +720,17 @@ test.describe("the application panel's errors", () => {
     );
   });
 
-  test("a signed-out visitor is sent to sign in and back to this school", async ({
+  test("a signed-out visitor gets a real link to sign in and back to the panel", async ({
     page,
   }) => {
     await visit(page, SEED);
-    await page.getByRole("button", { name: "Sign in to start" }).click();
-    await page.waitForURL(new RegExp(`/login\\?next=.*${SEED}`));
+    const link = page.getByRole("link", { name: "Sign in to start" });
+    await expect(link).toHaveAttribute(
+      "href",
+      `/login?next=${encodeURIComponent(`/schools/${SEED}#apply`)}`,
+    );
+    await link.click();
+    await page.waitForURL(new RegExp(`/login\\?next=`));
   });
 });
 
@@ -721,5 +825,352 @@ test.describe("metadata", () => {
   test("an unknown school is the designed 404", async ({ page }) => {
     const response = await page.goto("/schools/no-such-school-anywhere");
     expect(response?.status()).toBe(404);
+  });
+});
+
+const SHORT = { width: 1280, height: 560 };
+
+/** Tab (up to `max` times) until `locator` has focus; false if it never does. */
+async function tabTo(
+  page: Page,
+  locator: ReturnType<Page["locator"]>,
+  max = 90,
+): Promise<boolean> {
+  for (let step = 0; step < max; step += 1) {
+    await page.keyboard.press("Tab");
+    const focused = await locator.evaluate(
+      (el) => el === document.activeElement,
+    );
+    if (focused) return true;
+  }
+  return false;
+}
+
+/** Is the element's whole box inside the viewport? */
+async function insideViewport(locator: ReturnType<Page["locator"]>) {
+  return locator.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return (
+      box.top >= 0 &&
+      box.bottom <= window.innerHeight &&
+      box.left >= 0 &&
+      box.right <= window.innerWidth
+    );
+  });
+}
+
+test.describe("the sticky apply column on a short screen", () => {
+  test("the Start button can be reached and seen at 1280x560", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, SHORT);
+    await visit(page, RICH);
+    const start = page.locator("section#apply").getByText("Sign in to start");
+    // From a field in the panel (a visitor who clicked there), Tab to Start.
+    await page.getByLabel("Course", { exact: true }).focus();
+    expect(
+      await tabTo(
+        page,
+        start.locator("xpath=ancestor-or-self::*[self::a or self::button][1]"),
+      ),
+    ).toBe(true);
+    expect(
+      await insideViewport(
+        start.locator("xpath=ancestor-or-self::*[self::a or self::button][1]"),
+      ),
+    ).toBe(true);
+    await page.context().close();
+  });
+
+  test("the Start button is still in view with an error showing", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, SHORT);
+    await registerStudent(page, "Shorterr");
+    await visit(page, RICH);
+    await page.route("**/api/v1/applications", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({
+            status: 500,
+            contentType: "application/json",
+            body: JSON.stringify({ error: { code: "internal", message: "x" } }),
+          })
+        : route.continue(),
+    );
+    await page
+      .getByRole("radio", { name: /^Select course: / })
+      .first()
+      .check({ force: true });
+    const start = page.getByRole("button", { name: "Start application" });
+    await start.click();
+    await expect(
+      page.locator("section#apply").getByRole("alert"),
+    ).toBeVisible();
+    await page.getByLabel("Course", { exact: true }).focus();
+    expect(await tabTo(page, start)).toBe(true);
+    expect(await insideViewport(start)).toBe(true);
+    await page.context().close();
+  });
+
+  test("with a parent's Applying for field the Start button is still in view", async ({
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(120_000);
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const studentEmail = `e2e-shortchild-${stamp}@example.test`;
+    const parentEmail = `e2e-shortparent-${stamp}@example.test`;
+    const password = "a long enough password";
+    const page = await newPage(browser, baseURL, SHORT);
+
+    async function register(role: RegExp, first: string, email: string) {
+      await page.goto("/register");
+      await page.getByLabel(role).check();
+      await page.getByLabel("First name").fill(first);
+      await page.getByLabel("Last name").fill("Short");
+      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Password").fill(password);
+      await page.getByRole("button", { name: "Create account" }).click();
+      await page.waitForURL(/\/dashboard/);
+    }
+    async function signIn(email: string) {
+      await page.goto("/login");
+      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Password").fill(password);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await page.waitForURL(/\/dashboard/);
+    }
+
+    await register(/I am the student/i, "Child", studentEmail);
+    await signOut(page);
+    await register(/parent or guardian/i, "Parent", parentEmail);
+    await page.getByLabel("Your child's email address").fill(studentEmail);
+    await page.getByRole("button", { name: "Send request" }).click();
+    await expect(page.locator('p[role="status"]')).toBeVisible();
+    await signOut(page);
+    await signIn(studentEmail);
+    await page.getByRole("button", { name: "Accept" }).click();
+    await expect(
+      page.getByText("Linked", { exact: false }).first(),
+    ).toBeVisible();
+    await signOut(page);
+    await signIn(parentEmail);
+
+    await visit(page, RICH);
+    await expect(page.getByLabel("Applying for")).toBeVisible();
+    const start = page.getByRole("button", { name: "Start application" });
+    expect(await tabTo(page, start)).toBe(true);
+    expect(await insideViewport(start)).toBe(true);
+    await page.context().close();
+  });
+});
+
+test.describe("the bar up to the desktop layout", () => {
+  test("it shows at 768 and reserves room, and is gone with the room at 1024", async ({
+    browser,
+    baseURL,
+  }) => {
+    const tablet = await newPage(browser, baseURL, {
+      width: 768,
+      height: 1024,
+    });
+    await visit(tablet, SEED);
+    await expect(tablet.locator("[data-action-bar]")).toBeVisible();
+    expect(
+      await tablet.evaluate(() =>
+        parseFloat(getComputedStyle(document.body).paddingBottom),
+      ),
+    ).toBeGreaterThanOrEqual(80);
+    await tablet.context().close();
+
+    const desktop = await newPage(browser, baseURL, {
+      width: 1024,
+      height: 800,
+    });
+    await visit(desktop, SEED);
+    await expect(desktop.locator("[data-action-bar]")).toBeHidden();
+    expect(
+      await desktop.evaluate(() =>
+        parseFloat(getComputedStyle(document.body).paddingBottom),
+      ),
+    ).toBe(0);
+    await desktop.context().close();
+  });
+});
+
+test.describe("the tab strip on a phone", () => {
+  test("the current tab is scrolled into view without moving the page", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, PHONE);
+    await visit(page, RICH);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(
+      tabs(page).getByRole("link", { name: "About the school" }),
+    ).toHaveAttribute("aria-current", "true");
+    const fits = await tabs(page).evaluate((nav) => {
+      const link = nav.querySelector('a[aria-current="true"]')!;
+      const list = nav.querySelector("ul")!;
+      const l = link.getBoundingClientRect();
+      const u = list.getBoundingClientRect();
+      return l.left >= u.left - 1 && l.right <= u.right + 1;
+    });
+    expect(fits).toBe(true);
+    await page.context().close();
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test("no control looks live and does nothing, and signing in is a link", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: PHONE,
+    });
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/schools/${SEED}`);
+    await expect(page.locator('input[type="radio"]')).toHaveCount(0);
+    await expect(page.locator("button[aria-pressed]")).toHaveCount(0);
+    const link = page.getByRole("link", { name: "Sign in to start" });
+    await expect(link).toBeVisible();
+    await link.click();
+    await page.waitForURL(/\/login\?next=/);
+    await context.close();
+  });
+});
+
+test.describe("carrying the choice through sign in", () => {
+  test("course and weeks come back after login; a course from elsewhere is ignored", async ({
+    browser,
+    baseURL,
+    request,
+  }) => {
+    const api = await detail(request, SEED);
+    const other = await detail(request, BARE);
+    const target = api.courses[1]!;
+
+    // An account to sign in with.
+    const setup = await newPage(browser, baseURL, DESKTOP);
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const email = `e2e-carry-${stamp}@example.test`;
+    await setup.goto("/register");
+    await setup.getByLabel("First name").fill("Carry");
+    await setup.getByLabel("Last name").fill("Student");
+    await setup.getByLabel("Email").fill(email);
+    await setup.getByLabel("Password").fill("a long enough password");
+    await setup.getByRole("button", { name: "Create account" }).click();
+    await setup.waitForURL(/\/dashboard/);
+    await setup.context().close();
+
+    const page = await newPage(browser, baseURL, DESKTOP);
+    await visit(page, SEED);
+    await page
+      .getByRole("radio", { name: `Select course: ${target.name}` })
+      .check({ force: true });
+    await page.getByLabel("Duration (weeks)").fill("5");
+    await page.getByRole("link", { name: "Sign in to start" }).click();
+    await page.waitForURL(/\/login\?next=/);
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill("a long enough password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL(new RegExp(`/schools/${SEED}\\?course=`));
+    await schoolReady(page);
+    expect(new URL(page.url()).searchParams.get("course")).toBe(target.id);
+    expect(new URL(page.url()).searchParams.get("weeks")).toBe("5");
+    await expect(page.getByLabel("Course", { exact: true })).toHaveValue(
+      target.id,
+    );
+    await expect(page.getByLabel("Duration (weeks)")).toHaveValue("5");
+    await expect(
+      page.getByRole("radio", { name: `Select course: ${target.name}` }),
+    ).toBeChecked();
+
+    // An id that is not this school's course, or not an id, is ignored.
+    for (const bad of [other.courses[0]!.id, "not-an-id"]) {
+      await page.goto(`/schools/${SEED}?course=${bad}&weeks=5`);
+      await schoolReady(page);
+      await expect(page.getByLabel("Course", { exact: true })).toHaveValue("");
+    }
+    await page.context().close();
+  });
+});
+
+test.describe("viewers who cannot apply", () => {
+  test("an agent with nobody to apply for sees no Select, no price promise and no bar", async ({
+    page,
+  }) => {
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    await page.goto("/register");
+    await page.getByLabel(/counsellor or agency/i).check();
+    await page.getByLabel("First name").fill("Agent");
+    await page.getByLabel("Last name").fill("Nobody");
+    await page.getByLabel("Email").fill(`e2e-agentnone-${stamp}@example.test`);
+    await page.getByLabel("Password").fill("a long enough password");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.waitForURL(/\/dashboard/);
+
+    await visit(page, SEED);
+    await expect(page.locator('input[type="radio"]')).toHaveCount(0);
+    await expect(
+      page.locator("section#accommodation button[aria-pressed]"),
+    ).toHaveCount(0);
+    await expect(page.locator("section#apply")).not.toContainText(
+      "locked in at the moment you submit",
+    );
+    await expect(page.locator("[data-action-bar]")).toHaveCount(0);
+  });
+});
+
+test.describe("the sign-in error", () => {
+  test("an ended session offers a link to sign in", async ({ page }) => {
+    await registerStudent(page, "Ended");
+    await visit(page, SEED);
+    await page.route("**/api/v1/applications", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({
+            status: 401,
+            contentType: "application/json",
+            body: JSON.stringify({
+              error: { code: "unauthenticated", message: "x" },
+            }),
+          })
+        : route.continue(),
+    );
+    await page
+      .getByRole("radio", { name: /^Select course: / })
+      .first()
+      .check({ force: true });
+    await page.getByRole("button", { name: "Start application" }).click();
+    const alert = page.locator("section#apply").getByRole("alert");
+    await expect(alert).toContainText("Your session has ended.");
+    await expect(alert.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      /^\/login\?next=/,
+    );
+  });
+});
+
+test.describe("Arabic wording", () => {
+  test("option text uses the Arabic comma, and the bar names the currencies in Arabic", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, { ...PHONE, locale: "ar" });
+    await visit(page, RICH);
+    const first = await page
+      .locator("#apply-course option:not([disabled])")
+      .first()
+      .textContent();
+    expect(first).toContain("، ");
+    expect(first).not.toContain(", ");
+    await expect(page.locator("[data-action-bar]")).toContainText(
+      "الأسعار بعملة",
+    );
+    await page.context().close();
   });
 });

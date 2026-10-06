@@ -17,6 +17,8 @@ import { localisedName } from "@/components/discovery/school-facts";
 import { SchoolSection } from "@/components/discovery/school-section";
 import {
   galleryImages,
+  parseApplyChoice,
+  safeAssetUrl,
   schoolSections,
 } from "@/components/discovery/school-sections";
 import { StartApplicationPanel } from "@/components/discovery/StartApplicationPanel";
@@ -44,7 +46,10 @@ const agentLinks = new AgentLinksService();
 
 // Props are typed explicitly rather than via Next's generated `PageProps`, so
 // `tsc --noEmit` does not require a prior build to succeed.
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 /**
  * One read per request, shared by the page and its metadata (React's `cache`),
@@ -94,7 +99,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         country,
         courseCount: school.courses.length,
       });
-    const [photo] = galleryImages(school);
+    // A photograph address is only shared when it is http(s) or a path here.
+    const photo = galleryImages(school).find((i) => safeAssetUrl(i.url));
     const path = `/schools/${school.slug}`;
 
     return {
@@ -109,7 +115,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         url: path,
         siteName: "Bridge Knowledge",
         locale: locale === "ar" ? "ar_SA" : "en_GB",
-        ...(photo ? { images: [{ url: photo.url, alt: photo.alt }] } : {}),
+        ...(photo
+          ? { images: [{ url: safeAssetUrl(photo.url)!, alt: photo.alt }] }
+          : {}),
       },
     };
   } catch {
@@ -118,9 +126,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function SchoolDetailPage({ params }: Props) {
+export default async function SchoolDetailPage({
+  params,
+  searchParams,
+}: Props) {
   const { slug } = await params;
   const school = await loadSchool(slug);
+  // The choice carried back from signing in, checked against this school.
+  const choice = parseApplyChoice(await searchParams, school);
   const [actor, locale] = await Promise.all([currentActor(), currentLocale()]);
   const copy = SCHOOL_COPY[locale];
   const signedIn = actor.kind === "user";
@@ -175,6 +188,22 @@ export default async function SchoolDetailPage({ params }: Props) {
   const sections = schoolSections(school);
   const images = galleryImages(school);
   const hasCourses = school.courses.length > 0;
+  const viewer =
+    actor.kind !== "user"
+      ? "anonymous"
+      : actor.role === "student" || actor.role === "parent"
+        ? "applicant"
+        : actor.role === "agent"
+          ? "agent"
+          : "other";
+  // Whether there is anything to apply WITH from here: not a school account,
+  // and not an agent with nobody to apply for. Only then are Select buttons
+  // and the phone bar's action offered.
+  const canApply =
+    hasCourses &&
+    (viewer === "anonymous" ||
+      viewer === "applicant" ||
+      (viewer === "agent" && linkedStudents.length > 0));
   const cityName = localisedName(
     locale,
     school.city.nameEn,
@@ -206,7 +235,7 @@ export default async function SchoolDetailPage({ params }: Props) {
         contained
       />
 
-      <ApplySelectionProvider firstCourseId={school.courses[0]?.id ?? ""}>
+      <ApplySelectionProvider initial={choice}>
         <Container className="grid gap-10 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
           <div className="min-w-0 space-y-12 sm:space-y-14">
             {images.length > 0 ? (
@@ -241,7 +270,7 @@ export default async function SchoolDetailPage({ params }: Props) {
                 <CourseList
                   courses={school.courses}
                   locale={locale}
-                  selectable
+                  selectable={canApply}
                 />
               </SchoolSection>
             )}
@@ -263,7 +292,7 @@ export default async function SchoolDetailPage({ params }: Props) {
                 <AccommodationList
                   accommodations={school.accommodations}
                   locale={locale}
-                  selectable={hasCourses}
+                  selectable={canApply}
                 />
               </SchoolSection>
             )}
@@ -275,21 +304,16 @@ export default async function SchoolDetailPage({ params }: Props) {
             )}
           </div>
 
-          <div className="lg:sticky lg:top-32 lg:self-start">
+          {/* Sticky from `lg`, and scrollable inside: on a short screen the
+              panel is taller than the room under the header and tabs, and a
+              pinned panel taller than the screen hides its own button. */}
+          <div className="lg:sticky lg:top-32 lg:-m-1 lg:max-h-[calc(100dvh-9rem)] lg:self-start lg:overflow-y-auto lg:p-1">
             <StartApplicationPanel
               schoolSlug={school.slug}
               courses={school.courses}
               accommodations={school.accommodations}
               linkedStudents={linkedStudents}
-              viewer={
-                actor.kind !== "user"
-                  ? "anonymous"
-                  : actor.role === "student" || actor.role === "parent"
-                    ? "applicant"
-                    : actor.role === "agent"
-                      ? "agent"
-                      : "other"
-              }
+              viewer={viewer}
               locale={locale}
             />
           </div>
@@ -302,7 +326,7 @@ export default async function SchoolDetailPage({ params }: Props) {
         </p>
       </Container>
 
-      {hasCourses && <SchoolActionBar prices={school.prices} locale={locale} />}
+      {canApply && <SchoolActionBar prices={school.prices} locale={locale} />}
     </main>
   );
 }

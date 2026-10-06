@@ -124,7 +124,7 @@ export function SchoolActionBar({
     }).format(currencies);
 
   return (
-    <StickyActionBar>
+    <StickyActionBar hideFrom="lg">
       <div
         dir={direction(locale)}
         lang={locale}

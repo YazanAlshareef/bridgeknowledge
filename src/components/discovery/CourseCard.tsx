@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
-import { ApplySelectButton } from "./apply-selection";
+import { SelectCourseRadio } from "./apply-selection";
 import { courseTypeLabel } from "./catalog-labels";
 import { priceTagUnit } from "./price-list";
 import { SCHOOL_COPY } from "./school-copy";
@@ -85,9 +85,9 @@ export function CourseCard({
       lang={locale}
       className={cn(
         "flex min-w-0 flex-col gap-4 p-5",
-        // The selected card's border follows its own pressed button, with no
+        // The chosen card's border follows its own checked radio, with no
         // client state of its own.
-        "has-[button[aria-pressed=true]]:border-accent",
+        "has-checked:border-accent",
         className,
       )}
     >
@@ -148,11 +148,9 @@ export function CourseCard({
             </Link>
           )}
           {selectable && (
-            <ApplySelectButton
-              kind="course"
+            <SelectCourseRadio
               id={course.id}
               label={copy.select}
-              selectedLabel={copy.selected}
               ariaLabel={copy.selectNamed(course.name)}
             />
           )}

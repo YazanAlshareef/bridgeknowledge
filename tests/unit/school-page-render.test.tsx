@@ -16,7 +16,11 @@ import {
   SCHOOL_COPY,
 } from "@/components/discovery/school-copy";
 import {
+  applyReturnPath,
   barPrice,
+  loginHref,
+  parseApplyChoice,
+  safeAssetUrl,
   galleryImages,
   groupCourses,
   safeWebsiteUrl,
@@ -24,6 +28,7 @@ import {
 } from "@/components/discovery/school-sections";
 import { FactList } from "@/components/ui/fact-list";
 import { PriceTag } from "@/components/ui/price-tag";
+import { StickyActionBar } from "@/components/ui/sticky-action-bar";
 import { AnchorTabs } from "@/components/ui/tabs";
 
 import {
@@ -38,9 +43,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const inProvider = (node: React.ReactNode) =>
-  renderToStaticMarkup(
-    <ApplySelectionProvider firstCourseId="x">{node}</ApplySelectionProvider>,
-  );
+  renderToStaticMarkup(<ApplySelectionProvider>{node}</ApplySelectionProvider>);
 
 describe("CourseCard", () => {
   it("shows the price with its unit, and the enrolment fee as a separate once-only line", () => {
@@ -137,16 +140,14 @@ describe("CourseCard", () => {
     expect(html).toMatch(/<h4[^>]*><bdi>IELTS<\/bdi><\/h4>/);
   });
 
-  it("offers a Select toggle only when asked, named for the course", () => {
-    const off = renderToStaticMarkup(<CourseCard course={course()} />);
-    expect(off).not.toContain("<button");
-
+  it("draws no Select control on the server: without a script it would do nothing", () => {
     const on = inProvider(
       <CourseCard course={course({ name: "IELTS" })} selectable />,
     );
-    expect(on).toContain('aria-label="Select course: IELTS"');
-    expect(on).toContain('aria-pressed="false"');
-    expect(on).toContain(">Select course<");
+    expect(on).not.toContain('type="radio"');
+    expect(on).not.toContain("<button");
+    expect(on).not.toContain("Select course");
+    expect(on).not.toContain("Selected");
   });
 
   it("links to the course page only when it has one", () => {
@@ -378,14 +379,13 @@ describe("AccommodationList", () => {
     expect(html).toContain("Male students only");
   });
 
-  it("offers Select named for the option, only when asked", () => {
+  it("draws no Select control on the server either", () => {
     const list = [accommodation({ name: "Homestay A" })];
-    expect(
-      renderToStaticMarkup(<AccommodationList accommodations={list} />),
-    ).not.toContain("<button");
-    expect(
-      inProvider(<AccommodationList accommodations={list} selectable />),
-    ).toContain('aria-label="Select accommodation: Homestay A"');
+    const html = inProvider(
+      <AccommodationList accommodations={list} selectable />,
+    );
+    expect(html).not.toContain("<button");
+    expect(html).not.toContain("Select accommodation");
   });
 });
 
@@ -462,7 +462,7 @@ describe("the phone action bar", () => {
     expect(html).toContain("/ week");
     expect(html).toContain('href="#apply"');
     expect(html).toContain("Start application");
-    expect(html).toContain("sm:hidden");
+    expect(html).toContain("lg:hidden");
     expect(html).toContain("data-action-bar");
   });
 
@@ -581,5 +581,139 @@ describe("band tones", () => {
     expect(hint(1, null)).toBe("1 week or more");
     expect(hint(4, 4)).toBe("4 weeks");
     expect(hint(2, 24)).toBe("2 to 24 weeks");
+  });
+});
+
+describe("the choice carried through sign in", () => {
+  const school = {
+    courses: [
+      { id: "c1", minWeeks: 2, maxWeeks: 24 },
+      { id: "c2", minWeeks: 4, maxWeeks: null },
+    ],
+    accommodations: [{ id: "a1" }],
+  };
+
+  it("keeps a course, an accommodation and weeks that are this school's and in range", () => {
+    expect(
+      parseApplyChoice(
+        { course: "c1", accommodation: "a1", weeks: "6" },
+        school,
+      ),
+    ).toEqual({ courseId: "c1", accommodationId: "a1", weeks: "6" });
+    expect(parseApplyChoice({ course: "c2", weeks: "52" }, school).weeks).toBe(
+      "52",
+    );
+  });
+
+  it("drops an id that is not this school's, and weeks with no course or out of range", () => {
+    expect(parseApplyChoice({ course: "elsewhere" }, school).courseId).toBe("");
+    expect(
+      parseApplyChoice({ accommodation: "x" }, school).accommodationId,
+    ).toBe("");
+    expect(parseApplyChoice({ weeks: "6" }, school).weeks).toBe("");
+    expect(parseApplyChoice({ course: "c1", weeks: "1" }, school).weeks).toBe(
+      "",
+    );
+    expect(parseApplyChoice({ course: "c1", weeks: "25" }, school).weeks).toBe(
+      "",
+    );
+    expect(parseApplyChoice({ course: "c1", weeks: "6.5" }, school).weeks).toBe(
+      "",
+    );
+    expect(parseApplyChoice({ course: "c1", weeks: "-3" }, school).weeks).toBe(
+      "",
+    );
+  });
+
+  it("takes the first value of a repeated parameter, and nothing from nothing", () => {
+    expect(parseApplyChoice({ course: ["c2", "c1"] }, school).courseId).toBe(
+      "c2",
+    );
+    expect(parseApplyChoice({}, school)).toEqual({
+      courseId: "",
+      accommodationId: "",
+      weeks: "",
+    });
+  });
+
+  it("builds the return path with the choice, and encodes the whole path as next", () => {
+    const path = applyReturnPath("a-school", {
+      courseId: "c1",
+      accommodationId: "",
+      weeks: "6",
+    });
+    expect(path).toBe("/schools/a-school?course=c1&weeks=6#apply");
+    expect(loginHref(path)).toBe(
+      "/login?next=%2Fschools%2Fa-school%3Fcourse%3Dc1%26weeks%3D6%23apply",
+    );
+    expect(
+      applyReturnPath("a-school", {
+        courseId: "",
+        accommodationId: "",
+        weeks: "6",
+      }),
+    ).toBe("/schools/a-school#apply");
+  });
+});
+
+describe("safeAssetUrl and the gallery's links", () => {
+  it("allows http(s) and paths on this origin, nothing else", () => {
+    expect(safeAssetUrl("https://a.test/x.jpg")).toBe("https://a.test/x.jpg");
+    expect(safeAssetUrl("/icon.svg")).toBe("/icon.svg");
+    expect(safeAssetUrl("//evil.test/x")).toBeNull();
+    expect(safeAssetUrl("data:image/svg+xml,<svg/>")).toBeNull();
+    expect(safeAssetUrl("javascript:alert(1)")).toBeNull();
+    expect(safeAssetUrl("ftp://a.test/x")).toBeNull();
+    expect(safeAssetUrl("")).toBeNull();
+    expect(safeAssetUrl(null)).toBeNull();
+  });
+
+  it("links a thumbnail only when its address is safe, else it is a button", () => {
+    const html = renderToStaticMarkup(
+      <SchoolGallery
+        images={[
+          {
+            id: "a",
+            url: "https://a.test/a.jpg",
+            alt: "A",
+            caption: null,
+            position: 0,
+          },
+          {
+            id: "b",
+            url: "data:image/png;base64,AAAA",
+            alt: "B",
+            caption: null,
+            position: 1,
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain('href="https://a.test/a.jpg"');
+    expect(html).not.toContain('href="data:');
+    expect(html).toMatch(/<button[^>]*aria-label="Show photo 2 of 2: B"/);
+  });
+});
+
+describe("StickyActionBar hideFrom", () => {
+  it("keeps the bar to lg and keys the room to the same width", () => {
+    const html = renderToStaticMarkup(
+      <StickyActionBar hideFrom="lg">Go</StickyActionBar>,
+    );
+    expect(html).toContain("lg:hidden");
+    expect(html).not.toContain("sm:hidden");
+    expect(html).toContain('data-action-bar="tablet"');
+  });
+});
+
+describe("Arabic bar copy", () => {
+  it("names the currencies after a whole phrase, not a dangling prefix", () => {
+    expect(SCHOOL_COPY.ar.bar.pricesIn).toBe("الأسعار بعملة");
+    expect(JSON.stringify(SCHOOL_COPY.en.bar)).not.toContain("From");
+  });
+
+  it("has no state word in the Select labels, which stay constant", () => {
+    expect(SCHOOL_COPY.en.courses).not.toHaveProperty("selected");
+    expect(SCHOOL_COPY.en.accommodation).not.toHaveProperty("selected");
   });
 });
