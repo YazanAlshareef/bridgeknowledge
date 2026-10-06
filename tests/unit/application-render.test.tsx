@@ -154,6 +154,21 @@ describe("QuotedTotalLine and QuoteBlock", () => {
   });
 });
 
+describe("the Arabic quote term", () => {
+  it("is the same on a card as on the application page", () => {
+    const card = text(
+      renderToStaticMarkup(
+        <QuotedTotalLine
+          quoted={{ amountMinor: 1000, currency: "GBP", weeks: 4 }}
+          locale="ar"
+        />,
+      ),
+    );
+    expect(card).toContain("السعر المعروض");
+    expect(card).not.toContain("الإجمالي المعروض");
+  });
+});
+
 describe("ApplicationCard", () => {
   function card(
     overrides: Partial<Parameters<typeof ApplicationCard>[0]> = {},
@@ -198,6 +213,24 @@ describe("ApplicationCard", () => {
     const content = text(card({ quoted: null }));
     expect(content).not.toContain("Quoted total");
     expect(content).not.toContain("new message");
+  });
+
+  it("says a draft's figure is the total when it was started, not a quote", () => {
+    const content = text(card({ status: "draft", statusLabel: "Draft" }));
+    expect(content).toContain("Total when you started");
+    expect(content).toContain("£1,020.00");
+    expect(content).not.toContain("Quoted total");
+  });
+
+  it("lets a long unbroken name wrap instead of widening the card", () => {
+    const html = card({
+      title: "Abdulrahmanmohammedabdulazizalshehrialqahtanialsaud",
+      forPerson: "For Abdulrahmanmohammedabdulazizalshehrialqahtanialsaud",
+    });
+    // The card can shrink below its content, and each user-supplied line
+    // breaks anywhere.
+    expect(html).toContain("min-w-0");
+    expect(html.match(/wrap-anywhere/g)?.length).toBeGreaterThanOrEqual(3);
   });
 
   it("has no fixed height and no shadow", () => {
@@ -257,6 +290,25 @@ describe("NextStepCard", () => {
     }
   });
 
+  it("lets a long unbroken name wrap in the subject and the title", () => {
+    const long = {
+      ...application,
+      student: {
+        firstName: "Abdulrahmanmohammedabdulazizalshehrialqahtanialsaud",
+        lastName: "Alsaud",
+      },
+    };
+    const html = renderToStaticMarkup(
+      <NextStepCard
+        step={{ kind: "submit_draft", application: long }}
+        role="parent"
+        locale="en"
+      />,
+    );
+    expect(html.match(/wrap-anywhere/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html).toContain("min-w-0");
+  });
+
   it("makes the call to action a link, the page's one primary button", () => {
     const html = renderToStaticMarkup(
       <NextStepCard
@@ -281,7 +333,7 @@ describe("NextStepCard", () => {
         locale="en"
       />,
     );
-    expect(text(parent)).toContain("Layla Family’s application");
+    expect(text(parent)).toContain("Applicant: Layla Family");
     const student = renderToStaticMarkup(
       <NextStepCard
         step={{ kind: "submit_draft", application }}

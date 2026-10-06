@@ -347,6 +347,23 @@ Follow-ups and honest limits:
 - Pending guardian and agent link requests drive the dashboard's "answer the
   request" step; there is still no email, so a student only learns of one by
   signing in.
+- **Review fix pass (W7b round 2).** Fixed: long unbroken names no longer push
+  the school queue, the school's application page, a parent's dashboard or the
+  thread sideways (`wrap-anywhere`, `min-w-0`; e2e with a 51-letter name at 390
+  and 1440 in both languages); a step before the current one no longer reads
+  "In progress" (`railStates`: it is "Earlier step", with its own marker); the
+  dashboard links and the confirm triggers are 36px with a mouse and 44px on
+  touch; the other side's bubble has a hairline; one Arabic quote term; a draft
+  says "Total when you started"; the next-step subject no longer uses a
+  possessive; the length fact is not repeated beside the quote; the `#family`
+  and `#representation` targets take focus. Deferred: (a) the application page's
+  note ("the price you were quoted when you applied") and QuoteBlock label still
+  read as a firm quote on a draft; (b) stage descriptions are in the applicant's
+  voice when a school reads them (pre-existing; needs school-voice strings in
+  both languages); (c) `FamilyLinks` and `AgentLinks` (W7a's files) got one class each (`wrap-anywhere` on the person's name) so a long linked name cannot widen the dashboard; W7a should keep it when it restyles them;
+  (d) a per-course price with `duration_weeks` set (only possible through the
+  API; the web form sends none) would read "for N weeks"; (e) the native date
+  input shows `mm/dd/yyyy` on an Arabic page (browser behaviour).
 - **Needs a native Arabic reader**, the new strings. Dashboard
   (`dashboard-copy.ts`): "خطوتك الجاية", "وصلك عرض قبول من …", "افتح الطلب وراجع
   العرض، وبعدها اقبله عشان تكمّل.", "راجع العرض", "… بانتظار المستندات", "افتح
@@ -365,9 +382,10 @@ Follow-ups and honest limits:
   «التقديم عن».", "دوّر على معهد وابدأ طلبك", "تبدأه بدقيقة، وتقدر تخليه
   مسودة.", "طلب {اسم}", and the split empty states ("ما عندك طلبات للحين",
   "دوّر على معهد وابدأ الطلب لولدك أو بنتك بعد ما يتربط حسابهم، ما ياخذ إلا
-  دقيقة.", "ما حفظت شي للحين"). Shared (`application-copy.ts`): "الإجمالي
-  المعروض", "الإجمالي المعروض لمدة …", "لمدة …". Application page: "المدة",
-  "تاريخ البدء". Journey: "تجريبي" (the Demo badge) and "تم إرسال الرسالة.".
+  دقيقة.", "ما حفظت شي للحين"). Shared (`application-copy.ts`): "السعر
+  المعروض" (the same term as the application page), "السعر المعروض لمدة …", "لمدة …",
+  "الإجمالي وقت ما بدأت الطلب" (a draft) and, on the rail, "مرحلة سابقة". Application page: "المدة"
+  (only when there is no quote), "تاريخ البدء". Journey: "تجريبي" (the Demo badge) and "تم إرسال الرسالة.".
 
 ## Platform
 

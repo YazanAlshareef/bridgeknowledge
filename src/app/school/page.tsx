@@ -147,7 +147,7 @@ export default async function SchoolDashboardPage() {
               {claims.map((claim) => (
                 <Card as="li" key={claim.id} className="p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="text-ink font-semibold">
+                    <p className="text-ink font-semibold wrap-anywhere">
                       <bdi>{claim.school.name}</bdi>
                     </p>
                     <Badge tone={CLAIM_TONE[claim.status]}>

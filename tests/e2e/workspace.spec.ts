@@ -183,6 +183,22 @@ test.beforeAll(async ({ browser }) => {
   };
 });
 
+/** What reaches past the right edge, for a failure message that says where. */
+async function offenders(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("main *")]
+      .filter((el) => {
+        const box = el.getBoundingClientRect();
+        return box.width > 0 && box.right > window.innerWidth + 1;
+      })
+      .slice(0, 6)
+      .map(
+        (el) =>
+          `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)} in ${el.parentElement?.tagName.toLowerCase()}.${String(el.parentElement?.className).slice(0, 50)} > ${el.parentElement?.parentElement?.tagName.toLowerCase()}.${String(el.parentElement?.parentElement?.className).slice(0, 50)} "${(el.textContent ?? "").slice(0, 30)}"`,
+      ),
+  );
+}
+
 async function overflow(page: Page): Promise<number> {
   return page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -553,6 +569,180 @@ test.describe("the school's queue", () => {
     // The school's own wording, not the applicant's.
     await expect(card).toContainText("New — awaiting review");
     await expect(card).toContainText(/Quoted total/);
+    await context.close();
+  });
+});
+
+/*
+ * A name with no break opportunity. A student chooses their own name, and the
+ * school's queue, the school's application page and a parent's dashboard all
+ * print it; the first W7b pass was checked only with ordinary names and let
+ * such a name push the page sideways (and, on a wide screen, run under the
+ * quote block).
+ */
+const LONG_NAME = "Abdulrahmanmohammedabdulazizalshehrialqahtanialsaud";
+
+test.describe("a 51-letter unbroken name", () => {
+  let longWorld: {
+    applicationPath: string;
+    parentState: World["studentState"];
+    studentState: World["studentState"];
+    reference: string;
+  };
+
+  test.beforeAll(async ({ browser }) => {
+    test.setTimeout(150_000);
+    const studentEmail = uniqueEmail("longname");
+    const parentEmail = uniqueEmail("longparent");
+
+    // The student, named at registration.
+    const studentContext = await browser.newContext();
+    const student = await studentContext.newPage();
+    await student.goto("/register");
+    await student.getByLabel("First name").fill(LONG_NAME);
+    await student.getByLabel("Last name").fill("Alsaud");
+    await student.getByLabel("Email").fill(studentEmail);
+    await student.getByLabel("Password").fill(PASSWORD);
+    await student.getByRole("button", { name: "Create account" }).click();
+    await student.waitForURL(/\/dashboard/);
+
+    // The parent asks to link; the student accepts.
+    const parentContext = await browser.newContext();
+    const parent = await parentContext.newPage();
+    await parent.goto("/register");
+    await parent.getByLabel(/parent or guardian/i).check();
+    await parent.getByLabel("First name").fill("Mona");
+    await parent.getByLabel("Last name").fill("Parent");
+    await parent.getByLabel("Email").fill(parentEmail);
+    await parent.getByLabel("Password").fill(PASSWORD);
+    await parent.getByRole("button", { name: "Create account" }).click();
+    await parent.waitForURL(/\/dashboard/);
+    await parent.getByLabel("Your child's email address").fill(studentEmail);
+    await parent.getByRole("button", { name: "Send request" }).click();
+    await expect(parent.locator('p[role="status"]')).toBeVisible();
+
+    await student.reload();
+    await student.getByRole("button", { name: "Accept" }).click();
+    await expect(student.getByText("Linked").first()).toBeVisible();
+
+    // The parent applies for the student, to the school that world.schoolName
+    // names (the first listed), and submits so the school sees it.
+    await parent.goto("/schools");
+    await openSchool(parent);
+    await chooseFirstCourse(parent);
+    await parent
+      .getByLabel("Applying for")
+      .selectOption({ label: `${LONG_NAME} Alsaud` });
+    await parent.getByRole("button", { name: /start application/i }).click();
+    await parent.waitForURL(/\/applications\/[0-9a-f-]+/);
+    const applicationPath = new URL(parent.url()).pathname;
+    await parent.getByRole("button", { name: "Submit application" }).click();
+    await expect(parent.getByText(/for review/i)).toBeVisible();
+    const reference = await parent
+      .getByText(/^BK-[0-9A-HJKMNP-TV-Z]{6}$/)
+      .first()
+      .innerText();
+
+    longWorld = {
+      applicationPath,
+      reference,
+      parentState: await parentContext.storageState(),
+      studentState: await studentContext.storageState(),
+    };
+    await parentContext.close();
+    await studentContext.close();
+  });
+
+  test("never scrolls a page sideways at 390 and 1440, in either language", async ({
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(120_000);
+    const views: Array<[string, World["studentState"], string]> = [
+      ["parent's dashboard", longWorld.parentState, "/dashboard"],
+      [
+        "parent's application",
+        longWorld.parentState,
+        longWorld.applicationPath,
+      ],
+      ["school queue", world.schoolState, "/school"],
+      ["school's application", world.schoolState, longWorld.applicationPath],
+    ];
+    for (const locale of ["en", "ar"] as const) {
+      for (const width of [390, 1440]) {
+        for (const [name, state, path] of views) {
+          const { context, page } = await contextFor(browser, baseURL!, state, {
+            locale,
+            width,
+            height: 900,
+          });
+          await page.goto(path);
+          await expect(page.locator("main")).toBeVisible();
+          const sideways = await overflow(page);
+          expect(
+            sideways,
+            `${name} at ${width}px in ${locale}: ${sideways > 0 ? (await offenders(page)).join(" | ") : ""}`,
+          ).toBeLessThanOrEqual(0);
+          await context.close();
+        }
+      }
+    }
+  });
+
+  test("the school's application page keeps the name clear of the quote block", async ({
+    browser,
+    baseURL,
+  }) => {
+    for (const locale of ["en", "ar"] as const) {
+      const { context, page } = await contextFor(
+        browser,
+        baseURL!,
+        world.schoolState,
+        { locale, width: 1440, height: 900 },
+      );
+      await page.goto(longWorld.applicationPath);
+      const name = await page.getByRole("heading", { level: 1 }).boundingBox();
+      const quote = await page
+        .locator("div")
+        .filter({
+          has: page.getByText(
+            locale === "ar" ? /السعر المعروض/ : /^Quoted total$/,
+          ),
+        })
+        .last()
+        .boundingBox();
+      expect(name).not.toBeNull();
+      expect(quote).not.toBeNull();
+      const apart =
+        name!.x + name!.width <= quote!.x + 1 ||
+        quote!.x + quote!.width <= name!.x + 1;
+      expect(apart, `h1 and quote block overlap in ${locale}`).toBe(true);
+      await context.close();
+    }
+  });
+});
+
+test.describe("touch and pointer targets", () => {
+  test("the dashboard's Find a school link and the withdraw trigger are 36px or more with a mouse", async ({
+    browser,
+    baseURL,
+  }) => {
+    const { context, page } = await contextFor(
+      browser,
+      baseURL!,
+      world.studentState,
+    );
+    await page.goto("/dashboard");
+    const find = await page
+      .getByRole("link", { name: "Find a school" })
+      .first()
+      .boundingBox();
+    expect(find!.height).toBeGreaterThanOrEqual(36);
+    await page.goto(world.applicationPath);
+    const withdraw = await page
+      .getByRole("button", { name: "Withdraw", exact: true })
+      .boundingBox();
+    expect(withdraw!.height).toBeGreaterThanOrEqual(36);
     await context.close();
   });
 });

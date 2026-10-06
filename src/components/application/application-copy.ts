@@ -13,6 +13,11 @@ import type { Locale } from "@/lib/locale";
 export interface ApplicationCopy {
   /** The quoted total's label: the figure is what the applicant was shown. */
   quotedTotal: string;
+  /**
+   * A draft has not been applied with yet, so its figure is the total shown
+   * when it was started, not a quote the school has accepted.
+   */
+  quotedDraft: string;
   /** "Quoted total for 4 weeks": the unit the figure covers, in the label. */
   quotedTotalFor: (weeks: number) => string;
   /** The line under the figure on the application page. */
@@ -25,6 +30,7 @@ export interface ApplicationCopy {
 export const APPLICATION_COPY: Record<Locale, ApplicationCopy> = {
   en: {
     quotedTotal: "Quoted total",
+    quotedDraft: "Total when you started",
     quotedTotalFor: (weeks) =>
       `Quoted total for ${weeks} ${weeks === 1 ? "week" : "weeks"}`,
     coversWeeks: (weeks) => `For ${weeks} ${weeks === 1 ? "week" : "weeks"}`,
@@ -33,9 +39,12 @@ export const APPLICATION_COPY: Record<Locale, ApplicationCopy> = {
       `${count} new ${count === 1 ? "message" : "messages"}`,
   },
   ar: {
-    quotedTotal: "الإجمالي المعروض",
+    // One term for the quote everywhere: the application page already says
+    // "السعر المعروض" (the price shown), so the cards do too.
+    quotedTotal: "السعر المعروض",
+    quotedDraft: "الإجمالي وقت ما بدأت الطلب",
     quotedTotalFor: (weeks) =>
-      `الإجمالي المعروض لمدة ${arabicCount(weeks, ARABIC_NOUNS.week, { oblique: true })}`,
+      `السعر المعروض لمدة ${arabicCount(weeks, ARABIC_NOUNS.week, { oblique: true })}`,
     coversWeeks: (weeks) =>
       `لمدة ${arabicCount(weeks, ARABIC_NOUNS.week, { oblique: true })}`,
     forPerson: (name) => `باسم ${name}`,

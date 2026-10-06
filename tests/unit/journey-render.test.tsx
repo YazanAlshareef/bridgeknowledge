@@ -104,6 +104,79 @@ describe("JourneyTimeline", () => {
     expect(content).toContain("Not started");
   });
 
+  describe("after an offer is accepted", () => {
+    const accepted = () =>
+      timeline({
+        status: "offer_accepted",
+        currentStage: "acceptance",
+        journey: journeySteps({
+          discovery: "complete",
+          application: "in_progress",
+          acceptance: "in_progress",
+        }),
+      });
+
+    it("reads In progress on the current step only, and Earlier step before it", () => {
+      const html = accepted();
+      const words = [
+        ...html.matchAll(/text-eyebrow[^>]*>([^<]*)<\/span>/g),
+      ].map((m) => m[1]);
+      expect(words.filter((w) => w === "In progress")).toHaveLength(1);
+      expect(words).toContain("Earlier step");
+      // The current step is the Offer step, and it is the one in progress.
+      const current = html.match(
+        /<li[^>]*aria-current="step"[^>]*>[\s\S]*?<h3[^>]*>([^<]*)<\/h3>/,
+      );
+      expect(current?.[1]).toBe("Offer");
+    });
+
+    it("draws the earlier step with its own marker, not the not-started ring", () => {
+      const html = accepted();
+      const markers = [
+        ...html.matchAll(/<span class="(flex size-7[^"]*)"/g),
+      ].map((m) => m[1]);
+      expect(markers).toHaveLength(9);
+      // complete, earlier, current, then six not-started rings.
+      expect(markers[0]).toContain("bg-ink");
+      expect(markers[1]).toContain("border-ink");
+      expect(markers[2]).toContain("border-accent");
+      expect(markers[3]).toContain("border-line-strong");
+      expect(new Set(markers.slice(0, 4)).size).toBe(4);
+    });
+
+    it("says Earlier step in Arabic too", () => {
+      const html = timeline(
+        {
+          status: "offer_accepted",
+          currentStage: "acceptance",
+          journey: journeySteps({
+            discovery: "complete",
+            application: "in_progress",
+            acceptance: "in_progress",
+          }),
+        },
+        "student",
+        "ar",
+      );
+      expect(text(html)).toContain("مرحلة سابقة");
+    });
+  });
+
+  it("keeps the Complete text for a screen reader on a finished step", () => {
+    const html = timeline({
+      status: "offer_accepted",
+      currentStage: "acceptance",
+      journey: journeySteps({
+        discovery: "complete",
+        application: "in_progress",
+        acceptance: "in_progress",
+      }),
+    });
+    expect(html.match(/<span class="sr-only">Complete<\/span>/g)).toHaveLength(
+      1,
+    );
+  });
+
   it("uses no legacy token name and no fixed height", () => {
     const html = timeline();
     expect(html).not.toMatch(
@@ -222,6 +295,8 @@ describe("MessageThread", () => {
     expect(items[0]).toContain("bg-accent-subtle");
     expect(items[1]).toContain("self-start");
     expect(items[1]).toContain("bg-surface-sunken");
+    // The other side's bubble keeps an edge: sunken on paper is only 1.07:1.
+    expect(items[1]).toContain("border-line");
   });
 
   it("names the sender in words and keeps times as <time> with tabular figures", () => {

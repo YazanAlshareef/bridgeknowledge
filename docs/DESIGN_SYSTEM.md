@@ -541,7 +541,11 @@ server's `currentStage` while that step is open, else the first in progress,
 else the first not started: `currentJourneyStage` in `journey-progress.ts`)
 carries the accent border and `aria-current="step"`; a finished step is a tick
 on an ink marker and says "Complete" visually hidden; a blocked step has the
-danger border and the word. A withdraw, reject or rescind asks in the W0
+danger border and the word; a step still `in_progress` in the data but BEFORE
+the current one (the application step after an offer) reads "Earlier step" with
+an ink ring and dot (`railStates`), so "In progress" appears once. User-supplied
+text (names, notes) wraps with `wrap-anywhere`: a name with no break point
+must not widen a card or run under the quote block. A withdraw, reject or rescind asks in the W0
 `Dialog`, mounted only while it is asking (so the question is not in the page
 the rest of the time): focus lands on the safe choice ("No, keep it" / "لا،
 خلّه"), and Escape, Close and No hand focus back to the button that opened it.

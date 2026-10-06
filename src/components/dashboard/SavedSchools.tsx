@@ -45,7 +45,10 @@ export function SavedSchools({
               {copy.savedCount(schoolCount)}
             </span>
             {schoolCount >= 2 && (
-              <TextLink href="/compare" className="font-medium">
+              <TextLink
+                href="/compare"
+                className="inline-flex min-h-9 items-center font-medium pointer-coarse:min-h-11"
+              >
                 {copy.compare}
               </TextLink>
             )}
@@ -55,12 +58,12 @@ export function SavedSchools({
               <li key={entry.id}>
                 <Link
                   href={`/schools/${entry.school.slug}`}
-                  className="border-line bg-surface hover:border-line-strong rounded-card ease-standard block border p-4 transition-colors duration-200"
+                  className="border-line bg-surface hover:border-line-strong rounded-card ease-standard block min-w-0 border p-4 transition-colors duration-200"
                 >
-                  <span className="text-ink block font-medium">
+                  <span className="text-ink block font-medium wrap-anywhere">
                     <bdi>{entry.school.name}</bdi>
                   </span>
-                  <span className="text-ink-muted block text-sm">
+                  <span className="text-ink-muted block text-sm wrap-anywhere">
                     <bdi>
                       {isAr
                         ? `${entry.school.cityNameAr ?? entry.school.cityNameEn}، ${entry.school.countryNameAr ?? entry.school.countryNameEn}`
@@ -68,7 +71,7 @@ export function SavedSchools({
                     </bdi>
                   </span>
                   {entry.course && (
-                    <span className="text-ink-muted block text-sm">
+                    <span className="text-ink-muted block text-sm wrap-anywhere">
                       <bdi>{entry.course.name}</bdi>
                     </span>
                   )}

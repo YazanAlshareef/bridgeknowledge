@@ -108,9 +108,7 @@ const EN: DashboardCopy = {
             "Open the application to read the offer, then accept it to carry on.",
           cta: "Review the offer",
           href: applicationHref(step.application.id),
-          subject: other
-            ? `${personName(step.application)}’s application`
-            : null,
+          subject: other ? `Applicant: ${personName(step.application)}` : null,
         };
       case "documents":
         return {
@@ -119,9 +117,7 @@ const EN: DashboardCopy = {
             "Open the application and message the school about what it needs.",
           cta: "Open application",
           href: applicationHref(step.application.id),
-          subject: other
-            ? `${personName(step.application)}’s application`
-            : null,
+          subject: other ? `Applicant: ${personName(step.application)}` : null,
         };
       case "read_messages":
         return {
@@ -129,9 +125,7 @@ const EN: DashboardCopy = {
           description: "Read and reply in the application.",
           cta: "Read messages",
           href: applicationHref(step.application.id),
-          subject: other
-            ? `${personName(step.application)}’s application`
-            : null,
+          subject: other ? `Applicant: ${personName(step.application)}` : null,
         };
       case "answer_request":
         return {
@@ -153,9 +147,7 @@ const EN: DashboardCopy = {
             "The draft is saved here. The school sees it only once you submit it.",
           cta: "Review and submit",
           href: applicationHref(step.application.id),
-          subject: other
-            ? `${personName(step.application)}’s application`
-            : null,
+          subject: other ? `Applicant: ${personName(step.application)}` : null,
         };
       case "continue_journey":
         return {
@@ -166,9 +158,7 @@ const EN: DashboardCopy = {
             "Open the application for the next stages: visa guidance, accommodation and the flight.",
           cta: "Continue",
           href: applicationHref(step.application.id),
-          subject: other
-            ? `${personName(step.application)}’s application`
-            : null,
+          subject: other ? `Applicant: ${personName(step.application)}` : null,
         };
       case "conditional_offer":
         return {
@@ -177,9 +167,7 @@ const EN: DashboardCopy = {
             "The school will confirm once its conditions are met. Check the application and its messages for what it needs.",
           cta: "Open application",
           href: applicationHref(step.application.id),
-          subject: other
-            ? `${personName(step.application)}’s application`
-            : null,
+          subject: other ? `Applicant: ${personName(step.application)}` : null,
         };
       case "waiting":
         return {
@@ -188,9 +176,7 @@ const EN: DashboardCopy = {
             "The school is reviewing the application. Its decision appears on the application, and there are no email notifications yet.",
           cta: "View application",
           href: applicationHref(step.application.id),
-          subject: other
-            ? `${personName(step.application)}’s application`
-            : null,
+          subject: other ? `Applicant: ${personName(step.application)}` : null,
         };
       case "enrolled":
         return {
@@ -198,9 +184,7 @@ const EN: DashboardCopy = {
           description: "Open the application to see the journey and messages.",
           cta: "Open application",
           href: applicationHref(step.application.id),
-          subject: other
-            ? `${personName(step.application)}’s application`
-            : null,
+          subject: other ? `Applicant: ${personName(step.application)}` : null,
         };
       case "link_student":
         return step.target === "family"

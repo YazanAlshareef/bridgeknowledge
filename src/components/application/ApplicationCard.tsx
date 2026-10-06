@@ -48,21 +48,21 @@ export function ApplicationCard({
     <Link
       href={href}
       className={cn(
-        "border-line bg-surface hover:border-line-strong rounded-card ease-standard flex h-full flex-col border p-5 transition-colors duration-200",
+        "border-line bg-surface hover:border-line-strong rounded-card ease-standard flex h-full min-w-0 flex-col border p-5 transition-colors duration-200",
         className,
       )}
     >
       <span className="text-ink-muted text-xs font-medium tracking-wide tabular-nums">
         {reference}
       </span>
-      <span className="text-ink mt-1 font-semibold text-balance">
+      <span className="text-ink mt-1 font-semibold text-balance wrap-anywhere">
         <bdi>{title}</bdi>
       </span>
-      <span className="text-ink-muted text-sm">
+      <span className="text-ink-muted text-sm wrap-anywhere">
         <bdi>{subtitle}</bdi>
       </span>
       {forPerson && (
-        <span className="text-ink-muted text-sm">
+        <span className="text-ink-muted text-sm wrap-anywhere">
           <bdi>{forPerson}</bdi>
         </span>
       )}
@@ -74,6 +74,7 @@ export function ApplicationCard({
         <span className="mt-auto block pt-4">
           <QuotedTotalLine
             quoted={quoted}
+            draft={status === "draft"}
             locale={locale}
             className="border-line border-t pt-3"
           />

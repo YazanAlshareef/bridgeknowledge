@@ -117,7 +117,7 @@ export default async function DashboardPage() {
                 </Heading>
                 <TextLink
                   href="/schools"
-                  className="inline-flex items-center gap-1 text-sm font-medium"
+                  className="inline-flex min-h-9 items-center gap-1 text-sm font-medium pointer-coarse:min-h-11"
                 >
                   {copy.findSchool}
                   <Icon name="arrow-right" size={16} />
@@ -173,7 +173,12 @@ export default async function DashboardPage() {
             </section>
 
             {(user.role === "parent" || user.role === "student") && (
-              <section aria-labelledby="family-heading" id="family">
+              <section
+                aria-labelledby="family-heading"
+                id="family"
+                tabIndex={-1}
+                className="focus:outline-none"
+              >
                 <Heading level={2} size="h3" id="family-heading">
                   {copy.family}
                 </Heading>
@@ -191,6 +196,8 @@ export default async function DashboardPage() {
               <section
                 aria-labelledby="representation-heading"
                 id="representation"
+                tabIndex={-1}
+                className="focus:outline-none"
               >
                 <Heading level={2} size="h3" id="representation-heading">
                   {user.role === "agent" ? copy.representing : copy.counsellors}

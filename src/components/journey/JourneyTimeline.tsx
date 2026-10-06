@@ -30,8 +30,13 @@ import { FlightBookingDemo } from "./FlightBookingDemo";
 import type { Locale } from "@/lib/locale";
 
 import { JOURNEY_COPY, type JourneyCopy } from "./journey-copy";
-import { currentJourneyStage } from "./journey-progress";
 import {
+  currentJourneyStage,
+  railStates,
+  type RailState,
+} from "./journey-progress";
+import {
+  EARLIER_STEP_LABEL,
   STAGE_DESCRIPTION,
   STAGE_LABEL,
   STEP_STATUS_LABEL,
@@ -173,6 +178,7 @@ export function JourneyTimeline({
   }
 
   const current = currentJourneyStage(application);
+  const states = railStates(application);
 
   return (
     <JourneyLocale.Provider value={{ locale, copy, error }}>
@@ -208,7 +214,7 @@ export function JourneyTimeline({
                 aria-hidden="true"
                 className="flex flex-col items-center pt-3.5 sm:pt-[1.125rem]"
               >
-                <StepMarker status={step.status} current={isCurrent} />
+                <StepMarker state={states[index]} />
                 {!isLast && (
                   <span
                     className={cn(
@@ -224,6 +230,7 @@ export function JourneyTimeline({
                   step={step}
                   number={String(index + 1).padStart(2, "0")}
                   current={isCurrent}
+                  state={states[index]}
                   viewerRole={viewerRole}
                   pending={pendingStage === step.stage}
                   onTransition={(status) => transition(status, step.stage)}
@@ -238,63 +245,83 @@ export function JourneyTimeline({
   );
 }
 
-/** The round marker on the rail. Decorative: the card says the state in words. */
-function StepMarker({
-  status,
-  current,
-}: {
-  status: JourneyStepStatus;
-  current: boolean;
-}) {
+/**
+ * The round marker on the rail. Decorative: the card says the state in words.
+ * Each state has its own shape, so a step under way and one not started are
+ * not the same empty ring: a tick on ink is done, an accent ring with a dot is
+ * the current step, an ink ring with a dot is a step passed on but not marked
+ * done, a half-filled accent ring is a later step already under way, and a
+ * plain ring is not started.
+ */
+function StepMarker({ state }: { state: RailState }) {
   const base = "flex size-7 shrink-0 items-center justify-center rounded-full";
-  if (status === "complete") {
-    return (
-      <span className={cn(base, "bg-ink text-paper")}>
-        <Icon name="check" size={16} />
-      </span>
-    );
+  switch (state) {
+    case "complete":
+      return (
+        <span className={cn(base, "bg-ink text-paper")}>
+          <Icon name="check" size={16} />
+        </span>
+      );
+    case "blocked":
+      return (
+        <span
+          className={cn(
+            base,
+            "border-danger bg-danger-subtle text-danger border-2",
+          )}
+        >
+          <Icon name="alert-triangle" size={14} />
+        </span>
+      );
+    case "current":
+      return (
+        <span className={cn(base, "border-accent bg-surface border-2")}>
+          <span className="bg-accent size-2.5 rounded-full" />
+        </span>
+      );
+    case "earlier":
+      return (
+        <span className={cn(base, "border-ink bg-surface border-2")}>
+          <span className="bg-ink size-2 rounded-full" />
+        </span>
+      );
+    case "under_way":
+      return (
+        <span className={cn(base, "border-accent bg-surface border-2")}>
+          <span className="bg-accent size-2.5 rounded-full opacity-40" />
+        </span>
+      );
+    case "upcoming":
+      return (
+        <span className={cn(base, "border-line-strong bg-surface border")} />
+      );
   }
-  if (status === "blocked") {
-    return (
-      <span
-        className={cn(
-          base,
-          "border-danger bg-danger-subtle text-danger border-2",
-        )}
-      >
-        <Icon name="alert-triangle" size={14} />
-      </span>
-    );
-  }
-  if (current) {
-    return (
-      <span className={cn(base, "border-accent bg-surface border-2")}>
-        <span className="bg-accent size-2.5 rounded-full" />
-      </span>
-    );
-  }
-  return <span className={cn(base, "border-line-strong bg-surface border")} />;
 }
 
 /** The words for a step's state, shown only where the marker is not enough. */
 function StateLabel({
   status,
-  current,
+  state,
 }: {
   status: JourneyStepStatus;
-  current: boolean;
+  state: RailState;
 }) {
   const { locale } = useJourney();
-  const text = STEP_STATUS_LABEL[locale][status];
   // A finished step is a tick on the rail; the words are for a screen reader.
-  if (status === "complete") return <VisuallyHidden>{text}</VisuallyHidden>;
+  if (state === "complete") {
+    return <VisuallyHidden>{STEP_STATUS_LABEL[locale][status]}</VisuallyHidden>;
+  }
+  const text =
+    state === "earlier"
+      ? EARLIER_STEP_LABEL[locale]
+      : STEP_STATUS_LABEL[locale][status];
   return (
     <span
       className={cn(
         "text-eyebrow font-semibold uppercase rtl:tracking-normal rtl:normal-case",
-        status === "blocked"
+        state === "blocked"
           ? "text-danger"
-          : current
+          : state === "current"
             ? "text-accent"
             : "text-ink-muted",
       )}
@@ -309,6 +336,7 @@ function StageCard({
   step,
   number,
   current,
+  state,
   viewerRole,
   pending,
   onTransition,
@@ -319,6 +347,7 @@ function StageCard({
   /** "01" to "09": a label on the card, not a count a script reads. */
   number: string;
   current: boolean;
+  state: RailState;
   viewerRole: UserRole;
   pending: boolean;
   onTransition: (status: string) => Promise<boolean>;
@@ -352,14 +381,14 @@ function StageCard({
             {STAGE_LABEL[locale][step.stage]}
           </h3>
         </div>
-        <StateLabel status={step.status} current={current} />
+        <StateLabel status={step.status} state={state} />
       </div>
       <p className="text-ink-muted mt-1 text-sm">
         {STAGE_DESCRIPTION[locale][step.stage]}
       </p>
 
       {step.note && (
-        <p className="border-line text-ink mt-3 border-t pt-3 text-sm">
+        <p className="border-line text-ink mt-3 border-t pt-3 text-sm wrap-anywhere">
           {/* Notes are stored as written (often English); isolated so
               their punctuation stays put in an Arabic page. */}
           <bdi>{step.note}</bdi>
@@ -790,7 +819,7 @@ function AccommodationStage({
 
   return (
     <div className="space-y-3">
-      <p className="text-ink text-sm">
+      <p className="text-ink text-sm wrap-anywhere">
         <bdi>{application.accommodation.name}</bdi>
       </p>
       <Button
@@ -951,7 +980,7 @@ function ConfirmAction({
           setAccepted(false);
           setAsking(true);
         }}
-        className="text-danger min-h-6 text-sm underline decoration-1 underline-offset-4 hover:decoration-2 disabled:opacity-60 pointer-coarse:min-h-11"
+        className="text-danger inline-flex min-h-9 items-center text-sm underline decoration-1 underline-offset-4 hover:decoration-2 disabled:opacity-60 pointer-coarse:min-h-11"
       >
         {label}
       </button>

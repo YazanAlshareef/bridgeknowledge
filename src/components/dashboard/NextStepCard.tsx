@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { buttonClassName } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { Eyebrow, Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import type { Locale } from "@/lib/locale";
@@ -29,11 +30,11 @@ export function NextStepCard({
   return (
     <section
       aria-labelledby="next-step-heading"
-      className="border-line bg-surface rounded-panel border p-6 sm:p-8"
+      className="border-line bg-surface rounded-panel min-w-0 border p-6 sm:p-8"
     >
       <Eyebrow tone="accent">{copy.nextStepEyebrow}</Eyebrow>
       {text.subject && (
-        <p className="text-ink-muted mt-2 text-sm">
+        <p className="text-ink-muted mt-2 text-sm wrap-anywhere">
           <bdi>{text.subject}</bdi>
         </p>
       )}
@@ -41,7 +42,7 @@ export function NextStepCard({
         level={2}
         size="h2"
         id="next-step-heading"
-        className={text.subject ? "mt-1" : "mt-2"}
+        className={cn("wrap-anywhere", text.subject ? "mt-1" : "mt-2")}
       >
         <bdi>{text.title}</bdi>
       </Heading>

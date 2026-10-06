@@ -27,10 +27,13 @@ export interface Quoted {
 export function QuotedTotalLine({
   quoted,
   locale,
+  draft = false,
   className,
 }: {
   quoted: Quoted;
   locale: Locale;
+  /** A draft says "Total when you started", not that a quote was given. */
+  draft?: boolean;
   className?: string;
 }) {
   const copy = APPLICATION_COPY[locale];
@@ -42,9 +45,11 @@ export function QuotedTotalLine({
       )}
     >
       <span className="text-ink-muted text-sm">
-        {quoted.weeks !== null
-          ? copy.quotedTotalFor(quoted.weeks)
-          : copy.quotedTotal}
+        {draft
+          ? copy.quotedDraft
+          : quoted.weeks !== null
+            ? copy.quotedTotalFor(quoted.weeks)
+            : copy.quotedTotal}
       </span>
       <span className="text-ink font-semibold">
         <bdi>{formatMoney(quoted.amountMinor, quoted.currency, locale)}</bdi>
@@ -76,7 +81,7 @@ export function QuoteBlock({
   return (
     <div
       className={cn(
-        "border-line bg-surface rounded-card border p-5 lg:min-w-64",
+        "border-line bg-surface rounded-card border p-5 sm:shrink-0 lg:min-w-64",
         className,
       )}
     >

@@ -98,7 +98,12 @@ export default async function ApplicationDetailPage({ params }: Props) {
 
   // What was applied for: the weeks and the start date the application kept.
   const facts: Fact[] = [];
-  if (application.durationWeeks !== null) {
+  // The weeks are already in the quote block's "For N weeks"; say them here
+  // only when there is no quote to carry them.
+  if (
+    application.durationWeeks !== null &&
+    application.quotedTotalMinor === null
+  ) {
     facts.push({
       label: copy.length,
       value: COURSE_COPY[locale].apply.weeksLabel(application.durationWeeks),
@@ -134,12 +139,12 @@ export default async function ApplicationDetailPage({ params }: Props) {
 
           <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <Heading level={1}>
+              <Heading level={1} className="wrap-anywhere">
                 {isSchool
                   ? `${application.student.firstName} ${application.student.lastName}`
                   : application.school.name}
               </Heading>
-              <p className="text-ink-muted mt-2 text-base">
+              <p className="text-ink-muted mt-2 text-base wrap-anywhere">
                 {isSchool
                   ? `${application.course.name} · ${application.school.name}`
                   : `${application.course.name} · ${(isAr ? application.city.nameAr : null) ?? application.city.nameEn}${isAr ? "، " : ", "}${(isAr ? application.country.nameAr : null) ?? application.country.nameEn}`}

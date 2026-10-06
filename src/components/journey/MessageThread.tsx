@@ -197,16 +197,16 @@ export function MessageThread({
             <li
               key={message.id}
               className={cn(
-                "rounded-card max-w-[85%] p-3 sm:p-4",
+                "rounded-card max-w-[85%] min-w-0 border p-3 sm:p-4",
                 // Two sides, told apart by position, tint and the sender's
                 // name, never by the tint alone. Both tints carry `ink` and
                 // `ink-muted` text, which the contrast test measures.
                 message.mine
-                  ? "bg-accent-subtle self-end"
-                  : "bg-surface-sunken self-start",
+                  ? "bg-accent-subtle self-end border-transparent"
+                  : "border-line bg-surface-sunken self-start",
               )}
             >
-              <p className="text-ink-muted flex flex-wrap gap-x-2 text-xs">
+              <p className="text-ink-muted flex flex-wrap gap-x-2 text-xs wrap-anywhere">
                 <span className="text-ink font-semibold">
                   {message.mine ? (
                     copy.you
