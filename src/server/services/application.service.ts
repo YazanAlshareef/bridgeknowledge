@@ -115,9 +115,12 @@ const createSchema = z
      * pages).
      */
     expectedTotalMinor: z.number().int().min(0).optional(),
+    // Compared case-insensitively (`courses.price_currency` has no upper-case
+    // CHECK), so the page's own submit never 422s over a stored "gbp".
     expectedCurrency: z
       .string()
-      .regex(/^[A-Z]{3}$/)
+      .regex(/^[A-Za-z]{3}$/)
+      .transform((value) => value.toUpperCase())
       .optional(),
     /**
      * Whose application this is, when it is not the caller's own. A parent
@@ -237,6 +240,57 @@ export class ApplicationService {
 
       if (!course) throw notFound("Course not found.");
 
+      /*
+       * Who may apply is settled BEFORE anything is said about the price or the
+       * weeks, so a revoked parent or an unlinked agent is told "no" and not
+       * "the price changed, try again". Lock order is the course row, then the
+       * link row, and nothing here takes them the other way round.
+       */
+      // The agent's link, checked and share-locked in the same transaction
+      // as the insert. A revoke updates this row, so it waits for this
+      // transaction and then clears the agent from the new application
+      // too. Checked before the transaction, a revoke landing in between
+      // left the agent on it (found in review).
+      // The same for a parent applying for a child: `guardedStudentIds` was
+      // read when the request began, and a revoke can land before this
+      // insert (found in review). Share-locked for the same reason.
+      if (user.role === "parent" && subjectUserId !== user.userId) {
+        const [guardianship] = await tx
+          .select({ id: guardianships.id })
+          .from(guardianships)
+          .where(
+            and(
+              eq(guardianships.guardianUserId, user.userId),
+              eq(guardianships.studentUserId, subjectUserId),
+              eq(guardianships.status, "active"),
+            ),
+          )
+          .for("share");
+        if (!guardianship) {
+          throw forbidden(
+            "You can only apply for a student you are linked to.",
+          );
+        }
+      }
+      if (user.role === "agent") {
+        const [link] = await tx
+          .select({ id: agentLinksTable.id })
+          .from(agentLinksTable)
+          .where(
+            and(
+              eq(agentLinksTable.agentUserId, user.userId),
+              eq(agentLinksTable.studentUserId, subjectUserId),
+              eq(agentLinksTable.status, "active"),
+            ),
+          )
+          .for("share");
+        if (!link) {
+          throw forbidden(
+            "You can only apply for a student you are linked to.",
+          );
+        }
+      }
+
       if (parsed.accommodationId) {
         const [accommodation] = await tx
           .select({ id: accommodations.id })
@@ -289,7 +343,7 @@ export class ApplicationService {
       if (
         parsed.expectedTotalMinor !== undefined &&
         (parsed.expectedTotalMinor !== quote.totalMinor ||
-          parsed.expectedCurrency !== quote.currency)
+          parsed.expectedCurrency !== quote.currency.toUpperCase())
       ) {
         throw conflict("The price has changed since you last saw it.", {
           reason: "quote_changed",
@@ -303,51 +357,6 @@ export class ApplicationService {
             maxWeeks: course.maxWeeks,
           },
         });
-      }
-
-      // The agent's link, checked and share-locked in the same transaction
-      // as the insert. A revoke updates this row, so it waits for this
-      // transaction and then clears the agent from the new application
-      // too. Checked before the transaction, a revoke landing in between
-      // left the agent on it (found in review).
-      // The same for a parent applying for a child: `guardedStudentIds` was
-      // read when the request began, and a revoke can land before this
-      // insert (found in review). Share-locked for the same reason.
-      if (user.role === "parent" && subjectUserId !== user.userId) {
-        const [guardianship] = await tx
-          .select({ id: guardianships.id })
-          .from(guardianships)
-          .where(
-            and(
-              eq(guardianships.guardianUserId, user.userId),
-              eq(guardianships.studentUserId, subjectUserId),
-              eq(guardianships.status, "active"),
-            ),
-          )
-          .for("share");
-        if (!guardianship) {
-          throw forbidden(
-            "You can only apply for a student you are linked to.",
-          );
-        }
-      }
-      if (user.role === "agent") {
-        const [link] = await tx
-          .select({ id: agentLinksTable.id })
-          .from(agentLinksTable)
-          .where(
-            and(
-              eq(agentLinksTable.agentUserId, user.userId),
-              eq(agentLinksTable.studentUserId, subjectUserId),
-              eq(agentLinksTable.status, "active"),
-            ),
-          )
-          .for("share");
-        if (!link) {
-          throw forbidden(
-            "You can only apply for a student you are linked to.",
-          );
-        }
       }
 
       const [application] = await tx

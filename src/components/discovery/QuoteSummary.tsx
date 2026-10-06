@@ -17,7 +17,7 @@ type PriceFields = Pick<
 >;
 
 /** Why there is no figure: the weeks are missing or wrong, or no total can be given. */
-export type NoQuote = "enter_weeks" | "unavailable";
+export type NoQuote = "enter_weeks" | "choose_in_range" | "unavailable";
 
 /**
  * The total, on one line, in the one polite live region: a screen reader hears
@@ -39,8 +39,6 @@ export function QuoteTotal({
   className?: string;
 }) {
   const copy = COURSE_COPY[locale];
-  const weeksText =
-    quote?.weeks != null ? copy.apply.weeksLabel(quote.weeks) : null;
   const perWeek = course.priceUnit === "per_week";
 
   return (
@@ -57,8 +55,8 @@ export function QuoteTotal({
       {quote ? (
         <>
           <span className="text-ink text-sm font-medium">
-            {perWeek && weeksText
-              ? copy.quote.totalFor(weeksText)
+            {perWeek && quote.weeks !== null
+              ? copy.quote.totalFor(quote.weeks)
               : copy.quote.total}
           </span>
           <span className="text-ink text-2xl font-semibold">
@@ -69,7 +67,9 @@ export function QuoteTotal({
         <span className="text-ink-muted text-sm">
           {noQuote === "unavailable"
             ? copy.quote.unavailable
-            : copy.quote.noQuote}
+            : noQuote === "choose_in_range"
+              ? copy.quote.chooseInRange
+              : copy.quote.noQuote}
         </span>
       )}
     </p>

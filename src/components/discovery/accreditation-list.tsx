@@ -11,13 +11,15 @@ export function accreditationList(accreditations: string[], locale: Locale) {
     type: "unit",
   });
   let index = 0;
-  return formatter
-    .formatToParts(accreditations)
-    .map((part, position) =>
-      part.type === "element" ? (
-        <bdi key={position}>{accreditations[index++]}</bdi>
-      ) : (
-        <span key={position}>{part.value}</span>
-      ),
-    );
+  return formatter.formatToParts(accreditations).map((part, position) =>
+    part.type === "element" ? (
+      // Each name stays whole when the line wraps: a phone broke "English UK"
+      // into "English" over "UK".
+      <bdi key={position} className="inline-block">
+        {accreditations[index++]}
+      </bdi>
+    ) : (
+      <span key={position}>{part.value}</span>
+    ),
+  );
 }

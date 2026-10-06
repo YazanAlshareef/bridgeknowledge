@@ -37,7 +37,7 @@ import {
   weeksPresets,
   type ParsedCourseApplyChoice,
 } from "./course-page";
-import { QuoteSummary, QuoteTotal } from "./QuoteSummary";
+import { QuoteSummary, QuoteTotal, type NoQuote } from "./QuoteSummary";
 import { applicationErrorMessage, SCHOOL_COPY } from "./school-copy";
 import { loginHref } from "./school-sections";
 
@@ -205,6 +205,24 @@ function Fields({
   );
 }
 
+/**
+ * The bar's "total · weeks" as two pieces that each stay whole when the line
+ * wraps, with the separator travelling with the weeks: a wrap then leaves "· 2
+ * weeks" on the next line rather than a dot dangling at the end of the first
+ * (the sign-in label is wider than "Apply" and squeezes the text, in Arabic
+ * above all).
+ */
+function barParts(text: string): ReactNode {
+  const at = text.indexOf(" · ");
+  if (at === -1) return <span className="whitespace-nowrap">{text}</span>;
+  return (
+    <>
+      <span className="whitespace-nowrap">{text.slice(0, at)}</span>{" "}
+      <span className="whitespace-nowrap">{`· ${text.slice(at + 3)}`}</span>
+    </>
+  );
+}
+
 /** Only these two units are ever quoted for a course (`computeQuote`). */
 const isQuotable = (unit: string) =>
   unit === "per_week" || unit === "per_course";
@@ -360,10 +378,14 @@ export function CourseApply({
     (result.reason === "invalid" || result.reason === "out_of_range")
       ? copy.apply.weeksError(course.minWeeks, course.maxWeeks)
       : undefined;
-  const noQuote =
+  // Nothing typed asks for weeks; weeks typed but outside the limits point at
+  // the range on the field; a total that cannot be given says so.
+  const noQuote: NoQuote =
     !result.ok && result.reason === "unavailable"
       ? "unavailable"
-      : "enter_weeks";
+      : weeksText.trim() === ""
+        ? "enter_weeks"
+        : "choose_in_range";
   const selectedAccommodation =
     accommodations.find((a) => a.id === accommodationId) ?? null;
 
@@ -526,12 +548,7 @@ export function CourseApply({
           pinned card taller than the screen hides its own button. Below `lg`
           the bar and sheet take over, so the card is not drawn; the one
           exception is the explanation a viewer who cannot apply is owed. */}
-      <div
-        className={cn(
-          "lg:sticky lg:top-24 lg:-m-1 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:p-1",
-          canApply && "hidden lg:block",
-        )}
-      >
+      <div className={cn("lg:self-start", canApply && "hidden lg:block")}>
         <section
           id="apply"
           aria-labelledby={headingId}
@@ -584,11 +601,13 @@ export function CourseApply({
             >
               <p className="text-ink min-w-0 text-sm font-medium tabular-nums">
                 {quote
-                  ? copy.apply.barTotal(
-                      formatMoney(quote.totalMinor, quote.currency, locale),
-                      quote.weeks !== null
-                        ? copy.apply.weeksLabel(quote.weeks)
-                        : null,
+                  ? barParts(
+                      copy.apply.barTotal(
+                        formatMoney(quote.totalMinor, quote.currency, locale),
+                        quote.weeks !== null
+                          ? copy.apply.weeksLabel(quote.weeks)
+                          : null,
+                      ),
                     )
                   : copy.apply.barNoQuote}
               </p>

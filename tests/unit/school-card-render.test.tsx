@@ -267,8 +267,8 @@ describe("SchoolCard rendering", () => {
         />,
       );
       expect(html).toContain("Reported by the school:");
-      expect(html).toContain("<bdi>British Council</bdi>");
-      expect(html).toContain("<bdi>English UK</bdi>");
+      expect(html).toMatch(/<bdi[^>]*>British Council<\/bdi>/);
+      expect(html).toMatch(/<bdi[^>]*>English UK<\/bdi>/);
       expect(html).not.toMatch(/verified|✓|✔|approved|official/i);
     });
 

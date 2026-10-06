@@ -58,8 +58,11 @@ export interface CourseCopy {
     tuitionWholeCourse: string;
     enrolmentFee: string;
     total: string;
-    totalFor: (weeks: string) => string;
+    /** "Total for N weeks"; the Arabic dual takes the oblique case after لمدة. */
+    totalFor: (weeks: number) => string;
     noQuote: string;
+    /** Weeks were typed, but outside the course's limits: the range is on the field above. */
+    chooseInRange: string;
     /** The weeks were fine but no figure can be given (too large, or not quotable). */
     unavailable: string;
     accommodationHeading: string;
@@ -114,8 +117,9 @@ const EN: CourseCopy = {
     tuitionWholeCourse: "Course price, for the whole course",
     enrolmentFee: "Enrolment fee, paid once",
     total: "Total",
-    totalFor: (weeks) => `Total for ${weeks}`,
+    totalFor: (weeks) => `Total for ${weeks} ${weeks === 1 ? "week" : "weeks"}`,
     noQuote: "Enter the weeks to see the total.",
+    chooseInRange: "Choose weeks within the range above to see the total.",
     unavailable:
       "A quote is not available for this course yet. Choose another course.",
     accommodationHeading: "Accommodation, not in this quote",
@@ -153,9 +157,9 @@ const AR: CourseCopy = {
     weeksFixed: (weeks) => `مدة هذي الدورة ${weeks}.`,
     weeksError: (min, max) =>
       max === null
-        ? `اكتب ${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر.`
+        ? `اكتب ${arabicCount(min, ARABIC_NOUNS.week, { oblique: true })} أو أكثر.`
         : min === max
-          ? `اكتب ${arabicCount(min, ARABIC_NOUNS.week)}.`
+          ? `اكتب ${arabicCount(min, ARABIC_NOUNS.week, { oblique: true })}.`
           : `اكتب عدد أسابيع صحيح، من ${min} إلى ${max}.`,
     weeksNeedsFix: "اكتب عدد أسابيع صحيح عشان تكمل.",
     signInToApply: "سجّل دخولك للتقديم",
@@ -170,8 +174,10 @@ const AR: CourseCopy = {
     tuitionWholeCourse: "سعر الدورة كاملة",
     enrolmentFee: "رسوم التسجيل، تُدفع مرة وحدة",
     total: "الإجمالي",
-    totalFor: (weeks) => `الإجمالي لمدة ${weeks}`,
+    totalFor: (weeks) =>
+      `الإجمالي لمدة ${arabicCount(weeks, ARABIC_NOUNS.week, { oblique: true })}`,
     noQuote: "اكتب عدد الأسابيع عشان يظهر الإجمالي.",
+    chooseInRange: "اختر عدد أسابيع ضمن المدة اللي فوق عشان يظهر الإجمالي.",
     unavailable: "ما نقدر نعرض سعر لهذي الدورة حاليًا. اختر دورة ثانية.",
     accommodationHeading: "السكن، غير داخل في هذا العرض",
     accommodationNote: "يُدفع للمعهد، وما ينضاف على الإجمالي.",

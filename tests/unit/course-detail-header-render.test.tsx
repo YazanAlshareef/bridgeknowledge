@@ -88,6 +88,25 @@ describe("CourseDetailHeader", () => {
     expect(nav).toContain("<bdi>المملكة المتحدة</bdi>");
   });
 
+  it("keeps each accreditation name whole when the line wraps on a phone", () => {
+    const html = renderToStaticMarkup(
+      <CourseDetailHeader
+        course={general}
+        school={{
+          ...school,
+          accreditations: ["English UK", "British Council"],
+        }}
+        locale="ar"
+      />,
+    );
+    expect(html).toMatch(
+      /<bdi class="[^"]*inline-block[^"]*">English UK<\/bdi>/,
+    );
+    expect(html).toMatch(
+      /<bdi class="[^"]*inline-block[^"]*">British Council<\/bdi>/,
+    );
+  });
+
   it("shows the course type as a badge", () => {
     const html = renderToStaticMarkup(
       <CourseDetailHeader course={general} school={school} locale="en" />,

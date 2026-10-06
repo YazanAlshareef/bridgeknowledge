@@ -26,6 +26,14 @@ import type { PriceUnit } from "@/server/domain/enums";
  */
 export const MAX_QUOTE_MINOR = 2_147_483_647;
 
+/**
+ * The most weeks an application can record: `applications.duration_weeks` is a
+ * Postgres `integer`. Past it the insert would fail inside the database (a
+ * 500), even on a course with no upper limit whose total still fits, so the
+ * quote refuses it first, as weeks out of range.
+ */
+export const MAX_WEEKS = 2_147_483_647;
+
 export type QuoteErrorCode =
   | "weeks_required"
   | "weeks_not_integer"
@@ -147,6 +155,13 @@ export function computeQuote(input: QuoteInput): Quote {
       throw new QuoteError(
         "weeks_not_integer",
         "The number of weeks must be a whole number.",
+        limits,
+      );
+    }
+    if (weeks > MAX_WEEKS) {
+      throw new QuoteError(
+        "weeks_out_of_range",
+        "That many weeks cannot be recorded.",
         limits,
       );
     }

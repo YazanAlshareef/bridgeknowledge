@@ -351,7 +351,7 @@ const AR: DiscoveryCopy = {
         ? `${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر`
         : min === max
           ? arabicCount(min, ARABIC_NOUNS.week)
-          : `من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week)}`,
+          : `من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week, { oblique: true })}`,
     save: (name) => `احفظ ${name}`,
     saved: (name) => `أزل ${name} من المعاهد المحفوظة`,
     signInToSave: (name) => `سجّل دخولك عشان تحفظ ${name}`,
@@ -371,7 +371,7 @@ const AR: DiscoveryCopy = {
     suggestions: "أو خفّف فلتر واحد",
     suggestion: (count) => [
       "شيل «",
-      `» عشان تشوف ${arabicCount(count, ARABIC_NOUNS.school)}`,
+      `» عشان تشوف ${arabicCount(count, ARABIC_NOUNS.school, { oblique: true })}`,
     ],
     noCatalogueTitle: "ما فيه معاهد معروضة للحين",
     noCatalogueDescription: "ارجع بعد شوي. ما فيه شي مخفي بسبب فلتر.",

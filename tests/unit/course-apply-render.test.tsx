@@ -291,6 +291,22 @@ describe("QuoteSummary, in the sheet and in right-to-left", () => {
     expect(html).toContain("tabular-nums");
   });
 
+  it("tells someone whose weeks are outside the range to choose within it, not to 'enter the weeks'", () => {
+    const html = text(
+      renderToStaticMarkup(
+        <QuoteTotal
+          course={weekly}
+          quote={null}
+          locale="en"
+          noQuote="choose_in_range"
+        />,
+      ),
+    );
+    expect(html).toContain(COURSE_COPY.en.quote.chooseInRange);
+    expect(html).not.toContain(COURSE_COPY.en.quote.noQuote);
+    expect(COURSE_COPY.ar.quote.chooseInRange).toMatch(/[\u0600-\u06ff]/);
+  });
+
   it("says a quote is unavailable, not 'enter the weeks', when the weeks were fine", () => {
     const html = text(
       renderToStaticMarkup(
@@ -430,6 +446,33 @@ describe("Arabic grammar and register in the course copy", () => {
     expect(COURSE_COPY.ar.apply.sheetTitle).toMatch(/^قدّم/);
     expect(SCHOOL_COPY.ar.apply.start).toMatch(/^قدّم/);
     expect(COURSE_COPY.ar.apply.signInToApply).toMatch(/للتقديم$/);
+  });
+
+  it("uses the oblique dual after لمدة and after اكتب, never أسبوعان there (UI-1)", () => {
+    const copy = COURSE_COPY.ar;
+    expect(copy.quote.totalFor(2)).toBe("الإجمالي لمدة أسبوعين");
+    expect(copy.quote.totalFor(3)).toBe("الإجمالي لمدة 3 أسابيع");
+    expect(copy.quote.totalFor(1)).toBe("الإجمالي لمدة أسبوع واحد");
+    expect(copy.apply.weeksError(2, null)).toBe("اكتب أسبوعين أو أكثر.");
+    expect(copy.apply.weeksError(2, 2)).toBe("اكتب أسبوعين.");
+    expect(copy.apply.weeksError(1, 2)).toContain("من 1 إلى 2");
+    // The nominative stays where it is a predicate or a bare count.
+    expect(copy.apply.weeksFixed(copy.apply.weeksLabel(2))).toBe(
+      "مدة هذي الدورة أسبوعان.",
+    );
+    expect(copy.apply.weeksLabel(2)).toBe("أسبوعان");
+    for (const text of [
+      copy.quote.totalFor(2),
+      copy.apply.weeksError(2, null),
+      copy.apply.weeksError(2, 2),
+    ]) {
+      expect(text).not.toContain("أسبوعان");
+    }
+  });
+
+  it("uses the oblique dual after إلى in a weeks range, on every page that writes one", () => {
+    expect(SCHOOL_COPY.ar.errors.weeksRange(1, 2)).toContain("إلى أسبوعين");
+    expect(SCHOOL_COPY.ar.apply.durationHint(1, 2)).toBe("من 1 إلى أسبوعين");
   });
 
   it("reads the total first in the bar, not as a translated English line", () => {
@@ -574,6 +617,31 @@ describe("CourseApply, as the server draws it", () => {
     const bar = html.match(/data-action-bar[\s\S]*?<\/div><\/div>/)?.[0] ?? "";
     expect(bar).toContain('href="/login?next=');
     expect(bar).not.toContain("<button");
+  });
+
+  it("keeps the bar's weeks with their separator, so a wrap never leaves a dangling dot", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html = renderToStaticMarkup(
+        <CourseApply {...base} viewer="anonymous" locale={locale} />,
+      );
+      const bar =
+        html.match(/data-action-bar[\s\S]*?<\/div><\/div>/)?.[0] ?? "";
+      expect(bar).toMatch(
+        /<span class="[^"]*whitespace-nowrap[^"]*">· [^<]+<\/span>/,
+      );
+      // The total part is kept whole too.
+      expect(bar).toMatch(
+        /<span class="[^"]*whitespace-nowrap[^"]*">[^<·]*\d[^<·]*<\/span> <span/,
+      );
+    }
+  });
+
+  it("draws the apply card at its natural height: not sticky, not a scroll container", () => {
+    const html = renderToStaticMarkup(
+      <CourseApply {...base} viewer="applicant" locale="en" />,
+    );
+    const card = html.slice(0, html.indexOf('<section id="apply"'));
+    expect(card).not.toMatch(/sticky|overflow-y-auto|max-h-/);
   });
 
   it("draws no bar and no card for a viewer who cannot apply", () => {

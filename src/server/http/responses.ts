@@ -108,7 +108,16 @@ export function withErrorHandling<Args extends unknown[]>(
     try {
       return await handler(...args);
     } catch (caught) {
-      if (caught instanceof AppError) return jsonError(caught);
+      if (caught instanceof AppError) {
+        // A fault on our side that a service chose to name (a catalogue row
+        // that cannot be used) is still a 500 nobody will see unless it is
+        // logged. The cause goes to the log only: `jsonError` sends the client
+        // the generic sentence and nothing else, and no personal data is in it.
+        if (caught.code === "internal") {
+          console.error("[api] internal error", caught);
+        }
+        return jsonError(caught);
+      }
 
       console.error("[api] unhandled error", caught);
       return Response.json(

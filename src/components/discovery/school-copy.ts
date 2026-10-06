@@ -294,7 +294,7 @@ const AR: SchoolCopy = {
         ? `${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر`
         : min === max
           ? arabicCount(min, ARABIC_NOUNS.week)
-          : `من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week)}`,
+          : `من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week, { oblique: true })}`,
     accommodation: "السكن (اختياري)",
     noAccommodation: "بدون سكن الآن",
     accommodationHint: "يُدفع للمعهد، وما يدخل في عرض سعر الدورة.",
@@ -321,7 +321,7 @@ const AR: SchoolCopy = {
         ? `مدة هذي الدورة ${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر. اختر مدة مناسبة.`
         : min === max
           ? `مدة هذي الدورة ${arabicCount(min, ARABIC_NOUNS.week)}. اختر هذي المدة.`
-          : `مدة هذي الدورة من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week)}. اختر مدة ضمن هذا النطاق.`,
+          : `مدة هذي الدورة من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week, { oblique: true })}. اختر مدة ضمن هذا النطاق.`,
     tooLarge: "الإجمالي كبير وما نقدر نسجّله. اختر عدد أسابيع أقل.",
     priceChanged:
       "تغيّر السعر من وقت ما فتحت الصفحة. الإجمالي الجديد ظاهر قدامك، راجعه وقدّم مرة ثانية.",

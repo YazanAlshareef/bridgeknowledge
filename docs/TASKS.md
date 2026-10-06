@@ -203,9 +203,9 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     browser's own chrome and come back; the page behind is inert, which is what
     the sheet e2e asserts. A strict wrap-around would be a change to
     `use-modal-dialog.ts` (W0), not done here.
-  - The apply card's sticky height budget (`max-h-[calc(100dvh-7rem)]`) is
-    checked at 1280x560 with the parent's "Applying for" field; a taller card
-    in future needs that test re-run.
+  - (Superseded in round two) The apply card is no longer sticky and has no
+    inner scroll; e2e proves Start is reachable at 1280x720, 1366x768 and
+    1440x900 with a stay chosen and after a 409.
 - **W6 review fix pass, follow-ups:**
   - Database: add `CHECK (price_unit in ('per_week','per_course'))` on
     `courses` as `NOT VALID`, then `VALIDATE` it, after a production audit of
@@ -234,6 +234,24 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     "تغيّر السعر من وقت ما فتحت الصفحة. الإجمالي الجديد ظاهر قدامك، راجعه وقدّم
     مرة ثانية." and "ما نقدر نعرض سعر لهذي الدورة حاليًا. اختر دورة ثانية.".
     The unused "عرض السعر" heading was removed.
+- **W6 round two, follow-ups:**
+  - Fine-pointer target sizes: the sheet's Close button and the `FilterChip`
+    weeks presets are 36px under a mouse (44px under a coarse pointer). That is
+    the design system's own `sm` rule (36px mouse, 44px touch, WCAG 2.2 AA asks
+    24px), not a W6 choice, so it is not changed here; revisit for all `sm`
+    controls in W9 if a narrow desktop window should get the touch size.
+  - Desktop without JavaScript: the weeks field and chips still draw and cannot
+    be used (Start is disabled; the sign-in link keeps its drawn defaults).
+    Dimming them before hydration would flash on every normal load; a GET form
+    to `/login` with a hidden `next` would carry the defaults. Not done.
+  - The phone sheet at 375x667 with an error showing leaves the body about
+    200px; the total and the button stay in view (e2e), so it is left.
+  - Arabic: the oblique dual ("أسبوعين", "معهدين") after a preposition or as an
+    object is now `arabicCount(..., { oblique: true })`. Strings changed for the
+    native read: "الإجمالي لمدة أسبوعين", "اكتب أسبوعين أو أكثر.", "اكتب
+    أسبوعين.", "من 1 إلى أسبوعين" (the range hints and the filter chip, and
+    "حتى أسبوعين"), "عشان تشوف معهدين", and the new "اختر عدد أسابيع ضمن المدة
+    اللي فوق عشان يظهر الإجمالي.".
 - **W9:** stronger selected-segment cue in SegmentedControl; `Menu` flip logic
   should test that the other edge fits and re-measure on resize; split the toast
   live text from its dismiss button and cap stacked danger toasts; e2e Tab-stop

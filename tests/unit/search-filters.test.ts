@@ -8,6 +8,7 @@ import {
   buildSearchHref,
   buildSearchQuery,
   countActiveFilters,
+  durationLabel,
   filtersFromForm,
   minorToAmountBox,
   parseSearch,
@@ -750,6 +751,23 @@ describe("buildSearchQuery", () => {
   it("encodes what needs it", () => {
     expect(buildSearchHref(f({ name: "a&b=c d" }))).toBe(
       "/schools?name=a%26b%3Dc+d",
+    );
+  });
+});
+
+describe("durationLabel in Arabic", () => {
+  it("uses the oblique dual after إلى and حتى", () => {
+    expect(durationLabel(f({ minDuration: "1", maxDuration: "2" }), "ar")).toBe(
+      "من 1 إلى أسبوعين",
+    );
+    expect(durationLabel(f({ maxDuration: "2" }), "ar")).toBe("حتى أسبوعين");
+    // Not a dual, so the same as before.
+    expect(
+      durationLabel(f({ minDuration: "4", maxDuration: "12" }), "ar"),
+    ).toBe("من 4 إلى 12 أسبوعًا");
+    // A bare count is a subject, so the nominative.
+    expect(durationLabel(f({ minDuration: "2" }), "ar")).toBe(
+      "أسبوعان على الأقل",
     );
   });
 });

@@ -457,8 +457,11 @@ the weeks (a text field that reads Arabic-Indic digits, plus `FilterChip` radio
 presets of the common lengths inside the course's limits; a course whose
 minimum equals its maximum shows the fixed length instead), an optional
 accommodation `Select`, and "Applying for" (the same linked-students rule as
-before, now `src/lib/linked-students.ts`). From `lg` it is a sticky card
-(`section#apply`, scrolling inside itself on a short screen); below, a
+before, now `src/lib/linked-students.ts`). From `lg` it is a card beside the page
+(`section#apply`, at its natural height: it is not sticky and not a scroll
+container, because a card taller than the screen with its button at the bottom
+hid that button inside an inner scroll at laptop heights, and the left column
+is shorter than the card so a sticky card has no travel anyway); below, a
 `StickyActionBar hideFrom="lg"` shows "{total} total · {n} weeks" and an
 "Apply" button that opens a `Sheet` holding the same controls with the primary
 action in its footer. Only one set of controls is drawn at a time (the sheet's

@@ -785,8 +785,12 @@ test.describe("the quote", () => {
         "true",
       );
       await expect(card, bad).toContainText("Enter whole weeks, from 2 to 24.");
+      // Nothing typed asks for weeks; weeks typed outside the limits point at
+      // the range above instead of telling the person to enter what they did.
       await expect(totalOf(card), bad).toContainText(
-        "Enter the weeks to see the total.",
+        bad === ""
+          ? "Enter the weeks to see the total."
+          : "Choose weeks within the range above to see the total.",
       );
       await expect(totalOf(card), bad).not.toContainText("£");
     }
@@ -1697,6 +1701,149 @@ test.describe("the review fixes", () => {
   });
 });
 
+test.describe("round two review fixes", () => {
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 1366, height: 768 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`the apply button is fully reachable at ${size.width}x${size.height}, with a stay chosen and after a price change`, async ({
+      browser,
+      baseURL,
+      request,
+    }) => {
+      const api = await courseApi(request, RICH, "general-20");
+      const page = await newPage(browser, baseURL, size);
+      await registerStudent(page, `Reach${size.width}`);
+      await visitCourse(page, RICH, "general-20");
+      const card = applyCard(page);
+
+      // The card is as tall as its content and is not a scroll container: a
+      // clipped button inside an inner scroll was the fault.
+      const clipped = await card.evaluate((section) => {
+        for (
+          let el: Element | null = section;
+          el && el !== document.body;
+          el = el.parentElement
+        ) {
+          const overflowY = getComputedStyle(el).overflowY;
+          if (
+            (overflowY === "auto" || overflowY === "scroll") &&
+            el.scrollHeight > el.clientHeight
+          ) {
+            return true;
+          }
+        }
+        return false;
+      });
+      expect(clipped).toBe(false);
+
+      await card
+        .getByLabel("Accommodation (optional)")
+        .selectOption(api.accommodations[0]!.id);
+      const start = startButton(page);
+      await start.scrollIntoViewIfNeeded();
+      await expect(start).toBeInViewport({ ratio: 1 });
+
+      // After a 409 the error panel is added above the button: both in view.
+      await page.route("**/api/v1/applications", (route) =>
+        route.request().method() === "POST"
+          ? route.fulfill({
+              status: 409,
+              contentType: "application/json",
+              body: JSON.stringify({
+                error: {
+                  code: "conflict",
+                  message: "The price has changed since you last saw it.",
+                  details: {
+                    reason: "quote_changed",
+                    quote: { totalMinor: 58000 },
+                    course: {
+                      priceAmountMinor: 26000,
+                      priceCurrency: "GBP",
+                      priceUnit: "per_week",
+                      enrolmentFeeMinor: 6000,
+                      minWeeks: 2,
+                      maxWeeks: 24,
+                    },
+                  },
+                },
+              }),
+            })
+          : route.continue(),
+      );
+      await start.click();
+      const alert = card.getByRole("alert");
+      await expect(alert).toBeVisible();
+      await start.scrollIntoViewIfNeeded();
+      await expect(start).toBeInViewport({ ratio: 1 });
+      await expect(alert).toBeInViewport({ ratio: 1 });
+      await page.context().close();
+    });
+  }
+
+  test("the Arabic default total reads with the oblique dual, 'لمدة أسبوعين'", async ({
+    browser,
+    baseURL,
+    request,
+  }) => {
+    const api = await courseApi(request, RICH, "general-20");
+    expect(api.course.minWeeks).toBe(2);
+    const page = await newPage(browser, baseURL, { ...DESKTOP, locale: "ar" });
+    await visitCourse(page, RICH, "general-20");
+    await expect(totalOf(applyCard(page))).toContainText(
+      "الإجمالي لمدة أسبوعين",
+    );
+    await expect(totalOf(applyCard(page))).not.toContainText("أسبوعان");
+    await page.context().close();
+  });
+
+  test("the Arabic phone bar keeps its weeks and separator together without JavaScript", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: PHONE,
+    });
+    await context.addCookies([
+      { name: "bk_locale", value: "ar", url: baseURL! },
+    ]);
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/schools/${SEED}/courses/general-english`);
+    const spans = page.locator("[data-action-bar] p span.whitespace-nowrap");
+    await expect(spans).toHaveCount(2);
+    // The separator is the start of the second piece, never the end of the first.
+    expect((await spans.nth(0).textContent())!.trim().endsWith("·")).toBe(
+      false,
+    );
+    expect((await spans.nth(1).textContent())!.trim().startsWith("·")).toBe(
+      true,
+    );
+    await context.close();
+  });
+
+  test("an accreditation name is never split across lines on a phone", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, {
+      ...PHONE,
+      locale: "ar",
+    });
+    await visitCourse(page, RICH, "general-20");
+    const names = page.locator("header[dir] bdi.inline-block");
+    expect(await names.count()).toBeGreaterThan(0);
+    for (const box of await names.evaluateAll((els) =>
+      els.map((el) => el.getClientRects().length),
+    )) {
+      // One client rect: the name sits on one line.
+      expect(box).toBe(1);
+    }
+    await page.context().close();
+  });
+});
+
 test.describe("the course page without JavaScript", () => {
   test("nothing looks live and does nothing, and signing in is a link", async ({
     browser,
@@ -2023,7 +2170,7 @@ test.describe("Arabic wording", () => {
   });
 });
 
-test.describe("the sticky apply column on a short screen", () => {
+test.describe("the apply card on a short screen", () => {
   test("the sign-in link can be reached and seen at 1280x560", async ({
     browser,
     baseURL,

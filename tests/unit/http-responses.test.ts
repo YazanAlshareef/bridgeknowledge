@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { internalError } from "@/server/errors";
 import {
   isSameOriginRequest,
   jsonOk,
@@ -116,5 +117,59 @@ describe("isSameOriginRequest", () => {
     // curl, a native app, a server job. None of them carries a victim's
     // cookies, so there is nothing to forge.
     expect(isSameOriginRequest(request({ host: "bk.example" }))).toBe(true);
+  });
+});
+
+describe("withErrorHandling and a server-side fault", () => {
+  const faulty = withErrorHandling(async () => {
+    throw internalError(undefined, {
+      cause: new Error("course price_unit per_night cannot be quoted"),
+    });
+  });
+
+  it("logs an AppError internal with its cause, so an operator can see the fault", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await faulty();
+      expect(log).toHaveBeenCalledTimes(1);
+      const logged = log.mock.calls[0]!;
+      const error = logged.find((arg) => arg instanceof Error) as Error;
+      expect(error).toBeDefined();
+      expect((error as Error & { cause?: Error }).cause?.message).toContain(
+        "per_night",
+      );
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("sends the client nothing but the generic sentence: no cause, details or row", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const response = await faulty();
+      expect(response.status).toBe(500);
+      const body = await response.json();
+      expect(body).toEqual({
+        error: {
+          code: "internal",
+          message: "Something went wrong on our side. Try again later.",
+        },
+      });
+      expect(JSON.stringify(body)).not.toMatch(/per_night|cause|stack/);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("does not log a client's mistake", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await withErrorHandling(async () => {
+        throw (await import("@/server/errors")).validationFailed("no");
+      })();
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
   });
 });

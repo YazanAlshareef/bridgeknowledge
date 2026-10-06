@@ -16,6 +16,7 @@ import {
   users,
 } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
+import { jsonError } from "@/server/http/responses";
 import { ApplicationService } from "@/server/services/application.service";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 
@@ -45,6 +46,8 @@ const ids = {
   jpy: randomUUID(),
   nightly: randomUUID(),
   pricey: randomUUID(),
+  openPackage: randomUUID(),
+  lower: randomUUID(),
   accommodation: randomUUID(),
   otherAccommodation: randomUUID(),
 };
@@ -150,6 +153,15 @@ beforeAll(async () => {
         minWeeks: 1,
         maxWeeks: null,
       }),
+      // Open-ended and per course: the weeks never reach the total, so only
+      // the column's own limit can stop a huge number of them.
+      course(ids.openPackage, "open-package", {
+        priceUnit: "per_course",
+        minWeeks: 1,
+        maxWeeks: null,
+      }),
+      // A currency stored in lower case (the column has no CHECK).
+      course(ids.lower, "lower", { priceCurrency: "gbp" }),
       course(ids.jpy, "jpy", {
         priceCurrency: "JPY",
         priceAmountMinor: 15000,
@@ -391,6 +403,44 @@ describe("why a request was refused", () => {
     expect(created.quotedTotalMinor).toBe(24000 * 600 + 5000);
   });
 
+  it("a stay past what the column holds is a 422 with a stable reason, never a 500", async () => {
+    // 2147483647 is the largest the integer column stores; one more, or far
+    // more, must be refused here and not by the database.
+    const atLimit = await service.create(student, {
+      courseId: ids.openPackage,
+      durationWeeks: 2_147_483_647,
+    });
+    expect(atLimit.durationWeeks).toBe(2_147_483_647);
+    for (const weeks of [2_147_483_648, 3_000_000_000, 9_007_199_254_740_991]) {
+      const error = await failure(
+        service.create(student, {
+          courseId: ids.openPackage,
+          durationWeeks: weeks,
+        }),
+      );
+      expect(error.code, String(weeks)).toBe("validation_failed");
+      expect(error.details, String(weeks)).toMatchObject({
+        reason: "weeks_out_of_range",
+      });
+    }
+    // A number that is not even a safe integer is refused by the schema.
+    const unsafe = await failure(
+      service.create(student, {
+        courseId: ids.openPackage,
+        durationWeeks: 1e21,
+      }),
+    );
+    expect(unsafe.code).toBe("validation_failed");
+    // A per-week course with a free price (the total cap does not bind) too.
+    const free = await failure(
+      service.create(student, {
+        courseId: ids.weeklyOpen,
+        durationWeeks: 3_000_000_000,
+      }),
+    );
+    expect(free.code).toBe("validation_failed");
+  });
+
   it("takes only a real number of weeks, never a coerced string, array or boolean", async () => {
     for (const bad of ["4", "0x4", "1e1", true, [4], null, 4.5]) {
       const error = await failure(
@@ -408,7 +458,17 @@ describe("why a request was refused", () => {
       service.create(student, { courseId: ids.nightly, durationWeeks: 4 }),
     );
     expect(error.code).toBe("internal");
-    // Nothing is exposed about the row; and nothing was created.
+    // The client body is the generic sentence only: nothing about the row, the
+    // unit or the cause (the fault is logged by the route wrapper).
+    const body = await jsonError(error).json();
+    expect(body).toEqual({
+      error: {
+        code: "internal",
+        message: "Something went wrong on our side. Try again later.",
+      },
+    });
+    expect(JSON.stringify(body)).not.toMatch(/per_night|nightly|unit/i);
+    // And nothing was created.
     const rows = await db()
       .select({ id: applications.id })
       .from(applications)
@@ -540,5 +600,147 @@ describe("confirming the quote the person saw", () => {
       }),
     );
     expect(error.code).toBe("validation_failed");
+  });
+});
+
+describe("authorisation comes before the price comparison", () => {
+  const mismatch = { expectedTotalMinor: 1, expectedCurrency: "GBP" };
+
+  it("an agent with no link to the student is refused (403) even with a stale expectation", async () => {
+    const agent: Actor = {
+      kind: "user",
+      userId: randomUUID(),
+      role: "agent",
+      schoolIds: [],
+      guardedStudentIds: [],
+    };
+    for (const extra of [mismatch, { durationWeeks: 99 }, {}]) {
+      const error = await failure(
+        service.create(agent, {
+          courseId: ids.weekly,
+          durationWeeks: 4,
+          studentUserId: randomUUID(),
+          ...extra,
+        }),
+      );
+      expect(error.code, JSON.stringify(extra)).toBe("forbidden");
+    }
+  });
+
+  it("a parent whose guardianship is gone is refused (403), not told the price changed", async () => {
+    const childId = randomUUID();
+    const parent: Actor = {
+      kind: "user",
+      userId: randomUUID(),
+      role: "parent",
+      schoolIds: [],
+      // The request began with a link in hand; no ACTIVE row exists now.
+      guardedStudentIds: [childId],
+    };
+    for (const extra of [mismatch, { durationWeeks: 99 }]) {
+      const error = await failure(
+        service.create(parent, {
+          courseId: ids.weekly,
+          durationWeeks: 4,
+          studentUserId: childId,
+          ...extra,
+        }),
+      );
+      expect(error.code, JSON.stringify(extra)).toBe("forbidden");
+    }
+  });
+});
+
+describe("the currency a page sends back", () => {
+  it("a course stored as gbp works whether the page sends gbp or GBP", async () => {
+    for (const expectedCurrency of ["gbp", "GBP"]) {
+      const created = await service.create(student, {
+        courseId: ids.lower,
+        durationWeeks: 2,
+        expectedTotalMinor: 53_000,
+        expectedCurrency,
+      });
+      expect(created.quotedTotalMinor).toBe(53_000);
+    }
+  });
+
+  it("still refuses a different currency", async () => {
+    const error = await failure(
+      service.create(student, {
+        courseId: ids.lower,
+        durationWeeks: 2,
+        expectedTotalMinor: 53_000,
+        expectedCurrency: "sar",
+      }),
+    );
+    expect(error.code).toBe("conflict");
+  });
+});
+
+describe("the course row is locked while an application is created from it", () => {
+  it("an editor holding the row makes create wait, and the quote it stores is the edited one", async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let editing: () => void = () => {};
+    const editorHasRow = new Promise<void>((resolve) => {
+      editing = resolve;
+    });
+
+    // An editor takes the row for update, then changes the price at its end.
+    const editor = db().transaction(async (tx) => {
+      await tx
+        .select({ id: courses.id })
+        .from(courses)
+        .where(eq(courses.id, ids.weekly))
+        .for("update");
+      editing();
+      await gate;
+      await tx
+        .update(courses)
+        .set({ priceAmountMinor: 30_000 })
+        .where(eq(courses.id, ids.weekly));
+    });
+    await editorHasRow;
+
+    let settled = false;
+    const creating = service
+      .create(student, {
+        courseId: ids.weekly,
+        durationWeeks: 2,
+        expectedTotalMinor: 53_000,
+        expectedCurrency: "GBP",
+      })
+      .then(
+        (value) => ({ value }),
+        (error: unknown) => ({ error }),
+      )
+      .finally(() => {
+        settled = true;
+      });
+
+    try {
+      // It is waiting on the row, not quoting a stale price.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(settled).toBe(false);
+      release();
+      await editor;
+      const outcome = await creating;
+      // It saw the edited price: the confirmed 53,000 no longer matches.
+      expect("error" in outcome).toBe(true);
+      const error = (outcome as { error: AppError }).error;
+      expect(error.code).toBe("conflict");
+      expect(error.details).toMatchObject({
+        quote: { totalMinor: 30_000 * 2 + 5_000 },
+      });
+    } finally {
+      release();
+      await editor.catch(() => {});
+      await db()
+        .update(courses)
+        .set({ priceAmountMinor: 24_000 })
+        .where(eq(courses.id, ids.weekly));
+    }
   });
 });

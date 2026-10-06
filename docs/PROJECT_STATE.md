@@ -112,7 +112,7 @@ too.
 
 ## Tests
 
-As of the W6 update: **730 unit, 364 integration, 218 end-to-end**, all green.
+As of the W6 update: **745 unit, 370 integration, 224 end-to-end**, all green.
 
 - `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
   touches no database.

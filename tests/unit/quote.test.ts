@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   computeQuote,
   MAX_QUOTE_MINOR,
+  MAX_WEEKS,
   QuoteError,
   type QuoteInput,
 } from "@/server/domain/quote";
@@ -220,5 +221,30 @@ describe("computeQuote", () => {
     });
     expect(quote.totalMinor).toBe(5201);
     expect(Number.isInteger(quote.totalMinor)).toBe(true);
+  });
+
+  it("refuses more weeks than the integer column holds, even when the total would fit", () => {
+    expect(MAX_WEEKS).toBe(2_147_483_647);
+    const open = {
+      ...base,
+      priceUnit: "per_course" as const,
+      minWeeks: 1,
+      maxWeeks: null,
+    };
+    expect(computeQuote({ ...open, weeks: MAX_WEEKS }).weeks).toBe(MAX_WEEKS);
+    for (const weeks of [MAX_WEEKS + 1, 3_000_000_000]) {
+      expect(codeOf({ ...open, weeks })).toBe("weeks_out_of_range");
+    }
+    // A free per-week course (the total cap cannot bind) too.
+    expect(
+      codeOf({
+        ...base,
+        priceAmountMinor: 0,
+        enrolmentFeeMinor: 0,
+        minWeeks: 1,
+        maxWeeks: null,
+        weeks: MAX_WEEKS + 1,
+      }),
+    ).toBe("weeks_out_of_range");
   });
 });

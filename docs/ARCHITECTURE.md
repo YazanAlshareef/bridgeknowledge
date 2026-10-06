@@ -222,7 +222,9 @@ Anonymous access is allowed; only published records are ever returned.
   - `durationWeeks` must be a JSON number (not a string, array or boolean:
     `"4"`, `"1e1"`, `[4]` and `true` are 422), a whole number inside the
     course's own `minWeeks..maxWeeks` (`maxWeeks` null is open-ended, so a long
-    stay past 520 weeks is allowed while the total fits), and is REQUIRED when
+    stay past 520 weeks is allowed while the total fits), and never more than
+    2,147,483,647 (`MAX_WEEKS`, the largest `applications.duration_weeks` integer
+    holds; beyond it is `422 weeks_out_of_range`, not a database 500), and is REQUIRED when
     the course is priced per week. Before W6 an omitted duration on a per-week
     course was accepted and quoted as one week, and any number from 1 to 520
     was accepted; a client that relied on either must now send the weeks.
@@ -248,7 +250,12 @@ Anonymous access is allowed; only published records are ever returned.
     `per_course`, which the schema allows today, or week limits that are not
     usable) is a catalogue data fault, so `create` answers `500 internal` with a
     generic message and creates nothing, rather than a 422 the caller could
-    never fix. The course page offers no application for such a course.
+    never fix. `withErrorHandling` logs every `internal` AppError, cause
+    included, to the server log (never to the client), so the fault is seen.
+  - **Order of refusals.** Who may apply (the parent's ACTIVE guardianship, the
+    agent's ACTIVE link) is settled before anything is said about weeks or
+    price, so an unlinked agent or a revoked parent gets 403, never a
+    `quote_changed` 409. `expectedCurrency` is compared case-insensitively. The course page offers no application for such a course.
     Follow-up (TASKS): a `NOT VALID` CHECK on `courses.price_unit` once a
     production row audit shows nothing needs it.
 
