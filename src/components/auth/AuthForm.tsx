@@ -1,15 +1,31 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import { Button } from "@/components/ui/button";
-import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
-import { FIELD_CLASS, LABEL_CLASS } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
+import { Input } from "@/components/ui/input";
+import { LABEL_CLASS } from "@/components/ui/field";
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
+import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
 
 import { AUTH_COPY } from "./auth-copy";
-import { SchoolPicker } from "./SchoolPicker";
+import {
+  AUTH_FIELD_ORDER,
+  PASSWORD_MIN_LENGTH,
+  validateAuth,
+  type AuthErrors,
+  type AuthField,
+} from "./auth-validation";
+import { SCHOOL_SEARCH_ID, SchoolPicker } from "./SchoolPicker";
 
 export interface AuthFormProps {
   mode: "register" | "login";
@@ -18,6 +34,15 @@ export interface AuthFormProps {
   locale?: Locale;
 }
 
+/** The id of each field's control, so a message can send focus to it. */
+const FIELD_ID: Record<AuthField, string> = {
+  schoolId: SCHOOL_SEARCH_ID,
+  firstName: "auth-first-name",
+  lastName: "auth-last-name",
+  email: "auth-email",
+  password: "auth-password",
+};
+
 /**
  * Sign-up and sign-in, sharing one component because they share one shape.
  *
@@ -25,6 +50,14 @@ export interface AuthFormProps {
  * which is what stops an XSS bug from walking off with a session. On success
  * this calls `router.refresh()` so server components re-render as the newly
  * signed-in actor rather than from a cache that still says anonymous.
+ *
+ * Mistakes are reported beside the field they belong to (`aria-invalid` and a
+ * message the control is described by), and focus goes to the first one. The
+ * browser's own validation bubbles are off (`noValidate`) because they are in
+ * the browser's language, not the page's. The server validates again and has
+ * the last word: an error it sends that is not about one field (a wrong
+ * password, a rate limit) shows in the `role="alert"` panel above the button,
+ * and a duplicate email is also marked on the email field.
  */
 export function AuthForm({
   mode,
@@ -34,33 +67,65 @@ export function AuthForm({
   const copy = AUTH_COPY[locale];
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<AuthErrors>({});
+  const [focusRequest, setFocusRequest] = useState<{
+    field: AuthField;
+    n: number;
+  } | null>(null);
   const [pending, setPending] = useState(false);
   const [role, setRole] =
     useState<(typeof PUBLIC_REGISTRATION_ROLES)[number]>("student");
+  const rolesLegendId = useId();
 
   const isRegister = mode === "register";
 
+  // Focus the control after the message that describes it has rendered, so a
+  // screen reader reads the message with the field.
+  useEffect(() => {
+    if (focusRequest) {
+      document.getElementById(FIELD_ID[focusRequest.field])?.focus();
+    }
+  }, [focusRequest]);
+
+  function fail(errors: AuthErrors) {
+    setFieldErrors(errors);
+    const first = AUTH_FIELD_ORDER.find((field) => errors[field]);
+    if (first) setFocusRequest({ field: first, n: Date.now() });
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     setError(null);
-    setPending(true);
 
     const form = new FormData(event.currentTarget);
+    const values = {
+      firstName: String(form.get("firstName") ?? ""),
+      lastName: String(form.get("lastName") ?? ""),
+      email: String(form.get("email") ?? ""),
+      password: String(form.get("password") ?? ""),
+      role: String(form.get("role") ?? "student"),
+      schoolId: String(form.get("schoolId") ?? ""),
+    };
+
+    const problems = validateAuth(mode, values, copy);
+    if (Object.keys(problems).length > 0) {
+      fail(problems);
+      return;
+    }
+    setFieldErrors({});
+    setPending(true);
+
     const body = isRegister
       ? {
-          email: String(form.get("email") ?? ""),
-          password: String(form.get("password") ?? ""),
-          role: String(form.get("role") ?? "student"),
-          firstName: String(form.get("firstName") ?? ""),
-          lastName: String(form.get("lastName") ?? ""),
-          ...(role === "school"
-            ? { schoolId: String(form.get("schoolId") ?? "") }
-            : {}),
+          email: values.email,
+          password: values.password,
+          role: values.role,
+          firstName: values.firstName,
+          lastName: values.lastName,
+          ...(role === "school" ? { schoolId: values.schoolId } : {}),
         }
-      : {
-          email: String(form.get("email") ?? ""),
-          password: String(form.get("password") ?? ""),
-        };
+      : { email: values.email, password: values.password };
 
     try {
       const response = await fetch(
@@ -81,6 +146,10 @@ export function AuthForm({
             payload?.error?.message ??
             copy.genericError,
         );
+        // A duplicate email is about one field; say so there too.
+        if (isRegister && payload?.error?.code === "conflict") {
+          fail({ email: copy.emailTaken });
+        }
         setPending(false);
         return;
       }
@@ -104,118 +173,145 @@ export function AuthForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       {error && (
         <p
           role="alert"
-          className="rounded-token border-danger/30 bg-danger/10 text-danger border px-3 py-2 text-sm"
+          className="border-danger bg-danger-subtle text-ink rounded-control flex items-start gap-2 border px-3 py-2.5 text-sm"
         >
-          {error}
+          <Icon
+            name="alert-triangle"
+            size={18}
+            className="text-danger mt-0.5 shrink-0"
+          />
+          <span>{error}</span>
         </p>
       )}
 
       {isRegister && (
         <>
           <fieldset>
-            <legend className={LABEL_CLASS}>{copy.whoIsSigningUp}</legend>
-            <div className="space-y-2">
+            <legend id={rolesLegendId} className={LABEL_CLASS}>
+              {copy.whoIsSigningUp}
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-2">
               {PUBLIC_REGISTRATION_ROLES.map((option, index) => (
-                <label
+                <RoleCard
                   key={option}
-                  className="border-border-subtle rounded-token flex cursor-pointer items-center gap-3 border px-3 py-2 text-sm"
+                  value={option}
+                  defaultChecked={index === 0}
+                  onSelect={() => setRole(option)}
                 >
-                  <input
-                    type="radio"
-                    name="role"
-                    value={option}
-                    defaultChecked={index === 0}
-                    onChange={() => setRole(option)}
-                    className="accent-primary"
-                  />
-                  <span className="text-ink">{copy.roles[option]}</span>
-                </label>
+                  {copy.roles[option]}
+                </RoleCard>
               ))}
             </div>
           </fieldset>
 
           {role === "school" && (
             <div>
-              <SchoolPicker locale={locale} />
-              <p className="text-ink-muted mt-2 text-sm">{copy.claimNote}</p>
+              <SchoolPicker locale={locale} error={fieldErrors.schoolId} />
+              <p className="text-ink-muted mt-3 text-sm">{copy.claimNote}</p>
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="auth-first-name" className={LABEL_CLASS}>
-                {copy.firstName}
-              </label>
-              <input
-                id="auth-first-name"
-                name="firstName"
-                required
-                maxLength={100}
-                autoComplete="given-name"
-                className={FIELD_CLASS}
-              />
-            </div>
-            <div>
-              <label htmlFor="auth-last-name" className={LABEL_CLASS}>
-                {copy.lastName}
-              </label>
-              <input
-                id="auth-last-name"
-                name="lastName"
-                required
-                maxLength={100}
-                autoComplete="family-name"
-                className={FIELD_CLASS}
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <Input
+              id={FIELD_ID.firstName}
+              name="firstName"
+              label={copy.firstName}
+              required
+              maxLength={100}
+              autoComplete="given-name"
+              error={fieldErrors.firstName}
+            />
+            <Input
+              id={FIELD_ID.lastName}
+              name="lastName"
+              label={copy.lastName}
+              required
+              maxLength={100}
+              autoComplete="family-name"
+              error={fieldErrors.lastName}
+            />
           </div>
         </>
       )}
 
-      <div>
-        <label htmlFor="auth-email" className={LABEL_CLASS}>
-          {copy.email}
-        </label>
-        <input
-          id="auth-email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          className={FIELD_CLASS}
-        />
-      </div>
+      <Input
+        id={FIELD_ID.email}
+        name="email"
+        type="email"
+        label={copy.email}
+        required
+        // `username` on sign-in lets a password manager pair it with the
+        // password; `email` on sign-up is what the field is.
+        autoComplete={isRegister ? "email" : "username"}
+        autoCapitalize="none"
+        spellCheck={false}
+        // An address is left to right whatever the page's language: in a
+        // right-to-left field a long one was clipped at its start and its
+        // punctuation was reordered as it was typed. Right-aligned in Arabic.
+        dir="ltr"
+        className="rtl:text-end"
+        error={fieldErrors.email}
+      />
 
-      <div>
-        <label htmlFor="auth-password" className={LABEL_CLASS}>
-          {copy.password}
-        </label>
-        <input
-          id="auth-password"
-          name="password"
-          type="password"
-          required
-          // `new-password` on sign-up tells a password manager to offer to
-          // generate one; `current-password` on sign-in tells it to fill.
-          autoComplete={isRegister ? "new-password" : "current-password"}
-          minLength={isRegister ? 10 : undefined}
-          className={FIELD_CLASS}
-          aria-describedby={isRegister ? "auth-password-hint" : undefined}
-        />
-        {isRegister && (
-          <p id="auth-password-hint" className="text-ink-muted mt-1 text-sm">
-            {copy.passwordHint}
-          </p>
-        )}
-      </div>
+      <Input
+        id={FIELD_ID.password}
+        name="password"
+        type="password"
+        label={copy.password}
+        required
+        // `new-password` on sign-up tells a password manager to offer to
+        // generate one; `current-password` on sign-in tells it to fill.
+        autoComplete={isRegister ? "new-password" : "current-password"}
+        minLength={isRegister ? PASSWORD_MIN_LENGTH : undefined}
+        hint={isRegister ? copy.passwordHint : undefined}
+        error={fieldErrors.password}
+      />
 
-      <Button type="submit" disabled={pending} className="w-full">
+      <Button type="submit" loading={pending} className="w-full" size="lg">
         {pending ? copy.working : isRegister ? copy.createAccount : copy.signIn}
       </Button>
     </form>
+  );
+}
+
+/**
+ * One role as a card the whole of which is the radio's label: a 44px-plus
+ * target, the native radio inside it (so keyboard, forms and assistive
+ * technology work as for any radio group), and a cobalt border plus the
+ * radio's own dot when chosen. Selection never rests on colour alone.
+ */
+function RoleCard({
+  value,
+  defaultChecked,
+  onSelect,
+  children,
+}: {
+  value: string;
+  defaultChecked: boolean;
+  onSelect: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <label
+      className={cn(
+        "border-control-border bg-surface rounded-control flex min-h-12 cursor-pointer items-center gap-3 border px-3 py-2.5 text-base sm:text-sm",
+        "has-checked:border-accent has-checked:bg-accent-subtle has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+        "ease-standard transition-colors duration-120",
+      )}
+    >
+      <input
+        type="radio"
+        name="role"
+        value={value}
+        defaultChecked={defaultChecked}
+        onChange={onSelect}
+        className="accent-accent size-5 shrink-0 focus-visible:outline-none"
+      />
+      <span className="text-ink">{children}</span>
+    </label>
   );
 }

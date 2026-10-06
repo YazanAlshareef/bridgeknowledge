@@ -45,6 +45,31 @@ export const AUTH_COPY = {
     genericError: "Something went wrong. Please try again.",
     networkError: "Could not reach the server. Check your connection.",
     errorByCode: {} as Partial<Record<string, string>>,
+    // Field-level messages, shown beside the field they are about.
+    firstNameRequired: "Enter your first name.",
+    lastNameRequired: "Enter your last name.",
+    emailRequired: "Enter your email address.",
+    emailInvalid: "Enter an email address like name@example.com.",
+    emailTaken: "An account with that email already exists.",
+    passwordRequired: "Enter your password.",
+    passwordTooShort: "Use at least 10 characters.",
+    schoolRequired: "Choose the school you represent.",
+    // The ink panel beside the form on a wide screen: three plain facts about
+    // what the account is, each true of the product today.
+    panelLabel: "About your account",
+    howItWorksLink: "How Bridge Knowledge works",
+    loginPanelTitle: "Your account keeps your place",
+    loginPanel: [
+      "Schools you have saved, ready to compare.",
+      "Your applications, and where each one stands.",
+      "Messages between you and a school about an application.",
+    ],
+    registerPanelTitle: "What an account is for",
+    registerPanel: [
+      "Schools you save stay on your account, ready to compare later.",
+      "Each school reviews your application itself, on its own dashboard.",
+      "A parent or an agent is linked to a student only when the student accepts.",
+    ],
   },
   ar: {
     signInTitle: "تسجيل الدخول",
@@ -79,6 +104,30 @@ export const AUTH_COPY = {
     signIn: "سجّل الدخول",
     genericError: "صار خطأ، حاول مرة ثانية.",
     networkError: "ما قدرنا نوصل للخادم. تأكد من اتصالك.",
+    // Field-level messages, shown beside the field they are about.
+    firstNameRequired: "اكتب اسمك الأول.",
+    lastNameRequired: "اكتب اسم العائلة.",
+    emailRequired: "اكتب بريدك الإلكتروني.",
+    emailInvalid: "اكتب بريد إلكتروني صحيح، مثل name@example.com.",
+    emailTaken: "فيه حساب مسجّل بهذا البريد الإلكتروني.",
+    passwordRequired: "اكتب كلمة المرور.",
+    passwordTooShort: "استخدم 10 أحرف على الأقل.",
+    schoolRequired: "اختر المعهد اللي تمثّله.",
+    // The ink panel beside the form on a wide screen.
+    panelLabel: "عن حسابك",
+    howItWorksLink: "كيف تشتغل بريدج نولدج",
+    loginPanelTitle: "حسابك يحفظ لك مكانك",
+    loginPanel: [
+      "المعاهد اللي حفظتها، جاهزة للمقارنة.",
+      "طلباتك، ووين وصل كل واحد منها.",
+      "الرسائل بينك وبين المعهد عن أي طلب.",
+    ],
+    registerPanelTitle: "ليش الحساب؟",
+    registerPanel: [
+      "المعاهد اللي تحفظها تظل في حسابك، وتقارن بينها بعدين.",
+      "كل معهد يراجع طلبك بنفسه، من لوحته.",
+      "ولي الأمر أو المستشار ما يتربط بحساب الطالب إلا إذا وافق الطالب.",
+    ],
     // The errors a visitor meets in normal use. Keyed by the API's error
     // code, which is stable, rather than by its English wording.
     errorByCode: {

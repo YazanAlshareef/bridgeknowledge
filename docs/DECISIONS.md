@@ -8,6 +8,38 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0031 — The dark ink band is lifted above the page
+
+**Status:** Accepted
+**Date:** 2026-10-06
+Amends D-0030 (the dark values of `band` and `band-line` only).
+
+### Decision
+
+In dark mode `band` is `#1C222D` (was `#05070A`) and `band-line` is `#2E3542`
+(was `#1C2029`). Light mode, every other token and the rule that bands are dark
+in both modes are unchanged.
+
+### Reason
+
+D-0030 says bands are "dark in both modes", and in dark mode the page itself is
+near-black. At `#05070A` the band was 1.04:1 against paper, so the hero merged
+with the header and a new dark panel on a dark page read as a faint shadow
+(found in the W7a browser review). "Dark" was kept; "darker than the page" was
+never the intent. At `#1C222D` the band is 1.22:1 against paper and 1.14:1
+against a card, and band text stays well above AA (ink 13.9:1, muted 6.7:1,
+accent 6.6:1).
+
+### Consequences
+
+- `tests/unit/design-tokens-contrast.test.ts` now also holds the band to 1.15:1
+  against paper and sunken and its line to 1.2:1 against the band, in both modes.
+- City cards (drawn on `band`) read better on a dark page; their edge was
+  1.19:1 and is now clearer.
+- The `icon.svg` literals hold the light values and are unchanged.
+
+---
+
 ## D-0030 — Visual direction: "Ink & Paper"
 
 **Status:** Accepted

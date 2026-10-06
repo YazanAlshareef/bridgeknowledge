@@ -42,11 +42,13 @@ export const color = {
   "accent-ink": { light: "#FFFFFF", dark: "#0B0D11" }, // text on accent
   "accent-subtle": { light: "#E8ECFF", dark: "#1A2150" },
 
-  // Ink bands (hero, journey, footer) are dark in BOTH modes.
-  band: { light: "#0E1116", dark: "#05070A" },
+  // Ink bands (hero, journey, footer) are dark in BOTH modes. In dark mode the
+  // band is LIFTED above the page (1.22:1 against paper): the page is already
+  // near-black, and a band darker than it (1.04:1) vanished.
+  band: { light: "#0E1116", dark: "#1C222D" },
   "band-ink": { light: "#F6F4EF", dark: "#F1EFEA" }, // text on band
   "band-muted": { light: "#A3A8B2", dark: "#A3A8B2" },
-  "band-line": { light: "#262A33", dark: "#1C2029" },
+  "band-line": { light: "#262A33", dark: "#2E3542" },
   "band-accent": { light: "#8FA0FF", dark: "#8FA0FF" }, // links and focus ring on a band
 
   // Status. The -subtle tints are backgrounds; `ink` must be AA on them.

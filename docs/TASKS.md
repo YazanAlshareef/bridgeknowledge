@@ -150,8 +150,8 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     - The price-sort subquery ignores course type, level and duration (it uses
       the unit and price bounds only), by design: those narrow which schools
       match, not which price a school quotes.
-- **W3, for W7:** the FAQ is still on the homepage (the W3 brief) although D-0030
-  puts it on `/how-it-works`; move `Faq` when that page lands.
+- **W3, for W7 (done in W7a):** the FAQ moved from the homepage to `/how-it-works`,
+  so the D-0030 FAQ rule is met and there is no exception left.
 - **W5, follow-ups:**
   - AnchorTabs now lines up with the page gutter (`contained`); an overflow cue
     (a fade at the scrolling edge on a phone) is still open.
@@ -176,6 +176,7 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     native select clips its text); the full text shows in the open list.
   - In dark mode the ink band (#05070a) and paper (#0b0d11) are close, so the
     band's edge nearly disappears; a W0 token choice to revisit in W9.
+    (Done in W7a: D-0031 lifts the dark band to #1C222D.)
   - `pnpm e2e:school-page add|remove` inserts the "Zz Page ..." fixture schools
     (photographs, two currencies, eight courses; and a bare one) that
     `school-page.spec.ts` drives.
@@ -303,6 +304,74 @@ Important finding was fixed (D-0027 to D-0029):
       so it sorts as old in the student's list.
 - [ ] An administrator's unread count includes its own messages;
       `pnpm admin:promote` leaves the account's old memberships in place.
+
+## W7a: compare, how it works, auth, consent surfaces
+
+Done on `claude/w7a-compare-howitworks-auth`. Shared files touched additively:
+`site-copy.ts` (one key), header and footer (one link each), `home-copy.ts`
+(stages and FAQ moved out), `SaveSchoolButton.tsx` (its shortlist helper moved
+to `shortlist-client.ts`, behaviour unchanged).
+
+- **Native Arabic read, new strings (Gulf register, no em dashes).**
+  - Site chrome: nav and footer "كيف نشتغل".
+  - `/how-it-works` (`how-it-works-copy.ts`): every sentence, in particular
+    the "what we do / do not do" lists, the parents and agents section, the
+    reworded parent FAQ answer, and the page hero and lead.
+  - `/compare` (`compare-copy.ts`): "ما حفظت أي معهد للحين",
+    "ما فيه حد للعمر", "المعاهد المحفوظة" (list label). Reused as they were:
+    "الاعتمادات حسب ما يذكره المعهد" (now the row label), "لم تُذكر",
+    "غير محدد", the remove label and toasts from the school card.
+  - `/login` and `/register` (`auth-copy.ts`): the field errors
+    ("اكتب اسمك الأول.", "اكتب بريد إلكتروني صحيح، مثل name@example.com.",
+    "استخدم 10 أحرف على الأقل.", "اختر المعهد اللي تمثّله.",
+    "هذا البريد الإلكتروني عنده حساب."), the ink panel titles and bullets, and
+    "كيف تشتغل بريدج نولدج".
+  - Consent panels: the badge "بانتظار ردك".
+- **FAQ answer changed.** "Can a parent apply for their child?" no longer says
+  linking "isn't available yet": linking exists (D-0023). Every other FAQ
+  answer moved word for word.
+- **Compare no longer shows** active course count, year founded or the school's
+  summary (the W7a brief lists the rows; those three were not in it). Say so
+  if a family needs them back.
+- **Compare remove is new on the page.** The old page had no remove control
+  (the component's optional prop was never passed). It now deletes every
+  shortlist row for the school through the existing API, toasts, and moves
+  focus to the heading.
+- **Admin claims now confirm first** (review fix): Approve and Reject open the
+  existing `Dialog` naming the school and the claimant; cancel returns focus
+  to the button; a saved decision is announced in the toast region and focus
+  moves to the heading. The card buttons are secondary, named with the school.
+- **Header at 1024px.** Checked in the review: the fourth link fits at 1024,
+  1100 and 1280, EN and AR.
+- Cookie note for e2e authors: the session cookie is `Secure`, which an
+  API request context does not send over http. Specs that sign in without the
+  form call the API from inside a page (`page.evaluate(fetch)`).
+
+### W7a review fix pass, for the native Arabic read and later waves
+
+- **Arabic strings to read.** Changed from the dialect verb "انشال/انحفظ" to
+  "تمت الإزالة من المعاهد المحفوظة" (also the removed-with-courses toast and
+  the family "removed" label) and "تم حفظ المعهد"; check these suit the Gulf
+  register you want. New: the claim confirm dialog (titles, bodies, "المعهد",
+  "الحساب", "إلغاء", "تمت الموافقة على مطالبة ..."/"تم رفض مطالبة ..."), the
+  register panel bullets ("المعاهد اللي تحفظها تظل في حسابك، وتقارن بينها
+  بعدين." and "ولي الأمر أو المستشار ما يتربط بحساب الطالب إلا إذا وافق
+  الطالب."), and the login panel title now "حسابك يحفظ لك مكانك" (was "...كل
+  شي", broader than the English "keeps your place").
+- **Duplicate email** now says one sentence in the alert and at the field
+  (English "An account with that email already exists."; Arabic
+  "فيه حساب مسجّل بهذا البريد الإلكتروني."). Both are still announced.
+- **Dark band lifted** (D-0031): `band` `#1C222D`, `band-line` `#2E3542`. The
+  earlier W3/W8 note about the band vanishing is closed.
+- **Left as the design system says:** the compare remove button is 36px with a
+  mouse and 44px on touch (IconButton `sm`); the header's language and sign-in
+  buttons are also 36px with a mouse. Make `md` the default for a lone icon
+  button only if that rule changes.
+- **Deferred, not small:** no scroll hint when the compare table scrolls inside
+  its box (four or more schools between 1024 and about 1200px); the admin
+  claims page shows the city and country in English on the Arabic page (the
+  claims service returns only the English names); the old pending claims in a
+  long queue would benefit from a count in the heading.
 
 ## W7b: dashboard, application page, school queue
 

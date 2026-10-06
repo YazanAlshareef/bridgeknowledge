@@ -3,35 +3,26 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ComparisonTable } from "@/components/discovery/ComparisonTable";
+import { COMPARE_COPY } from "@/components/discovery/compare-copy";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { buttonClassName } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import type { Locale } from "@/lib/locale";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SITE_COPY } from "@/components/ui/site-copy";
+import { TextLink } from "@/components/ui/text-link";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
-export const metadata: Metadata = { title: "Compare saved schools" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: COMPARE_COPY[await currentLocale()].title };
+}
 export const dynamic = "force-dynamic";
 
 const shortlistService = new ShortlistService();
 
-const COPY = {
-  en: {
-    title: "Compare saved schools",
-    lead: "Each price is in the currency that school bills in and is never converted, so compare prices only where the currency matches.",
-    empty: "Save at least two schools and they will appear here side by side.",
-    one: "You have saved one school. Save another to compare them side by side.",
-    browse: "Browse schools",
-    back: "Back to your dashboard",
-  },
-  ar: {
-    title: "قارن المعاهد اللي حفظتها",
-    lead: "كل سعر معروض بعملة المعهد نفسه وما نحوّله، فقارن الأسعار بس لما تكون العملة نفسها.",
-    empty: "احفظ معهدين على الأقل، وبتلقاهم هنا جنب بعض.",
-    one: "حفظت معهد واحد. احفظ معهد ثاني عشان تقارن بينهم.",
-    browse: "تصفح المعاهد",
-    back: "ارجع للوحتك",
-  },
-} satisfies Record<Locale, Record<string, string>>;
+/** The page heading's id: focus returns to it after a school is removed. */
+const HEADING_ID = "compare-title";
 
 /**
  * The signed-in user's saved schools, side by side.
@@ -39,6 +30,9 @@ const COPY = {
  * Data comes from `ShortlistService.compare`, which the app can also reach at
  * `GET /api/v1/shortlist/compare`. The page only renders it. Translated, so
  * unlike most signed-in pages its <main> follows the chosen locale.
+ *
+ * Nothing here ranks or totals prices: each school's own lines are shown in
+ * its own currency and unit (see `ComparisonTable`).
  */
 export default async function ComparePage() {
   const actor = await currentActor();
@@ -48,41 +42,62 @@ export default async function ComparePage() {
     shortlistService.compare(actor),
     currentLocale(),
   ]);
-  const copy = COPY[locale];
+  const copy = COMPARE_COPY[locale];
 
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Container className="py-8 sm:py-12">
-        <Link
-          href="/dashboard"
-          className="text-primary text-sm font-medium hover:underline"
+        <Breadcrumbs
+          locale={locale}
+          items={[
+            { label: SITE_COPY[locale].dashboard, href: "/dashboard" },
+            { label: copy.title },
+          ]}
+        />
+        <h1
+          id={HEADING_ID}
+          tabIndex={-1}
+          className="text-h1 mt-3 font-semibold text-balance outline-none rtl:tracking-normal"
         >
-          {copy.back}
-        </Link>
-        <h1 className="text-ink mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
           {copy.title}
         </h1>
-        <p className="text-ink-muted mt-2 max-w-2xl text-base leading-relaxed">
+        <p className="text-ink-muted mt-3 max-w-2xl text-base leading-relaxed">
           {copy.lead}
         </p>
 
-        {schools.length < 2 && (
-          <div className="border-border-subtle bg-surface-muted rounded-token-lg mt-8 border p-6">
-            <p className="text-ink text-sm">
-              {schools.length === 0 ? copy.empty : copy.one}
-            </p>
-            <Link
-              href="/schools"
-              className="text-primary mt-3 inline-block text-sm font-semibold hover:underline"
-            >
+        {schools.length === 0 && (
+          <EmptyState
+            className="mt-8"
+            icon="heart"
+            title={copy.emptyTitle}
+            description={copy.empty}
+            action={
+              <Link href="/schools" className={buttonClassName("primary")}>
+                {copy.browse}
+              </Link>
+            }
+          />
+        )}
+
+        {schools.length === 1 && (
+          <p
+            role="status"
+            className="border-line bg-surface-sunken rounded-card mt-8 border p-4 text-sm"
+          >
+            {copy.one}{" "}
+            <TextLink href="/schools" className="font-medium">
               {copy.browse}
-            </Link>
-          </div>
+            </TextLink>
+          </p>
         )}
 
         {schools.length > 0 && (
           <div className="mt-8">
-            <ComparisonTable schools={schools} locale={locale} />
+            <ComparisonTable
+              schools={schools}
+              locale={locale}
+              removeFocusId={HEADING_ID}
+            />
           </div>
         )}
       </Container>

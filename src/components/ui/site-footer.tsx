@@ -68,6 +68,9 @@ export function SiteFooter({
               <Link href="/schools" className={LINK}>
                 {copy.findSchool}
               </Link>
+              <Link href="/how-it-works" className={LINK}>
+                {copy.howItWorks}
+              </Link>
               {(role === null || canKeepShortlist(role)) && (
                 <Link href="/compare" className={LINK}>
                   {copy.savedSchools}

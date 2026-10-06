@@ -150,6 +150,11 @@ test.beforeAll(async ({ browser }) => {
     .filter({ hasText: schoolEmail })
     .getByRole("button", { name: "Approve" })
     .click();
+  // Approving asks first (W7a): confirm in the dialog.
+  await staff
+    .getByRole("dialog", { name: "Approve this claim?" })
+    .getByRole("button", { name: "Approve" })
+    .click();
   await expect(
     staff.getByRole("listitem").filter({ hasText: schoolEmail }),
   ).toHaveCount(0);

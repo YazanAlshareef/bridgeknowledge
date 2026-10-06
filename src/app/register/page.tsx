@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AuthForm } from "@/components/auth/AuthForm";
-import { Container } from "@/components/ui/container";
+import { AuthShell, AuthSwitch } from "@/components/auth/AuthShell";
 import { AUTH_COPY } from "@/components/auth/auth-copy";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
@@ -32,30 +31,24 @@ export default async function RegisterPage({ searchParams }: Props) {
 
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-      <Container className="max-w-lg py-12 sm:py-16">
-        <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
-          {copy.registerTitle}
-        </h1>
-        <p className="text-ink-muted mt-2 text-base">{copy.registerLead}</p>
-
-        <div className="border-border-subtle bg-surface-raised rounded-token-lg mt-6 border p-5 sm:p-6">
-          <AuthForm mode="register" redirectTo={next} locale={locale} />
-        </div>
-
-        <p className="text-ink-muted mt-4 text-sm">
-          {copy.haveAccount}{" "}
-          <Link
-            href={`/login${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`}
-            className="text-primary hover:underline"
-          >
-            {copy.signInLink}
-          </Link>
-        </p>
-
-        <p className="text-ink-muted mt-6 text-sm leading-relaxed">
-          {copy.privacy}
-        </p>
-      </Container>
+      <AuthShell
+        locale={locale}
+        mode="register"
+        title={copy.registerTitle}
+        lead={copy.registerLead}
+        below={
+          <>
+            <AuthSwitch
+              prompt={copy.haveAccount}
+              href={`/login${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`}
+              label={copy.signInLink}
+            />
+            <p className="text-ink-muted leading-relaxed">{copy.privacy}</p>
+          </>
+        }
+      >
+        <AuthForm mode="register" redirectTo={next} locale={locale} />
+      </AuthShell>
     </main>
   );
 }

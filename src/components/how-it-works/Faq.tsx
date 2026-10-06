@@ -1,16 +1,15 @@
+import { SectionHeading } from "@/components/home/section-heading";
 import { Accordion } from "@/components/ui/accordion";
 import { Container } from "@/components/ui/container";
 import type { Locale } from "@/lib/locale";
 
-import { HOME_COPY } from "./home-copy";
-import { SectionHeading } from "./section-heading";
+import { HOW_IT_WORKS_COPY } from "./how-it-works-copy";
 
 /**
  * Questions families actually ask, answered truthfully.
  *
- * D-0030 keeps an FAQ off the homepage and puts it on `/how-it-works`; that
- * page arrives in W7, and until it does this stays here (the W3 brief). When
- * W7 lands, move this whole component, not a copy of it.
+ * Moved here from the homepage (D-0030: an FAQ belongs on `/how-it-works`,
+ * never on `/`), with its wording, so this is the only place it lives.
  *
  * The shared Accordion is native `<details>`: keyboard-operable, announced
  * correctly by screen readers, and fully usable with JavaScript off. It is
@@ -19,7 +18,7 @@ import { SectionHeading } from "./section-heading";
  * have one snap shut).
  */
 export function Faq({ locale }: { locale: Locale }) {
-  const copy = HOME_COPY[locale];
+  const copy = HOW_IT_WORKS_COPY[locale];
 
   return (
     <section aria-labelledby="faq-heading" className="bg-surface-sunken">

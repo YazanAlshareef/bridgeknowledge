@@ -3,8 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import {
+  ConsentError,
+  ConsentLinkRow,
+  ConsentNotice,
+} from "@/components/links/consent-ui";
 import { Button } from "@/components/ui/button";
-import { FIELD_CLASS, LABEL_CLASS } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import type { Locale } from "@/lib/locale";
 import type { AgentLink } from "@/server/services/agent-links.service";
 
@@ -29,6 +34,7 @@ const COPY = {
       " has a student account, they will see your request next time they sign in. It appears here once they accept.",
     none: "No links yet.",
     active: "Linked",
+    pending: "Awaiting your answer",
     wantsToRepresent: "wants to represent you",
     accept: "Accept",
     decline: "Decline",
@@ -48,6 +54,7 @@ const COPY = {
       " حساب طالب، بيشوف طلبك أول ما يسجّل دخوله، ويظهر هنا أول ما يوافق.",
     none: "ما فيه ربط للحين.",
     active: "مربوط",
+    pending: "بانتظار ردك",
     wantsToRepresent: "يبي يمثّلك",
     accept: "اقبل",
     decline: "ارفض",
@@ -109,13 +116,13 @@ export function AgentLinks({
 
   return (
     <div>
-      <p className="text-ink-muted text-sm leading-relaxed">
+      <p className="text-ink-muted max-w-2xl text-sm leading-relaxed">
         {viewerRole === "agent" ? copy.agentLead : copy.studentLead}
       </p>
 
       {viewerRole === "agent" && (
         <form
-          className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
+          className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
           onSubmit={(event) => {
             event.preventDefault();
             const sentTo = email.trim();
@@ -125,20 +132,19 @@ export function AgentLinks({
             });
           }}
         >
-          <div>
-            <label htmlFor="agent-student-email" className={LABEL_CLASS}>
-              {copy.emailLabel}
-            </label>
-            <input
-              id="agent-student-email"
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="off"
-              className={FIELD_CLASS}
-            />
-          </div>
+          <Input
+            id="agent-student-email"
+            type="email"
+            label={copy.emailLabel}
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            dir="ltr"
+            className="rtl:text-end"
+          />
           <Button type="submit" disabled={pending}>
             {pending ? copy.sending : copy.send}
           </Button>
@@ -146,92 +152,81 @@ export function AgentLinks({
       )}
 
       {notice && (
-        <p role="status" className="text-ink mt-3 text-sm">
+        <ConsentNotice>
           {copy.sentBefore}
           <bdi>{notice}</bdi>
           {copy.sentAfter}
-        </p>
+        </ConsentNotice>
       )}
-      {error && (
-        <p role="alert" className="text-danger mt-3 text-sm">
-          {error}
-        </p>
-      )}
+      {error && <ConsentError>{error}</ConsentError>}
 
       {visible.length === 0 ? (
-        <p className="text-ink-muted mt-4 text-sm">{copy.none}</p>
+        <p className="text-ink-muted mt-5 text-sm">{copy.none}</p>
       ) : (
-        <ul className="mt-4 space-y-3">
-          {visible.map((link) => (
-            <li
-              key={link.id}
-              className="border-border-subtle bg-surface-raised rounded-token-lg flex flex-wrap items-center justify-between gap-3 border p-4"
-            >
-              <div className="min-w-0">
-                <p className="text-ink font-medium wrap-anywhere">
-                  <bdi>{link.otherParty.name ?? link.otherParty.email}</bdi>
-                  {link.viewerIs === "student" && link.status === "pending" && (
-                    <span className="text-ink-muted font-normal">
-                      {" "}
-                      {copy.wantsToRepresent}
-                    </span>
-                  )}
-                </p>
-                <p className="text-ink-muted text-sm">
-                  {link.otherParty.agencyName && (
+        <ul className="mt-5 space-y-3">
+          {visible.map((link) => {
+            const who = link.otherParty.name ?? link.otherParty.email;
+            const asksStudent =
+              link.viewerIs === "student" && link.status === "pending";
+            return (
+              <ConsentLinkRow
+                key={link.id}
+                name={who}
+                request={asksStudent ? copy.wantsToRepresent : undefined}
+                meta={
+                  link.otherParty.agencyName ? (
+                    <bdi>{link.otherParty.agencyName}</bdi>
+                  ) : undefined
+                }
+                status={link.status === "active" ? "active" : "pending"}
+                statusLabel={
+                  link.status === "active" ? copy.active : copy.pending
+                }
+                actions={
+                  asksStudent ? (
                     <>
-                      <bdi>{link.otherParty.agencyName}</bdi>
-                      {link.status === "active" && (
-                        <span aria-hidden="true"> · </span>
-                      )}
+                      <Button
+                        disabled={pending}
+                        aria-label={`${copy.accept}: ${who}`}
+                        onClick={() =>
+                          call(`/api/v1/agent-links/${link.id}`, {
+                            action: "accept",
+                          })
+                        }
+                      >
+                        {copy.accept}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        disabled={pending}
+                        aria-label={`${copy.decline}: ${who}`}
+                        onClick={() =>
+                          call(`/api/v1/agent-links/${link.id}`, {
+                            action: "decline",
+                          })
+                        }
+                      >
+                        {copy.decline}
+                      </Button>
                     </>
-                  )}
-                  {/* A pending request says so in the line above. */}
-                  {link.status === "active" && copy.active}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {link.viewerIs === "student" && link.status === "pending" ? (
-                  <>
-                    <Button
-                      disabled={pending}
-                      onClick={() =>
-                        call(`/api/v1/agent-links/${link.id}`, {
-                          action: "accept",
-                        })
-                      }
-                    >
-                      {copy.accept}
-                    </Button>
+                  ) : (
                     <Button
                       variant="secondary"
                       disabled={pending}
+                      aria-label={`${copy.remove}: ${who}`}
                       onClick={() =>
                         call(`/api/v1/agent-links/${link.id}`, {
-                          action: "decline",
+                          action: "revoke",
                         })
                       }
                     >
-                      {copy.decline}
+                      {copy.remove}
                     </Button>
-                  </>
-                ) : (
-                  <Button
-                    variant="secondary"
-                    disabled={pending}
-                    onClick={() =>
-                      call(`/api/v1/agent-links/${link.id}`, {
-                        action: "revoke",
-                      })
-                    }
-                  >
-                    {copy.remove}
-                  </Button>
-                )}
-              </div>
-            </li>
-          ))}
+                  )
+                }
+              />
+            );
+          })}
         </ul>
       )}
     </div>

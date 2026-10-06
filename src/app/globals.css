@@ -189,10 +189,10 @@
     --bk-accent-subtle: #1a2150;
 
     /* Bands stay dark; declared anyway so every colour has a dark value. */
-    --bk-band: #05070a;
+    --bk-band: #1c222d;
     --bk-band-ink: #f1efea;
     --bk-band-muted: #a3a8b2;
-    --bk-band-line: #1c2029;
+    --bk-band-line: #2e3542;
     --bk-band-accent: #8fa0ff;
 
     --bk-success: #5bd08f;

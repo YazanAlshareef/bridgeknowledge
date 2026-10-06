@@ -2,7 +2,6 @@ import { CatalogueStrip } from "@/components/home/CatalogueStrip";
 import { ClosingCta } from "@/components/home/ClosingCta";
 import { CourseTypeList } from "@/components/home/CourseTypeList";
 import { DestinationExplorer } from "@/components/home/DestinationExplorer";
-import { Faq } from "@/components/home/Faq";
 import { FinderSection } from "@/components/home/FinderSection";
 import { Hero } from "@/components/home/Hero";
 import { HowItWorks } from "@/components/home/HowItWorks";
@@ -29,8 +28,8 @@ type Props = { searchParams: Promise<{ destination?: string }> };
  * Its job is to say what Bridge Knowledge is and who it serves, and to start
  * discovery. Top to bottom: an ink hero that leads with the search question,
  * the guided finder, a strip of catalogue counts, the journey on an ink band,
- * the destination explorer, course types, why Bridge Knowledge, the FAQ and
- * one closing call to action. Bands alternate paper and ink.
+ * the destination explorer, course types, why Bridge Knowledge and one
+ * closing call to action. (The FAQ is on `/how-it-works`, D-0030.) Bands alternate paper and ink.
  *
  * A server component. The only client code on it is the guided finder (and the
  * existing scroll reveal), and everything works without either: the hero form
@@ -77,7 +76,6 @@ export default async function HomePage({ searchParams }: Props) {
       )}
       <CourseTypeList locale={locale} courseTypes={catalogue.courseTypes} />
       <WhySection locale={locale} />
-      <Faq locale={locale} />
       <ClosingCta locale={locale} />
     </main>
   );
