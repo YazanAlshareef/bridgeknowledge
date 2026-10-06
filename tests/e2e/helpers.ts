@@ -72,11 +72,26 @@ export async function settled(button: Locator): Promise<void> {
 }
 
 /**
- * Wait until a school's page is interactive: its application panel marks
- * itself `data-hydrated` once React has taken over. A choice made before that
- * (a Select button, a thumbnail) would be undone by hydration.
+ * Wait until a school's page is interactive. Its course column marks itself
+ * `data-hydrated` once React has taken over; a click on a thumbnail or the save
+ * heart before that would be undone by hydration. A school with no courses has
+ * no such column, and then the load event is the best signal there is.
  */
 export async function schoolReady(page: Page): Promise<void> {
+  await page.waitForLoadState("load");
+  if ((await page.locator("section#choose-course").count()) > 0) {
+    await page
+      .locator('section#choose-course[data-hydrated="true"]')
+      .waitFor({ state: "attached" });
+  }
+}
+
+/**
+ * Wait until a course's page is interactive: its apply card marks itself
+ * `data-hydrated` once React has taken over. A choice made before that (the
+ * weeks field, a preset) would be put back by hydration.
+ */
+export async function courseReady(page: Page): Promise<void> {
   await page
     .locator('section#apply[data-hydrated="true"]')
     .waitFor({ state: "attached" });
@@ -96,15 +111,21 @@ export async function tabStripBottom(page: Page): Promise<number> {
 }
 
 /**
- * Choose the first course on a school's page, as a visitor does by clicking a
- * card's "Select course" (the application panel starts with nothing chosen, and
- * Start asks for a course). Waits for the page to be interactive first, because
- * the Select controls are only drawn once it is.
+ * Go to the first course on a school's page, as a visitor does: school, then
+ * the card's "View course", then the course's own page, where the weeks, the
+ * quote and Start application are. Waits for each page to be interactive.
+ *
+ * (Before W6 this picked a course in the school page's own application panel;
+ * the panel is gone and the application starts on the course page. Callers
+ * keep the same two-step shape: open a school, choose a course, apply.)
  */
 export async function chooseFirstCourse(page: Page): Promise<void> {
   await schoolReady(page);
-  await page.locator("label:has(input[name='apply-course'])").first().click();
-  await expect(page.locator("input[name='apply-course']:checked")).toHaveCount(
-    1,
-  );
+  await page
+    .locator("main article")
+    .first()
+    .getByRole("link", { name: /^(View course|شوف الدورة)/ })
+    .click();
+  await page.waitForURL(/\/schools\/[a-z0-9-]+\/courses\/[a-z0-9-]+/);
+  await courseReady(page);
 }

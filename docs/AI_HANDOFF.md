@@ -7,6 +7,35 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-06 — Claude Code — W6: the course page, the quote and the apply sheet
+
+**Branch:** `claude/quirky-wozniak-9a5b76` (on top of W0 to W5).
+
+- One quote function: `src/server/domain/quote.ts` (`computeQuote`), used by
+  `ApplicationService.create` and by the course page. The service now enforces
+  the course's `minWeeks..maxWeeks` and requires weeks for a per-week price
+  (422). `GET .../courses/[courseSlug]` returns whole `CourseSummary` rows in
+  `otherCourses`.
+- New page `/schools/[slug]/courses/[courseSlug]` with `CourseApply`
+  (sticky card, phone bar and sheet), `QuoteSummary`, `CourseDetailHeader`.
+  The school page lost its application panel and its Select controls; it has
+  `ChooseCourse` and a "Choose a course" bar.
+- Tests: `tests/unit/quote.test.ts`, `course-page.test.ts`,
+  `course-apply-render.test.tsx`, `course-detail-header-render.test.tsx`,
+  `tests/integration/application-quote.test.ts`, and the school-page e2e spec
+  was rewritten around the new flow (nothing deleted: each old panel case was
+  retargeted at the course page). `chooseFirstCourse` in `tests/e2e/helpers.ts`
+  now goes school, View course, course page.
+- Traps: Playwright's `page.request` did not send the session cookie to the
+  production build (Secure cookie over http), so API calls that need the
+  session are made with `fetch` inside the page. The `school-page.spec.ts`
+  fixture (`pnpm e2e:school-page add`) is shared by every test in that file, so
+  the file stays one serial block.
+- Open: see "W6, follow-ups" in `docs/TASKS.md` (native Arabic read, the start
+  date, the modal Tab wrap).
+
+---
+
 ## 2026-09-25 to 2026-09-28 — Claude Code — From foundation to a working core loop
 
 **AI:** Claude Code (builder and integrator)

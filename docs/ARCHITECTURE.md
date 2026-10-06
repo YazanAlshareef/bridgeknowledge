@@ -67,7 +67,7 @@ UI module. Breaking it fails CI.
 │                                                              │
 │   services/   Business operations. First arg is always Actor.│
 │   auth/       Actor type + authorisation predicates.         │
-│   domain/     Enums, state machines. Pure, no I/O.           │
+│   domain/     Enums, state machines, the quote. Pure, no I/O.│
 │   db/         Drizzle schema + connection.                   │
 │   http/       AppError -> status code. Only status-code file.│
 └──────────────────────────┬──────────────────────────────────┘
@@ -112,8 +112,17 @@ a credential.
   Tailwind via `@theme inline`. Components reference tokens
   (`bg-surface`, `text-ink-muted`), never raw hex values.
 - Reusable primitives live in `src/components/ui/`.
-- No webfont is loaded. The system font stack includes Arabic fallbacks, and
-  the build does not depend on a network fetch.
+- IBM Plex Sans and Plex Sans Arabic are self-hosted through `@fontsource`
+  (D-0030); the build does not depend on a network fetch.
+- A school's page (`/schools/[slug]`) lists courses and links each to its own
+  page. The application is started on the course page,
+  `/schools/[slug]/courses/[courseSlug]` (W6): a server component that reads
+  `SchoolSearchService.getCourse`, answers `notFound()` (a real 404) for an
+  unknown school, an unknown or unpublished course, or a slug that belongs to a
+  different school, and mounts the client `CourseApply` (the sticky card from
+  `lg`, a bar and a bottom sheet below it). The weeks, accommodation and
+  "Applying for" choices come back after signing in as query parameters
+  (`weeks`, `accommodation`, `apply=1`), validated against the course.
 - Arabic and right-to-left (D-0019): the root layout sets `<html lang dir>`
   from a `bk_locale` cookie. Translated pages take a `locale` prop and keep
   copy in a typed `Record<Locale, …>`; untranslated pages mark their own
@@ -196,7 +205,35 @@ Anonymous access is allowed; only published records are ever returned.
   its school, the school's published accommodation and the school's other
   published courses (`{ course, school, accommodations, otherCourses }`). 404
   when the school or course is unpublished or the course belongs to another
-  school.
+  school. Each entry of `otherCourses` is a whole `CourseSummary` (the same
+  fields as `course`; it used to be a six-field stub, so this is additive), so a
+  client can draw a sibling as a card with its facts and price.
+- `POST /api/v1/applications` — starts an application for a course
+  (`courseId`, optional `durationWeeks`, `accommodationId`, `studentUserId`,
+  `intendedStartDate`). No price is ever sent: the service computes the quote.
+  **Contract (W6):** `durationWeeks` must be a whole number inside the
+  course's own `minWeeks..maxWeeks` (`maxWeeks` null is open-ended), and is
+  REQUIRED when the course is priced per week. Anything else is
+  `422 validation_failed` with a message naming the allowed weeks (for example
+  "This course runs 2 to 24 weeks; 99 is outside that."), and nothing is
+  created. Before W6 an omitted duration on a per-week course was accepted and
+  quoted as one week, and any number from 1 to 520 was accepted; a client that
+  relied on either must now send the weeks. A total that would not fit the
+  `quoted_total_minor` integer column is also a 422, not a 500.
+
+### The quote
+
+`src/server/domain/quote.ts` holds `computeQuote({ priceAmountMinor,
+priceCurrency, priceUnit, enrolmentFeeMinor, weeks, minWeeks, maxWeeks })`:
+per-week tuition is `price x weeks`, a per-course price is itself, and the
+one-off enrolment fee is added once. It is pure integer arithmetic on minor
+units (every input and every product is checked to be a safe integer and to fit
+the column; a float or an overflow throws a typed `QuoteError`), never converts
+currency, and never includes accommodation, which is paid to the school.
+`ApplicationService.create` stores its result, and the course page imports the
+same function to show the total while a family chooses weeks, so the figure on
+screen is the figure stored (`tests/integration/application-quote.test.ts`
+asserts it for each price unit and for KWD and JPY).
 
 Each search result also carries a summary derived from the school's PUBLISHED
 courses (one grouped query per page, never a join on the main query). They

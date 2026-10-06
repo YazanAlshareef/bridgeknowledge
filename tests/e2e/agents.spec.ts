@@ -57,6 +57,7 @@ test("an agent asks, the student accepts, and the agent applies for them", async
   // Before anyone accepts, the agent has nobody to apply for.
   await register(page, /counsellor or agency/i, "Omar", agentEmail);
   await openFirstSchool(page);
+  await chooseFirstCourse(page);
   await expect(
     page.getByText("ask them to let you represent them"),
   ).toBeVisible();
@@ -86,11 +87,11 @@ test("an agent asks, the student accepts, and the agent applies for them", async
   // The agent applies for the student, who is the only choice.
   await signIn(page, agentEmail);
   await openFirstSchool(page);
+  await chooseFirstCourse(page);
   await expect(page.getByLabel("Applying for")).toHaveValue(/[0-9a-f-]{36}/);
   await expect(
     page.getByLabel("Applying for").getByRole("option", { name: "Myself" }),
   ).toHaveCount(0);
-  await chooseFirstCourse(page);
   await page.getByRole("button", { name: /start application/i }).click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
 

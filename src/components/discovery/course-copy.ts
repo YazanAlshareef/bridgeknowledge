@@ -1,0 +1,182 @@
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
+import type { Locale } from "@/lib/locale";
+
+/**
+ * Every string on a course's page and in its apply sheet, in both languages.
+ * Gulf register in Arabic (معهد for "school", قدّم for "apply"), no em dashes.
+ * Functions take what they interpolate so an Arabic noun can agree with its
+ * number. What a school page already says (lessons, length, level, ages, the
+ * accommodation note, the role explanations) is reused from `school-copy.ts`,
+ * not restated.
+ *
+ * Wording rule for the quote: it is the school's published price multiplied
+ * out, and accommodation is paid to the school and never in it.
+ */
+export interface CourseCopy {
+  metaTitle: (course: string, school: string) => string;
+  metaDescription: (parts: {
+    course: string;
+    school: string;
+    city: string | null;
+  }) => string;
+  notFound: string;
+  atSchool: string;
+  facts: {
+    price: string;
+    enrolmentFee: string;
+    noEnrolmentFee: string;
+    /** After the fee: it is charged once, not per week. */
+    oneOff: string;
+  };
+  about: { heading: string };
+  others: {
+    heading: string;
+    count: (n: number) => string;
+  };
+  accommodation: {
+    heading: string;
+    /** The link text; it goes to the school's accommodation section. */
+    see: string;
+  };
+  apply: {
+    heading: string;
+    lead: string;
+    weeks: string;
+    weeksLabel: (n: number) => string;
+    presets: string;
+    weeksFixed: (weeks: string) => string;
+    weeksError: (min: number, max: number | null) => string;
+    weeksNeedsFix: string;
+    signInToApply: string;
+    applyBar: string;
+    sheetTitle: string;
+    barTotal: (total: string, weeks: string | null) => string;
+    barNoQuote: string;
+  };
+  quote: {
+    heading: string;
+    tuition: string;
+    tuitionDetail: (price: string, weeks: string) => string;
+    tuitionWholeCourse: string;
+    enrolmentFee: string;
+    total: string;
+    totalFor: (weeks: string) => string;
+    noQuote: string;
+    accommodationHeading: string;
+    accommodationNote: string;
+  };
+}
+
+const EN: CourseCopy = {
+  metaTitle: (course, school) => `${course} at ${school}`,
+  metaDescription: ({ course, school, city }) =>
+    `${course} at ${school}${city ? `, ${city}` : ""}. Price, length and level as the school publishes them.`,
+  notFound: "Course not found",
+  atSchool: "at",
+  facts: {
+    price: "Price",
+    enrolmentFee: "Enrolment fee",
+    noEnrolmentFee: "None listed",
+    oneOff: "paid once",
+  },
+  about: { heading: "About this course" },
+  others: {
+    heading: "Other courses at this school",
+    count: (n) => `${n} ${n === 1 ? "course" : "courses"}`,
+  },
+  accommodation: {
+    heading: "Accommodation",
+    see: "See the accommodation this school lists",
+  },
+  apply: {
+    heading: "Apply for this course",
+    lead: "Choose how long you will study. The total updates as you change it.",
+    weeks: "Weeks",
+    weeksLabel: (n) => `${n} ${n === 1 ? "week" : "weeks"}`,
+    presets: "Common lengths",
+    weeksFixed: (weeks) => `This course runs ${weeks}.`,
+    weeksError: (min, max) =>
+      max === null
+        ? `Enter ${min} ${min === 1 ? "week" : "weeks"} or more.`
+        : min === max
+          ? `Enter ${min} ${min === 1 ? "week" : "weeks"}.`
+          : `Enter whole weeks, from ${min} to ${max}.`,
+    weeksNeedsFix: "Enter a valid number of weeks to continue.",
+    signInToApply: "Sign in to apply",
+    applyBar: "Apply",
+    sheetTitle: "Apply for this course",
+    barTotal: (total, weeks) =>
+      weeks ? `${total} total · ${weeks}` : `${total} total`,
+    barNoQuote: "Choose your weeks",
+  },
+  quote: {
+    heading: "Your quote",
+    tuition: "Tuition",
+    tuitionDetail: (price, weeks) => `${price} × ${weeks}`,
+    tuitionWholeCourse: "Course price, for the whole course",
+    enrolmentFee: "Enrolment fee, paid once",
+    total: "Total",
+    totalFor: (weeks) => `Total for ${weeks}`,
+    noQuote: "Enter the weeks to see the total.",
+    accommodationHeading: "Accommodation, not in this quote",
+    accommodationNote: "Paid to the school. It is not added to the total.",
+  },
+};
+
+const AR: CourseCopy = {
+  metaTitle: (course, school) => `${course}، ${school}`,
+  metaDescription: ({ course, school, city }) =>
+    `${course} في ${school}${city ? `، ${city}` : ""}. السعر والمدة والمستوى حسب ما ينشره المعهد.`,
+  notFound: "الدورة غير موجودة",
+  atSchool: "في",
+  facts: {
+    price: "السعر",
+    enrolmentFee: "رسوم التسجيل",
+    noEnrolmentFee: "غير معلنة",
+    oneOff: "تُدفع مرة وحدة",
+  },
+  about: { heading: "عن الدورة" },
+  others: {
+    heading: "دورات ثانية في هذا المعهد",
+    count: (n) => arabicCount(n, ARABIC_NOUNS.course),
+  },
+  accommodation: {
+    heading: "السكن",
+    see: "شوف خيارات السكن اللي يعرضها المعهد",
+  },
+  apply: {
+    heading: "قدّم على هذه الدورة",
+    lead: "اختر مدة دراستك، والإجمالي يتحدث وأنت تغيّرها.",
+    weeks: "عدد الأسابيع",
+    weeksLabel: (n) => arabicCount(n, ARABIC_NOUNS.week),
+    presets: "مدد شائعة",
+    weeksFixed: (weeks) => `مدة هذه الدورة ${weeks}.`,
+    weeksError: (min, max) =>
+      max === null
+        ? `اكتب ${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر.`
+        : min === max
+          ? `اكتب ${arabicCount(min, ARABIC_NOUNS.week)}.`
+          : `اكتب عدد أسابيع صحيح، من ${min} إلى ${max}.`,
+    weeksNeedsFix: "اكتب عدد أسابيع صحيح عشان تكمل.",
+    signInToApply: "سجّل دخولك للتقديم",
+    applyBar: "قدّم",
+    sheetTitle: "قدّم على هذه الدورة",
+    barTotal: (total, weeks) =>
+      weeks ? `${total} إجمالي · ${weeks}` : `${total} إجمالي`,
+    barNoQuote: "اختر عدد الأسابيع",
+  },
+  quote: {
+    heading: "عرض السعر",
+    tuition: "الرسوم الدراسية",
+    tuitionDetail: (price, weeks) => `${price} × ${weeks}`,
+    tuitionWholeCourse: "سعر الدورة كاملة",
+    enrolmentFee: "رسوم التسجيل، تُدفع مرة وحدة",
+    total: "الإجمالي",
+    totalFor: (weeks) => `الإجمالي لمدة ${weeks}`,
+    noQuote: "اكتب عدد الأسابيع عشان يظهر الإجمالي.",
+    accommodationHeading: "السكن، غير داخل في هذا العرض",
+    accommodationNote: "يُدفع للمعهد، وما ينضاف على الإجمالي.",
+  },
+};
+
+export const COURSE_COPY: Record<Locale, CourseCopy> = { en: EN, ar: AR };

@@ -943,9 +943,16 @@ test.describe("review fixes", () => {
 
   test("the range line is only there when there is more than one page", async ({
     page,
+    request,
   }) => {
+    // Other specs add fixture schools while this one runs, so whether the
+    // catalogue fits on one page is read from the API, not assumed.
+    const { pagination } = (await (await request.get("/api/v1/schools")).json())
+      .data;
     await visit(page, "/schools");
-    await expect(page.getByText(/^Showing /)).toHaveCount(0);
+    await expect(page.getByText(/^Showing /)).toHaveCount(
+      pagination.totalPages > 1 ? 1 : 0,
+    );
   });
 
   test("course types are radios: one at a time, with Any, with or without JavaScript", async ({

@@ -155,8 +155,9 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
 - **W5, follow-ups:**
   - AnchorTabs now lines up with the page gutter (`contained`); an overflow cue
     (a fade at the scrolling edge on a phone) is still open.
-  - `CourseCard` takes a `courseHref`; W6 passes the course page there and the
-    card then shows "View course" as its primary action, with "Select" beside it.
+  - `CourseCard` takes a `courseHref`; W6 passes the course page there (done:
+    "View course" is the card's secondary action and the "Select" controls and
+    the school-page application panel are gone).
   - `SchoolDetailResult` now carries `courseTypes`, `lessonsPerWeek`,
     `minEntryLevel`, `ageRange` and `weeks` (null when no published course),
     built by the same query as the search result. It is a second statement run
@@ -180,6 +181,31 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     `school-page.spec.ts` drives.
   - A school with only a cover photograph shows it as a one-photo gallery
     (unit-tested); no seeded school has one.
+- **W6, follow-ups:**
+  - `ApplicationService.create` already accepts an optional `intendedStartDate`
+    (stored as `applications.intended_start_date`), so a start-date picker on
+    the course page is a small follow-up; W6 deliberately shows none.
+  - Contract change: `durationWeeks` is required for a per-week course and must
+    lie inside the course's `minWeeks..maxWeeks` (422 `validation_failed`
+    otherwise). Documented in `docs/ARCHITECTURE.md`. A native client that
+    omitted the weeks must now send them.
+  - `otherCourses` on the course endpoint is now whole `CourseSummary` objects.
+  - **Needs a native Arabic reader**, the new strings in `course-copy.ts` (the
+    page, the quote and the apply card: "قدّم على هذه الدورة", "عرض السعر",
+    "الرسوم الدراسية", "سعر الدورة كاملة", "رسوم التسجيل، تُدفع مرة وحدة",
+    "الإجمالي لمدة …", "السكن، غير داخل في هذا العرض", "يُدفع للمعهد، وما ينضاف
+    على الإجمالي.", "مدد شائعة", "اكتب عدد أسابيع صحيح، من … إلى …", "سجّل
+    دخولك للتقديم", "قدّم", "… إجمالي · …", "اختر عدد الأسابيع", "غير معلنة",
+    "تُدفع مرة وحدة", "شوف خيارات السكن اللي يعرضها المعهد", "دورات ثانية في
+    هذا المعهد") and in `school-copy.ts` ("اختر دورة", the "ChooseCourse" lead,
+    and the Arabic message for a rejected duration, `errors.weeksRange`).
+  - A native modal `<dialog>` lets Tab move past its last control to the
+    browser's own chrome and come back; the page behind is inert, which is what
+    the sheet e2e asserts. A strict wrap-around would be a change to
+    `use-modal-dialog.ts` (W0), not done here.
+  - The apply card's sticky height budget (`max-h-[calc(100dvh-7rem)]`) is
+    checked at 1280x560 with the parent's "Applying for" field; a taller card
+    in future needs that test re-run.
 - **W9:** stronger selected-segment cue in SegmentedControl; `Menu` flip logic
   should test that the other edge fits and re-measure on resize; split the toast
   live text from its dismiss button and cap stacked danger toasts; e2e Tab-stop

@@ -72,8 +72,8 @@ test("a parent links to a student, who accepts, then applies for them", async ({
   await signIn(page, parentEmail);
   await page.goto("/schools");
   await openSchool(page);
-  await page.getByLabel("Applying for").selectOption({ label: "Layla Family" });
   await chooseFirstCourse(page);
+  await page.getByLabel("Applying for").selectOption({ label: "Layla Family" });
   await page.getByRole("button", { name: /start application/i }).click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
 

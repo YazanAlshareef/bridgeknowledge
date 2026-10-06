@@ -21,28 +21,29 @@ there was never a competing architecture.
 
 ## What a visitor can do today
 
-| Who          | Can                                                                                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Anyone       | Browse the homepage, search and filter schools (country, city, course type, price, currency), open a school, switch English / Arabic.                                                |
-| Student      | Register, save schools, compare saved schools side by side, start and submit an application, message the school, record journey steps.                                               |
-| Parent       | Everything a student can, plus: link to a child's student account (the child must accept, D-0023), then see and start applications for them.                                         |
-| School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants. |
-| Agent        | Register, save and compare. Cannot apply for anyone yet; the dashboard and school pages say so.                                                                                      |
-| Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                               |
+| Who          | Can                                                                                                                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anyone       | Browse the homepage, search and filter schools (country, city, course type, price, currency), open a school, switch English / Arabic.                                                   |
+| Student      | Register, save schools, compare saved schools side by side, choose weeks on a course page and see the quote, start and submit an application, message the school, record journey steps. |
+| Parent       | Everything a student can, plus: link to a child's student account (the child must accept, D-0023), then see and start applications for them.                                            |
+| School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants.    |
+| Agent        | Register, save and compare. Cannot apply for anyone yet; the dashboard and school pages say so.                                                                                         |
+| Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                                  |
 
 ## Pages (`src/app/`)
 
-| Path                  | Notes                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `/`                   | Homepage. English and Arabic. Built from `src/components/home/*`, copy in `home-copy.ts`.                    |
-| `/schools`            | Search with filters kept in the URL. English and Arabic.                                                     |
-| `/schools/[slug]`     | School detail, save button, start-application panel. English and Arabic.                                     |
-| `/compare`            | Saved schools side by side. English and Arabic. Signed-in only.                                              |
-| `/dashboard`          | Applicant's applications and saved schools. A school account is redirected to `/school`. English and Arabic. |
-| `/school`             | School's applications, grouped by status. English and Arabic.                                                |
-| `/applications/[id]`  | Quote, nine-stage journey, status actions, message thread. English and Arabic.                               |
-| `/login`, `/register` | English and Arabic.                                                                                          |
-| `/admin/claims`       | Administrators only: pending school claims. English and Arabic.                                              |
+| Path                                   | Notes                                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `/`                                    | Homepage. English and Arabic. Built from `src/components/home/*`, copy in `home-copy.ts`.                    |
+| `/schools`                             | Search with filters kept in the URL. English and Arabic.                                                     |
+| `/schools/[slug]`                      | School detail: facts, courses (each links to its page), accommodation. English and Arabic.                   |
+| `/schools/[slug]/courses/[courseSlug]` | One course: facts, live quote, apply card (sticky from `lg`) or bar and sheet below it. English and Arabic.  |
+| `/compare`                             | Saved schools side by side. English and Arabic. Signed-in only.                                              |
+| `/dashboard`                           | Applicant's applications and saved schools. A school account is redirected to `/school`. English and Arabic. |
+| `/school`                              | School's applications, grouped by status. English and Arabic.                                                |
+| `/applications/[id]`                   | Quote, nine-stage journey, status actions, message thread. English and Arabic.                               |
+| `/login`, `/register`                  | English and Arabic.                                                                                          |
+| `/admin/claims`                        | Administrators only: pending school claims. English and Arabic.                                              |
 
 Every page is translated (D-0019). A new page that is not yet translated
 must mark its `<main lang="en" dir="ltr">`, so it stays readable inside an
@@ -111,7 +112,7 @@ too.
 
 ## Tests
 
-As of this update: **182 unit, 207 integration, 38 end-to-end**, all green.
+As of the W6 update: **709 unit, 353 integration, 208 end-to-end**, all green.
 
 - `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
   touches no database.

@@ -11,7 +11,6 @@ import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
-import { SelectCourseRadio } from "./apply-selection";
 import { courseTypeLabel } from "./catalog-labels";
 import { priceTagUnit } from "./price-list";
 import { SCHOOL_COPY } from "./school-copy";
@@ -20,13 +19,8 @@ import { DISCOVERY_COPY } from "./search-copy";
 export interface CourseCardProps {
   course: CourseSummary;
   locale?: Locale;
-  /** The course's own page (W6). Without it the card offers only "Select". */
+  /** The course's own page, where the quote and the application are. */
   courseHref?: string;
-  /**
-   * Whether the card can be selected into the application panel. It needs an
-   * `ApplySelectionProvider` above it; a card shown anywhere else leaves it off.
-   */
-  selectable?: boolean;
   /** Show the course-type badge. Off under a group already named for it. */
   showType?: boolean;
   /** The card's heading level: 3 in a plain list, 4 under a group's heading. */
@@ -63,14 +57,14 @@ export function courseFacts(course: CourseSummary, locale: Locale): Fact[] {
  *
  * The price is the course's own, in its own currency and per its own unit
  * (a week, or the whole course). The enrolment fee is a separate line and is
- * paid once; it is never folded into the weekly price. Server-rendered, with
- * one client island, the Select button, which fills in the application panel.
+ * paid once; it is never folded into the weekly price. Server-rendered: the way
+ * on is a link to the course's own page, where the weeks, the quote and the
+ * application are.
  */
 export function CourseCard({
   course,
   locale = "en",
   courseHref,
-  selectable = false,
   showType = true,
   headingLevel = 3,
   className,
@@ -83,13 +77,7 @@ export function CourseCard({
       as="article"
       dir={direction(locale)}
       lang={locale}
-      className={cn(
-        "flex min-w-0 flex-col gap-4 p-5",
-        // The chosen card's border follows its own checked radio, with no
-        // client state of its own.
-        "has-checked:border-accent",
-        className,
-      )}
+      className={cn("flex min-w-0 flex-col gap-4 p-5", className)}
     >
       <div>
         {showType && (
@@ -141,18 +129,11 @@ export function CourseCard({
           {courseHref && (
             <Link
               href={courseHref}
-              className={buttonClassName("primary")}
+              className={buttonClassName("secondary")}
               aria-label={`${copy.view}: ${course.name}`}
             >
               {copy.view}
             </Link>
-          )}
-          {selectable && (
-            <SelectCourseRadio
-              id={course.id}
-              label={copy.select}
-              ariaLabel={copy.selectNamed(course.name)}
-            />
           )}
         </div>
       </div>
