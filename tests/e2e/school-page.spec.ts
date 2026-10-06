@@ -1231,7 +1231,7 @@ test.describe("the application's errors", () => {
       status: 500,
       body: { error: { code: "internal", message: "boom from the server" } },
     };
-    const start = page.getByRole("button", { name: "بدء الطلب" });
+    const start = page.getByRole("button", { name: "قدّم طلبك" });
     await start.click();
     await expect(alert).toContainText(
       "ما قدرنا نبدأ الطلب. جرّب مرة ثانية بعد شوي.",
@@ -1266,7 +1266,7 @@ test.describe("the application's errors", () => {
     };
     await forcePost(page, () => reply);
     const alert = applyCard(page).getByRole("alert");
-    const start = page.getByRole("button", { name: "بدء الطلب" });
+    const start = page.getByRole("button", { name: "قدّم طلبك" });
 
     await start.click();
     await expect(alert).toContainText(
@@ -1280,6 +1280,9 @@ test.describe("the application's errors", () => {
         error: {
           code: "validation_failed",
           message: "This course runs 2 to 24 weeks; 99 is outside that.",
+          // The reason and the limits come from the server, so the Arabic
+          // names this course's weeks and nothing else.
+          details: { reason: "weeks_out_of_range", minWeeks: 2, maxWeeks: 24 },
         },
       },
     };
@@ -1458,22 +1461,239 @@ test.describe("layout", () => {
     expect(Object.keys(facts)).toContain("مدة الدورة");
     const card = applyCard(page);
     await expect(
-      card.getByRole("heading", { name: "قدّم على هذه الدورة" }),
+      card.getByRole("heading", { name: "قدّم على هذي الدورة" }),
     ).toBeVisible();
     await expect(card.getByLabel("عدد الأسابيع", { exact: true })).toHaveValue(
       String(api.course.minWeeks),
     );
     await expect(card).toContainText("الإجمالي لمدة");
-    // Option text uses the Arabic comma.
+    // An option is the stay's name alone, isolated: a price in it was clipped
+    // in the narrow card, and the price shows under the quote once chosen.
     const option = await card
       .locator("select option:not([value=''])")
       .first()
       .textContent();
-    // After the (isolated) name comes the Arabic comma, not the Latin one.
-    expect(option).toMatch(/\u2069، /);
-    expect(option).not.toMatch(/\u2069, /);
+    expect(option).toMatch(/^\u2068[^\u2069]+\u2069$/);
+    expect(option).not.toMatch(/\d/);
     await expect(page.locator("main")).not.toContainText("—");
     await page.context().close();
+  });
+});
+
+test.describe("the review fixes", () => {
+  test("weeks typed in Arabic digits are carried through sign in, and select the matching chip", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, { ...DESKTOP, locale: "ar" });
+    await visitCourse(page, RICH, "general-20");
+    const card = applyCard(page);
+    await card.getByLabel("عدد الأسابيع", { exact: true }).fill("٨");
+    // The 8-week total is shown, and the matching chip is selected.
+    await expect(card).toContainText("الإجمالي لمدة 8 أسابيع");
+    await expect(card.getByRole("radio", { name: "8 أسابيع" })).toBeChecked();
+    const href = await card
+      .getByRole("link", { name: "سجّل دخولك للتقديم" })
+      .getAttribute("href");
+    expect(decodeURIComponent(href!)).toBe(
+      `/login?next=/schools/${RICH}/courses/general-20?weeks=8&apply=1`,
+    );
+    await page.context().close();
+  });
+
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 375, height: 667 },
+  ]) {
+    test(`the sheet's total is in view at ${size.width}x${size.height}, and follows a tap on a length`, async ({
+      browser,
+      baseURL,
+      request,
+    }) => {
+      const c = (await courseApi(request, RICH, "general-20")).course;
+      const page = await newPage(browser, baseURL, size);
+      await visitCourse(page, RICH, "general-20");
+      await page
+        .locator("[data-action-bar]")
+        .getByRole("button", { name: "Apply" })
+        .click();
+      const dialog = sheet(page);
+      await expect(dialog).toBeVisible();
+      const total = totalOf(dialog);
+      await expect(total).toBeInViewport({ ratio: 1 });
+      await expect(total).toContainText(money(quoteMinor(c, 2), "GBP"));
+      await dialog.getByRole("radio", { name: "8 weeks", exact: true }).check({
+        force: true,
+      });
+      await expect(total).toContainText(money(quoteMinor(c, 8), "GBP"));
+      await expect(total).toBeInViewport({ ratio: 1 });
+      // Exactly one polite live region in the sheet (no second copy in the body).
+      await expect(dialog.locator('[aria-live="polite"]')).toHaveCount(1);
+      await page.context().close();
+    });
+  }
+
+  test("a stale error goes when the weeks, the accommodation or the student change", async ({
+    page,
+    request,
+  }) => {
+    const api = await courseApi(request, RICH, "general-20");
+    await registerStudent(page, "Stale");
+    await visitCourse(page, RICH, "general-20");
+    await page.route("**/api/v1/applications", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({
+            status: 500,
+            contentType: "application/json",
+            body: JSON.stringify({ error: { code: "internal", message: "x" } }),
+          })
+        : route.continue(),
+    );
+    const alert = applyCard(page).getByRole("alert");
+    await startButton(page).click();
+    await expect(alert).toBeVisible();
+    await weeksField(applyCard(page)).fill("5");
+    await expect(alert).toHaveCount(0);
+
+    await startButton(page).click();
+    await expect(alert).toBeVisible();
+    await applyCard(page)
+      .getByLabel("Accommodation (optional)")
+      .selectOption(api.accommodations[0]!.id);
+    await expect(alert).toHaveCount(0);
+  });
+
+  test("a price that moved is shown as the new total and asked again, with what was confirmed sent each time", async ({
+    page,
+  }) => {
+    await registerStudent(page, "Moved");
+    await visitCourse(page, RICH, "general-20");
+    const bodies: Array<Record<string, unknown>> = [];
+    let call = 0;
+    await page.route("**/api/v1/applications", (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      bodies.push(route.request().postDataJSON());
+      call += 1;
+      if (call === 1) {
+        return route.fulfill({
+          status: 409,
+          contentType: "application/json",
+          body: JSON.stringify({
+            error: {
+              code: "conflict",
+              message: "The price has changed since you last saw it.",
+              details: {
+                reason: "quote_changed",
+                quote: { totalMinor: 58000 },
+                course: {
+                  priceAmountMinor: 26000,
+                  priceCurrency: "GBP",
+                  priceUnit: "per_week",
+                  enrolmentFeeMinor: 6000,
+                  minWeeks: 2,
+                  maxWeeks: 24,
+                },
+              },
+            },
+          }),
+        });
+      }
+      return route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ error: { code: "internal", message: "x" } }),
+      });
+    });
+    const card = applyCard(page);
+    await expect(totalOf(card)).toContainText("£540.00");
+    await startButton(page).click();
+
+    // The new total is on screen, with a message that says why.
+    await expect(totalOf(card)).toContainText("£580.00");
+    await expect(card.getByRole("alert")).toContainText(
+      "The price has changed since you opened this page",
+    );
+    // What was confirmed first was the old figure, never a price field.
+    expect(bodies[0]).toMatchObject({
+      durationWeeks: 2,
+      expectedTotalMinor: 54000,
+      expectedCurrency: "GBP",
+    });
+    expect(Object.keys(bodies[0]!).sort()).toEqual(
+      [
+        "courseId",
+        "durationWeeks",
+        "expectedCurrency",
+        "expectedTotalMinor",
+      ].sort(),
+    );
+
+    // Pressing again confirms the new figure.
+    await startButton(page).click();
+    await expect.poll(() => bodies.length).toBe(2);
+    expect(bodies[1]).toMatchObject({
+      expectedTotalMinor: 58000,
+      expectedCurrency: "GBP",
+    });
+  });
+
+  test("a request for the sheet made at a wide width does not open it on a later resize", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, DESKTOP);
+    await visitCourse(page, RICH, "general-20", "?apply=1");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.waitForTimeout(400);
+    await expect(sheet(page)).toBeHidden();
+
+    // Opened on a phone, then widened and narrowed again: closed, not reopened.
+    await page
+      .locator("[data-action-bar]")
+      .getByRole("button", { name: "Apply" })
+      .click();
+    await expect(sheet(page)).toBeVisible();
+    await page.setViewportSize(DESKTOP);
+    await expect(sheet(page)).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.waitForTimeout(400);
+    await expect(sheet(page)).toBeHidden();
+    await page.context().close();
+  });
+
+  test("a sheet that opened itself after sign in gives focus to the Apply button when it closes", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, PHONE);
+    await visitCourse(page, RICH, "general-20", "?weeks=4&apply=1");
+    await expect(sheet(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet(page)).toBeHidden();
+    await expect(
+      page.locator("[data-action-bar]").getByRole("button", { name: "Apply" }),
+    ).toBeFocused();
+    await page.context().close();
+  });
+
+  test("the apply card comes before the other courses in the document, so Tab reaches it first", async ({
+    page,
+  }) => {
+    await visitCourse(page, RICH, "general-20");
+    const before = await page.evaluate(() => {
+      const card = document.querySelector("section#apply")!;
+      const others = document.querySelector("section#courses")!;
+      return Boolean(
+        card.compareDocumentPosition(others) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+    expect(before).toBe(true);
+    // And the weeks field is the first control Tab reaches after the course's
+    // own content, before any "View course" link.
+    await page.locator("section#accommodation a").focus();
+    await page.keyboard.press("Tab");
+    await expect(weeksField(applyCard(page))).toBeFocused();
   });
 });
 
@@ -1521,6 +1741,31 @@ test.describe("the phone's action bar", () => {
     expect(covered).toBe(false);
     await page.context().close();
   });
+
+  for (const width of [390, 768]) {
+    test(`the footer can be scrolled clear of the bar on a course page at ${width}px`, async ({
+      browser,
+      baseURL,
+    }) => {
+      const page = await newPage(browser, baseURL, { width, height: 900 });
+      await visitCourse(page, RICH, "general-20");
+      await expect(page.locator("[data-action-bar]")).toBeVisible();
+      await page.evaluate(() =>
+        window.scrollTo(0, document.documentElement.scrollHeight),
+      );
+      const gap = await page.evaluate(() => {
+        const bar = document.querySelector("[data-action-bar]")!;
+        const footer = document.querySelector("footer")!;
+        return (
+          bar.getBoundingClientRect().top -
+          footer.getBoundingClientRect().bottom
+        );
+      });
+      // The footer ends at or above the bar's top edge.
+      expect(gap).toBeGreaterThanOrEqual(-1);
+      await page.context().close();
+    });
+  }
 });
 
 test.describe("school page layout", () => {

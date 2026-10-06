@@ -46,7 +46,18 @@ export const notFound = (message = "Not found.") =>
 export const validationFailed = (message: string, details?: unknown) =>
   new AppError("validation_failed", message, { details });
 
-export const conflict = (message: string) => new AppError("conflict", message);
+export const conflict = (message: string, details?: unknown) =>
+  new AppError("conflict", message, { details });
+
+/**
+ * A fault on the server's side (a catalogue row that cannot be used, say), as
+ * opposed to a request the caller got wrong. `message` is shown to the caller,
+ * so it names no row, table or value.
+ */
+export const internalError = (
+  message = "Something went wrong on our side. Try again later.",
+  options?: { cause?: unknown },
+) => new AppError("internal", message, options);
 
 export const rateLimited = (message = "Too many requests. Please slow down.") =>
   new AppError("rate_limited", message);

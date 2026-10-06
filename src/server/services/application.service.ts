@@ -41,6 +41,7 @@ import {
 import {
   conflict,
   forbidden,
+  internalError,
   notFound,
   validationFailed,
 } from "@/server/errors";
@@ -100,7 +101,24 @@ const createSchema = z
     courseId: z.uuid(),
     accommodationId: z.uuid().optional(),
     intendedStartDate: z.iso.date().optional(),
-    durationWeeks: z.coerce.number().int().min(1).max(520).optional(),
+    /**
+     * A real number (not a coerced string, array or boolean). Its limits are
+     * the COURSE's own, checked by `computeQuote`, which also refuses a total
+     * too large to store: an open-ended course may run past 520 weeks.
+     */
+    durationWeeks: z.number().int().optional(),
+    /**
+     * The total and currency the person was shown. When both are sent and the
+     * server's quote differs (the price moved since the page loaded), the
+     * request is a 409 with the fresh quote and nothing is created. Omitted,
+     * the server quotes and stores whatever the price is now (mobile and older
+     * pages).
+     */
+    expectedTotalMinor: z.number().int().min(0).optional(),
+    expectedCurrency: z
+      .string()
+      .regex(/^[A-Z]{3}$/)
+      .optional(),
     /**
      * Whose application this is, when it is not the caller's own. A parent
      * may name a child in their ACTIVE guardianships (D-0023); an agent must
@@ -108,7 +126,17 @@ const createSchema = z
      */
     studentUserId: z.uuid().optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) =>
+      (value.expectedTotalMinor === undefined) ===
+      (value.expectedCurrency === undefined),
+    {
+      message:
+        "expectedTotalMinor and expectedCurrency are sent together or not at all",
+      path: ["expectedTotalMinor"],
+    },
+  );
 
 /**
  * A human-quotable reference, e.g. BK-7F3K9Q.
@@ -158,70 +186,6 @@ export class ApplicationService {
       throw forbidden("Choose the student you are applying for.");
     }
 
-    const [course] = await db()
-      .select({
-        id: courses.id,
-        schoolId: courses.schoolId,
-        priceAmountMinor: courses.priceAmountMinor,
-        priceCurrency: courses.priceCurrency,
-        enrolmentFeeMinor: courses.enrolmentFeeMinor,
-        priceUnit: courses.priceUnit,
-        minWeeks: courses.minWeeks,
-        maxWeeks: courses.maxWeeks,
-      })
-      .from(courses)
-      .innerJoin(schools, eq(schools.id, courses.schoolId))
-      .where(
-        and(
-          eq(courses.id, parsed.courseId),
-          eq(courses.status, PUBLISHED),
-          eq(schools.status, PUBLISHED),
-        ),
-      )
-      .limit(1);
-
-    if (!course) throw notFound("Course not found.");
-
-    if (parsed.accommodationId) {
-      const [accommodation] = await db()
-        .select({ id: accommodations.id })
-        .from(accommodations)
-        .where(
-          and(
-            eq(accommodations.id, parsed.accommodationId),
-            eq(accommodations.schoolId, course.schoolId),
-            eq(accommodations.status, PUBLISHED),
-          ),
-        )
-        .limit(1);
-
-      if (!accommodation) {
-        throw notFound("Accommodation not found at that school.");
-      }
-    }
-
-    /*
-     * The quote is captured NOW, in the course's own currency.
-     *
-     * A later catalogue edit must not silently change what this family was
-     * told. Nothing is converted: the amount and its currency travel
-     * together, exactly as they do everywhere else in this system.
-     *
-     * `computeQuote` is the same function the course page runs while a family
-     * chooses weeks, so the figure they saw is the figure stored here. It also
-     * enforces the course's own `minWeeks..maxWeeks` and refuses to quote a
-     * per-week price with no weeks: a 422, not a quietly wrong total.
-     */
-    const weeks = parsed.durationWeeks ?? null;
-    let quote: Quote;
-    try {
-      quote = computeQuote({ ...course, weeks });
-    } catch (error) {
-      if (error instanceof QuoteError) throw validationFailed(error.message);
-      throw error;
-    }
-    const quotedTotalMinor = quote.totalMinor;
-
     // Whose application this is. By default the person applying. A parent
     // may name a child they hold an ACTIVE guardianship of (D-0023); an agent
     // must name a student with an ACTIVE agent link (D-0026), checked inside
@@ -242,6 +206,105 @@ export class ApplicationService {
     }
 
     const created = await db().transaction(async (tx) => {
+      /*
+       * The course is read INSIDE this transaction and share-locked, so the
+       * price quoted below is the price this row holds when the application is
+       * inserted: an edit to the course waits for this transaction rather than
+       * landing between the read and the insert.
+       */
+      const [course] = await tx
+        .select({
+          id: courses.id,
+          schoolId: courses.schoolId,
+          priceAmountMinor: courses.priceAmountMinor,
+          priceCurrency: courses.priceCurrency,
+          enrolmentFeeMinor: courses.enrolmentFeeMinor,
+          priceUnit: courses.priceUnit,
+          minWeeks: courses.minWeeks,
+          maxWeeks: courses.maxWeeks,
+        })
+        .from(courses)
+        .innerJoin(schools, eq(schools.id, courses.schoolId))
+        .where(
+          and(
+            eq(courses.id, parsed.courseId),
+            eq(courses.status, PUBLISHED),
+            eq(schools.status, PUBLISHED),
+          ),
+        )
+        .limit(1)
+        .for("share", { of: courses });
+
+      if (!course) throw notFound("Course not found.");
+
+      if (parsed.accommodationId) {
+        const [accommodation] = await tx
+          .select({ id: accommodations.id })
+          .from(accommodations)
+          .where(
+            and(
+              eq(accommodations.id, parsed.accommodationId),
+              eq(accommodations.schoolId, course.schoolId),
+              eq(accommodations.status, PUBLISHED),
+            ),
+          )
+          .limit(1);
+
+        if (!accommodation) {
+          throw notFound("Accommodation not found at that school.");
+        }
+      }
+
+      /*
+       * The quote is captured NOW, in the course's own currency.
+       *
+       * A later catalogue edit must not silently change what this family was
+       * told. Nothing is converted: the amount and its currency travel
+       * together, exactly as they do everywhere else in this system.
+       *
+       * `computeQuote` is the same function the course page runs while a family
+       * chooses weeks, so the figure they saw is the figure stored here. It
+       * also enforces the course's own `minWeeks..maxWeeks` and refuses to
+       * quote a per-week price with no weeks: a 422 saying which rule, not a
+       * quietly wrong total. A course the quote cannot be computed for at all
+       * (a price unit that is not per week or per course, unusable limits) is
+       * a fault in the catalogue row, so a 500, not something the caller did.
+       */
+      const weeks = parsed.durationWeeks ?? null;
+      let quote: Quote;
+      try {
+        quote = computeQuote({ ...course, weeks });
+      } catch (error) {
+        if (error instanceof QuoteError) throw this.quoteFailure(error);
+        throw error;
+      }
+      const quotedTotalMinor = quote.totalMinor;
+
+      /*
+       * The person confirmed a figure. If the price moved since the page that
+       * showed it loaded, say so with the new quote and create nothing: the
+       * copy says the price is locked at submission, so the lock must be on
+       * what they saw.
+       */
+      if (
+        parsed.expectedTotalMinor !== undefined &&
+        (parsed.expectedTotalMinor !== quote.totalMinor ||
+          parsed.expectedCurrency !== quote.currency)
+      ) {
+        throw conflict("The price has changed since you last saw it.", {
+          reason: "quote_changed",
+          quote,
+          course: {
+            priceAmountMinor: course.priceAmountMinor,
+            priceCurrency: course.priceCurrency,
+            priceUnit: course.priceUnit,
+            enrolmentFeeMinor: course.enrolmentFeeMinor,
+            minWeeks: course.minWeeks,
+            maxWeeks: course.maxWeeks,
+          },
+        });
+      }
+
       // The agent's link, checked and share-locked in the same transaction
       // as the insert. A revoke updates this row, so it waits for this
       // transaction and then clears the agent from the new application
@@ -808,6 +871,23 @@ export class ApplicationService {
     };
   }
 
+  /**
+   * A quote that could not be computed, as the error the caller should see.
+   * What the person chose or typed is a 422 that names the rule (`reason`) and
+   * the course's limits, so a client can say it in its own language; a course
+   * the quote can never be computed for is a catalogue fault, a 500.
+   */
+  private quoteFailure(error: QuoteError) {
+    if (error.code === "unit_unsupported" || error.code === "limits_invalid") {
+      return internalError(undefined, { cause: error });
+    }
+    return validationFailed(error.message, {
+      reason: error.code,
+      minWeeks: error.minWeeks,
+      maxWeeks: error.maxWeeks,
+    });
+  }
+
   private parse<T extends z.ZodType>(schema: T, params: unknown): z.infer<T> {
     const result = schema.safeParse(params);
     if (result.success) return result.data;
@@ -815,6 +895,7 @@ export class ApplicationService {
       result.error.issues
         .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
         .join("; "),
+      { reason: "invalid_request" },
     );
   }
 }

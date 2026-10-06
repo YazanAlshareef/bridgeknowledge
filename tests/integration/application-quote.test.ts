@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import type { Actor } from "@/server/auth/context";
+import { quoteForInput } from "@/components/discovery/course-page";
+import { anonymousActor, type Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import {
   accommodations,
@@ -14,9 +15,9 @@ import {
   schools,
   users,
 } from "@/server/db/schema";
-import { computeQuote } from "@/server/domain/quote";
 import { AppError } from "@/server/errors";
 import { ApplicationService } from "@/server/services/application.service";
+import { SchoolSearchService } from "@/server/services/school-search.service";
 
 /**
  * The quote captured on an application, and the duration it is quoted for.
@@ -29,6 +30,7 @@ import { ApplicationService } from "@/server/services/application.service";
  */
 
 const service = new ApplicationService();
+const schoolSearch = new SchoolSearchService();
 
 const COUNTRY = "xq";
 const ids = {
@@ -41,6 +43,8 @@ const ids = {
   packaged: randomUUID(),
   kwd: randomUUID(),
   jpy: randomUUID(),
+  nightly: randomUUID(),
+  pricey: randomUUID(),
   accommodation: randomUUID(),
   otherAccommodation: randomUUID(),
 };
@@ -137,6 +141,15 @@ beforeAll(async () => {
         priceAmountMinor: 250000,
         enrolmentFeeMinor: 15500,
       }),
+      // A course priced per night is a data fault: nothing can quote it.
+      course(ids.nightly, "nightly", { priceUnit: "per_night" }),
+      // Open-ended and dear: past 520 weeks is allowed, but not past the
+      // largest total an application can hold.
+      course(ids.pricey, "pricey", {
+        priceAmountMinor: 5_000_000,
+        minWeeks: 1,
+        maxWeeks: null,
+      }),
       course(ids.jpy, "jpy", {
         priceCurrency: "JPY",
         priceAmountMinor: 15000,
@@ -188,42 +201,59 @@ afterAll(async () => {
 });
 
 describe("the quote stored on an application", () => {
-  const cases: Array<[string, keyof typeof ids, number | undefined]> = [
-    ["a per-week course at its minimum", "weekly", 2],
-    ["a per-week course in the middle", "weekly", 7],
-    ["a per-week course at its maximum", "weekly", 12],
-    ["an open-ended per-week course", "weeklyOpen", 40],
-    ["a per-course package", "packaged", 8],
-    ["a per-course package with no weeks given", "packaged", undefined],
-    ["a three-decimal currency (KWD)", "kwd", 3],
-    ["a no-decimal currency (JPY)", "jpy", 5],
+  // [name, id key, course slug, weeks, the total worked out by hand]
+  const cases: Array<
+    [string, keyof typeof ids, string, number | undefined, number]
+  > = [
+    ["a per-week course at its minimum", "weekly", "weekly", 2, 53_000],
+    ["a per-week course in the middle", "weekly", "weekly", 7, 173_000],
+    ["a per-week course at its maximum", "weekly", "weekly", 12, 293_000],
+    ["an open-ended per-week course", "weeklyOpen", "weekly-open", 40, 965_000],
+    ["a per-course package", "packaged", "packaged", 8, 125_000],
+    [
+      "a per-course package with no weeks given",
+      "packaged",
+      "packaged",
+      undefined,
+      125_000,
+    ],
+    ["a three-decimal currency (KWD)", "kwd", "kwd", 3, 765_500],
+    ["a no-decimal currency (JPY)", "jpy", "jpy", 5, 85_000],
   ];
 
-  it.each(cases)("equals computeQuote for %s", async (_name, key, weeks) => {
-    const courseId = ids[key];
-    const [row] = await db()
-      .select()
-      .from(courses)
-      .where(eq(courses.id, courseId));
-    const expected = computeQuote({
-      priceAmountMinor: row.priceAmountMinor,
-      priceCurrency: row.priceCurrency,
-      priceUnit: row.priceUnit,
-      enrolmentFeeMinor: row.enrolmentFeeMinor,
-      weeks: weeks ?? null,
-      minWeeks: row.minWeeks,
-      maxWeeks: row.maxWeeks,
-    });
+  /*
+   * The figure stored must be the figure the course page shows. The page's
+   * quote is `quoteForInput` over what the public course read returns, so it
+   * is computed here the way the page does it (the course as the API serves
+   * it, the weeks as text), not by calling the service's own function again,
+   * and one literal total per case pins the arithmetic itself.
+   */
+  it.each(cases)(
+    "equals what the course page shows, and the hand-worked total, for %s",
+    async (_name, key, slug, weeks, literal) => {
+      const { course: published } = await schoolSearch.getCourse(
+        anonymousActor,
+        "bk-quote-school-0",
+        slug,
+      );
+      const shown = quoteForInput(
+        published,
+        String(weeks ?? published.minWeeks),
+      );
+      expect(shown.ok).toBe(true);
+      if (!shown.ok) return;
 
-    const created = await service.create(student, {
-      courseId,
-      ...(weeks !== undefined ? { durationWeeks: weeks } : {}),
-    });
+      const created = await service.create(student, {
+        courseId: ids[key],
+        ...(weeks !== undefined ? { durationWeeks: weeks } : {}),
+      });
 
-    expect(created.quotedTotalMinor).toBe(expected.totalMinor);
-    expect(created.quotedCurrency).toBe(expected.currency);
-    expect(created.durationWeeks).toBe(weeks ?? null);
-  });
+      expect(created.quotedTotalMinor).toBe(shown.quote.totalMinor);
+      expect(created.quotedTotalMinor).toBe(literal);
+      expect(created.quotedCurrency).toBe(shown.quote.currency);
+      expect(created.durationWeeks).toBe(weeks ?? null);
+    },
+  );
 
   it("never includes accommodation in the stored total", async () => {
     const without = await service.create(student, {
@@ -321,5 +351,194 @@ describe("accommodation at another school", () => {
       }),
     );
     expect(error.code).toBe("not_found");
+  });
+});
+
+describe("why a request was refused", () => {
+  it("says which rule, and the course's limits, in details (422)", async () => {
+    const tooMany = await failure(
+      service.create(student, { courseId: ids.weekly, durationWeeks: 99 }),
+    );
+    expect(tooMany.code).toBe("validation_failed");
+    expect(tooMany.details).toEqual({
+      reason: "weeks_out_of_range",
+      minWeeks: 2,
+      maxWeeks: 12,
+    });
+
+    const missing = await failure(
+      service.create(student, { courseId: ids.weekly }),
+    );
+    expect(missing.details).toMatchObject({ reason: "weeks_required" });
+  });
+
+  it("reports an over-large total as overflow, not as a weeks problem", async () => {
+    const error = await failure(
+      service.create(student, { courseId: ids.pricey, durationWeeks: 600 }),
+    );
+    expect(error.code).toBe("validation_failed");
+    expect(error.details).toMatchObject({ reason: "overflow" });
+    // The message is the quote's, never zod's "too big" about 520 weeks.
+    expect(error.publicMessage).toMatch(/too large/i);
+  });
+
+  it("allows an open-ended course past 520 weeks while the total fits", async () => {
+    const created = await service.create(student, {
+      courseId: ids.weeklyOpen,
+      durationWeeks: 600,
+    });
+    expect(created.durationWeeks).toBe(600);
+    expect(created.quotedTotalMinor).toBe(24000 * 600 + 5000);
+  });
+
+  it("takes only a real number of weeks, never a coerced string, array or boolean", async () => {
+    for (const bad of ["4", "0x4", "1e1", true, [4], null, 4.5]) {
+      const error = await failure(
+        service.create(student, {
+          courseId: ids.weekly,
+          durationWeeks: bad,
+        }),
+      );
+      expect(error.code, JSON.stringify(bad)).toBe("validation_failed");
+    }
+  });
+
+  it("treats a course priced per night as the server's fault (500), not the client's 422", async () => {
+    const error = await failure(
+      service.create(student, { courseId: ids.nightly, durationWeeks: 4 }),
+    );
+    expect(error.code).toBe("internal");
+    // Nothing is exposed about the row; and nothing was created.
+    const rows = await db()
+      .select({ id: applications.id })
+      .from(applications)
+      .where(eq(applications.courseId, ids.nightly));
+    expect(rows).toHaveLength(0);
+  });
+});
+
+describe("confirming the quote the person saw", () => {
+  const expected = { expectedTotalMinor: 53_000, expectedCurrency: "GBP" };
+
+  it("creates the application when the expected total and currency match", async () => {
+    const created = await service.create(student, {
+      courseId: ids.weekly,
+      durationWeeks: 2,
+      ...expected,
+    });
+    expect(created.quotedTotalMinor).toBe(53_000);
+  });
+
+  it("still works with no expectation, for a mobile app or an older page", async () => {
+    const created = await service.create(student, {
+      courseId: ids.weekly,
+      durationWeeks: 2,
+    });
+    expect(created.quotedTotalMinor).toBe(53_000);
+  });
+
+  it("refuses with 409 and the fresh quote when the price moved, creating nothing", async () => {
+    const before = await db()
+      .select({ id: applications.id })
+      .from(applications)
+      .where(eq(applications.studentUserId, ids.student));
+    await db()
+      .update(courses)
+      .set({ priceAmountMinor: 26_000 })
+      .where(eq(courses.id, ids.weekly));
+    try {
+      const error = await failure(
+        service.create(student, {
+          courseId: ids.weekly,
+          durationWeeks: 2,
+          ...expected,
+        }),
+      );
+      expect(error.code).toBe("conflict");
+      expect(error.details).toMatchObject({
+        reason: "quote_changed",
+        quote: {
+          totalMinor: 26_000 * 2 + 5_000,
+          currency: "GBP",
+          weeks: 2,
+          priceUnit: "per_week",
+        },
+        course: {
+          priceAmountMinor: 26_000,
+          priceCurrency: "GBP",
+          priceUnit: "per_week",
+          enrolmentFeeMinor: 5_000,
+          minWeeks: 2,
+          maxWeeks: 12,
+        },
+      });
+      const after = await db()
+        .select({ id: applications.id })
+        .from(applications)
+        .where(eq(applications.studentUserId, ids.student));
+      expect(after).toHaveLength(before.length);
+
+      // Sending the fresh figure goes through.
+      const created = await service.create(student, {
+        courseId: ids.weekly,
+        durationWeeks: 2,
+        expectedTotalMinor: 57_000,
+        expectedCurrency: "GBP",
+      });
+      expect(created.quotedTotalMinor).toBe(57_000);
+    } finally {
+      await db()
+        .update(courses)
+        .set({ priceAmountMinor: 24_000 })
+        .where(eq(courses.id, ids.weekly));
+    }
+  });
+
+  it("refuses when the currency moved, even at the same amount", async () => {
+    const error = await failure(
+      service.create(student, {
+        courseId: ids.weekly,
+        durationWeeks: 2,
+        expectedTotalMinor: 53_000,
+        expectedCurrency: "SAR",
+      }),
+    );
+    expect(error.code).toBe("conflict");
+  });
+
+  it("wants both fields or neither", async () => {
+    for (const half of [
+      { expectedTotalMinor: 53_000 },
+      { expectedCurrency: "GBP" },
+    ]) {
+      const error = await failure(
+        service.create(student, {
+          courseId: ids.weekly,
+          durationWeeks: 2,
+          ...half,
+        }),
+      );
+      expect(error.code).toBe("validation_failed");
+    }
+    const bad = await failure(
+      service.create(student, {
+        courseId: ids.weekly,
+        durationWeeks: 2,
+        expectedTotalMinor: 5.5,
+        expectedCurrency: "GBP",
+      }),
+    );
+    expect(bad.code).toBe("validation_failed");
+  });
+
+  it("does not let a stale expectation hide a weeks error: the quote's own refusal comes first", async () => {
+    const error = await failure(
+      service.create(student, {
+        courseId: ids.weekly,
+        durationWeeks: 99,
+        ...expected,
+      }),
+    );
+    expect(error.code).toBe("validation_failed");
   });
 });

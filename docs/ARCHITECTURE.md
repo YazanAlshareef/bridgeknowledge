@@ -120,9 +120,15 @@ a credential.
   `SchoolSearchService.getCourse`, answers `notFound()` (a real 404) for an
   unknown school, an unknown or unpublished course, or a slug that belongs to a
   different school, and mounts the client `CourseApply` (the sticky card from
-  `lg`, a bar and a bottom sheet below it). The weeks, accommodation and
-  "Applying for" choices come back after signing in as query parameters
-  (`weeks`, `accommodation`, `apply=1`), validated against the course.
+  `lg`, a bar and a bottom sheet below it). Only the weeks, the accommodation
+  and `apply=1` are carried through signing in, as query parameters
+  (`weeks`, `accommodation`, `apply=1`; `courseApplyReturnPath`), and the page
+  validates them against the course on the way back: weeks outside the
+  course's limits and an accommodation that is not the school's are dropped.
+  "Applying for" is NOT carried: after signing in it starts on its default
+  (the visitor themselves, or an agent's first linked student), and a visitor
+  who was signed out cannot have chosen one. Without JavaScript the sign-in
+  link keeps the defaults it was drawn with, not what was typed.
 - Arabic and right-to-left (D-0019): the root layout sets `<html lang dir>`
   from a `bk_locale` cookie. Translated pages take a `locale` prop and keep
   copy in a typed `Record<Locale, …>`; untranslated pages mark their own
@@ -210,16 +216,41 @@ Anonymous access is allowed; only published records are ever returned.
   client can draw a sibling as a card with its facts and price.
 - `POST /api/v1/applications` — starts an application for a course
   (`courseId`, optional `durationWeeks`, `accommodationId`, `studentUserId`,
-  `intendedStartDate`). No price is ever sent: the service computes the quote.
-  **Contract (W6):** `durationWeeks` must be a whole number inside the
-  course's own `minWeeks..maxWeeks` (`maxWeeks` null is open-ended), and is
-  REQUIRED when the course is priced per week. Anything else is
-  `422 validation_failed` with a message naming the allowed weeks (for example
-  "This course runs 2 to 24 weeks; 99 is outside that."), and nothing is
-  created. Before W6 an omitted duration on a per-week course was accepted and
-  quoted as one week, and any number from 1 to 520 was accepted; a client that
-  relied on either must now send the weeks. A total that would not fit the
-  `quoted_total_minor` integer column is also a 422, not a 500.
+  `intendedStartDate`, `expectedTotalMinor`, `expectedCurrency`). No price is
+  ever sent: the service computes the quote from the course row.
+  **Contract (W6):**
+  - `durationWeeks` must be a JSON number (not a string, array or boolean:
+    `"4"`, `"1e1"`, `[4]` and `true` are 422), a whole number inside the
+    course's own `minWeeks..maxWeeks` (`maxWeeks` null is open-ended, so a long
+    stay past 520 weeks is allowed while the total fits), and is REQUIRED when
+    the course is priced per week. Before W6 an omitted duration on a per-week
+    course was accepted and quoted as one week, and any number from 1 to 520
+    was accepted; a client that relied on either must now send the weeks.
+  - A refused quote is `422 validation_failed` whose `error.details` is
+    `{ reason, minWeeks, maxWeeks }`, `reason` being `weeks_required`,
+    `weeks_out_of_range`, `weeks_not_integer`, `amount_invalid` or `overflow`
+    (the total would not fit the `quoted_total_minor` integer column). A body
+    that does not fit the schema has `details: { reason: "invalid_request" }`.
+    Nothing is created. A client words the message from `reason` in its own
+    language; `message` is English.
+  - **Confirming what was shown.** `expectedTotalMinor` and `expectedCurrency`
+    (both or neither; one alone is a 422) are the total and currency the person
+    saw. The course is read `FOR SHARE` inside the creating transaction, so the
+    quote is of the row as it is when the application is inserted. If the
+    server's total or currency differs from the expected pair the answer is
+    `409 conflict` with `details: { reason: "quote_changed", quote, course }`
+    (the fresh `Quote`, and the course's price fields and week limits) and
+    nothing is created; the client shows the new quote and asks again with the
+    new figures. Omitted, the server quotes and stores whatever the price is
+    now, so a native app or an older page behaves as before. They are a
+    confirmation only: the server never uses them as a price.
+  - **A course that cannot be quoted** (a `price_unit` that is not `per_week` or
+    `per_course`, which the schema allows today, or week limits that are not
+    usable) is a catalogue data fault, so `create` answers `500 internal` with a
+    generic message and creates nothing, rather than a 422 the caller could
+    never fix. The course page offers no application for such a course.
+    Follow-up (TASKS): a `NOT VALID` CHECK on `courses.price_unit` once a
+    production row audit shows nothing needs it.
 
 ### The quote
 

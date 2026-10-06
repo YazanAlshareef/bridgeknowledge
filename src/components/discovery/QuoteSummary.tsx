@@ -11,11 +11,73 @@ import type {
 import { COURSE_COPY } from "./course-copy";
 import { priceTagUnit } from "./price-list";
 
+type PriceFields = Pick<
+  CourseSummary,
+  "priceCurrency" | "priceAmountMinor" | "priceUnit"
+>;
+
+/** Why there is no figure: the weeks are missing or wrong, or no total can be given. */
+export type NoQuote = "enter_weeks" | "unavailable";
+
+/**
+ * The total, on one line, in the one polite live region: a screen reader hears
+ * the new figure when the weeks change and not the whole card again. It is its
+ * own component so the phone's sheet can pin it above the button, where a
+ * visitor tapping a length sees it change.
+ */
+export function QuoteTotal({
+  course,
+  quote,
+  locale,
+  noQuote = "enter_weeks",
+  className,
+}: {
+  course: Pick<PriceFields, "priceUnit" | "priceCurrency">;
+  quote: Quote | null;
+  locale: Locale;
+  noQuote?: NoQuote;
+  className?: string;
+}) {
+  const copy = COURSE_COPY[locale];
+  const weeksText =
+    quote?.weeks != null ? copy.apply.weeksLabel(quote.weeks) : null;
+  const perWeek = course.priceUnit === "per_week";
+
+  return (
+    <p
+      aria-live="polite"
+      aria-atomic="true"
+      dir={direction(locale)}
+      lang={locale}
+      className={cn(
+        "flex items-baseline justify-between gap-4 tabular-nums",
+        className,
+      )}
+    >
+      {quote ? (
+        <>
+          <span className="text-ink text-sm font-medium">
+            {perWeek && weeksText
+              ? copy.quote.totalFor(weeksText)
+              : copy.quote.total}
+          </span>
+          <span className="text-ink text-2xl font-semibold">
+            <bdi>{formatMoney(quote.totalMinor, quote.currency, locale)}</bdi>
+          </span>
+        </>
+      ) : (
+        <span className="text-ink-muted text-sm">
+          {noQuote === "unavailable"
+            ? copy.quote.unavailable
+            : copy.quote.noQuote}
+        </span>
+      )}
+    </p>
+  );
+}
+
 export interface QuoteSummaryProps {
-  course: Pick<
-    CourseSummary,
-    "priceCurrency" | "priceAmountMinor" | "priceUnit"
-  >;
+  course: PriceFields;
   /** The `computeQuote` result for the weeks chosen; null when there is none. */
   quote: Quote | null;
   /**
@@ -24,6 +86,10 @@ export interface QuoteSummaryProps {
    */
   accommodation: AccommodationSummary | null;
   locale: Locale;
+  /** Why there is no quote, when `quote` is null. */
+  noQuote?: NoQuote;
+  /** Leave the total to the caller (the sheet pins it in its footer). */
+  showTotal?: boolean;
   className?: string;
 }
 
@@ -37,14 +103,18 @@ export interface QuoteSummaryProps {
  * and says it is paid to the school: it is not in the quote the service
  * captures, so it must not look as if it were.
  *
- * Only the total sits in the polite live region, so a screen reader hears the
- * new figure when the weeks change and not the whole card again.
+ * Only the money is isolated (`<bdi>`), not the whole "price × weeks" line: an
+ * isolate takes its direction from its first strong character, which is the
+ * currency, so wrapping the line laid it out left to right and put the count on
+ * the wrong side of its noun in Arabic.
  */
 export function QuoteSummary({
   course,
   quote,
   accommodation,
   locale,
+  noQuote = "enter_weeks",
+  showTotal = true,
   className,
 }: QuoteSummaryProps) {
   const copy = COURSE_COPY[locale];
@@ -73,52 +143,39 @@ export function QuoteSummary({
                 {perWeek && weeksText ? (
                   <>
                     <span className="text-ink-muted block">
-                      <bdi>
-                        {copy.quote.tuitionDetail(
-                          money(course.priceAmountMinor),
-                          weeksText,
-                        )}
-                      </bdi>
+                      <bdi>{money(course.priceAmountMinor)}</bdi> × {weeksText}
                     </span>
-                    <span>{money(quote.tuitionMinor)}</span>
+                    <span>
+                      <bdi>{money(quote.tuitionMinor)}</bdi>
+                    </span>
                   </>
                 ) : (
-                  <span>{money(quote.tuitionMinor)}</span>
+                  <span>
+                    <bdi>{money(quote.tuitionMinor)}</bdi>
+                  </span>
                 )}
               </dd>
             </div>
             {quote.enrolmentFeeMinor > 0 && (
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-ink-muted">{copy.quote.enrolmentFee}</dt>
-                <dd className="text-end">{money(quote.enrolmentFeeMinor)}</dd>
+                <dd className="text-end">
+                  <bdi>{money(quote.enrolmentFeeMinor)}</bdi>
+                </dd>
               </div>
             )}
           </dl>
         )}
 
-        <p
-          aria-live="polite"
-          aria-atomic="true"
-          className={cn(
-            "flex items-baseline justify-between gap-4 tabular-nums",
-            quote && "border-line mt-3 border-t pt-3",
-          )}
-        >
-          {quote ? (
-            <>
-              <span className="text-ink text-sm font-medium">
-                {perWeek && weeksText
-                  ? copy.quote.totalFor(weeksText)
-                  : copy.quote.total}
-              </span>
-              <span className="text-ink text-2xl font-semibold">
-                {money(quote.totalMinor)}
-              </span>
-            </>
-          ) : (
-            <span className="text-ink-muted text-sm">{copy.quote.noQuote}</span>
-          )}
-        </p>
+        {showTotal && (
+          <QuoteTotal
+            course={course}
+            quote={quote}
+            locale={locale}
+            noQuote={noQuote}
+            className={quote ? "border-line mt-3 border-t pt-3" : undefined}
+          />
+        )}
       </div>
 
       {accommodation && (

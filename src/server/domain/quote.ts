@@ -31,16 +31,33 @@ export type QuoteErrorCode =
   | "weeks_not_integer"
   | "weeks_out_of_range"
   | "amount_invalid"
+  /** The course's price unit is not one a course can be quoted in (a data fault). */
+  | "unit_unsupported"
+  /** The course's own min/max weeks are not usable (a data fault). */
+  | "limits_invalid"
   | "overflow";
 
 /** A quote that cannot be computed, with a stable code the UI can localise. */
 export class QuoteError extends Error {
   readonly code: QuoteErrorCode;
+  /** The course's limits as given, so a client can say what was allowed. */
+  readonly minWeeks: number | null;
+  readonly maxWeeks: number | null;
 
-  constructor(code: QuoteErrorCode, message: string) {
+  constructor(
+    code: QuoteErrorCode,
+    message: string,
+    limits?: { minWeeks: number; maxWeeks: number | null },
+  ) {
     super(message);
     this.name = "QuoteError";
     this.code = code;
+    this.minWeeks =
+      limits && Number.isSafeInteger(limits.minWeeks) ? limits.minWeeks : null;
+    this.maxWeeks =
+      limits && Number.isSafeInteger(limits.maxWeeks)
+        ? (limits.maxWeeks as number)
+        : null;
   }
 }
 
@@ -86,16 +103,34 @@ export function computeQuote(input: QuoteInput): Quote {
     maxWeeks,
   } = input;
 
+  const limits = { minWeeks, maxWeeks };
   if (priceUnit !== "per_week" && priceUnit !== "per_course") {
     throw new QuoteError(
-      "amount_invalid",
-      "A course price is per week or per course.",
+      "unit_unsupported",
+      "This course is priced in a unit that cannot be quoted.",
+      limits,
+    );
+  }
+  // The limits come from the catalogue, not from the person, but a null,
+  // NaN or inverted pair would turn every comparison below into a quiet
+  // "in range". Refuse them as the data fault they are.
+  if (
+    !Number.isSafeInteger(minWeeks) ||
+    minWeeks < 1 ||
+    (maxWeeks !== null &&
+      (!Number.isSafeInteger(maxWeeks) || maxWeeks < minWeeks))
+  ) {
+    throw new QuoteError(
+      "limits_invalid",
+      "This course's length limits are not usable.",
+      limits,
     );
   }
   if (!isAmount(priceAmountMinor) || !isAmount(enrolmentFeeMinor)) {
     throw new QuoteError(
       "amount_invalid",
       "Prices are whole numbers of the currency's minor unit.",
+      limits,
     );
   }
 
@@ -104,6 +139,7 @@ export function computeQuote(input: QuoteInput): Quote {
       throw new QuoteError(
         "weeks_required",
         `Choose the number of weeks (${weeksRangeText(minWeeks, maxWeeks)}).`,
+        limits,
       );
     }
   } else {
@@ -111,12 +147,14 @@ export function computeQuote(input: QuoteInput): Quote {
       throw new QuoteError(
         "weeks_not_integer",
         "The number of weeks must be a whole number.",
+        limits,
       );
     }
     if (weeks < minWeeks || (maxWeeks !== null && weeks > maxWeeks)) {
       throw new QuoteError(
         "weeks_out_of_range",
         `This course runs ${weeksRangeText(minWeeks, maxWeeks)} weeks; ${weeks} is outside that.`,
+        limits,
       );
     }
   }
@@ -132,9 +170,14 @@ export function computeQuote(input: QuoteInput): Quote {
   if (
     !Number.isSafeInteger(tuitionMinor) ||
     !Number.isSafeInteger(totalMinor) ||
+    totalMinor < 0 ||
     totalMinor > MAX_QUOTE_MINOR
   ) {
-    throw new QuoteError("overflow", "That quote is too large to record.");
+    throw new QuoteError(
+      "overflow",
+      "That quote is too large to record.",
+      limits,
+    );
   }
 
   return {

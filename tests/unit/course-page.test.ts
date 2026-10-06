@@ -6,6 +6,7 @@ import {
   parseCourseApplyChoice,
   parseWeeksInput,
   quoteForInput,
+  weeksMatch,
   weeksPresets,
 } from "@/components/discovery/course-page";
 import type { CourseSummary } from "@/server/services/school-search.types";
@@ -144,5 +145,42 @@ describe("courseApplyReturnPath", () => {
         accommodationId: "",
       }),
     ).toBe("/schools/a-school/courses/general-20?apply=1");
+  });
+});
+
+describe("weeks typed in Arabic digits", () => {
+  it("carries ٨ through sign in as 8", () => {
+    expect(
+      courseApplyReturnPath("a-school", "general-20", {
+        weeks: "٨",
+        accommodationId: "",
+      }),
+    ).toBe("/schools/a-school/courses/general-20?weeks=8&apply=1");
+    expect(
+      courseApplyReturnPath("a-school", "general-20", {
+        weeks: " ١٢ ",
+        accommodationId: "",
+      }),
+    ).toContain("weeks=12");
+  });
+
+  it("still leaves out weeks that are not a whole number", () => {
+    for (const weeks of ["٣.٥", "x", ""]) {
+      expect(
+        courseApplyReturnPath("a-school", "general-20", {
+          weeks,
+          accommodationId: "",
+        }),
+      ).toBe("/schools/a-school/courses/general-20?apply=1");
+    }
+  });
+
+  it("selects the matching preset whatever digits were typed", () => {
+    expect(weeksMatch("٤", 4)).toBe(true);
+    expect(weeksMatch(" 4 ", 4)).toBe(true);
+    expect(weeksMatch("۴", 4)).toBe(true);
+    expect(weeksMatch("4.0", 4)).toBe(false);
+    expect(weeksMatch("", 4)).toBe(false);
+    expect(weeksMatch("24", 4)).toBe(false);
   });
 });

@@ -103,8 +103,45 @@ describe("computeQuote", () => {
     expect(codeOf({ ...base, enrolmentFeeMinor: 0.1 })).toBe("amount_invalid");
   });
 
-  it("refuses a price unit that is not a course unit", () => {
-    expect(codeOf({ ...base, priceUnit: "per_night" })).toBe("amount_invalid");
+  it("names a price unit that is not a course unit as its own fault, not a bad amount", () => {
+    // A course priced per night is a data fault on the server side, not
+    // something the person can fix by changing what they typed.
+    expect(codeOf({ ...base, priceUnit: "per_night" })).toBe(
+      "unit_unsupported",
+    );
+    expect(codeOf({ ...base, priceUnit: "per_year" as never })).toBe(
+      "unit_unsupported",
+    );
+  });
+
+  it("trusts neither limit blindly: min is a whole number from 1, max is null or at least min", () => {
+    const bad = (over: Partial<QuoteInput>) => codeOf({ ...base, ...over });
+    expect(bad({ minWeeks: 0 })).toBe("limits_invalid");
+    expect(bad({ minWeeks: -3 })).toBe("limits_invalid");
+    expect(bad({ minWeeks: Number.NaN })).toBe("limits_invalid");
+    expect(bad({ minWeeks: undefined as never })).toBe("limits_invalid");
+    expect(bad({ minWeeks: 1.5 })).toBe("limits_invalid");
+    expect(bad({ minWeeks: 4, maxWeeks: 3 })).toBe("limits_invalid");
+    expect(bad({ maxWeeks: Number.NaN })).toBe("limits_invalid");
+    expect(bad({ maxWeeks: undefined as never })).toBe("limits_invalid");
+    expect(bad({ maxWeeks: Infinity })).toBe("limits_invalid");
+    // Valid edges still work.
+    expect(bad({ minWeeks: 4, maxWeeks: 4, weeks: 4 })).toBeUndefined();
+    expect(bad({ minWeeks: 1, maxWeeks: null })).toBeUndefined();
+  });
+
+  it("carries the limits it was given on the error, for a client to say what was allowed", () => {
+    try {
+      computeQuote({ ...base, weeks: 99 });
+      throw new Error("expected a throw");
+    } catch (error) {
+      expect(error).toBeInstanceOf(QuoteError);
+      expect(error).toMatchObject({
+        code: "weeks_out_of_range",
+        minWeeks: 1,
+        maxWeeks: 24,
+      });
+    }
   });
 
   it("never returns a float: a product past the safe range throws", () => {

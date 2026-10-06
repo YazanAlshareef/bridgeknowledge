@@ -69,7 +69,23 @@ describe("CourseDetailHeader", () => {
     expect(nav).toContain('href="/schools?country=gb"');
     expect(nav).toContain('href="/schools?country=gb&amp;city=london"');
     expect(nav).toContain('href="/schools/a-school"');
-    expect(nav).toMatch(/aria-current="page"[^>]*>General English 20/);
+    expect(nav).toMatch(
+      /aria-current="page"[^>]*><bdi>General English 20<\/bdi>/,
+    );
+  });
+
+  it("isolates each breadcrumb name, so a bracket in an English name stays put in Arabic", () => {
+    const html = renderToStaticMarkup(
+      <CourseDetailHeader
+        course={course({ ...general, name: "IELTS (riyal price)" })}
+        school={school}
+        locale="ar"
+      />,
+    );
+    const nav = html.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
+    expect(nav).toContain("<bdi>IELTS (riyal price)</bdi>");
+    expect(nav).toContain("<bdi>A School</bdi>");
+    expect(nav).toContain("<bdi>المملكة المتحدة</bdi>");
   });
 
   it("shows the course type as a badge", () => {

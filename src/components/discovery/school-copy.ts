@@ -92,6 +92,10 @@ export interface SchoolCopy {
     notFound: string;
     /** A rejected duration, naming the weeks the course allows (`max` null: no limit). */
     weeksRange: (min: number, max: number | null) => string;
+    /** The chosen weeks would make a total too large to record. */
+    tooLarge: string;
+    /** The price moved since the page loaded; the new total is on screen. */
+    priceChanged: string;
   };
   bar: {
     /** Followed by the currencies, as an isolated run. */
@@ -196,6 +200,9 @@ const EN: SchoolCopy = {
         : min === max
           ? `This course runs ${min} ${min === 1 ? "week" : "weeks"}. Choose that length.`
           : `This course runs ${min} to ${max} weeks. Choose a length in that range.`,
+    tooLarge: "That total is too large to record. Choose fewer weeks.",
+    priceChanged:
+      "The price has changed since you opened this page. The new total is shown. Check it, then apply again.",
   },
   choose: {
     heading: "Choose a course",
@@ -291,7 +298,7 @@ const AR: SchoolCopy = {
     accommodation: "السكن (اختياري)",
     noAccommodation: "بدون سكن الآن",
     accommodationHint: "يُدفع للمعهد، وما يدخل في عرض سعر الدورة.",
-    start: "بدء الطلب",
+    start: "قدّم طلبك",
     starting: "جاري الإرسال…",
     priceLocked:
       "السعر اللي تشوفه ينحفظ وقت تقديم طلبك، وأي تغيير بعدها في الأسعار ما يأثر عليه.",
@@ -311,10 +318,13 @@ const AR: SchoolCopy = {
     notFound: "هذي الدورة أو السكن ما عاد معروض. حدّث الصفحة.",
     weeksRange: (min, max) =>
       max === null
-        ? `هذي الدورة مدتها ${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر. اختر مدة مناسبة.`
+        ? `مدة هذي الدورة ${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر. اختر مدة مناسبة.`
         : min === max
           ? `مدة هذي الدورة ${arabicCount(min, ARABIC_NOUNS.week)}. اختر هذي المدة.`
-          : `مدة هذي الدورة من ${min} إلى ${max} أسبوعًا. اختر مدة ضمن هذا النطاق.`,
+          : `مدة هذي الدورة من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week)}. اختر مدة ضمن هذا النطاق.`,
+    tooLarge: "الإجمالي كبير وما نقدر نسجّله. اختر عدد أسابيع أقل.",
+    priceChanged:
+      "تغيّر السعر من وقت ما فتحت الصفحة. الإجمالي الجديد ظاهر قدامك، راجعه وقدّم مرة ثانية.",
   },
   choose: {
     heading: "اختر دورة",
@@ -341,15 +351,18 @@ export const SCHOOL_COPY: Record<Locale, SchoolCopy> = { en: EN, ar: AR };
  */
 export function applicationErrorMessage(
   locale: Locale,
-  error: { code?: unknown; message?: unknown } | null | undefined,
-  /**
-   * What the page knows that the code does not: the weeks the course allows.
-   * With it, a rejected duration in Arabic says which weeks are allowed.
-   */
-  context?: { weeks?: { min: number; max: number | null } },
+  error:
+    { code?: unknown; message?: unknown; details?: unknown } | null | undefined,
 ): string {
   const copy = SCHOOL_COPY[locale].errors;
   const code = typeof error?.code === "string" ? error.code : null;
+  const details = isRecord(error?.details) ? error.details : null;
+  const reason = typeof details?.reason === "string" ? details.reason : null;
+
+  // The server's English is the most helpful thing to say in English for the
+  // ones a person can act on; in Arabic, and for anything that says nothing
+  // useful ("Internal error"), the message is chosen from the CODE and the
+  // REASON, which are stable and carry no text.
   const specific =
     locale === "en" &&
     (code === "forbidden" || code === "validation_failed") &&
@@ -364,10 +377,23 @@ export function applicationErrorMessage(
       return copy.unauthenticated;
     case "forbidden":
       return copy.forbidden;
-    case "validation_failed":
-      return context?.weeks
-        ? copy.weeksRange(context.weeks.min, context.weeks.max)
-        : copy.validation;
+    case "validation_failed": {
+      // Only a weeks problem is described as one, with the course's own limits
+      // from the server. An over-large total, a malformed request, or a
+      // reason this page does not know each get their own sentence.
+      if (reason === "weeks_out_of_range" || reason === "weeks_required") {
+        const min = details?.minWeeks;
+        const max = details?.maxWeeks;
+        if (typeof min === "number") {
+          return copy.weeksRange(min, typeof max === "number" ? max : null);
+        }
+        return copy.validation;
+      }
+      if (reason === "overflow") return copy.tooLarge;
+      return copy.validation;
+    }
+    case "conflict":
+      return reason === "quote_changed" ? copy.priceChanged : copy.generic;
     case "rate_limited":
       return copy.rateLimited;
     case "not_found":
@@ -376,3 +402,6 @@ export function applicationErrorMessage(
       return copy.generic;
   }
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);

@@ -206,6 +206,34 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
   - The apply card's sticky height budget (`max-h-[calc(100dvh-7rem)]`) is
     checked at 1280x560 with the parent's "Applying for" field; a taller card
     in future needs that test re-run.
+- **W6 review fix pass, follow-ups:**
+  - Database: add `CHECK (price_unit in ('per_week','per_course'))` on
+    `courses` as `NOT VALID`, then `VALIDATE` it, after a production audit of
+    `courses.price_unit` (a failing migration would break the deploy, so it was
+    not added with the code that now treats such a row as a 500).
+  - (BE-M7) CHECKs on `applications`: `quoted_total_minor >= 0`, and
+    `quoted_total_minor` and `quoted_currency` both null or both set.
+  - (BE-M9) Move the linked-students filter out of `src/lib/linked-students.ts`
+    into `ApplicationService.applicableStudents` and a `/api/v1` route, so a
+    native app gets the same "who can I apply for" list (fits W7b).
+  - (UI M9) Desktop without JavaScript: the card's sign-in link keeps the
+    defaults it was drawn with, not what was typed. A GET form to `/login` with
+    a hidden `next` would carry them; not done.
+  - (UI M11) A signed-in visitor's phone bar, and the room it reserves, arrive
+    after hydration (its button needs a script), so the footer shifts a beat
+    late. Reserving the room in CSS for a signed-in viewer would avoid it.
+  - The nav label "في هذه الصفحة" on the school page (W5) still uses the formal
+    demonstrative; the Gulf register elsewhere says "هذي".
+  - **Arabic strings changed in this pass, for the native read:** the register
+    ("هذي الدورة" for "هذه") in the apply card heading, the sheet title and the
+    fixed-length line; the apply action is now one term ("قدّم" on the bar and
+    sheet, "قدّم طلبك" on the button, replacing "بدء الطلب"); the bar total
+    now reads "الإجمالي UK£ 540.00 · أسبوعان"; `weeksRange` ("مدة هذي الدورة من 2
+    إلى 4 أسابيع. اختر مدة ضمن هذا النطاق." with the right noun form for the
+    maximum); and the new "الإجمالي كبير وما نقدر نسجّله. اختر عدد أسابيع أقل.",
+    "تغيّر السعر من وقت ما فتحت الصفحة. الإجمالي الجديد ظاهر قدامك، راجعه وقدّم
+    مرة ثانية." and "ما نقدر نعرض سعر لهذي الدورة حاليًا. اختر دورة ثانية.".
+    The unused "عرض السعر" heading was removed.
 - **W9:** stronger selected-segment cue in SegmentedControl; `Menu` flip logic
   should test that the other edge fits and re-measure on resize; split the toast
   live text from its dismiss button and cap stacked danger toasts; e2e Tab-stop

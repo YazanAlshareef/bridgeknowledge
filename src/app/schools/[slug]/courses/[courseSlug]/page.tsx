@@ -185,20 +185,6 @@ export default async function CourseDetailPage({
               </p>
             </SchoolSection>
           )}
-
-          {otherCourses.length > 0 && (
-            <SchoolSection
-              id="courses"
-              title={copy.others.heading}
-              meta={copy.others.count(otherCourses.length)}
-            >
-              <CourseList
-                courses={otherCourses}
-                locale={locale}
-                courseHref={(other) => courseHref(school.slug, other.slug)}
-              />
-            </SchoolSection>
-          )}
         </div>
 
         <CourseApply
@@ -211,6 +197,25 @@ export default async function CourseDetailPage({
           initial={choice}
         />
       </Container>
+
+      {/* After the grid, not inside it: in the document the apply card comes
+          right after the course's own content, so a keyboard visitor reaches
+          the weeks field before seven other courses' links. */}
+      {otherCourses.length > 0 && (
+        <Container className="pb-10 sm:pb-12">
+          <SchoolSection
+            id="courses"
+            title={copy.others.heading}
+            meta={copy.others.count(otherCourses.length)}
+          >
+            <CourseList
+              courses={otherCourses}
+              locale={locale}
+              courseHref={(other) => courseHref(school.slug, other.slug)}
+            />
+          </SchoolSection>
+        </Container>
+      )}
 
       <Container className="pb-12">
         <p className="bg-surface-sunken text-ink-muted rounded-card p-4 text-sm">

@@ -471,6 +471,19 @@ below `lg` (and is then removed from the address). No price is ever sent: the
 request carries the course, the weeks, and the optional accommodation and
 student.
 
+In the sheet the total is pinned in the footer above the button (`QuoteTotal`,
+the one `aria-live="polite"` region there; the body's `QuoteSummary` is drawn
+with `showTotal={false}`), so tapping a length visibly changes something on a
+phone, where the body scrolls the total out of sight. Editing the weeks, the
+accommodation or the student clears an old error; a 409 "price changed" swaps in
+the course's fresh prices, so the quote on screen is the new one, and asks the
+visitor to confirm again. A course that cannot be quoted (or whose total cannot
+be recorded) shows "a quote is not available" instead of a figure or a weeks
+error, and offers no application. A request for the sheet made at `lg` or wider
+is spent, and a sheet that opened itself after signing in hands focus to the
+bar's Apply button when it closes. Desktop without JavaScript: the card's Start
+is disabled and the sign-in link keeps its drawn defaults (see TASKS).
+
 `QuoteSummary` draws a `computeQuote` result: tuition (`price × weeks`, or the
 whole-course price), the enrolment fee when there is one, and the total, in the
 course's own currency through `formatMoney`, all `tabular-nums`. Only the total

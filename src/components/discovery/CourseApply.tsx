@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   useEffect,
   useId,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -28,22 +29,22 @@ import type {
 } from "@/server/services/school-search.types";
 
 import { useHydrated } from "./use-hydrated";
-import { priceUnitLabel } from "./catalog-labels";
 import { COURSE_COPY } from "./course-copy";
 import {
   courseApplyReturnPath,
   quoteForInput,
+  weeksMatch,
   weeksPresets,
   type ParsedCourseApplyChoice,
 } from "./course-page";
-import { QuoteSummary } from "./QuoteSummary";
+import { QuoteSummary, QuoteTotal } from "./QuoteSummary";
 import { applicationErrorMessage, SCHOOL_COPY } from "./school-copy";
 import { loginHref } from "./school-sections";
 
 /**
- * A name inside an option's text. It is usually English in an Arabic list, and
- * a first-strong isolate keeps its punctuation and the price after it from
- * being reordered around it.
+ * A name inside text of the page's own language. It is usually English in an
+ * Arabic list, and a first-strong isolate keeps its punctuation from being
+ * reordered around it.
  */
 const isolate = (text: string) => `⁨${text}⁩`;
 
@@ -118,8 +119,6 @@ function Fields({
 }: FieldsProps) {
   const copy = COURSE_COPY[locale].apply;
   const school = SCHOOL_COPY[locale].apply;
-  const isAr = locale === "ar";
-  const comma = isAr ? "، " : ", ";
   const fixedLength =
     course.maxWeeks !== null && course.maxWeeks === course.minWeeks;
   const presets = weeksPresets(course);
@@ -171,7 +170,7 @@ function Fields({
                     key={n}
                     type="radio"
                     name={`${idPrefix}-weeks-preset`}
-                    checked={weeksText.trim() === String(n)}
+                    checked={weeksMatch(weeksText, n)}
                     onChange={() => onWeeks(String(n))}
                     className="tabular-nums"
                   >
@@ -195,11 +194,9 @@ function Fields({
           <option value="">{school.noAccommodation}</option>
           {accommodations.map((accommodation) => (
             <option key={accommodation.id} value={accommodation.id}>
-              {`${isolate(accommodation.name)}${comma}${formatMoney(
-                accommodation.priceAmountMinor,
-                accommodation.priceCurrency,
-                locale,
-              )} ${priceUnitLabel(accommodation.priceUnit, isAr)}`}
+              {/* The name only: a price in the option is clipped in the narrow
+                  card, and it appears under the quote the moment one is chosen. */}
+              {isolate(accommodation.name)}
             </option>
           ))}
         </Select>
@@ -208,6 +205,34 @@ function Fields({
   );
 }
 
+/** Only these two units are ever quoted for a course (`computeQuote`). */
+const isQuotable = (unit: string) =>
+  unit === "per_week" || unit === "per_course";
+
+/** What a 409 `quote_changed` carries: the course as it is now. */
+type FreshCourse = Pick<
+  CourseSummary,
+  | "priceAmountMinor"
+  | "priceCurrency"
+  | "priceUnit"
+  | "enrolmentFeeMinor"
+  | "minWeeks"
+  | "maxWeeks"
+>;
+
+const isFreshCourse = (value: unknown): value is FreshCourse => {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    Number.isSafeInteger(v.priceAmountMinor) &&
+    typeof v.priceCurrency === "string" &&
+    typeof v.priceUnit === "string" &&
+    Number.isSafeInteger(v.enrolmentFeeMinor) &&
+    Number.isSafeInteger(v.minWeeks) &&
+    (v.maxWeeks === null || Number.isSafeInteger(v.maxWeeks))
+  );
+};
+
 /**
  * Choose the weeks (and optionally accommodation), see the quote, and start an
  * application for THIS course.
@@ -215,16 +240,19 @@ function Fields({
  * From `lg` it is a card beside the page; below, a bar at the bottom with the
  * total and an "Apply" button opens the same controls in a sheet. One state
  * serves both, so the choice survives a resize. The quote is `computeQuote`,
- * the same function the server runs on submit, so the figure on screen is the
- * figure stored; the request carries the course, the weeks, and the optional
- * accommodation and student, never a price. Accommodation is paid to the
- * school and is shown beside the quote, not in it.
+ * the same function the server runs on submit. The request carries the course,
+ * the weeks, the optional accommodation and student, and the total and
+ * currency the visitor was shown. Those two are a confirmation, never a price:
+ * the server quotes from the course row, and if its figure differs (the price
+ * moved since this page loaded) it answers 409 with the course as it is now.
+ * The page then shows the new quote and asks the visitor to confirm again.
+ * Accommodation is paid to the school and is shown beside the quote, not in it.
  *
  * Signed out, the primary action is a real link to sign in that returns to this
  * course with the choice in the query and `apply=1`, which reopens the sheet.
  */
 export function CourseApply({
-  course,
+  course: courseProp,
   schoolSlug,
   accommodations,
   viewer,
@@ -239,9 +267,17 @@ export function CourseApply({
   const isDesktop = useIsDesktop();
   const headingId = useId();
   const idPrefix = useId();
+  const applyButton = useRef<HTMLButtonElement>(null);
+
+  // The course as the server last said it was. It starts as the page's own and
+  // is replaced by a 409's fresh copy, so the quote on screen follows the price.
+  const [fresh, setFresh] = useState<FreshCourse | null>(null);
+  const course: CourseSummary = fresh
+    ? { ...courseProp, ...fresh }
+    : courseProp;
 
   const [weeksText, setWeeksText] = useState(
-    initial.weeks || String(course.minWeeks),
+    initial.weeks || String(courseProp.minWeeks),
   );
   const [accommodationId, setAccommodationId] = useState(
     initial.accommodationId,
@@ -256,10 +292,47 @@ export function CourseApply({
     message: string;
     signIn: boolean;
   } | null>(null);
+  // Whatever was said about the last attempt is about the choices it was made
+  // with: changing one makes it stale, so it goes.
+  const onWeeks = (text: string) => {
+    setWeeksText(text);
+    setError(null);
+  };
+  const onAccommodation = (id: string) => {
+    setAccommodationId(id);
+    setError(null);
+  };
+  const onApplyFor = (id: string) => {
+    setApplyFor(id);
+    setError(null);
+  };
+
   // Whether the sheet was asked for (the bar's button, or `apply=1` after
-  // signing in). It only shows below `lg`, where there is no card.
+  // signing in). It only shows below `lg`, where there is no card, and a
+  // request made at a wider width is spent: narrowing the window later must not
+  // open a sheet nobody asked for.
   const [sheetRequested, setSheetRequested] = useState(initial.open);
+  if (isDesktop && sheetRequested) setSheetRequested(false);
   const sheetOpen = sheetRequested && hydrated && !isDesktop;
+
+  // A sheet that opened itself after signing in had no opener to give focus
+  // back to, so closing it left focus on the page body, and a keyboard user
+  // started again from the top. Put it on the bar's button instead.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !sheetOpen) {
+      // Stranded: nothing is focused, or focus is still on a control inside
+      // the dialog that has just closed (the browser only moves it to the body
+      // at its next rendering step, after this effect).
+      const active = document.activeElement;
+      const stranded =
+        !active ||
+        active === document.body ||
+        active.closest("dialog:not([open])") !== null;
+      if (stranded) applyButton.current?.focus();
+    }
+    wasOpen.current = sheetOpen;
+  }, [sheetOpen]);
 
   // `apply=1` has done its job once the sheet has had its chance to open;
   // leaving it would reopen the sheet on every reload.
@@ -273,20 +346,30 @@ export function CourseApply({
 
   const agentWithoutStudents =
     viewer === "agent" && linkedStudents.length === 0;
-  const canApply = viewer !== "other" && !agentWithoutStudents;
+  const quotable = isQuotable(course.priceUnit);
+  const canApply = viewer !== "other" && !agentWithoutStudents && quotable;
   const signedIn = viewer !== "anonymous";
 
   const result = quoteForInput(course, weeksText);
   const quote = result.ok ? result.quote : null;
-  const weeksError = result.ok
-    ? undefined
-    : copy.apply.weeksError(course.minWeeks, course.maxWeeks);
+  // The weeks field complains only when the weeks are the problem. A total that
+  // cannot be recorded (or a course that cannot be quoted) is not the weeks'
+  // fault, and telling the visitor to "enter whole weeks" for 8 would be wrong.
+  const weeksError =
+    !result.ok &&
+    (result.reason === "invalid" || result.reason === "out_of_range")
+      ? copy.apply.weeksError(course.minWeeks, course.maxWeeks)
+      : undefined;
+  const noQuote =
+    !result.ok && result.reason === "unavailable"
+      ? "unavailable"
+      : "enter_weeks";
   const selectedAccommodation =
     accommodations.find((a) => a.id === accommodationId) ?? null;
 
   const signInHref = loginHref(
     courseApplyReturnPath(schoolSlug, course.slug, {
-      weeks: result.ok ? weeksText.trim() : "",
+      weeks: result.ok ? weeksText : "",
       accommodationId,
     }),
   );
@@ -294,7 +377,13 @@ export function CourseApply({
   async function onSubmit() {
     if (pending) return;
     if (!quote || quote.weeks === null) {
-      setError({ message: copy.apply.weeksNeedsFix, signIn: false });
+      setError({
+        message:
+          noQuote === "unavailable"
+            ? copy.quote.unavailable
+            : copy.apply.weeksNeedsFix,
+        signIn: false,
+      });
       return;
     }
 
@@ -305,10 +394,13 @@ export function CourseApply({
       const response = await fetch("/api/v1/applications", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        // No price travels: the service works the quote out from the course.
+        // The total and currency are what the visitor saw, sent so the server
+        // can say the price moved. It never reads them as a price.
         body: JSON.stringify({
           courseId: course.id,
           durationWeeks: quote.weeks,
+          expectedTotalMinor: quote.totalMinor,
+          expectedCurrency: quote.currency,
           ...(accommodationId ? { accommodationId } : {}),
           ...(applyFor ? { studentUserId: applyFor } : {}),
         }),
@@ -316,13 +408,22 @@ export function CourseApply({
 
       const payload = (await response.json().catch(() => null)) as {
         data?: { id: string };
-        error?: { code?: unknown; message?: unknown };
+        error?: { code?: unknown; message?: unknown; details?: unknown };
       } | null;
       if (!response.ok || !payload?.data?.id) {
+        const details = payload?.error?.details as
+          { reason?: unknown; course?: unknown } | undefined;
+        // The price moved: show the quote as it is now, and ask again.
+        if (
+          response.status === 409 &&
+          details?.reason === "quote_changed" &&
+          isFreshCourse(details.course)
+        ) {
+          setFresh(details.course);
+          router.refresh();
+        }
         setError({
-          message: applicationErrorMessage(locale, payload?.error, {
-            weeks: { min: course.minWeeks, max: course.maxWeeks },
-          }),
+          message: applicationErrorMessage(locale, payload?.error),
           signIn: payload?.error?.code === "unauthenticated",
         });
         setPending(false);
@@ -344,11 +445,11 @@ export function CourseApply({
     locale,
     weeksText,
     weeksError,
-    onWeeks: setWeeksText,
+    onWeeks,
     accommodationId,
-    onAccommodation: setAccommodationId,
+    onAccommodation,
     applyFor,
-    onApplyFor: setApplyFor,
+    onApplyFor,
   };
 
   /** The error panel and the primary action, in the card and at the sheet's foot. */
@@ -378,9 +479,12 @@ export function CourseApply({
         </p>
       )}
       {signedIn ? (
+        // Disabled until scripts are live: a button that looks pressable and
+        // does nothing is worse than one that says it is not ready yet.
         <Button
           onClick={onSubmit}
           loading={pending}
+          disabled={!hydrated}
           size="lg"
           className="w-full"
         >
@@ -408,6 +512,10 @@ export function CourseApply({
     ) : agentWithoutStudents ? (
       <p className="bg-surface-sunken text-ink rounded-control mt-5 p-3 text-sm">
         {school.apply.agentNoStudents}
+      </p>
+    ) : !quotable ? (
+      <p className="bg-surface-sunken text-ink rounded-control mt-5 p-3 text-sm">
+        {copy.quote.unavailable}
       </p>
     ) : null;
 
@@ -447,6 +555,7 @@ export function CourseApply({
                   quote={quote}
                   accommodation={selectedAccommodation}
                   locale={locale}
+                  noQuote={noQuote}
                 />
               </div>
               <div className="mt-5">{actions}</div>
@@ -463,7 +572,8 @@ export function CourseApply({
       {/* The bar's button opens the sheet, which needs a script, so it is drawn
           only once the page is live; before that a signed-out visitor gets the
           one thing that works without one, a link to sign in. A signed-in
-          visitor has nothing to press until then, so no bar at all. */}
+          visitor has nothing to press until then, so no bar at all (the bar
+          and the room it reserves arrive a beat after the page: accepted). */}
       {canApply && (hydrated || !signedIn) && (
         <>
           <StickyActionBar hideFrom="lg">
@@ -484,6 +594,7 @@ export function CourseApply({
               </p>
               {hydrated ? (
                 <button
+                  ref={applyButton}
                   type="button"
                   aria-haspopup="dialog"
                   onClick={() => setSheetRequested(true)}
@@ -509,7 +620,22 @@ export function CourseApply({
             title={copy.apply.sheetTitle}
             description={isolate(course.name)}
             locale={locale}
-            footer={sheetOpen ? actions : undefined}
+            footer={
+              sheetOpen ? (
+                // The total sits with the button, in view, so tapping a length
+                // visibly changes something: in the body it was scrolled out of
+                // sight on a phone.
+                <div className="space-y-3">
+                  <QuoteTotal
+                    course={course}
+                    quote={quote}
+                    locale={locale}
+                    noQuote={noQuote}
+                  />
+                  {actions}
+                </div>
+              ) : undefined
+            }
           >
             {sheetOpen && (
               <div dir={direction(locale)} lang={locale} className="space-y-5">
@@ -520,6 +646,8 @@ export function CourseApply({
                     quote={quote}
                     accommodation={selectedAccommodation}
                     locale={locale}
+                    noQuote={noQuote}
+                    showTotal={false}
                   />
                 </div>
                 <p className="text-ink-muted text-sm">

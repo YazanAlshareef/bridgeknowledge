@@ -28,6 +28,11 @@ export function parseWeeksInput(text: string): number | null {
   return String(parsed).length > MAX_WEEKS_DIGITS ? null : parsed;
 }
 
+/** Whether what was typed (any digit set) is exactly `n` weeks. */
+export function weeksMatch(text: string, n: number): boolean {
+  return parseWeeksInput(text) === n;
+}
+
 type CourseQuoteFields = Pick<
   CourseSummary,
   | "priceAmountMinor"
@@ -153,9 +158,11 @@ export function courseApplyReturnPath(
   choice: CourseApplyChoice,
 ): string {
   const query = new URLSearchParams();
-  if (choice.weeks && /^\d{1,3}$/.test(choice.weeks)) {
-    query.set("weeks", choice.weeks);
-  }
+  // Weeks typed with Arabic-Indic or Persian digits ("٨") are the same weeks
+  // as "8"; the address carries them in Western digits, which is also all the
+  // page reads back.
+  const weeks = parseWeeksInput(choice.weeks);
+  if (weeks !== null) query.set("weeks", String(weeks));
   if (choice.accommodationId)
     query.set("accommodation", choice.accommodationId);
   query.set("apply", "1");

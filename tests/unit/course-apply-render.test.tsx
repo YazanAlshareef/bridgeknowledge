@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { CourseApply } from "@/components/discovery/CourseApply";
-import { QuoteSummary } from "@/components/discovery/QuoteSummary";
+import { QuoteSummary, QuoteTotal } from "@/components/discovery/QuoteSummary";
 import { COURSE_COPY } from "@/components/discovery/course-copy";
 import { quoteForInput } from "@/components/discovery/course-page";
 import {
@@ -238,39 +238,153 @@ describe("QuoteSummary", () => {
   });
 });
 
-describe("applicationErrorMessage with the course's weeks", () => {
-  it("names the allowed weeks in Arabic for a validation failure, never the server's English", () => {
-    const message = applicationErrorMessage(
-      "ar",
-      { code: "validation_failed", message: "This course runs 2 to 24 weeks" },
-      { weeks: { min: 2, max: 24 } },
+describe("QuoteSummary, in the sheet and in right-to-left", () => {
+  it("isolates only the money in the tuition line, so the weeks keep their side in Arabic", () => {
+    const en = renderToStaticMarkup(
+      <QuoteSummary
+        course={weekly}
+        quote={quoteOf(weekly, "4")}
+        accommodation={null}
+        locale="en"
+      />,
     );
+    expect(en).toContain("<bdi>£240.00</bdi> × 4 weeks");
+    const ar = renderToStaticMarkup(
+      <QuoteSummary
+        course={weekly}
+        quote={quoteOf(weekly, "9")}
+        accommodation={null}
+        locale="ar"
+      />,
+    );
+    // The amount alone is isolated; the count and its noun sit outside it.
+    expect(ar).toMatch(/<bdi>[^<]*240\.00[^<]*<\/bdi> × 9 أسابيع/);
+  });
+
+  it("can leave the total to the sheet's footer, with no second live region", () => {
+    const html = renderToStaticMarkup(
+      <QuoteSummary
+        course={weekly}
+        quote={quoteOf(weekly, "4")}
+        accommodation={null}
+        locale="en"
+        showTotal={false}
+      />,
+    );
+    expect(html).not.toContain("aria-live");
+    expect(text(html)).not.toContain("Total for 4 weeks");
+    expect(text(html)).toContain("£960.00");
+  });
+
+  it("QuoteTotal is the one polite live region, on one line", () => {
+    const html = renderToStaticMarkup(
+      <QuoteTotal
+        course={weekly}
+        quote={quoteOf(weekly, "4")}
+        locale="en"
+        noQuote="enter_weeks"
+      />,
+    );
+    expect(html.match(/aria-live="polite"/g)).toHaveLength(1);
+    expect(text(html)).toContain("Total for 4 weeks");
+    expect(text(html)).toContain("£1,020.00");
+    expect(html).toContain("tabular-nums");
+  });
+
+  it("says a quote is unavailable, not 'enter the weeks', when the weeks were fine", () => {
+    const html = text(
+      renderToStaticMarkup(
+        <QuoteSummary
+          course={weekly}
+          quote={null}
+          accommodation={null}
+          locale="en"
+          noQuote="unavailable"
+        />,
+      ),
+    );
+    expect(html).toContain(COURSE_COPY.en.quote.unavailable);
+    expect(html).not.toContain(COURSE_COPY.en.quote.noQuote);
+  });
+});
+
+describe("applicationErrorMessage, keyed on the reason the server gives", () => {
+  const weeksOut = {
+    code: "validation_failed",
+    message: "This course runs 2 to 24 weeks; 99 is outside that.",
+    details: { reason: "weeks_out_of_range", minWeeks: 2, maxWeeks: 24 },
+  };
+
+  it("names the allowed weeks in Arabic for a weeks problem, never the server's English", () => {
+    const message = applicationErrorMessage("ar", weeksOut);
     expect(message).toMatch(/[؀-ۿ]/);
     expect(message).toContain("2");
     expect(message).toContain("24");
     expect(message).not.toContain("This course");
   });
 
-  it("is the same generic Arabic validation text without that context", () => {
-    expect(applicationErrorMessage("ar", { code: "validation_failed" })).toBe(
-      SCHOOL_COPY.ar.errors.validation,
+  it("says weeks are needed for weeks_required, with the same range", () => {
+    const message = applicationErrorMessage("ar", {
+      code: "validation_failed",
+      message: "Choose the number of weeks (2 to 24).",
+      details: { reason: "weeks_required", minWeeks: 2, maxWeeks: 24 },
+    });
+    expect(message).toContain("24");
+  });
+
+  it("does NOT call every 422 a weeks problem: an over-large total has its own sentence", () => {
+    const overflow = {
+      code: "validation_failed",
+      message: "That quote is too large to record.",
+      details: { reason: "overflow", minWeeks: 2, maxWeeks: 24 },
+    };
+    // In Arabic, the sentence chosen from the reason, never the weeks range.
+    expect(applicationErrorMessage("ar", overflow)).toBe(
+      SCHOOL_COPY.ar.errors.tooLarge,
+    );
+    expect(applicationErrorMessage("ar", overflow)).not.toBe(
+      SCHOOL_COPY.ar.errors.weeksRange(2, 24),
+    );
+    // In English the server's own sentence is shown, and it is not a weeks one.
+    expect(applicationErrorMessage("en", overflow)).toBe(overflow.message);
+    expect(SCHOOL_COPY.en.errors.tooLarge).not.toMatch(/runs \d/);
+  });
+
+  it("uses the generic check-your-choices sentence for a malformed request or no reason", () => {
+    for (const details of [{ reason: "invalid_request" }, undefined]) {
+      expect(
+        applicationErrorMessage("ar", { code: "validation_failed", details }),
+      ).toBe(SCHOOL_COPY.ar.errors.validation);
+    }
+  });
+
+  it("keeps the server's own English sentence for forbidden and validation", () => {
+    expect(applicationErrorMessage("en", weeksOut)).toBe(weeksOut.message);
+    expect(
+      applicationErrorMessage("en", {
+        code: "forbidden",
+        message: "Choose the student you are applying for.",
+      }),
+    ).toBe("Choose the student you are applying for.");
+  });
+
+  it("says the price changed for a quote conflict, in both languages", () => {
+    for (const locale of ["en", "ar"] as const) {
+      expect(
+        applicationErrorMessage(locale, {
+          code: "conflict",
+          message: "The price has changed since you last saw it.",
+          details: { reason: "quote_changed" },
+        }),
+      ).toBe(SCHOOL_COPY[locale].errors.priceChanged);
+    }
+    // Any other conflict is not a price change.
+    expect(applicationErrorMessage("en", { code: "conflict" })).toBe(
+      SCHOOL_COPY.en.errors.generic,
     );
   });
 
-  it("keeps the server's own English message for forbidden and validation", () => {
-    expect(
-      applicationErrorMessage(
-        "en",
-        {
-          code: "validation_failed",
-          message: "This course runs 2 to 24 weeks",
-        },
-        { weeks: { min: 2, max: 24 } },
-      ),
-    ).toBe("This course runs 2 to 24 weeks");
-  });
-
-  it("maps every code to a localised sentence in both languages", () => {
+  it("maps every other code to a localised sentence in both languages", () => {
     for (const locale of ["en", "ar"] as const) {
       const copy = SCHOOL_COPY[locale].errors;
       expect(applicationErrorMessage(locale, { code: "unauthenticated" })).toBe(
@@ -288,6 +402,47 @@ describe("applicationErrorMessage with the course's weeks", () => {
       expect(applicationErrorMessage(locale, undefined)).toBe(copy.generic);
     }
     expect(SCHOOL_COPY.ar.errors.forbidden).toMatch(/[؀-ۿ]/);
+  });
+});
+
+describe("Arabic grammar and register in the course copy", () => {
+  it("counts the maximum weeks with the right noun form", () => {
+    const range = SCHOOL_COPY.ar.errors.weeksRange;
+    // 3 to 10 take the plural, 11 and over the accusative singular.
+    expect(range(2, 4)).toContain("4 أسابيع");
+    expect(range(2, 10)).toContain("10 أسابيع");
+    expect(range(2, 24)).toContain("24 أسبوعًا");
+    expect(range(2, 2)).toContain("أسبوعان");
+    expect(COURSE_COPY.ar.apply.weeksError(2, 4)).toContain("4");
+  });
+
+  it("uses the Gulf demonstrative the school page uses, not the formal one", () => {
+    const flat = (copy: unknown) =>
+      JSON.stringify(copy, (_k, v) =>
+        typeof v === "function" ? String(v) : v,
+      );
+    expect(flat(COURSE_COPY.ar)).not.toMatch(/هذه/);
+    expect(flat(SCHOOL_COPY.ar.errors)).not.toMatch(/هذه/);
+  });
+
+  it("names the apply action with one verb from bar to sheet to button", () => {
+    expect(COURSE_COPY.ar.apply.applyBar).toMatch(/^قدّم/);
+    expect(COURSE_COPY.ar.apply.sheetTitle).toMatch(/^قدّم/);
+    expect(SCHOOL_COPY.ar.apply.start).toMatch(/^قدّم/);
+    expect(COURSE_COPY.ar.apply.signInToApply).toMatch(/للتقديم$/);
+  });
+
+  it("reads the total first in the bar, not as a translated English line", () => {
+    expect(COURSE_COPY.ar.apply.barTotal("UK£ 540.00", "أسبوعان")).toBe(
+      "الإجمالي UK£ 540.00 · أسبوعان",
+    );
+  });
+
+  it("has no em dash in any new Arabic string", () => {
+    const flat = JSON.stringify(COURSE_COPY.ar, (_k, v) =>
+      typeof v === "function" ? String(v) : v,
+    );
+    expect(flat).not.toContain("—");
   });
 });
 
@@ -427,6 +582,45 @@ describe("CourseApply, as the server draws it", () => {
     );
     expect(html).not.toContain("data-action-bar");
     expect(html).not.toContain("hidden lg:block");
+  });
+
+  it("does not call weeks that were fine a weeks error when the total cannot be recorded", () => {
+    const dear = course({
+      ...weekly,
+      priceAmountMinor: 2_000_000_000,
+      minWeeks: 1,
+      maxWeeks: null,
+    });
+    const html = renderToStaticMarkup(
+      <CourseApply
+        {...base}
+        course={dear}
+        viewer="applicant"
+        locale="en"
+        initial={{ weeks: "2", accommodationId: "", open: false }}
+      />,
+    );
+    expect(html).not.toContain('aria-invalid="true"');
+    expect(text(html)).not.toContain("Enter whole weeks");
+    expect(text(html)).toContain(COURSE_COPY.en.quote.unavailable);
+  });
+
+  it("offers no application for a course that cannot be quoted at all (priced per night)", () => {
+    const nightly = course({ ...weekly, priceUnit: "per_night" });
+    const html = renderToStaticMarkup(
+      <CourseApply {...base} course={nightly} viewer="applicant" locale="en" />,
+    );
+    expect(text(html)).toContain(COURSE_COPY.en.quote.unavailable);
+    expect(html).not.toContain("Start application");
+    expect(html).not.toContain("data-action-bar");
+    expect(html).not.toContain("<input");
+  });
+
+  it("draws Start application disabled until scripts are live, so nothing looks live and does nothing", () => {
+    const html = renderToStaticMarkup(
+      <CourseApply {...base} viewer="applicant" locale="en" />,
+    );
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>[\s\S]*Start application/);
   });
 
   it("is Arabic and right to left in Arabic", () => {

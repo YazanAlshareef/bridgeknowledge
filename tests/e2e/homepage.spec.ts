@@ -149,7 +149,7 @@ test.describe("public homepage", () => {
     await page.goto("/schools");
     await openSchool(page);
     await chooseFirstCourse(page);
-    await page.getByRole("button", { name: "بدء الطلب" }).click();
+    await page.getByRole("button", { name: "قدّم طلبك" }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
     await expect(page.getByRole("heading", { name: "رحلتك" })).toBeVisible();
     // The simulated flight search says so in Arabic as well.

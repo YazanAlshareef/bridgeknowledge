@@ -54,14 +54,14 @@ export interface CourseCopy {
     barNoQuote: string;
   };
   quote: {
-    heading: string;
     tuition: string;
-    tuitionDetail: (price: string, weeks: string) => string;
     tuitionWholeCourse: string;
     enrolmentFee: string;
     total: string;
     totalFor: (weeks: string) => string;
     noQuote: string;
+    /** The weeks were fine but no figure can be given (too large, or not quotable). */
+    unavailable: string;
     accommodationHeading: string;
     accommodationNote: string;
   };
@@ -110,14 +110,14 @@ const EN: CourseCopy = {
     barNoQuote: "Choose your weeks",
   },
   quote: {
-    heading: "Your quote",
     tuition: "Tuition",
-    tuitionDetail: (price, weeks) => `${price} × ${weeks}`,
     tuitionWholeCourse: "Course price, for the whole course",
     enrolmentFee: "Enrolment fee, paid once",
     total: "Total",
     totalFor: (weeks) => `Total for ${weeks}`,
     noQuote: "Enter the weeks to see the total.",
+    unavailable:
+      "A quote is not available for this course yet. Choose another course.",
     accommodationHeading: "Accommodation, not in this quote",
     accommodationNote: "Paid to the school. It is not added to the total.",
   },
@@ -145,12 +145,12 @@ const AR: CourseCopy = {
     see: "شوف خيارات السكن اللي يعرضها المعهد",
   },
   apply: {
-    heading: "قدّم على هذه الدورة",
+    heading: "قدّم على هذي الدورة",
     lead: "اختر مدة دراستك، والإجمالي يتحدث وأنت تغيّرها.",
     weeks: "عدد الأسابيع",
     weeksLabel: (n) => arabicCount(n, ARABIC_NOUNS.week),
     presets: "مدد شائعة",
-    weeksFixed: (weeks) => `مدة هذه الدورة ${weeks}.`,
+    weeksFixed: (weeks) => `مدة هذي الدورة ${weeks}.`,
     weeksError: (min, max) =>
       max === null
         ? `اكتب ${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر.`
@@ -160,20 +160,19 @@ const AR: CourseCopy = {
     weeksNeedsFix: "اكتب عدد أسابيع صحيح عشان تكمل.",
     signInToApply: "سجّل دخولك للتقديم",
     applyBar: "قدّم",
-    sheetTitle: "قدّم على هذه الدورة",
+    sheetTitle: "قدّم على هذي الدورة",
     barTotal: (total, weeks) =>
-      weeks ? `${total} إجمالي · ${weeks}` : `${total} إجمالي`,
+      weeks ? `الإجمالي ${total} · ${weeks}` : `الإجمالي ${total}`,
     barNoQuote: "اختر عدد الأسابيع",
   },
   quote: {
-    heading: "عرض السعر",
     tuition: "الرسوم الدراسية",
-    tuitionDetail: (price, weeks) => `${price} × ${weeks}`,
     tuitionWholeCourse: "سعر الدورة كاملة",
     enrolmentFee: "رسوم التسجيل، تُدفع مرة وحدة",
     total: "الإجمالي",
     totalFor: (weeks) => `الإجمالي لمدة ${weeks}`,
     noQuote: "اكتب عدد الأسابيع عشان يظهر الإجمالي.",
+    unavailable: "ما نقدر نعرض سعر لهذي الدورة حاليًا. اختر دورة ثانية.",
     accommodationHeading: "السكن، غير داخل في هذا العرض",
     accommodationNote: "يُدفع للمعهد، وما ينضاف على الإجمالي.",
   },
