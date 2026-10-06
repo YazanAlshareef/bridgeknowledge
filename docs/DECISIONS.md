@@ -8,6 +8,119 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0034 — The motion pass: same-document, script-applied, token-timed
+
+**Status:** Accepted
+**Date:** 2026-10-06
+
+### Decision
+
+Motion is CSS, timed with the three duration tokens and two easing tokens, and
+animates `transform`, `translate`, `scale`, `opacity` (and `clip-path` for one
+headline). No animation library. Specifically:
+
+1. A filter or sort change on `/schools`, and a click from a school card to its
+   page, run inside a same-document View Transition where the browser has one
+   and the visitor has not asked for reduced motion
+   (`src/lib/view-transition.ts`). Cross-document transitions are not used.
+2. `view-transition-name` is set from script, on the elements being morphed,
+   for one transition, and removed when it ends. It is never written in a
+   stylesheet or in server-rendered markup.
+3. The headline reveal (`MaskedHeading`), like `Reveal`, adds its hidden state
+   from script, only when an `IntersectionObserver` exists, never under reduced
+   motion, and not at all when the script is late.
+4. A toast leaves with a transition (120 ms) and is removed afterwards; the same
+   toast raised twice is one toast. A dialog or sheet plays its exit before
+   `close()`, for as long as its own computed `transition-duration`.
+5. `tests/unit/motion-tokens.test.ts` fails the build on a raw duration or
+   easing anywhere in `src/`.
+
+### Reason
+
+The first four are what makes a motion pass safe to ship: a transition that can
+block a page, leave an element named, or hide content behind a bundle that never
+loaded is worse than none. They are written as rules and tested because each one
+was either a bug elsewhere in this codebase (hiding in CSS and revealing in JS)
+or the way a View Transition fails (a stale name on one element makes the next
+transition treat it separately; two elements with one name make it abort).
+
+Cross-document transitions were not adopted. They need a full page load, and
+Next's App Router navigates without one, so they would animate only the
+no-JavaScript path, and would put a cross-fade on every full load, the language
+switch and a sign-out included.
+
+### Consequences
+
+- Exit animation changes when a dialog really closes: `useModalDialog` now
+  closes after the exit, and a caller that must act once the page is no longer
+  inert (focus, a toast) uses the new `onClosed`. `ClaimDecision` and
+  `CourseApply` were changed to; a dialog that its caller unmounts to close has
+  no exit.
+- A toast cannot be raised from behind a modal. The price-changed toast on a
+  course page is therefore raised only when the sheet is not open (the alert
+  inside the sheet says it there).
+- The how-it-works and homepage headlines are no longer one text node: their
+  words are wrapped (`MaskedHeading`), so a test that looks for the title as
+  one run of markup has to read the heading's text instead.
+- Firefox before 144 and older Safari get the page exactly as it was.
+
+---
+
+## D-0033 — Dark surfaces lifted a second step; two first-viewport decisions
+
+**Status:** Accepted
+**Date:** 2026-10-06
+Amends D-0031 (dark values of `band`, `band-line`, `surface` and
+`surface-sunken` only).
+
+### Decision
+
+In dark mode: `band` `#242B39` (was `#1C222D`), `band-line` `#333C4B` (was
+`#2E3542`), `surface` `#171B23` (was `#13161C`), `surface-sunken` `#10141A` (was
+`#0F1216`). Light mode and every other token are unchanged.
+
+`text-display` steps down on a phone: `clamp(2.25rem, 6vw, 5.5rem)` (was
+`2.75rem` at the low end). The header's "Create account" is an outlined button
+on `/` and the solid primary action everywhere else.
+
+### Reason
+
+D-0031 took the dark band to 1.22:1 against paper, which the W7a review
+accepted and the W8 brief (carried from the W3 review) put at "about 1.3:1".
+At 1.37:1 against paper and 1.30:1 against `surface-sunken` the band reads as a
+shape without its border. The cards were the other half: at 1.07:1 against
+paper a dark card was held up by its hairline alone, so `surface` moved to 1.13:1
+and `surface-sunken` to a step between. Contrast of the working pairs stays
+well above AA: ink on band 12.4:1, muted 5.9:1, accent 5.8:1; the control
+border 3.5:1 on a card and 3.8:1 on a sunken area (it needs 3:1).
+
+Two solid-cobalt buttons shared the first viewport at 1440 (the header's and the
+hero's Search), which breaks "one primary action per screen". The header's is
+the one to demote: it is a second path to something the hero already offers.
+On a 390x844 phone the 44px display headline took four lines and pushed Search
+to 906px; at 36px it is three lines and Search ends at 836px, inside the screen.
+Arabic keeps a slightly larger step (`2.3125rem`, 39px after the root scale):
+at 2.25rem the fallback face and Plex Sans Arabic wrapped the title differently
+at 390px and the search form jumped 40px when the font swapped in (a layout
+shift of 0.2), where 2.3125rem wraps both the same at 320 to 390px (Search ends
+at 830px).
+
+### Consequences
+
+- `tests/unit/design-tokens-contrast.test.ts` holds the band to 1.3:1 against
+  paper and sunken (was 1.15:1) and dark `surface` to 1.1:1 against paper.
+- `text-display` is also used by the not-found numeral and the banner CityCard;
+  both are at least as small on a phone as before and read the same.
+- A screen of 360px wide still wraps the English headline to four lines and ends
+  the Search button at 873px; the 390x844 case is the one decided. The Arabic
+  fallback's weight-600 face is about 15% wider than Plex Sans Arabic here (400
+  matches to 0.1%), so the title's line breaks are fragile: some widths between
+  320 and 430px still break differently before and after the swap. That is the
+  metric-matched fallback's to fix (re-measure it), not a reason to move the
+  headline again.
+
+---
+
 ## D-0031 — The dark ink band is lifted above the page
 
 **Status:** Accepted

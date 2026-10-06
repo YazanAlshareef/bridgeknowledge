@@ -6,6 +6,7 @@ import { useTransition } from "react";
 import { Select } from "@/components/ui/select";
 import type { Locale } from "@/lib/locale";
 
+import { navigateResults } from "./results-transition";
 import { DISCOVERY_COPY } from "./search-copy";
 import {
   buildSearchHref,
@@ -72,9 +73,12 @@ export function SortControl({
         wrapperClassName="min-w-48"
         onChange={(event) => {
           const next = event.target.value as SortOrder;
-          startTransition(() => {
-            router.push(buildSearchHref(withSort(values, next)));
-          });
+          const href = buildSearchHref(withSort(values, next));
+          navigateResults(href, () =>
+            startTransition(() => {
+              router.push(href);
+            }),
+          );
         }}
       >
         <option value="name">{copy.sortOptions.name}</option>

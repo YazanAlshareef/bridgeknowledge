@@ -70,23 +70,35 @@ export function ClaimDecision({
   const [decision, setDecision] = useState<Decision>("approve");
   const [pending, setPending] = useState(false);
   // A saved decision's announcement, held until the dialog has really closed.
-  const [saved, setSaved] = useState<{ message: string; n: number } | null>(
-    null,
-  );
-  const announced = useRef(0);
+  const announcement = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // While the modal dialog is open the rest of the page is inert: focus cannot
   // move into it and a toast behind it is not announced. So a saved decision
-  // waits here for the dialog to be closed (its own effect runs first, being a
-  // child's), then moves focus to the heading and speaks.
+  // waits for the dialog to be REALLY closed (its exit has played: `onClosed`),
+  // then moves focus to the heading and speaks. A refresh can remove this whole
+  // card while the dialog is still on its way out (the approved claim leaves
+  // the queue), and then nothing is left to call `onClosed`: unmounting says it
+  // instead, one tick later, when the dialog has been taken off the page.
+  const announce = useRef(() => {});
   useEffect(() => {
-    if (saved && asking === null && announced.current !== saved.n) {
-      announced.current = saved.n;
+    announce.current = () => {
+      const message = announcement.current;
+      if (message === null) return;
+      announcement.current = null;
       document.getElementById(headingId)?.focus();
-      toast({ message: saved.message });
-    }
-  }, [saved, asking, headingId, toast]);
+      toast({ message });
+    };
+  });
+  useEffect(
+    () => () => {
+      if (announcement.current !== null) {
+        const say = announce.current;
+        setTimeout(say, 0);
+      }
+    },
+    [],
+  );
 
   function ask(next: Decision) {
     setDecision(next);
@@ -113,13 +125,8 @@ export function ClaimDecision({
         setError(labels.failed);
         return;
       }
-      setSaved({
-        message:
-          asking === "approve"
-            ? labels.approvedMessage
-            : labels.rejectedMessage,
-        n: Date.now(),
-      });
+      announcement.current =
+        asking === "approve" ? labels.approvedMessage : labels.rejectedMessage;
       setAsking(null);
       router.refresh();
     } catch {
@@ -149,6 +156,7 @@ export function ClaimDecision({
       <Dialog
         open={asking !== null}
         onClose={close}
+        onClosed={() => announce.current()}
         locale={locale}
         title={
           decision === "approve" ? labels.approveTitle : labels.rejectTitle

@@ -27,6 +27,7 @@ const CLOSE: Record<Locale, string> = { en: "Close", ar: "إغلاق" };
 export function Dialog({
   open,
   onClose,
+  onClosed,
   title,
   description,
   children,
@@ -35,6 +36,8 @@ export function Dialog({
 }: {
   open: boolean;
   onClose: () => void;
+  /** Once it has really closed (its exit has played). See `useModalDialog`. */
+  onClosed?: () => void;
   title: string;
   description?: string;
   children?: ReactNode;
@@ -43,7 +46,7 @@ export function Dialog({
 }) {
   const titleId = useId();
   const descriptionId = useId();
-  const { ref, dialogProps } = useModalDialog({ open, onClose });
+  const { ref, dialogProps } = useModalDialog({ open, onClose, onClosed });
 
   return (
     <dialog
@@ -52,10 +55,14 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(
-        "bg-surface text-ink rounded-panel shadow-sheet backdrop:bg-band/60 m-auto w-[min(32rem,calc(100vw-2rem))] max-w-none border-0 p-0",
-        // Entry only: opacity and scale from @starting-style. Nothing hides
-        // content under reduced motion; it just appears.
-        "ease-emphasised transition-[opacity,scale] duration-200 motion-reduce:transition-none starting:open:scale-95 starting:open:opacity-0",
+        "bk-overlay bg-surface text-ink rounded-panel shadow-sheet backdrop:bg-band/60 m-auto w-[min(32rem,calc(100vw-2rem))] max-w-none border-0 p-0",
+        // Fades and scales in from @starting-style (from 95%, never from
+        // nothing) and back out through `data-closing`, which the hook sets
+        // when `open` goes false and holds for the transition's own duration
+        // before it calls close(). A modal is not anchored to a trigger, so it
+        // scales from its centre. Under reduced motion the transition is none,
+        // the hook sees a 0 ms exit and closes at once: nothing is hidden.
+        "ease-emphasised transition-[opacity,scale] duration-200 data-closing:scale-95 data-closing:opacity-0 data-closing:duration-120 motion-reduce:transition-none starting:open:scale-95 starting:open:opacity-0",
         className,
       )}
       {...dialogProps}

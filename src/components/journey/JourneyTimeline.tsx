@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/ui/toast";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import type {
   ApplicationDetail,
@@ -96,6 +97,7 @@ export function JourneyTimeline({
 }: JourneyTimelineProps) {
   const copy = JOURNEY_COPY[locale];
   const router = useRouter();
+  const { toast } = useToast();
   const [pendingStage, setPendingStage] = useState<JourneyStage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -131,6 +133,14 @@ export function JourneyTimeline({
         return false;
       }
       router.refresh();
+      // The two changes a person makes on purpose and cannot take back get a
+      // confirmation that outlives the button they pressed. (The others, a
+      // school's review steps, are visible in the rail itself.)
+      if (status === "submitted") {
+        toast({ message: copy.submittedToast, tone: "success" });
+      } else if (status === "withdrawn") {
+        toast({ message: copy.withdrawnToast, tone: "success" });
+      }
       return true;
     } catch {
       // A dropped connection used to surface as an unhandled rejection

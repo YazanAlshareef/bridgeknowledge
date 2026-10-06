@@ -14,6 +14,7 @@ import {
   registerStudent,
   schoolLinks,
   settled,
+  transitionsDone,
 } from "./helpers";
 
 /**
@@ -980,7 +981,9 @@ test.describe("review fixes", () => {
         filters.getByRole("radio", { name: "General English" }),
       ).toBeChecked();
 
-      // Any clears it.
+      // Any clears it. (The results cross-fade in a view transition, which
+      // paints pictures of the page instead of the page: wait it out.)
+      await transitionsDone(page);
       await filters.getByRole("radio", { name: "Any" }).check({ force: true });
       await filters.getByRole("button", { name: "Apply filters" }).click();
       await expect(page).toHaveURL(/\/schools$/);

@@ -1,6 +1,7 @@
 import { ContourPattern } from "@/components/ui/contour-pattern";
 import { Container } from "@/components/ui/container";
-import { Eyebrow, Heading } from "@/components/ui/heading";
+import { Eyebrow } from "@/components/ui/heading";
+import { MaskedHeading } from "@/components/visual/MaskedHeading";
 import type { Locale } from "@/lib/locale";
 import type { DestinationsResult } from "@/server/services/destinations.types";
 
@@ -38,9 +39,12 @@ export function Hero({
       <ContourPattern seed="bridge-knowledge-hero" variant="hero" />
       <Container className="py-14 sm:py-20 lg:py-24">
         <Eyebrow tone="band">{copy.eyebrow}</Eyebrow>
-        <Heading level={1} size="display" className="mt-4 max-w-4xl">
-          {copy.title}
-        </Heading>
+        <MaskedHeading
+          level={1}
+          size="display"
+          className="mt-4 max-w-4xl"
+          text={copy.title}
+        />
         <p className="text-band-muted mt-6 max-w-2xl text-lg leading-relaxed">
           {copy.lead}
         </p>

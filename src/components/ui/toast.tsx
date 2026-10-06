@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { motion } from "@/design/tokens";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
@@ -23,8 +24,15 @@ export interface ToastOptions {
   tone?: ToastTone;
 }
 
-interface ToastEntry extends Required<ToastOptions> {
+export interface ToastEntry extends Required<ToastOptions> {
   id: number;
+  /**
+   * Bumped when the same toast is raised again while it is still showing. The
+   * one on screen restarts its countdown instead of a second copy appearing.
+   */
+  stamp: number;
+  /** Leaving: the exit transition is playing and it is about to be removed. */
+  leaving: boolean;
 }
 
 interface ToastApi {
@@ -32,6 +40,55 @@ interface ToastApi {
 }
 
 const AUTO_DISMISS_MS = 4000;
+
+/**
+ * How long a leaving toast stays in the DOM, so its exit transition can play.
+ * It is the exit class's own duration (`duration-120` below, the `fast`
+ * token); the two are kept in step by a test.
+ */
+export const TOAST_EXIT_MS = motion.duration.fast;
+
+/**
+ * Raise a toast onto the list. The same message and tone, still showing, is not
+ * stacked: that one restarts its countdown (`stamp`). Save, unsave and save
+ * again within a second are three different toasts; a double tap on one control
+ * is one. A toast that is already leaving does not count: a fresh one appears.
+ */
+export function raiseToast(
+  current: readonly ToastEntry[],
+  next: ToastEntry,
+): ToastEntry[] {
+  const showing = current.find(
+    (entry) =>
+      !entry.leaving &&
+      entry.message === next.message &&
+      entry.tone === next.tone,
+  );
+  if (showing) {
+    return current.map((entry) =>
+      entry === showing ? { ...entry, stamp: entry.stamp + 1 } : entry,
+    );
+  }
+  return [...current, next];
+}
+
+/** Mark one toast as leaving; the item removes itself after its exit. */
+export function leaveToast(
+  current: readonly ToastEntry[],
+  id: number,
+): ToastEntry[] {
+  return current.map((entry) =>
+    entry.id === id ? { ...entry, leaving: true } : entry,
+  );
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 const DISMISS: Record<Locale, string> = { en: "Dismiss", ar: "إغلاق" };
 
@@ -94,13 +151,31 @@ export function ToastProvider({
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const nextId = useRef(1);
 
-  const dismiss = useCallback((id: number) => {
+  const remove = useCallback((id: number) => {
     setToasts((current) => current.filter((entry) => entry.id !== id));
   }, []);
 
+  /**
+   * Start a toast leaving. With reduced motion there is no exit to play, so it
+   * goes at once; otherwise it is marked and the item removes itself when the
+   * transition has had its time.
+   */
+  const dismiss = useCallback(
+    (id: number) => {
+      if (prefersReducedMotion()) {
+        remove(id);
+        return;
+      }
+      setToasts((current) => leaveToast(current, id));
+    },
+    [remove],
+  );
+
   const toast = useCallback(({ message, tone = "neutral" }: ToastOptions) => {
     const id = nextId.current++;
-    setToasts((current) => [...current, { id, message, tone }]);
+    setToasts((current) =>
+      raiseToast(current, { id, message, tone, stamp: 0, leaving: false }),
+    );
   }, []);
 
   const api = useMemo(() => ({ toast }), [toast]);
@@ -125,6 +200,7 @@ export function ToastProvider({
             entry={entry}
             dismissLabel={DISMISS[locale]}
             onDismiss={dismiss}
+            onRemove={remove}
           />
         ))}
       </div>
@@ -136,10 +212,12 @@ function ToastItem({
   entry,
   dismissLabel,
   onDismiss,
+  onRemove,
 }: {
   entry: ToastEntry;
   dismissLabel: string;
   onDismiss: (id: number) => void;
+  onRemove: (id: number) => void;
 }) {
   const itemRef = useRef<HTMLDivElement>(null);
   // Where focus was before it entered this toast, so a keyboard dismissal can
@@ -171,13 +249,29 @@ function ToastItem({
     );
   }, []);
 
+  // Runs when the toast first shows and again whenever the same toast is
+  // raised again (`stamp`): a fresh four seconds, unless the pointer or focus
+  // is on it, in which case the countdown waits for them to leave.
   useEffect(() => {
-    start();
+    remaining.current = AUTO_DISMISS_MS;
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+    if (!hovered.current && !focused.current) start();
     return () => {
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = null;
     };
-  }, [start]);
+  }, [start, entry.stamp]);
+
+  // Leaving: stop the countdown (it already fired, or the person dismissed it)
+  // and take the toast out once its exit transition has played.
+  useEffect(() => {
+    if (!entry.leaving) return;
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+    const exit = setTimeout(() => onRemove(entry.id), TOAST_EXIT_MS);
+    return () => clearTimeout(exit);
+  }, [entry.leaving, entry.id, onRemove]);
 
   const resumeIfIdle = () => {
     if (!hovered.current && !focused.current) start();
@@ -193,7 +287,11 @@ function ToastItem({
     const hadFocus = item?.contains(document.activeElement) ?? false;
     let next: HTMLElement | null = null;
     if (hadFocus && item) {
-      const sibling = item.nextElementSibling ?? item.previousElementSibling;
+      // A neighbour that is itself leaving cannot take focus.
+      const stays = (el: Element | null) =>
+        el && !el.hasAttribute("data-leaving") ? el : null;
+      const sibling =
+        stays(item.nextElementSibling) ?? stays(item.previousElementSibling);
       next = sibling?.querySelector<HTMLElement>("button") ?? null;
       if (!next && returnFocusTo.current?.isConnected) {
         next = returnFocusTo.current;
@@ -207,6 +305,8 @@ function ToastItem({
     <div
       ref={itemRef}
       data-band
+      data-leaving={entry.leaving || undefined}
+      inert={entry.leaving || undefined}
       onMouseEnter={() => {
         hovered.current = true;
         pause();
@@ -232,7 +332,12 @@ function ToastItem({
       }}
       className={cn(
         "bg-band text-band-ink rounded-control shadow-overlay pointer-events-auto flex w-full max-w-md items-center gap-3 py-1 ps-4 pe-1 text-sm sm:w-auto",
+        // In from 8px below at the base duration, back out the same way and
+        // faster (the exit uses the `fast` token: TOAST_EXIT_MS). Transitions,
+        // not keyframes, so a toast dismissed mid-entrance turns around from
+        // where it is.
         "ease-emphasised transition-[opacity,translate] duration-200 motion-reduce:transition-none starting:translate-y-2 starting:opacity-0",
+        "data-leaving:translate-y-2 data-leaving:opacity-0 data-leaving:duration-120",
       )}
     >
       <Icon

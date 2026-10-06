@@ -15,6 +15,10 @@ export type ButtonSize = "sm" | "md" | "lg";
  */
 const DIM = "disabled:not-aria-busy:opacity-60";
 
+/** Shared with IconButton and the save heart: the press, in one place. */
+export const PRESS =
+  "active:not-disabled:scale-97 motion-reduce:active:not-disabled:scale-100";
+
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: `bg-accent text-accent-ink hover:bg-accent-hover ${DIM}`,
   secondary: `border border-line-strong bg-surface text-ink hover:bg-surface-sunken ${DIM}`,
@@ -50,7 +54,11 @@ export function buttonClassName(
   size: ButtonSize = "md",
 ): string {
   return cn(
-    "rounded-control inline-flex items-center justify-center font-medium transition-colors duration-120 ease-standard disabled:cursor-not-allowed aria-busy:pointer-events-none",
+    "rounded-control inline-flex items-center justify-center font-medium transition-[color,background-color,border-color,scale] duration-120 ease-standard disabled:cursor-not-allowed aria-busy:pointer-events-none",
+    // Press feedback: 97% for as long as it is held (the `fast` duration,
+    // `standard` easing, `scale` only). A text-style link button does not
+    // press; a disabled one does not either, and under reduced motion none do.
+    variant !== "link" && PRESS,
     variant === "link" ? "gap-1.5 text-sm" : SIZE_CLASSES[size],
     VARIANT_CLASSES[variant],
     className,

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { PRESS } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
@@ -34,7 +35,7 @@ export interface SaveSchoolButtonProps {
 }
 
 const ITEM_BASE =
-  "ease-standard inline-flex items-center justify-center border transition-colors duration-120";
+  "ease-standard inline-flex items-center justify-center border transition-[color,background-color,border-color,scale] duration-120";
 const ON_PAPER = "text-ink hover:bg-surface-sunken";
 // On an ink band: light text and a light edge on the band itself, so the
 // button does not become a white block that outshouts the page's one action.
@@ -93,6 +94,7 @@ export function SaveSchoolButton({
     variant === "icon"
       ? cn(
           ITEM_BASE,
+          PRESS,
           tone,
           !onBand && "border-line bg-surface",
           "size-11 rounded-full",
@@ -100,6 +102,7 @@ export function SaveSchoolButton({
         )
       : cn(
           ITEM_BASE,
+          PRESS,
           tone,
           !onBand && "border-line-strong bg-surface",
           "rounded-control h-11 gap-2 px-4 text-sm font-medium",

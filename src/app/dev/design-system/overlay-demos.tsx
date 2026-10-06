@@ -150,6 +150,9 @@ function OverlayDemosInner({ locale }: { locale: Locale }) {
   const copy = COPY[locale];
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
+  // Confirming raises a toast, but not while the dialog is still on its way
+  // out: it is modal until it has closed, and a toast behind it is inert.
+  const [confirmed, setConfirmed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [barShown, setBarShown] = useState(false);
 
@@ -215,6 +218,11 @@ function OverlayDemosInner({ locale }: { locale: Locale }) {
       <Dialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
+        onClosed={() => {
+          if (!confirmed) return;
+          setConfirmed(false);
+          toast({ message: copy.toasts.success, tone: "success" });
+        }}
         title={copy.dialogTitle}
         description={copy.dialogBody}
         locale={locale}
@@ -225,8 +233,8 @@ function OverlayDemosInner({ locale }: { locale: Locale }) {
           </Button>
           <Button
             onClick={() => {
+              setConfirmed(true);
               setDialogOpen(false);
-              toast({ message: copy.toasts.success, tone: "success" });
             }}
           >
             {copy.confirm}

@@ -52,8 +52,8 @@ After adding a token, confirm it in the compiled CSS rather than assuming.
 | Token                 | Utility                     | Light     | Dark      | Purpose                         |
 | --------------------- | --------------------------- | --------- | --------- | ------------------------------- |
 | `--bk-paper`          | `bg-paper`                  | `#F6F4EF` | `#0B0D11` | Page background                 |
-| `--bk-surface`        | `bg-surface`                | `#FFFFFF` | `#13161C` | Cards                           |
-| `--bk-surface-sunken` | `bg-surface-sunken`         | `#EFECE5` | `#0F1216` | Recessed areas                  |
+| `--bk-surface`        | `bg-surface`                | `#FFFFFF` | `#171B23` | Cards                           |
+| `--bk-surface-sunken` | `bg-surface-sunken`         | `#EFECE5` | `#10141A` | Recessed areas                  |
 | `--bk-ink`            | `text-ink`                  | `#0E1116` | `#F1EFEA` | Body text                       |
 | `--bk-ink-muted`      | `text-ink-muted`            | `#5A606B` | `#A3A8B2` | Secondary text                  |
 | `--bk-line`           | `border-line`               | `#E2DED5` | `#262A33` | Hairlines                       |
@@ -63,10 +63,10 @@ After adding a token, confirm it in the compiled CSS rather than assuming.
 | `--bk-accent-hover`   | `bg-accent-hover`           | `#1E36C4` | `#A9B6FF` | Accent, hovered                 |
 | `--bk-accent-ink`     | `text-accent-ink`           | `#FFFFFF` | `#0B0D11` | Text on `--bk-accent`           |
 | `--bk-accent-subtle`  | `bg-accent-subtle`          | `#E8ECFF` | `#1A2150` | Tinted accent background        |
-| `--bk-band`           | `bg-band`                   | `#0E1116` | `#1C222D` | Ink bands (dark in both modes)  |
+| `--bk-band`           | `bg-band`                   | `#0E1116` | `#242B39` | Ink bands (dark in both modes)  |
 | `--bk-band-ink`       | `text-band-ink`             | `#F6F4EF` | `#F1EFEA` | Text on a band                  |
 | `--bk-band-muted`     | `text-band-muted`           | `#A3A8B2` | `#A3A8B2` | Secondary text on a band        |
-| `--bk-band-line`      | `border-band-line`          | `#262A33` | `#2E3542` | Hairlines on a band             |
+| `--bk-band-line`      | `border-band-line`          | `#262A33` | `#333C4B` | Hairlines on a band             |
 | `--bk-band-accent`    | `text-band-accent`          | `#8FA0FF` | `#8FA0FF` | Links and actions on a band     |
 | `--bk-success`        | `text-success`              | `#157347` | `#5BD08F` | Confirmed states                |
 | `--bk-warning`        | `text-warning`              | `#8A5A00` | `#F2C063` | Needs attention                 |
@@ -92,15 +92,18 @@ Native checkboxes and radios draw their own border in the browser; with
 
 ### Ink bands and the focus ring
 
-**In dark mode a band is lifted above the page** (D-0031): the page is near-black
-(`#0B0D11`), so a band at `#05070A` was 1.04:1 against it and vanished (the
-hero merged with the header, the auth panel was a faint shadow). The dark band
-is `#1C222D`, 1.22:1 against paper and 1.14:1 against a card; its hairline is
-`#2E3542`. Text on it still passes AA (ink 13.9:1, muted 6.7:1, accent 6.6:1), and
-`design-tokens-contrast.test.ts` holds the band to at least 1.15:1 against
-paper and sunken, and its line to 1.2:1 against it, in both modes. A band that
-sits against paper in dark mode may also carry `border border-band-line`
-(the auth panel and the how-it-works hero do).
+**In dark mode a band is lifted above the page** (D-0031, lifted further in
+D-0033): the page is near-black (`#0B0D11`), so a band at `#05070A` was 1.04:1
+against it and vanished (the hero merged with the header, the auth panel was a
+faint shadow). The dark band is `#242B39`: 1.37:1 against paper, 1.30:1 against
+`surface-sunken` and 1.22:1 against a card; its hairline is `#333C4B`. Dark
+`surface` (`#171B23`, 1.13:1 against paper) and `surface-sunken` (`#10141A`)
+were lifted with it so a card reads as a card without its border. Text on a band
+still passes AA (ink 12.4:1, muted 5.9:1, accent 5.8:1), and
+`design-tokens-contrast.test.ts` holds the band to at least 1.3:1 against paper
+and sunken, its line to 1.2:1 against it, and dark `surface` to 1.1:1 against
+paper. A band that sits against paper in dark mode may also carry
+`border border-band-line` (the auth panel and the how-it-works hero do).
 
 The global `:focus-visible` ring is `2px solid var(--bk-focus)`, and
 `--bk-focus` is `--bk-accent` (a reference, not a colour of its own; both
@@ -192,7 +195,7 @@ smaller than the Latin face.
 
 | Utility        | Size                           | Line height | Tracking |
 | -------------- | ------------------------------ | ----------- | -------- |
-| `text-display` | `clamp(2.75rem, 6vw, 5.5rem)`  | 1.02        | -0.03em  |
+| `text-display` | `clamp(2.25rem, 6vw, 5.5rem)`  | 1.02        | -0.03em  |
 | `text-h1`      | `clamp(2rem, 4vw, 2.5rem)`     | 1.1         | -0.02em  |
 | `text-h2`      | `clamp(1.625rem, 3vw, 2rem)`   | 1.15        | -0.015em |
 | `text-h3`      | 1.375rem                       | 1.3         |          |
@@ -204,21 +207,95 @@ smaller than the Latin face.
 
 ### Motion
 
-Tokens: durations `--bk-duration-fast/base/slow` (120, 200, 320 ms) and
-easings `--bk-ease-standard` and `--bk-ease-emphasised` (`ease-standard`,
-`ease-emphasised`). CSS-only, defined at the bottom of `globals.css`:
-`.bk-reveal` / `.bk-reveal-in` transition opacity and a small `translateY` at
-the slow duration with the emphasised easing, gated entirely inside
-`@media (prefers-reduced-motion: no-preference)`. A global
-`prefers-reduced-motion: reduce` rule also collapses any other animation or
-transition to effectively nothing. The `Reveal`
-component (`src/components/visual/Reveal.tsx`) applies the hidden class from
-JavaScript, never from server-rendered markup — content is visible by
-default and only becomes hideable once an `IntersectionObserver` exists to
-bring it back. Hiding in CSS and revealing in JS was tried first and shipped
-a real bug: nine journey steps rendered as permanently blank space for
-anyone whose bundle failed to load. No animation library is a dependency;
-none of the interaction this product needs costs more than that in CSS.
+Motion explains structure and confirms actions; it never decorates. D-0034 is
+the record. Everything below degrades to no motion under
+`prefers-reduced-motion` and without JavaScript, and content is never hidden
+before JavaScript has run.
+
+**Tokens.** Durations `--bk-duration-fast/base/slow` (120, 200, 320 ms, the
+Tailwind classes `duration-120/200/320`) and easings `--bk-ease-standard` and
+`--bk-ease-emphasised` (`ease-standard`, `ease-emphasised`). `fast` is press
+and exit, `base` is a fade or a hover cue, `slow` is something that moves a
+distance (a sheet, a reveal, a card morphing into a page). Every duration and
+easing in `src/` comes from them: `tests/unit/motion-tokens.test.ts` scans all
+of `src/` for a raw `cubic-bezier(`, a `duration-N` that is not a token, a
+built-in `ease-*`, `transition-all`, a literal time in a `transition` or
+`animation`, and any `animate-*` other than the spinner and skeleton pulse.
+Only `transform`, `translate`, `scale`, `opacity` and (for the headline mask)
+`clip-path` animate. No animation library is a dependency.
+
+**Reduced motion** is two layers. CSS: motion rules sit inside
+`prefers-reduced-motion: no-preference`, and a global `reduce` rule collapses
+any other transition or animation (including `::backdrop` and the
+view-transition pseudo-elements). Script: the helpers that add a hidden state or
+start a transition check the preference first and do nothing.
+
+**What moves, and why** (each is a state change or a place change, none is
+ornament):
+
+| Where                              | Motion                                                                                                               | Purpose                     |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `/schools` filter and sort changes | Results cross-fade (View Transition `bk-results`, 120 ms, `standard`); the rest of the page swaps at once            | Preventing a jarring change |
+| School card to school page         | Card picture and name morph into the page's picture and heading (names from the school id, 320 ms, `emphasised`)     | Spatial consistency         |
+| Homepage and how-it-works headline | Words rise out of a line mask once (320 ms, `emphasised`, stagger of `fast`/3 per word)                              | The one first-time moment   |
+| School card and course card        | Card cue and arrow, only under `(hover: hover)` and on keyboard focus; the cue is decoration                         | Feedback                    |
+| Buttons                            | Press: `scale` 97%, 120 ms, `standard`                                                                               | Feedback                    |
+| Toast                              | In from 8px below (200 ms), out the same way (120 ms); pauses on hover and focus; a repeat restarts, never stacks    | State indication            |
+| Dialog                             | Fades and scales from 95% (200 ms), out at 120 ms; backdrop fades                                                    | Spatial consistency         |
+| Sheet                              | Slides from the bottom on a phone, from the inline end from `sm` (so from the left in Arabic), 320 ms in, 200 ms out | Spatial consistency         |
+
+**Never animated:** anything opened by the keyboard many times a day, a
+control in the first viewport on load, a price or a count (no counter ticks up),
+and an error.
+
+**The View Transition helper** (`src/lib/view-transition.ts`) is feature
+tested, skipped for reduced motion, and has three rules: it never blocks (the
+page is held on the old picture for at most 0.8 s, then the new one shows with
+or without the animation), it is interruptible (a second change skips the
+first and removes its names), and it leaves nothing behind
+(`view-transition-name` is set from script on the elements being morphed and
+removed when the transition ends; it is never in a stylesheet or in
+server-rendered markup, and a test checks both). Cross-document transitions
+(`@view-transition { navigation: auto }`) are not used: Next's App Router
+navigates in the same document, so they would only apply to a full page load.
+While a transition runs the browser paints pictures of the page in place of the
+page, so the page cannot be clicked (no CSS gives that back, `pointer-events`
+included); that is why the filter cross-fade is the `fast` 120 ms and why a
+script that clicks straight after a results change waits for the transition's
+`bk-vt-*` class to leave the root (`transitionsDone` in `tests/e2e/helpers.ts`).
+
+**Hidden state is applied by script.** `Reveal` and `MaskedHeading` add their
+hidden class from an effect, and only when an `IntersectionObserver` exists to
+bring the content back. Hiding in CSS and revealing in JS was tried first and
+shipped a real bug: nine journey steps rendered as permanently blank space for
+anyone whose bundle failed to load. `MaskedHeading` additionally does nothing
+if the script arrives more than 1.5 s into the page: a headline someone has
+already started reading is not hidden and replayed. It splits by WORD only
+(Arabic letters join), and not at all for Arabic that mixes in Latin letters or
+digits, where each word becoming an atomic box would reverse a Latin run. The
+inline-block word wrappers are in the server-rendered markup, so the heading is
+the same size before, during and after.
+
+**RTL.** Slide directions use the `--bk-flip` property (`calc(100% *
+var(--bk-flip))`, `calc(var(--bk-flip) * -4px)`), set by the nearest `dir`
+attribute. Tailwind's `rtl:` variant is not used for motion.
+
+**Dialog and Sheet exit.** `close()` on a native `<dialog>` removes it at once,
+so `useModalDialog` sets `data-closing` when `open` goes false, waits for the
+element's own computed `transition-duration` (0 under reduced motion, so it
+closes at once), then calls `close()`, releases the scroll lock and returns
+focus. Opening again mid-exit cancels the exit. `onClosed` says when it is
+really gone: a caller that needs the page to stop being inert (move focus,
+raise a toast) waits for it. A dialog that its caller unmounts to close
+(`{asking && <Dialog open />}`) closes at once and has no exit.
+
+**One primary action per screen.** On `/` the header's "Create account" is
+outlined, because the hero's Search is the page's solid cobalt action
+(`HeaderCta`). On a phone the display headline starts at 2.25rem, so the search
+button is inside a 390x844 first viewport. In Arabic it starts at 2.3125rem
+(`html[lang="ar"] .text-display`), because at 2.25rem the fallback face and Plex
+Sans Arabic broke the title into different numbers of lines at 390px and the
+search form moved 40px when the font swapped in; `homepage.spec.ts` measures it.
 
 ## Icons
 

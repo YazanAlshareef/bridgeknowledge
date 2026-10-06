@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { FlightBookingDemo } from "@/components/journey/FlightBookingDemo";
+import { ToastProvider } from "@/components/ui/toast";
 import { JourneyTimeline } from "@/components/journey/JourneyTimeline";
 import { MessageThread } from "@/components/journey/MessageThread";
 import { JOURNEY_COPY } from "@/components/journey/journey-copy";
@@ -12,6 +14,15 @@ import { STAGE_LABEL } from "@/components/journey/journey-labels";
 
 import { applicationDetail, journeySteps } from "./application-fixtures";
 import { colourTokens } from "./css-tokens";
+
+/**
+ * `JourneyTimeline` raises toasts (`useToast`), which throws outside a ToastProvider, as the
+ * root layout always supplies one. Only the components that need it are
+ * wrapped, so the provider's empty live region never lands in the markup of a
+ * test that counts live regions.
+ */
+const renderWithToasts = (element: ReactElement) =>
+  renderToStaticMarkup(<ToastProvider locale="en">{element}</ToastProvider>);
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
@@ -29,7 +40,7 @@ function timeline(
   viewerRole: "student" | "school" = "student",
   locale: "en" | "ar" = "en",
 ) {
-  return renderToStaticMarkup(
+  return renderWithToasts(
     <JourneyTimeline
       application={applicationDetail(overrides)}
       viewerRole={viewerRole}

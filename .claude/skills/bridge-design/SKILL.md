@@ -332,9 +332,14 @@ aesthetic assumption. The values live in `src/design/tokens.ts`.
   cards, `rounded-panel` for large surfaces, `rounded-full` for pills.
 - **Shadows.** Only `shadow-overlay` (popover, dropdown, dialog) and
   `shadow-sheet` (bottom sheet). Never on a static card.
-- **Motion.** 120, 200 or 320 ms with `ease-standard` or `ease-emphasised`.
-  It must be safe under `prefers-reduced-motion`; content is visible without
-  it.
+- **Motion.** 120, 200 or 320 ms with `ease-standard` or `ease-emphasised`,
+  nothing else: `tests/unit/motion-tokens.test.ts` fails on a raw duration,
+  easing or `transition-all` anywhere in `src/` (D-0034). Animate `transform`,
+  `translate`, `scale` and `opacity` only. Content is visible with no script
+  and under `prefers-reduced-motion`: a hidden state is added by script, never
+  by the server or by CSS alone (`Reveal`, `MaskedHeading`). Slide directions use
+  `--bk-flip`, not `rtl:`. A `view-transition-name` is set from script for one
+  transition and removed; never in a stylesheet or in markup.
 - **Icons.** The local SVG set traced from Lucide (ISC), `currentColor`,
   consistent stroke width. Directional icons mirror in RTL. No icon
   dependency, no emoji.

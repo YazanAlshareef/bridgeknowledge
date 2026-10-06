@@ -182,11 +182,11 @@ describe("design token contrast", () => {
     // so not held to 3:1, but it must be seen.
     for (const mode of ["light", "dark"] as const) {
       const tokens = mode === "light" ? light : dark;
-      it(`${mode}: band is at least 1.15:1 against paper and sunken`, () => {
+      it(`${mode}: band is at least 1.3:1 against paper and sunken`, () => {
         for (const surface of ["--bk-paper", "--bk-surface-sunken"]) {
           expect(
             contrast(tokens["--bk-band"], tokens[surface]),
-          ).toBeGreaterThanOrEqual(1.15);
+          ).toBeGreaterThanOrEqual(1.3);
         }
       });
       it(`${mode}: band-line is at least 1.2:1 against band`, () => {
@@ -195,6 +195,24 @@ describe("design token contrast", () => {
         ).toBeGreaterThanOrEqual(1.2);
       });
     }
+  });
+
+  describe("dark surfaces stay distinguishable without their borders", () => {
+    // A card has a hairline, but the hairline is decorative and 1.2:1; the
+    // fill has to carry the card on its own at a glance. Measured in dark mode,
+    // where the page is near-black and the steps are smallest (light mode is
+    // white on warm paper, as designed).
+    it("surface is at least 1.1:1 against paper, and sunken sits between them", () => {
+      expect(
+        contrast(dark["--bk-surface"], dark["--bk-paper"]),
+      ).toBeGreaterThanOrEqual(1.1);
+      expect(
+        contrast(dark["--bk-surface-sunken"], dark["--bk-paper"]),
+      ).toBeGreaterThanOrEqual(1.05);
+      expect(
+        contrast(dark["--bk-surface"], dark["--bk-surface-sunken"]),
+      ).toBeGreaterThanOrEqual(1.05);
+    });
   });
 
   describe("focus ring wiring", () => {

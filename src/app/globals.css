@@ -172,8 +172,8 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bk-paper: #0b0d11;
-    --bk-surface: #13161c;
-    --bk-surface-sunken: #0f1216;
+    --bk-surface: #171b23;
+    --bk-surface-sunken: #10141a;
 
     --bk-ink: #f1efea;
     --bk-ink-muted: #a3a8b2;
@@ -189,10 +189,10 @@
     --bk-accent-subtle: #1a2150;
 
     /* Bands stay dark; declared anyway so every colour has a dark value. */
-    --bk-band: #1c222d;
+    --bk-band: #242b39;
     --bk-band-ink: #f1efea;
     --bk-band-muted: #a3a8b2;
-    --bk-band-line: #2e3542;
+    --bk-band-line: #333c4b;
     --bk-band-accent: #8fa0ff;
 
     --bk-success: #5bd08f;
@@ -254,7 +254,7 @@
   --ease-emphasised: var(--bk-ease-emphasised);
 
   /* Type scale: text-display, text-h1, text-h2, text-h3, text-eyebrow. */
-  --text-display: clamp(2.75rem, 6vw, 5.5rem);
+  --text-display: clamp(2.25rem, 6vw, 5.5rem);
   --text-display--line-height: 1.02;
   --text-display--letter-spacing: -0.03em;
   --text-h1: clamp(2rem, 4vw, 2.5rem);
@@ -302,6 +302,20 @@
  */
 html[lang="ar"] {
   font-size: 106.25%;
+}
+
+/*
+ * The display headline on a phone, in Arabic. The token steps down to 2.25rem
+ * for the search to fit a 390x844 first screen (D-0033); in Arabic that lands
+ * (38px, after the root scale above) where the fallback face and Plex Sans
+ * Arabic break the title into a different number of lines at 390px, which moved
+ * the search form by 40px when the font swapped in (0.2 layout shift). 2.3125rem
+ * keeps the title on the same lines in both faces at 320 to 390px, which
+ * `homepage.spec.ts` measures, and the search button still ends inside 844px.
+ * Re-measure both if the title, the weights or the fallback metrics change.
+ */
+html[lang="ar"] .text-display {
+  font-size: clamp(2.3125rem, 6vw, 5.5rem);
 }
 
 body {
@@ -487,10 +501,153 @@ body:has([data-action-bar]) [data-toast-region] {
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after {
+  ::after,
+  ::backdrop {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/**
+ * Motion pass (W8). Everything below is timed with the motion tokens, animates
+ * `transform`, `translate`, `scale`, `opacity` or (for the headline mask)
+ * `clip-path`, and is inside `prefers-reduced-motion: no-preference` or
+ * collapsed by the reduced-motion rule above. See "Motion" in
+ * docs/DESIGN_SYSTEM.md.
+ */
+
+/*
+ * Headline mask. `MaskedHeading` puts each word in a `.bk-mask-line` (the
+ * mask) around a `.bk-mask-word` (what rises). The inline-block wrappers are in
+ * the server-rendered markup, so the heading is the same size with or without
+ * the classes below; those are added by script (`bk-mask-ready`, then
+ * `bk-mask-in`), never by the server. The stagger is a third of the `fast`
+ * duration per word, from the token, not a number of its own.
+ *
+ * The mask's clip box is larger than the line on every side: a tight box cuts
+ * descenders and Arabic marks off at rest. The hidden word starts far enough
+ * below the box that none of it shows.
+ */
+.bk-mask-line,
+.bk-mask-word {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bk-mask-ready .bk-mask-line {
+    clip-path: inset(-0.35em -0.15em -0.35em -0.15em);
+  }
+
+  .bk-mask-ready .bk-mask-word {
+    transform: translateY(140%);
+  }
+
+  .bk-mask-in .bk-mask-word {
+    transform: none;
+    transition: transform var(--bk-duration-slow) var(--bk-ease-emphasised);
+    transition-delay: calc(var(--bk-mask-i, 0) * var(--bk-duration-fast) / 3);
+  }
+}
+
+/*
+ * View transitions (`src/lib/view-transition.ts`). Which elements are named is
+ * decided by script, for one transition at a time; these only say how a named
+ * group moves. The root and the results cross-fade at the FAST duration: a
+ * filter change is something done tens of times, it should read as a refresh and
+ * not an event, and for as long as a transition runs the browser paints its
+ * pictures instead of the page, so the page cannot be clicked (no CSS gives that
+ * back). A card morphing into a school's page is a change of place, done rarely,
+ * and gets the slow duration and the emphasised easing. The old and new pictures
+ * inherit the group's timing.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) {
+    animation-duration: var(--bk-duration-slow);
+    animation-timing-function: var(--bk-ease-emphasised);
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-group(bk-results) {
+    animation-duration: var(--bk-duration-fast);
+    animation-timing-function: var(--bk-ease-standard);
+  }
+}
+
+/*
+ * A filter or sort change refreshes the results and nothing else: the rest of
+ * the page (header, sidebar, title) swaps at once instead of cross-fading, so
+ * it does not ghost when the page was scrolled. The class is on the root for
+ * the length of that transition only (`runViewTransition`'s `rootClass`).
+ */
+html.bk-vt-results::view-transition-old(root),
+html.bk-vt-results::view-transition-new(root) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+/*
+ * Overlay backdrop. Dialog and Sheet are `.bk-overlay`: the backdrop fades in
+ * from `@starting-style` and out when the hook sets `data-closing` (see
+ * use-modal-dialog.ts). Opacity only.
+ */
+.bk-overlay::backdrop {
+  opacity: 1;
+  transition: opacity var(--bk-duration-base) var(--bk-ease-standard);
+}
+
+@starting-style {
+  .bk-overlay[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.bk-overlay[data-closing]::backdrop {
+  opacity: 0;
+}
+
+/*
+ * Card cues. A card (`.bk-cue-host`) shows what its link does when the pointer
+ * is over it or its link has KEYBOARD focus: `.bk-cue` fades and slides in,
+ * `.bk-nudge` moves a little. Both are decoration for something already on the
+ * card (the title is the link; the arrow is always on the course button), so a
+ * touch screen, which has no hover, loses nothing and `.bk-cue` is not drawn
+ * there at all. The slide is along the inline axis, mirrored by `--bk-flip`.
+ */
+.bk-cue {
+  display: none;
+}
+
+.bk-nudge {
+  transition: translate var(--bk-duration-base) var(--bk-ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bk-cue {
+    display: inline-flex;
+    opacity: 0;
+    translate: calc(var(--bk-flip) * -4px) 0;
+    transition:
+      opacity var(--bk-duration-base) var(--bk-ease-standard),
+      translate var(--bk-duration-base) var(--bk-ease-standard);
+  }
+
+  .bk-cue-host:hover .bk-cue,
+  .bk-cue-host:has(:focus-visible) .bk-cue {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .bk-cue-host:hover .bk-nudge,
+  .bk-cue-host:has(:focus-visible) .bk-nudge {
+    translate: calc(var(--bk-flip) * 3px) 0;
   }
 }

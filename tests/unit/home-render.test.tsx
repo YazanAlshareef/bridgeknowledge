@@ -109,7 +109,10 @@ describe("Hero", () => {
     (locale) => {
       const html = render(<Hero locale={locale} catalogue={catalogue} />);
       expect(html.match(/<h1[ >]/g)).toHaveLength(1);
-      expect(html).toContain(escaped(HOME_COPY[locale].title));
+      // The headline's words are wrapped for the mask reveal (MaskedHeading),
+      // so the title is found in the heading's text, not as one run of markup.
+      const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+      expect(h1.replace(/<[^>]+>/g, "")).toBe(escaped(HOME_COPY[locale].title));
       expect(html).toContain(escaped(HOME_COPY[locale].searchLegend));
     },
   );
