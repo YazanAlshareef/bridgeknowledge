@@ -1,194 +1,76 @@
-import { cn } from "@/lib/cn";
-import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
-import { courseTypeLabel, priceUnitLabel } from "./catalog-labels";
+import { courseTypeLabel } from "./catalog-labels";
+import { CourseCard } from "./CourseCard";
+import { SCHOOL_COPY } from "./school-copy";
+import { groupCourses } from "./school-sections";
 
 export interface CourseListProps {
   courses: CourseSummary[];
   locale?: Locale;
-  onSelectCourse?: (courseId: string) => void;
-  selectedCourseId?: string;
+  /** Offer "Select" on each card. Needs an `ApplySelectionProvider`. */
+  selectable?: boolean;
+  /** Where a course's own page is, once it has one (W6). */
+  courseHref?: (course: CourseSummary) => string | undefined;
 }
 
-/** The published courses at one school, each with duration, level and price. */
+/**
+ * The published courses at one school. Up to six sit in one list; more are
+ * grouped under their course type, so a family looking for exam preparation
+ * does not read past every general course. The page supplies the section and
+ * its heading (`h2`); the cards are `h3`, or `h4` under a group's `h3`.
+ */
 export function CourseList({
   courses,
   locale = "en",
-  onSelectCourse,
-  selectedCourseId,
+  selectable = false,
+  courseHref,
 }: CourseListProps) {
-  const isAr = locale === "ar";
+  const copy = SCHOOL_COPY[locale].courses;
 
   if (courses.length === 0) {
     return (
-      <div
+      <p
         dir={direction(locale)}
         lang={locale}
-        className="border-border-subtle bg-surface-muted rounded-token-lg text-ink-muted p-6 text-center text-sm"
+        className="bg-surface-sunken text-ink-muted rounded-card p-6 text-sm"
       >
-        {isAr
-          ? "ما فيه دورات مدرجة لهذا المعهد حاليًا."
-          : "No courses currently listed."}
-      </div>
+        {copy.empty}
+      </p>
     );
   }
 
+  const groups = groupCourses(courses);
+
   return (
-    <div dir={direction(locale)} lang={locale} className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-ink text-base font-semibold">
-          {isAr ? "الدورات المتاحة" : "Available courses"}
-        </h3>
-        <span className="text-ink-muted text-sm tabular-nums">
-          {courses.length}
-        </span>
-      </div>
-
-      <ul className="grid grid-cols-1 gap-4">
-        {courses.map((course) => {
-          const isSelected = selectedCourseId === course.id;
-
-          return (
-            <li key={course.id}>
-              <article
-                className={cn(
-                  "rounded-token-lg border p-5 transition-colors",
-                  isSelected
-                    ? "border-primary bg-primary-subtle"
-                    : "border-border-subtle bg-surface-raised",
-                )}
-              >
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div className="flex-1">
-                    <div className="text-ink-muted flex flex-wrap items-center gap-x-2 text-sm">
-                      <span className="text-primary font-medium">
-                        {courseTypeLabel(course.courseType, isAr)}
-                      </span>
-                      {course.lessonsPerWeek !== null && (
-                        <>
-                          <span aria-hidden="true" className="opacity-50">
-                            ·
-                          </span>
-                          <span className="tabular-nums">
-                            {isAr
-                              ? `${course.lessonsPerWeek} درس/أسبوعياً`
-                              : `${course.lessonsPerWeek} lessons/wk`}
-                          </span>
-                        </>
-                      )}
-                      {course.minAge !== null && (
-                        <>
-                          <span aria-hidden="true" className="opacity-50">
-                            ·
-                          </span>
-                          <span>
-                            {isAr
-                              ? `العمر: ${course.minAge}${course.maxAge ? `-${course.maxAge}` : "+"}`
-                              : `Age ${course.minAge}${course.maxAge ? `–${course.maxAge}` : "+"}`}
-                          </span>
-                        </>
-                      )}
-                    </div>
-
-                    <h4 className="text-ink mt-1 text-base font-semibold">
-                      {course.name}
-                    </h4>
-
-                    {course.description && (
-                      <p className="text-ink-muted mt-2 text-sm leading-relaxed">
-                        <bdi>{course.description}</bdi>
-                      </p>
-                    )}
-
-                    <dl className="text-ink-muted mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                      <div>
-                        <dt className="inline">
-                          {isAr ? "المدة: " : "Duration: "}
-                        </dt>
-                        <dd className="text-ink inline font-medium tabular-nums">
-                          {course.maxWeeks
-                            ? isAr
-                              ? `${course.minWeeks}-${course.maxWeeks} أسبوعاً`
-                              : `${course.minWeeks}–${course.maxWeeks} weeks`
-                            : isAr
-                              ? `${course.minWeeks}+ أسبوعاً`
-                              : `${course.minWeeks}+ weeks`}
-                        </dd>
-                      </div>
-                      {course.minEnglishLevel && (
-                        <div>
-                          <dt className="inline">
-                            {isAr ? "المستوى: " : "Level: "}
-                          </dt>
-                          <dd className="text-ink inline font-medium">
-                            {course.minEnglishLevel}
-                          </dd>
-                        </div>
-                      )}
-                      {course.enrolmentFeeMinor > 0 && (
-                        <div>
-                          <dt className="inline">
-                            {isAr ? "رسوم التسجيل: " : "Enrolment fee: "}
-                          </dt>
-                          <dd className="text-ink inline font-medium tabular-nums">
-                            {formatMoney(
-                              course.enrolmentFeeMinor,
-                              course.priceCurrency,
-                              locale,
-                            )}
-                          </dd>
-                        </div>
-                      )}
-                    </dl>
-                  </div>
-
-                  <div className="border-border-subtle flex flex-row items-center justify-between border-t pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
-                    <div className="text-start sm:text-end">
-                      <span className="text-ink-muted block text-sm">
-                        {isAr ? "الرسوم" : "Tuition"}
-                      </span>
-                      <p className="text-ink text-base font-bold tabular-nums">
-                        {formatMoney(
-                          course.priceAmountMinor,
-                          course.priceCurrency,
-                          locale,
-                        )}
-                      </p>
-                      <span className="text-ink-muted block text-sm">
-                        {priceUnitLabel(course.priceUnit, isAr)}
-                      </span>
-                    </div>
-
-                    {onSelectCourse && (
-                      <button
-                        type="button"
-                        onClick={() => onSelectCourse(course.id)}
-                        aria-pressed={isSelected}
-                        className={cn(
-                          "rounded-token mt-3 px-4 py-2 text-sm font-medium transition-colors",
-                          isSelected
-                            ? "bg-primary text-ink-inverted"
-                            : "border-border-subtle bg-surface-raised text-ink hover:bg-surface-muted border",
-                        )}
-                      >
-                        {isSelected
-                          ? isAr
-                            ? "مختارة"
-                            : "Selected"
-                          : isAr
-                            ? "اختيار هذه الدورة"
-                            : "Select course"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </article>
-            </li>
-          );
-        })}
-      </ul>
+    <div dir={direction(locale)} lang={locale} className="space-y-8">
+      {groups.map((group) => (
+        <div key={group.type ?? "all"}>
+          {group.type !== null && (
+            <h3 className="text-h3 mb-4 font-semibold rtl:tracking-normal">
+              {copy.group(
+                courseTypeLabel(group.type, locale === "ar"),
+                group.courses.length,
+              )}
+            </h3>
+          )}
+          <ul className="grid grid-cols-1 gap-4">
+            {group.courses.map((course) => (
+              <li key={course.id} className="min-w-0">
+                <CourseCard
+                  course={course}
+                  locale={locale}
+                  selectable={selectable}
+                  courseHref={courseHref?.(course)}
+                  headingLevel={group.type === null ? 3 : 4}
+                  showType={group.type === null}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }

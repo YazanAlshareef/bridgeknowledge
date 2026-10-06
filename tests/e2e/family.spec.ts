@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { signOut, openSchool } from "./helpers";
+import { signOut, openSchool, chooseFirstCourse } from "./helpers";
 
 /**
  * A parent links to their child's account and applies for them (D-0023).
@@ -73,6 +73,7 @@ test("a parent links to a student, who accepts, then applies for them", async ({
   await page.goto("/schools");
   await openSchool(page);
   await page.getByLabel("Applying for").selectOption({ label: "Layla Family" });
+  await chooseFirstCourse(page);
   await page.getByRole("button", { name: /start application/i }).click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
 

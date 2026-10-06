@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 
 import { expect, test } from "@playwright/test";
 
-import { signOut, openSchool } from "./helpers";
+import { signOut, openSchool, chooseFirstCourse } from "./helpers";
 
 /**
  * The school's own side of an application: claiming a listing at
@@ -51,6 +51,7 @@ test("a school sees a submitted application and moves it into review", async ({
 
   await page.goto("/schools");
   await openSchool(page);
+  await chooseFirstCourse(page);
   await page.getByRole("button", { name: /start application/i }).click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
   await page.getByRole("button", { name: "Submit application" }).click();

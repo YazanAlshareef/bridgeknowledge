@@ -70,3 +70,41 @@ export async function hydrated(page: Page): Promise<void> {
 export async function settled(button: Locator): Promise<void> {
   await expect(button).not.toHaveAttribute("aria-busy", "true");
 }
+
+/**
+ * Wait until a school's page is interactive: its application panel marks
+ * itself `data-hydrated` once React has taken over. A choice made before that
+ * (a Select button, a thumbnail) would be undone by hydration.
+ */
+export async function schoolReady(page: Page): Promise<void> {
+  await page
+    .locator('section#apply[data-hydrated="true"]')
+    .waitFor({ state: "attached" });
+}
+
+/**
+ * The sticky tab strip's bottom edge, in viewport pixels: anything above it
+ * is covered by the header and the strip.
+ */
+export async function tabStripBottom(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const nav = document.querySelector<HTMLElement>(
+      'main nav[aria-label="On this page"], main nav[aria-label="في هذه الصفحة"]',
+    );
+    return nav ? nav.getBoundingClientRect().bottom : 0;
+  });
+}
+
+/**
+ * Choose the first course on a school's page, as a visitor does by clicking a
+ * card's "Select course" (the application panel starts with nothing chosen, and
+ * Start asks for a course). Waits for the page to be interactive first, because
+ * the Select controls are only drawn once it is.
+ */
+export async function chooseFirstCourse(page: Page): Promise<void> {
+  await schoolReady(page);
+  await page.locator("label:has(input[name='apply-course'])").first().click();
+  await expect(page.locator("input[name='apply-course']:checked")).toHaveCount(
+    1,
+  );
+}

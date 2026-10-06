@@ -1,11 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SchoolDetailHeader } from "@/components/discovery/SchoolDetailHeader";
-import type {
-  CourseSummary,
-  SchoolDetailResult,
-} from "@/server/services/school-search.types";
+
+import { bareSchool, course, schoolWith } from "./school-page-fixtures";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: () => {}, refresh: () => {} }),
+}));
 
 /**
  * The detail header used to pick a single "tuition from" figure by reducing
@@ -16,147 +18,209 @@ import type {
  * comparison disappears from the page entirely.
  *
  * These tests assert the rendered markup, because the bug is invisible to the
- * type system — both fields exist and both are numbers.
+ * type system: both fields exist and both are numbers.
  */
 
-function course(overrides: Partial<CourseSummary>): CourseSummary {
-  return {
-    id: crypto.randomUUID(),
-    slug: "course",
-    name: "Course",
-    courseType: "general_english",
-    description: null,
-    lessonsPerWeek: 15,
-    minWeeks: 2,
-    maxWeeks: 12,
-    minAge: 16,
-    maxAge: null,
-    minEnglishLevel: null,
-    priceAmountMinor: 20000,
-    priceCurrency: "GBP",
-    priceUnit: "per_week",
-    enrolmentFeeMinor: 0,
-    ...overrides,
-  };
-}
+const header = (school = bareSchool, locale: "en" | "ar" = "en") =>
+  renderToStaticMarkup(<SchoolDetailHeader school={school} locale={locale} />);
 
-const school: SchoolDetailResult = {
-  id: "00000000-0000-0000-0000-000000000001",
-  slug: "detail-header-test-school",
-  name: "Detail Header Test School",
-  description: null,
-  websiteUrl: null,
-  city: {
-    id: "00000000-0000-0000-0000-000000000002",
-    nameEn: "Test City",
-    nameAr: "مدينة الاختبار",
-    slug: "test-city",
-  },
-  country: {
-    code: "xa",
-    nameEn: "Test Country",
-    nameAr: "بلد الاختبار",
-    slug: "test-country",
-  },
-  summary: null,
-  accreditations: [],
-  yearFounded: 2001,
-  coverImageUrl: null,
-  coverImageAlt: null,
-  prices: [],
-  images: [],
-  courses: [],
-  accommodations: [],
-};
-
-describe("SchoolDetailHeader tuition summary", () => {
-  it("shows every currency the school prices in, not just one", () => {
+describe("SchoolDetailHeader prices", () => {
+  it("shows every currency the school prices in, one line each", () => {
     // £200.00 and SAR 1,000.00. The old reduce compared 20000 < 100000 and
-    // kept the GBP course, so the riyal price never reached the page — even
-    // though a Saudi family reading this page is the one that needs it.
-    const dualCurrency: SchoolDetailResult = {
-      ...school,
-      prices: [
-        { currency: "GBP", unit: "per_week", lowestPriceMinor: 20000 },
-        { currency: "SAR", unit: "per_week", lowestPriceMinor: 100000 },
-      ],
-      courses: [
-        course({ slug: "gbp", priceAmountMinor: 20000, priceCurrency: "GBP" }),
-        course({ slug: "sar", priceAmountMinor: 100000, priceCurrency: "SAR" }),
-      ],
-    };
-
-    const html = renderToStaticMarkup(
-      <SchoolDetailHeader school={dualCurrency} />,
+    // kept the GBP course, so the riyal price never reached the page.
+    const html = header(
+      schoolWith(
+        [
+          course({ slug: "gbp", priceAmountMinor: 20000 }),
+          course({
+            slug: "sar",
+            priceAmountMinor: 100000,
+            priceCurrency: "SAR",
+          }),
+        ],
+        {
+          prices: [
+            { currency: "GBP", unit: "per_week", lowestPriceMinor: 20000 },
+            { currency: "SAR", unit: "per_week", lowestPriceMinor: 100000 },
+          ],
+        },
+      ),
     );
 
     expect(html).toContain("200.00");
     expect(html).toContain("1,000.00");
+    // Two price lines, each its own block, each saying what it is per.
+    expect(html.match(/\/ week/g)).toHaveLength(2);
   });
 
-  it("shows the lowest price within each currency separately", () => {
-    const manyCourses: SchoolDetailResult = {
-      ...school,
-      prices: [
-        { currency: "GBP", unit: "per_week", lowestPriceMinor: 18000 },
-        { currency: "SAR", unit: "per_week", lowestPriceMinor: 45000 },
-      ],
-      courses: [
-        course({
-          slug: "gbp-hi",
-          priceAmountMinor: 35000,
-          priceCurrency: "GBP",
-        }),
-        course({
-          slug: "gbp-lo",
-          priceAmountMinor: 18000,
-          priceCurrency: "GBP",
-        }),
-        course({
-          slug: "sar-hi",
-          priceAmountMinor: 90000,
-          priceCurrency: "SAR",
-        }),
-        course({
-          slug: "sar-lo",
-          priceAmountMinor: 45000,
-          priceCurrency: "SAR",
-        }),
-      ],
-    };
-
-    const html = renderToStaticMarkup(
-      <SchoolDetailHeader school={manyCourses} />,
+  it("shows the lowest price within each currency and not the dearer ones", () => {
+    const html = header(
+      schoolWith(
+        [
+          course({ slug: "gbp-hi", priceAmountMinor: 35000 }),
+          course({ slug: "gbp-lo", priceAmountMinor: 18000 }),
+        ],
+        {
+          prices: [
+            { currency: "GBP", unit: "per_week", lowestPriceMinor: 18000 },
+            { currency: "SAR", unit: "per_week", lowestPriceMinor: 45000 },
+          ],
+        },
+      ),
     );
 
-    // The cheapest in each currency, and neither of the dearer two.
     expect(html).toContain("180.00");
     expect(html).toContain("450.00");
     expect(html).not.toContain("350.00");
-    expect(html).not.toContain("900.00");
+  });
+
+  it("labels each line from its own unit, never assuming a week", () => {
+    const html = header(
+      schoolWith([course()], {
+        prices: [
+          { currency: "GBP", unit: "per_week", lowestPriceMinor: 20000 },
+          { currency: "GBP", unit: "per_course", lowestPriceMinor: 90000 },
+        ],
+      }),
+    );
+
+    expect(html).toMatch(/£200\.00<\/span><span[^>]*> \/ week/);
+    expect(html).toMatch(/£900\.00<\/span><span[^>]*> per course/);
   });
 
   it("respects a three-decimal currency", () => {
     // A Kuwaiti dinar is 1000 fils. Rendering 250000 as 2,500.00 would be
     // wrong by a factor of ten.
-    const kuwaiti: SchoolDetailResult = {
-      ...school,
-      prices: [{ currency: "KWD", unit: "per_week", lowestPriceMinor: 250000 }],
-      courses: [
-        course({ slug: "kwd", priceAmountMinor: 250000, priceCurrency: "KWD" }),
-      ],
-    };
-
-    const html = renderToStaticMarkup(<SchoolDetailHeader school={kuwaiti} />);
+    const html = header(
+      schoolWith([course({ priceCurrency: "KWD" })], {
+        prices: [
+          { currency: "KWD", unit: "per_week", lowestPriceMinor: 250000 },
+        ],
+      }),
+    );
 
     expect(html).toContain("250.000");
     expect(html).not.toContain("2,500.00");
   });
 
-  it("does not claim a price when the school has no published course", () => {
-    const html = renderToStaticMarkup(<SchoolDetailHeader school={school} />);
+  it("claims no price and no facts when the school has no published course", () => {
+    const html = header(bareSchool);
 
-    // formatMoney owns the wording; what matters is that no figure is invented.
     expect(html).not.toMatch(/\d+\.\d{2}/);
+    expect(html).not.toContain("Minimum level");
+    expect(html).not.toContain("All levels");
+  });
+});
+
+describe("SchoolDetailHeader facts", () => {
+  const school = schoolWith([course()], {
+    prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],
+    lessonsPerWeek: { min: 15, max: 30 },
+    weeks: { min: 2, max: 48 },
+    minEntryLevel: "A2",
+    ageRange: { min: 16, max: null },
+  });
+
+  it("shows the price, lessons, length, level and ages in one fact list", () => {
+    const html = header(school);
+
+    expect(html).toContain("<dl");
+    expect(html).toContain("From");
+    expect(html).toContain("£240.00");
+    expect(html).toContain("Lessons a week");
+    expect(html).toContain("15–30");
+    expect(html).toContain("Course length");
+    expect(html).toContain("2–48 weeks");
+    expect(html).toContain("Minimum level");
+    expect(html).toContain(">A2<");
+    expect(html).toContain("Ages");
+    expect(html).toContain("16+");
+  });
+
+  it("says All levels when the school sets no minimum, and drops ages when none", () => {
+    const html = header({ ...school, minEntryLevel: null, ageRange: null });
+
+    expect(html).toContain("All levels");
+    expect(html).not.toContain("Ages");
+    expect(html).not.toContain("null");
+  });
+
+  it("omits lessons a week when no course sets it, and an open-ended length reads 'N+ weeks'", () => {
+    const html = header({
+      ...school,
+      lessonsPerWeek: null,
+      weeks: { min: 4, max: null },
+    });
+
+    expect(html).not.toContain("Lessons a week");
+    expect(html).toContain("4+ weeks");
+  });
+
+  it("is in Arabic with Arabic labels", () => {
+    const html = header(school, "ar");
+
+    expect(html).toContain("تبدأ من");
+    expect(html).toContain("حصص أسبوعيًا");
+    expect(html).toContain("مدة الدورة");
+    expect(html).toContain("أقل مستوى");
+    expect(html).toContain("/ أسبوع");
+  });
+});
+
+describe("SchoolDetailHeader identity", () => {
+  it("has one h1, the school's name, and a breadcrumb ending on it", () => {
+    const html = header();
+
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1[^>]*><bdi>Page Test School<\/bdi><\/h1>/);
+    expect(html).toContain("All schools");
+    expect(html).toContain('href="/schools?country=xa"');
+    expect(html).toContain('href="/schools?country=xa&amp;city=test-city"');
+    expect(html).toMatch(/aria-current="page"[^>]*>Page Test School</);
+  });
+
+  it("separates place and year with a middot line, not pills", () => {
+    const html = header();
+
+    expect(html).toContain("Test City");
+    expect(html).toContain("Test Country");
+    expect(html).toContain("Est. 2001");
+    expect(html).not.toContain("rounded-full");
+  });
+
+  it("words accreditations as the school's own claim, never as verified", () => {
+    const html = header({
+      ...bareSchool,
+      accreditations: ["British Council", "English UK"],
+    });
+
+    expect(html).toContain("Reported by the school:");
+    expect(html).toContain("British Council");
+    expect(html).not.toMatch(/verified|accredited by bridge/i);
+  });
+
+  it("omits the accreditation line when there are none", () => {
+    expect(header()).not.toContain("Reported by the school");
+  });
+
+  it("is an ink band, with no photograph of its own", () => {
+    const html = header({
+      ...bareSchool,
+      coverImageUrl: "https://example.test/cover.jpg",
+      coverImageAlt: "Front of the school",
+    });
+
+    expect(html).toContain("bg-band");
+    // Imagery is the page's gallery, below the tabs; the band stays type.
+    expect(html).not.toContain("<img");
+  });
+
+  it("uses the Arabic place names in Arabic", () => {
+    const html = header(bareSchool, "ar");
+
+    expect(html).toContain("مدينة الاختبار");
+    expect(html).toContain("بلد الاختبار");
+    expect(html).toContain("تأسس عام 2001");
+    expect(html).toContain("كل المعاهد");
   });
 });

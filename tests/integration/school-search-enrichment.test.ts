@@ -42,6 +42,12 @@ const ids = {
   levelMix: randomUUID(),
   duration: randomUUID(),
   detail: randomUUID(),
+  detailEmpty: randomUUID(),
+  partial: randomUUID(),
+  onlyArchived: randomUUID(),
+  accOnly: randomUUID(),
+  archivedSchool: randomUUID(),
+  accOnlyAcc: randomUUID(),
   other: randomUUID(),
   unpublished: randomUUID(),
   accPublished: randomUUID(),
@@ -132,6 +138,11 @@ beforeAll(async () => {
       school(ids.levelMix, "level-mix"),
       school(ids.duration, "duration"),
       school(ids.detail, "detail"),
+      school(ids.detailEmpty, "detail-empty"),
+      school(ids.partial, "partial"),
+      school(ids.onlyArchived, "only-archived"),
+      school(ids.accOnly, "acc-only"),
+      school(ids.archivedSchool, "archived-school", "archived"),
       school(ids.other, "other"),
       school(ids.unpublished, "unpublished", "draft"),
     ]);
@@ -236,6 +247,33 @@ beforeAll(async () => {
         name: "Gamma Draft",
         status: "draft",
       }),
+      // A school whose only course is a draft: a page can still be opened.
+      course(ids.detailEmpty, "only-draft", {
+        status: "draft",
+        courseType: "business_english",
+        lessonsPerWeek: 12,
+        minAge: 10,
+      }),
+      // Some courses set a limit and one does not: lessons are summarised
+      // over those that set it, and the age range is one-sided (min 14 from
+      // the course that sets both, no max because one course sets none).
+      course(ids.partial, "sets-all", {
+        lessonsPerWeek: 10,
+        minAge: 16,
+        maxAge: 18,
+      }),
+      course(ids.partial, "sets-min-only", {
+        lessonsPerWeek: null,
+        minAge: 14,
+        maxAge: null,
+      }),
+      // A school whose only course is archived has no published course.
+      course(ids.onlyArchived, "gone", {
+        status: "archived",
+        courseType: "toefl_preparation",
+      }),
+      // A published course at a school that is itself archived.
+      course(ids.archivedSchool, "hidden-too", {}),
       course(ids.other, "elsewhere", { name: "Elsewhere Course" }),
       course(ids.unpublished, "hidden", { name: "Hidden Course" }),
     ]);
@@ -243,6 +281,17 @@ beforeAll(async () => {
   await db()
     .insert(accommodations)
     .values([
+      // A school with accommodation and no course at all.
+      {
+        id: ids.accOnlyAcc,
+        schoolId: ids.accOnly,
+        name: "Lone Residence",
+        accommodationType: "homestay",
+        priceAmountMinor: 15000,
+        priceCurrency: "GBP",
+        priceUnit: "per_week",
+        status: "published",
+      },
       {
         id: ids.accPublished,
         schoolId: ids.detail,
@@ -268,11 +317,21 @@ beforeAll(async () => {
 
 afterAll(async () => {
   const schoolIds = Object.values(ids).filter(
-    (id) => id !== ids.city && id !== ids.accPublished && id !== ids.accDraft,
+    (id) =>
+      id !== ids.city &&
+      id !== ids.accPublished &&
+      id !== ids.accDraft &&
+      id !== ids.accOnlyAcc,
   );
   await db()
     .delete(accommodations)
-    .where(inArray(accommodations.id, [ids.accPublished, ids.accDraft]));
+    .where(
+      inArray(accommodations.id, [
+        ids.accPublished,
+        ids.accDraft,
+        ids.accOnlyAcc,
+      ]),
+    );
   await db().delete(courses).where(inArray(courses.schoolId, schoolIds));
   await db().delete(schools).where(inArray(schools.id, schoolIds));
   await db().delete(cities).where(eq(cities.id, ids.city));
@@ -344,6 +403,133 @@ describe("result enrichment", () => {
     for (const school of result.data) {
       for (const key of keys) expect(school).toHaveProperty(key);
     }
+  });
+});
+
+describe("getBySlug enrichment", () => {
+  it("carries the derived fields, with the values the rules give, and the same ones a search result does", async () => {
+    // Explicit expectations, so a bug shared by both paths still fails here.
+    const expected = {
+      derived: {
+        courseTypes: ["general_english", "ielts_preparation"],
+        lessonsPerWeek: { min: 15, max: 25 },
+        minEntryLevel: "A2",
+        ageRange: { min: 16, max: 30 },
+        weeks: { min: 2, max: 24 },
+      },
+      open: {
+        courseTypes: ["general_english", "private_tuition"],
+        lessonsPerWeek: null,
+        minEntryLevel: null,
+        ageRange: null,
+        weeks: { min: 4, max: null },
+      },
+      detail: {
+        courseTypes: ["general_english", "ielts_preparation"],
+        // Only alpha sets lessons; beta sets none, but that does not open them.
+        lessonsPerWeek: { min: 20, max: 20 },
+        minEntryLevel: null,
+        ageRange: null,
+        weeks: { min: 1, max: null },
+      },
+    } as const;
+
+    for (const [slug, values] of Object.entries(expected)) {
+      const page = await service.getBySlug(actor, slug);
+      expect(page).toMatchObject(values);
+      const card = (
+        await service.search(actor, { country: COUNTRY, name: slug })
+      ).data.find((s) => s.slug === slug);
+      expect(page).toMatchObject({
+        courseTypes: card!.courseTypes,
+        lessonsPerWeek: card!.lessonsPerWeek,
+        minEntryLevel: card!.minEntryLevel,
+        ageRange: card!.ageRange,
+        weeks: card!.weeks,
+      });
+    }
+  });
+
+  it("summarises lessons over the courses that set them, and keeps a one-sided age range", async () => {
+    const page = await service.getBySlug(actor, "partial");
+    // One course sets 10 lessons, the other none: still a range, from those set.
+    expect(page.lessonsPerWeek).toEqual({ min: 10, max: 10 });
+    // Both set a minimum (the lowest is 14); one sets no maximum, so it is open.
+    expect(page.ageRange).toEqual({ min: 14, max: null });
+    expect(page.weeks).not.toBeNull();
+  });
+
+  it("describes a school whose only course is archived as empty", async () => {
+    const page = await service.getBySlug(actor, "only-archived");
+    expect(page.courses).toEqual([]);
+    expect(page.prices).toEqual([]);
+    expect(page.courseTypes).toEqual([]);
+    expect(page.lessonsPerWeek).toBeNull();
+    expect(page.minEntryLevel).toBeNull();
+    expect(page.ageRange).toBeNull();
+    expect(page.weeks).toBeNull();
+  });
+
+  it("returns a school with accommodation and no course, with its accommodation", async () => {
+    const page = await service.getBySlug(actor, "acc-only");
+    expect(page.courses).toEqual([]);
+    expect(page.weeks).toBeNull();
+    expect(page.prices).toEqual([]);
+    expect(page.accommodations.map((a) => a.name)).toEqual(["Lone Residence"]);
+  });
+
+  it("is 404 for an archived school, even with a published course", async () => {
+    await expectNotFound(service.getBySlug(actor, "archived-school"));
+  });
+
+  it("derives from PUBLISHED courses only, in canonical order", async () => {
+    const page = await service.getBySlug(actor, "derived");
+    // The draft business course and its 40 lessons, age 10+ and open-ended
+    // length change nothing.
+    expect(page.courseTypes).toEqual(["general_english", "ielts_preparation"]);
+    expect(page.lessonsPerWeek).toEqual({ min: 15, max: 25 });
+    expect(page.minEntryLevel).toBe("A2");
+    expect(page.ageRange).toEqual({ min: 16, max: 30 });
+    expect(page.weeks).toEqual({ min: 2, max: 24 });
+    expect(page.courses.map((c) => c.slug).sort()).toEqual([
+      "general",
+      "ielts",
+    ]);
+  });
+
+  it("is null / open when any published course is unrestricted", async () => {
+    const page = await service.getBySlug(actor, "open");
+    expect(page.lessonsPerWeek).toBeNull();
+    expect(page.minEntryLevel).toBeNull();
+    expect(page.ageRange).toBeNull();
+    expect(page.weeks).toEqual({ min: 4, max: null });
+  });
+
+  it("keeps the unit-carrying price lines beside the derived fields", async () => {
+    const page = await service.getBySlug(actor, "detail");
+    expect(page.prices).toEqual([
+      { currency: "GBP", unit: "per_week", lowestPriceMinor: 25000 },
+      { currency: "SAR", unit: "per_course", lowestPriceMinor: 90000 },
+    ]);
+    // Alpha leaves the maximum age open, beta sets nothing at all.
+    expect(page.ageRange).toBeNull();
+    expect(page.minEntryLevel).toBeNull();
+    expect(page.courseTypes).toEqual(["general_english", "ielts_preparation"]);
+  });
+
+  it("describes a school with no published course as empty, not as open", async () => {
+    const page = await service.getBySlug(actor, "detail-empty");
+    expect(page.courses).toEqual([]);
+    expect(page.prices).toEqual([]);
+    expect(page.courseTypes).toEqual([]);
+    expect(page.lessonsPerWeek).toBeNull();
+    expect(page.minEntryLevel).toBeNull();
+    expect(page.ageRange).toBeNull();
+    expect(page.weeks).toBeNull();
+  });
+
+  it("is still 404 for a draft school", async () => {
+    await expectNotFound(service.getBySlug(actor, "unpublished"));
   });
 });
 

@@ -406,6 +406,13 @@ body:has([data-action-bar]) {
   }
 }
 
+/* A bar that stays up to `lg` (hideFrom="lg") gives its room back there. */
+@media (min-width: 64rem) {
+  body:has([data-action-bar="tablet"]):not(:has([data-action-bar="always"])) {
+    padding-bottom: 0;
+  }
+}
+
 /*
  * The toast region lives in the root layout, which cannot know whether a page
  * renders a StickyActionBar, so the region lifts itself the same way the body
@@ -418,6 +425,13 @@ body:has([data-action-bar]) [data-toast-region] {
 
 @media (min-width: 40rem) {
   body:has([data-action-bar="phone"]):not(:has([data-action-bar="always"]))
+    [data-toast-region] {
+    bottom: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  body:has([data-action-bar="tablet"]):not(:has([data-action-bar="always"]))
     [data-toast-region] {
     bottom: 1.5rem;
   }

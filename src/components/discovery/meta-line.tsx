@@ -15,9 +15,12 @@ import { cn } from "@/lib/cn";
  */
 export function MetaLine({
   items,
+  tone = "default",
   className,
 }: {
   items: Array<ReactNode | null | undefined | false>;
+  /** `band` is for a line on an ink band. */
+  tone?: "default" | "band";
   className?: string;
 }) {
   const shown = items.filter((item): item is ReactNode => Boolean(item));
@@ -28,7 +31,13 @@ export function MetaLine({
   // unbreakable word that ran off a phone screen. Each segment is now its
   // own break point, and still wraps internally if it is long.
   return (
-    <p className={cn("text-ink-muted flex flex-wrap text-sm", className)}>
+    <p
+      className={cn(
+        "flex flex-wrap text-sm",
+        tone === "band" ? "text-band-muted" : "text-ink-muted",
+        className,
+      )}
+    >
       {shown.map((item, index) => (
         // The list is derived from fixed fields in a fixed order, so the index
         // is stable; there is no id to key on.

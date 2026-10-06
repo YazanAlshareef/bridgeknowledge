@@ -8,7 +8,7 @@ import {
   type APIRequestContext,
 } from "@playwright/test";
 
-import { openSchool, settled } from "./helpers";
+import { openSchool, settled, chooseFirstCourse } from "./helpers";
 
 /**
  * The page shell: skip link, header, footer, and the designed 404.
@@ -356,6 +356,7 @@ test.describe("header", () => {
     await registerStudent(page);
     await page.goto("/schools");
     await openSchool(page);
+    await chooseFirstCourse(page);
     await page.getByRole("button", { name: /start application/i }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
     const applicationId = page

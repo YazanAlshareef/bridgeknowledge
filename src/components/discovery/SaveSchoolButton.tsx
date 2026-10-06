@@ -27,6 +27,8 @@ export interface SaveSchoolButtonProps {
   locale?: Locale;
   /** `icon` is the 44px heart on a card; `labelled` is the page-level button. */
   variant?: "icon" | "labelled";
+  /** Draw it for an ink band (the school page's header) rather than paper. */
+  onBand?: boolean;
   className?: string;
 }
 
@@ -47,7 +49,12 @@ async function lookupItemIds(schoolId: string): Promise<string[]> {
 }
 
 const ITEM_BASE =
-  "text-ink hover:bg-surface-sunken ease-standard inline-flex items-center justify-center border transition-colors duration-120";
+  "ease-standard inline-flex items-center justify-center border transition-colors duration-120";
+const ON_PAPER = "text-ink hover:bg-surface-sunken";
+// On an ink band: light text and a light edge on the band itself, so the
+// button does not become a white block that outshouts the page's one action.
+const ON_BAND =
+  "text-band-ink border-band-muted hover:bg-band-line bg-transparent";
 
 /**
  * Save or remove a school from the signed-in user's shortlist.
@@ -74,6 +81,7 @@ export function SaveSchoolButton({
   returnTo,
   locale = "en",
   variant = "labelled",
+  onBand = false,
   className,
 }: SaveSchoolButtonProps) {
   const router = useRouter();
@@ -95,12 +103,21 @@ export function SaveSchoolButton({
     setItemIds(shortlistItemIds);
   }
 
+  const tone = onBand ? ON_BAND : ON_PAPER;
   const className44 =
     variant === "icon"
-      ? cn(ITEM_BASE, "border-line bg-surface size-11 rounded-full", className)
+      ? cn(
+          ITEM_BASE,
+          tone,
+          !onBand && "border-line bg-surface",
+          "size-11 rounded-full",
+          className,
+        )
       : cn(
           ITEM_BASE,
-          "border-line-strong bg-surface rounded-control h-11 gap-2 px-4 text-sm font-medium",
+          tone,
+          !onBand && "border-line-strong bg-surface",
+          "rounded-control h-11 gap-2 px-4 text-sm font-medium",
           className,
         );
 
@@ -179,7 +196,10 @@ export function SaveSchoolButton({
       <Icon
         name="heart"
         size={variant === "icon" ? 20 : 18}
-        className={cn(saved && "text-accent fill-current")}
+        className={cn(
+          saved && "fill-current",
+          saved && (onBand ? "text-band-accent" : "text-accent"),
+        )}
       />
       {/* A constant name: the heart and aria-pressed say whether it is on. A
           label that also changed ("Saved") would be announced twice over. */}

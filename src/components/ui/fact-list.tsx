@@ -5,6 +5,8 @@ import { cn } from "@/lib/cn";
 export interface Fact {
   label: string;
   value: ReactNode;
+  /** Spans both columns on a phone, for a value that is several lines long. */
+  wide?: boolean;
 }
 
 /**
@@ -13,24 +15,53 @@ export interface Fact {
  * each label with its value), and `tabular-nums` keeps figures aligned when
  * several lists stack. No fixed heights: an Arabic label may wrap.
  */
+/** `lg` column counts a list may ask for; the default is four. */
+const LG_COLUMNS = {
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+} as const;
+
 export function FactList({
   items,
+  tone = "default",
+  columns = 4,
   className,
 }: {
   items: readonly Fact[];
+  /** `band` is for a list on an ink band (`band-muted` labels, `band-ink` values). */
+  tone?: "default" | "band";
+  /** How many columns from `lg`: a row of five facts reads better in five. */
+  columns?: keyof typeof LG_COLUMNS;
   className?: string;
 }) {
   return (
     <dl
       className={cn(
-        "grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4",
+        "grid grid-cols-2 gap-x-6 gap-y-5",
+        LG_COLUMNS[columns],
         className,
       )}
     >
       {items.map((item, index) => (
-        <div key={`${index}-${item.label}`} className="min-w-0">
-          <dt className="text-ink-muted text-sm">{item.label}</dt>
-          <dd className="text-ink mt-1 text-lg font-medium tabular-nums">
+        <div
+          key={`${index}-${item.label}`}
+          className={cn("min-w-0", item.wide && "col-span-2 lg:col-span-1")}
+        >
+          <dt
+            className={cn(
+              "text-sm",
+              tone === "band" ? "text-band-muted" : "text-ink-muted",
+            )}
+          >
+            {item.label}
+          </dt>
+          <dd
+            className={cn(
+              "mt-1 text-lg font-medium tabular-nums",
+              tone === "band" ? "text-band-ink" : "text-ink",
+            )}
+          >
             {item.value}
           </dd>
         </div>

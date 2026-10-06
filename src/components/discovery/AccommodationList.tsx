@@ -1,149 +1,117 @@
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
+import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
-import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
 import type { AccommodationSummary } from "@/server/services/school-search.types";
 
-import { accommodationTypeLabel, priceUnitLabel } from "./catalog-labels";
+import { SelectAccommodationButton } from "./apply-selection";
+import { accommodationTypeLabel } from "./catalog-labels";
+import { priceTagUnit } from "./price-list";
+import { SCHOOL_COPY } from "./school-copy";
 
 export interface AccommodationListProps {
   accommodations: AccommodationSummary[];
   locale?: Locale;
-  onSelectAccommodation?: (id: string) => void;
-  selectedAccommodationId?: string;
+  /** Offer "Select" on each card. Needs an `ApplySelectionProvider`. */
+  selectable?: boolean;
 }
 
-/** The accommodation options a school offers, with gender restrictions stated plainly. */
+/**
+ * One accommodation option: its type, name, price per night or per week, and
+ * a plain badge when it is for women or men only.
+ *
+ * What the school charges for accommodation is not part of the course quote
+ * this platform captures. The section says so once, above the list; each
+ * card shows the school's own rate and unit and nothing else.
+ */
+export function AccommodationCard({
+  accommodation,
+  locale = "en",
+  selectable = false,
+}: {
+  accommodation: AccommodationSummary;
+  locale?: Locale;
+  selectable?: boolean;
+}) {
+  const isAr = locale === "ar";
+  const copy = SCHOOL_COPY[locale].accommodation;
+
+  return (
+    <Card
+      as="article"
+      dir={direction(locale)}
+      lang={locale}
+      className={cn(
+        "flex min-w-0 flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between",
+        "has-[button[aria-pressed=true]]:border-accent",
+      )}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge>
+            {accommodationTypeLabel(accommodation.accommodationType, isAr)}
+          </Badge>
+          {accommodation.isFemaleOnly && <Badge>{copy.femaleOnly}</Badge>}
+          {accommodation.isMaleOnly && <Badge>{copy.maleOnly}</Badge>}
+        </div>
+        <Heading level={3} size="h3" className="mt-2 font-semibold">
+          <bdi>{accommodation.name}</bdi>
+        </Heading>
+        {accommodation.description && (
+          <p className="text-ink-muted mt-2 text-sm leading-relaxed">
+            <bdi>{accommodation.description}</bdi>
+          </p>
+        )}
+      </div>
+
+      <div className="border-line flex flex-row flex-wrap items-center justify-between gap-3 border-t pt-4 sm:shrink-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+        <p>
+          <PriceTag
+            amountMinor={accommodation.priceAmountMinor}
+            currency={accommodation.priceCurrency}
+            locale={locale}
+            unit={priceTagUnit(accommodation.priceUnit)}
+            className="text-xl"
+          />
+        </p>
+        {selectable && (
+          <SelectAccommodationButton
+            id={accommodation.id}
+            label={copy.select}
+            ariaLabel={copy.selectNamed(accommodation.name)}
+          />
+        )}
+      </div>
+    </Card>
+  );
+}
+
+/**
+ * The accommodation a school offers. The section (and its heading and the
+ * "paid to the school" note) belongs to the page; this is the list.
+ */
 export function AccommodationList({
   accommodations,
   locale = "en",
-  onSelectAccommodation,
-  selectedAccommodationId,
+  selectable = false,
 }: AccommodationListProps) {
-  const isAr = locale === "ar";
-
-  if (accommodations.length === 0) {
-    return (
-      <div
-        dir={direction(locale)}
-        lang={locale}
-        className="border-border-subtle bg-surface-muted rounded-token-lg text-ink-muted p-6 text-center text-sm"
-      >
-        {isAr
-          ? "ما فيه خيارات سكن مسجّلة لهذا المعهد حاليًا."
-          : "No accommodation options currently listed."}
-      </div>
-    );
-  }
-
   return (
-    <div dir={direction(locale)} lang={locale} className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-ink text-base font-semibold">
-          {isAr ? "خيارات السكن" : "Accommodation options"}
-        </h3>
-        <span className="text-ink-muted text-sm tabular-nums">
-          {accommodations.length}
-        </span>
-      </div>
-
-      <ul className="grid grid-cols-1 gap-4">
-        {accommodations.map((accommodation) => {
-          const isSelected = selectedAccommodationId === accommodation.id;
-
-          return (
-            <li key={accommodation.id}>
-              <article
-                className={cn(
-                  "rounded-token-lg border p-5 transition-colors",
-                  isSelected
-                    ? "border-primary bg-primary-subtle"
-                    : "border-border-subtle bg-surface-raised",
-                )}
-              >
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div className="flex-1">
-                    <div className="text-ink-muted flex flex-wrap items-center gap-x-2 text-sm">
-                      <span className="font-medium">
-                        {accommodationTypeLabel(
-                          accommodation.accommodationType,
-                          isAr,
-                        )}
-                      </span>
-                      {(accommodation.isFemaleOnly ||
-                        accommodation.isMaleOnly) && (
-                        <>
-                          <span aria-hidden="true" className="opacity-50">
-                            ·
-                          </span>
-                          <span className="text-ink font-medium">
-                            {accommodation.isFemaleOnly
-                              ? isAr
-                                ? "للطالبات فقط"
-                                : "Female students only"
-                              : isAr
-                                ? "للطلاب فقط"
-                                : "Male students only"}
-                          </span>
-                        </>
-                      )}
-                    </div>
-
-                    <h4 className="text-ink mt-1 text-base font-semibold">
-                      {accommodation.name}
-                    </h4>
-
-                    {accommodation.description && (
-                      <p className="text-ink-muted mt-2 text-sm leading-relaxed">
-                        <bdi>{accommodation.description}</bdi>
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="border-border-subtle flex flex-row items-center justify-between border-t pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
-                    <div className="text-start sm:text-end">
-                      <span className="text-ink-muted block text-sm">
-                        {isAr ? "السعر" : "Rate"}
-                      </span>
-                      <p className="text-ink text-base font-bold tabular-nums">
-                        {formatMoney(
-                          accommodation.priceAmountMinor,
-                          accommodation.priceCurrency,
-                          locale,
-                        )}
-                      </p>
-                      <span className="text-ink-muted block text-sm">
-                        {priceUnitLabel(accommodation.priceUnit, isAr)}
-                      </span>
-                    </div>
-
-                    {onSelectAccommodation && (
-                      <button
-                        type="button"
-                        onClick={() => onSelectAccommodation(accommodation.id)}
-                        aria-pressed={isSelected}
-                        className={cn(
-                          "rounded-token mt-3 px-4 py-2 text-sm font-medium transition-colors",
-                          isSelected
-                            ? "bg-primary text-ink-inverted"
-                            : "border-border-subtle bg-surface-raised text-ink hover:bg-surface-muted border",
-                        )}
-                      >
-                        {isSelected
-                          ? isAr
-                            ? "مختارة"
-                            : "Selected"
-                          : isAr
-                            ? "اختيار هذا السكن"
-                            : "Select accommodation"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </article>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+    <ul
+      dir={direction(locale)}
+      lang={locale}
+      className="grid grid-cols-1 gap-4"
+    >
+      {accommodations.map((accommodation) => (
+        <li key={accommodation.id} className="min-w-0">
+          <AccommodationCard
+            accommodation={accommodation}
+            locale={locale}
+            selectable={selectable}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

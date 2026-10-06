@@ -4,16 +4,18 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CityCard } from "@/components/ui/city-card";
-import { FactList, type Fact } from "@/components/ui/fact-list";
+import { FactList } from "@/components/ui/fact-list";
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
-import { direction, intlLocale, type Locale } from "@/lib/locale";
+import { direction, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
+import { accreditationList } from "./accreditation-list";
 import { courseTypeLabel } from "./catalog-labels";
 import { MetaLine } from "./meta-line";
 import { priceTagUnit } from "./price-list";
 import { SaveSchoolButton } from "./SaveSchoolButton";
+import { localisedName, schoolFacts } from "./school-facts";
 import { DISCOVERY_COPY } from "./search-copy";
 
 /** How many course-type badges a card shows before it says "+n more". */
@@ -34,37 +36,6 @@ export interface SchoolCardProps {
   locale?: Locale;
   save?: SchoolCardSave;
   className?: string;
-}
-
-/** City name in the requested locale, falling back to whichever one exists. */
-function localisedName(
-  locale: Locale,
-  nameEn: string | null,
-  nameAr: string | null,
-): string | null {
-  return locale === "ar" ? (nameAr ?? nameEn) : (nameEn ?? nameAr);
-}
-
-/**
- * "A, B and C" in the page's language, with each name its own `<bdi>`: the
- * school writes its accreditations in English, and an isolate keeps their
- * punctuation put inside an Arabic line.
- */
-function accreditationList(accreditations: string[], locale: Locale) {
-  const formatter = new Intl.ListFormat(intlLocale(locale), {
-    style: "short",
-    type: "unit",
-  });
-  let index = 0;
-  return formatter
-    .formatToParts(accreditations)
-    .map((part, position) =>
-      part.type === "element" ? (
-        <bdi key={position}>{accreditations[index++]}</bdi>
-      ) : (
-        <span key={position}>{part.value}</span>
-      ),
-    );
 }
 
 /**
@@ -100,36 +71,7 @@ export function SchoolCard({
   );
   const href = `/schools/${school.slug}`;
 
-  const facts: Fact[] = [
-    ...(school.lessonsPerWeek
-      ? [
-          {
-            label: copy.lessons,
-            value: copy.lessonsRange(
-              school.lessonsPerWeek.min,
-              school.lessonsPerWeek.max,
-            ),
-          },
-        ]
-      : []),
-    {
-      label: copy.length,
-      value: copy.weeks(school.weeks.min, school.weeks.max),
-    },
-    {
-      label: copy.entryLevel,
-      // Null means no published course sets a minimum: open to every level.
-      value: school.minEntryLevel ?? copy.allLevels,
-    },
-    ...(school.ageRange
-      ? [
-          {
-            label: copy.ages,
-            value: copy.ageRange(school.ageRange.min, school.ageRange.max),
-          },
-        ]
-      : []),
-  ];
+  const facts = schoolFacts(school, copy);
 
   const shownTypes = school.courseTypes.slice(0, MAX_TYPE_BADGES);
   const hiddenTypes = school.courseTypes.length - shownTypes.length;

@@ -1,35 +1,53 @@
-import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
+import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/breadcrumbs";
+import { Container } from "@/components/ui/container";
+import { FactList, type Fact } from "@/components/ui/fact-list";
+import { Heading } from "@/components/ui/heading";
+import { PriceTag } from "@/components/ui/price-tag";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
 
-import { AccreditationLine, MetaLine } from "./meta-line";
-import { PriceList } from "./price-list";
+import { accreditationList } from "./accreditation-list";
+import { MetaLine } from "./meta-line";
+import { priceTagUnit } from "./price-list";
+import { SaveSchoolButton } from "./SaveSchoolButton";
+import { localisedName, schoolFacts } from "./school-facts";
+import { SCHOOL_COPY } from "./school-copy";
+import { DISCOVERY_COPY } from "./search-copy";
+
+/** What the header needs to draw the save button; omit it to draw none. */
+export interface SchoolDetailSave {
+  signedIn: boolean;
+  saved: boolean;
+  /** The shortlist rows for this school (needed to remove it). */
+  itemIds: readonly string[];
+  /** The page to come back to after signing in. */
+  returnTo: string;
+}
 
 export interface SchoolDetailHeaderProps {
   school: SchoolDetailResult;
   locale?: Locale;
-  onBack?: () => void;
-}
-
-/** City/country/founding-year name in the requested locale, with fallback. */
-function localisedName(
-  locale: Locale,
-  nameEn: string | null,
-  nameAr: string | null,
-): string | null {
-  return locale === "ar" ? (nameAr ?? nameEn) : (nameEn ?? nameAr);
+  save?: SchoolDetailSave;
 }
 
 /**
- * The header of a school's detail page: cover photo, name, location, tuition
- * summary and the school's self-reported accreditations.
+ * The top of a school's page: an ink band with the breadcrumb, the name, where
+ * it is, the accreditations it reports, the save button, and under a hairline
+ * the facts a family compares first (what it costs and how it teaches).
+ *
+ * Every figure is derived by the service from the school's PUBLISHED courses
+ * (the same fields a card on /schools shows, worded by the same helper), and
+ * the price lines are the school's own: one per currency and unit, never
+ * converted, never merged into one "cheapest". Accreditations are the school's
+ * own claims and are worded that way, as text, never a badge or a tick.
  */
 export function SchoolDetailHeader({
   school,
   locale = "en",
-  onBack,
+  save,
 }: SchoolDetailHeaderProps) {
-  const isAr = locale === "ar";
+  const copy = SCHOOL_COPY[locale];
+  const card = DISCOVERY_COPY[locale].card;
   const cityName = localisedName(
     locale,
     school.city.nameEn,
@@ -40,121 +58,120 @@ export function SchoolDetailHeader({
     school.country.nameEn,
     school.country.nameAr,
   );
+
+  const trail: BreadcrumbItem[] = [
+    { label: copy.breadcrumbRoot, href: "/schools" },
+    ...(countryName
+      ? [
+          {
+            label: countryName,
+            href: `/schools?country=${encodeURIComponent(school.country.code)}`,
+          },
+        ]
+      : []),
+    ...(cityName
+      ? [
+          {
+            label: cityName,
+            href: `/schools?country=${encodeURIComponent(school.country.code)}&city=${encodeURIComponent(school.city.slug)}`,
+          },
+        ]
+      : []),
+    { label: school.name },
+  ];
+
+  const facts: Fact[] = [
+    ...(school.prices.length > 0
+      ? [
+          {
+            label: card.from,
+            wide: true,
+            value: (
+              <>
+                {school.prices.map((price) => (
+                  <span
+                    key={`${price.currency}-${price.unit}`}
+                    className="block"
+                  >
+                    <PriceTag
+                      amountMinor={price.lowestPriceMinor}
+                      currency={price.currency}
+                      locale={locale}
+                      unit={priceTagUnit(price.unit)}
+                      tone="band"
+                    />
+                  </span>
+                ))}
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...schoolFacts(school, card),
+  ];
+
   return (
     <header
       dir={direction(locale)}
       lang={locale}
-      className="border-border-subtle bg-surface-raised rounded-token-lg min-w-0 overflow-hidden border"
+      className="bg-band text-band-ink"
     >
-      {school.coverImageUrl && (
-        // `absolute inset-0` inside an `aspect-[5/2]` wrapper, not a sized
-        // img directly: see the comment in SchoolCard.tsx for why that is
-        // what actually stops the image's intrinsic size from forcing a
-        // flex/grid ancestor wider than the viewport.
-        <div className="bg-surface-muted relative aspect-[5/2] w-full overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={school.coverImageUrl}
-            alt={school.coverImageAlt ?? ""}
-            loading="eager"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </div>
-      )}
+      <Container className="py-6 sm:py-8">
+        <Breadcrumbs items={trail} locale={locale} tone="band" />
 
-      <div className="p-6 sm:p-8">
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            className="text-ink-muted hover:text-ink mb-4 text-sm"
-          >
-            {isAr ? "→ العودة إلى قائمة المعاهد" : "← Back to all schools"}
-          </button>
-        )}
-
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-3xl">
+        <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
             <MetaLine
+              tone="band"
               items={[
                 cityName && (
-                  <span className="text-ink font-medium">{cityName}</span>
+                  <span className="text-band-ink font-medium">{cityName}</span>
                 ),
                 countryName,
-                school.yearFounded &&
-                  (isAr
-                    ? `تأسس عام ${school.yearFounded}`
-                    : `Established ${school.yearFounded}`),
+                school.yearFounded && card.established(school.yearFounded),
               ]}
             />
-
-            <h1 className="text-ink mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-              {school.name}
-            </h1>
-
-            {school.summary && (
-              <p className="text-ink mt-2 text-base leading-relaxed">
-                <bdi>{school.summary}</bdi>
-              </p>
-            )}
-
-            {school.description && (
-              <p className="text-ink-muted mt-4 text-sm leading-relaxed">
-                <bdi>{school.description}</bdi>
-              </p>
-            )}
-
-            {school.websiteUrl && (
-              <a
-                href={school.websiteUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="text-primary mt-4 inline-block text-sm hover:underline"
-              >
-                {isAr ? "زيارة الموقع الرسمي ↗" : "Visit official website ↗"}
-              </a>
-            )}
-
+            <Heading level={1} size="h1" className="mt-2 max-w-3xl">
+              <bdi>{school.name}</bdi>
+            </Heading>
             {school.accreditations.length > 0 && (
-              <div className="border-border-subtle mt-6 border-t pt-4">
-                <h2 className="text-ink text-sm font-semibold">
-                  {isAr
-                    ? "اعتمادات يذكرها المعهد عن نفسه"
-                    : "Accreditations reported by the school"}
-                </h2>
-                <p className="text-ink-muted mt-1 text-sm">
-                  {isAr
-                    ? "هذي بيانات ذكرها المعهد، وما تحققنا منها."
-                    : "Self-reported by the institution; not independently verified."}
-                </p>
-                <AccreditationLine
-                  accreditations={school.accreditations}
-                  className="mt-2"
-                />
-              </div>
+              // The school's own claims, as plain text: never a badge or a
+              // tick, which would say the platform checked them.
+              <p className="text-band-muted mt-3 max-w-3xl text-sm">
+                {card.reported}{" "}
+                <span className="text-band-ink">
+                  {accreditationList(school.accreditations, locale)}
+                </span>
+              </p>
             )}
           </div>
 
-          <div className="border-border-subtle bg-surface-muted rounded-token-lg shrink-0 border p-5 md:min-w-[220px]">
-            <span className="text-ink-muted block text-sm">
-              {isAr ? "الرسوم تبدأ من" : "Tuition from"}
-            </span>
-            {/*
-              One line per currency, from the service. This deliberately does
-              NOT reduce over `courses` to find a single cheapest price: that
-              comparison runs across currencies, and whichever currency loses
-              it disappears from the page.
-            */}
-            <PriceList prices={school.prices} locale={locale} />
-            <span className="text-ink-muted mt-2 block text-sm">
-              {isAr
-                ? arabicCount(school.courses.length, ARABIC_NOUNS.course)
-                : `${school.courses.length} ${school.courses.length === 1 ? "course" : "courses"} available`}
-            </span>
-          </div>
+          {save && (
+            <div className="shrink-0">
+              <SaveSchoolButton
+                schoolId={school.id}
+                schoolName={school.name}
+                signedIn={save.signedIn}
+                initiallySaved={save.saved}
+                shortlistItemIds={save.itemIds}
+                returnTo={save.returnTo}
+                locale={locale}
+                onBand
+              />
+            </div>
+          )}
         </div>
-      </div>
+
+        {facts.length > 0 && (
+          <div className="border-band-line mt-6 border-t pt-6">
+            <FactList
+              items={facts}
+              tone="band"
+              columns={facts.length >= 5 ? 5 : facts.length === 4 ? 4 : 3}
+            />
+          </div>
+        )}
+      </Container>
     </header>
   );
 }

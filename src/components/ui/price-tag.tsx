@@ -52,6 +52,7 @@ export function PriceTag({
   locale,
   unit,
   from = false,
+  tone = "default",
   className,
 }: {
   amountMinor: number | null | undefined;
@@ -59,6 +60,8 @@ export function PriceTag({
   locale: Locale;
   unit?: PriceTagUnit;
   from?: boolean;
+  /** `band` is for a price on an ink band. */
+  tone?: "default" | "band";
   className?: string;
 }) {
   const copy = COPY[locale];
@@ -66,22 +69,19 @@ export function PriceTag({
   // formatMoney's unavailable text is the same for every reason it has no
   // price, so comparing with a fully missing price is the whole test.
   const available = text !== formatMoney(null, null, locale);
+  const band = tone === "band";
+  const main = band ? "text-band-ink" : "text-ink";
+  const muted = band ? "text-band-muted" : "text-ink-muted";
 
   if (!available) {
-    return (
-      <span className={cn("text-ink-muted tabular-nums", className)}>
-        {text}
-      </span>
-    );
+    return <span className={cn(muted, "tabular-nums", className)}>{text}</span>;
   }
 
   return (
-    <span className={cn("text-ink tabular-nums", className)}>
-      {from && <span className="text-ink-muted text-sm">{copy.from} </span>}
+    <span className={cn(main, "tabular-nums", className)}>
+      {from && <span className={cn(muted, "text-sm")}>{copy.from} </span>}
       <span className="font-semibold">{text}</span>
-      {unit && (
-        <span className="text-ink-muted text-sm"> {copy.per[unit]}</span>
-      )}
+      {unit && <span className={cn(muted, "text-sm")}> {copy.per[unit]}</span>}
     </span>
   );
 }

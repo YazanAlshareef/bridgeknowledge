@@ -26,21 +26,37 @@ import { cn } from "@/lib/cn";
 export function StickyActionBar({
   children,
   mobileOnly = true,
+  hideFrom = "sm",
   fixed = true,
   className,
 }: {
   children: ReactNode;
   mobileOnly?: boolean;
+  /**
+   * Where a `mobileOnly` bar gives way to the in-page action: `sm` (640px,
+   * the default) or `lg` (1024px), for a page whose action only sits beside
+   * the content from `lg`, so a tablet keeps the bar. The room it reserves
+   * ends at the same width.
+   */
+  hideFrom?: "sm" | "lg";
   fixed?: boolean;
   className?: string;
 }) {
   return (
     <div
-      data-action-bar={fixed ? (mobileOnly ? "phone" : "always") : undefined}
+      data-action-bar={
+        fixed
+          ? mobileOnly
+            ? hideFrom === "lg"
+              ? "tablet"
+              : "phone"
+            : "always"
+          : undefined
+      }
       className={cn(
         "border-line bg-surface border-t pb-[env(safe-area-inset-bottom)]",
         fixed && "fixed inset-x-0 bottom-0 z-30",
-        mobileOnly && "sm:hidden",
+        mobileOnly && (hideFrom === "lg" ? "lg:hidden" : "sm:hidden"),
         className,
       )}
     >
