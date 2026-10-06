@@ -155,8 +155,9 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
 - **W5, follow-ups:**
   - AnchorTabs now lines up with the page gutter (`contained`); an overflow cue
     (a fade at the scrolling edge on a phone) is still open.
-  - `CourseCard` takes a `courseHref`; W6 passes the course page there and the
-    card then shows "View course" as its primary action, with "Select" beside it.
+  - `CourseCard` takes a `courseHref`; W6 passes the course page there (done:
+    "View course" is the card's secondary action and the "Select" controls and
+    the school-page application panel are gone).
   - `SchoolDetailResult` now carries `courseTypes`, `lessonsPerWeek`,
     `minEntryLevel`, `ageRange` and `weeks` (null when no published course),
     built by the same query as the search result. It is a second statement run
@@ -180,6 +181,77 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     `school-page.spec.ts` drives.
   - A school with only a cover photograph shows it as a one-photo gallery
     (unit-tested); no seeded school has one.
+- **W6, follow-ups:**
+  - `ApplicationService.create` already accepts an optional `intendedStartDate`
+    (stored as `applications.intended_start_date`), so a start-date picker on
+    the course page is a small follow-up; W6 deliberately shows none.
+  - Contract change: `durationWeeks` is required for a per-week course and must
+    lie inside the course's `minWeeks..maxWeeks` (422 `validation_failed`
+    otherwise). Documented in `docs/ARCHITECTURE.md`. A native client that
+    omitted the weeks must now send them.
+  - `otherCourses` on the course endpoint is now whole `CourseSummary` objects.
+  - **Needs a native Arabic reader**, the new strings in `course-copy.ts` (the
+    page, the quote and the apply card: "قدّم على هذه الدورة", "عرض السعر",
+    "الرسوم الدراسية", "سعر الدورة كاملة", "رسوم التسجيل، تُدفع مرة وحدة",
+    "الإجمالي لمدة …", "السكن، غير داخل في هذا العرض", "يُدفع للمعهد، وما ينضاف
+    على الإجمالي.", "مدد شائعة", "اكتب عدد أسابيع صحيح، من … إلى …", "سجّل
+    دخولك للتقديم", "قدّم", "… إجمالي · …", "اختر عدد الأسابيع", "غير معلنة",
+    "تُدفع مرة وحدة", "شوف خيارات السكن اللي يعرضها المعهد", "دورات ثانية في
+    هذا المعهد") and in `school-copy.ts` ("اختر دورة", the "ChooseCourse" lead,
+    and the Arabic message for a rejected duration, `errors.weeksRange`).
+  - A native modal `<dialog>` lets Tab move past its last control to the
+    browser's own chrome and come back; the page behind is inert, which is what
+    the sheet e2e asserts. A strict wrap-around would be a change to
+    `use-modal-dialog.ts` (W0), not done here.
+  - (Superseded in round two) The apply card is no longer sticky and has no
+    inner scroll; e2e proves Start is reachable at 1280x720, 1366x768 and
+    1440x900 with a stay chosen and after a 409.
+- **W6 review fix pass, follow-ups:**
+  - Database: add `CHECK (price_unit in ('per_week','per_course'))` on
+    `courses` as `NOT VALID`, then `VALIDATE` it, after a production audit of
+    `courses.price_unit` (a failing migration would break the deploy, so it was
+    not added with the code that now treats such a row as a 500).
+  - (BE-M7) CHECKs on `applications`: `quoted_total_minor >= 0`, and
+    `quoted_total_minor` and `quoted_currency` both null or both set.
+  - (BE-M9) Move the linked-students filter out of `src/lib/linked-students.ts`
+    into `ApplicationService.applicableStudents` and a `/api/v1` route, so a
+    native app gets the same "who can I apply for" list (fits W7b).
+  - (UI M9) Desktop without JavaScript: the card's sign-in link keeps the
+    defaults it was drawn with, not what was typed. A GET form to `/login` with
+    a hidden `next` would carry them; not done.
+  - (UI M11) A signed-in visitor's phone bar, and the room it reserves, arrive
+    after hydration (its button needs a script), so the footer shifts a beat
+    late. Reserving the room in CSS for a signed-in viewer would avoid it.
+  - The nav label "في هذه الصفحة" on the school page (W5) still uses the formal
+    demonstrative; the Gulf register elsewhere says "هذي".
+  - **Arabic strings changed in this pass, for the native read:** the register
+    ("هذي الدورة" for "هذه") in the apply card heading, the sheet title and the
+    fixed-length line; the apply action is now one term ("قدّم" on the bar and
+    sheet, "قدّم طلبك" on the button, replacing "بدء الطلب"); the bar total
+    now reads "الإجمالي UK£ 540.00 · أسبوعان"; `weeksRange` ("مدة هذي الدورة من 2
+    إلى 4 أسابيع. اختر مدة ضمن هذا النطاق." with the right noun form for the
+    maximum); and the new "الإجمالي كبير وما نقدر نسجّله. اختر عدد أسابيع أقل.",
+    "تغيّر السعر من وقت ما فتحت الصفحة. الإجمالي الجديد ظاهر قدامك، راجعه وقدّم
+    مرة ثانية." and "ما نقدر نعرض سعر لهذي الدورة حاليًا. اختر دورة ثانية.".
+    The unused "عرض السعر" heading was removed.
+- **W6 round two, follow-ups:**
+  - Fine-pointer target sizes: the sheet's Close button and the `FilterChip`
+    weeks presets are 36px under a mouse (44px under a coarse pointer). That is
+    the design system's own `sm` rule (36px mouse, 44px touch, WCAG 2.2 AA asks
+    24px), not a W6 choice, so it is not changed here; revisit for all `sm`
+    controls in W9 if a narrow desktop window should get the touch size.
+  - Desktop without JavaScript: the weeks field and chips still draw and cannot
+    be used (Start is disabled; the sign-in link keeps its drawn defaults).
+    Dimming them before hydration would flash on every normal load; a GET form
+    to `/login` with a hidden `next` would carry the defaults. Not done.
+  - The phone sheet at 375x667 with an error showing leaves the body about
+    200px; the total and the button stay in view (e2e), so it is left.
+  - Arabic: the oblique dual ("أسبوعين", "معهدين") after a preposition or as an
+    object is now `arabicCount(..., { oblique: true })`. Strings changed for the
+    native read: "الإجمالي لمدة أسبوعين", "اكتب أسبوعين أو أكثر.", "اكتب
+    أسبوعين.", "من 1 إلى أسبوعين" (the range hints and the filter chip, and
+    "حتى أسبوعين"), "عشان تشوف معهدين", and the new "اختر عدد أسابيع ضمن المدة
+    اللي فوق عشان يظهر الإجمالي.".
 - **W9:** stronger selected-segment cue in SegmentedControl; `Menu` flip logic
   should test that the other edge fits and re-measure on resize; split the toast
   live text from its dismiss button and cap stacked danger toasts; e2e Tab-stop

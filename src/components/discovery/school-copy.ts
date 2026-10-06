@@ -50,8 +50,6 @@ export interface SchoolCopy {
     level: string;
     ages: string;
     enrolmentFee: (amount: string) => string;
-    select: string;
-    selectNamed: (name: string) => string;
     view: string;
   };
   accommodation: {
@@ -60,33 +58,27 @@ export interface SchoolCopy {
     note: string;
     femaleOnly: string;
     maleOnly: string;
-    select: string;
-    selectNamed: (name: string) => string;
   };
   about: {
     heading: string;
     website: string;
   };
   apply: {
-    heading: string;
-    lead: string;
     applyingFor: string;
     myself: string;
-    course: string;
-    duration: string;
     durationHint: (min: number, max: number | null) => string;
     accommodation: string;
     noAccommodation: string;
     accommodationHint: string;
-    chooseCourse: string;
-    courseRequired: string;
-    durationNeedsCourse: string;
     start: string;
     starting: string;
-    signInToStart: string;
     priceLocked: string;
     otherRole: string;
     agentNoStudents: string;
+  };
+  choose: {
+    heading: string;
+    lead: string;
   };
   errors: {
     generic: string;
@@ -98,11 +90,18 @@ export interface SchoolCopy {
     validation: string;
     rateLimited: string;
     notFound: string;
+    /** A rejected duration, naming the weeks the course allows (`max` null: no limit). */
+    weeksRange: (min: number, max: number | null) => string;
+    /** The chosen weeks would make a total too large to record. */
+    tooLarge: string;
+    /** The price moved since the page loaded; the new total is on screen. */
+    priceChanged: string;
   };
   bar: {
     /** Followed by the currencies, as an isolated run. */
     pricesIn: string;
-    start: string;
+    /** The one action: on to the courses, where each has its own page. */
+    choose: string;
   };
   disclaimer: string;
 }
@@ -149,8 +148,6 @@ const EN: SchoolCopy = {
     level: "Minimum level",
     ages: "Ages",
     enrolmentFee: (amount) => `Enrolment fee ${amount}, once`,
-    select: "Select course",
-    selectNamed: (name) => `Select course: ${name}`,
     view: "View course",
   },
   accommodation: {
@@ -159,20 +156,14 @@ const EN: SchoolCopy = {
     note: "Paid to the school; not included in a course quote.",
     femaleOnly: "Female students only",
     maleOnly: "Male students only",
-    select: "Select accommodation",
-    selectNamed: (name) => `Select accommodation: ${name}`,
   },
   about: {
     heading: "About the school",
     website: "School website",
   },
   apply: {
-    heading: "Start an application",
-    lead: "Choose a course and the number of weeks. You can change both after you start.",
     applyingFor: "Applying for",
     myself: "Myself",
-    course: "Course",
-    duration: "Duration (weeks)",
     durationHint: (min, max) =>
       max === null
         ? `${min} ${min === 1 ? "week" : "weeks"} or more`
@@ -182,12 +173,8 @@ const EN: SchoolCopy = {
     accommodation: "Accommodation (optional)",
     noAccommodation: "No accommodation for now",
     accommodationHint: "Paid to the school; not included in a course quote.",
-    chooseCourse: "Choose a course",
-    courseRequired: "Choose a course to start an application.",
-    durationNeedsCourse: "Choose a course first.",
     start: "Start application",
     starting: "Starting…",
-    signInToStart: "Sign in to start",
     priceLocked:
       "The price shown is locked in at the moment you submit. A later catalogue change never alters it.",
     otherRole:
@@ -207,10 +194,23 @@ const EN: SchoolCopy = {
     rateLimited: "Too many attempts. Wait a moment and try again.",
     notFound:
       "That course or accommodation is no longer listed. Reload the page.",
+    weeksRange: (min, max) =>
+      max === null
+        ? `This course runs ${min} ${min === 1 ? "week" : "weeks"} or more. Choose a length that fits.`
+        : min === max
+          ? `This course runs ${min} ${min === 1 ? "week" : "weeks"}. Choose that length.`
+          : `This course runs ${min} to ${max} weeks. Choose a length in that range.`,
+    tooLarge: "That total is too large to record. Choose fewer weeks.",
+    priceChanged:
+      "The price has changed since you opened this page. The new total is shown. Check it, then apply again.",
+  },
+  choose: {
+    heading: "Choose a course",
+    lead: "Each course has its own page, with the price for the weeks you choose and the way to apply.",
   },
   bar: {
     pricesIn: "Prices in",
-    start: "Start application",
+    choose: "Choose a course",
   },
   disclaimer:
     "Prices and course details are supplied by the school and may change. Bridge Knowledge is an independent platform: it does not verify accreditation claims, and it does not issue visas or government approvals.",
@@ -266,8 +266,6 @@ const AR: SchoolCopy = {
     level: "أقل مستوى",
     ages: "الأعمار",
     enrolmentFee: (amount) => `رسوم التسجيل ${amount}، مرة وحدة`,
-    select: "اختر الدورة",
-    selectNamed: (name) => `اختر الدورة: ${name}`,
     view: "شوف الدورة",
   },
   accommodation: {
@@ -283,35 +281,25 @@ const AR: SchoolCopy = {
     note: "يُدفع للمعهد، وما يدخل في عرض سعر الدورة.",
     femaleOnly: "للطالبات فقط",
     maleOnly: "للطلاب فقط",
-    select: "اختر السكن",
-    selectNamed: (name) => `اختر السكن: ${name}`,
   },
   about: {
     heading: "عن المعهد",
     website: "موقع المعهد",
   },
   apply: {
-    heading: "ابدأ طلبك",
-    lead: "اختر الدورة وعدد الأسابيع. تقدر تغيّرهما بعد ما تبدأ.",
     applyingFor: "التقديم عن",
     myself: "نفسي",
-    course: "الدورة",
-    duration: "المدة (أسابيع)",
     durationHint: (min, max) =>
       max === null
         ? `${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر`
         : min === max
           ? arabicCount(min, ARABIC_NOUNS.week)
-          : `من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week)}`,
+          : `من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week, { oblique: true })}`,
     accommodation: "السكن (اختياري)",
     noAccommodation: "بدون سكن الآن",
     accommodationHint: "يُدفع للمعهد، وما يدخل في عرض سعر الدورة.",
-    chooseCourse: "اختر دورة",
-    courseRequired: "اختر دورة عشان تبدأ الطلب.",
-    durationNeedsCourse: "اختر الدورة أول.",
-    start: "بدء الطلب",
+    start: "قدّم طلبك",
     starting: "جاري الإرسال…",
-    signInToStart: "سجّل الدخول للبدء",
     priceLocked:
       "السعر اللي تشوفه ينحفظ وقت تقديم طلبك، وأي تغيير بعدها في الأسعار ما يأثر عليه.",
     otherRole:
@@ -328,10 +316,23 @@ const AR: SchoolCopy = {
     validation: "راجع الدورة وعدد الأسابيع وجرّب مرة ثانية.",
     rateLimited: "محاولات كثيرة. انتظر شوي وجرّب مرة ثانية.",
     notFound: "هذي الدورة أو السكن ما عاد معروض. حدّث الصفحة.",
+    weeksRange: (min, max) =>
+      max === null
+        ? `مدة هذي الدورة ${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر. اختر مدة مناسبة.`
+        : min === max
+          ? `مدة هذي الدورة ${arabicCount(min, ARABIC_NOUNS.week)}. اختر هذي المدة.`
+          : `مدة هذي الدورة من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week, { oblique: true })}. اختر مدة ضمن هذا النطاق.`,
+    tooLarge: "الإجمالي كبير وما نقدر نسجّله. اختر عدد أسابيع أقل.",
+    priceChanged:
+      "تغيّر السعر من وقت ما فتحت الصفحة. الإجمالي الجديد ظاهر قدامك، راجعه وقدّم مرة ثانية.",
+  },
+  choose: {
+    heading: "اختر دورة",
+    lead: "لكل دورة صفحتها، فيها السعر حسب عدد الأسابيع اللي تختارها، ومنها تقدّم.",
   },
   bar: {
     pricesIn: "الأسعار بعملة",
-    start: "بدء الطلب",
+    choose: "اختر دورة",
   },
   disclaimer:
     "الأسعار وتفاصيل الدورات يقدّمها المعهد نفسه وممكن تتغير. بريدج نولدج منصة مستقلة: ما تتحقق من الاعتمادات، وما تصدر تأشيرات ولا موافقات حكومية.",
@@ -350,10 +351,18 @@ export const SCHOOL_COPY: Record<Locale, SchoolCopy> = { en: EN, ar: AR };
  */
 export function applicationErrorMessage(
   locale: Locale,
-  error: { code?: unknown; message?: unknown } | null | undefined,
+  error:
+    { code?: unknown; message?: unknown; details?: unknown } | null | undefined,
 ): string {
   const copy = SCHOOL_COPY[locale].errors;
   const code = typeof error?.code === "string" ? error.code : null;
+  const details = isRecord(error?.details) ? error.details : null;
+  const reason = typeof details?.reason === "string" ? details.reason : null;
+
+  // The server's English is the most helpful thing to say in English for the
+  // ones a person can act on; in Arabic, and for anything that says nothing
+  // useful ("Internal error"), the message is chosen from the CODE and the
+  // REASON, which are stable and carry no text.
   const specific =
     locale === "en" &&
     (code === "forbidden" || code === "validation_failed") &&
@@ -368,8 +377,23 @@ export function applicationErrorMessage(
       return copy.unauthenticated;
     case "forbidden":
       return copy.forbidden;
-    case "validation_failed":
+    case "validation_failed": {
+      // Only a weeks problem is described as one, with the course's own limits
+      // from the server. An over-large total, a malformed request, or a
+      // reason this page does not know each get their own sentence.
+      if (reason === "weeks_out_of_range" || reason === "weeks_required") {
+        const min = details?.minWeeks;
+        const max = details?.maxWeeks;
+        if (typeof min === "number") {
+          return copy.weeksRange(min, typeof max === "number" ? max : null);
+        }
+        return copy.validation;
+      }
+      if (reason === "overflow") return copy.tooLarge;
       return copy.validation;
+    }
+    case "conflict":
+      return reason === "quote_changed" ? copy.priceChanged : copy.generic;
     case "rate_limited":
       return copy.rateLimited;
     case "not_found":
@@ -378,3 +402,6 @@ export function applicationErrorMessage(
       return copy.generic;
   }
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);

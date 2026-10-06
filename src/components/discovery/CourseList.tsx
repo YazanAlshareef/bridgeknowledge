@@ -9,9 +9,7 @@ import { groupCourses } from "./school-sections";
 export interface CourseListProps {
   courses: CourseSummary[];
   locale?: Locale;
-  /** Offer "Select" on each card. Needs an `ApplySelectionProvider`. */
-  selectable?: boolean;
-  /** Where a course's own page is, once it has one (W6). */
+  /** Where a course's own page is. */
   courseHref?: (course: CourseSummary) => string | undefined;
 }
 
@@ -24,7 +22,6 @@ export interface CourseListProps {
 export function CourseList({
   courses,
   locale = "en",
-  selectable = false,
   courseHref,
 }: CourseListProps) {
   const copy = SCHOOL_COPY[locale].courses;
@@ -61,7 +58,6 @@ export function CourseList({
                 <CourseCard
                   course={course}
                   locale={locale}
-                  selectable={selectable}
                   courseHref={courseHref?.(course)}
                   headingLevel={group.type === null ? 3 : 4}
                   showType={group.type === null}

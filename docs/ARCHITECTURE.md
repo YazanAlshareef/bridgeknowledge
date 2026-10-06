@@ -67,7 +67,7 @@ UI module. Breaking it fails CI.
 │                                                              │
 │   services/   Business operations. First arg is always Actor.│
 │   auth/       Actor type + authorisation predicates.         │
-│   domain/     Enums, state machines. Pure, no I/O.           │
+│   domain/     Enums, state machines, the quote. Pure, no I/O.│
 │   db/         Drizzle schema + connection.                   │
 │   http/       AppError -> status code. Only status-code file.│
 └──────────────────────────┬──────────────────────────────────┘
@@ -112,8 +112,23 @@ a credential.
   Tailwind via `@theme inline`. Components reference tokens
   (`bg-surface`, `text-ink-muted`), never raw hex values.
 - Reusable primitives live in `src/components/ui/`.
-- No webfont is loaded. The system font stack includes Arabic fallbacks, and
-  the build does not depend on a network fetch.
+- IBM Plex Sans and Plex Sans Arabic are self-hosted through `@fontsource`
+  (D-0030); the build does not depend on a network fetch.
+- A school's page (`/schools/[slug]`) lists courses and links each to its own
+  page. The application is started on the course page,
+  `/schools/[slug]/courses/[courseSlug]` (W6): a server component that reads
+  `SchoolSearchService.getCourse`, answers `notFound()` (a real 404) for an
+  unknown school, an unknown or unpublished course, or a slug that belongs to a
+  different school, and mounts the client `CourseApply` (the sticky card from
+  `lg`, a bar and a bottom sheet below it). Only the weeks, the accommodation
+  and `apply=1` are carried through signing in, as query parameters
+  (`weeks`, `accommodation`, `apply=1`; `courseApplyReturnPath`), and the page
+  validates them against the course on the way back: weeks outside the
+  course's limits and an accommodation that is not the school's are dropped.
+  "Applying for" is NOT carried: after signing in it starts on its default
+  (the visitor themselves, or an agent's first linked student), and a visitor
+  who was signed out cannot have chosen one. Without JavaScript the sign-in
+  link keeps the defaults it was drawn with, not what was typed.
 - Arabic and right-to-left (D-0019): the root layout sets `<html lang dir>`
   from a `bk_locale` cookie. Translated pages take a `locale` prop and keep
   copy in a typed `Record<Locale, …>`; untranslated pages mark their own
@@ -196,7 +211,67 @@ Anonymous access is allowed; only published records are ever returned.
   its school, the school's published accommodation and the school's other
   published courses (`{ course, school, accommodations, otherCourses }`). 404
   when the school or course is unpublished or the course belongs to another
-  school.
+  school. Each entry of `otherCourses` is a whole `CourseSummary` (the same
+  fields as `course`; it used to be a six-field stub, so this is additive), so a
+  client can draw a sibling as a card with its facts and price.
+- `POST /api/v1/applications` — starts an application for a course
+  (`courseId`, optional `durationWeeks`, `accommodationId`, `studentUserId`,
+  `intendedStartDate`, `expectedTotalMinor`, `expectedCurrency`). No price is
+  ever sent: the service computes the quote from the course row.
+  **Contract (W6):**
+  - `durationWeeks` must be a JSON number (not a string, array or boolean:
+    `"4"`, `"1e1"`, `[4]` and `true` are 422), a whole number inside the
+    course's own `minWeeks..maxWeeks` (`maxWeeks` null is open-ended, so a long
+    stay past 520 weeks is allowed while the total fits), and never more than
+    2,147,483,647 (`MAX_WEEKS`, the largest `applications.duration_weeks` integer
+    holds; beyond it is `422 weeks_out_of_range`, not a database 500), and is REQUIRED when
+    the course is priced per week. Before W6 an omitted duration on a per-week
+    course was accepted and quoted as one week, and any number from 1 to 520
+    was accepted; a client that relied on either must now send the weeks.
+  - A refused quote is `422 validation_failed` whose `error.details` is
+    `{ reason, minWeeks, maxWeeks }`, `reason` being `weeks_required`,
+    `weeks_out_of_range`, `weeks_not_integer`, `amount_invalid` or `overflow`
+    (the total would not fit the `quoted_total_minor` integer column). A body
+    that does not fit the schema has `details: { reason: "invalid_request" }`.
+    Nothing is created. A client words the message from `reason` in its own
+    language; `message` is English.
+  - **Confirming what was shown.** `expectedTotalMinor` and `expectedCurrency`
+    (both or neither; one alone is a 422) are the total and currency the person
+    saw. The course is read `FOR SHARE` inside the creating transaction, so the
+    quote is of the row as it is when the application is inserted. If the
+    server's total or currency differs from the expected pair the answer is
+    `409 conflict` with `details: { reason: "quote_changed", quote, course }`
+    (the fresh `Quote`, and the course's price fields and week limits) and
+    nothing is created; the client shows the new quote and asks again with the
+    new figures. Omitted, the server quotes and stores whatever the price is
+    now, so a native app or an older page behaves as before. They are a
+    confirmation only: the server never uses them as a price.
+  - **A course that cannot be quoted** (a `price_unit` that is not `per_week` or
+    `per_course`, which the schema allows today, or week limits that are not
+    usable) is a catalogue data fault, so `create` answers `500 internal` with a
+    generic message and creates nothing, rather than a 422 the caller could
+    never fix. `withErrorHandling` logs every `internal` AppError, cause
+    included, to the server log (never to the client), so the fault is seen.
+  - **Order of refusals.** Who may apply (the parent's ACTIVE guardianship, the
+    agent's ACTIVE link) is settled before anything is said about weeks or
+    price, so an unlinked agent or a revoked parent gets 403, never a
+    `quote_changed` 409. `expectedCurrency` is compared case-insensitively. The course page offers no application for such a course.
+    Follow-up (TASKS): a `NOT VALID` CHECK on `courses.price_unit` once a
+    production row audit shows nothing needs it.
+
+### The quote
+
+`src/server/domain/quote.ts` holds `computeQuote({ priceAmountMinor,
+priceCurrency, priceUnit, enrolmentFeeMinor, weeks, minWeeks, maxWeeks })`:
+per-week tuition is `price x weeks`, a per-course price is itself, and the
+one-off enrolment fee is added once. It is pure integer arithmetic on minor
+units (every input and every product is checked to be a safe integer and to fit
+the column; a float or an overflow throws a typed `QuoteError`), never converts
+currency, and never includes accommodation, which is paid to the school.
+`ApplicationService.create` stores its result, and the course page imports the
+same function to show the total while a family chooses weeks, so the figure on
+screen is the figure stored (`tests/integration/application-quote.test.ts`
+asserts it for each price unit and for KWD and JPY).
 
 Each search result also carries a summary derived from the school's PUBLISHED
 courses (one grouped query per page, never a join on the main query). They

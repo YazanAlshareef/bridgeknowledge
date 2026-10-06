@@ -6,7 +6,6 @@ import { cn } from "@/lib/cn";
 import { direction, type Locale } from "@/lib/locale";
 import type { AccommodationSummary } from "@/server/services/school-search.types";
 
-import { SelectAccommodationButton } from "./apply-selection";
 import { accommodationTypeLabel } from "./catalog-labels";
 import { priceTagUnit } from "./price-list";
 import { SCHOOL_COPY } from "./school-copy";
@@ -14,8 +13,6 @@ import { SCHOOL_COPY } from "./school-copy";
 export interface AccommodationListProps {
   accommodations: AccommodationSummary[];
   locale?: Locale;
-  /** Offer "Select" on each card. Needs an `ApplySelectionProvider`. */
-  selectable?: boolean;
 }
 
 /**
@@ -29,11 +26,9 @@ export interface AccommodationListProps {
 export function AccommodationCard({
   accommodation,
   locale = "en",
-  selectable = false,
 }: {
   accommodation: AccommodationSummary;
   locale?: Locale;
-  selectable?: boolean;
 }) {
   const isAr = locale === "ar";
   const copy = SCHOOL_COPY[locale].accommodation;
@@ -45,7 +40,6 @@ export function AccommodationCard({
       lang={locale}
       className={cn(
         "flex min-w-0 flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between",
-        "has-[button[aria-pressed=true]]:border-accent",
       )}
     >
       <div className="min-w-0 flex-1">
@@ -76,13 +70,6 @@ export function AccommodationCard({
             className="text-xl"
           />
         </p>
-        {selectable && (
-          <SelectAccommodationButton
-            id={accommodation.id}
-            label={copy.select}
-            ariaLabel={copy.selectNamed(accommodation.name)}
-          />
-        )}
       </div>
     </Card>
   );
@@ -95,7 +82,6 @@ export function AccommodationCard({
 export function AccommodationList({
   accommodations,
   locale = "en",
-  selectable = false,
 }: AccommodationListProps) {
   return (
     <ul
@@ -105,11 +91,7 @@ export function AccommodationList({
     >
       {accommodations.map((accommodation) => (
         <li key={accommodation.id} className="min-w-0">
-          <AccommodationCard
-            accommodation={accommodation}
-            locale={locale}
-            selectable={selectable}
-          />
+          <AccommodationCard accommodation={accommodation} locale={locale} />
         </li>
       ))}
     </ul>

@@ -120,6 +120,10 @@ child is recorded, not substituted), `parent_user_id`,
 
 `quoted_total_minor` / `quoted_currency` capture the price **at submission**,
 so a later catalogue edit cannot silently change what the family was quoted.
+The figure is `computeQuote` (`src/server/domain/quote.ts`): per-week tuition
+for the weeks chosen (which must lie in the course's `min_weeks..max_weeks`) or
+the per-course price, plus the one-off enrolment fee. Accommodation is not in
+it.
 
 `current_stage` tracks the nine-stage journey independently of `status`.
 

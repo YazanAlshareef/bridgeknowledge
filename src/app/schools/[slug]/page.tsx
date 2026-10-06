@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 
 import { AccommodationList } from "@/components/discovery/AccommodationList";
-import { ApplySelectionProvider } from "@/components/discovery/apply-selection";
+import { ChooseCourse } from "@/components/discovery/ChooseCourse";
 import { CourseList } from "@/components/discovery/CourseList";
 import { SchoolDetailHeader } from "@/components/discovery/SchoolDetailHeader";
 import {
@@ -12,16 +12,15 @@ import {
   SchoolActionBar,
 } from "@/components/discovery/SchoolPageSections";
 import { SchoolGallery } from "@/components/discovery/SchoolGallery";
+import { courseHref } from "@/components/discovery/course-page";
 import { SCHOOL_COPY } from "@/components/discovery/school-copy";
 import { localisedName } from "@/components/discovery/school-facts";
 import { SchoolSection } from "@/components/discovery/school-section";
 import {
   galleryImages,
-  parseApplyChoice,
   safeAssetUrl,
   schoolSections,
 } from "@/components/discovery/school-sections";
-import { StartApplicationPanel } from "@/components/discovery/StartApplicationPanel";
 import { CityCard } from "@/components/ui/city-card";
 import { Container } from "@/components/ui/container";
 import { Icon } from "@/components/ui/icon";
@@ -32,8 +31,6 @@ import { anonymousActor } from "@/server/auth/context";
 import { AppError } from "@/server/errors";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
-import { AgentLinksService } from "@/server/services/agent-links.service";
-import { GuardianshipService } from "@/server/services/guardianship.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
 /** Reads a live database on every request, so it must not be prerendered. */
@@ -41,14 +38,11 @@ export const dynamic = "force-dynamic";
 
 const schoolSearch = new SchoolSearchService();
 const shortlistService = new ShortlistService();
-const guardianships = new GuardianshipService();
-const agentLinks = new AgentLinksService();
 
 // Props are typed explicitly rather than via Next's generated `PageProps`, so
 // `tsc --noEmit` does not require a prior build to succeed.
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 /**
@@ -126,57 +120,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function SchoolDetailPage({
-  params,
-  searchParams,
-}: Props) {
+export default async function SchoolDetailPage({ params }: Props) {
   const { slug } = await params;
   const school = await loadSchool(slug);
-  // The choice carried back from signing in, checked against this school.
-  const choice = parseApplyChoice(await searchParams, school);
   const [actor, locale] = await Promise.all([currentActor(), currentLocale()]);
   const copy = SCHOOL_COPY[locale];
   const signedIn = actor.kind === "user";
 
   // Only a signed-in visitor's own shortlist is ever read here — never
   // another user's, and never for an anonymous actor.
-  // A parent may apply for a child they are linked to (D-0023), an agent
-  // for a student who accepted it (D-0026). Active links only.
-  const linkedStudents =
-    actor.kind === "user" && actor.role === "parent"
-      ? (await guardianships.listForActor(actor))
-          .filter(
-            (link) => link.viewerIs === "guardian" && link.status === "active",
-          )
-          .flatMap((link) =>
-            // Active links always carry the id; the guard is for the type.
-            link.otherParty.userId
-              ? [
-                  {
-                    id: link.otherParty.userId,
-                    name: link.otherParty.name ?? link.otherParty.email,
-                  },
-                ]
-              : [],
-          )
-      : actor.kind === "user" && actor.role === "agent"
-        ? (await agentLinks.listForActor(actor))
-            .filter(
-              (link) => link.viewerIs === "agent" && link.status === "active",
-            )
-            .flatMap((link) =>
-              // Active links always carry the id; the guard is for the type.
-              link.otherParty.userId
-                ? [
-                    {
-                      id: link.otherParty.userId,
-                      name: link.otherParty.name ?? link.otherParty.email,
-                    },
-                  ]
-                : [],
-            )
-        : [];
-
   // Every row for this school (saved once for itself and once for a course is
   // two), so removing it removes them all.
   const savedItemIds = signedIn
@@ -188,22 +140,6 @@ export default async function SchoolDetailPage({
   const sections = schoolSections(school);
   const images = galleryImages(school);
   const hasCourses = school.courses.length > 0;
-  const viewer =
-    actor.kind !== "user"
-      ? "anonymous"
-      : actor.role === "student" || actor.role === "parent"
-        ? "applicant"
-        : actor.role === "agent"
-          ? "agent"
-          : "other";
-  // Whether there is anything to apply WITH from here: not a school account,
-  // and not an agent with nobody to apply for. Only then are Select buttons
-  // and the phone bar's action offered.
-  const canApply =
-    hasCourses &&
-    (viewer === "anonymous" ||
-      viewer === "applicant" ||
-      (viewer === "agent" && linkedStudents.length > 0));
   const cityName = localisedName(
     locale,
     school.city.nameEn,
@@ -235,90 +171,86 @@ export default async function SchoolDetailPage({
         contained
       />
 
-      <ApplySelectionProvider initial={choice}>
-        <Container className="grid gap-10 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-          <div className="min-w-0 space-y-12 sm:space-y-14">
-            {images.length > 0 ? (
-              <section id="photos" aria-labelledby="photos-heading">
-                <h2 id="photos-heading" className="sr-only">
-                  {copy.gallery.heading}
-                </h2>
-                <SchoolGallery images={images} locale={locale} />
-              </section>
-            ) : (
-              // No photograph yet: a labelled drawing of the city, never a
-              // grey placeholder box (D-0030).
-              <CityCard
-                variant="banner"
-                cityName={cityName ?? school.name}
-                countryName={countryName ?? ""}
+      <Container className="grid gap-10 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div className="min-w-0 space-y-12 sm:space-y-14">
+          {images.length > 0 ? (
+            <section id="photos" aria-labelledby="photos-heading">
+              <h2 id="photos-heading" className="sr-only">
+                {copy.gallery.heading}
+              </h2>
+              <SchoolGallery images={images} locale={locale} />
+            </section>
+          ) : (
+            // No photograph yet: a labelled drawing of the city, never a
+            // grey placeholder box (D-0030).
+            <CityCard
+              variant="banner"
+              cityName={cityName ?? school.name}
+              countryName={countryName ?? ""}
+              locale={locale}
+              seed={school.city.slug}
+            />
+          )}
+
+          <SchoolSection id="overview" title={copy.overview.heading}>
+            <OverviewContent school={school} locale={locale} />
+          </SchoolSection>
+
+          {sections.includes("courses") && (
+            <SchoolSection
+              id="courses"
+              title={copy.courses.heading}
+              meta={copy.courses.count(school.courses.length)}
+            >
+              <CourseList
+                courses={school.courses}
                 locale={locale}
-                seed={school.city.slug}
+                courseHref={(course) => courseHref(school.slug, course.slug)}
               />
-            )}
-
-            <SchoolSection id="overview" title={copy.overview.heading}>
-              <OverviewContent school={school} locale={locale} />
             </SchoolSection>
+          )}
 
-            {sections.includes("courses") && (
-              <SchoolSection
-                id="courses"
-                title={copy.courses.heading}
-                meta={copy.courses.count(school.courses.length)}
-              >
-                <CourseList
-                  courses={school.courses}
-                  locale={locale}
-                  selectable={canApply}
+          {sections.includes("accommodation") && (
+            <SchoolSection
+              id="accommodation"
+              title={copy.accommodation.heading}
+              meta={copy.accommodation.count(school.accommodations.length)}
+            >
+              <p className="bg-surface-sunken text-ink rounded-control flex items-start gap-2 p-3 text-sm">
+                <Icon
+                  name="info"
+                  size={18}
+                  className="text-ink-muted mt-0.5 shrink-0"
                 />
-              </SchoolSection>
-            )}
+                <span>{copy.accommodation.note}</span>
+              </p>
+              <AccommodationList
+                accommodations={school.accommodations}
+                locale={locale}
+              />
+            </SchoolSection>
+          )}
 
-            {sections.includes("accommodation") && (
-              <SchoolSection
-                id="accommodation"
-                title={copy.accommodation.heading}
-                meta={copy.accommodation.count(school.accommodations.length)}
-              >
-                <p className="bg-surface-sunken text-ink rounded-control flex items-start gap-2 p-3 text-sm">
-                  <Icon
-                    name="info"
-                    size={18}
-                    className="text-ink-muted mt-0.5 shrink-0"
-                  />
-                  <span>{copy.accommodation.note}</span>
-                </p>
-                <AccommodationList
-                  accommodations={school.accommodations}
-                  locale={locale}
-                  selectable={canApply}
-                />
-              </SchoolSection>
-            )}
+          {sections.includes("about") && (
+            <SchoolSection id="about" title={copy.about.heading}>
+              <AboutContent school={school} locale={locale} />
+            </SchoolSection>
+          )}
+        </div>
 
-            {sections.includes("about") && (
-              <SchoolSection id="about" title={copy.about.heading}>
-                <AboutContent school={school} locale={locale} />
-              </SchoolSection>
-            )}
-          </div>
-
-          {/* Sticky from `lg`, and scrollable inside: on a short screen the
-              panel is taller than the room under the header and tabs, and a
-              pinned panel taller than the screen hides its own button. */}
-          <div className="lg:sticky lg:top-32 lg:-m-1 lg:max-h-[calc(100dvh-9rem)] lg:self-start lg:overflow-y-auto lg:p-1">
-            <StartApplicationPanel
+        {/* Sticky from `lg`, and scrollable inside: a long course list is
+              taller than the room under the header and tabs. Below `lg` the
+              Courses section is the list, so the column is not drawn. */}
+        {hasCourses && (
+          <div className="hidden lg:sticky lg:top-32 lg:-m-1 lg:block lg:max-h-[calc(100dvh-9rem)] lg:self-start lg:overflow-y-auto lg:p-1">
+            <ChooseCourse
               schoolSlug={school.slug}
               courses={school.courses}
-              accommodations={school.accommodations}
-              linkedStudents={linkedStudents}
-              viewer={viewer}
               locale={locale}
             />
           </div>
-        </Container>
-      </ApplySelectionProvider>
+        )}
+      </Container>
 
       <Container className="pb-12">
         <p className="bg-surface-sunken text-ink-muted rounded-card p-4 text-sm">
@@ -326,7 +258,7 @@ export default async function SchoolDetailPage({
         </p>
       </Container>
 
-      {canApply && <SchoolActionBar prices={school.prices} locale={locale} />}
+      {hasCourses && <SchoolActionBar prices={school.prices} locale={locale} />}
     </main>
   );
 }

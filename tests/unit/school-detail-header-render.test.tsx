@@ -176,7 +176,9 @@ describe("SchoolDetailHeader identity", () => {
     expect(html).toContain("All schools");
     expect(html).toContain('href="/schools?country=xa"');
     expect(html).toContain('href="/schools?country=xa&amp;city=test-city"');
-    expect(html).toMatch(/aria-current="page"[^>]*>Page Test School</);
+    expect(html).toMatch(
+      /aria-current="page"[^>]*><bdi>Page Test School<\/bdi></,
+    );
   });
 
   it("separates place and year with a middot line, not pills", () => {

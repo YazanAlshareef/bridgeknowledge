@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { AccommodationList } from "@/components/discovery/AccommodationList";
-import { ApplySelectionProvider } from "@/components/discovery/apply-selection";
+import { courseApplyReturnPath } from "@/components/discovery/course-page";
+import { ChooseCourse } from "@/components/discovery/ChooseCourse";
 import { CourseCard, courseFacts } from "@/components/discovery/CourseCard";
 import { CourseList } from "@/components/discovery/CourseList";
 import { SchoolGallery } from "@/components/discovery/SchoolGallery";
@@ -16,10 +17,8 @@ import {
   SCHOOL_COPY,
 } from "@/components/discovery/school-copy";
 import {
-  applyReturnPath,
   barPrice,
   loginHref,
-  parseApplyChoice,
   safeAssetUrl,
   galleryImages,
   groupCourses,
@@ -41,9 +40,6 @@ import {
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
 }));
-
-const inProvider = (node: React.ReactNode) =>
-  renderToStaticMarkup(<ApplySelectionProvider>{node}</ApplySelectionProvider>);
 
 describe("CourseCard", () => {
   it("shows the price with its unit, and the enrolment fee as a separate once-only line", () => {
@@ -140,14 +136,25 @@ describe("CourseCard", () => {
     expect(html).toMatch(/<h4[^>]*><bdi>IELTS<\/bdi><\/h4>/);
   });
 
-  it("draws no Select control on the server: without a script it would do nothing", () => {
-    const on = inProvider(
-      <CourseCard course={course({ name: "IELTS" })} selectable />,
+  it("has no select control: the way on is a link to the course's own page", () => {
+    const html = renderToStaticMarkup(
+      <CourseCard
+        course={course({ name: "IELTS" })}
+        courseHref="/schools/a/courses/ielts"
+      />,
     );
-    expect(on).not.toContain('type="radio"');
-    expect(on).not.toContain("<button");
-    expect(on).not.toContain("Select course");
-    expect(on).not.toContain("Selected");
+    expect(html).not.toContain('type="radio"');
+    expect(html).not.toContain("<button");
+    expect(html).not.toContain("Select course");
+    expect(html).toContain('href="/schools/a/courses/ielts"');
+  });
+
+  it("makes the link a secondary action, so a page of cards has one primary", () => {
+    const html = renderToStaticMarkup(
+      <CourseCard course={course()} courseHref="/schools/a/courses/b" />,
+    );
+    expect(html).not.toContain("bg-accent ");
+    expect(html).toContain("border-line-strong");
   });
 
   it("links to the course page only when it has one", () => {
@@ -379,10 +386,10 @@ describe("AccommodationList", () => {
     expect(html).toContain("Male students only");
   });
 
-  it("draws no Select control on the server either", () => {
+  it("has no select control: accommodation is chosen on the course page", () => {
     const list = [accommodation({ name: "Homestay A" })];
-    const html = inProvider(
-      <AccommodationList accommodations={list} selectable />,
+    const html = renderToStaticMarkup(
+      <AccommodationList accommodations={list} />,
     );
     expect(html).not.toContain("<button");
     expect(html).not.toContain("Select accommodation");
@@ -446,6 +453,74 @@ describe("OverviewContent and AboutContent", () => {
   });
 });
 
+describe("ChooseCourse", () => {
+  const courses = [
+    course({
+      id: "c1",
+      slug: "general",
+      name: "General English",
+      priceAmountMinor: 24000,
+    }),
+    course({
+      id: "c2",
+      slug: "packaged",
+      name: "Summer package",
+      priceUnit: "per_course",
+      priceAmountMinor: 90000,
+    }),
+    course({
+      id: "c3",
+      slug: "riyal",
+      name: "IELTS (riyal)",
+      priceCurrency: "SAR",
+      priceAmountMinor: 120000,
+    }),
+  ];
+
+  it("links each course to its own page, with its own price and unit", () => {
+    const html = renderToStaticMarkup(
+      <ChooseCourse schoolSlug="a-school" courses={courses} locale="en" />,
+    );
+    expect(html).toContain("Choose a course");
+    expect(html).toContain('href="/schools/a-school/courses/general"');
+    expect(html).toContain('href="/schools/a-school/courses/packaged"');
+    expect(html).toContain('href="/schools/a-school/courses/riyal"');
+    expect(html).toContain("£240.00");
+    expect(html).toContain("/ week");
+    expect(html).toContain("per course");
+    expect(html).toContain("1,200.00");
+  });
+
+  it("has no form controls and never sums or converts prices", () => {
+    const html = renderToStaticMarkup(
+      <ChooseCourse schoolSlug="a-school" courses={courses} locale="en" />,
+    );
+    expect(html).not.toMatch(/<button|<input|<select/);
+    expect(html).not.toContain("Start application");
+    expect(html).not.toMatch(/total/i);
+  });
+
+  it("is a named landmark, and absent when there is nothing to choose", () => {
+    const html = renderToStaticMarkup(
+      <ChooseCourse schoolSlug="a-school" courses={courses} locale="en" />,
+    );
+    expect(html).toContain('aria-labelledby="choose-course-heading"');
+    expect(
+      renderToStaticMarkup(
+        <ChooseCourse schoolSlug="a-school" courses={[]} locale="en" />,
+      ),
+    ).toBe("");
+  });
+
+  it("is Arabic and right to left in Arabic", () => {
+    const html = renderToStaticMarkup(
+      <ChooseCourse schoolSlug="a-school" courses={courses} locale="ar" />,
+    );
+    expect(html).toContain(SCHOOL_COPY.ar.choose.heading);
+    expect(html).toContain('dir="rtl"');
+  });
+});
+
 describe("the phone action bar", () => {
   it("says From and the one price when there is one line", () => {
     const html = renderToStaticMarkup(
@@ -460,8 +535,9 @@ describe("the phone action bar", () => {
     expect(html).toContain("From");
     expect(html).toContain("£173.00");
     expect(html).toContain("/ week");
-    expect(html).toContain('href="#apply"');
-    expect(html).toContain("Start application");
+    expect(html).toContain('href="#courses"');
+    expect(html).toContain("Choose a course");
+    expect(html).not.toContain("Start application");
     expect(html).toContain("lg:hidden");
     expect(html).toContain("data-action-bar");
   });
@@ -584,75 +660,15 @@ describe("band tones", () => {
   });
 });
 
-describe("the choice carried through sign in", () => {
-  const school = {
-    courses: [
-      { id: "c1", minWeeks: 2, maxWeeks: 24 },
-      { id: "c2", minWeeks: 4, maxWeeks: null },
-    ],
-    accommodations: [{ id: "a1" }],
-  };
-
-  it("keeps a course, an accommodation and weeks that are this school's and in range", () => {
-    expect(
-      parseApplyChoice(
-        { course: "c1", accommodation: "a1", weeks: "6" },
-        school,
-      ),
-    ).toEqual({ courseId: "c1", accommodationId: "a1", weeks: "6" });
-    expect(parseApplyChoice({ course: "c2", weeks: "52" }, school).weeks).toBe(
-      "52",
-    );
-  });
-
-  it("drops an id that is not this school's, and weeks with no course or out of range", () => {
-    expect(parseApplyChoice({ course: "elsewhere" }, school).courseId).toBe("");
-    expect(
-      parseApplyChoice({ accommodation: "x" }, school).accommodationId,
-    ).toBe("");
-    expect(parseApplyChoice({ weeks: "6" }, school).weeks).toBe("");
-    expect(parseApplyChoice({ course: "c1", weeks: "1" }, school).weeks).toBe(
-      "",
-    );
-    expect(parseApplyChoice({ course: "c1", weeks: "25" }, school).weeks).toBe(
-      "",
-    );
-    expect(parseApplyChoice({ course: "c1", weeks: "6.5" }, school).weeks).toBe(
-      "",
-    );
-    expect(parseApplyChoice({ course: "c1", weeks: "-3" }, school).weeks).toBe(
-      "",
-    );
-  });
-
-  it("takes the first value of a repeated parameter, and nothing from nothing", () => {
-    expect(parseApplyChoice({ course: ["c2", "c1"] }, school).courseId).toBe(
-      "c2",
-    );
-    expect(parseApplyChoice({}, school)).toEqual({
-      courseId: "",
-      accommodationId: "",
-      weeks: "",
-    });
-  });
-
-  it("builds the return path with the choice, and encodes the whole path as next", () => {
-    const path = applyReturnPath("a-school", {
-      courseId: "c1",
-      accommodationId: "",
+describe("signing in from a course page", () => {
+  it("encodes the whole course path, with its query, as one next value", () => {
+    const path = courseApplyReturnPath("a-school", "general-20", {
       weeks: "6",
+      accommodationId: "a1",
     });
-    expect(path).toBe("/schools/a-school?course=c1&weeks=6#apply");
     expect(loginHref(path)).toBe(
-      "/login?next=%2Fschools%2Fa-school%3Fcourse%3Dc1%26weeks%3D6%23apply",
+      "/login?next=%2Fschools%2Fa-school%2Fcourses%2Fgeneral-20%3Fweeks%3D6%26accommodation%3Da1%26apply%3D1",
     );
-    expect(
-      applyReturnPath("a-school", {
-        courseId: "",
-        accommodationId: "",
-        weeks: "6",
-      }),
-    ).toBe("/schools/a-school#apply");
   });
 });
 

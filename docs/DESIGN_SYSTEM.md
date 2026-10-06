@@ -399,7 +399,8 @@ Rules that hold across them:
 `src/components/discovery/` — the school catalogue:
 `SchoolCard`, `SchoolList`, `SchoolDetailHeader`, `CourseList`,
 `AccommodationList`, `ComparisonTable`, `PriceList`, `MetaLine`,
-`SaveSchoolButton`, `StartApplicationPanel`, plus `catalog-labels.ts`
+`SaveSchoolButton`, `ChooseCourse`, `CourseApply`, `CourseDetailHeader`,
+`QuoteSummary`, plus `catalog-labels.ts`
 (exhaustive enum → label maps).
 
 `/schools` (W4) is built from: `FilterPanel` (client: a sticky sidebar from
@@ -427,9 +428,12 @@ facts `schoolFacts` derives, the same helper the card uses), `AnchorTabs`
 alt, thumbnails that are links) or, with no photograph, a `CityCard`
 `variant="banner"`, `OverviewContent`, `CourseList` of `CourseCard`s (grouped by
 type above six), `AccommodationList` of `AccommodationCard`s, `AboutContent`,
-`StartApplicationPanel` (a sticky column from `lg`) and `SchoolActionBar` (the
-phone's bar). `ApplySelectionProvider` (client context) is what lets the
-"Select" buttons on the cards fill the panel in. Copy is in `school-copy.ts`;
+`ChooseCourse` (a sticky column from `lg`: each course by name and its own
+price, a link to its page; a client component only to mark `data-hydrated`) and
+`SchoolActionBar` (the phone's bar, "Choose a course", to `#courses`). The
+school page has no application form: a `CourseCard`'s secondary "View course"
+link is the way on (one primary action per view), and the application starts on
+the course page. Copy is in `school-copy.ts`;
 the pure rules (sections, gallery fallback, grouping, bar price, safe website
 URL) are in `school-sections.ts`. `FactList`, `PriceTag`, `MetaLine`,
 `Breadcrumbs` and `SaveSchoolButton` take a `tone="band"` / `onBand` for use on
@@ -438,6 +442,61 @@ passed as a `className` override). Sections carry no `scroll-mt`: the page's
 `scroll-padding-top` already clears the header and strip, and a margin would
 stack with it. `AnchorTabsSpy` marks the last section whose top has passed the
 line under the strip, and the last section at the bottom of the page.
+
+A course's page (W6, `/schools/[slug]/courses/[courseSlug]`) is built from:
+`CourseDetailHeader` (an ink band: breadcrumb through country, city and school,
+the course-type `Badge`, the h1, "at {school}" and a middot meta line, the
+school's save button, "Reported by the school" accreditations, and a `FactList`
+of price with its unit, lessons, length, level, ages and the enrolment fee; six
+facts sit in two rows of three), the description, a short accommodation section
+(the "paid to the school" note and a link to the school's list), the school's
+other courses as `CourseCard`s, and `CourseApply`.
+
+`CourseApply` (client) is the whole apply surface and holds one state for it:
+the weeks (a text field that reads Arabic-Indic digits, plus `FilterChip` radio
+presets of the common lengths inside the course's limits; a course whose
+minimum equals its maximum shows the fixed length instead), an optional
+accommodation `Select`, and "Applying for" (the same linked-students rule as
+before, now `src/lib/linked-students.ts`). From `lg` it is a card beside the page
+(`section#apply`, at its natural height: it is not sticky and not a scroll
+container, because a card taller than the screen with its button at the bottom
+hid that button inside an inner scroll at laptop heights, and the left column
+is shorter than the card so a sticky card has no travel anyway); below, a
+`StickyActionBar hideFrom="lg"` shows "{total} total · {n} weeks" and an
+"Apply" button that opens a `Sheet` holding the same controls with the primary
+action in its footer. Only one set of controls is drawn at a time (the sheet's
+are mounted while it is open), and ids and the preset group's `name` carry a
+per-instance prefix. Before scripts run, a signed-out visitor's bar button is a
+real sign-in link and a signed-in visitor has no bar (its button would do
+nothing). Signed out, the primary action is a link to `/login?next=` carrying
+the course path, `weeks`, `accommodation` and `apply=1`, which reopens the sheet
+below `lg` (and is then removed from the address). No price is ever sent: the
+request carries the course, the weeks, and the optional accommodation and
+student.
+
+In the sheet the total is pinned in the footer above the button (`QuoteTotal`,
+the one `aria-live="polite"` region there; the body's `QuoteSummary` is drawn
+with `showTotal={false}`), so tapping a length visibly changes something on a
+phone, where the body scrolls the total out of sight. Editing the weeks, the
+accommodation or the student clears an old error; a 409 "price changed" swaps in
+the course's fresh prices, so the quote on screen is the new one, and asks the
+visitor to confirm again. A course that cannot be quoted (or whose total cannot
+be recorded) shows "a quote is not available" instead of a figure or a weeks
+error, and offers no application. A request for the sheet made at `lg` or wider
+is spent, and a sheet that opened itself after signing in hands focus to the
+bar's Apply button when it closes. Desktop without JavaScript: the card's Start
+is disabled and the sign-in link keeps its drawn defaults (see TASKS).
+
+`QuoteSummary` draws a `computeQuote` result: tuition (`price × weeks`, or the
+whole-course price), the enrolment fee when there is one, and the total, in the
+course's own currency through `formatMoney`, all `tabular-nums`. Only the total
+sits in an `aria-live="polite"` region. Accommodation is a separate block
+beneath, named "Accommodation, not in this quote", priced in its own currency
+and unit and saying it is paid to the school; it is never added to the total and
+is only drawn when one is chosen. With no valid weeks it says what to enter
+instead of a figure. Error messages come from `applicationErrorMessage`, by code,
+in the page's language (it never prints the server's English on an Arabic page,
+and for a rejected duration in Arabic names the course's allowed weeks).
 
 `src/components/auth/` — `AuthForm` (shared shape for register/login; never
 sees a session token, since the server sets an httpOnly cookie).
@@ -538,7 +597,7 @@ D-0014.
 - Forms show errors next to the action (a `role="alert"` panel above the
   submit control), not only in a page-level summary.
 - Long operations show progress (`pending` / `disabled` button states
-  throughout `AuthForm`, `JourneyTimeline`, `StartApplicationPanel`).
+  throughout `AuthForm`, `JourneyTimeline`, `CourseApply`).
 
 ## For a visual design pass (Figma, Gemini, or a human)
 

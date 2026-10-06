@@ -654,3 +654,11 @@ describe("fieldErrorText", () => {
     }
   });
 });
+
+describe("the empty-results suggestion in Arabic", () => {
+  it("takes the oblique dual as the object of 'see', not the nominative", () => {
+    const parts = DISCOVERY_COPY.ar.empty.suggestion(2);
+    expect(parts.join("")).toContain("تشوف معهدين");
+    expect(parts.join("")).not.toContain("معهدان");
+  });
+});

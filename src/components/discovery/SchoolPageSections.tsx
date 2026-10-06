@@ -152,8 +152,8 @@ export function SchoolActionBar({
             </p>
           )}
         </div>
-        <a href="#apply" className={buttonClassName("primary", "shrink-0")}>
-          {copy.start}
+        <a href="#courses" className={buttonClassName("primary", "shrink-0")}>
+          {copy.choose}
         </a>
       </div>
     </StickyActionBar>

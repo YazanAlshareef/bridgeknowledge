@@ -55,7 +55,7 @@ export function Breadcrumbs({
                       band ? "text-band-ink" : "text-ink",
                     )}
                   >
-                    {item.label}
+                    <bdi>{item.label}</bdi>
                   </span>
                 ) : (
                   <Link
@@ -65,7 +65,7 @@ export function Breadcrumbs({
                       band ? "hover:text-band-ink" : "hover:text-ink",
                     )}
                   >
-                    {item.label}
+                    <bdi>{item.label}</bdi>
                   </Link>
                 )}
               </li>

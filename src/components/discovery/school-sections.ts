@@ -147,69 +147,6 @@ export function safeWebsiteUrl(value: string | null): string | null {
   }
 }
 
-/** What a visitor had chosen on the page, as text a URL can carry. */
-export interface ApplyChoice {
-  courseId: string;
-  accommodationId: string;
-  weeks: string;
-}
-
-export const NO_CHOICE: ApplyChoice = {
-  courseId: "",
-  accommodationId: "",
-  weeks: "",
-};
-
-type SearchParams = Record<string, string | string[] | undefined>;
-
-const first = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
-
-/**
- * The choice carried back from sign in (`?course=&accommodation=&weeks=`),
- * checked against THIS school. A course or accommodation id that is not one
- * of its published ones is dropped (a link from another school, a stale id, a
- * typo), and weeks count only for a chosen course and inside its own limits.
- * Nothing here is trusted as a price or a quote: the service takes the course
- * id and the weeks and works out the rest.
- */
-export function parseApplyChoice(
-  params: SearchParams,
-  school: {
-    courses: readonly Pick<CourseSummary, "id" | "minWeeks" | "maxWeeks">[];
-    accommodations: readonly { id: string }[];
-  },
-): ApplyChoice {
-  const course = school.courses.find((c) => c.id === first(params.course));
-  const accommodation = school.accommodations.find(
-    (a) => a.id === first(params.accommodation),
-  );
-  const raw = first(params.weeks);
-  const weeks = raw !== undefined && /^\d{1,3}$/.test(raw) ? Number(raw) : null;
-  const weeksOk =
-    course !== undefined &&
-    weeks !== null &&
-    weeks >= course.minWeeks &&
-    (course.maxWeeks === null || weeks <= course.maxWeeks);
-
-  return {
-    courseId: course?.id ?? "",
-    accommodationId: accommodation?.id ?? "",
-    weeks: weeksOk ? String(weeks) : "",
-  };
-}
-
-/** The page to come back to after signing in, carrying the choice. */
-export function applyReturnPath(slug: string, choice: ApplyChoice): string {
-  const query = new URLSearchParams();
-  if (choice.courseId) query.set("course", choice.courseId);
-  if (choice.accommodationId)
-    query.set("accommodation", choice.accommodationId);
-  if (choice.courseId && choice.weeks) query.set("weeks", choice.weeks);
-  const text = query.toString();
-  return `/schools/${slug}${text ? `?${text}` : ""}#apply`;
-}
-
 /** `/login` returning to `path`, the whole path encoded as one value. */
 export function loginHref(path: string): string {
   return `/login?next=${encodeURIComponent(path)}`;

@@ -306,7 +306,9 @@ describe("Breadcrumbs", () => {
   it("marks the last item as the current page and does not link it", () => {
     const html = render(<Breadcrumbs items={items} locale="en" />);
     expect(html).toContain('aria-label="Breadcrumb"');
-    expect(html).toMatch(/<span[^>]*aria-current="page"[^>]*>Oxford English</);
+    expect(html).toMatch(
+      /<span[^>]*aria-current="page"[^>]*><bdi>Oxford English<\/bdi></,
+    );
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     expect(html).toContain('href="/schools"');
     expect(html).not.toMatch(/<a[^>]*>Oxford English/);

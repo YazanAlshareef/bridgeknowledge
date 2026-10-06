@@ -659,10 +659,10 @@ export function durationLabel(filters: FilterValues, locale: Locale): string {
   const { minDuration, maxDuration } = filters;
   if (locale === "ar") {
     if (minDuration && maxDuration) {
-      return `من ${minDuration} إلى ${arabicCount(Number(maxDuration), ARABIC_NOUNS.week)}`;
+      return `من ${minDuration} إلى ${arabicCount(Number(maxDuration), ARABIC_NOUNS.week, { oblique: true })}`;
     }
     if (maxDuration)
-      return `حتى ${arabicCount(Number(maxDuration), ARABIC_NOUNS.week)}`;
+      return `حتى ${arabicCount(Number(maxDuration), ARABIC_NOUNS.week, { oblique: true })}`;
     return `${arabicCount(Number(minDuration), ARABIC_NOUNS.week)} على الأقل`;
   }
   const weeks = (n: string) => (n === "1" ? "1 week" : `${n} weeks`);
