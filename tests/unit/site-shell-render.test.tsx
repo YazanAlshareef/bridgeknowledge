@@ -90,6 +90,15 @@ describe("SiteFooter", () => {
     expect(html).toContain("عربي");
   });
 
+  it("links How it works in the Discover column, in both languages", () => {
+    const en = render(<SiteFooter locale="en" viewer={{ role: null }} />);
+    expect(en).toContain('href="/how-it-works"');
+    expect(en).toContain(">How it works<");
+    const ar = render(<SiteFooter locale="ar" viewer={{ role: "agent" }} />);
+    expect(ar).toContain('href="/how-it-works"');
+    expect(ar).toContain(">كيف نشتغل<");
+  });
+
   it("renders in Arabic with the Arabic compliance line", () => {
     const html = render(<SiteFooter locale="ar" viewer={{ role: null }} />);
     expect(html).toContain(escaped(SITE_COPY.ar.footerCompliance));
@@ -243,8 +252,20 @@ describe("SiteHeaderView", () => {
     expect(brand).toContain("inline-flex");
   });
 
-  it("does not link a How it works page until it exists", () => {
-    expect(header()).not.toContain("/how-it-works");
+  it("links How it works, on desktop and in the phone menu, in both languages", () => {
+    const en = header();
+    // Once in the desktop nav and once in the phone menu.
+    expect(en.match(/href="\/how-it-works"/g)).toHaveLength(2);
+    expect(en).toContain(">How it works<");
+    const ar = header({ locale: "ar" });
+    expect(ar.match(/href="\/how-it-works"/g)).toHaveLength(2);
+    expect(ar).toContain(">كيف نشتغل<");
+  });
+
+  it("offers How it works to a signed-in user too", () => {
+    expect(header({ role: "student", savedCount: 1 })).toContain(
+      'href="/how-it-works"',
+    );
   });
 
   it("signed in as a student: saved link to /compare named with its count", () => {

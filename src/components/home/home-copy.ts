@@ -1,4 +1,8 @@
 import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
+import {
+  JOURNEY_STAGE_COPY,
+  type JourneyStageCopy,
+} from "@/components/journey/journey-stage-copy";
 import type { Locale } from "@/lib/locale";
 import type { CourseType, JourneyStage } from "@/server/domain/enums";
 
@@ -10,9 +14,9 @@ import type { CourseType, JourneyStage } from "@/server/domain/enums";
  *
  * - `docs/SECURITY.md` / `bridge-design` §5 — no claim the platform can't
  *   back. No visa promises, no "verified" accreditations, no invented
- *   counts, ratings or testimonials. The FAQ answers are written to be
- *   literally true of the code as it stands; if a feature changes, the
- *   answer changes with it.
+ *   counts, ratings or testimonials. The journey stages are shared with
+ *   `/how-it-works` (`journey-stage-copy.ts`), and the FAQ moved there too
+ *   (D-0030), so both are worded and kept true in that one place.
  * - Arabic is written for Gulf readers (the `saudi-arabic-writing` skill):
  *   plain, warm, no nun al-jama'a on plural verbs, and no em dashes.
  *
@@ -60,10 +64,7 @@ export interface HomeCopy {
 
   journeyTitle: string;
   journeyLead: string;
-  stages: Record<JourneyStage, { label: string; detail: string }>;
-
-  faqTitle: string;
-  faq: { q: string; a: string }[];
+  stages: Record<JourneyStage, JourneyStageCopy>;
 
   ctaTitle: string;
   ctaLead: string;
@@ -142,72 +143,7 @@ export const HOME_COPY = {
     journeyTitle: "What happens after you choose",
     journeyLead:
       "The part most families find hardest is everything between the offer and the first day of class. These are the stages Bridge Knowledge keeps track of for you.",
-    stages: {
-      discovery: {
-        label: "Find a school",
-        detail: "Compare schools, courses and prices in one place.",
-      },
-      application: {
-        label: "Apply",
-        detail: "One application, sent straight to the school's own dashboard.",
-      },
-      acceptance: {
-        label: "Offer",
-        detail: "Track the school's decision and what it asks for next.",
-      },
-      visa: {
-        label: "Visa",
-        detail: "Guidance on the documents your appointment will need.",
-      },
-      accommodation: {
-        label: "Accommodation",
-        detail: "Choose from the housing the school itself offers.",
-      },
-      flight: {
-        label: "Flights",
-        detail: "Record your travel so arrival details line up.",
-      },
-      pre_departure: {
-        label: "Before you fly",
-        detail: "A checklist of what to carry and what to expect.",
-      },
-      arrival: {
-        label: "Arrival",
-        detail: "Confirm you've arrived, with a note for anything to remember.",
-      },
-      study: {
-        label: "Study",
-        detail: "Your course, your accommodation, your dates, in one place.",
-      },
-    },
-
-    faqTitle: "Questions families ask",
-    faq: [
-      {
-        q: "Is Bridge Knowledge a school or an agency?",
-        a: "Neither. It's an independent platform: you compare the schools listed on it and apply to them directly. The school you apply to reviews your application itself.",
-      },
-      {
-        q: "Can Bridge Knowledge get me a visa?",
-        a: "No. A visa is issued by the destination country's government, and no platform can grant one or speed it up. We show the documents an appointment typically asks for, and let you track your appointment alongside your application.",
-      },
-      {
-        q: "Are the accreditations checked?",
-        a: "Not by us. Each accreditation on a school's page is what that school reports about itself, and it's labelled that way. If an accreditation matters to your decision, confirm it with the accrediting body.",
-      },
-      {
-        q: "Why are prices in different currencies?",
-        a: "Each school prices in the currency it bills in, and we never convert or estimate. When you apply, the price you're quoted is saved with your application, so a later change to the school's prices doesn't change what you were told.",
-      },
-      {
-        q: "Can a parent apply for their child?",
-        a: "Yes. A parent can create an account and start an application. Linking a parent's account to a separate student account isn't available yet.",
-      },
-      {
-        q: "What happens after I submit?",
-        a: "Your application goes to the school's own dashboard. When they review it, make an offer or ask for documents, the status on your application page changes, and every step is recorded with its date.",
-      },
-    ],
+    stages: JOURNEY_STAGE_COPY.en,
 
     ctaTitle: "Ready to start?",
     ctaLead:
@@ -285,72 +221,7 @@ export const HOME_COPY = {
     journeyTitle: "الخطوات بعد ما تختار معهدك",
     journeyLead:
       "أصعب جزء على أغلب العوائل هو كل اللي بين القبول وأول يوم دراسة. هذي المراحل اللي يتابعها معك بريدج نولدج.",
-    stages: {
-      discovery: {
-        label: "ابحث عن معهد",
-        detail: "قارن بين المعاهد والدورات والأسعار في مكان واحد.",
-      },
-      application: {
-        label: "قدّم طلبك",
-        detail: "طلب واحد يوصل مباشرة للوحة المعهد.",
-      },
-      acceptance: {
-        label: "القبول",
-        detail: "تابع قرار المعهد والخطوة اللي يطلبها منك بعده.",
-      },
-      visa: {
-        label: "التأشيرة",
-        detail: "إرشادات عن المستندات اللي يحتاجها موعد التأشيرة.",
-      },
-      accommodation: {
-        label: "السكن",
-        detail: "اختر من خيارات السكن اللي يوفرها المعهد نفسه.",
-      },
-      flight: {
-        label: "الرحلة",
-        detail: "سجّل تفاصيل سفرك عشان تتوافق مع موعد وصولك.",
-      },
-      pre_departure: {
-        label: "قبل السفر",
-        detail: "قائمة بكل شي تحتاج تجهزه وتتأكد منه قبل ما تسافر.",
-      },
-      arrival: {
-        label: "الوصول",
-        detail: "أكّد وصولك، واكتب ملاحظة لأي شي تبي تتذكره.",
-      },
-      study: {
-        label: "الدراسة",
-        detail: "دورتك وسكنك ومواعيدك، كلها في مكان واحد.",
-      },
-    },
-
-    faqTitle: "أسئلة تهم الطلاب وأهاليهم",
-    faq: [
-      {
-        q: "هل بريدج نولدج معهد أو وكالة؟",
-        a: "لا هذا ولا ذاك. هي منصة مستقلة تقارن فيها بين المعاهد المعروضة وتقدّم لها مباشرة، والمعهد اللي تقدّم له هو اللي يراجع طلبك بنفسه.",
-      },
-      {
-        q: "هل يقدر بريدج نولدج يطلّع لي التأشيرة؟",
-        a: "لا. التأشيرة تصدرها حكومة البلد اللي بتدرس فيه، وما فيه منصة تقدر تمنحها أو تسرّعها. اللي نسويه إننا نوضح لك المستندات اللي يطلبها الموعد عادةً، ونخليك تتابع موعدك مع طلبك.",
-      },
-      {
-        q: "هل الاعتمادات موثّقة؟",
-        a: "مو من طرفنا. كل اعتماد في صفحة المعهد هو اللي يذكره المعهد عن نفسه، ونكتبه بهالشكل. إذا الاعتماد مهم في قرارك، تأكد منه عند الجهة المانحة.",
-      },
-      {
-        q: "ليش الأسعار بعملات مختلفة؟",
-        a: "كل معهد يسعّر بالعملة اللي يتعامل فيها، وما نحوّل ولا نقدّر أي مبلغ. ولما تقدّم، السعر اللي ينعرض لك ينحفظ مع طلبك، فلو غيّر المعهد أسعاره بعدين ما يتغير اللي قيل لك.",
-      },
-      {
-        q: "هل يقدر ولي الأمر يقدّم عن ولده أو بنته؟",
-        a: "نعم، ولي الأمر يقدر يسوي حساب ويبدأ الطلب. أما ربط حساب ولي الأمر بحساب طالب مستقل فما هو متاح للحين.",
-      },
-      {
-        q: "وش يصير بعد ما أرسل طلبي؟",
-        a: "طلبك يوصل للوحة المعهد نفسه. ولما يراجعه أو يرسل لك عرض أو يطلب مستندات، تتغير حالة الطلب في صفحتك، وكل خطوة تنحفظ بتاريخها.",
-      },
-    ],
+    stages: JOURNEY_STAGE_COPY.ar,
 
     ctaTitle: "جاهز تبدأ؟",
     ctaLead: "أنشئ حسابك عشان تحفظ المعاهد وتقدّم طلبك. التصفح ما يحتاج حساب.",

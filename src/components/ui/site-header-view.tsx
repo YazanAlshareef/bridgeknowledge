@@ -194,6 +194,9 @@ export function SiteHeaderView({
           <Link href="/schools" className={NAV_LINK}>
             {copy.findSchool}
           </Link>
+          <Link href="/how-it-works" className={NAV_LINK}>
+            {copy.howItWorks}
+          </Link>
         </nav>
 
         <div className="ms-auto flex items-center gap-1 lg:gap-2">
@@ -285,6 +288,11 @@ export function SiteHeaderView({
                   <Link href="/schools" className={ROW}>
                     {copy.findSchool}
                     <Icon name="search" className="text-ink-muted" />
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/how-it-works" className={ROW}>
+                    {copy.howItWorks}
                   </Link>
                 </li>
                 {saved !== null && (

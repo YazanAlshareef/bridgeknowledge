@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 export interface ClaimDecisionProps {
   claimId: string;
@@ -59,8 +60,13 @@ export function ClaimDecision({ claimId, labels }: ClaimDecisionProps) {
         {labels.reject}
       </Button>
       {error && (
-        <p role="alert" className="text-danger text-sm">
-          {error}
+        <p role="alert" className="text-ink flex items-start gap-2 text-sm">
+          <Icon
+            name="alert-triangle"
+            size={18}
+            className="text-danger mt-0.5 shrink-0"
+          />
+          <span>{error}</span>
         </p>
       )}
     </div>

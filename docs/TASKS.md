@@ -150,8 +150,8 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     - The price-sort subquery ignores course type, level and duration (it uses
       the unit and price bounds only), by design: those narrow which schools
       match, not which price a school quotes.
-- **W3, for W7:** the FAQ is still on the homepage (the W3 brief) although D-0030
-  puts it on `/how-it-works`; move `Faq` when that page lands.
+- **W3, for W7 (done in W7a):** the FAQ moved from the homepage to `/how-it-works`,
+  so the D-0030 FAQ rule is met and there is no exception left.
 - **W5, follow-ups:**
   - AnchorTabs now lines up with the page gutter (`contained`); an overflow cue
     (a fade at the scrolling edge on a phone) is still open.
@@ -303,6 +303,47 @@ Important finding was fixed (D-0027 to D-0029):
       so it sorts as old in the student's list.
 - [ ] An administrator's unread count includes its own messages;
       `pnpm admin:promote` leaves the account's old memberships in place.
+
+## W7a: compare, how it works, auth, consent surfaces
+
+Done on `claude/w7a-compare-howitworks-auth`. Shared files touched additively:
+`site-copy.ts` (one key), header and footer (one link each), `home-copy.ts`
+(stages and FAQ moved out), `SaveSchoolButton.tsx` (its shortlist helper moved
+to `shortlist-client.ts`, behaviour unchanged).
+
+- **Native Arabic read, new strings (Gulf register, no em dashes).**
+  - Site chrome: nav and footer "كيف نشتغل".
+  - `/how-it-works` (`how-it-works-copy.ts`): every sentence, in particular
+    the "what we do / do not do" lists, the parents and agents section, the
+    reworded parent FAQ answer, and the page hero and lead.
+  - `/compare` (`compare-copy.ts`): "ما حفظت أي معهد للحين",
+    "ما فيه حد للعمر", "المعاهد المحفوظة" (list label). Reused as they were:
+    "الاعتمادات حسب ما يذكره المعهد" (now the row label), "لم تُذكر",
+    "غير محدد", the remove label and toasts from the school card.
+  - `/login` and `/register` (`auth-copy.ts`): the field errors
+    ("اكتب اسمك الأول.", "اكتب بريد إلكتروني صحيح، مثل name@example.com.",
+    "استخدم 10 أحرف على الأقل.", "اختر المعهد اللي تمثّله.",
+    "هذا البريد الإلكتروني عنده حساب."), the ink panel titles and bullets, and
+    "كيف تشتغل بريدج نولدج".
+  - Consent panels: the badge "بانتظار ردك".
+- **FAQ answer changed.** "Can a parent apply for their child?" no longer says
+  linking "isn't available yet": linking exists (D-0023). Every other FAQ
+  answer moved word for word.
+- **Compare no longer shows** active course count, year founded or the school's
+  summary (the W7a brief lists the rows; those three were not in it). Say so
+  if a family needs them back.
+- **Compare remove is new on the page.** The old page had no remove control
+  (the component's optional prop was never passed). It now deletes every
+  shortlist row for the school through the existing API, toasts, and moves
+  focus to the heading.
+- **Admin claims have no confirm dialog today**, so none was added. Approving
+  and rejecting are one click each and cannot be undone from the page; a
+  confirm `Dialog` is a behaviour change for a later wave.
+- **Header at 1024px.** "How it works" adds a fourth link to the desktop nav;
+  check it still fits next to Saved, the language toggle and the sign-in pair.
+- Cookie note for e2e authors: the session cookie is `Secure`, which an
+  API request context does not send over http. Specs that sign in without the
+  form call the API from inside a page (`page.evaluate(fetch)`).
 
 ## Platform
 

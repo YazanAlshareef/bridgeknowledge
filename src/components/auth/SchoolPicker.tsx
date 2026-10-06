@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useState } from "react";
 
-import { FIELD_CLASS, LABEL_CLASS } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
 interface Match {
@@ -29,6 +30,9 @@ const COPY = {
   },
 } satisfies Record<Locale, Record<string, string>>;
 
+/** The search box's id, so a form error can send focus to it. */
+export const SCHOOL_SEARCH_ID = "auth-school-search";
+
 /** Wait this long after the last keystroke before searching. */
 const DEBOUNCE_MS = 250;
 const MIN_LENGTH = 2;
@@ -44,10 +48,17 @@ const MIN_LENGTH = 2;
  * Results are radio buttons named `schoolId`: they submit with the form like
  * any other field, are required, and need no custom listbox keyboard code.
  */
-export function SchoolPicker({ locale = "en" }: { locale?: Locale }) {
+export function SchoolPicker({
+  locale = "en",
+  error,
+}: {
+  locale?: Locale;
+  /** "Choose the school", when the form was sent with none chosen. */
+  error?: string;
+}) {
   const copy = COPY[locale];
   const isAr = locale === "ar";
-  const inputId = useId();
+  const statusId = useId();
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [searching, setSearching] = useState(false);
@@ -71,8 +82,8 @@ export function SchoolPicker({ locale = "en" }: { locale?: Locale }) {
         if (!response.ok) throw new Error(String(response.status));
         const payload = await response.json();
         setMatches(payload.data.data as Match[]);
-      } catch (error) {
-        if ((error as Error).name !== "AbortError") setFailed(true);
+      } catch (caught) {
+        if ((caught as Error).name !== "AbortError") setFailed(true);
       } finally {
         if (!controller.signal.aborted) setSearching(false);
       }
@@ -93,25 +104,20 @@ export function SchoolPicker({ locale = "en" }: { locale?: Locale }) {
 
   return (
     <div>
-      <label htmlFor={inputId} className={LABEL_CLASS}>
-        {copy.label}
-      </label>
-      <input
-        id={inputId}
+      <Input
+        id={SCHOOL_SEARCH_ID}
         type="search"
+        label={copy.label}
+        hint={copy.hint}
+        error={error}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         autoComplete="off"
-        aria-describedby={`${inputId}-hint`}
-        className={FIELD_CLASS}
       />
-      <p id={`${inputId}-hint`} className="text-ink-muted mt-1 text-sm">
-        {copy.hint}
-      </p>
 
       {/* Announced as it changes, so a screen-reader user hears that
           results arrived (or that there were none). */}
-      <div aria-live="polite" className="mt-2">
+      <div aria-live="polite" id={statusId} className="mt-2">
         {showResults && searching && (
           <p className="text-ink-muted text-sm">{copy.searching}</p>
         )}
@@ -129,16 +135,20 @@ export function SchoolPicker({ locale = "en" }: { locale?: Locale }) {
           {matches.map((match) => (
             <label
               key={match.id}
-              className="border-border-subtle rounded-token flex cursor-pointer items-center gap-3 border px-3 py-2 text-sm"
+              className={cn(
+                "border-control-border bg-surface rounded-control flex min-h-12 cursor-pointer items-center gap-3 border px-3 py-2.5 text-base sm:text-sm",
+                "has-checked:border-accent has-checked:bg-accent-subtle has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+                "ease-standard transition-colors duration-120",
+              )}
             >
               <input
                 type="radio"
                 name="schoolId"
                 value={match.id}
                 required
-                className="accent-primary"
+                className="accent-accent size-5 shrink-0 focus-visible:outline-none"
               />
-              <span className="text-ink">
+              <span className="text-ink min-w-0">
                 <bdi>{match.name}</bdi>
                 <span className="text-ink-muted"> · {place(match)}</span>
               </span>

@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
 import { DISCOVERY_COPY } from "./search-copy";
+import { lookupItemIds, SHORTLIST } from "./shortlist-client";
 
 export interface SaveSchoolButtonProps {
   schoolId: string;
@@ -30,22 +31,6 @@ export interface SaveSchoolButtonProps {
   /** Draw it for an ink band (the school page's header) rather than paper. */
   onBand?: boolean;
   className?: string;
-}
-
-const SHORTLIST = "/api/v1/shortlist";
-
-/** The row ids the server holds for one school, from the shortlist itself. */
-async function lookupItemIds(schoolId: string): Promise<string[]> {
-  const response = await fetch(SHORTLIST, {
-    headers: { accept: "application/json" },
-  });
-  if (!response.ok) return [];
-  const body = (await response.json()) as {
-    data?: Array<{ id: string; school: { id: string } }>;
-  };
-  return (body.data ?? [])
-    .filter((entry) => entry.school.id === schoolId)
-    .map((entry) => entry.id);
 }
 
 const ITEM_BASE =

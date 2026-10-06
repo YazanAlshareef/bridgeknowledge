@@ -6,7 +6,6 @@ import { CatalogueStrip } from "@/components/home/CatalogueStrip";
 import { ClosingCta } from "@/components/home/ClosingCta";
 import { CourseTypeList } from "@/components/home/CourseTypeList";
 import { DestinationExplorer } from "@/components/home/DestinationExplorer";
-import { Faq } from "@/components/home/Faq";
 import { FinderSection } from "@/components/home/FinderSection";
 import { GuidedFinder } from "@/components/home/GuidedFinder";
 import { Hero } from "@/components/home/Hero";
@@ -282,12 +281,10 @@ describe("CourseTypeList", () => {
   });
 });
 
-describe("WhySection, Faq, ClosingCta", () => {
+describe("WhySection, ClosingCta", () => {
   it.each(LOCALES)("render their copy (%s)", (locale) => {
     const why = render(<WhySection locale={locale} />);
     expect(why.match(/<li[ >]/g)).toHaveLength(HOME_COPY[locale].why.length);
-    const faq = render(<Faq locale={locale} />);
-    expect(faq.match(/<details/g)).toHaveLength(HOME_COPY[locale].faq.length);
     const cta = render(<ClosingCta locale={locale} />);
     expect(cta).toContain('href="/register"');
     expect(cta).toContain('href="/schools"');

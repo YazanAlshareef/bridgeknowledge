@@ -19,6 +19,7 @@ export interface SiteCopy {
   courses: string;
   allCourses: string;
   findSchool: string;
+  howItWorks: string;
   dashboard: string;
   schoolClaims: string;
   schoolApplications: string;
@@ -62,6 +63,7 @@ export const SITE_COPY = {
     courses: "Courses",
     allCourses: "All courses",
     findSchool: "Find a school",
+    howItWorks: "How it works",
     dashboard: "Dashboard",
     schoolClaims: "School claims",
     schoolApplications: "Applications",
@@ -102,6 +104,7 @@ export const SITE_COPY = {
     courses: "الدورات",
     allCourses: "كل الدورات",
     findSchool: "ابحث عن معهد",
+    howItWorks: "كيف نشتغل",
     dashboard: "لوحتي",
     schoolClaims: "مطالبات المعاهد",
     schoolApplications: "الطلبات",

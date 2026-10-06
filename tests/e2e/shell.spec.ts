@@ -119,7 +119,14 @@ test.describe("skip link", () => {
     baseURL,
   }) => {
     const page = await newPage(browser, baseURL, { ...DESKTOP, locale: "ar" });
-    for (const path of ["/", "/schools", "/login", "/register", "/no-such"]) {
+    for (const path of [
+      "/",
+      "/schools",
+      "/how-it-works",
+      "/login",
+      "/register",
+      "/no-such",
+    ]) {
       await page.goto(path);
       await expect(page.locator("main#main")).toHaveCount(1);
       await expect(page.locator("main#main")).toHaveAttribute("tabindex", "-1");

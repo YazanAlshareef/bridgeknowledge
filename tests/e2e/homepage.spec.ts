@@ -25,6 +25,30 @@ test.describe("public homepage", () => {
     await expect(journey.getByRole("listitem")).toHaveCount(9);
   });
 
+  // D-0030 puts the FAQ on /how-it-works and keeps it off the homepage. It
+  // moved there in W7a; this is the check that it does not creep back.
+  test("carries no FAQ: it moved to /how-it-works", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Study English abroad",
+    );
+    await expect(
+      page.getByRole("region", { name: "Questions families ask" }),
+    ).toHaveCount(0);
+    await expect(page.getByText("Questions families ask")).toHaveCount(0);
+    // The journey band stays; its words are the shared stage copy.
+    await expect(
+      page
+        .getByRole("region", { name: /what happens after you choose/i })
+        .getByRole("listitem"),
+    ).toHaveCount(9);
+
+    await page.goto("/how-it-works");
+    await expect(
+      page.getByRole("region", { name: "Questions families ask" }),
+    ).toBeVisible();
+  });
+
   test("links a course type to a working filtered search", async ({
     page,
     request,

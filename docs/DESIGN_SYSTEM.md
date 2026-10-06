@@ -359,8 +359,9 @@ Rules that hold across them:
   Saved appears only for student, parent and agent accounts (the ones the Save
   button is for) and counts distinct schools, as the comparison page does. An
   accent dot on the account trigger (and on the phone menu button) marks
-  unread messages, with a spoken "New messages". There is no "How it works"
-  link until that page exists (W7).
+  unread messages, with a spoken "New messages". "How it works" (`/how-it-works`, W7a) follows
+  Find a school in the desktop nav, the phone menu and the footer's Discover
+  column.
 - `MobileNav` — client. A native `<details>` (works with JavaScript off) whose
   panel is fixed under the header and fills the screen, with 48px rows. Adds
   Escape, close on navigation, close on tabbing out, close on resize to
@@ -499,7 +500,34 @@ in the page's language (it never prints the server's English on an Arabic page,
 and for a rejected duration in Arabic names the course's allowed weeks).
 
 `src/components/auth/` — `AuthForm` (shared shape for register/login; never
-sees a session token, since the server sets an httpOnly cookie).
+sees a session token, since the server sets an httpOnly cookie), `AuthShell`
+(W7a: the form on a `Card` and, from `lg`, a quiet ink panel with three plain
+facts, `bg-band`, form first in the DOM so it stacks above the panel on a
+phone), `SchoolPicker`, `auth-validation.ts` (the server's checks, run first so
+each error sits beside its field with `aria-invalid`, focus on the first;
+`noValidate`, because browser bubbles are in the browser's language; the
+server's own errors still show in the `role="alert"` panel, and a duplicate
+email is also marked on the email field) and `auth-copy.ts`. Roles are radio
+cards (a native radio inside a bordered label, `has-checked:` border).
+
+`src/components/how-it-works/` (W7a) — `HowItWorksView` (ink hero, the stages,
+what we do and do not do, parents and agents, `Faq`, `ClosingCta`) and
+`how-it-works-copy.ts`. The stage words are `journey/journey-stage-copy.ts`,
+the ONE source the homepage band also reads. The copy is checked against the
+code it describes and `tests/unit/how-it-works-render.test.tsx` keeps the
+compliance statements in and banned claims out, in both languages.
+
+`src/components/links/consent-ui.tsx` (W7a) — `ConsentLinkRow` (a `Card` with a
+status `Badge`), `ConsentNotice`, `ConsentError`, shared by `FamilyLinks` and
+`AgentLinks`.
+
+`/compare` (W7a): `ComparisonTable` draws one list of rows twice: from `lg` a
+fixed-layout table (sticky first column at the inline-start edge, a `CityCard`
+tile, name link and remove `IconButton` per school, scrolling inside its own box
+when there are many), below `lg` one `Card` per school with the same rows as a
+`FactList`. Neither scrolls the page sideways. Prices are one line per currency
+and unit, never ranked; accreditations are the row label "reported by the
+school". `RemoveSchoolButton` is the one client piece.
 
 `src/components/journey/` — the nine-stage application journey:
 `JourneyTimeline` (orchestrator; every mutation replaces the whole
@@ -519,8 +547,8 @@ ending in a `/schools` link built by the pure `buildFinderUrl` in
 when there are no schools); `HowItWorks` (the nine stages on an ink band);
 `DestinationExplorer` (country tabs are links with `aria-current`, city tiles
 are `CityCard`s, school rows show each school's own currency); `CourseTypeList`
-(an editorial list, not a card grid); `WhySection`; `Faq` (the shared
-`Accordion`; it moves to `/how-it-works` in W7, see D-0030); `ClosingCta`. Copy
+(an editorial list, not a card grid); `WhySection`; `ClosingCta`. (The FAQ is not on the
+homepage: it moved to `/how-it-works` in W7a, D-0030.) Copy
 is in `home-copy.ts`, and the finder's in `finder-copy.ts` so the client bundle
 does not carry the rest.
 

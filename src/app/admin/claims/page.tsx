@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { ClaimDecision } from "@/components/admin/ClaimDecision";
+import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Heading } from "@/components/ui/heading";
 import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
@@ -63,34 +66,36 @@ export default async function SchoolClaimsPage() {
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Container className="max-w-3xl py-8 sm:py-12">
-        <h1 className="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
+        <Heading level={1} size="h1">
           {copy.title}
-        </h1>
-        <p className="text-ink-muted mt-2 text-base leading-relaxed">
+        </Heading>
+        <p className="text-ink-muted mt-3 text-base leading-relaxed">
           {copy.lead}
         </p>
 
         {pending.length === 0 ? (
-          <p className="text-ink-muted mt-8 text-sm">{copy.none}</p>
+          <EmptyState className="mt-8" icon="check" title={copy.none} />
         ) : (
           <ul className="mt-8 space-y-4">
             {pending.map((claim) => (
-              <li
-                key={claim.id}
-                className="border-border-subtle bg-surface-raised rounded-token-lg border p-5"
-              >
-                <p className="text-ink font-semibold">
+              <Card as="li" key={claim.id} className="p-5">
+                <Heading level={2} size="h3">
                   <bdi>{claim.school.name}</bdi>
-                </p>
+                </Heading>
                 <p className="text-ink-muted text-sm">
                   {claim.school.cityNameEn}, {claim.school.countryNameEn}
                 </p>
-                <p className="text-ink-muted mt-2 text-sm">
+                <p className="text-ink-muted mt-3 text-sm">
                   {copy.claimedBy}{" "}
-                  <bdi className="text-ink">{claim.claimant?.email}</bdi>{" "}
-                  {copy.on} {dateFormat.format(claim.createdAt)}
+                  <bdi className="text-ink font-medium">
+                    {claim.claimant?.email}
+                  </bdi>{" "}
+                  {copy.on}{" "}
+                  <span className="tabular-nums">
+                    {dateFormat.format(claim.createdAt)}
+                  </span>
                 </p>
-                <div className="mt-4">
+                <div className="border-line mt-4 border-t pt-4">
                   <ClaimDecision
                     claimId={claim.id}
                     labels={{
@@ -101,7 +106,7 @@ export default async function SchoolClaimsPage() {
                     }}
                   />
                 </div>
-              </li>
+              </Card>
             ))}
           </ul>
         )}

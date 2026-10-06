@@ -1,235 +1,295 @@
 import type { ReactNode } from "react";
 
-import { PriceList } from "./price-list";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { CityCard } from "@/components/ui/city-card";
+import { FactList, type Fact } from "@/components/ui/fact-list";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
+
+import { accreditationList } from "./accreditation-list";
+import { courseTypeLabel } from "./catalog-labels";
+import { COMPARE_COPY } from "./compare-copy";
+import { PriceList } from "./price-list";
+import { RemoveSchoolButton } from "./RemoveSchoolButton";
+import { localisedName } from "./school-facts";
+import { DISCOVERY_COPY } from "./search-copy";
 
 export interface ComparisonTableProps {
   schools: SchoolSearchResult[];
   locale?: Locale;
-  onRemoveSchool?: (slug: string) => void;
-  onSelectSchool?: (slug: string) => void;
+  /**
+   * Draw a remove button on each school (the saved-schools comparison does).
+   * It needs the toast provider the site layout mounts.
+   */
+  removable?: boolean;
+  /** The element focus moves to after a school is removed (the page heading). */
+  removeFocusId?: string;
 }
 
-function localisedName(
-  locale: Locale,
-  nameEn: string | null,
-  nameAr: string | null,
-): string | null {
-  return locale === "ar" ? (nameAr ?? nameEn) : (nameEn ?? nameAr);
+interface Row {
+  key: string;
+  label: string;
+  /** Short values sit two to a line in a card; long ones take the line. */
+  wide: boolean;
+  render: (school: SchoolSearchResult) => ReactNode;
 }
 
 /**
- * A side-by-side comparison of shortlisted schools.
+ * Saved schools side by side.
  *
- * Never sums or compares prices across schools numerically — currencies
- * differ by destination country, and a bare number next to another bare
- * number invites exactly that mistake. Each cell states its own currency.
+ * One list of rows drives both layouts, so a card and a table column cannot
+ * disagree: from `lg` a table (the first column sticks to the inline-start
+ * edge, so labels stay in view if the schools scroll), below `lg` one card per
+ * school with the same rows as a `FactList`. Only one is displayed at a time
+ * (the other is `display: none`, which also removes it from the accessibility
+ * tree). Neither scrolls the page sideways at a phone width: the cards stack,
+ * and the table only exists where there is room.
+ *
+ * Prices are never compared. A school's price row is one line per currency AND
+ * unit, each carrying its own, in the order the service gave; there is no
+ * "cheapest", no ranking and no sort by amount, because 24000 pence and 90000
+ * fils have no common scale. Schools keep the order they were saved in.
+ *
+ * Accreditations are the school's own claims, in the row's label ("reported by
+ * the school") and as plain text, never a badge or a tick.
  */
 export function ComparisonTable({
   schools,
   locale = "en",
-  onRemoveSchool,
-  onSelectSchool,
+  removable = true,
+  removeFocusId,
 }: ComparisonTableProps) {
+  if (schools.length === 0) return null;
+
   const isAr = locale === "ar";
+  const copy = COMPARE_COPY[locale];
+  const card = DISCOVERY_COPY[locale].card;
 
-  if (schools.length === 0) {
-    return (
-      <div
-        dir={direction(locale)}
-        lang={locale}
-        className="border-border-subtle bg-surface-muted rounded-token-lg text-ink-muted p-8 text-center text-sm"
-      >
-        {isAr
-          ? "ما اخترت معاهد للمقارنة للحين."
-          : "No schools selected for comparison yet."}
-      </div>
-    );
-  }
-
-  const rows: Array<{
-    label: string;
-    render: (school: SchoolSearchResult) => ReactNode;
-  }> = [
+  const rows: Row[] = [
     {
-      label: isAr ? "الرسوم تبدأ من" : "Starting tuition",
-      // One line per currency. Columns are never compared numerically — see
-      // PriceList, and the note at the top of this file.
+      key: "tuition",
+      label: copy.tuition,
+      wide: true,
       render: (school) => <PriceList prices={school.prices} locale={locale} />,
     },
     {
-      label: isAr ? "الدورات المتاحة" : "Active courses",
-      render: (school) => (
-        <span className="tabular-nums">{school.activeCourseCount}</span>
-      ),
+      key: "lessons",
+      label: card.lessons,
+      wide: false,
+      render: (school) =>
+        school.lessonsPerWeek
+          ? card.lessonsRange(
+              school.lessonsPerWeek.min,
+              school.lessonsPerWeek.max,
+            )
+          : copy.notSpecified,
     },
     {
-      label: isAr ? "سنة التأسيس" : "Year founded",
-      render: (school) => (
-        <span className="tabular-nums">
-          {school.yearFounded ?? (isAr ? "غير محدد" : "Not specified")}
-        </span>
-      ),
+      key: "length",
+      label: card.length,
+      wide: false,
+      render: (school) =>
+        school.weeks
+          ? card.weeks(school.weeks.min, school.weeks.max)
+          : copy.notSpecified,
     },
     {
-      label: isAr ? "الموقع" : "Location",
+      key: "level",
+      label: card.entryLevel,
+      wide: false,
+      // Null is "open to every level" for a school that has courses.
+      render: (school) => school.minEntryLevel ?? card.allLevels,
+    },
+    {
+      key: "ages",
+      label: card.ages,
+      wide: false,
+      render: (school) =>
+        school.ageRange
+          ? card.ageRange(school.ageRange.min, school.ageRange.max)
+          : copy.noAgeLimit,
+    },
+    {
+      key: "types",
+      label: card.courseTypes,
+      wide: true,
+      render: (school) =>
+        school.courseTypes.length > 0 ? (
+          <ul className="flex flex-wrap gap-2">
+            {school.courseTypes.map((type) => (
+              <li key={type}>
+                <Badge>{courseTypeLabel(type, isAr)}</Badge>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="text-ink-muted">{copy.notSpecified}</span>
+        ),
+    },
+    {
+      key: "accreditations",
+      label: copy.accreditations,
+      wide: true,
+      render: (school) =>
+        school.accreditations.length > 0 ? (
+          // The school's own claims, as plain text.
+          <span>{accreditationList(school.accreditations, locale)}</span>
+        ) : (
+          <span className="text-ink-muted">{copy.noneReported}</span>
+        ),
+    },
+    {
+      key: "location",
+      label: copy.location,
+      wide: true,
       render: (school) => {
-        const cityName = localisedName(
+        const city = localisedName(
           locale,
           school.city.nameEn,
           school.city.nameAr,
         );
-        const countryName = localisedName(
+        const country = localisedName(
           locale,
           school.country.nameEn,
           school.country.nameAr,
         );
         return (
           <>
-            <div>{cityName}</div>
-            <div className="text-ink-muted">
-              {countryName} ({school.country.code.toUpperCase()})
-            </div>
+            {city && <span className="block">{city}</span>}
+            {country && <span className="text-ink-muted block">{country}</span>}
           </>
         );
       },
     },
-    {
-      label: isAr
-        ? "الاعتمادات (بيانات ذاتية)"
-        : "Accreditations (self-reported)",
-      render: (school) =>
-        school.accreditations.length > 0 ? (
-          <span>{school.accreditations.join(" · ")}</span>
-        ) : (
-          <span className="text-ink-muted">
-            {isAr ? "لم تُذكر" : "None reported"}
-          </span>
-        ),
-    },
-    {
-      label: isAr ? "نبذة" : "Summary",
-      render: (school) => (
-        <span className="text-ink-muted leading-relaxed">
-          {school.summary ? (
-            <bdi>{school.summary}</bdi>
-          ) : isAr ? (
-            "لا تتوفر نبذة"
-          ) : (
-            "No summary available"
-          )}
-        </span>
-      ),
-    },
   ];
 
+  const tile = (school: SchoolSearchResult, variant: "tile" | "card") => (
+    <CityCard
+      variant={variant}
+      cityName={
+        localisedName(locale, school.city.nameEn, school.city.nameAr) ??
+        school.name
+      }
+      countryName={
+        localisedName(locale, school.country.nameEn, school.country.nameAr) ??
+        ""
+      }
+      locale={locale}
+      seed={school.city.slug}
+    />
+  );
+
+  const remove = (school: SchoolSearchResult) =>
+    removable && (
+      <RemoveSchoolButton
+        schoolId={school.id}
+        schoolName={school.name}
+        locale={locale}
+        focusId={removeFocusId}
+      />
+    );
+
+  const name = (school: SchoolSearchResult) => (
+    <h2 className="text-h3 font-semibold text-balance rtl:tracking-normal">
+      <a
+        href={`/schools/${school.slug}`}
+        className="hover:text-accent underline-offset-4 hover:underline"
+      >
+        <bdi>{school.name}</bdi>
+      </a>
+    </h2>
+  );
+
   return (
-    <div
-      dir={direction(locale)}
-      lang={locale}
-      // `overflow-x-auto` alone makes THIS div scroll horizontally, but does
-      // not stop the table's intrinsic width from being counted when some
-      // ancestor further up computes ITS OWN width from content — `min-w-0`
-      // does not fix this either, because that only changes how small an
-      // element may be squeezed by a definite containing size, not what
-      // width it reports upward while that containing size is still being
-      // worked out. `contain: inline-size` is the property actually meant
-      // for this: it tells layout that this box's own content must not be
-      // allowed to influence any ancestor's size in the inline direction, so
-      // the wide table (an 11rem label column, 7rem on phones, plus 220px per
-      // school column) scrolls inside its own box instead of forcing the
-      // whole page wider than a 390px phone viewport. Confirmed by
-      // rendering this component inside a flex-column page (as
-      // `src/app/layout.tsx`'s `<body>` already is) and measuring
-      // `document.documentElement.scrollWidth` with Playwright before and
-      // after — not assumed from reading the component alone.
-      className="w-full overflow-x-auto [contain:inline-size]"
-    >
-      {/* The criterion column is sticky (start edge, so it works in both
-          directions): on a phone the school columns scroll under it and each
-          row keeps its label in view. */}
-      <table className="w-full border-collapse text-start text-sm">
-        <caption className="sr-only">
-          {isAr
-            ? "مقارنة بين المعاهد المحددة"
-            : "Comparison of selected schools"}
-        </caption>
-        <thead>
-          <tr className="border-border-subtle border-b">
-            <th
-              scope="col"
-              className="bg-surface-muted text-ink-muted sticky start-0 z-10 w-28 p-4 text-start font-medium sm:w-44"
-            >
-              {isAr ? "المعيار" : "Criterion"}
-            </th>
-            {schools.map((school) => (
+    <div dir={direction(locale)} lang={locale}>
+      {/* From lg: the table. `contain: inline-size` keeps a wide table inside
+          its own scrolling box, so it can never widen the page (an ancestor
+          that sizes itself from its content would otherwise count it). */}
+      <div className="border-line hidden w-full overflow-x-auto border-y [contain:inline-size] lg:block">
+        {/* Fixed layout: every school gets the same width, whatever its
+            content, and the table is never narrower than 16rem a school (it
+            then scrolls inside its box, with the label column sticking). */}
+        <table
+          className="w-full table-fixed border-collapse text-start text-base"
+          style={{ minWidth: `calc(11rem + ${schools.length} * 16rem)` }}
+        >
+          <caption className="sr-only">{copy.caption}</caption>
+          <thead>
+            <tr>
               <th
-                key={school.id}
                 scope="col"
-                className="bg-surface-raised min-w-[220px] p-4 text-start align-top font-normal"
+                className="bg-paper text-ink-muted sticky start-0 z-10 w-44 min-w-44 p-4 text-start align-top text-sm font-medium"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-ink text-sm font-semibold">
-                    {/* Without a select handler (a server-rendered page),
-                        the name is a plain link to the school. */}
-                    {onSelectSchool ? (
-                      <bdi>{school.name}</bdi>
-                    ) : (
-                      <a
-                        href={`/schools/${school.slug}`}
-                        className="hover:text-primary underline-offset-2 hover:underline"
-                      >
-                        <bdi>{school.name}</bdi>
-                      </a>
-                    )}
-                  </h4>
-                  {onRemoveSchool && (
-                    <button
-                      type="button"
-                      onClick={() => onRemoveSchool(school.slug)}
-                      aria-label={
-                        isAr
-                          ? `إزالة ${school.name} من المقارنة`
-                          : `Remove ${school.name}`
-                      }
-                      className="text-ink-muted hover:text-danger text-sm"
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-                {onSelectSchool && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectSchool(school.slug)}
-                    className="border-border-subtle bg-surface-raised text-ink hover:bg-surface-muted rounded-token mt-3 border px-3 py-1 text-sm font-medium"
-                  >
-                    {isAr ? "عرض التفاصيل" : "View details"}
-                  </button>
-                )}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-border-subtle divide-y">
-          {rows.map((row) => (
-            <tr key={row.label}>
-              <th
-                scope="row"
-                className="bg-surface-muted text-ink-muted sticky start-0 z-10 p-4 text-start align-top font-medium"
-              >
-                {row.label}
+                {copy.criterion}
               </th>
               {schools.map((school) => (
-                <td key={school.id} className="p-4 align-top">
-                  {row.render(school)}
-                </td>
+                <th
+                  key={school.id}
+                  scope="col"
+                  className="border-line min-w-64 border-s p-4 text-start align-top font-normal"
+                >
+                  {tile(school, "tile")}
+                  <div className="mt-3 flex items-start justify-between gap-2">
+                    {name(school)}
+                    {remove(school)}
+                  </div>
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key} className="border-line border-t">
+                <th
+                  scope="row"
+                  className="bg-paper text-ink-muted sticky start-0 z-10 p-4 text-start align-top text-sm font-medium"
+                >
+                  {row.label}
+                </th>
+                {schools.map((school) => (
+                  <td
+                    key={school.id}
+                    className="border-line text-ink border-s p-4 align-top tabular-nums"
+                  >
+                    {row.render(school)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Below lg: one card per school, the same rows as a FactList. */}
+      <ul aria-label={copy.cardsLabel} className="space-y-4 lg:hidden">
+        {schools.map((school) => {
+          const facts: Fact[] = rows.map((row) => ({
+            label: row.label,
+            value: row.render(school),
+            wide: row.wide,
+          }));
+          return (
+            <li key={school.id}>
+              <Card as="article" className="flex min-w-0 flex-col md:flex-row">
+                <div className="p-3 md:w-64 md:shrink-0 md:p-4 md:pe-0">
+                  {tile(school, "card")}
+                </div>
+                <div className="min-w-0 flex-1 p-4 md:p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    {name(school)}
+                    {remove(school)}
+                  </div>
+                  <FactList
+                    items={facts}
+                    className="mt-5 [&_dd]:text-base [&_dd]:font-normal"
+                  />
+                </div>
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
