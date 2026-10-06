@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 
 /**
  * W7a moved these pages and components onto the new token names. The legacy
- * aliases (`bg-primary`, `rounded-token`, ...) still resolve for pages that
- * have not moved, and are removed in W7c; none may come back here, and none
- * may be introduced beside the new names. Logical properties only, too:
+ * aliases (`bg-primary`, `rounded-token`, ...) were removed in W7c (D-0032), and
+ * `no-legacy-token-aliases.test.ts` now guards all of `src/`; this test keeps
+ * the W7a files honest about the rest. Logical properties only, too:
  * a physical left or right does not mirror in Arabic.
  */
 const ROOT = join(__dirname, "..", "..");

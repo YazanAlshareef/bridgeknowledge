@@ -3,7 +3,7 @@
 /*
  * Tailwind scans every text file under the project for class names. The docs,
  * the agent files and the skills quote wrong examples on purpose
- * (`rounded-[--radius-card]`, a legacy `bg-primary`), and each quoted example
+ * (`rounded-[--radius-card]`, a removed alias), and each quoted example
  * was compiled into a real, dead rule (`border-radius:--radius-card`) in the
  * shipped stylesheet. Nothing in them is a class the site uses, so none of it
  * is scanned. Paths are relative to this file.
@@ -279,20 +279,6 @@
     "IBM Plex Sans", "IBM Plex Sans Arabic", "Plex Sans Fallback",
     "Plex Arabic Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
-
-  /*
-   * Legacy aliases — removed as each page moves to the new names (W1–W7).
-   * Do not use in new code.
-   */
-  --color-surface-muted: var(--bk-surface-sunken);
-  --color-surface-raised: var(--bk-surface);
-  --color-border-subtle: var(--bk-line);
-  --color-ink-inverted: var(--bk-accent-ink);
-  --color-primary: var(--bk-accent);
-  --color-primary-hover: var(--bk-accent-hover);
-  --color-primary-subtle: var(--bk-accent-subtle);
-  --radius-token: var(--bk-radius-control);
-  --radius-token-lg: var(--bk-radius-card);
 }
 
 /*

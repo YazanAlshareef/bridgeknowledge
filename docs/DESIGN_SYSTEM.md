@@ -132,12 +132,25 @@ up with no per-component work.
   and band-accent on band, in both modes, plus checks that the stylesheet
   really wires `--bk-focus` that way.
 
-**Legacy aliases.** The previous utility names (`bg-surface-muted`,
-`bg-surface-raised`, `border-border-subtle`, `text-ink-inverted`,
-`bg-primary` and its `-hover` / `-subtle`, `rounded-token`,
-`rounded-token-lg`) still resolve, mapped onto the tokens above, so pages that
-have not been redesigned keep working. They are removed as each page moves
-(W1 to W7). Do not use them in new code.
+**Legacy aliases are gone (D-0032).** The previous utility names no longer
+exist, and a utility that names one compiles to nothing, with no error. Use the
+new name:
+
+| Removed                      | Use                        |
+| ---------------------------- | -------------------------- |
+| `bg-surface-muted`           | `bg-surface-sunken`        |
+| `bg-surface-raised`          | `bg-surface`               |
+| `border-border-subtle`       | `border-line`              |
+| `text-ink-inverted`          | `text-accent-ink`          |
+| `bg-primary`, `text-primary` | `bg-accent`, `text-accent` |
+| `bg-primary-hover`           | `bg-accent-hover`          |
+| `bg-primary-subtle`          | `bg-accent-subtle`         |
+| `rounded-token`              | `rounded-control`          |
+| `rounded-token-lg`           | `rounded-card`             |
+
+`tests/unit/no-legacy-token-aliases.test.ts` scans all of `src/` (comments
+included) and fails if any of them, or the `--color-primary` / `--radius-token`
+custom properties behind them, comes back.
 
 **The label on the accent is the token that broke once.** In dark mode the
 accent flips to a LIGHT colour, so the label on a primary button has to be
