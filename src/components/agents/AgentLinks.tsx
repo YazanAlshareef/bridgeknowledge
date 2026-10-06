@@ -168,7 +168,7 @@ export function AgentLinks({
               className="border-border-subtle bg-surface-raised rounded-token-lg flex flex-wrap items-center justify-between gap-3 border p-4"
             >
               <div className="min-w-0">
-                <p className="text-ink font-medium">
+                <p className="text-ink font-medium wrap-anywhere">
                   <bdi>{link.otherParty.name ?? link.otherParty.email}</bdi>
                   {link.viewerIs === "student" && link.status === "pending" && (
                     <span className="text-ink-muted font-normal">

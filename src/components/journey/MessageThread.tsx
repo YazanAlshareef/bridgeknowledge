@@ -4,13 +4,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/cn";
 import { intlLocale, type Locale } from "@/lib/locale";
 import type {
   ApplicationMessage,
   MessageSide,
 } from "@/server/services/messaging.service";
-import { FIELD_BASE_CLASS } from "@/components/ui/field";
 
 import { JOURNEY_COPY } from "./journey-copy";
 
@@ -122,6 +123,9 @@ export function MessageThread({
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Said in words after a send, in a polite live region that is always in the
+  // page (a region added with its text already in it is often not announced).
+  const [sent, setSent] = useState(false);
 
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -129,6 +133,7 @@ export function MessageThread({
 
     setPending(true);
     setError(null);
+    setSent(false);
     try {
       const response = await fetch(
         `/api/v1/applications/${applicationId}/messages`,
@@ -149,6 +154,7 @@ export function MessageThread({
       }
       setMessages(payload.data);
       setDraft("");
+      setSent(true);
     } catch {
       setError(copy.sendNetworkFailed);
     } finally {
@@ -163,31 +169,44 @@ export function MessageThread({
           account can be taken over. The classic abuse is new payment
           instructions, so the applicant is told plainly, every time. */}
       {viewerSide === "applicant" && (
-        <p className="border-border-subtle bg-surface-muted text-ink rounded-token mb-4 border p-3 text-sm">
-          <strong className="font-semibold">{copy.paymentSafetyTitle}</strong>{" "}
-          {copy.paymentSafety}
-        </p>
+        <div className="border-warning bg-warning-subtle rounded-control mb-5 flex gap-3 border p-3">
+          <Icon
+            name="alert-triangle"
+            size={20}
+            className="text-warning mt-0.5"
+          />
+          <p className="text-ink text-sm">
+            <strong className="font-semibold">{copy.paymentSafetyTitle}</strong>{" "}
+            {copy.paymentSafety}
+          </p>
+        </div>
       )}
 
       {messages.length === 0 ? (
-        <p className="text-ink-muted text-sm">
-          {viewerSide === "school"
-            ? copy.noMessagesSchool
-            : copy.noMessagesApplicant(counterpartName)}
-        </p>
+        <div className="bg-surface-sunken rounded-card flex gap-3 p-5">
+          <Icon name="message-square" className="text-ink-muted mt-0.5" />
+          <p className="text-ink-muted text-sm">
+            {viewerSide === "school"
+              ? copy.noMessagesSchool
+              : copy.noMessagesApplicant(counterpartName)}
+          </p>
+        </div>
       ) : (
         <ol className="flex flex-col gap-3" aria-label={copy.messagesLabel}>
           {messages.map((message) => (
             <li
               key={message.id}
               className={cn(
-                "rounded-token-lg max-w-[85%] border p-3",
+                "rounded-card max-w-[85%] min-w-0 border p-3 sm:p-4",
+                // Two sides, told apart by position, tint and the sender's
+                // name, never by the tint alone. Both tints carry `ink` and
+                // `ink-muted` text, which the contrast test measures.
                 message.mine
-                  ? "border-primary-subtle bg-primary-subtle self-end"
-                  : "border-border-subtle bg-surface-muted self-start",
+                  ? "bg-accent-subtle self-end border-transparent"
+                  : "border-line bg-surface-sunken self-start",
               )}
             >
-              <p className="text-ink-muted flex flex-wrap gap-x-2 text-xs">
+              <p className="text-ink-muted flex flex-wrap gap-x-2 text-xs wrap-anywhere">
                 <span className="text-ink font-semibold">
                   {message.mine ? (
                     copy.you
@@ -200,9 +219,11 @@ export function MessageThread({
                     </bdi>
                   )}
                 </span>
-                <MessageTime createdAt={message.createdAt} locale={locale} />
+                <span className="tabular-nums">
+                  <MessageTime createdAt={message.createdAt} locale={locale} />
+                </span>
               </p>
-              <p className="text-ink mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap">
+              <p className="text-ink mt-1 text-base leading-relaxed break-words whitespace-pre-wrap">
                 {/* dir="auto": each message takes the direction of its own
                     first letter, so an Arabic message reads right to left in
                     an English page and the reverse. */}
@@ -215,42 +236,60 @@ export function MessageThread({
         </ol>
       )}
 
-      <form onSubmit={send} className="mt-6">
-        <label
-          htmlFor="message-body"
-          className="text-ink block text-sm font-medium"
-        >
-          {viewerSide === "school"
-            ? copy.messageApplicant
-            : copy.messageTo(counterpartName)}
-        </label>
-        <textarea
-          id="message-body"
+      <form
+        onSubmit={send}
+        className="border-line bg-surface rounded-card mt-6 border p-4 sm:p-5"
+      >
+        {/* Honest about delivery: nothing emails or notifies the other side
+            yet, so the message waits until they open this application. */}
+        <Textarea
+          label={
+            viewerSide === "school"
+              ? copy.messageApplicant
+              : copy.messageTo(counterpartName)
+          }
+          hint={
+            viewerSide === "school"
+              ? copy.deliverySchool
+              : isDraft
+                ? copy.deliveryDraft(counterpartName)
+                : copy.deliveryApplicant(counterpartName)
+          }
           value={draft}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setSent(false);
+          }}
           maxLength={maxLength}
           dir="auto"
           rows={4}
           required
-          className={cn(FIELD_BASE_CLASS, "mt-2 block w-full p-3")}
         />
-        {/* Honest about delivery: nothing emails or notifies the other side
-            yet, so the message waits until they open this application. */}
-        <p className="text-ink-muted mt-2 text-xs">
-          {viewerSide === "school"
-            ? copy.deliverySchool
-            : isDraft
-              ? copy.deliveryDraft(counterpartName)
-              : copy.deliveryApplicant(counterpartName)}
-        </p>
         {error && (
-          <p role="alert" className="text-danger mt-2 text-sm">
-            {error}
+          <p
+            role="alert"
+            className="text-danger mt-3 flex items-start gap-2 text-sm"
+          >
+            <Icon name="alert-triangle" size={16} className="mt-0.5" />
+            <span>{error}</span>
           </p>
         )}
-        <Button type="submit" className="mt-3" disabled={pending}>
-          {pending ? copy.sending : copy.send}
-        </Button>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button type="submit" disabled={pending}>
+            {pending ? copy.sending : copy.send}
+          </Button>
+          <p
+            role="status"
+            className="text-ink-muted flex min-h-5 items-center gap-1.5 text-sm"
+          >
+            {sent && (
+              <>
+                <Icon name="check" size={16} />
+                {copy.sentNote}
+              </>
+            )}
+          </p>
+        </div>
       </form>
     </div>
   );

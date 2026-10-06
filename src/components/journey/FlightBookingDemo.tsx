@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FIELD_CLASS } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
+import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format-money";
 import { intlLocale, type Locale } from "@/lib/locale";
@@ -112,35 +114,39 @@ export function FlightBookingDemo({
 
   return (
     <div className="space-y-4">
-      <p className="border-warning/30 bg-warning/10 text-ink rounded-token border px-3 py-2 text-sm">
-        <strong className="font-semibold">{copy.flightWarningTitle}</strong>{" "}
-        {copy.flightWarning}
-      </p>
+      {/* Said three ways so no screenshot of a part of this can pass for a
+          booking: the Demo badge, this warning, and "Illustrative" beside
+          every figure. */}
+      <div className="border-warning bg-warning-subtle rounded-control flex gap-3 border p-3">
+        <Icon name="alert-triangle" size={20} className="text-warning mt-0.5" />
+        <div className="min-w-0 space-y-2">
+          <Badge tone="warning">{copy.demoBadge}</Badge>
+          <p className="text-ink text-sm">
+            <strong className="font-semibold">{copy.flightWarningTitle}</strong>{" "}
+            {copy.flightWarning}
+          </p>
+        </div>
+      </div>
 
       <div>
-        <label
-          htmlFor="flight-origin"
-          className="text-ink mb-1 block text-sm font-medium"
-        >
-          {copy.flyingFrom}
-        </label>
-        <select
+        <Select
           id="flight-origin"
+          label={copy.flyingFrom}
           value={origin}
           onChange={(event) => {
             setOrigin(event.target.value);
             setSelected(null);
           }}
-          className={cn(FIELD_CLASS, "sm:w-64")}
+          wrapperClassName="sm:max-w-xs"
         >
           {ORIGINS.map((city) => (
             <option key={city.value} value={city.value}>
               {isAr ? city.ar : city.value}
             </option>
           ))}
-        </select>
+        </Select>
         {intendedStartDate && (
-          <p className="text-ink-muted mt-1 text-sm">
+          <p className="text-ink-muted mt-2 text-sm">
             {copy.courseStarts(
               // A calendar date (YYYY-MM-DD), which JavaScript parses as UTC
               // midnight. Formatted in UTC too, or a reader west of UTC sees
@@ -171,17 +177,23 @@ export function FlightBookingDemo({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelected(flight)}
-                className={`rounded-token w-full border p-3 text-start transition-colors ${
+                className={cn(
+                  "rounded-control ease-standard w-full border p-3 text-start transition-colors duration-120",
                   isSelected
-                    ? "border-primary bg-primary-subtle"
-                    : "border-border-subtle bg-surface hover:bg-surface-muted"
-                }`}
+                    ? "border-accent bg-accent-subtle"
+                    : "border-line bg-surface hover:bg-surface-sunken",
+                )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-ink font-medium">
-                    {flight.airline}{" "}
-                    <span className="text-ink-muted font-normal">
-                      {flight.flightNumber}
+                  <span className="text-ink flex items-center gap-2 font-medium">
+                    {isSelected && (
+                      <Icon name="check" size={16} className="text-accent" />
+                    )}
+                    <span>
+                      {flight.airline}{" "}
+                      <span className="text-ink-muted font-normal">
+                        {flight.flightNumber}
+                      </span>
                     </span>
                   </span>
                   {/* "Illustrative" in words beside the figure, so a
@@ -200,12 +212,11 @@ export function FlightBookingDemo({
                     ? (ORIGINS.find((o) => o.value === flight.origin)?.ar ??
                       flight.origin)
                     : flight.origin}{" "}
-                  <span
-                    aria-hidden="true"
-                    className="inline-block rtl:rotate-180"
-                  >
-                    →
-                  </span>{" "}
+                  <Icon
+                    name="arrow-right"
+                    size={14}
+                    className="inline-block align-text-bottom"
+                  />{" "}
                   {destinationCityLocal} ·{" "}
                   <bdi>
                     {flight.departTime}–{flight.arriveTime}
