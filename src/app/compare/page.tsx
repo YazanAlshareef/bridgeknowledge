@@ -57,7 +57,7 @@ export default async function ComparePage() {
         <h1
           id={HEADING_ID}
           tabIndex={-1}
-          className="text-h1 mt-3 font-semibold text-balance rtl:tracking-normal"
+          className="text-h1 mt-3 font-semibold text-balance outline-none rtl:tracking-normal"
         >
           {copy.title}
         </h1>

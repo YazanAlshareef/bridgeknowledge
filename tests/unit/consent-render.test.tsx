@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ClaimDecision } from "@/components/admin/ClaimDecision";
 import { AgentLinks } from "@/components/agents/AgentLinks";
 import { FamilyLinks } from "@/components/family/FamilyLinks";
+import { ToastProvider } from "@/components/ui/toast";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
@@ -132,22 +133,77 @@ describe("AgentLinks", () => {
   });
 });
 
-describe("ClaimDecision", () => {
-  it("is an Approve (primary) and Reject (secondary) pair", () => {
+describe("per-row names for repeated buttons", () => {
+  it("each consent action says whose request it is on", () => {
     const html = render(
+      <FamilyLinks links={familyLinks} viewerRole="student" />,
+    );
+    expect(html).toContain('aria-label="Accept: Mona P"');
+    expect(html).toContain('aria-label="Decline: Mona P"');
+    expect(html).toContain('aria-label="Remove link: omar@example.test"');
+    const agents = render(
+      <AgentLinks links={agentLinks} viewerRole="student" />,
+    );
+    expect(agents).toContain('aria-label="Accept: Omar A"');
+    expect(agents).toContain('aria-label="Decline: Omar A"');
+  });
+
+  it("and in Arabic", () => {
+    const html = render(
+      <FamilyLinks links={familyLinks} viewerRole="student" locale="ar" />,
+    );
+    expect(html).toContain('aria-label="اقبل: Mona P"');
+  });
+});
+
+const claimLabels = {
+  approve: "Approve",
+  reject: "Reject",
+  saving: "Saving…",
+  failed: "Failed",
+  cancel: "Cancel",
+  approveTitle: "Approve this claim?",
+  approveBody:
+    "This lets the account see and answer the school's applications.",
+  rejectTitle: "Reject this claim?",
+  rejectBody: "The account will not see the school's applications.",
+  schoolLabel: "School",
+  accountLabel: "Account",
+  approvedMessage: "Approved: Bayfront School",
+  rejectedMessage: "Rejected: Bayfront School",
+};
+
+describe("ClaimDecision", () => {
+  const html = render(
+    <ToastProvider locale="en">
       <ClaimDecision
         claimId="c1"
-        labels={{
-          approve: "Approve",
-          reject: "Reject",
-          saving: "Saving…",
-          failed: "Failed",
-        }}
-      />,
-    );
-    expect(html).toMatch(/<button[^>]*bg-accent[^>]*>Approve<\/button>/);
-    expect(html).toMatch(
-      /<button[^>]*border-line-strong[^>]*>Reject<\/button>/,
+        school="Bayfront School"
+        claimant="admissions@example.test"
+        locale="en"
+        headingId="claims-title"
+        labels={claimLabels}
+      />
+    </ToastProvider>,
+  );
+
+  it("names the school on both buttons, so five claims are five different buttons", () => {
+    expect(html).toContain('aria-label="Approve: Bayfront School"');
+    expect(html).toContain('aria-label="Reject: Bayfront School"');
+    expect(html).toContain(">Approve<");
+    expect(html).toContain(">Reject<");
+  });
+
+  it("holds a closed confirm dialog that will name the school and the claimant, and no card button is primary", () => {
+    expect(html.match(/<dialog/g)).toHaveLength(1);
+    expect(html).not.toMatch(/<dialog[^>]* open/);
+    expect(html).toContain("<bdi>Bayfront School</bdi>");
+    expect(html).toContain("<bdi>admissions@example.test</bdi>");
+    // The card's buttons are secondary; the primary action is the dialog's.
+    const card = html.slice(0, html.indexOf("<dialog"));
+    expect(card).not.toMatch(/bg-accent/);
+    expect(html.slice(html.indexOf("<dialog"))).toMatch(
+      /<button[^>]*bg-accent[^>]*>(<[^>]*>)*Approve/,
     );
     expect(html).not.toMatch(LEGACY);
   });

@@ -62,7 +62,7 @@ export function AuthShell({
 
         <aside
           aria-label={copy.panelLabel}
-          className="bg-band text-band-ink rounded-panel p-6 sm:p-8 lg:mt-12"
+          className="bg-band text-band-ink border-band-line rounded-panel border p-6 sm:p-8 lg:mt-12"
         >
           <Heading level={2} size="h3" className="text-band-ink">
             {panelTitle}

@@ -175,6 +175,28 @@ describe("design token contrast", () => {
     });
   }
 
+  describe("an ink band reads as a shape on the page", () => {
+    // "Dark in both modes" is not "darker than the page": in dark mode the page
+    // itself is near-black, and a band at 1.04:1 against it vanished (the hero
+    // merged with the header, the auth panel was a faint shadow). Decorative,
+    // so not held to 3:1, but it must be seen.
+    for (const mode of ["light", "dark"] as const) {
+      const tokens = mode === "light" ? light : dark;
+      it(`${mode}: band is at least 1.15:1 against paper and sunken`, () => {
+        for (const surface of ["--bk-paper", "--bk-surface-sunken"]) {
+          expect(
+            contrast(tokens["--bk-band"], tokens[surface]),
+          ).toBeGreaterThanOrEqual(1.15);
+        }
+      });
+      it(`${mode}: band-line is at least 1.2:1 against band`, () => {
+        expect(
+          contrast(tokens["--bk-band-line"], tokens["--bk-band"]),
+        ).toBeGreaterThanOrEqual(1.2);
+      });
+    }
+  });
+
   describe("focus ring wiring", () => {
     // The pairs above measure accent and band-accent. These make sure the
     // stylesheet actually uses them that way: measuring a colour nothing

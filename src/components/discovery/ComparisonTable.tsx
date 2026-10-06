@@ -1,5 +1,7 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/cn";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CityCard } from "@/components/ui/city-card";
@@ -192,77 +194,89 @@ export function ComparisonTable({
 
   const name = (school: SchoolSearchResult) => (
     <h2 className="text-h3 font-semibold text-balance rtl:tracking-normal">
-      <a
+      <Link
         href={`/schools/${school.slug}`}
+        prefetch={false}
         className="hover:text-accent underline-offset-4 hover:underline"
       >
         <bdi>{school.name}</bdi>
-      </a>
+      </Link>
     </h2>
   );
+
+  // One school is not a comparison, and a one-column table stretches its city
+  // tile across the whole page (880 x 660 px at 1440). So one school is a card
+  // at every width, and the table only exists for two or more.
+  const showTable = schools.length >= 2;
 
   return (
     <div dir={direction(locale)} lang={locale}>
       {/* From lg: the table. `contain: inline-size` keeps a wide table inside
           its own scrolling box, so it can never widen the page (an ancestor
           that sizes itself from its content would otherwise count it). */}
-      <div className="border-line hidden w-full overflow-x-auto border-y [contain:inline-size] lg:block">
-        {/* Fixed layout: every school gets the same width, whatever its
+      {showTable && (
+        <div className="border-line hidden w-full overflow-x-auto border-y [contain:inline-size] lg:block">
+          {/* Fixed layout: every school gets the same width, whatever its
             content, and the table is never narrower than 16rem a school (it
             then scrolls inside its box, with the label column sticking). */}
-        <table
-          className="w-full table-fixed border-collapse text-start text-base"
-          style={{ minWidth: `calc(11rem + ${schools.length} * 16rem)` }}
-        >
-          <caption className="sr-only">{copy.caption}</caption>
-          <thead>
-            <tr>
-              <th
-                scope="col"
-                className="bg-paper text-ink-muted sticky start-0 z-10 w-44 min-w-44 p-4 text-start align-top text-sm font-medium"
-              >
-                {copy.criterion}
-              </th>
-              {schools.map((school) => (
+          <table
+            className="w-full table-fixed border-collapse text-start text-base"
+            style={{ minWidth: `calc(11rem + ${schools.length} * 16rem)` }}
+          >
+            <caption className="sr-only">{copy.caption}</caption>
+            <thead>
+              <tr>
                 <th
-                  key={school.id}
                   scope="col"
-                  className="border-line min-w-64 border-s p-4 text-start align-top font-normal"
+                  className="bg-paper text-ink-muted sticky start-0 z-10 w-44 min-w-44 p-4 text-start align-top text-sm font-medium"
                 >
-                  {tile(school, "tile")}
-                  <div className="mt-3 flex items-start justify-between gap-2">
-                    {name(school)}
-                    {remove(school)}
-                  </div>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.key} className="border-line border-t">
-                <th
-                  scope="row"
-                  className="bg-paper text-ink-muted sticky start-0 z-10 p-4 text-start align-top text-sm font-medium"
-                >
-                  {row.label}
+                  {copy.criterion}
                 </th>
                 {schools.map((school) => (
-                  <td
+                  <th
                     key={school.id}
-                    className="border-line text-ink border-s p-4 align-top tabular-nums"
+                    scope="col"
+                    className="border-line min-w-64 border-s p-4 text-start align-top font-normal"
                   >
-                    {row.render(school)}
-                  </td>
+                    {tile(school, "tile")}
+                    <div className="mt-3 flex items-start justify-between gap-2">
+                      {name(school)}
+                      {remove(school)}
+                    </div>
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.key} className="border-line border-t">
+                  <th
+                    scope="row"
+                    className="bg-paper text-ink-muted sticky start-0 z-10 p-4 text-start align-top text-sm font-medium"
+                  >
+                    {row.label}
+                  </th>
+                  {schools.map((school) => (
+                    <td
+                      key={school.id}
+                      className="border-line text-ink border-s p-4 align-top tabular-nums"
+                    >
+                      {row.render(school)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
-      {/* Below lg: one card per school, the same rows as a FactList. */}
-      <ul aria-label={copy.cardsLabel} className="space-y-4 lg:hidden">
+      {/* Below lg (and at every width for one school): one card per school,
+          the same rows as a FactList. */}
+      <ul
+        aria-label={copy.cardsLabel}
+        className={cn("space-y-4", showTable && "lg:hidden")}
+      >
         {schools.map((school) => {
           const facts: Fact[] = rows.map((row) => ({
             label: row.label,

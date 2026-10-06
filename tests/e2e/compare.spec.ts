@@ -262,8 +262,11 @@ test("removes a school from the comparison, with a toast, until none are left", 
     .click();
   await expect(page.getByText("Removed from saved schools")).toBeVisible();
   await expect(table.getByRole("link", { name: names[0]! })).toHaveCount(0);
-  await expect(table.getByRole("link", { name: names[1]! })).toBeVisible();
-  // One saved school is not a comparison, and the page says so.
+  // One saved school is not a comparison, and the page says so. It is a card
+  // now, not a one-column table (see "one saved school" below).
+  await expect(
+    page.locator("main article").getByRole("link", { name: names[1]! }),
+  ).toBeVisible();
   await expect(
     page.getByText("You have saved one school. Save another"),
   ).toBeVisible();
@@ -302,7 +305,7 @@ test("removes a school from the stacked cards on a phone, in Arabic", async ({
   await page
     .getByRole("button", { name: `أزل ${names[0]} من المعاهد المحفوظة` })
     .click();
-  await expect(page.getByText("انشال من المعاهد المحفوظة")).toBeVisible();
+  await expect(page.getByText("تمت الإزالة من المعاهد المحفوظة")).toBeVisible();
   await expect(page.locator("main article")).toHaveCount(1);
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
   await context.close();
@@ -328,4 +331,47 @@ test("the empty state offers the way to a search", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Browse schools" }),
   ).toHaveAttribute("href", "/schools");
+});
+
+test.describe("one saved school", () => {
+  test("is a card of a sane size at 1440, not a one-column table with a page-wide tile", async ({
+    browser,
+    baseURL,
+  }) => {
+    const { page, context, names } = await savedTwo(browser, baseURL, {
+      ...DESKTOP,
+      locale: "en",
+    });
+    // Down to one: remove the first school from the table.
+    await page.goto("/compare");
+    await expect(
+      page.getByRole("table").getByRole("link", { name: names[0]! }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: `Remove ${names[0]} from saved schools` })
+      .click();
+    await expect(
+      page.getByText("You have saved one school. Save another"),
+    ).toBeVisible();
+
+    // No table for one school; the card is what is left.
+    await expect(page.getByRole("table")).toHaveCount(0);
+    const card = page.locator("main article");
+    await expect(card).toHaveCount(1);
+    await expect(card.getByRole("link", { name: names[1]! })).toBeVisible();
+    const tile = (await card.getByRole("img").boundingBox())!;
+    expect(tile.width).toBeLessThan(420);
+    expect(tile.height).toBeLessThan(330);
+    expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+
+    // And it is the same on a fresh load.
+    await page.reload();
+    await expect(page.getByRole("table")).toHaveCount(0);
+    const again = (await page
+      .locator("main article")
+      .getByRole("img")
+      .boundingBox())!;
+    expect(again.width).toBeLessThan(420);
+    await context.close();
+  });
 });

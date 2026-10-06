@@ -72,7 +72,7 @@ const COPY = {
     none: "ما فيه ربط للحين.",
     active: "مربوط",
     pending: "بانتظار ردك",
-    revoked: "انشال الربط",
+    revoked: "تمت إزالة الربط",
     wantsToLink: "يبي يربط حسابه بحسابك",
     accept: "اقبل",
     decline: "ارفض",
@@ -166,6 +166,8 @@ export function FamilyLinks({
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
+            dir="ltr"
+            className="rtl:text-end"
           />
           <Select
             id="family-relationship"
@@ -203,12 +205,13 @@ export function FamilyLinks({
       ) : (
         <ul className="mt-5 space-y-3">
           {visible.map((link) => {
+            const who = link.otherParty.name ?? link.otherParty.email;
             const asksStudent =
               link.viewerIs === "student" && link.status === "pending";
             return (
               <ConsentLinkRow
                 key={link.id}
-                name={link.otherParty.name ?? link.otherParty.email}
+                name={who}
                 request={asksStudent ? copy.wantsToLink : undefined}
                 meta={copy.relationships[link.relationship]}
                 status={link.status === "active" ? "active" : "pending"}
@@ -220,6 +223,7 @@ export function FamilyLinks({
                     <>
                       <Button
                         disabled={pending}
+                        aria-label={`${copy.accept}: ${who}`}
                         onClick={() =>
                           call(`/api/v1/guardianships/${link.id}`, {
                             action: "accept",
@@ -231,6 +235,7 @@ export function FamilyLinks({
                       <Button
                         variant="secondary"
                         disabled={pending}
+                        aria-label={`${copy.decline}: ${who}`}
                         onClick={() =>
                           call(`/api/v1/guardianships/${link.id}`, {
                             action: "decline",
@@ -244,6 +249,7 @@ export function FamilyLinks({
                     <Button
                       variant="secondary"
                       disabled={pending}
+                      aria-label={`${copy.remove}: ${who}`}
                       onClick={() =>
                         call(`/api/v1/guardianships/${link.id}`, {
                           action: "revoke",

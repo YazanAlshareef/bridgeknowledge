@@ -176,6 +176,7 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     native select clips its text); the full text shows in the open list.
   - In dark mode the ink band (#05070a) and paper (#0b0d11) are close, so the
     band's edge nearly disappears; a W0 token choice to revisit in W9.
+    (Done in W7a: D-0031 lifts the dark band to #1C222D.)
   - `pnpm e2e:school-page add|remove` inserts the "Zz Page ..." fixture schools
     (photographs, two currencies, eight courses; and a bare one) that
     `school-page.spec.ts` drives.
@@ -336,14 +337,41 @@ to `shortlist-client.ts`, behaviour unchanged).
   (the component's optional prop was never passed). It now deletes every
   shortlist row for the school through the existing API, toasts, and moves
   focus to the heading.
-- **Admin claims have no confirm dialog today**, so none was added. Approving
-  and rejecting are one click each and cannot be undone from the page; a
-  confirm `Dialog` is a behaviour change for a later wave.
-- **Header at 1024px.** "How it works" adds a fourth link to the desktop nav;
-  check it still fits next to Saved, the language toggle and the sign-in pair.
+- **Admin claims now confirm first** (review fix): Approve and Reject open the
+  existing `Dialog` naming the school and the claimant; cancel returns focus
+  to the button; a saved decision is announced in the toast region and focus
+  moves to the heading. The card buttons are secondary, named with the school.
+- **Header at 1024px.** Checked in the review: the fourth link fits at 1024,
+  1100 and 1280, EN and AR.
 - Cookie note for e2e authors: the session cookie is `Secure`, which an
   API request context does not send over http. Specs that sign in without the
   form call the API from inside a page (`page.evaluate(fetch)`).
+
+### W7a review fix pass, for the native Arabic read and later waves
+
+- **Arabic strings to read.** Changed from the dialect verb "انشال/انحفظ" to
+  "تمت الإزالة من المعاهد المحفوظة" (also the removed-with-courses toast and
+  the family "removed" label) and "تم حفظ المعهد"; check these suit the Gulf
+  register you want. New: the claim confirm dialog (titles, bodies, "المعهد",
+  "الحساب", "إلغاء", "تمت الموافقة على مطالبة ..."/"تم رفض مطالبة ..."), the
+  register panel bullets ("المعاهد اللي تحفظها تظل في حسابك، وتقارن بينها
+  بعدين." and "ولي الأمر أو المستشار ما يتربط بحساب الطالب إلا إذا وافق
+  الطالب."), and the login panel title now "حسابك يحفظ لك مكانك" (was "...كل
+  شي", broader than the English "keeps your place").
+- **Duplicate email** now says one sentence in the alert and at the field
+  (English "An account with that email already exists."; Arabic
+  "فيه حساب مسجّل بهذا البريد الإلكتروني."). Both are still announced.
+- **Dark band lifted** (D-0031): `band` `#1C222D`, `band-line` `#2E3542`. The
+  earlier W3/W8 note about the band vanishing is closed.
+- **Left as the design system says:** the compare remove button is 36px with a
+  mouse and 44px on touch (IconButton `sm`); the header's language and sign-in
+  buttons are also 36px with a mouse. Make `md` the default for a lone icon
+  button only if that rule changes.
+- **Deferred, not small:** no scroll hint when the compare table scrolls inside
+  its box (four or more schools between 1024 and about 1200px); the admin
+  claims page shows the city and country in English on the Arabic page (the
+  claims service returns only the English names); the old pending claims in a
+  long queue would benefit from a count in the heading.
 
 ## Platform
 

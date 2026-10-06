@@ -73,6 +73,16 @@ describe("AuthForm (register)", () => {
   });
 });
 
+describe("the email field", () => {
+  it.each(["login", "register"] as const)(
+    "is left to right in Arabic too, so a long address is not clipped at its start (%s)",
+    (mode) => {
+      const html = render(<AuthForm mode={mode} locale="ar" />);
+      expect(html).toMatch(/<input[^>]*id="auth-email"[^>]*dir="ltr"/);
+    },
+  );
+});
+
 describe("AuthForm (login)", () => {
   const html = render(<AuthForm mode="login" />);
 

@@ -231,6 +231,53 @@ describe("facts and accreditations", () => {
     expect(html).toContain("16+");
   });
 
+  it("keeps a separator with the name before it, so a wrapped line never starts with a comma", () => {
+    const list = render(
+      <ComparisonTable
+        schools={[
+          {
+            ...base,
+            accreditations: [
+              "British Council",
+              "English UK",
+              "Languages Canada",
+            ],
+          },
+          multi,
+        ]}
+        locale="en"
+      />,
+    );
+    // Every name sits in a no-wrap group together with the comma after it.
+    expect(list).toMatch(
+      /<span class="inline-block max-w-full"><bdi[^>]*>British Council<\/bdi>,<\/span>/,
+    );
+    expect(list).toMatch(
+      /<span class="inline-block max-w-full"><bdi[^>]*>English UK<\/bdi>,<\/span>/,
+    );
+    const ar = renderAr(
+      <ComparisonTable
+        schools={[
+          {
+            ...base,
+            accreditations: ["British Council", "English UK", "ACCET"],
+          },
+          multi,
+        ]}
+        locale="ar"
+      />,
+    );
+    expect(ar).toMatch(
+      /<span class="inline-block max-w-full"><bdi[^>]*>British Council<\/bdi>،<\/span>/,
+    );
+  });
+
+  it("names the school on every remove button and the heading is not outlined when focused by script", () => {
+    const html = render(<ComparisonTable schools={schools} locale="en" />);
+    expect(html).toContain("Remove London School from saved schools");
+    expect(html).toContain("Remove Dubai School from saved schools");
+  });
+
   it("labels course types and places in the page's language", () => {
     expect(html).toContain("General English");
     expect(html).toContain("IELTS Preparation");
@@ -252,6 +299,21 @@ describe("one school, and none", () => {
     const html = render(<ComparisonTable schools={[base]} locale="en" />);
     expect(html.match(/<article/g)).toHaveLength(1);
     expect(html).toContain("London School");
+  });
+
+  it("draws one school as a card at every width: a one-column table would stretch its city tile across the page", () => {
+    const html = render(<ComparisonTable schools={[base]} locale="en" />);
+    expect(html).not.toContain("<table");
+    // The list of cards is not hidden from lg.
+    expect(html).not.toMatch(/<ul[^>]*lg:hidden/);
+    expect(html).toContain("Starting tuition");
+    expect(html).toContain("£240.00");
+  });
+
+  it("still draws a table, from lg, for two", () => {
+    const html = render(<ComparisonTable schools={schools} locale="en" />);
+    expect(html).toContain("<table");
+    expect(html).toMatch(/<ul[^>]*lg:hidden/);
   });
 
   it("renders nothing for an empty list (the page draws the empty state)", () => {

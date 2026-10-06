@@ -199,7 +199,7 @@ test.describe("sign-up errors, field by field", () => {
       "true",
     );
     expect(await description(page, "Email")).toContain(
-      "This email address already has an account.",
+      "An account with that email already exists.",
     );
     await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
   });
@@ -209,6 +209,11 @@ test.describe("sign-up errors, field by field", () => {
       ...PHONE,
       locale: "ar",
     });
+    // An address reads left to right even on an Arabic page.
+    await expect(page.getByLabel("البريد الإلكتروني")).toHaveAttribute(
+      "dir",
+      "ltr",
+    );
     await page.getByRole("button", { name: "أنشئ الحساب" }).click();
     await expect(page.getByLabel("الاسم الأول")).toBeFocused();
     expect(await description(page, "الاسم الأول")).toContain(

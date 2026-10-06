@@ -142,6 +142,8 @@ export function AgentLinks({
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
+            dir="ltr"
+            className="rtl:text-end"
           />
           <Button type="submit" disabled={pending}>
             {pending ? copy.sending : copy.send}
@@ -163,12 +165,13 @@ export function AgentLinks({
       ) : (
         <ul className="mt-5 space-y-3">
           {visible.map((link) => {
+            const who = link.otherParty.name ?? link.otherParty.email;
             const asksStudent =
               link.viewerIs === "student" && link.status === "pending";
             return (
               <ConsentLinkRow
                 key={link.id}
-                name={link.otherParty.name ?? link.otherParty.email}
+                name={who}
                 request={asksStudent ? copy.wantsToRepresent : undefined}
                 meta={
                   link.otherParty.agencyName ? (
@@ -184,6 +187,7 @@ export function AgentLinks({
                     <>
                       <Button
                         disabled={pending}
+                        aria-label={`${copy.accept}: ${who}`}
                         onClick={() =>
                           call(`/api/v1/agent-links/${link.id}`, {
                             action: "accept",
@@ -195,6 +199,7 @@ export function AgentLinks({
                       <Button
                         variant="secondary"
                         disabled={pending}
+                        aria-label={`${copy.decline}: ${who}`}
                         onClick={() =>
                           call(`/api/v1/agent-links/${link.id}`, {
                             action: "decline",
@@ -208,6 +213,7 @@ export function AgentLinks({
                     <Button
                       variant="secondary"
                       disabled={pending}
+                      aria-label={`${copy.remove}: ${who}`}
                       onClick={() =>
                         call(`/api/v1/agent-links/${link.id}`, {
                           action: "revoke",

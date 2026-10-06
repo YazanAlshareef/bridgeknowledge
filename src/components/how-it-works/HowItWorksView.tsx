@@ -34,7 +34,7 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
     <>
       <section
         aria-labelledby="hiw-title"
-        className="bg-band text-band-ink relative isolate overflow-hidden"
+        className="bg-band text-band-ink border-band-line relative isolate overflow-hidden border-b"
       >
         <ContourPattern seed="how-it-works" variant="hero" />
         <Container className="py-12 sm:py-16">

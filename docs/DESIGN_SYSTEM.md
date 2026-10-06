@@ -63,10 +63,10 @@ After adding a token, confirm it in the compiled CSS rather than assuming.
 | `--bk-accent-hover`   | `bg-accent-hover`           | `#1E36C4` | `#A9B6FF` | Accent, hovered                 |
 | `--bk-accent-ink`     | `text-accent-ink`           | `#FFFFFF` | `#0B0D11` | Text on `--bk-accent`           |
 | `--bk-accent-subtle`  | `bg-accent-subtle`          | `#E8ECFF` | `#1A2150` | Tinted accent background        |
-| `--bk-band`           | `bg-band`                   | `#0E1116` | `#05070A` | Ink bands (dark in both modes)  |
+| `--bk-band`           | `bg-band`                   | `#0E1116` | `#1C222D` | Ink bands (dark in both modes)  |
 | `--bk-band-ink`       | `text-band-ink`             | `#F6F4EF` | `#F1EFEA` | Text on a band                  |
 | `--bk-band-muted`     | `text-band-muted`           | `#A3A8B2` | `#A3A8B2` | Secondary text on a band        |
-| `--bk-band-line`      | `border-band-line`          | `#262A33` | `#1C2029` | Hairlines on a band             |
+| `--bk-band-line`      | `border-band-line`          | `#262A33` | `#2E3542` | Hairlines on a band             |
 | `--bk-band-accent`    | `text-band-accent`          | `#8FA0FF` | `#8FA0FF` | Links and actions on a band     |
 | `--bk-success`        | `text-success`              | `#157347` | `#5BD08F` | Confirmed states                |
 | `--bk-warning`        | `text-warning`              | `#8A5A00` | `#F2C063` | Needs attention                 |
@@ -91,6 +91,16 @@ Native checkboxes and radios draw their own border in the browser; with
 `color-scheme: light dark` on `:root` they follow the theme.
 
 ### Ink bands and the focus ring
+
+**In dark mode a band is lifted above the page** (D-0031): the page is near-black
+(`#0B0D11`), so a band at `#05070A` was 1.04:1 against it and vanished (the
+hero merged with the header, the auth panel was a faint shadow). The dark band
+is `#1C222D`, 1.22:1 against paper and 1.14:1 against a card; its hairline is
+`#2E3542`. Text on it still passes AA (ink 13.9:1, muted 6.7:1, accent 6.6:1), and
+`design-tokens-contrast.test.ts` holds the band to at least 1.15:1 against
+paper and sunken, and its line to 1.2:1 against it, in both modes. A band that
+sits against paper in dark mode may also carry `border border-band-line`
+(the auth panel and the how-it-works hero do).
 
 The global `:focus-visible` ring is `2px solid var(--bk-focus)`, and
 `--bk-focus` is `--bk-accent` (a reference, not a colour of its own; both

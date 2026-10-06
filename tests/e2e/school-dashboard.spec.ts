@@ -132,6 +132,11 @@ test("a school sees a submitted application and moves it into review", async ({
     .getByRole("listitem")
     .filter({ hasText: schoolAdminEmail });
   await claim.getByRole("button", { name: "Approve" }).click();
+  // Approving asks first (W7a): the dialog names the school and the claimant.
+  await page
+    .getByRole("dialog", { name: "Approve this claim?" })
+    .getByRole("button", { name: "Approve" })
+    .click();
   await expect(
     page.getByRole("listitem").filter({ hasText: schoolAdminEmail }),
   ).toHaveCount(0);

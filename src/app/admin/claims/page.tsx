@@ -15,6 +15,12 @@ export const dynamic = "force-dynamic";
 
 const claims = new SchoolClaimsService();
 
+/** Where focus goes once a decision has been made and its card has left. */
+const HEADING_ID = "claims-title";
+
+/** A name inside a sentence, isolated so it cannot reorder Arabic around it. */
+const isolate = (name: string) => `\u2068${name}\u2069`;
+
 const COPY = {
   en: {
     title: "School claims",
@@ -26,6 +32,17 @@ const COPY = {
     reject: "Reject",
     saving: "Saving…",
     failed: "That decision could not be saved. Try again.",
+    cancel: "Cancel",
+    approveTitle: "Approve this claim?",
+    approveBody:
+      "This lets the account see and answer that school's applications. Approve only if the school itself confirmed the account is theirs.",
+    rejectTitle: "Reject this claim?",
+    rejectBody:
+      "The account will not see that school's applications. The claim leaves this list.",
+    schoolLabel: "School",
+    accountLabel: "Account",
+    approved: (school: string) => `Approved the claim for ${school}.`,
+    rejected: (school: string) => `Rejected the claim for ${school}.`,
   },
   ar: {
     title: "مطالبات المعاهد",
@@ -37,8 +54,22 @@ const COPY = {
     reject: "ارفض",
     saving: "جاري الحفظ…",
     failed: "ما قدرنا نحفظ القرار. حاول مرة ثانية.",
+    cancel: "إلغاء",
+    approveTitle: "توافق على هذي المطالبة؟",
+    approveBody:
+      "الموافقة تخلي الحساب يشوف طلبات هذا المعهد ويرد عليها. وافق بس إذا المعهد نفسه أكّد إن الحساب تابع له.",
+    rejectTitle: "ترفض هذي المطالبة؟",
+    rejectBody:
+      "الحساب ما بيشوف طلبات هذا المعهد، والمطالبة تطلع من هذي القائمة.",
+    schoolLabel: "المعهد",
+    accountLabel: "الحساب",
+    approved: (school: string) => `تمت الموافقة على مطالبة ${school}.`,
+    rejected: (school: string) => `تم رفض مطالبة ${school}.`,
   },
-} satisfies Record<Locale, Record<string, string>>;
+} satisfies Record<
+  Locale,
+  Record<string, string | ((school: string) => string)>
+>;
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: COPY[await currentLocale()].title };
@@ -66,9 +97,13 @@ export default async function SchoolClaimsPage() {
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Container className="max-w-3xl py-8 sm:py-12">
-        <Heading level={1} size="h1">
+        <h1
+          id={HEADING_ID}
+          tabIndex={-1}
+          className="text-h1 font-semibold text-balance outline-none rtl:tracking-normal"
+        >
           {copy.title}
-        </Heading>
+        </h1>
         <p className="text-ink-muted mt-3 text-base leading-relaxed">
           {copy.lead}
         </p>
@@ -98,11 +133,28 @@ export default async function SchoolClaimsPage() {
                 <div className="border-line mt-4 border-t pt-4">
                   <ClaimDecision
                     claimId={claim.id}
+                    school={claim.school.name}
+                    claimant={claim.claimant?.email ?? ""}
+                    locale={locale}
+                    headingId={HEADING_ID}
                     labels={{
                       approve: copy.approve,
                       reject: copy.reject,
                       saving: copy.saving,
                       failed: copy.failed,
+                      cancel: copy.cancel,
+                      approveTitle: copy.approveTitle,
+                      approveBody: copy.approveBody,
+                      rejectTitle: copy.rejectTitle,
+                      rejectBody: copy.rejectBody,
+                      schoolLabel: copy.schoolLabel,
+                      accountLabel: copy.accountLabel,
+                      approvedMessage: copy.approved(
+                        isolate(claim.school.name),
+                      ),
+                      rejectedMessage: copy.rejected(
+                        isolate(claim.school.name),
+                      ),
                     }}
                   />
                 </div>

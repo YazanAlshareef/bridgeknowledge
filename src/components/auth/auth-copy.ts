@@ -50,7 +50,7 @@ export const AUTH_COPY = {
     lastNameRequired: "Enter your last name.",
     emailRequired: "Enter your email address.",
     emailInvalid: "Enter an email address like name@example.com.",
-    emailTaken: "This email address already has an account.",
+    emailTaken: "An account with that email already exists.",
     passwordRequired: "Enter your password.",
     passwordTooShort: "Use at least 10 characters.",
     schoolRequired: "Choose the school you represent.",
@@ -66,9 +66,9 @@ export const AUTH_COPY = {
     ],
     registerPanelTitle: "What an account is for",
     registerPanel: [
-      "Saving schools and applying need an account. Browsing does not.",
+      "Schools you save stay on your account, ready to compare later.",
       "Each school reviews your application itself, on its own dashboard.",
-      "We collect only what an application needs.",
+      "A parent or an agent is linked to a student only when the student accepts.",
     ],
   },
   ar: {
@@ -109,14 +109,14 @@ export const AUTH_COPY = {
     lastNameRequired: "اكتب اسم العائلة.",
     emailRequired: "اكتب بريدك الإلكتروني.",
     emailInvalid: "اكتب بريد إلكتروني صحيح، مثل name@example.com.",
-    emailTaken: "هذا البريد الإلكتروني عنده حساب.",
+    emailTaken: "فيه حساب مسجّل بهذا البريد الإلكتروني.",
     passwordRequired: "اكتب كلمة المرور.",
     passwordTooShort: "استخدم 10 أحرف على الأقل.",
     schoolRequired: "اختر المعهد اللي تمثّله.",
     // The ink panel beside the form on a wide screen.
     panelLabel: "عن حسابك",
     howItWorksLink: "كيف تشتغل بريدج نولدج",
-    loginPanelTitle: "حسابك يحفظ لك كل شي",
+    loginPanelTitle: "حسابك يحفظ لك مكانك",
     loginPanel: [
       "المعاهد اللي حفظتها، جاهزة للمقارنة.",
       "طلباتك، ووين وصل كل واحد منها.",
@@ -124,9 +124,9 @@ export const AUTH_COPY = {
     ],
     registerPanelTitle: "ليش الحساب؟",
     registerPanel: [
-      "حفظ المعاهد وتقديم الطلب يحتاجون حساب. أما التصفح فلا.",
+      "المعاهد اللي تحفظها تظل في حسابك، وتقارن بينها بعدين.",
       "كل معهد يراجع طلبك بنفسه، من لوحته.",
-      "نجمع بس اللي يحتاجه الطلب.",
+      "ولي الأمر أو المستشار ما يتربط بحساب الطالب إلا إذا وافق الطالب.",
     ],
     // The errors a visitor meets in normal use. Keyed by the API's error
     // code, which is stable, rather than by its English wording.

@@ -95,6 +95,30 @@ describe("validateAuth", () => {
 });
 
 describe("auth copy", () => {
+  it("says a duplicate email one way, so the alert and the field agree", () => {
+    expect(AUTH_COPY.en.emailTaken).toBe(
+      "An account with that email already exists.",
+    );
+    expect(AUTH_COPY.ar.emailTaken).toBe(AUTH_COPY.ar.errorByCode.conflict);
+  });
+
+  it("the register panel adds to the page instead of repeating its lead and privacy line", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const copy = AUTH_COPY[locale];
+      for (const bullet of copy.registerPanel) {
+        expect(bullet).not.toBe(copy.registerLead);
+        // The privacy sentence starts "We collect only what an application needs".
+        expect(copy.privacy.includes(bullet.replace(/[.]$/, ""))).toBe(false);
+        expect(copy.registerLead.includes(bullet)).toBe(false);
+      }
+      expect(new Set(copy.registerPanel).size).toBe(3);
+    }
+  });
+
+  it("the Arabic login panel title is the narrow 'keeps your place', not 'keeps you everything'", () => {
+    expect(AUTH_COPY.ar.loginPanelTitle).toBe("حسابك يحفظ لك مكانك");
+  });
+
   it("the Arabic copy has no em dash and every key the English has", () => {
     const en = Object.keys(AUTH_COPY.en).sort();
     expect(Object.keys(AUTH_COPY.ar).sort()).toEqual(en);

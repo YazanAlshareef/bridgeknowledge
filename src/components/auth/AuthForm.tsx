@@ -249,6 +249,11 @@ export function AuthForm({
         autoComplete={isRegister ? "email" : "username"}
         autoCapitalize="none"
         spellCheck={false}
+        // An address is left to right whatever the page's language: in a
+        // right-to-left field a long one was clipped at its start and its
+        // punctuation was reordered as it was typed. Right-aligned in Arabic.
+        dir="ltr"
+        className="rtl:text-end"
         error={fieldErrors.email}
       />
 
