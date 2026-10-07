@@ -156,6 +156,7 @@ mobile. The boundary is enforced by ESLint and fails CI — see
 | [`CLAUDE.md`](CLAUDE.md)                         | Claude Code specifics                                    |
 | [`docs/PROJECT.md`](docs/PROJECT.md)             | Product vision, audience, scope                          |
 | [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) | What works and what does not, honestly                   |
+| [`handoff/README.md`](handoff/README.md)         | Handoff system: current state, next actions, checkpoint  |
 | [`docs/AI_HANDOFF.md`](docs/AI_HANDOFF.md)       | Handoff log between AIs                                  |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)   | System design                                            |
 | [`docs/DATABASE.md`](docs/DATABASE.md)           | Entities, constraints, migrations                        |
