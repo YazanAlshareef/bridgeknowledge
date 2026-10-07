@@ -201,8 +201,13 @@ export function runViewTransition(
             // there is nothing to hold the page for.
             resolve();
           } else {
+            // Only lets the new state be captured. The transition is not over:
+            // its names, its root class and its pictures stay until
+            // `finished` (below). Cleaning up here removed the root class
+            // while the browser was still painting the transition, so a script
+            // that waited for the class clicked straight into the pictures.
             entry.timer = setTimeout(
-              () => finish(entry),
+              () => entry.release(),
               options.maxWaitMs ?? VIEW_TRANSITION_MAX_WAIT_MS,
             );
           }

@@ -12,6 +12,7 @@ import {
   openSchool,
   registerStudent,
   schoolLinks,
+  transitionsDone,
 } from "./helpers";
 
 /**
@@ -245,6 +246,82 @@ test.describe("with motion", () => {
     expect((await leftovers(page)).rootClass).not.toContain("bk-vt");
     await page.context().close();
   });
+
+  for (const delay of [0, 700]) {
+    test(`the page can be clicked as soon as a transition is marked finished, with the server ${delay === 0 ? "fast" : "slower than the wait cap"}`, async ({
+      browser,
+      baseURL,
+    }) => {
+      // Found by CI: the cap timer used to clean the marker up while the browser
+      // was still painting the transition's pictures, so a click made when the
+      // marker went (which is what a script waits for) landed on <html>.
+      const page = await openPage(browser, baseURL);
+      await page.route(/_rsc=/, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        await route.continue().catch(() => {});
+      });
+      await page.goto("/schools?country=au");
+      await hydrated(page);
+      // Every frame: if the browser has transition (pseudo-element) animations
+      // playing, the marker must be on the root. It used to come off at the cap
+      // while they were still playing.
+      await page.evaluate(() => {
+        const w = window as unknown as {
+          __vtFrames: { marked: number; unmarked: number };
+        };
+        w.__vtFrames = { marked: 0, unmarked: 0 };
+        const tick = () => {
+          const playing = document.documentElement
+            .getAnimations({ subtree: true })
+            .some((a) =>
+              Boolean((a.effect as KeyframeEffect | null)?.pseudoElement),
+            );
+          const marked = /\bbk-vt-/.test(document.documentElement.className);
+          if (playing && marked) w.__vtFrames.marked += 1;
+          if (playing && !marked) w.__vtFrames.unmarked += 1;
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      await page
+        .getByRole("link", { name: /Remove filter/ })
+        .first()
+        .click();
+      await expect(page).toHaveURL(/\/schools$/);
+      await transitionsDone(page);
+      const frames = await page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              __vtFrames: { marked: number; unmarked: number };
+            }
+          ).__vtFrames,
+      );
+      expect(
+        frames.marked,
+        "the transition ran and was marked",
+      ).toBeGreaterThan(0);
+      expect(
+        frames.unmarked,
+        "frames with the transition playing but the root unmarked",
+      ).toBe(0);
+      // Everything under the pointer is the page, not the transition's pictures.
+      for (let sample = 0; sample < 6; sample += 1) {
+        const hit = await page.evaluate(() => {
+          const logo =
+            document.querySelector<HTMLElement>('header a[href="/"]')!;
+          const box = logo.getBoundingClientRect();
+          return document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          )?.tagName;
+        });
+        expect(hit, `sample ${sample}`).not.toBe("HTML");
+        await page.waitForTimeout(40);
+      }
+      await page.context().close();
+    });
+  }
 
   test("a chip link changes the search through a transition and is still a link", async ({
     browser,

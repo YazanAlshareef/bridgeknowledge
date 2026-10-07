@@ -55,6 +55,22 @@ const ARABIC_FONT_FILES = [
   ).href,
 ];
 
+/** The same for the Latin files an English page draws its text in. */
+const LATIN_FONT_FILES = [
+  new URL(
+    "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2",
+    import.meta.url,
+  ).href,
+  new URL(
+    "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2",
+    import.meta.url,
+  ).href,
+  new URL(
+    "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2",
+    import.meta.url,
+  ).href,
+];
+
 // Props are typed explicitly rather than via Next's generated `LayoutProps`,
 // so `tsc --noEmit` does not require a prior build to succeed.
 export default async function RootLayout({
@@ -68,21 +84,20 @@ export default async function RootLayout({
   // inside an Arabic page. Every page's <main> also carries id="main" and
   // tabIndex={-1}: it is what the skip link jumps to.
   const locale = await currentLocale();
-  // An Arabic page starts fetching its webfont files with the HTML, not when
-  // the first Arabic text is laid out. Without it the files arrive after the
-  // first paint, the headline is drawn in a fallback face (whatever Arabic font
-  // the system has, which no metric adjustment can match everywhere) and then
-  // re-breaks into a different number of lines when Plex Sans Arabic swaps in,
-  // moving the search form a whole line (0.2 layout shift, found in the W8
-  // review at 412 to 424px).
-  if (locale === "ar") {
-    for (const href of ARABIC_FONT_FILES) {
-      preload(href, {
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      });
-    }
+  // A page starts fetching its webfont files with the HTML, not when the first
+  // text is laid out. Without it the files arrive after the first paint, the
+  // headline is drawn in a fallback face (for Arabic, whatever the system has,
+  // which no metric adjustment can match everywhere; for Latin, an Arial-metric
+  // face that is close but not exact) and then re-breaks into a different
+  // number of lines when Plex swaps in, moving the search form a whole line
+  // (0.2 layout shift: Arabic at 412 to 424px in the W8 review, English at
+  // 376px on the CI runner). The swept widths in homepage.spec.ts keep it so.
+  for (const href of locale === "ar" ? ARABIC_FONT_FILES : LATIN_FONT_FILES) {
+    preload(href, {
+      as: "font",
+      type: "font/woff2",
+      crossOrigin: "anonymous",
+    });
   }
   // Memoised per request: the header and the page ask for the same actor.
   const actor = await currentActor();
