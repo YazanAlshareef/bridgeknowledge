@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/cn";
 
 import { Icon } from "./icon";
+import { pickAnchor, type Anchor } from "./menu-edge";
 
 /**
  * A dropdown menu on a native `<details>`: it opens and closes with no
@@ -56,18 +57,30 @@ export function Menu({
 
     // A screen edge collision. A panel is 12rem or more and is anchored to one
     // edge of its trigger; near the opposite side of a narrow phone that puts a
-    // third of it off the screen. Measure once it is open and, if it overflows
-    // either side, switch to the other edge. `max-w-[calc(100vw-2rem)]` on the
-    // panel is the backstop for a panel wider than the screen.
-    const onToggle = () => {
+    // third of it off the screen. Measure once it is open and hang it from the
+    // other edge IF that one fits better (`pickAnchor`); it is measured again
+    // when the window is resized while it is open, so a turned phone or a
+    // narrowed window does not leave it off the screen. The panel's width does
+    // not depend on the edge it hangs from, so one measurement settles it.
+    // `max-w-[calc(100vw-2rem)]` on the panel is the backstop for a panel
+    // wider than the screen.
+    const place = () => {
       const panel = panelRef.current;
       if (!details.open || !panel) return;
-      const box = panel.getBoundingClientRect();
-      const margin = 8;
-      if (box.left < margin || box.right > window.innerWidth - margin) {
-        setFlipped((current) => !current);
-      }
+      const trigger = details.getBoundingClientRect();
+      const rtl = getComputedStyle(details).direction === "rtl";
+      // `end` is the right in English and the left in Arabic.
+      const preferred: Anchor = (align === "end") !== rtl ? "right" : "left";
+      const chosen = pickAnchor(preferred, {
+        triggerLeft: trigger.left,
+        triggerRight: trigger.right,
+        panelWidth: panel.getBoundingClientRect().width,
+        viewportWidth: window.innerWidth,
+        margin: 8,
+      });
+      setFlipped(chosen !== preferred);
     };
+    const onToggle = place;
 
     const close = (refocus: boolean) => {
       if (!details.open) return;
@@ -94,18 +107,20 @@ export function Menu({
     };
 
     details.addEventListener("toggle", onToggle);
+    window.addEventListener("resize", place);
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     details.addEventListener("click", onClick);
     details.addEventListener("focusout", onFocusOut);
     return () => {
       details.removeEventListener("toggle", onToggle);
+      window.removeEventListener("resize", place);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
       details.removeEventListener("click", onClick);
       details.removeEventListener("focusout", onFocusOut);
     };
-  }, []);
+  }, [align]);
 
   return (
     <details ref={ref} className={cn("group relative inline-block", className)}>
