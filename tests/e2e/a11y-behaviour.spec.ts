@@ -490,3 +490,63 @@ test.describe("the focus ring on every surface", () => {
     });
   }
 });
+
+test.describe("text spacing (WCAG 1.4.12)", () => {
+  /**
+   * Line height 1.5, letter spacing 0.12em, word spacing 0.16em and paragraph
+   * spacing 2em, forced on everything, as the success criterion specifies.
+   * Nothing may be cut off by the box it is in, and the page may not scroll
+   * sideways. (A `line-clamp` on a card's description shortens text by design;
+   * the full text is on the school's page.)
+   */
+  const SPACING = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`;
+
+  for (const locale of ["en", "ar"] as const) {
+    for (const width of [320, 360]) {
+      test(`city cards keep their words inside, ${locale} at ${width}px`, async ({
+        browser,
+        baseURL,
+      }) => {
+        const context = await browser.newContext({
+          viewport: { width, height: 800 },
+        });
+        await context.addCookies([
+          { name: "bk_locale", value: locale, url: baseURL! },
+        ]);
+        const page = await context.newPage();
+        for (const path of ["/", "/schools"]) {
+          await page.goto(path);
+          await page.addStyleTag({ content: SPACING });
+          const clipped = await page.evaluate(() => {
+            const out: string[] = [];
+            for (const card of document.querySelectorAll<HTMLElement>(
+              '[role="img"][data-band]',
+            )) {
+              const box = card.getBoundingClientRect();
+              for (const text of card.querySelectorAll<HTMLElement>("p")) {
+                const rect = text.getBoundingClientRect();
+                if (
+                  rect.right > box.right + 1 ||
+                  rect.left < box.left - 1 ||
+                  rect.bottom > box.bottom + 1 ||
+                  text.scrollWidth > text.clientWidth + 1
+                ) {
+                  out.push(text.textContent ?? "");
+                }
+              }
+            }
+            return out;
+          });
+          expect(clipped, `${path}: words cut off by their card`).toEqual([]);
+          const sideways = await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+          );
+          expect(sideways, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+        }
+        await context.close();
+      });
+    }
+  }
+});
