@@ -138,3 +138,12 @@ results, decisions, errors, fixes, commit, next step.
   integration, 419 e2e.
 - **Decisions:** none new.
 - **Next step:** `HANDOFF.md` section 6, item 4.
+
+## 2026-10-07 09:43 ACDT: handoff sync merged; redesign complete
+
+- **Agent:** Lead Agent.
+- **Actions:** All four required jobs green on `61d55ee`; merged PR #26 with that full
+  SHA as `593329f`. Unsubscribed. Fast-forwarded the working branch to `main`.
+- **Tests:** CI e2e passed (about 15 minutes).
+- **Decisions:** none new.
+- **Next step:** wait for the user's answers (see `CHECKPOINT.md` blocker).

@@ -135,10 +135,8 @@ State as of 2026-10-07 22:45 ACDT. Re-verify before acting.
 | W7c  | #21 | `4773c15` | Legacy token aliases removed (D-0032)              |
 | W8   | #22 | `6df05e9` | Motion pass, View Transitions (D-0033, D-0034)     |
 
-**In progress.** Nothing in engineering. W10 (PR #25) merged as `d2a9ae1` at 09:26 ACDT
-after a fresh review, a fix pass and a scoped re-review of the address helper. A
-docs-only sync PR (handoff files plus four Low rows in `docs/TASKS.md`) is the last
-open item.
+**In progress.** Nothing. W10 (PR #25, `d2a9ae1`) and the handoff sync (PR #26, `593329f`)
+are merged. The redesign W0 to W10 is complete as of 09:43 ACDT on 2026-10-07.
 
 **Broken or stale (verified from the repo).**
 
@@ -177,27 +175,24 @@ them when convenient.
 
 ## 6. NEXT ACTIONS
 
-1. **Land the handoff sync PR.** Open a docs-only PR from
-   `claude/quirky-wozniak-9a5b76` to `main`. Wait for green CI on the current head
-   (End-to-end takes 13 to 16 minutes), merge with `mcp__github__merge_pull_request`
-   (method `merge`, `expectedHeadSha` = the full SHA read just now), unsubscribe, then
-   `git fetch origin && git merge origin/main` on the working branch.
-2. **Tell the user the redesign W0 to W10 is complete** and list what only they can do
-   (item 4). The owner summary was already sent.
-3. **Verify, do not assume.** `main` should be at or after `d2a9ae1`; run
-   `pnpm verify:all` and the e2e from a clean checkout if anything looks off. Deployment
-   state is UNKNOWN (see section 5).
-4. **Only the user can:** a native Arabic read of every string from W0 to W9 (the
+1. **Check the repository first.** `git fetch origin && git log --oneline -5 origin/main`
+   (expect `593329f` or later) and open PRs
+   (`gh api repos/YazanAlshareef/bridgeknowledge/pulls --jq '.[] | "#\(.number) \(.head.ref)"'`).
+   If something newer exists, this file is stale: fix it and log the correction.
+2. **No engineering task is in flight.** Do not invent one. Ask the user only the items in
+   item 3, and only if they have not answered.
+3. **Only the user can:** a native Arabic read of every string from W0 to W9 (the
    consolidated list is in `docs/TASKS.md` under "W10: final QA"); scope the Neon
    connector to one project; install `notebooklm-py[browser]` and sign in to Google (for
    the optional NotebookLM mirror); attach a database to the Vercel project; decide two
    product rules: lock withdrawn or rejected applications, and anonymous compare; decide
    whether `http:` photo addresses stay allowed and whether the home "why" section
    stays (it conflicts with the `bridge-design` skill's rule).
-5. **Next engineering work, by severity** (all in `docs/TASKS.md` W10 table): the
-   withdrawn application drawing a live journey (Medium, needs the rule), blank 404 body
-   without JavaScript (Medium, Next 16.3.6 shell), the slow axe test (watch for a CI
-   timeout), email notifications (largest experience gap), then the Low rows.
+4. **Next engineering work, by severity** (all in `docs/TASKS.md` W10 table), once the user
+   decides: the withdrawn application drawing a live journey (Medium, needs the rule),
+   blank 404 body without JavaScript (Medium, Next 16.3.6 shell), the slow axe test (watch
+   for a CI timeout), email notifications (largest experience gap), then the Low rows.
+   Use the wave loop in `DECISIONS.md` P-002 and P-003.
 
 ## 7. DECISIONS AND DEAD ENDS
 
@@ -253,14 +248,15 @@ each is **UNVERIFIED** as current:
 
 Superseded by `CHECKPOINT.md`. At the last refresh:
 
-- **What was happening.** The redesign W0 to W10 is merged; closing out with a docs-only
-  sync PR.
-- **Last completed.** PR #25 merged as `d2a9ae1`; working branch merged with `main`.
-- **Last command and result.** `mcp__github__merge_pull_request` for #25 returned
-  `merged: true`, sha `d2a9ae1e9f02e732534fd2149a90ffd2abae6be8`.
-- **Next.** NEXT ACTIONS item 1.
-- **Files being changed.** `handoff/**` and four rows in `docs/TASKS.md`.
-- **Risks.** CI e2e time; a usage limit mid-close-out (`CHECKPOINT.md` is current).
+- **What was happening.** Nothing in flight. The redesign W0 to W10 and the handoff sync
+  are merged.
+- **Last completed.** PR #26 merged as `593329f`; working branch fast-forwarded.
+- **Last command and result.** `mcp__github__merge_pull_request` for #26 returned
+  `merged: true`, sha `593329fd3fb3ca9d03e741ca0a2d27b491538ba6`.
+- **Next.** NEXT ACTIONS item 1, then wait for the user.
+- **Files being changed.** None.
+- **Risks.** This file can lag `main` by one checkpoint commit (the live copy is on the
+  working branch). Deployment state is UNKNOWN.
 
 ## 10. STARTER PROMPT FOR A NEW PERSISTENT SESSION (Agent B)
 
