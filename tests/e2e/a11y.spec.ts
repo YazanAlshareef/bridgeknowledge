@@ -841,7 +841,7 @@ test.describe("accessibility: compare", () => {
         async () => {
           await fresh.goto("/compare");
         },
-        KEY,
+        STANDARD,
         "one saved",
       );
       await fresh.context().close();
@@ -921,7 +921,7 @@ test.describe("accessibility: signed in", () => {
       async () => {
         await page.goto(`/applications/${world.applicationId}`);
       },
-      KEY,
+      STANDARD,
     );
     await page.context().close();
   });
