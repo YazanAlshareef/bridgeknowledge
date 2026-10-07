@@ -11,6 +11,7 @@ export type Call = (
   method: string,
   path: string,
   body?: object,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a response body is whatever the API sent; the specs read it by path
 ) => Promise<{ status: number; body: any }>;
 
 /**

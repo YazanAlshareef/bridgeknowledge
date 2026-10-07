@@ -372,3 +372,19 @@ describe("images", () => {
     }
   });
 });
+
+describe("one catalogue read per request", () => {
+  it("the header, the home page and the search page share one cached read", () => {
+    const shared = read("src/lib/read-destinations.ts");
+    expect(shared).toContain("cache(");
+    for (const file of [
+      "src/components/ui/site-header.tsx",
+      "src/app/page.tsx",
+      "src/app/schools/page.tsx",
+    ]) {
+      const source = read(file);
+      expect(source, file).toContain("readDestinations()");
+      expect(source, file).not.toContain("new DestinationsService()");
+    }
+  });
+});

@@ -1,15 +1,13 @@
 import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
+import { readDestinations } from "@/lib/read-destinations";
 import { settle } from "@/lib/settle";
-import { anonymousActor } from "@/server/auth/context";
 import { canKeepShortlist } from "@/server/domain/shortlist";
-import { DestinationsService } from "@/server/services/destinations.service";
 import { MessagingService } from "@/server/services/messaging.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
 import { SiteHeaderView } from "./site-header-view";
 
-const destinationsService = new DestinationsService();
 const shortlistService = new ShortlistService();
 const messagingService = new MessagingService();
 
@@ -35,7 +33,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
 
   const [catalogueResult, savedResult, unreadResult] = await Promise.allSettled(
     [
-      destinationsService.list(anonymousActor),
+      readDestinations(),
       user && canKeepShortlist(user.role)
         ? shortlistService.countSavedSchools(user)
         : Promise.resolve(null),
