@@ -11,7 +11,7 @@ Check the diff for:
 1. **Tokens only**: no hex, `rgb()` or arbitrary colour utilities; no
    `rounded-[--x]` (Tailwind v4 compiles it to invalid CSS silently).
 2. **RTL**: logical properties only (`ms-`/`me-`/`ps-`/`pe-`/`start-`/
-   `end-`/`text-start`); directional icons mirror (`rtl:rotate-180`),
+   `end-`/`text-start`); directional icons mirror (the `bk-mirror` class and `--bk-flip`, not `rtl:`),
    non-directional ones do not; school-written text, emails and names
    inside an Arabic sentence isolated with `<bdi>`.
 3. **Copy**: every string exists in both `en` and `ar`; Arabic reads as a

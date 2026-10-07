@@ -17,6 +17,7 @@ import { priceTagUnit } from "./price-list";
 import { SaveSchoolButton } from "./SaveSchoolButton";
 import { SchoolLink } from "./SchoolLink";
 import { localisedName, schoolFacts } from "./school-facts";
+import { safeAssetUrl } from "./school-sections";
 import { DISCOVERY_COPY } from "./search-copy";
 
 /** How many course-type badges a card shows before it says "+n more". */
@@ -83,8 +84,11 @@ export function SchoolCard({
   const shownTypes = school.courseTypes.slice(0, MAX_TYPE_BADGES);
   const hiddenTypes = school.courseTypes.length - shownTypes.length;
 
+  // A cover is drawn as <img src>: only an address safe to link is loaded.
+  const coverUrl = safeAssetUrl(school.coverImageUrl);
+
   let media: ReactNode;
-  if (school.coverImageUrl) {
+  if (coverUrl) {
     media =
       (
         /*
@@ -101,7 +105,7 @@ export function SchoolCard({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={school.coverImageUrl}
+            src={coverUrl}
             alt={school.coverImageAlt ?? ""}
             // The box above has the aspect ratio, so nothing shifts when the
             // photograph arrives; the attributes are the ratio for engines that

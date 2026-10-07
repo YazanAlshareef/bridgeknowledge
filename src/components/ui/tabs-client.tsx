@@ -198,11 +198,15 @@ export function AnchorTabsSpy({ ids }: { ids: readonly string[] }) {
         // current tab into it, by moving the strip only: `scrollIntoView`
         // would also scroll the page.
         const link = nav.querySelector<HTMLElement>('a[aria-current="true"]');
-        const list = link?.closest("ul");
+        const list = nav.querySelector("ul");
         // Not while the strip has keyboard focus: the browser has just scrolled
         // the focused link into view, and moving the strip again would pull it
         // back out from under the person using it.
-        if (link && list && !nav.contains(document.activeElement)) {
+        if (list && !link && !nav.contains(document.activeElement)) {
+          // Back above the first section no tab is current. Return the strip
+          // to its start, or the first tab is left cut off at the edge.
+          list.scrollTo({ left: 0 });
+        } else if (link && list && !nav.contains(document.activeElement)) {
           const edge = 16;
           const l = link.getBoundingClientRect();
           const u = list.getBoundingClientRect();
