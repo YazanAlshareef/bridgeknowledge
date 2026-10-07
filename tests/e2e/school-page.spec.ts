@@ -2096,6 +2096,33 @@ test.describe("the tab strip on a phone", () => {
   });
 });
 
+test.describe("the tab strip on a phone, back at the top", () => {
+  test("the strip returns to its start, so the first tab is not left cut off", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await newPage(browser, baseURL, PHONE);
+    await visit(page, SEED);
+    const list = tabs(page).locator("ul");
+    // The seeded school's four tabs do not fit 390px: the strip scrolls.
+    expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+      true,
+    );
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(
+      tabs(page).getByRole("link", { name: "About the school" }),
+    ).toHaveAttribute("aria-current", "true");
+    expect(await list.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(tabs(page).locator('a[aria-current="true"]')).toHaveCount(0);
+    // No tab is current at the top, so nothing keeps the strip scrolled away:
+    // the first tab shows whole instead of its first letters cut off.
+    await expect.poll(() => list.evaluate((el) => el.scrollLeft)).toBe(0);
+    await page.context().close();
+  });
+});
+
 test.describe("without JavaScript", () => {
   test("no control looks live and does nothing on a school's page", async ({
     browser,
