@@ -41,6 +41,10 @@
  * whatever the fallback's metrics), and no metric fits every device's Arabic
  * system face. The Latin and Arabic files are preloaded (layout.tsx), so on a
  * normal connection they arrive in time and are used from the first paint.
+ *
+ * The Arabic faces carry the Arabic `unicode-range`: without one the browser
+ * counts them as covering Latin too, and an English page whose Latin face had
+ * not yet arrived would fetch the Arabic files for its Latin text.
  */
 @font-face {
   font-family: "IBM Plex Sans";
@@ -72,7 +76,8 @@
   font-display: optional;
   font-weight: 400;
   src: url("../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2")
-    format("woff2");
+    format("woff2")
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
   font-family: "IBM Plex Sans Arabic";
@@ -80,7 +85,8 @@
   font-display: optional;
   font-weight: 500;
   src: url("../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2")
-    format("woff2");
+    format("woff2")
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
   font-family: "IBM Plex Sans Arabic";
@@ -88,7 +94,8 @@
   font-display: optional;
   font-weight: 600;
   src: url("../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2")
-    format("woff2");
+    format("woff2")
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 
 /*
