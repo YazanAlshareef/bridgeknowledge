@@ -109,7 +109,7 @@ results, decisions, errors, fixes, commit, next step.
 - **Decisions:** none new.
 - **Next step:** `HANDOFF.md` section 6, items 4 and 5.
 
-## 2026-10-07 07:10 ACDT: W10 built, reviewed, fixed
+## 2026-10-08 07:10 ACDT: W10 built, reviewed, fixed
 
 - **Agent:** Lead Agent.
 - **Actions:** W10 worker killed once by a spend-limit error (HTTP 429), resumed after
@@ -125,7 +125,7 @@ results, decisions, errors, fixes, commit, next step.
 - **Decisions:** none new.
 - **Next step:** `HANDOFF.md` section 6, item 2 and 3.
 
-## 2026-10-07 09:26 ACDT: W10 merged
+## 2026-10-08 09:26 ACDT: W10 merged
 
 - **Agent:** Lead Agent.
 - **Actions:** Scoped re-review of `32662e7` (security-adjacent address helper): a
@@ -139,7 +139,7 @@ results, decisions, errors, fixes, commit, next step.
 - **Decisions:** none new.
 - **Next step:** `HANDOFF.md` section 6, item 4.
 
-## 2026-10-07 09:43 ACDT: handoff sync merged; redesign complete
+## 2026-10-08 09:43 ACDT: handoff sync merged; redesign complete
 
 - **Agent:** Lead Agent.
 - **Actions:** All four required jobs green on `61d55ee`; merged PR #26 with that full
@@ -148,7 +148,7 @@ results, decisions, errors, fixes, commit, next step.
 - **Decisions:** none new.
 - **Next step:** wait for the user's answers (see `CHECKPOINT.md` blocker).
 
-## 2026-10-07 09:44 ACDT: NotebookLM mirror skipped by the user
+## 2026-10-08 09:44 ACDT: NotebookLM mirror skipped by the user
 
 - **Agent:** Lead Agent.
 - **Requirement (user's answer):** "Skip it, call it done (Recommended)". The optional
@@ -157,7 +157,7 @@ results, decisions, errors, fixes, commit, next step.
 - **Actions:** none beyond this entry. No mirror was created.
 - **Next step:** none. Wait for the user's other decisions (see `CHECKPOINT.md`).
 
-## 2026-10-07 09:56 ACDT: playbook added
+## 2026-10-08 09:56 ACDT: playbook added
 
 - **Agent:** Lead Agent.
 - **Requirement (user, verbatim start):** "Make sure in the handoff you add all
@@ -173,9 +173,19 @@ results, decisions, errors, fixes, commit, next step.
   repo (hook lists, package scripts, decisions); session-only observations are labelled.
 - **Next step:** land via a docs-only PR.
 
-## 2026-10-07 10:12 ACDT: playbook merged
+## 2026-10-08 10:12 ACDT: playbook merged
 
 - **Agent:** Lead Agent.
 - **Actions:** All four required jobs green on `e43aa18`; merged PR #27 with that full SHA
   as `ac6881d`. Unsubscribed. Fast-forwarded the working branch.
 - **Next step:** none; wait for the user (see `CHECKPOINT.md`).
+
+## 2026-10-08 10:20 ACDT: date correction
+
+- **Agent:** Lead Agent.
+- **Correction:** Entries timed after midnight Adelaide (07:10 onward) were first written
+  with the date 2026-10-07. The machine clock showed they happened on 2026-10-08
+  (checked with `TZ=Australia/Adelaide date '+%F %H:%M'`). Dates fixed in `LOG.md`,
+  `AGENT_COMMS.md`, `CHECKPOINT.md` and `HANDOFF.md`. Always write the date and the
+  time from that command together; never assume the date.
+- **Next step:** none.
