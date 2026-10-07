@@ -85,7 +85,14 @@ export default async function RootLayout({
   // number of lines when Plex swaps in, moving the search form a whole line
   // (0.2 layout shift: Arabic at 412 to 424px in the W8 review, English at
   // 376px on the CI runner). The swept widths in homepage.spec.ts keep it so.
-  for (const href of locale === "ar" ? ARABIC_FONT_FILES : LATIN_FONT_FILES) {
+  // Arabic pages also draw digits and Latin words in Plex Sans (the Latin family
+  // comes first in `--font-sans`), at 400 and 600; the faces are `font-display:
+  // optional`, so one that is late would be left out for the whole page.
+  const preloads =
+    locale === "ar"
+      ? [...ARABIC_FONT_FILES, LATIN_FONT_FILES[0], LATIN_FONT_FILES[2]]
+      : LATIN_FONT_FILES;
+  for (const href of preloads) {
     preload(href, {
       as: "font",
       type: "font/woff2",
