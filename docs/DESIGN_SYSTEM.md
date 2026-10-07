@@ -736,6 +736,33 @@ Still to build, when a real screen needs one: a data table.
   real `<button>` posting to an API route, not a styled `<a>`.
 - Heading levels descend in order.
 - Interactive targets are at least 44×44px on touch.
+- **Target size under a mouse (W9, D-0035).** WCAG 2.2 AA asks 24px; the system
+  does better, in two tiers. A _dense_ control (`sm`: a filter chip, a segment of
+  a segmented control, a link in a toolbar or a card footer) is 36px under a
+  fine pointer and 44px under a coarse one. A _primary action_ is 44px under
+  every pointer: Close in a Sheet and a Dialog, the course's week presets
+  (`FilterChip size="md"`), the compare table's remove button, and the header's
+  language switch, Sign in and Create account. A primary action takes the `md`
+  size (`IconButton`, `Button`, `FilterChip`), never `sm`. `tests/e2e/
+a11y-behaviour.spec.ts` measures them with a mouse.
+- The page behind the phone menu is `inert` while the menu is open (set by
+  script on the header's siblings, so the no-JavaScript `<details>` is
+  unchanged); the toast region and Next's route announcer stay live.
+- Toasts: the words are spoken from one visually hidden polite live region that
+  holds text only; the toasts (Dismiss buttons included) are drawn apart from
+  it and are not live. At most three `danger` toasts show together.
+- Webfonts are `font-display: optional` (declared in `globals.css`, preloaded in
+  `layout.tsx`): a late face is never swapped in, so nothing re-wraps; the
+  metric-matched fallback is what a slow first visit is drawn in. Gated by
+  `tests/e2e/layout-shift.spec.ts` under CPU and network throttling.
+- Standalone links (not inside a sentence) are at least 24px tall with any
+  pointer, 44px on touch where they are the way to do something.
+- Windows high contrast: a solid button keeps a border (`forced-colors:border`),
+  a chip is told apart by its border and a tick, a segment by a thicker border
+  (the inset ring is a shadow, which forced colours remove), not by fill.
+- `tests/e2e/a11y.spec.ts` runs axe (WCAG 2.2 A and AA plus best practice) on
+  every page and open state, in both languages and both themes, and a page that
+  introduces a violation fails it.
 
 ## Responsive behaviour
 

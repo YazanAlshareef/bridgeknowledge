@@ -179,6 +179,7 @@ export default async function CourseDetailPage({
                 <TextLink
                   href={`/schools/${school.slug}#accommodation`}
                   locale={locale}
+                  className="inline-flex min-h-6 items-center pointer-coarse:min-h-11"
                 >
                   {copy.accommodation.see}
                 </TextLink>

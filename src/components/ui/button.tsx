@@ -20,7 +20,9 @@ export const PRESS =
   "active:not-disabled:scale-97 motion-reduce:active:not-disabled:scale-100";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: `bg-accent text-accent-ink hover:bg-accent-hover ${DIM}`,
+  // `forced-colors:border`: Windows high contrast removes the fill, and a
+  // button with no border is then a plain link. The border is drawn only there.
+  primary: `bg-accent text-accent-ink hover:bg-accent-hover forced-colors:border ${DIM}`,
   secondary: `border border-line-strong bg-surface text-ink hover:bg-surface-sunken ${DIM}`,
   ghost: `text-ink hover:bg-surface-sunken ${DIM}`,
   // A link that happens to be a button element: no padding and no fixed

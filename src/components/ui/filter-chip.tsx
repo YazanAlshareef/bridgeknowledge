@@ -7,7 +7,13 @@ import type { Locale } from "@/lib/locale";
 import { Icon } from "./icon";
 
 const CHIP_BASE =
-  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors duration-120 ease-standard pointer-coarse:h-11";
+  "inline-flex items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors duration-120 ease-standard";
+
+/** 36px under a mouse, 44px on touch; `md` is 44px for every pointer. */
+const CHIP_SIZE = {
+  sm: "h-9 pointer-coarse:h-11",
+  md: "h-11",
+} as const;
 
 /**
  * A filter you turn on and off: a pill wrapping a native checkbox, so it
@@ -15,33 +21,52 @@ const CHIP_BASE =
  * one of a group of exclusive choices (give the group one `name`): it is
  * announced as a radio button and moves with the arrow keys.
  *
- * The checkbox is `sr-only`; the label is the pill. Selected is shown by the
+ * The checkbox is invisible and stretched over the pill (not shrunk to 1px, so
+ * scrolling it into view clears a sticky bar by the pill's whole height); the
+ * label is the pill. Selected is shown by the
  * tinted background, the accent border AND a tick, so it is never colour
  * alone. `has-checked` and `has-focus-visible` style the label from the state
  * of the input inside it.
+ *
+ * `size` is `sm` (36px with a mouse, 44px on touch) for a dense toolbar of
+ * filters, and `md` (44px for every pointer) when the chip is the way to make
+ * the page's main choice, such as the weeks of a course.
  */
 export function FilterChip({
   children,
   className,
   type = "checkbox",
+  size = "sm",
   ...rest
-}: Omit<ComponentPropsWithoutRef<"input">, "type" | "children"> & {
+}: Omit<ComponentPropsWithoutRef<"input">, "type" | "children" | "size"> & {
   children: ReactNode;
   type?: "checkbox" | "radio";
+  size?: keyof typeof CHIP_SIZE;
 }) {
   return (
     <label
       className={cn(
         CHIP_BASE,
+        CHIP_SIZE[size],
         "group border-control-border bg-surface text-ink hover:bg-surface-sunken relative cursor-pointer",
         "has-checked:bg-accent-subtle has-checked:border-accent",
         "has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
         className,
       )}
     >
-      <input type={type} className="sr-only" {...rest} />
-      <Icon name="check" size={16} className="hidden group-has-checked:block" />
-      <span>{children}</span>
+      <input
+        type={type}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+        {...rest}
+      />
+      <Icon
+        name="check"
+        size={16}
+        className="relative hidden group-has-checked:block"
+      />
+      {/* Positioned, so it paints above the invisible input that covers the pill:
+          a click on the words is a click on the words. */}
+      <span className="relative">{children}</span>
     </label>
   );
 }
@@ -77,6 +102,7 @@ export function RemovableChip({
 }) {
   const classes = cn(
     CHIP_BASE,
+    CHIP_SIZE.sm,
     "border-accent bg-accent-subtle text-ink hover:bg-surface-sunken",
     className,
   );

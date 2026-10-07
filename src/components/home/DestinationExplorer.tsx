@@ -159,7 +159,7 @@ export function DestinationExplorer({
                   <div className="min-w-0">
                     <Link
                       href={`/schools/${school.slug}`}
-                      className="text-ink hover:text-accent text-lg font-semibold pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                      className="text-ink hover:text-accent inline-flex min-h-6 items-center text-lg font-semibold pointer-coarse:min-h-11"
                     >
                       <bdi>{school.name}</bdi>
                     </Link>
@@ -188,7 +188,7 @@ export function DestinationExplorer({
         <p className="mt-8">
           <TextLink
             href={`/schools?country=${selected.code}`}
-            className="pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+            className="inline-flex min-h-6 items-center pointer-coarse:min-h-11"
           >
             {copy.viewCountry(countryName(selected), selected.schoolCount)}
           </TextLink>

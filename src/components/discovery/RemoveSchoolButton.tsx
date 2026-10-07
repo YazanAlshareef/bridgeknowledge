@@ -65,7 +65,6 @@ export function RemoveSchoolButton({
     <IconButton
       icon="x"
       variant="ghost"
-      size="sm"
       label={copy.card.saved(schoolName)}
       onClick={remove}
       aria-disabled={pending || undefined}

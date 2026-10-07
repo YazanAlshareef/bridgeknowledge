@@ -82,12 +82,15 @@ export function Pagination({
   href,
   locale,
   className,
+  label,
 }: {
   page: number;
   totalPages: number;
   href: (page: number) => string;
   locale: Locale;
   className?: string;
+  /** The landmark's name, when a page has more than one pager. */
+  label?: string;
 }) {
   if (totalPages <= 1) return null;
   const copy = COPY[locale];
@@ -95,7 +98,7 @@ export function Pagination({
   const items = pageWindow(current, totalPages);
 
   return (
-    <nav aria-label={copy.nav} className={className}>
+    <nav aria-label={label ?? copy.nav} className={className}>
       <ul className="flex flex-wrap items-center justify-center gap-1">
         <li>
           {current > 1 ? (

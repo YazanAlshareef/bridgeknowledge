@@ -35,10 +35,10 @@ import { TextLink } from "@/components/ui/text-link";
 import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
+import { readDestinations } from "@/lib/read-destinations";
 import { anonymousActor, type Actor } from "@/server/auth/context";
 import { canKeepShortlist } from "@/server/domain/shortlist";
 import { AppError } from "@/server/errors";
-import { DestinationsService } from "@/server/services/destinations.service";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
@@ -51,7 +51,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 const schoolSearch = new SchoolSearchService();
-const destinations = new DestinationsService();
 const shortlist = new ShortlistService();
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -133,7 +132,7 @@ export default async function SchoolsPage({
 
   const { filters, page, errors, priceBoxes } = parsed;
   const [catalogue, locale, actor] = await Promise.all([
-    destinations.list(anonymousActor),
+    readDestinations(),
     currentLocale(),
     currentActor(),
   ]);

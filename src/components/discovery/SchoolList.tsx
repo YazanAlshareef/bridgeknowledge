@@ -37,7 +37,7 @@ export function SchoolList({
       aria-label={copy.results.label}
       className="grid w-full min-w-0 grid-cols-1 gap-4"
     >
-      {schools.map((school) => {
+      {schools.map((school, index) => {
         const itemIds = saving?.itemIdsBySchool.get(school.id) ?? [];
         const save: SchoolCardSave | undefined = saving && {
           signedIn: saving.signedIn,
@@ -47,7 +47,12 @@ export function SchoolList({
         };
         return (
           <li key={school.id} className="min-w-0">
-            <SchoolCard school={school} locale={locale} save={save} />
+            <SchoolCard
+              school={school}
+              locale={locale}
+              save={save}
+              priority={index === 0}
+            />
           </li>
         );
       })}

@@ -23,6 +23,10 @@ const COPY: Record<
   Locale,
   {
     openDialog: string;
+    openStubborn: string;
+    stubbornTitle: string;
+    stubbornBody: string;
+    stubbornClose: string;
     dialogTitle: string;
     dialogBody: string;
     cancel: string;
@@ -48,6 +52,11 @@ const COPY: Record<
 > = {
   en: {
     openDialog: "Open dialog",
+    openStubborn: "Open dialog that declines to close",
+    stubbornTitle: "This dialog declines to close",
+    stubbornBody:
+      "Its parent ignores onClose. Close natively closes the element (a form with method dialog) and the dialog opens again; Escape and the backdrop do nothing. Cancel removes it.",
+    stubbornClose: "Close natively",
     dialogTitle: "Remove from saved schools?",
     dialogBody: "The school stays in the catalogue. You can save it again.",
     cancel: "Cancel",
@@ -81,6 +90,11 @@ const COPY: Record<
   },
   ar: {
     openDialog: "افتح النافذة",
+    openStubborn: "افتح نافذة ترفض الإغلاق",
+    stubbornTitle: "هذي النافذة ترفض الإغلاق",
+    stubbornBody:
+      "الأصل يتجاهل الإغلاق. الزر تحت يقفل العنصر بشكل مباشر (نموذج بطريقة النافذة)، والنافذة ترجع تنفتح. الهروب والخلفية ما يسوون شي، وزر إلغاء يشيلها.",
+    stubbornClose: "أغلق مباشرة",
     dialogTitle: "إزالة من المعاهد المحفوظة؟",
     dialogBody: "يبقى المعهد في الدليل. تقدر تحفظه مرة ثانية.",
     cancel: "إلغاء",
@@ -154,6 +168,10 @@ function OverlayDemosInner({ locale }: { locale: Locale }) {
   // out: it is modal until it has closed, and a toast behind it is inert.
   const [confirmed, setConfirmed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // A dialog whose parent never agrees to close: covers the hook's native-close
+  // path (the element closes, the parent declines, the element opens again).
+  const [stubbornOpen] = useState(true);
+  const [showStubborn, setShowStubborn] = useState(false);
   const [barShown, setBarShown] = useState(false);
 
   return (
@@ -165,6 +183,13 @@ function OverlayDemosInner({ locale }: { locale: Locale }) {
           onClick={() => setDialogOpen(true)}
         >
           {copy.openDialog}
+        </Button>
+        <Button
+          variant="secondary"
+          data-testid="open-stubborn"
+          onClick={() => setShowStubborn(true)}
+        >
+          {copy.openStubborn}
         </Button>
         <Button
           variant="secondary"
@@ -241,6 +266,30 @@ function OverlayDemosInner({ locale }: { locale: Locale }) {
           </Button>
         </div>
       </Dialog>
+
+      {showStubborn && (
+        <Dialog
+          open={stubbornOpen}
+          onClose={() => {}}
+          title={copy.stubbornTitle}
+          description={copy.stubbornBody}
+          locale={locale}
+        >
+          <form method="dialog" className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="ghost"
+              data-testid="stubborn-leave"
+              onClick={() => setShowStubborn(false)}
+            >
+              {copy.cancel}
+            </Button>
+            <Button type="submit" data-testid="stubborn-close">
+              {copy.stubbornClose}
+            </Button>
+          </form>
+        </Dialog>
+      )}
 
       <Sheet
         open={sheetOpen}

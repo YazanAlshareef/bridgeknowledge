@@ -8,6 +8,10 @@ export default defineConfig({
   // A retry that passes hides a real race; keep it at 0 locally and 1 in CI.
   retries: process.env.CI ? 1 : 0,
   forbidOnly: Boolean(process.env.CI),
+  // The default is half the cores (two on a four-core runner). The suite is
+  // CPU-bound browser work against one server, and three workers finish it
+  // sooner without making a test flaky: nothing here is timing-tuned to a core.
+  workers: process.env.CI ? 3 : undefined,
   reporter: process.env.CI
     ? [["github"], ["html", { open: "never" }]]
     : [["list"]],

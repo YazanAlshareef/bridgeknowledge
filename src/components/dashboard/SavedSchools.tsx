@@ -28,7 +28,7 @@ export function SavedSchools({
   const schoolCount = new Set(entries.map((entry) => entry.school.id)).size;
 
   return (
-    <section aria-labelledby="shortlist-heading" id="saved">
+    <div id="saved">
       <Heading level={2} size="h3" id="shortlist-heading">
         {copy.saved}
       </Heading>
@@ -98,6 +98,6 @@ export function SavedSchools({
           </ul>
         </>
       )}
-    </section>
+    </div>
   );
 }

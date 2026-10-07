@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { Icon } from "./icon";
+import { setInertBesides } from "./inert-siblings";
 
 /** Matches Tailwind's `lg`, above which the desktop navigation takes over. */
 const DESKTOP = "(min-width: 64rem)";
@@ -32,7 +33,9 @@ const DESKTOP = "(min-width: 64rem)";
  *   the visitor has moved on;
  * - tabbing out of the panel closes it, so focus cannot wander onto the page
  *   hidden behind;
- * - the page behind does not scroll while it is open;
+ * - the page behind does not scroll while it is open, and is `inert` (the
+ *   header's siblings: a screen reader that swipes or browses by landmark
+ *   cannot reach <main> or the footer under the panel);
  * - it closes if the window is widened to the desktop layout, where the
  *   panel would otherwise leave the scroll lock behind.
  *
@@ -65,8 +68,16 @@ export function MobileNav({
     const root = document.documentElement;
     const desktop = window.matchMedia(DESKTOP);
 
+    const header = details.closest("header");
     const sync = () => {
       root.style.overflow = details.open ? "hidden" : "";
+      if (header?.parentElement) {
+        setInertBesides(
+          header,
+          Array.from(header.parentElement.children),
+          details.open,
+        );
+      }
     };
 
     const close = (refocus: boolean) => {
@@ -114,6 +125,13 @@ export function MobileNav({
       document.removeEventListener("pointerdown", onPointerDown);
       desktop.removeEventListener("change", onBreakpoint);
       root.style.overflow = "";
+      if (header?.parentElement) {
+        setInertBesides(
+          header,
+          Array.from(header.parentElement.children),
+          false,
+        );
+      }
     };
   }, []);
 
