@@ -554,19 +554,35 @@ Done in W9 (D-0035; the design system's Accessibility section is the reference):
       toggle no longer downloads the Arabic webfont (English pages: font bytes
       116 KB to 71 KB). Database: every filter and join column is indexed;
       no migration.
-- [ ] **Found, not fixed (not a W9 regression):** an unknown school or course
-      (`/schools/no-such-school`, `.../courses/nope`) answers 404 with a first
-      response that has no page content in it: the not-found view is put on the
-      page by script (the stream carries it in a template). With JavaScript it
-      reads as a designed 404 (the a11y spec waits for `<main>`); without it the
-      visitor sees a blank body. `/no-such-page` renders in the first response.
-      Look at `notFound()` after the async `generateMetadata` in those two
-      routes.
-- [ ] **Left, with reasons:** font preload tuning (W8 preloads all weights per language for a
-      layout shift; W9 measured first paint 150 to 250 ms slower on a throttled
-      phone, D-0035: try 400 and 600 only and re-measure both); lazy-loading sheets and dialogs (a few KB against a 150 KB
-      framework floor, and a fetch at the moment of opening); `loading.tsx`
-      skeletons (unchanged: still needs the no-JavaScript-safe approach above).
+- [ ] **Found, not fixed (not a W9 regression):** any route-level `notFound()`
+      (`/schools/no-such-school`, `.../courses/nope`, `/applications/<unknown>`,
+      `/admin/claims` for a non-admin) answers 404 with Next's error shell
+      (`<html id="__next_error__">`) and no page content in the first response;
+      the not-found view is drawn by script. With JavaScript it reads as a designed
+      404 (the a11y spec waits for `<main>`); without it the body is blank.
+      `/no-such-page` (an address with no route) renders in the first response.
+      Investigated in W9: a minimal route that only calls `notFound()` does the
+      same, with or without a segment `not-found.tsx`, with the font preload
+      removed, and whether or not `generateMetadata` also throws it, so it is not
+      this app's pages, metadata or layout preloads; it looks like Next 16.3.6's
+      behaviour with this root layout (cookies read in the layout and the
+      not-found file). Next step: a minimal app, then a Next issue or an upgrade.
+- [ ] **Left, with reasons:** lazy-loading sheets and dialogs (a few KB against
+      a 150 KB framework floor, and a fetch at the moment of opening);
+      `loading.tsx` skeletons (unchanged: still needs the no-JavaScript-safe
+      approach above); the `line-clamp-2` of a school card's summary still
+      shortens text under WCAG 1.4.12 text spacing, by design (the full text is on
+      the school's page); the home page keeps its six named regions (the e2e and
+      unit tests locate the journey, course types, catalogue and destinations by
+      region name; `WhySection` is no longer one); `/schools` is a 124 KB
+      document (the RSC payload of 20 cards): look at a smaller page size or
+      pagination when real data arrives.
+
+Also in W9 after the browser review: the webfonts are `font-display: optional`
+(D-0035 item 6 has the numbers and the cost), the announcer is not atomic,
+standalone links are 24px at least, the city-card caption has a scrim and wraps,
+the how-it-works lead is brighter, compare columns are named by the school, and
+the pixel measure of text axe cannot judge runs on the core pages.
 
 Arabic strings to read (dev reference page only, new in W9): the landmark names
 "مسار التنقل، نموذج", "التنقل بين الصفحات، نموذج", "مسار التنقل، كتلة من اليمين

@@ -27,18 +27,29 @@ entry that says so rather than editing history.
    at three.
 5. **The language toggle's Arabic word uses the device's Arabic face**, not the
    Plex Arabic webfont: 45 KB less on every English page.
-6. **Font preload stays (W8), with its cost on record.** W8 preloads the three
-   Latin faces on English pages and the three Arabic faces on Arabic pages,
-   because without it the first paint used a fallback face and the headline
-   re-broke when Plex swapped in (layout shift 0.2 at some widths, found in CI
-   and in review). W9 built the same preload independently and measured it on
-   a 4x CPU, 1.6 Mbps profile: first contentful paint on the English home page
-   moved from about 790 ms to 980 to 1050 ms (high or low fetch priority),
-   because the preloaded files compete with the stylesheet and the main thread.
-   Both are real; a layout shift is what a visitor sees and a Core Web Vital,
-   a few tens to two hundred milliseconds of first paint on a throttled phone
-   is not, so the preload stays. Revisit by preloading only the weights the
-   first screen needs (400 and 600), and re-measure both numbers together.
+6. **Webfonts are `font-display: optional`, still preloaded.** W8 preloaded the
+   Latin faces on English pages and the Arabic faces on Arabic pages, because a
+   late webfont re-broke headlines (layout shift 0.2). The browser review of W9
+   measured that with W9's own throttle (1.6 Mbps, 150 ms RTT, 4x CPU, cold
+   cache) and found the shift still there at some widths (Arabic home at 416 and
+   424px 0.225; Arabic course page at 336 to 408px 0.15 to 0.18; English course
+   page at 320px 0.17): the files arrive after the first paint and the swap
+   re-wraps text, whatever the fallback's metrics, and no metric fits every
+   device's Arabic system face. The faces are now declared in `globals.css`
+   (not imported as fontsource's CSS) with `font-display: optional`: a face
+   that is not there within the browser's short block period is not swapped in
+   later; the page keeps its metric-matched fallback and the file is kept for
+   the next page. The Arabic faces carry the Arabic `unicode-range`, or an
+   English page whose Latin face was late fetched the Arabic files for its
+   Latin text. Arabic pages also preload Latin 400 and 600 (digits, Latin words).
+   Measured, same throttle, 320 to 440px in 8px steps, home, course page and
+   search in both languages: 96 loads, none at or over 0.05 (largest 0.003;
+   before: three at 0.15 to 0.23). `tests/e2e/layout-shift.spec.ts` runs that
+   sweep. The price: on a first visit over a slow connection the fallback face
+   (Arial or the device's Arabic face) is what the page is drawn in; every later
+   page uses Plex at once. First paint of the English home page on the throttled
+   phone is about 150 to 250 ms later with the preloads than without (measured
+   once, W9); that is the cost of fetching the faces early and was kept.
 7. **One catalogue read per request** (`readDestinations`, React `cache`).
 
 ### Cost
