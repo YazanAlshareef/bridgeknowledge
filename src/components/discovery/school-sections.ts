@@ -24,12 +24,16 @@ export function galleryImages(
     "images" | "coverImageUrl" | "coverImageAlt"
   >,
 ): SchoolImage[] {
-  if (school.images.length > 0) return school.images;
-  if (school.coverImageUrl) {
+  // The page draws these as <img src>, so an address that is not safe to link
+  // (`data:`, `javascript:`, `//host`) is not offered at all.
+  const safe = school.images.filter((image) => safeAssetUrl(image.url));
+  if (safe.length > 0) return safe;
+  const cover = safeAssetUrl(school.coverImageUrl);
+  if (cover) {
     return [
       {
         id: "cover",
-        url: school.coverImageUrl,
+        url: cover,
         // A check constraint makes alt required whenever a cover is set; an
         // empty string is only the type's fallback, and marks it decorative.
         alt: school.coverImageAlt ?? "",

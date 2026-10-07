@@ -352,6 +352,26 @@ describe("SchoolCard rendering", () => {
     expect(html).not.toContain("Illustration:");
   });
 
+  it("draws the city card, not an <img>, when the cover address is unsafe", () => {
+    for (const coverImageUrl of [
+      "data:image/svg+xml,<svg/>",
+      "javascript:alert(1)",
+      "//evil.test/cover.jpg",
+    ]) {
+      const html = renderToStaticMarkup(
+        <SchoolCard
+          school={{
+            ...school,
+            coverImageUrl,
+            coverImageAlt: "A cover photograph.",
+          }}
+        />,
+      );
+      expect(html).not.toMatch(/<img\b/);
+      expect(html).toContain("Illustration");
+    }
+  });
+
   describe("save heart", () => {
     const withToasts = (node: React.ReactNode) =>
       renderToStaticMarkup(<ToastProvider locale="en">{node}</ToastProvider>);

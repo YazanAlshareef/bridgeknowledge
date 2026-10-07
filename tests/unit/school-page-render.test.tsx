@@ -322,6 +322,29 @@ describe("galleryImages and SchoolGallery", () => {
     ).toHaveLength(1);
   });
 
+  it("never offers a photograph whose address is not http(s) or a local path", () => {
+    // The page draws what this returns as <img src>, so an address that is
+    // not safe to link is not safe to load either (W10 security spot check).
+    const unsafe = (id: string, url: string) => ({ ...image(id, id), url });
+    expect(
+      galleryImages({
+        ...bareSchool,
+        images: [
+          unsafe("a", "https://example.test/a.jpg"),
+          unsafe("b", "data:image/png;base64,AAAA"),
+          unsafe("c", "//evil.test/c.jpg"),
+        ],
+      }).map((i) => i.id),
+    ).toEqual(["a"]);
+    expect(
+      galleryImages({
+        ...bareSchool,
+        coverImageUrl: "javascript:alert(1)",
+        coverImageAlt: "The front",
+      }),
+    ).toEqual([]);
+  });
+
   it("gives every photograph its real alt, a 3:2 box and dimensions", () => {
     const html = renderToStaticMarkup(
       <SchoolGallery
