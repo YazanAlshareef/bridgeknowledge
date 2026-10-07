@@ -63,7 +63,10 @@ export function ErrorNotice({
               index > 0 && "border-line border-t pt-10",
             )}
           >
-            <Heading level={1} size="h2">
+            {/* The same message twice, one language after the other: the first
+                is the page's heading, the second a heading beneath it, so the
+                page has one h1. */}
+            <Heading level={index === 0 ? 1 : 2} size="h2">
               {copy.title}
             </Heading>
             <p className="text-ink-muted mt-3 text-base leading-relaxed">
