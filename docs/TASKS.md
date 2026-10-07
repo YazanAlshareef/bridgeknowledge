@@ -556,8 +556,6 @@ Done in W9 (D-0035; the design system's Accessibility section is the reference):
       D-0035); lazy-loading sheets and dialogs (a few KB against a 150 KB
       framework floor, and a fetch at the moment of opening); `loading.tsx`
       skeletons (unchanged: still needs the no-JavaScript-safe approach above).
-- [ ] **Arabic Fallback 600 width** (W8 note): not re-measured; CLS on the
-      Arabic home page at 390px is 0.004 here.
 
 Arabic strings to read (dev reference page only, new in W9): the landmark names
 "مسار التنقل، نموذج", "التنقل بين الصفحات، نموذج", "مسار التنقل، كتلة من اليمين
