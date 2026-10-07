@@ -133,10 +133,19 @@ test.describe("/dev/design-system", () => {
     await success.scrollIntoViewIfNeeded();
     await success.click();
 
-    const region = page.locator('[role="status"][aria-live="polite"]');
+    // The words are spoken from the polite live region, which holds text and
+    // nothing else; the toast, with its Dismiss button, is drawn apart from it.
+    const announcer = page.locator(
+      '[role="status"][aria-live="polite"][data-toast-announcer]',
+    );
+    const region = page.locator("[data-toast-region]");
+    await expect(announcer).toContainText("School saved.");
+    await expect(announcer.getByRole("button")).toHaveCount(0);
     await expect(region).toContainText("School saved.");
+    await expect(region).not.toHaveAttribute("aria-live", /.*/);
     await region.getByRole("button", { name: "Dismiss" }).click();
     await expect(region).not.toContainText("School saved.");
+    await expect(announcer).not.toContainText("School saved.");
   });
 
   test("never scrolls sideways on a phone, in either language", async ({
@@ -263,7 +272,7 @@ test.describe("/dev/design-system", () => {
     page,
   }) => {
     await page.goto("/dev/design-system");
-    const region = page.locator('[role="status"][aria-live="polite"]');
+    const region = page.locator("[data-toast-region]");
     const danger = page.getByRole("button", { name: "Danger" });
     await danger.scrollIntoViewIfNeeded();
     await danger.click();
@@ -291,7 +300,7 @@ test.describe("/dev/design-system", () => {
     await success.scrollIntoViewIfNeeded();
     await success.focus();
     await page.keyboard.press("Enter");
-    const region = page.locator('[role="status"][aria-live="polite"]');
+    const region = page.locator("[data-toast-region]");
     const dismiss = region.getByRole("button", { name: "Dismiss" });
     await expect(dismiss).toBeVisible();
 
