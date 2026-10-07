@@ -147,3 +147,12 @@ results, decisions, errors, fixes, commit, next step.
 - **Tests:** CI e2e passed (about 15 minutes).
 - **Decisions:** none new.
 - **Next step:** wait for the user's answers (see `CHECKPOINT.md` blocker).
+
+## 2026-10-07 09:44 ACDT: NotebookLM mirror skipped by the user
+
+- **Agent:** Lead Agent.
+- **Requirement (user's answer):** "Skip it, call it done (Recommended)". The optional
+  NotebookLM mirror needs `notebooklm-py[browser]` and a Google sign-in; GitHub stays the
+  source of truth.
+- **Actions:** none beyond this entry. No mirror was created.
+- **Next step:** none. Wait for the user's other decisions (see `CHECKPOINT.md`).

@@ -4,7 +4,7 @@ Rewrite this file (do not append). Keep it under 30 lines. First file in a takeo
 
 - **Agent:** Lead Agent (A). No Agent B exists.
 - **Timestamp:** 2026-10-07 09:43 ACDT
-- **Current task:** none in flight. Redesign W0 to W10 is merged; handoff synced.
+- **Current task:** none in flight. NotebookLM mirror skipped by the user. Redesign W0 to W10 is merged; handoff synced.
 - **Last completed:** PR #26 (handoff sync, docs only) merged as `593329f` with green CI.
   Working branch fast-forwarded to it (no force). All worker worktrees removed.
 - **Exact next action:** nothing is pending for engineering. Wait for the user. If they
@@ -16,8 +16,7 @@ Rewrite this file (do not append). Keep it under 30 lines. First file in a takeo
   (equal to `main` at `593329f` plus this checkpoint commit).
 - **Latest commit:** `main` = `593329f`.
 - **Uncommitted changes:** none after this commit.
-- **Blocker:** user-side only: native Arabic read; Neon connector scope; NotebookLM
-  install (`notebooklm-py[browser]`) and Google sign-in; Vercel database; two product
+- **Blocker:** user-side only: native Arabic read; Neon connector scope; Vercel database; two product
   rules (lock withdrawn or rejected applications; anonymous compare); `http:` photo
   policy; the home "why" section vs the design skill.
 - **Risk:** deployment state UNKNOWN (GitHub deployments API returned 403). Safari,

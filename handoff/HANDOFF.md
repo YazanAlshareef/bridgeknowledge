@@ -150,9 +150,8 @@ Arabic wording: needs a native read (see section 7).
 
 **Blocked on the user.**
 
-- NotebookLM mirror: needs `notebooklm-py[browser]` installed and a Google sign-in.
-  A dump folder was prepared in the previous session's scratchpad (UNVERIFIED
-  available now). Not authoritative either way.
+- NotebookLM mirror: the user chose to skip it on 2026-10-07. It would have needed
+  `notebooklm-py[browser]` and a Google sign-in. GitHub is the source of truth either way.
 - The user ran `/compact` on 2026-10-07, so the "free context" request is done.
 
 **Deployed.** UNKNOWN. The GitHub deployments API returned 403 for this session.
@@ -183,8 +182,7 @@ them when convenient.
    item 3, and only if they have not answered.
 3. **Only the user can:** a native Arabic read of every string from W0 to W9 (the
    consolidated list is in `docs/TASKS.md` under "W10: final QA"); scope the Neon
-   connector to one project; install `notebooklm-py[browser]` and sign in to Google (for
-   the optional NotebookLM mirror); attach a database to the Vercel project; decide two
+   connector to one project; attach a database to the Vercel project; decide two
    product rules: lock withdrawn or rejected applications, and anonymous compare; decide
    whether `http:` photo addresses stay allowed and whether the home "why" section
    stays (it conflicts with the `bridge-design` skill's rule).
