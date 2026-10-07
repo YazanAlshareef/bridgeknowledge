@@ -87,7 +87,18 @@ function describeViolations(
  */
 type Matrix = "full" | "spread" | "diagonal";
 
+type Scheme = (typeof SCHEMES)[number];
+
 function combinations(
+  viewports: Viewport[],
+  matrix: Matrix,
+  only?: Scheme,
+): Array<[Scheme, Viewport]> {
+  const all = allCombinations(viewports, matrix);
+  return only ? all.filter(([scheme]) => scheme === only) : all;
+}
+
+function allCombinations(
   viewports: Viewport[],
   matrix: Matrix,
 ): Array<[(typeof SCHEMES)[number], Viewport]> {
@@ -263,12 +274,18 @@ async function measureIncomplete(
         `[${state}] could not measure ${selector}: ${String(error).slice(0, 80)}`,
       );
     } finally {
-      await page.evaluate(() => {
-        for (const style of document.querySelectorAll("style")) {
-          if (style.textContent?.startsWith("* { color: transparent"))
-            style.remove();
-        }
-      });
+      // If the test timed out the page is gone: say nothing more, so the
+      // timeout is what is reported and not a closed-page error from here.
+      if (!page.isClosed()) {
+        await page
+          .evaluate(() => {
+            for (const style of document.querySelectorAll("style")) {
+              if (style.textContent?.startsWith("* { color: transparent"))
+                style.remove();
+            }
+          })
+          .catch(() => {});
+      }
     }
   }
   return out;
@@ -276,7 +293,12 @@ async function measureIncomplete(
 
 interface Audit {
   /** The page's current state, in every theme and width given. */
-  run(state: string, viewports: Viewport[], matrix: Matrix): Promise<void>;
+  run(
+    state: string,
+    viewports: Viewport[],
+    matrix: Matrix,
+    only?: Scheme,
+  ): Promise<void>;
   /** One h1, one main, and a name on every nav, aside and region. */
   structure(state: string): Promise<void>;
   /** Throws one error naming every violation found, if there were any. */
@@ -286,8 +308,8 @@ interface Audit {
 function audit(page: Page): Audit {
   const found: string[] = [];
   return {
-    async run(state, viewports, matrix) {
-      for (const [scheme, viewport] of combinations(viewports, matrix)) {
+    async run(state, viewports, matrix, only) {
+      for (const [scheme, viewport] of combinations(viewports, matrix, only)) {
         // Reduced motion: a headline or a section revealed mid-fade is read by
         // axe at a blend of its colour and the page's, which is not what a
         // person sees once it has settled.
@@ -388,6 +410,8 @@ async function sweep(
   viewports: Viewport[] = STANDARD,
   state = "page",
   matrix: Matrix = viewports.length >= 3 ? "spread" : "diagonal",
+  /** One theme only: a state is split into a test per theme to stay small. */
+  only?: Scheme,
 ): Promise<void> {
   const subject = audit(page);
   for (const locale of activeLocale ? [activeLocale] : LOCALES) {
@@ -395,7 +419,7 @@ async function sweep(
     await page.setViewportSize(viewports[viewports.length - 1]);
     await visit(locale);
     await subject.structure(`${state} ${locale}`);
-    await subject.run(`${state} ${locale}`, viewports, matrix);
+    await subject.run(`${state} ${locale}`, viewports, matrix, only);
   }
   subject.finish();
 }
@@ -592,30 +616,42 @@ test.describe("accessibility: public pages", () => {
   test.setTimeout(120_000);
   test.describe.configure({ mode: "parallel" });
 
-  localised("home", async ({ page, baseURL }) => {
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.goto("/");
-      },
-      KEY,
-      "page",
-      "full",
-    );
-  });
+  for (const scheme of SCHEMES) {
+    localised(`home, ${scheme}`, async ({ page, baseURL }) => {
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto("/");
+        },
+        KEY,
+        "page",
+        "full",
+        scheme,
+      );
+    });
+  }
 
-  localised("schools, unfiltered and filtered", async ({ page, baseURL }) => {
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.goto("/schools");
-      },
-      KEY,
-      "unfiltered",
-      "full",
-    );
+  // One test per theme for the unfiltered search, and one for the filtered:
+  // this page is the heaviest to scan (twenty cards), and three audits plus
+  // the pixel measure in one test were near the timeout on a slow runner.
+  for (const scheme of SCHEMES) {
+    localised(`schools, unfiltered, ${scheme}`, async ({ page, baseURL }) => {
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto("/schools");
+        },
+        KEY,
+        "unfiltered",
+        "full",
+        scheme,
+      );
+    });
+  }
+
+  localised("schools, filtered", async ({ page, baseURL }) => {
     await sweep(
       page,
       baseURL,
