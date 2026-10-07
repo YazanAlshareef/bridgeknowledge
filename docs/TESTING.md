@@ -7,15 +7,15 @@ Last reviewed: 2026-10-07 (W10)
 Produced by running the suites on the W10 branch (`claude/w10-qa-docs`), not
 estimated. The counts move with every change; the commands are the truth.
 
-| Suite            | Command                 | Result                                        |
-| ---------------- | ----------------------- | --------------------------------------------- |
-| Unit             | `pnpm test`             | UNITCOUNT                                     |
-| Integration      | `pnpm test:integration` | INTCOUNT, real Postgres 16                    |
-| End-to-end       | `pnpm test:e2e`         | E2ECOUNT, real Chromium, the production build |
-| Typecheck        | `pnpm typecheck`        | clean                                         |
-| Lint             | `pnpm lint`             | clean                                         |
-| Format           | `pnpm format:check`     | clean                                         |
-| Production build | `pnpm build`            | succeeds                                      |
+| Suite            | Command                 | Result                                              |
+| ---------------- | ----------------------- | --------------------------------------------------- |
+| Unit             | `pnpm test`             | **1327 passed** (48 files)                          |
+| Integration      | `pnpm test:integration` | **370 passed** (25 files), real Postgres 16         |
+| End-to-end       | `pnpm test:e2e`         | **418 passed**, real Chromium, the production build |
+| Typecheck        | `pnpm typecheck`        | clean                                               |
+| Lint             | `pnpm lint`             | clean                                               |
+| Format           | `pnpm format:check`     | clean                                               |
+| Production build | `pnpm build`            | succeeds                                            |
 
 `pnpm verify` is format, lint, typecheck, unit and build, with no database;
 `pnpm verify:all` adds the integration suite and is what to run before pushing.

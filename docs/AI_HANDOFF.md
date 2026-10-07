@@ -10,6 +10,86 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-07 — Claude Code — W7a to W10: the rest of the redesign, and its final QA
+
+**Branches:** W7b `claude/w7b-dashboard-workspace` (PR #19), W7a
+`claude/w7a-compare-howitworks-auth` (#20), W7c `claude/w7c-remove-aliases`
+(#21), W8 `claude/w8-motion` (#22), W9 `claude/w9-a11y-perf` (#23), all merged to
+`main` (`1439bf5`, `74f1a5f`, `4773c15`, `6df05e9`, `7084d82`); W10
+`claude/w10-qa-docs`, pushed, **no pull request opened, not yet reviewed by a
+fresh session** (`AGENTS.md` section 13 step 2). The W6 entry below is older; this
+one covers everything after it. Decisions: D-0031 to D-0035.
+
+- **W7b (dashboard, application, school queue).** One "next step" card
+  (`nextStepFor`, pure), application cards with status and unread, the stored
+  quote on every card and on the application page, a numbered journey rail, the
+  withdraw/reject/rescind confirm on the W0 `Dialog`, message bubbles on the new
+  tokens. Tailwind no longer scans `docs/`, `.claude/` and the markdown files
+  (`@source not`), which removed dead `border-radius:--...` rules. No service or
+  contract change. `withdrawn` is terminal, so there is no resubmit.
+- **W7a (compare, how it works, auth, consent, admin claims).** `/compare` as
+  cards below `lg` and a table above; `/how-it-works` now holds the FAQ (the
+  homepage lost it, D-0030); auth forms with errors beside fields and `?next=`
+  kept through register; consent panels; admin claim decisions confirmed in a
+  dialog. D-0031 lifted the dark ink band above the page.
+- **W7c.** The nine legacy token aliases are deleted (D-0032);
+  `no-legacy-token-aliases.test.ts` scans all of `src/`.
+- **W8 (motion).** CSS on the duration and easing tokens, same-document View
+  Transitions for filter changes and card-to-school, a masked headline, toast
+  exit and de-duplication, dialog and sheet exits (D-0034). Dark surfaces lifted
+  a second step, the header's "Create account" outlined on `/`, the phone
+  display size stepped down (D-0033).
+- **W9 (accessibility and performance).** Axe as a test on every page and open
+  state in both languages and themes, two target-size tiers, inert page behind
+  the phone menu, toast announcer split from its buttons, webfonts
+  `font-display: optional`, one catalogue read per request (D-0035).
+- **W10 (this entry).** Walked the whole journey in a real browser as a student,
+  parent, agent, school and admin (EN and AR, 390 and 1440, light and dark; also
+  JavaScript off, reduced motion, slow network, database down, 404s). Two small
+  fixes, test first: a school photograph is only loaded from an address safe to
+  link (`SchoolCard`, `galleryImages`), and the phone tab strip returns to its
+  start at the top of the page. Documentation made true (PROJECT_STATE,
+  DESIGN_SYSTEM, ARCHITECTURE, TESTING, FIGMA_INTEGRATION, README, the
+  bridge-design skill, TASKS). The final report, with the principle scorecard,
+  before/after table and the build-size table, was written to the session's
+  scratchpad (`w10/task-1-report.md`), not to the repository; the repository's
+  copy of its content is TASKS "W10: final QA".
+
+### Verification at the W10 head
+
+At the head of `claude/w10-qa-docs` (the commit that adds this entry): `pnpm format` clean; `pnpm verify:all` green (unit 1327 in 48 files, integration 370 in 25 files, lint, typecheck, build);
+full end-to-end 418 passed in 12.8 minutes (local, two workers, own database, port 3491). An earlier full run had 417 of 418: one axe test (`a11y.spec.ts`, school page, Arabic) hung in `AxeBuilder.analyze` until the 2-minute timeout, passed alone in 8 seconds and passed in the next full run; it is the same kind of slow-axe timeout CI has shown once. Not fixed.
+UNVERIFIED: CI on this branch, Safari, Firefox, real devices, the live site.
+
+### Traps worth knowing
+
+- `pnpm verify:all` needs a **migrated** database. On a new one the unit tests,
+  lint, typecheck and build pass and then 24 of 25 integration files fail on a
+  missing table. Run `pnpm db:migrate` and `pnpm db:seed` first.
+- The local end-to-end run is 418 tests and about 25 to 30 minutes with two
+  workers on a four-core sandbox (CI uses three workers, 13 to 16 minutes). It
+  reuses a server already on `E2E_PORT`: kill it by port after changing code or
+  you test a stale build.
+- Playwright's `request` fixture does not send the `Secure` session cookie over
+  `http`; a spec that needs a session calls the API with `fetch` inside the page.
+- The Playwright MCP often fails to connect here; the repo's own Playwright with
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium` works.
+- `public/seed/placeholder-*.svg` look dead but two integration tests quote their
+  paths as data; deleting the files is safe, deleting the strings is not.
+- To see the 409 `quote_changed` path by hand: open a course page, raise the
+  course's `price_amount_minor` in the database, press Start (409, new total),
+  put it back, press Start twice more (the page still holds the raised figure, so
+  the first press is another 409).
+
+### Not done
+
+See "W10: final QA" in `docs/TASKS.md`. The three that matter most: a terminal
+(withdrawn or rejected) application still draws the journey as live; saving and
+comparing need an account; an unknown school or course address is blank with
+JavaScript off. Every Arabic string from W0 to W9 still needs a native read.
+
+---
+
 ## 2026-10-06 — Claude Code — W6: the course page, the quote and the apply sheet
 
 **Branch:** `claude/quirky-wozniak-9a5b76` (on top of W0 to W5).

@@ -136,7 +136,7 @@ pair keeps the older behaviour. Details: `docs/ARCHITECTURE.md`.
 
 ## Tests
 
-W10 run (counts in the W10 entry of `docs/AI_HANDOFF.md`): **TESTCOUNTS**.
+W10 run: **1327 unit (48 files), 370 integration (25 files), 418 end-to-end**, all green; `format`, lint, typecheck and build clean.
 
 - `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
   touches no database.
