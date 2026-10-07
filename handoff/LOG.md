@@ -1,0 +1,78 @@
+# Operational log
+
+Append-only. Oldest first. Add new entries at the **bottom**. Times are
+Australia/Adelaide. Fields that do not apply say "none".
+
+What goes here: merges, branch resets, incidents, corrections, handoff changes.
+What does not: per-wave narrative (that is `docs/AI_HANDOFF.md`), chat, or hidden
+reasoning. Exact user wording is kept when it states a requirement.
+
+Entry fields: time, agent, requirement, actions, tools, commands, files, tests,
+results, decisions, errors, fixes, commit, next step.
+
+---
+
+## 2026-09-30 to 2026-10-07 (backfill from git; times not recorded)
+
+- **Agent:** Lead Agent (Claude Code), with worker subagents.
+- **Requirement (user, summarised):** a complete redesign, not a polish. Bilingual
+  EN/AR with RTL, mobile-ready. Design system first, then pages, then QA.
+- **Actions:** W0 to W8 built and merged. Dates are git merge dates (UTC date).
+- **Commits (merge commits on `main`):** W0 #12 `391f88a` (2026-09-30); W1 #13
+  `c15397a` (09-30); W2 #14 `aeec3b3` (09-30); W3 #15 `053c743` (10-01); W4 #16
+  `d80abd7` (10-01); W5 #17 `2cc3826` (10-06); W6 #18 `b614644` (10-06); W7b #19
+  `1439bf5` (10-06); W7a #20 `74f1a5f` (10-07); W7c #21 `4773c15` (10-07); W8 #22
+  `6df05e9` (10-07).
+- **Decisions:** D-0030 to D-0034 in `docs/DECISIONS.md`.
+- **Next step at the time:** W9, then W10.
+- **Note:** Detail for W0 to W6 is in `docs/AI_HANDOFF.md` and `docs/TASKS.md`. W7a
+  to W8 have no `AI_HANDOFF.md` entry yet (W10 writes it).
+
+## 2026-10-07 (time not recorded, before 22:40 ACDT): handoff message with no specification
+
+- **Agent:** Lead Agent.
+- **Requirement (user, verbatim start):** "Before you start executing the handoff
+  system, make these corrections to the specification above."
+- **Actions:** Searched the session and the repository. No such specification
+  existed. Said so and asked for it or for "apply these 12 rules as the spec".
+- **Errors:** The premise (a prior spec) was false. Did not invent one.
+- **Next step:** wait for the spec.
+
+## 2026-10-07 22:40 ACDT: handoff specification received; inspection
+
+- **Agent:** Lead Agent.
+- **Requirement (user):** "Apply the following as the HANDOFF SPECIFICATION... Do not
+  stop or restart the current W10 work. Your current project work and PR #23 take
+  priority."
+- **Actions:** Read `docs/AI_HANDOFF.md`, `AGENTS.md` sections 1, 2, 6, 7,
+  `.claude/` config, `.github/workflows/ci.yml` names, `package.json`; listed
+  branches and worktrees; queried PR #23 and its check runs; listed agents.
+- **Commands:** `git status`, `git branch`, `git worktree list`, `git log
+--first-parent --merges`, `gh api .../check-runs`, `gh api .../pulls/23`,
+  `ListAgents`, `node -v`, `pnpm -v`, `psql --version`.
+- **Results (verified):**
+  - PR #23 head `6aec147`: unit, integration, secret hygiene, Vercel Preview
+    Comments green; End-to-end `in_progress`; `mergeable=true`, `unstable`.
+  - `main` and the working branch both at `6df05e9`. Worktrees: working checkout,
+    `bk-w9`, `bk-w9-run`.
+  - No second persistent session. One subagent (the W9 worker).
+  - GitHub deployments API: 403. Deployment state UNKNOWN.
+- **Corrections to the spec's premises:** (1) W10 is **not running**; its brief is
+  written but undispatched. W9 / PR #23 is the active work. (2) "W10 already
+  updates `docs/AI_HANDOFF.md`" is true only as a line in the W10 brief; the
+  newest entry in that file is W6. (3) The force-push branch reset is a practice,
+  not a repo rule; `AGENTS.md` section 7 forbids force on shared branches.
+- **Decisions:** P-001, P-004 (see `DECISIONS.md`).
+- **Next step:** write `handoff/`, open a docs PR, return to PR #23.
+
+## 2026-10-07 22:45 ACDT: handoff system written
+
+- **Agent:** Lead Agent.
+- **Actions:** Created `handoff/README.md`, `HANDOFF.md`, `TOOLING.md`,
+  `DECISIONS.md`, `LOG.md`, `AGENT_COMMS.md`, `CHECKPOINT.md`, `briefs/`. Added
+  pointers in `AGENTS.md`, `README.md`, `docs/AI_HANDOFF.md` header. Worktree
+  `/home/user/bk-handoff`, branch `claude/handoff-system` from `origin/main`
+  `6df05e9`. Scrubbed model names from the copied briefs.
+- **Tests:** `prettier --check` on the new files (result in the commit message).
+- **Commit:** see `git log -- handoff/` on `claude/handoff-system`.
+- **Next step:** push, open PR, then NEXT ACTIONS 1 and 2 in `HANDOFF.md`.

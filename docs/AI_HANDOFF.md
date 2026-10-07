@@ -2,6 +2,9 @@
 
 Newest entry first. **Every AI that does meaningful work adds an entry.**
 
+This file is the history. Current state, tooling and the next action are in
+[`handoff/HANDOFF.md`](../handoff/HANDOFF.md) (start at `handoff/README.md`).
+
 Be honest. A handoff that says "I got halfway and here is where it breaks" is
 worth far more than one that claims success.
 

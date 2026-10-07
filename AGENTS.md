@@ -70,9 +70,14 @@ do, the document is wrong — fix the document.
 ```bash
 git status
 git fetch origin
+cat handoff/CHECKPOINT.md
 cat docs/PROJECT_STATE.md
 cat docs/AI_HANDOFF.md
 ```
+
+`handoff/README.md` explains the handoff system: current state and next
+actions are in `handoff/HANDOFF.md`; `docs/AI_HANDOFF.md` stays the per-session
+history log.
 
 Check whether another agent recently touched the area you are about to change.
 If so, read their handoff entry first.
@@ -153,7 +158,7 @@ Then:
 
 1. Review your own diff.
 2. Update `docs/PROJECT_STATE.md`.
-3. Add an entry to `docs/AI_HANDOFF.md`.
+3. Add an entry to `docs/AI_HANDOFF.md`, and refresh `handoff/CHECKPOINT.md`.
 4. Update `docs/TASKS.md`.
 5. Record any significant choice in `docs/DECISIONS.md`.
 6. Commit with a descriptive message.
