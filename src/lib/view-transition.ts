@@ -38,7 +38,7 @@
  * (While a transition is pending the browser is not painting the page, and
  * while one runs it paints pictures of it: in neither can the page be clicked.)
  */
-export const VIEW_TRANSITION_MAX_WAIT_MS = 800;
+export const VIEW_TRANSITION_MAX_WAIT_MS = 200;
 
 /** The one element a transition names, and what to call it. */
 export interface NamedTarget {
@@ -145,6 +145,13 @@ export function runViewTransition(
      * change leaves the rest of the page still; a page change cross-fades it).
      */
     rootClass?: string;
+    /**
+     * How long the old page may be held for the new content (default
+     * `VIEW_TRANSITION_MAX_WAIT_MS`). A refresh of a list is short: a slow
+     * server gets no animation rather than a frozen page. A page change, done
+     * once and not repeated, may wait a little longer.
+     */
+    maxWaitMs?: number;
     href?: string;
     env?: ViewTransitionEnv | null;
   } = {},
@@ -196,7 +203,7 @@ export function runViewTransition(
           } else {
             entry.timer = setTimeout(
               () => finish(entry),
-              VIEW_TRANSITION_MAX_WAIT_MS,
+              options.maxWaitMs ?? VIEW_TRANSITION_MAX_WAIT_MS,
             );
           }
           runUpdate();

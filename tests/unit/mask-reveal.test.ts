@@ -96,6 +96,21 @@ describe("startMaskReveal", () => {
     expect(hidden.classes.size).toBe(0);
   });
 
+  it("is a blink, not a second: a late script never replays a headline being read", () => {
+    // Found in the browser review: with the script held back 900 ms the
+    // server-painted headline was readable for 1.1 s, hidden, and replayed.
+    expect(MAX_LATE_MS).toBeLessThanOrEqual(400);
+    const late = fakeElement();
+    startMaskReveal(
+      late.element,
+      env({
+        IntersectionObserver: fakeObserver().Ctor,
+        sinceNavigation: () => 900,
+      }),
+    );
+    expect(late.classes.size).toBe(0);
+  });
+
   it("applies the hidden class only once it can bring the words back", () => {
     const { element, classes } = fakeElement();
     const { Ctor, observers } = fakeObserver();

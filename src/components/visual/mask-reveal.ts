@@ -20,14 +20,23 @@
  * that is a blink; if it is slow, a headline someone has started reading
  * would vanish and replay. Past `MAX_LATE_MS` since the navigation began (a
  * slow connection, or a client-side navigation back to the page, where there
- * is no first paint to play over) nothing is hidden.
+ * is no first paint to play over) nothing is hidden. On a fast load the reveal
+ * therefore plays only when the script arrives within a blink of the first
+ * paint; on a slower one the headline is simply there.
  */
 
 export const MASK_READY_CLASS = "bk-mask-ready";
 export const MASK_IN_CLASS = "bk-mask-in";
 
-/** Not a design duration: how late the script may arrive and still play. */
-export const MAX_LATE_MS = 1500;
+/**
+ * Not a design duration: how late the script may arrive and still play. The
+ * server paints the headline, so a reveal can only hide it again after the fact.
+ * Up to about this long that is a blink (the words are hidden for a frame and
+ * rise at once); any later and it is a headline someone has started to read
+ * vanishing and replaying (found in the W8 review with the script held back
+ * 900 ms: readable for 1.1 s, then hidden). So past this, nothing is hidden.
+ */
+export const MAX_LATE_MS = 400;
 
 export interface MaskRevealEnv {
   IntersectionObserver?: typeof IntersectionObserver;

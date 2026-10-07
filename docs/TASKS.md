@@ -486,36 +486,38 @@ Arabic strings to read (new in W8, for the native read):
 
 - "شوف المعهد" (the card's hover cue; the course card's existing "شوف الدورة" is
   its sibling).
-- Toasts: "تم إرسال الطلب." (application submitted), "تم سحب الطلب."
-  (application withdrawn), "تغيّر السعر. راجع الإجمالي الجديد." (the price
-  changed, check the new total). The longer alert "تغيّر السعر من وقت ما فتحت
+- Toasts, now without a full stop like the existing ones ("تم حفظ المعهد"):
+  "تم إرسال الطلب" (application submitted), "تم سحب الطلب" (application
+  withdrawn), "تغيّر السعر، راجع الإجمالي الجديد" (the price changed, check the
+  new total; the full stop between the two clauses became a comma). The longer alert "تغيّر السعر من وقت ما فتحت
   الصفحة ..." is unchanged.
 
 Follow-ups and honest limits:
 
 - **The page cannot be clicked while a View Transition runs** (120 ms for a
   filter change, 320 ms for a card), and not at all while one waits for the
-  server (capped at 0.8 s). That is the browser, not a choice. A slow server
+  server (capped at 0.2 s, 0.6 s for a card). That is the browser, not a choice. A slow server
   therefore gets no animation rather than a longer freeze.
-- **The Arabic fallback faces depend on the system font.** The 600 face was
-  tuned to 93% and was about 17% too wide against Plex Sans Arabic 600; it is
-  now 79% (DejaVu Sans Bold, measured on the title, lead and search labels).
-  That is exact only where `local("DejaVu Sans Bold")` (or Arial Bold) exists.
-  Where it does not, the page falls back to whatever Arabic face the system
-  has, unadjusted, and the title can wrap differently before and after the swap
-  (a 0.1 to 0.2 layout shift). The CI runner is such a case (its shift at 320px
-  was 0.15 with the old numbers where this machine's was 0.02). The e2e test
-  therefore measures the swap in a state it controls and checks the fallback
-  face loaded before it asks for a tight shift (see `homepage.spec.ts`).
-
+- **The Arabic webfonts are preloaded** (`layout.tsx`, as a `Link` header with
+  the build's hashed file names, which are the ones the CSS uses), so a normal
+  load has no swap and no layout shift: the home page measures 0.001 at every
+  width from 320 to 440px, every 2px. That replaced tuning the fallback, which
+  cannot be made right on every device (the 600 face was 93% and about 17% too
+  wide against Plex Sans Arabic 600; it is now 79%, exact only where
+  `local("DejaVu Sans Bold")` exists, and the CI runner lacks it). A late
+  font (a slow connection) still swaps, and still shifts by a line in a band a
+  few pixels wide; the Arabic display size (2.4375rem) puts that band at 414 to
+  422px here. The held-fonts test in `homepage.spec.ts` checks this case where
+  the fallback face resolves, and annotates where it does not.
 - **The withdraw and reject confirm dialogs in the application journey are
   mounted only while asking** (`{asking && <Dialog open />}`), so they have an
   entrance and no exit. Keeping them mounted would put the question in the page
   at all times, which the page deliberately avoids.
-- **A toast raised for withdrawing is raised while its confirm dialog is still
-  leaving the page**; it shows, but a screen reader may not announce it. The
-  page's own status text changes too. Move it behind `onClosed` if that proves a
-  problem.
+- **The withdraw toast waits for the confirm dialog to be gone** (the refresh
+  that changes the status removes it; `JourneyTimeline` raises the toast then,
+  and an e2e test checks no modal dialog is open when it appears). Reject and
+  rescind raise no toast; the admin claim decision raises its toast from
+  `onClosed`, or one tick after unmount.
 - On a 360px-wide phone the English headline is four lines and the search
   button ends at 873px (the 390x844 case, decided in D-0033, ends at 836px).
 - A touch device with a keyboard (hover: none) never sees the card cue; it is

@@ -28,7 +28,7 @@ headline). No animation library. Specifically:
    stylesheet or in server-rendered markup.
 3. The headline reveal (`MaskedHeading`), like `Reveal`, adds its hidden state
    from script, only when an `IntersectionObserver` exists, never under reduced
-   motion, and not at all when the script is late.
+   motion, and not at all when the script is late (more than 0.4 s into the page).
 4. A toast leaves with a transition (120 ms) and is removed afterwards; the same
    toast raised twice is one toast. A dialog or sheet plays its exit before
    `close()`, for as long as its own computed `transition-duration`.
@@ -100,10 +100,11 @@ the one to demote: it is a second path to something the hero already offers.
 On a 390x844 phone the 44px display headline took four lines and pushed Search
 to 906px; at 36px it is three lines and Search ends at 836px, inside the screen.
 Arabic keeps a larger step (`2.4375rem`, 41px after the root scale): the title
-is two to three lines long on a phone, and at some width for every size the
-fallback face and Plex Sans Arabic break it differently, so the search form jumps
-a line when the font swaps in (a layout shift of 0.2). At 2.4375rem that width is
-414 to 422px and 304 to 406px is clear; Search ends at 837px on a 390x844 screen.
+is two to three lines long on a phone, and when the webfont arrives late (the
+files are preloaded, so only on a slow connection) the fallback face and Plex
+Sans Arabic break it differently at some width for every size, and the search
+form jumps a line (a layout shift of 0.2). At 2.4375rem that width is 414 to
+422px on the machine measured; Search ends at 837px on a 390x844 screen.
 
 ### Consequences
 
@@ -115,8 +116,9 @@ a line when the font swaps in (a layout shift of 0.2). At 2.4375rem that width i
   the Search button at 873px; the 390x844 case is the one decided. The Arabic
   fallback's weight-600 face was set at 93% and was about 17% wider than Plex
   Sans Arabic 600 (DejaVu Sans Bold is about 30% wider; the regular weight
-  matched); it is now 79% and within about 1%, and the title's line breaks
-  differ before and after the swap only in a band a few pixels wide.
+  matched); it is now 79% and within about 1%. The Arabic webfont files are
+  preloaded (`layout.tsx`), which is what removes the swap on a normal load: the
+  home page has no layout shift at any width from 320 to 440px.
 
 ---
 

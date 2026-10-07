@@ -6,7 +6,13 @@ import {
   type Page,
 } from "@playwright/test";
 
-import { hydrated, schoolLinks } from "./helpers";
+import {
+  chooseFirstCourse,
+  hydrated,
+  openSchool,
+  registerStudent,
+  schoolLinks,
+} from "./helpers";
 
 /**
  * The motion pass (W8, D-0034).
@@ -405,7 +411,142 @@ test.describe("with motion", () => {
   });
 });
 
+test.describe("late scripts", () => {
+  test("a headline already on screen is never hidden and replayed when the script is late", async ({
+    browser,
+    baseURL,
+  }) => {
+    // Found in the browser review: with the script held back 900 ms the
+    // server-painted headline was readable for 1.1 s, then hidden, then raised
+    // again. A late script must leave it alone.
+    test.setTimeout(60_000);
+    for (const [locale, width] of [
+      ["en", 1440],
+      ["ar", 390],
+    ] as const) {
+      const page = await openPage(browser, baseURL, {
+        locale,
+        viewport: { width, height: 844 },
+      });
+      await page.route("**/_next/static/chunks/*.js", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        await route.continue().catch(() => {});
+      });
+      await page.addInitScript(() => {
+        const w = window as unknown as { __mask: string[] };
+        w.__mask = [];
+        document.addEventListener("DOMContentLoaded", () => {
+          const el = document.querySelector("h1 .bk-mask");
+          if (!el) return;
+          w.__mask.push(el.className);
+          new MutationObserver(() => w.__mask.push(el.className)).observe(el, {
+            attributes: true,
+            attributeFilter: ["class"],
+          });
+        });
+      });
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      // Readable at once, from the server.
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // Wait until the late script has run and React has taken the heading
+      // over, then give the (skipped) reveal time it would have needed.
+      await page.waitForFunction(
+        () => {
+          const h1 = document.querySelector("h1");
+          return (
+            h1 !== null &&
+            Object.keys(h1).some((key) => key.startsWith("__reactFiber"))
+          );
+        },
+        undefined,
+        { timeout: 10_000 },
+      );
+      await page.waitForTimeout(800);
+      const classes = await page.evaluate(
+        () => (window as unknown as { __mask: string[] }).__mask,
+      );
+      expect(classes.length, "the headline was observed").toBeGreaterThan(0);
+      for (const className of classes) {
+        expect(className, `${locale}: ${classes.join(" | ")}`).not.toContain(
+          "bk-mask-ready",
+        );
+        expect(className).not.toContain("bk-mask-in");
+      }
+      // And it is still there, with no word displaced.
+      const displaced = await page
+        .locator(".bk-mask-word")
+        .evaluateAll(
+          (els) =>
+            els.filter((el) => getComputedStyle(el).transform !== "none")
+              .length,
+        );
+      expect(displaced).toBe(0);
+      await page.context().close();
+    }
+  });
+});
+
 test.describe("toasts, dialogs and sheets", () => {
+  test("the withdraw toast is raised only once the confirm dialog has gone", async ({
+    browser,
+    baseURL,
+  }) => {
+    for (const locale of ["en", "ar"] as const) {
+      // The registration helper fills English labels, so register in English
+      // and then switch the language.
+      const page = await openPage(browser, baseURL);
+      await registerStudent(page, `Toast${locale}`);
+      await page
+        .context()
+        .addCookies([{ name: "bk_locale", value: locale, url: baseURL! }]);
+      await page.goto("/schools");
+      await openSchool(page);
+      await chooseFirstCourse(page);
+      await page
+        .getByRole("button", { name: /start application|قدّم طلبك/i })
+        .click();
+      await page.waitForURL(/\/applications\/[0-9a-f-]+/);
+      await page
+        .getByRole("button", { name: /^(Submit application|أرسل الطلب)$/ })
+        .click();
+      const withdraw = page.getByRole("button", {
+        name: /^(Withdraw|اسحب الطلب)$/,
+      });
+      await expect(withdraw).toBeVisible();
+
+      // Record, for every toast added, how many modal dialogs were open.
+      await page.evaluate(() => {
+        const w = window as unknown as { __toastOpen: number[] };
+        w.__toastOpen = [];
+        const region = document.querySelector("[data-toast-region]")!;
+        new MutationObserver((records) => {
+          for (const record of records) {
+            if (record.addedNodes.length > 0) {
+              w.__toastOpen.push(
+                document.querySelectorAll("dialog[open]").length,
+              );
+            }
+          }
+        }).observe(region, { childList: true });
+      });
+
+      await withdraw.click();
+      await page
+        .getByRole("button", { name: /^(Yes, go ahead|إيه، كمّل)$/ })
+        .click();
+      const region = page.locator("[data-toast-region]");
+      await expect(region).toContainText(
+        locale === "ar" ? "تم سحب الطلب" : "Application withdrawn",
+      );
+      const open = await page.evaluate(
+        () => (window as unknown as { __toastOpen: number[] }).__toastOpen,
+      );
+      // Raised once, and with no modal dialog open when it was.
+      expect(open, locale).toEqual([0]);
+      await page.context().close();
+    }
+  });
+
   test("a toast pauses while hovered, leaves with an exit, and a repeat does not stack", async ({
     browser,
     baseURL,
@@ -421,15 +562,15 @@ test.describe("toasts, dialogs and sheets", () => {
     await success.click();
     await expect(toasts).toHaveCount(1);
 
-    // Hover keeps it past its four seconds.
+    // Hover keeps it past its six seconds.
     await toasts.first().hover();
-    await page.waitForTimeout(4600);
+    await page.waitForTimeout(6600);
     await expect(toasts).toHaveCount(1);
     expect(await toasts.first().getAttribute("data-leaving")).toBeNull();
 
     // Leaving the toast resumes the countdown; it then goes through `leaving`.
     await page.mouse.move(5, 5);
-    await expect(toasts).toHaveCount(0, { timeout: 8000 });
+    await expect(toasts).toHaveCount(0, { timeout: 10_000 });
     await page.context().close();
   });
 

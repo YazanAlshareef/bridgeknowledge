@@ -8,6 +8,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SchoolCard } from "@/components/discovery/SchoolCard";
 import { CourseCard } from "@/components/discovery/CourseCard";
 import { schoolTransitionNames } from "@/components/discovery/school-transition";
+import { SCHOOL_COPY } from "@/components/discovery/school-copy";
+import { DISCOVERY_COPY } from "@/components/discovery/search-copy";
+import { JOURNEY_COPY } from "@/components/journey/journey-copy";
 import { Hero } from "@/components/home/Hero";
 import { HowItWorksView } from "@/components/how-it-works/HowItWorksView";
 import { buttonClassName } from "@/components/ui/button";
@@ -302,6 +305,20 @@ describe("toast list", () => {
     expect(next[0].stamp).toBe(1);
   });
 
+  it("moves the restarted toast to the end, so the list ends on the latest event", () => {
+    // save, unsave, save, unsave: the page is left unsaved, and the last toast
+    // standing must say so.
+    let list: ToastEntry[] = [];
+    const saved = (id: number) => entry({ id, message: "School saved" });
+    const removed = (id: number) => entry({ id, message: "Removed" });
+    list = raiseToast(list, saved(1));
+    list = raiseToast(list, removed(2));
+    list = raiseToast(list, saved(3));
+    list = raiseToast(list, removed(4));
+    expect(list.map((e) => e.message)).toEqual(["School saved", "Removed"]);
+    expect(list.map((e) => e.stamp)).toEqual([1, 1]);
+  });
+
   it("stacks a different message or tone", () => {
     expect(
       raiseToast([entry()], entry({ id: 2, message: "Removed" })),
@@ -320,6 +337,30 @@ describe("toast list", () => {
     const list = [entry(), entry({ id: 2, message: "Other" })];
     const next = leaveToast(list, 2);
     expect(next.map((e) => e.leaving)).toEqual([false, true]);
+  });
+
+  it("words every toast the same way: no full stop, in English and Arabic", () => {
+    const messages = [
+      JOURNEY_COPY.en.submittedToast,
+      JOURNEY_COPY.en.withdrawnToast,
+      JOURNEY_COPY.ar.submittedToast,
+      JOURNEY_COPY.ar.withdrawnToast,
+      SCHOOL_COPY.en.errors.priceChangedToast,
+      SCHOOL_COPY.ar.errors.priceChangedToast,
+      DISCOVERY_COPY.en.save.savedToast,
+      DISCOVERY_COPY.en.save.removedToast,
+      DISCOVERY_COPY.ar.save.savedToast,
+      DISCOVERY_COPY.ar.save.removedToast,
+    ];
+    for (const message of messages) {
+      expect(message, message).not.toMatch(/[.。]$/);
+    }
+  });
+
+  it("keeps a confirmation for six seconds", () => {
+    expect(read("src/components/ui/toast.tsx")).toMatch(
+      /const AUTO_DISMISS_MS = 6000;/,
+    );
   });
 
   it("keeps the exit time and the exit class on the same token", () => {

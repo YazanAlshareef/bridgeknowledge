@@ -16,6 +16,9 @@ import {
   schoolTransitionNames,
 } from "./school-transition";
 
+/** Not a design duration: how long the card waits for the school page. */
+const SCHOOL_MAX_WAIT_MS = 600;
+
 /**
  * The link on a school card's name, which carries the card to the school's
  * page: the card's picture and name are named for the length of the
@@ -55,6 +58,9 @@ export function SchoolLink({
       targets,
       href,
       rootClass: "bk-vt-school",
+      // A school page is a whole route to render and is opened once, not
+      // changed again at once: it may take longer than a list refresh.
+      maxWaitMs: SCHOOL_MAX_WAIT_MS,
     });
   }
 

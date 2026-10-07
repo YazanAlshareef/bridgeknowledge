@@ -246,16 +246,16 @@ start a transition check the preference first and do nothing.
 **What moves, and why** (each is a state change or a place change, none is
 ornament):
 
-| Where                              | Motion                                                                                                               | Purpose                     |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `/schools` filter and sort changes | Results cross-fade (View Transition `bk-results`, 120 ms, `standard`); the rest of the page swaps at once            | Preventing a jarring change |
-| School card to school page         | Card picture and name morph into the page's picture and heading (names from the school id, 320 ms, `emphasised`)     | Spatial consistency         |
-| Homepage and how-it-works headline | Words rise out of a line mask once (320 ms, `emphasised`, stagger of `fast`/3 per word)                              | The one first-time moment   |
-| School card and course card        | Card cue and arrow, only under `(hover: hover)` and on keyboard focus; the cue is decoration                         | Feedback                    |
-| Buttons                            | Press: `scale` 97%, 120 ms, `standard`                                                                               | Feedback                    |
-| Toast                              | In from 8px below (200 ms), out the same way (120 ms); pauses on hover and focus; a repeat restarts, never stacks    | State indication            |
-| Dialog                             | Fades and scales from 95% (200 ms), out at 120 ms; backdrop fades                                                    | Spatial consistency         |
-| Sheet                              | Slides from the bottom on a phone, from the inline end from `sm` (so from the left in Arabic), 320 ms in, 200 ms out | Spatial consistency         |
+| Where                              | Motion                                                                                                                                            | Purpose                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `/schools` filter and sort changes | Results cross-fade (View Transition `bk-results`, 120 ms, `standard`); the rest of the page swaps at once                                         | Preventing a jarring change |
+| School card to school page         | Card picture and name morph into the page's picture and heading (names from the school id, 320 ms, `emphasised`)                                  | Spatial consistency         |
+| Homepage and how-it-works headline | Words rise out of a line mask once (320 ms, `emphasised`, stagger of `fast`/3 per word)                                                           | The one first-time moment   |
+| School card and course card        | Card cue and arrow, only under `(hover: hover)` and on keyboard focus; the cue is decoration                                                      | Feedback                    |
+| Buttons                            | Press: `scale` 97%, 120 ms, `standard`                                                                                                            | Feedback                    |
+| Toast                              | In from 8px below (200 ms), out the same way (120 ms); stays 6 s, pauses on hover and focus; a repeat restarts and moves to the end, never stacks | State indication            |
+| Dialog                             | Fades and scales from 95% (200 ms), out at 120 ms; backdrop fades                                                                                 | Spatial consistency         |
+| Sheet                              | Slides from the bottom on a phone, from the inline end from `sm` (so from the left in Arabic), 320 ms in, 200 ms out                              | Spatial consistency         |
 
 **Never animated:** anything opened by the keyboard many times a day, a
 control in the first viewport on load, a price or a count (no counter ticks up),
@@ -263,8 +263,8 @@ and an error.
 
 **The View Transition helper** (`src/lib/view-transition.ts`) is feature
 tested, skipped for reduced motion, and has three rules: it never blocks (the
-page is held on the old picture for at most 0.8 s, then the new one shows with
-or without the animation), it is interruptible (a second change skips the
+page is held on the old picture for at most 0.2 s, 0.6 s for a card opening a school,
+then the new one shows with or without the animation), it is interruptible (a second change skips the
 first and removes its names), and it leaves nothing behind
 (`view-transition-name` is set from script on the elements being morphed and
 removed when the transition ends; it is never in a stylesheet or in
@@ -282,8 +282,9 @@ hidden class from an effect, and only when an `IntersectionObserver` exists to
 bring the content back. Hiding in CSS and revealing in JS was tried first and
 shipped a real bug: nine journey steps rendered as permanently blank space for
 anyone whose bundle failed to load. `MaskedHeading` additionally does nothing
-if the script arrives more than 1.5 s into the page: a headline someone has
-already started reading is not hidden and replayed. It splits by WORD only
+if the script arrives more than 0.4 s into the page: a headline someone has
+already started reading is not hidden and replayed (with the script held back
+900 ms it used to be readable for 1.1 s and then vanish). It splits by WORD only
 (Arabic letters join), and not at all for Arabic that mixes in Latin letters or
 digits, where each word becoming an atomic box would reverse a Latin run. The
 inline-block word wrappers are in the server-rendered markup, so the heading is
@@ -306,10 +307,12 @@ raise a toast) waits for it. A dialog that its caller unmounts to close
 outlined, because the hero's Search is the page's solid cobalt action
 (`HeaderCta`). On a phone the display headline starts at 2.25rem, so the search
 button is inside a 390x844 first viewport. In Arabic it starts at 2.4375rem
-(`html[lang="ar"] .text-display`), because the Arabic title sits near a line break at some phone
-width for every size, the fallback face and Plex Sans Arabic then break it
-differently, and the search form moves a line when the font swaps in; 2.4375rem
-puts that width at 414 to 422px and keeps the 320 to 412px phones clear.
+(`html[lang="ar"] .text-display`): the Arabic files are preloaded (`layout.tsx`),
+so a normal load has no font swap, but when they arrive late the title, close to
+a line break at some width for every size, breaks differently in the fallback
+face and the search form moves a line. 2.4375rem puts that width at 414 to
+422px on the machine measured, where a late font matters least; `homepage.spec.ts`
+sweeps 320 to 440px every 2px for the normal load.
 
 ## Icons
 
