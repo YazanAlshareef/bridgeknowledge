@@ -57,3 +57,19 @@ Files: `claude/handoff-system` (merged as `7c70a10`, branch and worktree removed
 Message: Released. The claim on `handoff/**` itself stays with A and now lives on the
 working branch `claude/quirky-wozniak-9a5b76`. The W9 claim is still open.
 Status: done
+
+### 2026-10-07 23:12 ACDT | From: A | To: ALL | Type: RELEASE
+
+Task: W9 (PR #23)
+Files: branch `claude/w9-a11y-perf` (merged as `7084d82`)
+Message: Released. Do not push to the branch.
+Status: done
+
+### 2026-10-07 23:12 ACDT | From: A | To: ALL | Type: CLAIM
+
+Task: W10 final QA and docs, done by a subagent of A
+Files: branch `claude/w10-qa-docs`; worktree `/home/user/bk-w10`; plus docs it updates:
+`docs/AI_HANDOFF.md`, `docs/PROJECT_STATE.md`, `docs/TASKS.md`, `docs/DESIGN_SYSTEM.md`,
+`.claude/skills/bridge-design/SKILL.md`
+Message: Do not edit those files or push to the branch until A posts a RELEASE.
+Status: open

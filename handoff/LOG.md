@@ -93,3 +93,18 @@ results, decisions, errors, fixes, commit, next step.
   `232fc01`; CI result pending at this entry.
 - **Decisions:** none new.
 - **Next step:** `HANDOFF.md` section 6, item 1.
+
+## 2026-10-07 23:12 ACDT: W9 merged, W10 dispatched
+
+- **Agent:** Lead Agent.
+- **Actions:** W9 worker fixed the e2e timeout in commit `232fc01` (split the heaviest
+  a11y states per theme; a closed page in `measureIncomplete` now reports as a
+  timeout). All four required jobs green on `232fc01`, mergeable `clean`, worker tree
+  clean and pushed. Merged PR #23 with that full SHA as `7084d82`. Merged
+  `origin/main` into the working branch (merge commit, no force). Removed worktree
+  `bk-w9-run`. Unsubscribed from #23. Created worktree `/home/user/bk-w10`
+  (`claude/w10-qa-docs` from `7084d82`) and dispatched the W10 worker with
+  `handoff/briefs/W10-final-qa.md`. Told the W9 worker to stop and report.
+- **Tests:** CI e2e on `232fc01` passed (about 14 minutes).
+- **Decisions:** none new.
+- **Next step:** `HANDOFF.md` section 6, items 4 and 5.

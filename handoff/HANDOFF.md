@@ -135,18 +135,10 @@ State as of 2026-10-07 22:45 ACDT. Re-verify before acting.
 | W7c  | #21 | `4773c15` | Legacy token aliases removed (D-0032)              |
 | W8   | #22 | `6df05e9` | Motion pass, View Transitions (D-0033, D-0034)     |
 
-**In progress.** W9 accessibility and performance, PR #23, branch
-`claude/w9-a11y-perf`, head `6aec1470688d6ee9bacc7459a76314cb93ffeaf9`, worktrees
-`/home/user/bk-w9` and `/home/user/bk-w9-run`. CI at 22:40 ACDT: "Format, lint,
-types, unit tests" success; "Migrations and integration tests" success; "Secret
-hygiene" success; "Vercel Preview Comments" success; **"End-to-end" in progress**.
-PR was `mergeable=true`, state `unstable` (a check still pending). A subagent was
-running a full local e2e (agent id is session-local; do not depend on it). It
-adds `@axe-core/playwright`, `tests/e2e/a11y.spec.ts`,
-`tests/e2e/a11y-behaviour.spec.ts`, D-0035, and fixes from two reviews.
-
-**Not started.** W10 final QA and docs. Order is ready at `briefs/W10-final-qa.md`.
-Note: the W10 brief does not exist as running work; it has not been dispatched.
+**In progress.** W10 final QA and docs: worker subagent on branch `claude/w10-qa-docs`
+(worktree `/home/user/bk-w10`, database `bk_w10`, port 3491), dispatched
+23:12 ACDT from `briefs/W10-final-qa.md`. No PR yet. W9 (PR #23) is done: merged as
+`7084d82`; its e2e failed once on a test timeout and was fixed in `232fc01`.
 
 **Broken or stale (verified from the repo).**
 
@@ -174,12 +166,12 @@ is not recorded. Check the Vercel project before claiming anything is live.
 
 **Branch and worktrees.**
 
-| Branch                         | Where                        | Role                                        |
-| ------------------------------ | ---------------------------- | ------------------------------------------- |
-| `main`                         | remote only                  | Protected. Merge by PR only.                |
-| `claude/quirky-wozniak-9a5b76` | `/home/user/bridgeknowledge` | Lead Agent's working branch, at `6df05e9`   |
-| `claude/w9-a11y-perf`          | `/home/user/bk-w9`           | W9 worker branch, PR #23                    |
-| (detached)                     | `/home/user/bk-w9-run`       | W9 run worktree, safe to remove after merge |
+| Branch                         | Where                        | Role                                            |
+| ------------------------------ | ---------------------------- | ----------------------------------------------- |
+| `main`                         | remote only                  | Protected. Merge by PR only.                    |
+| `claude/quirky-wozniak-9a5b76` | `/home/user/bridgeknowledge` | Lead Agent's working branch, at `6df05e9`       |
+| `claude/w9-a11y-perf` (merged) | `/home/user/bk-w9`           | W9 worktree; remove after the W9 worker reports |
+| `claude/w10-qa-docs`           | `/home/user/bk-w10`          | W10 worker branch, no PR yet                    |
 
 Older local branches (`claude/w8-motion`, `w7a`, `w7b`, `w7c`) are merged; delete
 them when convenient.
@@ -188,31 +180,27 @@ them when convenient.
 
 ## 6. NEXT ACTIONS
 
-1. **Check PR #23.** Read the check runs for the _current_ head SHA:
-   `gh api repos/YazanAlshareef/bridgeknowledge/commits/<full-sha>/check-runs --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion)"'`
-   and `gh api repos/YazanAlshareef/bridgeknowledge/pulls/23 --jq '"\(.state) \(.mergeable) \(.mergeable_state) \(.head.sha)"'`.
-   - All four required jobs green and mergeable: merge it (action 2).
-   - End-to-end red: read the job log (`mcp__github__get_job_logs`), reproduce
-     locally in `/home/user/bk-w9`, fix test-first, push to `claude/w9-a11y-perf`.
-     Never skip or disable a test. Never merge red.
-2. **Merge PR #23** with `mcp__github__merge_pull_request` (method `merge`,
-   `expectedHeadSha` = the full 40-character SHA you just read). Then:
-   unsubscribe from the PR; in `/home/user/bridgeknowledge`
-   `git fetch origin && git merge --ff-only origin/main` (if it refuses because the
-   branch has its own commits, use `git merge origin/main`; see `DECISIONS.md` P-004);
-   `git worktree remove /home/user/bk-w9-run` and `/home/user/bk-w9`; update
-   `CHECKPOINT.md` and append `LOG.md`.
-3. ~~Land the handoff PR~~ Done: PR #24 merged as `7c70a10` (2026-10-07).
-4. **Dispatch W10.** `git worktree add -b claude/w10-qa-docs /home/user/bk-w10 origin/main`,
-   own database `bk_w10`, port 3491, brief `briefs/W10-final-qa.md`, mid-tier
-   execution model, no plan mode. Tell the worker not to edit `handoff/`.
-5. **Review W10** with a fresh browser reviewer (`rtl-a11y-reviewer`) and, if any
-   service code changed, `authz-reviewer`. Fix pass through the same worker. Open
-   the PR, wait for green CI, merge with the full head SHA, sync the working branch.
-6. **Close out.** Send the user the W10 owner summary (file-sending tool). Make
-   sure `docs/AI_HANDOFF.md`, `PROJECT_STATE.md`, `TASKS.md` carry W7a to W10.
-   Refresh this file's section 5 and `CHECKPOINT.md`.
-7. **Ask the user** (only these): native Arabic read, Neon connector scope,
+1. **Collect W10.** A worker subagent is running on `claude/w10-qa-docs`
+   (`/home/user/bk-w10`). Its report arrives as a notification and lands in the
+   session scratchpad (`w10/task-1-report.md`, `w10/owner-summary.md`). If the
+   worker is gone (agent ids are session-local), read
+   `git log origin/claude/w10-qa-docs`, `git -C /home/user/bk-w10 status`, and resume
+   from `briefs/W10-final-qa.md` with a new worker. Resume a killed worker with
+   `SendMessage` when its id still exists.
+2. **Review W10.** Fresh `rtl-a11y-reviewer` in a real browser on the actual diff;
+   `authz-reviewer` too if any file under `src/server/` or `src/app/api/` changed.
+   Fix pass through the same worker.
+3. **Ship W10.** Open the PR (body ends with the two attribution lines your session
+   gives), subscribe, wait for green CI on the current head (End-to-end takes 13 to
+   16 minutes), merge with `mcp__github__merge_pull_request` (method `merge`,
+   `expectedHeadSha` = full SHA), unsubscribe, then
+   `git fetch origin && git merge --ff-only origin/main` (else `git merge origin/main`)
+   on `claude/quirky-wozniak-9a5b76`. Remove worktrees
+   (`git worktree remove --force /home/user/bk-w10`, same for `/home/user/bk-w9`).
+4. **Close out.** Send the user the W10 owner summary with the file-sending tool.
+   Confirm `docs/AI_HANDOFF.md`, `PROJECT_STATE.md` and `TASKS.md` carry W7a to W10.
+   Refresh section 5 of this file, `CHECKPOINT.md`, `LOG.md`.
+5. **Ask the user** (only these): native Arabic read, Neon connector scope,
    NotebookLM install and sign-in.
 
 ## 7. DECISIONS AND DEAD ENDS
@@ -267,23 +255,21 @@ each is **UNVERIFIED** as current:
 
 ## 9. EXACT CONTINUATION POINT
 
-Superseded by `CHECKPOINT.md`, which is rewritten on every step. At the last
-refresh (see its timestamp):
+Superseded by `CHECKPOINT.md`, which is rewritten on every step. At the last refresh
+(see its timestamp):
 
-- **What was happening.** PR #23 (W9) failed End-to-end on head `6aec147`: one test,
-  `tests/e2e/a11y.spec.ts:418` "schools, unfiltered and filtered", in [en] and [ar],
-  hit its 120 s timeout. The W9 worker was told to split the test and guard the
-  `finally`, and pushed a new head (`232fc01`); its CI result was pending.
-- **Last completed.** Handoff PR #24 merged as `7c70a10`; working branch
-  fast-forwarded and checkpoint pushed.
-- **Last command and result.** `git push origin claude/quirky-wozniak-9a5b76`
-  (normal push), result `6df05e9..52c377e`.
+- **What was happening.** W9 merged (PR #23, `7084d82`). W10 worker dispatched on
+  `claude/w10-qa-docs`; waiting for its report.
+- **Last completed.** Merged `origin/main` into the working branch; created the W10
+  worktree; dispatched the worker; told the W9 worker to stop.
+- **Last command and result.** `mcp__github__merge_pull_request` for #23 returned
+  `merged: true`, sha `7084d82a4ec614d32c1b6ee9c3762b14b707655d`.
 - **Next.** NEXT ACTIONS item 1.
-- **Files being changed.** None by the Lead. The worker edits
-  `tests/e2e/a11y.spec.ts` in `/home/user/bk-w9`.
-- **Risks.** (a) PR #23 e2e has failed once on timing and takes 13 to 16 minutes.
-  (b) A usage limit can end the session; `CHECKPOINT.md` is current.
-  (c) W10 is not started.
+- **Files being changed.** None by the Lead. The W10 worker edits docs and small
+  fixes in `/home/user/bk-w10`.
+- **Risks.** (a) A usage limit can kill the worker. (b) W10 touches the same docs
+  the Lead might update; the Lead only edits `handoff/`. (c) End-to-end on CI is
+  13 to 16 minutes and one a11y test already timed out once.
 
 ## 10. STARTER PROMPT FOR A NEW PERSISTENT SESSION (Agent B)
 
