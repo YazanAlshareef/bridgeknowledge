@@ -330,10 +330,19 @@ test.describe("the focus ring on every surface", () => {
       await page.keyboard.press("Tab");
       // The ring's colour is transitioned (`transition-colors` covers
       // `outline-color`): measure it once it has arrived.
+      // Bounded in the page: an animation that never ends cannot hold the test.
       await page.evaluate(() =>
-        Promise.all(
-          document.getAnimations().map((a) => a.finished.catch(() => null)),
-        ),
+        Promise.race([
+          Promise.all(
+            document
+              .getAnimations()
+              .filter(
+                (a) => a.effect?.getComputedTiming().iterations !== Infinity,
+              )
+              .map((a) => a.finished.catch(() => null)),
+          ),
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ]),
       );
       const result = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement | null;

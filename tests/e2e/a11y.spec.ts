@@ -75,9 +75,74 @@ function describeViolations(
   });
 }
 
+/**
+ * Which theme and width combinations a state is audited in. `full`: every
+ * theme at every width. `diagonal`: light at the first width and dark at the
+ * last, so each theme and each width is still covered by every state, at half
+ * the cost. The core pages (home, search, school, course, compare, the
+ * student's dashboard and application, sign-in, register, how it works, the
+ * claims queue) run the full matrix; the rest run the diagonal.
+ */
+type Matrix = "full" | "diagonal";
+
+function combinations(
+  viewports: Viewport[],
+  matrix: Matrix,
+): Array<[(typeof SCHEMES)[number], Viewport]> {
+  if (matrix === "diagonal" && viewports.length > 1) {
+    return [
+      ["light", viewports[0]],
+      ["dark", viewports[viewports.length - 1]],
+    ];
+  }
+  return SCHEMES.flatMap((scheme) =>
+    viewports.map((viewport): [(typeof SCHEMES)[number], Viewport] => [
+      scheme,
+      viewport,
+    ]),
+  );
+}
+
+/**
+ * Wait until the page is a page: loaded, with a title (the document-title rule
+ * is about the page, not a navigation in flight), the view resized and drawn,
+ * and the finite transitions done (colours are transitioned: a scheme switch
+ * read mid-transition is a blend of two themes). Bounded in the page itself, so
+ * an animation that never ends cannot hold the test until it is torn down.
+ */
+async function settle(page: Page): Promise<void> {
+  await page.waitForLoadState("load");
+  await expect
+    .poll(() => page.title(), {
+      message: "the page has a title",
+      timeout: 10_000,
+    })
+    .not.toBe("");
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const done = Promise.all(
+          document
+            .getAnimations()
+            .filter(
+              (a) => a.effect?.getComputedTiming().iterations !== Infinity,
+            )
+            .map((a) => a.finished.catch(() => null)),
+        );
+        const frames = new Promise<void>((next) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => next())),
+        );
+        const cap = new Promise<void>((next) => setTimeout(next, 1500));
+        void Promise.race([Promise.all([done, frames]), cap]).then(() =>
+          resolve(),
+        );
+      }),
+  );
+}
+
 interface Audit {
   /** The page's current state, in every theme and width given. */
-  run(state: string, viewports: Viewport[]): Promise<void>;
+  run(state: string, viewports: Viewport[], matrix: Matrix): Promise<void>;
   /** One h1, one main, and a name on every nav, aside and region. */
   structure(state: string): Promise<void>;
   /** Throws one error naming every violation found, if there were any. */
@@ -87,8 +152,8 @@ interface Audit {
 function audit(page: Page): Audit {
   const found: string[] = [];
   return {
-    async run(state, viewports) {
-      for (const scheme of SCHEMES) {
+    async run(state, viewports, matrix) {
+      for (const [scheme, viewport] of combinations(viewports, matrix)) {
         // Reduced motion: a headline or a section revealed mid-fade is read by
         // axe at a blend of its colour and the page's, which is not what a
         // person sees once it has settled.
@@ -96,46 +161,23 @@ function audit(page: Page): Audit {
           colorScheme: scheme,
           reducedMotion: "reduce",
         });
-        for (const viewport of viewports) {
-          await page.setViewportSize(viewport);
-          // Let a resize settle: media queries re-evaluate, layout effects run.
-          await page.evaluate(
-            () =>
-              new Promise<void>((resolve) =>
-                requestAnimationFrame(() =>
-                  requestAnimationFrame(() => resolve()),
-                ),
-              ),
-          );
-          // Colours are transitioned (`transition-colors`): a scheme switch
-          // read mid-transition is a blend of the two themes, not a page.
-          await page.evaluate(() =>
-            Promise.all(
-              document.getAnimations().map((a) => a.finished.catch(() => null)),
-            ),
-          );
-          let results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-          // A contrast failure read right after a theme switch can be a frame
-          // of the old theme. A real one is still there after the page has
-          // settled, so only a failure that survives a second look counts.
-          if (results.violations.some((v) => v.id === "color-contrast")) {
-            await page.waitForTimeout(400);
-            await page.evaluate(() =>
-              Promise.all(
-                document
-                  .getAnimations()
-                  .map((a) => a.finished.catch(() => null)),
-              ),
-            );
-            results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-          }
-          found.push(
-            ...describeViolations(
-              `${state} ${scheme} ${viewport.width}px`,
-              results.violations,
-            ),
-          );
+        await page.setViewportSize(viewport);
+        await settle(page);
+        let results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+        // A contrast failure read right after a theme switch can be a frame
+        // of the old theme. A real one is still there after the page has
+        // settled, so only a failure that survives a second look counts.
+        if (results.violations.some((v) => v.id === "color-contrast")) {
+          await page.waitForTimeout(400);
+          await settle(page);
+          results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
         }
+        found.push(
+          ...describeViolations(
+            `${state} ${scheme} ${viewport.width}px`,
+            results.violations,
+          ),
+        );
       }
     },
     async structure(state) {
@@ -199,16 +241,43 @@ async function sweep(
   visit: (locale: Locale) => Promise<void>,
   viewports: Viewport[] = STANDARD,
   state = "page",
+  matrix: Matrix = viewports.length >= 3 ? "full" : "diagonal",
 ): Promise<void> {
   const subject = audit(page);
-  for (const locale of LOCALES) {
+  for (const locale of activeLocale ? [activeLocale] : LOCALES) {
     await setLocale(page.context(), baseURL, locale);
     await page.setViewportSize(viewports[viewports.length - 1]);
     await visit(locale);
     await subject.structure(`${state} ${locale}`);
-    await subject.run(`${state} ${locale}`, viewports);
+    await subject.run(`${state} ${locale}`, viewports, matrix);
   }
   subject.finish();
+}
+
+/** The language the running test is for (set by `localised`). */
+let activeLocale: Locale | null = null;
+
+type Fixtures = { page: Page; browser: Browser; baseURL: string | undefined };
+
+/**
+ * One test per language, so the two run in parallel on different workers and a
+ * failure names its language. A test in one worker never interleaves with
+ * another, so a module variable is safe for the length of one test.
+ */
+function localised(
+  name: string,
+  body: (fixtures: Fixtures) => Promise<void>,
+): void {
+  for (const locale of LOCALES) {
+    localised(`${name} [${locale}]`, async ({ page, browser, baseURL }) => {
+      activeLocale = locale;
+      try {
+        await body({ page, browser, baseURL });
+      } finally {
+        activeLocale = null;
+      }
+    });
+  }
 }
 
 interface Account {
@@ -374,9 +443,10 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.describe("accessibility: public pages", () => {
-  test.setTimeout(240_000);
+  test.setTimeout(120_000);
+  test.describe.configure({ mode: "parallel" });
 
-  test("home", async ({ page, baseURL }) => {
+  localised("home", async ({ page, baseURL }) => {
     await sweep(
       page,
       baseURL,
@@ -387,7 +457,7 @@ test.describe("accessibility: public pages", () => {
     );
   });
 
-  test("schools, unfiltered and filtered", async ({ page, baseURL }) => {
+  localised("schools, unfiltered and filtered", async ({ page, baseURL }) => {
     await sweep(
       page,
       baseURL,
@@ -410,7 +480,7 @@ test.describe("accessibility: public pages", () => {
     );
   });
 
-  test("a school page", async ({ page, baseURL }) => {
+  localised("a school page", async ({ page, baseURL }) => {
     await sweep(
       page,
       baseURL,
@@ -422,44 +492,47 @@ test.describe("accessibility: public pages", () => {
     );
   });
 
-  test("a course page, and its apply sheet open", async ({ page, baseURL }) => {
-    let courseHref = "";
-    await page.goto(`/schools/${world.schools[0].slug}`);
-    courseHref =
-      (await page
-        .locator('main a[href*="/courses/"]')
-        .first()
-        .getAttribute("href")) ?? "";
-    expect(courseHref).toMatch(/\/courses\//);
+  localised(
+    "a course page, and its apply sheet open",
+    async ({ page, baseURL }) => {
+      let courseHref = "";
+      await page.goto(`/schools/${world.schools[0].slug}`);
+      courseHref =
+        (await page
+          .locator('main a[href*="/courses/"]')
+          .first()
+          .getAttribute("href")) ?? "";
+      expect(courseHref).toMatch(/\/courses\//);
 
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.goto(courseHref);
-        await courseReady(page);
-      },
-      KEY,
-      "closed",
-    );
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto(courseHref);
+          await courseReady(page);
+        },
+        KEY,
+        "closed",
+      );
 
-    // The sheet is the phone's way to apply: open it from the bar.
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.setViewportSize(PHONE);
-        await page.goto(courseHref);
-        await courseReady(page);
-        await page.locator("[data-action-bar] button").first().click();
-        await expect(page.getByRole("dialog")).toBeVisible();
-      },
-      [PHONE],
-      "sheet open",
-    );
-  });
+      // The sheet is the phone's way to apply: open it from the bar.
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.setViewportSize(PHONE);
+          await page.goto(courseHref);
+          await courseReady(page);
+          await page.locator("[data-action-bar] button").first().click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+        },
+        [PHONE],
+        "sheet open",
+      );
+    },
+  );
 
-  test("how it works", async ({ page, baseURL }) => {
+  localised("how it works", async ({ page, baseURL }) => {
     await sweep(
       page,
       baseURL,
@@ -470,7 +543,7 @@ test.describe("accessibility: public pages", () => {
     );
   });
 
-  test("login and register", async ({ page, baseURL }) => {
+  localised("login and register", async ({ page, baseURL }) => {
     for (const path of ["/login", "/register"]) {
       await sweep(
         page,
@@ -484,26 +557,26 @@ test.describe("accessibility: public pages", () => {
     }
   });
 
-  test("register with a school role, and with errors showing", async ({
-    page,
-    baseURL,
-  }) => {
-    await sweep(
-      page,
-      baseURL,
-      async (locale) => {
-        await page.goto("/register");
-        await page
-          .getByLabel(locale === "ar" ? /أمثّل معهد/ : /represent a school/i)
-          .check();
-        await page.locator("main form button[type=submit]").click();
-      },
-      STANDARD,
-      "register errors",
-    );
-  });
+  localised(
+    "register with a school role, and with errors showing",
+    async ({ page, baseURL }) => {
+      await sweep(
+        page,
+        baseURL,
+        async (locale) => {
+          await page.goto("/register");
+          await page
+            .getByLabel(locale === "ar" ? /أمثّل معهد/ : /represent a school/i)
+            .check();
+          await page.locator("main form button[type=submit]").click();
+        },
+        STANDARD,
+        "register errors",
+      );
+    },
+  );
 
-  test("the design system reference page", async ({ page, baseURL }) => {
+  localised("the design system reference page", async ({ page, baseURL }) => {
     await sweep(
       page,
       baseURL,
@@ -514,7 +587,7 @@ test.describe("accessibility: public pages", () => {
     );
   });
 
-  test("not found", async ({ page, baseURL }) => {
+  localised("not found", async ({ page, baseURL }) => {
     await sweep(
       page,
       baseURL,
@@ -540,129 +613,141 @@ test.describe("accessibility: public pages", () => {
     );
   });
 
-  test("the error notice, inside the layout and on its own", async ({
-    page,
-    baseURL,
-  }) => {
-    // The error boundary cannot be reached on purpose from a browser (see
-    // the fixture), so the notice's real markup is put in a live page.
-    const markup = execFileSync(
-      "pnpm",
-      ["exec", "tsx", "tests/e2e/fixtures/error-notice-markup.tsx"],
-      { encoding: "utf8" },
-    );
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.goto("/no-such-page-here");
-        await page.evaluate((html) => {
-          const main = document.querySelector("main");
-          if (main) main.outerHTML = html;
-        }, markup);
-      },
-      KEY,
-      "error inside the layout",
-    );
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.goto("/no-such-page-here");
-        await page.evaluate((html) => {
-          document.body.innerHTML = html;
-        }, markup);
-      },
-      STANDARD,
-      "global error",
-    );
-  });
+  localised(
+    "the error notice, inside the layout and on its own",
+    async ({ page, baseURL }) => {
+      // The error boundary cannot be reached on purpose from a browser (see
+      // the fixture), so the notice's real markup is put in a live page.
+      const markup = execFileSync(
+        "pnpm",
+        ["exec", "tsx", "tests/e2e/fixtures/error-notice-markup.tsx"],
+        { encoding: "utf8" },
+      );
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto("/no-such-page-here");
+          await page.evaluate((html) => {
+            const main = document.querySelector("main");
+            if (main) main.outerHTML = html;
+          }, markup);
+        },
+        KEY,
+        "error inside the layout",
+      );
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto("/no-such-page-here");
+          await page.evaluate((html) => {
+            document.body.innerHTML = html;
+          }, markup);
+        },
+        STANDARD,
+        "global error",
+      );
+    },
+  );
 });
 
 test.describe("accessibility: compare", () => {
-  test.setTimeout(240_000);
+  test.setTimeout(120_000);
+  test.describe.configure({ mode: "parallel" });
 
-  test("zero, one and three saved schools", async ({ browser, baseURL }) => {
-    // Zero: a student with nothing saved.
-    const fresh = await newPage(browser);
-    const email = `e2e-a11y-empty-${stamp()}@example.test`;
-    const registered = await caller(fresh)("POST", "/api/v1/auth/register", {
-      email,
-      password: PASSWORD,
-      role: "student",
-      firstName: "Empty",
-      lastName: "Audit",
-    });
-    expect(registered.status).toBe(201);
-    await sweep(
-      fresh,
-      baseURL,
-      async () => {
-        await fresh.goto("/compare");
-      },
-      KEY,
-      "zero saved",
-    );
+  localised(
+    "zero, one and three saved schools",
+    async ({ browser, baseURL }) => {
+      // Zero: a student with nothing saved.
+      const fresh = await newPage(browser);
+      const email = `e2e-a11y-empty-${stamp()}@example.test`;
+      const registered = await caller(fresh)("POST", "/api/v1/auth/register", {
+        email,
+        password: PASSWORD,
+        role: "student",
+        firstName: "Empty",
+        lastName: "Audit",
+      });
+      expect(registered.status).toBe(201);
+      await sweep(
+        fresh,
+        baseURL,
+        async () => {
+          await fresh.goto("/compare");
+        },
+        KEY,
+        "zero saved",
+      );
 
-    // One saved.
-    const call = caller(fresh);
-    await call("POST", "/api/v1/shortlist", { schoolId: world.schools[0].id });
-    await sweep(
-      fresh,
-      baseURL,
-      async () => {
-        await fresh.goto("/compare");
-      },
-      KEY,
-      "one saved",
-    );
-    await fresh.context().close();
+      // One saved.
+      const call = caller(fresh);
+      await call("POST", "/api/v1/shortlist", {
+        schoolId: world.schools[0].id,
+      });
+      await sweep(
+        fresh,
+        baseURL,
+        async () => {
+          await fresh.goto("/compare");
+        },
+        KEY,
+        "one saved",
+      );
+      await fresh.context().close();
 
-    // Four saved at 1024px: the table is wider than its box and scrolls.
-    const four = await newPage(browser);
-    const fourEmail = `e2e-a11y-four-${stamp()}@example.test`;
-    await caller(four)("POST", "/api/v1/auth/register", {
-      email: fourEmail,
-      password: PASSWORD,
-      role: "student",
-      firstName: "Four",
-      lastName: "Audit",
-    });
-    const schoolList = await caller(four)("GET", "/api/v1/schools?pageSize=4");
-    for (const school of schoolList.body.data.data as Array<{ id: string }>) {
-      await caller(four)("POST", "/api/v1/shortlist", { schoolId: school.id });
-    }
-    await sweep(
-      four,
-      baseURL,
-      async () => {
-        await four.goto("/compare");
-      },
-      [TABLET],
-      "four saved",
-    );
-    await four.context().close();
+      // Four saved at 1024px: the table is wider than its box and scrolls.
+      const four = await newPage(browser);
+      const fourEmail = `e2e-a11y-four-${stamp()}@example.test`;
+      await caller(four)("POST", "/api/v1/auth/register", {
+        email: fourEmail,
+        password: PASSWORD,
+        role: "student",
+        firstName: "Four",
+        lastName: "Audit",
+      });
+      const schoolList = await caller(four)(
+        "GET",
+        "/api/v1/schools?pageSize=4",
+      );
+      for (const school of schoolList.body.data.data as Array<{ id: string }>) {
+        await caller(four)("POST", "/api/v1/shortlist", {
+          schoolId: school.id,
+        });
+      }
+      await sweep(
+        four,
+        baseURL,
+        async () => {
+          await four.goto("/compare");
+        },
+        [TABLET],
+        "four saved",
+      );
+      await four.context().close();
 
-    // Three saved (the seeded student has them).
-    const page = await signedIn(browser, world.student);
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.goto("/compare");
-      },
-      KEY,
-      "three saved",
-    );
-    await page.context().close();
-  });
+      // Three saved (the seeded student has them).
+      const page = await signedIn(browser, world.student);
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto("/compare");
+        },
+        KEY,
+        "three saved",
+      );
+      await page.context().close();
+    },
+  );
 });
 
 test.describe("accessibility: signed in", () => {
-  test.setTimeout(240_000);
+  test.setTimeout(120_000);
+  test.describe.configure({ mode: "parallel" });
 
   for (const who of ["student", "parent", "agent"] as const) {
-    test(`dashboard, ${who}`, async ({ browser, baseURL }) => {
+    localised(`dashboard, ${who}`, async ({ browser, baseURL }) => {
       const page = await signedIn(browser, world[who]);
       await sweep(
         page,
@@ -676,7 +761,7 @@ test.describe("accessibility: signed in", () => {
     });
   }
 
-  test("an application, as the student", async ({ browser, baseURL }) => {
+  localised("an application, as the student", async ({ browser, baseURL }) => {
     const page = await signedIn(browser, world.student);
     await sweep(
       page,
@@ -689,36 +774,36 @@ test.describe("accessibility: signed in", () => {
     await page.context().close();
   });
 
-  test("a school's queue, approved and pending", async ({
-    browser,
-    baseURL,
-  }) => {
-    const approved = await signedIn(browser, world.schoolUser);
-    await sweep(
-      approved,
-      baseURL,
-      async () => {
-        await approved.goto("/school");
-      },
-      STANDARD,
-      "approved",
-    );
-    await approved.context().close();
+  localised(
+    "a school's queue, approved and pending",
+    async ({ browser, baseURL }) => {
+      const approved = await signedIn(browser, world.schoolUser);
+      await sweep(
+        approved,
+        baseURL,
+        async () => {
+          await approved.goto("/school");
+        },
+        STANDARD,
+        "approved",
+      );
+      await approved.context().close();
 
-    const pending = await signedIn(browser, world.pendingSchoolUser);
-    await sweep(
-      pending,
-      baseURL,
-      async () => {
-        await pending.goto("/school");
-      },
-      STANDARD,
-      "pending",
-    );
-    await pending.context().close();
-  });
+      const pending = await signedIn(browser, world.pendingSchoolUser);
+      await sweep(
+        pending,
+        baseURL,
+        async () => {
+          await pending.goto("/school");
+        },
+        STANDARD,
+        "pending",
+      );
+      await pending.context().close();
+    },
+  );
 
-  test("an application, as the school", async ({ browser, baseURL }) => {
+  localised("an application, as the school", async ({ browser, baseURL }) => {
     const page = await signedIn(browser, world.schoolUser);
     await sweep(
       page,
@@ -731,7 +816,7 @@ test.describe("accessibility: signed in", () => {
     await page.context().close();
   });
 
-  test("the claims queue", async ({ browser, baseURL }) => {
+  localised("the claims queue", async ({ browser, baseURL }) => {
     const page = await signedIn(browser, world.admin);
     await sweep(
       page,
@@ -746,80 +831,85 @@ test.describe("accessibility: signed in", () => {
 });
 
 test.describe("accessibility: open states", () => {
-  test.setTimeout(240_000);
+  test.setTimeout(120_000);
+  test.describe.configure({ mode: "parallel" });
 
-  test("the phone menu, signed out and signed in", async ({
-    browser,
-    baseURL,
-  }) => {
-    const anonymous = await newPage(browser);
-    await sweep(
-      anonymous,
-      baseURL,
-      async () => {
-        await anonymous.setViewportSize(PHONE);
-        await anonymous.goto("/");
-        await anonymous.locator("header summary:visible").click();
-        await expect(anonymous.locator("header details[open]")).toHaveCount(1);
-      },
-      [PHONE],
-      "menu signed out",
-    );
-    await anonymous.context().close();
+  localised(
+    "the phone menu, signed out and signed in",
+    async ({ browser, baseURL }) => {
+      const anonymous = await newPage(browser);
+      await sweep(
+        anonymous,
+        baseURL,
+        async () => {
+          await anonymous.setViewportSize(PHONE);
+          await anonymous.goto("/");
+          await anonymous.locator("header summary:visible").click();
+          await expect(anonymous.locator("header details[open]")).toHaveCount(
+            1,
+          );
+        },
+        [PHONE],
+        "menu signed out",
+      );
+      await anonymous.context().close();
 
-    const student = await signedIn(browser, world.student);
-    await sweep(
-      student,
-      baseURL,
-      async () => {
-        await student.setViewportSize(PHONE);
-        await student.goto("/");
-        await student.locator("header summary:visible").click();
-        await expect(student.locator("header details[open]")).toHaveCount(1);
-      },
-      [PHONE],
-      "menu signed in",
-    );
-    await student.context().close();
-  });
+      const student = await signedIn(browser, world.student);
+      await sweep(
+        student,
+        baseURL,
+        async () => {
+          await student.setViewportSize(PHONE);
+          await student.goto("/");
+          await student.locator("header summary:visible").click();
+          await expect(student.locator("header details[open]")).toHaveCount(1);
+        },
+        [PHONE],
+        "menu signed in",
+      );
+      await student.context().close();
+    },
+  );
 
-  test("the desktop menus: destinations, and the account menu", async ({
-    browser,
-    baseURL,
-  }) => {
-    const anonymous = await newPage(browser);
-    await sweep(
-      anonymous,
-      baseURL,
-      async () => {
-        await anonymous.goto("/");
-        await anonymous.locator("header nav summary").first().click();
-        await expect(anonymous.locator("header details[open]")).toHaveCount(1);
-      },
-      [DESKTOP],
-      "destinations menu",
-    );
-    await anonymous.context().close();
+  localised(
+    "the desktop menus: destinations, and the account menu",
+    async ({ browser, baseURL }) => {
+      const anonymous = await newPage(browser);
+      await sweep(
+        anonymous,
+        baseURL,
+        async () => {
+          await anonymous.goto("/");
+          await anonymous.locator("header nav summary").first().click();
+          await expect(anonymous.locator("header details[open]")).toHaveCount(
+            1,
+          );
+        },
+        [DESKTOP],
+        "destinations menu",
+      );
+      await anonymous.context().close();
 
-    const student = await signedIn(browser, world.student);
-    await sweep(
-      student,
-      baseURL,
-      async () => {
-        await student.goto("/");
-        await student
-          .locator("header summary", { hasText: /Account|حسابي/ })
-          .first()
-          .click();
-        await expect(student.locator("header details[open]")).toHaveCount(1);
-      },
-      [DESKTOP],
-      "account menu",
-    );
-    await student.context().close();
-  });
+      const student = await signedIn(browser, world.student);
+      await sweep(
+        student,
+        baseURL,
+        async () => {
+          await student.goto("/");
+          await student
+            .locator("header summary", { hasText: /Account|حسابي/ })
+            .first()
+            .click();
+          await expect(student.locator("header details[open]")).toHaveCount(1);
+        },
+        [DESKTOP],
+        "account menu",
+      );
+      await student.context().close();
+    },
+  );
 
-  test("the filter sheet on a phone", async ({ page, baseURL }) => {
+  localised("the filter sheet on a phone", async ({ page, baseURL }) => {
     await sweep(
       page,
       baseURL,
@@ -837,133 +927,205 @@ test.describe("accessibility: open states", () => {
     );
   });
 
-  test("the confirm dialogs: withdraw, and a claim decision", async ({
-    browser,
-    baseURL,
-  }) => {
-    const student = await signedIn(browser, world.student);
-    await sweep(
-      student,
-      baseURL,
-      async () => {
-        await student.setViewportSize(PHONE);
-        await student.goto(`/applications/${world.applicationId}`);
-        await student
-          .getByRole("button", { name: /^(Withdraw|اسحب الطلب)$/ })
-          .click();
-        await expect(student.getByRole("dialog")).toBeVisible();
-      },
-      [PHONE, DESKTOP],
-      "withdraw dialog",
-    );
-    await student.context().close();
+  localised(
+    "the confirm dialogs: withdraw, and a claim decision",
+    async ({ browser, baseURL }) => {
+      const student = await signedIn(browser, world.student);
+      await sweep(
+        student,
+        baseURL,
+        async () => {
+          await student.setViewportSize(PHONE);
+          await student.goto(`/applications/${world.applicationId}`);
+          await student
+            .getByRole("button", { name: /^(Withdraw|اسحب الطلب)$/ })
+            .click();
+          await expect(student.getByRole("dialog")).toBeVisible();
+        },
+        [PHONE, DESKTOP],
+        "withdraw dialog",
+      );
+      await student.context().close();
 
-    const admin = await signedIn(browser, world.admin);
-    await sweep(
-      admin,
-      baseURL,
-      async () => {
-        await admin.setViewportSize(PHONE);
-        await admin.goto("/admin/claims");
-        const approve = admin.getByRole("button", {
-          name: /^(Approve|وافق)/,
-        });
-        await expect(approve.first()).toBeEnabled();
-        await approve.first().click();
-        await expect(admin.getByRole("dialog")).toBeVisible();
-      },
-      [PHONE, DESKTOP],
-      "claim dialog",
-    );
-    await admin.context().close();
-  });
+      const admin = await signedIn(browser, world.admin);
+      await sweep(
+        admin,
+        baseURL,
+        async () => {
+          await admin.setViewportSize(PHONE);
+          await admin.goto("/admin/claims");
+          const approve = admin.getByRole("button", {
+            name: /^(Approve|وافق)/,
+          });
+          await expect(approve.first()).toBeEnabled();
+          await approve.first().click();
+          await expect(admin.getByRole("dialog")).toBeVisible();
+        },
+        [PHONE, DESKTOP],
+        "claim dialog",
+      );
+      await admin.context().close();
+    },
+  );
 
-  test("toasts on the page, a danger one that stays", async ({
-    page,
-    baseURL,
-  }) => {
-    await sweep(
-      page,
-      baseURL,
-      async (locale) => {
-        await page.goto("/dev/design-system");
-        const names = locale === "ar" ? ["نجاح", "خطأ"] : ["Success", "Danger"];
-        for (const name of names) {
-          const button = page.getByRole("button", { name, exact: true });
-          await button.scrollIntoViewIfNeeded();
-          await button.click();
-        }
-        await expect(page.locator("[data-toast-region] > div")).toHaveCount(2);
-        await page.evaluate(() => window.scrollTo(0, 0));
-      },
-      STANDARD,
-      "toasts",
-    );
-  });
+  localised(
+    "toasts on the page, a danger one that stays",
+    async ({ page, baseURL }) => {
+      await sweep(
+        page,
+        baseURL,
+        async (locale) => {
+          await page.goto("/dev/design-system");
+          const names =
+            locale === "ar" ? ["نجاح", "خطأ"] : ["Success", "Danger"];
+          for (const name of names) {
+            const button = page.getByRole("button", { name, exact: true });
+            await button.scrollIntoViewIfNeeded();
+            await button.click();
+          }
+          await expect(page.locator("[data-toast-region] > div")).toHaveCount(
+            2,
+          );
+          await page.evaluate(() => window.scrollTo(0, 0));
+        },
+        STANDARD,
+        "toasts",
+      );
+    },
+  );
 
-  test("sign in and register with errors showing", async ({
-    page,
-    baseURL,
-  }) => {
-    for (const path of ["/login", "/register"]) {
+  localised(
+    "sign in and register with errors showing",
+    async ({ page, baseURL }) => {
+      for (const path of ["/login", "/register"]) {
+        await sweep(
+          page,
+          baseURL,
+          async () => {
+            await page.goto(path);
+            await page.locator("main form button[type=submit]").click();
+            await expect(
+              page.locator("[aria-invalid=true]").first(),
+            ).toBeVisible();
+          },
+          STANDARD,
+          `${path} errors`,
+        );
+      }
+    },
+  );
+});
+
+test.describe("accessibility: signed-in catalogue pages", () => {
+  test.setTimeout(120_000);
+  test.describe.configure({ mode: "parallel" });
+
+  localised(
+    "search, a school and a course, as a student",
+    async ({ browser, baseURL }) => {
+      const page = await signedIn(browser, world.student);
       await sweep(
         page,
         baseURL,
         async () => {
-          await page.goto(path);
-          await page.locator("main form button[type=submit]").click();
-          await expect(
-            page.locator("[aria-invalid=true]").first(),
-          ).toBeVisible();
+          await page.goto("/schools");
         },
         STANDARD,
-        `${path} errors`,
+        "schools",
       );
-    }
-  });
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto(`/schools/${world.schools[0].slug}`);
+          await schoolReady(page);
+        },
+        STANDARD,
+        "school",
+      );
+      const href = await page
+        .locator('main a[href*="/courses/"]')
+        .first()
+        .getAttribute("href");
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto(href!);
+          await courseReady(page);
+        },
+        STANDARD,
+        "course",
+      );
+      await page.context().close();
+    },
+  );
 });
 
-test.describe("accessibility: signed-in catalogue pages", () => {
-  test.setTimeout(240_000);
+test.describe("every route has a title", () => {
+  test.setTimeout(120_000);
+  test.describe.configure({ mode: "parallel" });
 
-  test("search, a school and a course, as a student", async ({
-    browser,
-    baseURL,
-  }) => {
-    const page = await signedIn(browser, world.student);
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.goto("/schools");
-      },
-      STANDARD,
-      "schools",
-    );
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.goto(`/schools/${world.schools[0].slug}`);
-        await schoolReady(page);
-      },
-      STANDARD,
-      "school",
-    );
-    const href = await page
+  /**
+   * The `<title>` the server sent for a path, read from the first response
+   * (not from the DOM after script ran): a page whose title is only filled in
+   * later has none for a crawler, a screen reader on first load, or a visitor
+   * without JavaScript.
+   */
+  async function titleOf(page: Page, path: string): Promise<string> {
+    return page.evaluate(async (url) => {
+      const response = await fetch(url, { credentials: "same-origin" });
+      const html = await response.text();
+      return (
+        html.match(/<title[^>]*>([^<]*)<\/title>/)?.[1].trim() ?? "(no <title>)"
+      );
+    }, path);
+  }
+
+  localised("public routes", async ({ page, baseURL }) => {
+    await page.goto("/");
+    await setLocale(page.context(), baseURL, activeLocale!);
+    await page.goto(`/schools/${world.schools[0].slug}`);
+    const course = await page
       .locator('main a[href*="/courses/"]')
       .first()
       .getAttribute("href");
-    await sweep(
-      page,
-      baseURL,
-      async () => {
-        await page.goto(href!);
-        await courseReady(page);
-      },
-      STANDARD,
-      "course",
-    );
-    await page.context().close();
+    const paths = [
+      "/",
+      "/schools",
+      "/schools?country=gb",
+      `/schools/${world.schools[0].slug}`,
+      course!,
+      "/how-it-works",
+      "/login",
+      "/register",
+      "/compare",
+      "/no-such-page-here",
+      "/schools/no-such-school",
+    ];
+    const empty: string[] = [];
+    for (const path of paths) {
+      if (!(await titleOf(page, path))) empty.push(path);
+      expect(await titleOf(page, path), path).not.toBe("(no <title>)");
+    }
+    expect(empty, "paths with an empty <title>").toEqual([]);
+  });
+
+  localised("signed-in routes", async ({ browser, baseURL }) => {
+    const visits: Array<[Account, string[]]> = [
+      [world.student, ["/dashboard", `/applications/${world.applicationId}`]],
+      [world.schoolUser, ["/school", `/applications/${world.applicationId}`]],
+      [world.admin, ["/admin/claims", "/dashboard"]],
+    ];
+    for (const [account, paths] of visits) {
+      const page = await signedIn(browser, account);
+      await setLocale(page.context(), baseURL, activeLocale!);
+      for (const path of paths) {
+        const title = await titleOf(page, path);
+        expect(title, `${account.email} ${path}`).not.toBe("");
+        expect(title, `${account.email} ${path}`).not.toBe("(no <title>)");
+      }
+      await page.context().close();
+    }
   });
 });
