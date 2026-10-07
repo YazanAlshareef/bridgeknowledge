@@ -23,11 +23,7 @@ export function HeaderCta({ children }: { children: ReactNode }) {
   return (
     <Link
       href="/register"
-      className={buttonClassName(
-        onHome ? "secondary" : "primary",
-        undefined,
-        "sm",
-      )}
+      className={buttonClassName(onHome ? "secondary" : "primary")}
     >
       {children}
     </Link>

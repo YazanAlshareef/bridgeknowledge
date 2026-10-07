@@ -83,17 +83,19 @@ export function CityCard({
           variant === "card" && "aspect-[21/9] md:aspect-[4/3]",
         )}
       />
-      <div className="col-start-1 row-start-1 min-w-0 self-end p-4 sm:p-6">
+      {/* A scrim of the band colour behind the words: a contour line that crosses
+          the small "Illustration" label took it below 4.5:1 in dark mode. */}
+      <div className="from-band col-start-1 row-start-1 min-w-0 self-end bg-linear-to-t from-70% to-transparent p-4 sm:p-6">
         <p
           className={cn(
-            "text-band-ink font-semibold text-balance rtl:tracking-normal",
+            "text-band-ink font-semibold text-balance break-words rtl:tracking-normal",
             variant === "banner" ? "text-display" : "text-h3 sm:text-h2",
           )}
         >
           {cityName}
         </p>
         <div className="text-band-muted mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-          <p>{countryName}</p>
+          <p className="min-w-0 break-words">{countryName}</p>
           <p className="text-xs">{copy.illustration}</p>
         </div>
       </div>

@@ -173,6 +173,7 @@ function Fields({
                     name={`${idPrefix}-weeks-preset`}
                     checked={weeksMatch(weeksText, n)}
                     onChange={() => onWeeks(String(n))}
+                    size="md"
                     className="tabular-nums"
                   >
                     {copy.weeksLabel(n)}

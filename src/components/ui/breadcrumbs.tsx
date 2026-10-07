@@ -27,15 +27,21 @@ export function Breadcrumbs({
   items,
   locale,
   tone = "default",
+  label,
 }: {
   items: readonly BreadcrumbItem[];
   locale: Locale;
   /** `band` is for a trail on an ink band. */
   tone?: "default" | "band";
+  /**
+   * The landmark's name, when more than one trail is on a page (a landmark
+   * name has to be unique among the same kind). Omit it for the usual one.
+   */
+  label?: string;
 }) {
   const band = tone === "band";
   return (
-    <nav aria-label={NAV_LABEL[locale]}>
+    <nav aria-label={label ?? NAV_LABEL[locale]}>
       <ol
         className={cn(
           "flex flex-wrap items-center gap-x-1 text-sm",

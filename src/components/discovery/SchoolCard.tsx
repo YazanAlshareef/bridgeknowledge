@@ -37,6 +37,11 @@ export interface SchoolCardProps {
   locale?: Locale;
   save?: SchoolCardSave;
   className?: string;
+  /**
+   * The first card of a page: its photograph is the likely largest paint, so it
+   * loads at once and at high priority. Every other card's is lazy.
+   */
+  priority?: boolean;
 }
 
 /**
@@ -57,6 +62,7 @@ export function SchoolCard({
   locale = "en",
   save,
   className,
+  priority = false,
 }: SchoolCardProps) {
   const isAr = locale === "ar";
   const copy = DISCOVERY_COPY[locale].card;
@@ -97,7 +103,13 @@ export function SchoolCard({
           <img
             src={school.coverImageUrl}
             alt={school.coverImageAlt ?? ""}
-            loading="lazy"
+            // The box above has the aspect ratio, so nothing shifts when the
+            // photograph arrives; the attributes are the ratio for engines that
+            // read them before the CSS.
+            width={800}
+            height={600}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />

@@ -78,7 +78,6 @@ export function Dialog({
           <IconButton
             icon="x"
             label={CLOSE[locale]}
-            size="sm"
             className="-me-2 -mt-1"
             onClick={onClose}
           />

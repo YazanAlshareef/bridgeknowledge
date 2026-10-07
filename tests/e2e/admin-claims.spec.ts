@@ -185,7 +185,7 @@ test.describe("admin claim decisions", () => {
       .click();
 
     await expect(
-      page.getByRole("status").filter({
+      page.locator("[data-toast-announcer]").filter({
         // The school is isolated in the sentence (U+2068 ... U+2069).
         hasText: new RegExp(`Approved the claim for .?${claim.school}.?\\.`),
       }),
@@ -215,7 +215,7 @@ test.describe("admin claim decisions", () => {
     await expect(dialog).toContainText(claim.email);
     await dialog.getByRole("button", { name: "Reject" }).click();
     await expect(
-      page.getByRole("status").filter({
+      page.locator("[data-toast-announcer]").filter({
         hasText: new RegExp(`Rejected the claim for .?${claim.school}.?\\.`),
       }),
     ).toBeVisible();
@@ -252,7 +252,9 @@ test.describe("admin claim decisions", () => {
     ).toBeLessThanOrEqual(0);
     await dialog.getByRole("button", { name: "وافق" }).click();
     await expect(
-      page.getByRole("status").filter({ hasText: "تمت الموافقة على مطالبة" }),
+      page
+        .locator("[data-toast-announcer]")
+        .filter({ hasText: "تمت الموافقة على مطالبة" }),
     ).toBeVisible();
     await expect(cardOf(page, claim)).toHaveCount(0);
     await context.close();

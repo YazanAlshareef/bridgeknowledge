@@ -12,7 +12,8 @@ const VARIANT_CLASSES: Record<IconButtonVariant, string> = {
   ghost: "text-ink hover:bg-surface-sunken",
   secondary:
     "border border-line-strong bg-surface text-ink hover:bg-surface-sunken",
-  primary: "bg-accent text-accent-ink hover:bg-accent-hover",
+  primary:
+    "bg-accent text-accent-ink hover:bg-accent-hover forced-colors:border",
 };
 
 /** `md` is 44px. `sm` is 36px on a mouse and 44px on a touch screen. */

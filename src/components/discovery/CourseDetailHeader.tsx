@@ -153,7 +153,7 @@ export function CourseDetailHeader({
                   {copy.atSchool}{" "}
                   <Link
                     href={`/schools/${school.slug}`}
-                    className="text-band-ink font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
+                    className="text-band-ink inline-flex min-h-6 items-center font-medium underline decoration-1 underline-offset-4 hover:decoration-2 pointer-coarse:min-h-11"
                   >
                     <bdi>{school.name}</bdi>
                   </Link>

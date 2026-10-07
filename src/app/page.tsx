@@ -7,14 +7,13 @@ import { Hero } from "@/components/home/Hero";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { WhySection } from "@/components/home/WhySection";
 import { currentLocale } from "@/lib/locale-server";
+import { readDestinations } from "@/lib/read-destinations";
 import { anonymousActor } from "@/server/auth/context";
-import { DestinationsService } from "@/server/services/destinations.service";
 import { SchoolSearchService } from "@/server/services/school-search.service";
 
 /** Reads a live database on every request, so it must not be prerendered. */
 export const dynamic = "force-dynamic";
 
-const destinations = new DestinationsService();
 const schoolSearch = new SchoolSearchService();
 
 /** How many schools the destination explorer shows per country. */
@@ -41,7 +40,7 @@ type Props = { searchParams: Promise<{ destination?: string }> };
 export default async function HomePage({ searchParams }: Props) {
   const [locale, catalogue, params] = await Promise.all([
     currentLocale(),
-    destinations.list(anonymousActor),
+    readDestinations(),
     searchParams,
   ]);
 

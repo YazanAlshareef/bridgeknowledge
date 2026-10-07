@@ -125,6 +125,8 @@ const SAMPLE = {
       ["Start dates", "Every Monday"],
     ],
     crumbs: ["Home", "Schools", "London", "Sample school"],
+    crumbsLabel: "Breadcrumb, sample",
+    pagerLabel: "Pagination, sample",
     steps: [
       ["Choose", "Compare schools"],
       ["Apply", "Send your details"],
@@ -197,6 +199,8 @@ const SAMPLE = {
       ["مواعيد البدء", "كل يوم اثنين"],
     ],
     crumbs: ["الرئيسية", "المعاهد", "لندن", "معهد تجريبي"],
+    crumbsLabel: "مسار التنقل، نموذج",
+    pagerLabel: "التنقل بين الصفحات، نموذج",
     steps: [
       ["اختر", "قارن بين المعاهد"],
       ["قدّم", "أرسل بياناتك"],
@@ -436,6 +440,9 @@ export default async function DesignSystemPage() {
           <div
             lang="en"
             dir="ltr"
+            tabIndex={0}
+            role="region"
+            aria-label="Motion tokens table"
             className="border-line rounded-card overflow-x-auto border"
           >
             <table className="w-full min-w-[28rem] text-start text-sm">
@@ -750,6 +757,7 @@ export default async function DesignSystemPage() {
           <Sub title="Breadcrumbs">
             <Breadcrumbs
               locale={locale}
+              label={t.crumbsLabel}
               items={[
                 { label: t.crumbs[0], href: "/" },
                 { label: t.crumbs[1], href: "/schools" },
@@ -763,6 +771,7 @@ export default async function DesignSystemPage() {
               page={5}
               totalPages={12}
               locale={locale}
+              label={t.pagerLabel}
               href={(page) => `#page-${page}`}
             />
           </Sub>
@@ -926,6 +935,9 @@ function TypeTable() {
     <div
       lang="en"
       dir="ltr"
+      tabIndex={0}
+      role="region"
+      aria-label="Type scale table"
       className="border-line rounded-card overflow-x-auto border"
     >
       <table className="w-full min-w-[28rem] text-sm">
@@ -990,6 +1002,7 @@ function RtlBlock() {
     >
       <Breadcrumbs
         locale={ar}
+        label="مسار التنقل، كتلة من اليمين لليسار"
         items={[
           { label: t.crumbs[0], href: "/" },
           { label: t.crumbs[1], href: "/schools" },
@@ -1049,6 +1062,7 @@ function RtlBlock() {
         page={5}
         totalPages={12}
         locale={ar}
+        label="التنقل بين الصفحات، كتلة من اليمين لليسار"
         href={(page) => `#rtl-page-${page}`}
       />
       <Stepper

@@ -133,10 +133,19 @@ test.describe("/dev/design-system", () => {
     await success.scrollIntoViewIfNeeded();
     await success.click();
 
-    const region = page.locator('[role="status"][aria-live="polite"]');
+    // The words are spoken from the polite live region, which holds text and
+    // nothing else; the toast, with its Dismiss button, is drawn apart from it.
+    const announcer = page.locator(
+      '[role="status"][aria-live="polite"][data-toast-announcer]',
+    );
+    const region = page.locator("[data-toast-region]");
+    await expect(announcer).toContainText("School saved.");
+    await expect(announcer.getByRole("button")).toHaveCount(0);
     await expect(region).toContainText("School saved.");
+    await expect(region).not.toHaveAttribute("aria-live", /.*/);
     await region.getByRole("button", { name: "Dismiss" }).click();
     await expect(region).not.toContainText("School saved.");
+    await expect(announcer).not.toContainText("School saved.");
   });
 
   test("never scrolls sideways on a phone, in either language", async ({
@@ -259,11 +268,44 @@ test.describe("/dev/design-system", () => {
     await expect(dialog).toBeHidden();
   });
 
+  test("a dialog whose parent declines onClose opens again after a native close", async ({
+    page,
+  }) => {
+    await page.goto("/dev/design-system");
+    const trigger = page.getByTestId("open-stubborn");
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+    const dialog = page.getByRole("dialog", {
+      name: "This dialog declines to close",
+    });
+    await expect(dialog).toBeVisible();
+
+    // Escape asks the parent, which says no: it stays.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
+
+    // A form with method=dialog closes the ELEMENT; the parent still declines,
+    // so the hook opens it again instead of leaving a locked page with nothing
+    // on it.
+    await page.getByTestId("stubborn-close").click();
+    await expect(dialog).toBeVisible();
+    await expect(
+      page.evaluate(() => document.documentElement.style.overflow),
+    ).resolves.toBe("hidden");
+
+    // The demo's own Cancel unmounts it, which closes at once.
+    await page.getByTestId("stubborn-leave").click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.evaluate(() => document.documentElement.style.overflow),
+    ).resolves.toBe("");
+  });
+
   test("a danger toast stays until it is dismissed; a neutral one leaves", async ({
     page,
   }) => {
     await page.goto("/dev/design-system");
-    const region = page.locator('[role="status"][aria-live="polite"]');
+    const region = page.locator("[data-toast-region]");
     const danger = page.getByRole("button", { name: "Danger" });
     await danger.scrollIntoViewIfNeeded();
     await danger.click();
@@ -293,7 +335,7 @@ test.describe("/dev/design-system", () => {
     await success.scrollIntoViewIfNeeded();
     await success.focus();
     await page.keyboard.press("Enter");
-    const region = page.locator('[role="status"][aria-live="polite"]');
+    const region = page.locator("[data-toast-region]");
     const dismiss = region.getByRole("button", { name: "Dismiss" });
     await expect(dismiss).toBeVisible();
 
@@ -542,7 +584,7 @@ test.describe("/dev/design-system", () => {
 
 /**
  * Tab (or Shift+Tab) through every stop on the page and report the ones whose
- * centre is not actually on the control: something fixed sits on top of it.
+ * centre or any corner is not actually on the control: something fixed sits on top of it.
  * The hidden checkbox / radio inside a chip or segment is judged by the label
  * that draws it.
  */
@@ -572,7 +614,12 @@ async function walkTabStops(page: Page, key: "Tab" | "Shift+Tab") {
         mark = String(Math.random());
         el.setAttribute("data-walk-id", mark);
       }
-      const tiny = el.getBoundingClientRect().width <= 2;
+      // A checkbox or radio is invisible and covers (or hides inside) the
+      // label that draws it: judge the label.
+      const tiny =
+        el.getBoundingClientRect().width <= 2 ||
+        (el instanceof HTMLInputElement &&
+          (el.type === "checkbox" || el.type === "radio"));
       const target = tiny
         ? (el.closest("label") ?? el.parentElement ?? el)
         : el;
@@ -581,13 +628,25 @@ async function walkTabStops(page: Page, key: "Tab" | "Shift+Tab") {
       const right = Math.min(r.right, window.innerWidth);
       const top = Math.max(r.top, 0);
       const bottom = Math.min(r.bottom, window.innerHeight);
-      const x = (left + right) / 2;
-      const y = (top + bottom) / 2;
-      const hit = document.elementFromPoint(x, y);
+      // The centre AND the four corners (inset a little, since a corner is
+      // rounded): a control with its top half under the sticky header has a
+      // fine centre and fails here, which is what WCAG 2.4.11 is about.
+      const inset = Math.min(4, (right - left) / 4, (bottom - top) / 4);
+      const points: Array<[number, number]> = [
+        [(left + right) / 2, (top + bottom) / 2],
+        [left + inset, top + inset],
+        [right - inset, top + inset],
+        [left + inset, bottom - inset],
+        [right - inset, bottom - inset],
+      ];
       const visible =
         r.bottom > 0 && r.top < window.innerHeight && bottom > top;
       const ok =
-        visible && hit !== null && (target.contains(hit) || hit.contains(el));
+        visible &&
+        points.every(([x, y]) => {
+          const hit = document.elementFromPoint(x, y);
+          return hit !== null && (target.contains(hit) || hit.contains(el));
+        });
       const name =
         el.getAttribute("aria-label") ||
         el.getAttribute("name") ||

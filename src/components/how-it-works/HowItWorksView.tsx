@@ -47,7 +47,7 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
             className="mt-3 max-w-3xl"
             text={copy.title}
           />
-          <p className="text-band-muted mt-5 max-w-2xl text-lg leading-relaxed">
+          <p className="text-band-ink/85 mt-5 max-w-2xl text-lg leading-relaxed">
             {copy.lead}
           </p>
         </Container>

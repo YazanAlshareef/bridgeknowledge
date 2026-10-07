@@ -47,6 +47,9 @@ interface ToastApi {
  */
 const AUTO_DISMISS_MS = 6000;
 
+/** How many danger toasts may be on screen together. */
+export const MAX_DANGER_TOASTS = 3;
+
 /**
  * How long a leaving toast stays in the DOM, so its exit transition can play.
  * It is the exit class's own duration (`duration-120` below, the `fast`
@@ -79,7 +82,30 @@ export function raiseToast(
       { ...showing, stamp: showing.stamp + 1 },
     ];
   }
-  return [...current, next];
+  const list = [...current, next];
+  if (next.tone !== "danger") return list;
+  // A danger toast stays until it is dismissed, so a run of failures (a list
+  // of saves that all fail) would stack without end and cover the page. Past
+  // the cap the OLDEST ones are told to leave; the newest stay.
+  const staying = list.filter(
+    (entry) => !entry.leaving && entry.tone === "danger",
+  );
+  const surplus = staying.slice(
+    0,
+    Math.max(0, staying.length - MAX_DANGER_TOASTS),
+  );
+  return surplus.reduce((acc, entry) => leaveToast(acc, entry.id), list);
+}
+
+/**
+ * What the announcer holds: the toasts still showing, in the order they were
+ * raised (by id), not the order they are drawn in. A repeated toast moves to the
+ * end of the drawn list; if the announcer followed it, its <p> would be removed
+ * and inserted again and be read again. Keyed by id and ordered by id, a node
+ * is only ever added at the end or removed.
+ */
+export function announcedToasts(current: readonly ToastEntry[]): ToastEntry[] {
+  return current.filter((entry) => !entry.leaving).sort((a, b) => a.id - b.id);
 }
 
 /** Mark one toast as leaving; the item removes itself after its exit. */
@@ -122,10 +148,10 @@ export function useToast(): ToastApi {
 }
 
 /**
- * Owns the toast queue and the live region.
+ * Owns the toast queue, the toasts and the live region.
  *
- * The region (`role="status"`, `aria-live="polite"`) is rendered from the
- * first paint, empty. A live region that is created together with its first
+ * The live region (`role="status"`, `aria-live="polite"`, visually hidden) holds
+ * the messages as plain text, and is rendered from the first paint, empty. A live region that is created together with its first
  * message is often not announced; one that already exists and then gains a
  * child is. Bottom-centre on a phone, bottom inline-end on larger screens.
  * Toasts leave on their own after 6 seconds, but not while the pointer is
@@ -135,7 +161,8 @@ export function useToast(): ToastApi {
  * error the person must act on belongs in the page, next to what failed. A
  * `danger` toast therefore does NOT leave on its own: it stays until it is
  * dismissed, so it cannot vanish before a keyboard or screen-reader user has
- * reached it.
+ * reached it. At most `MAX_DANGER_TOASTS` (3) are on screen together: a run of
+ * failures would otherwise stack without end, so the oldest one leaves.
  *
  * **Limitation: do not raise a toast while a modal Dialog or Sheet is open.**
  * `showModal()` makes everything outside the dialog inert, and the toast
@@ -193,9 +220,10 @@ export function ToastProvider({
   return (
     <ToastContext.Provider value={api}>
       {children}
+      {/* The words are spoken from the announcer below, which holds text and
+          nothing else. This region draws the toasts, buttons and all: a live
+          region that held the Dismiss buttons spoke them with every message. */}
       <div
-        role="status"
-        aria-live="polite"
         data-toast-region
         className={cn(
           "pointer-events-none fixed inset-x-4 z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:end-6 sm:bottom-6 sm:items-end",
@@ -212,6 +240,19 @@ export function ToastProvider({
             onDismiss={dismiss}
             onRemove={remove}
           />
+        ))}
+      </div>
+      <div
+        role="status"
+        aria-live="polite"
+        // `role=status` is atomic by default: each addition would read the whole
+        // region again, old messages included. Only what is added is spoken.
+        aria-atomic="false"
+        data-toast-announcer
+        className="sr-only"
+      >
+        {announcedToasts(toasts).map((entry) => (
+          <p key={entry.id}>{entry.message}</p>
         ))}
       </div>
     </ToastContext.Provider>
@@ -314,6 +355,11 @@ function ToastItem({
   return (
     <div
       ref={itemRef}
+      // A status, but not a live one: the words are spoken from the announcer.
+      // `aria-live="off"` keeps it out of the announcements and still a named
+      // kind of thing for landmark checks (content in a status is not stray).
+      role="status"
+      aria-live="off"
       data-band
       data-leaving={entry.leaving || undefined}
       inert={entry.leaving || undefined}
