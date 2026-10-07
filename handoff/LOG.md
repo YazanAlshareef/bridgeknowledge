@@ -76,3 +76,65 @@ results, decisions, errors, fixes, commit, next step.
 - **Tests:** `prettier --check` on the new files (result in the commit message).
 - **Commit:** see `git log -- handoff/` on `claude/handoff-system`.
 - **Next step:** push, open PR, then NEXT ACTIONS 1 and 2 in `HANDOFF.md`.
+
+## 2026-10-07 22:57 ACDT: handoff merged; W9 e2e failure
+
+- **Agent:** Lead Agent.
+- **Actions:** PR #24 (handoff) green on `c63c5f5`, merged with that full SHA as
+  `7c70a10`. Working branch `claude/quirky-wozniak-9a5b76` fast-forwarded, no
+  force. Removed worktree `/home/user/bk-handoff` and the local branch. Unsubscribed
+  from #24.
+- **Errors:** PR #23 End-to-end failed twice on head `6aec147`: only
+  `a11y.spec.ts:418` "schools, unfiltered and filtered" in [en] and [ar], each with
+  "Test timeout of 120000ms exceeded". The visible message ("page closed" from the
+  `finally` in `measureIncomplete`) hid the timeout. 409 to 410 other tests passed.
+- **Fixes:** sent the W9 worker the failure with instructions (split the heavy test,
+  guard the `finally`, no skipping, no added CI time). Worker pushed new head
+  `232fc01`; CI result pending at this entry.
+- **Decisions:** none new.
+- **Next step:** `HANDOFF.md` section 6, item 1.
+
+## 2026-10-07 23:12 ACDT: W9 merged, W10 dispatched
+
+- **Agent:** Lead Agent.
+- **Actions:** W9 worker fixed the e2e timeout in commit `232fc01` (split the heaviest
+  a11y states per theme; a closed page in `measureIncomplete` now reports as a
+  timeout). All four required jobs green on `232fc01`, mergeable `clean`, worker tree
+  clean and pushed. Merged PR #23 with that full SHA as `7084d82`. Merged
+  `origin/main` into the working branch (merge commit, no force). Removed worktree
+  `bk-w9-run`. Unsubscribed from #23. Created worktree `/home/user/bk-w10`
+  (`claude/w10-qa-docs` from `7084d82`) and dispatched the W10 worker with
+  `handoff/briefs/W10-final-qa.md`. Told the W9 worker to stop and report.
+- **Tests:** CI e2e on `232fc01` passed (about 14 minutes).
+- **Decisions:** none new.
+- **Next step:** `HANDOFF.md` section 6, items 4 and 5.
+
+## 2026-10-07 07:10 ACDT: W10 built, reviewed, fixed
+
+- **Agent:** Lead Agent.
+- **Actions:** W10 worker killed once by a spend-limit error (HTTP 429), resumed after
+  the reset. It pushed `81e2cec` (two fixes, docs brought true). Opened PR #25.
+  Sent the owner summary to the user. Fresh browser review (findings, not approval):
+  I1 `safeAssetUrl` let through `/\t//evil.test/x.jpg` and credentialed URLs, and
+  Chromium requested the foreign host; I2 PROJECT_STATE said agents cannot apply;
+  8 minors. Worker fixed in `32662e7`. Dispatched a scoped re-review of that commit.
+- **Tests:** worker local on `32662e7`: 1331 unit, 370 integration, 419 e2e, format
+  clean. CI on `32662e7` pending at this entry.
+- **Errors:** worker had deleted four `public/seed/placeholder-*.svg` files; two
+  tests quote their paths as data. Restored.
+- **Decisions:** none new.
+- **Next step:** `HANDOFF.md` section 6, item 2 and 3.
+
+## 2026-10-07 09:26 ACDT: W10 merged
+
+- **Agent:** Lead Agent.
+- **Actions:** Scoped re-review of `32662e7` (security-adjacent address helper): a
+  470-input corpus found no script or foreign origin loaded; no unguarded sink; 4
+  Minor, recorded in `docs/TASKS.md`. CI green on `32662e7` (all four required jobs).
+  Merged PR #25 with that full SHA as `d2a9ae1`. Unsubscribed. Merged `origin/main`
+  into the working branch (merge commit, no force). Removed worktree `/home/user/bk-w10`
+  and the local branch.
+- **Tests:** CI e2e passed (about 15 minutes). Worker local: 1331 unit, 370
+  integration, 419 e2e.
+- **Decisions:** none new.
+- **Next step:** `HANDOFF.md` section 6, item 4.

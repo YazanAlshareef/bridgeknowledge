@@ -135,18 +135,10 @@ State as of 2026-10-07 22:45 ACDT. Re-verify before acting.
 | W7c  | #21 | `4773c15` | Legacy token aliases removed (D-0032)              |
 | W8   | #22 | `6df05e9` | Motion pass, View Transitions (D-0033, D-0034)     |
 
-**In progress.** W9 accessibility and performance, PR #23, branch
-`claude/w9-a11y-perf`, head `6aec1470688d6ee9bacc7459a76314cb93ffeaf9`, worktrees
-`/home/user/bk-w9` and `/home/user/bk-w9-run`. CI at 22:40 ACDT: "Format, lint,
-types, unit tests" success; "Migrations and integration tests" success; "Secret
-hygiene" success; "Vercel Preview Comments" success; **"End-to-end" in progress**.
-PR was `mergeable=true`, state `unstable` (a check still pending). A subagent was
-running a full local e2e (agent id is session-local; do not depend on it). It
-adds `@axe-core/playwright`, `tests/e2e/a11y.spec.ts`,
-`tests/e2e/a11y-behaviour.spec.ts`, D-0035, and fixes from two reviews.
-
-**Not started.** W10 final QA and docs. Order is ready at `briefs/W10-final-qa.md`.
-Note: the W10 brief does not exist as running work; it has not been dispatched.
+**In progress.** Nothing in engineering. W10 (PR #25) merged as `d2a9ae1` at 09:26 ACDT
+after a fresh review, a fix pass and a scoped re-review of the address helper. A
+docs-only sync PR (handoff files plus four Low rows in `docs/TASKS.md`) is the last
+open item.
 
 **Broken or stale (verified from the repo).**
 
@@ -169,19 +161,14 @@ Arabic wording: needs a native read (see section 7).
 `docs/TASKS.md` lists "Give Vercel a database" as a human task whose completion
 is not recorded. Check the Vercel project before claiming anything is live.
 
-**Uncommitted.** None in `/home/user/bridgeknowledge` or `/home/user/bk-w9` at
-22:40 ACDT. This handoff branch is `claude/handoff-system` in
-`/home/user/bk-handoff`.
+**Uncommitted.** None after the sync commit. All worker worktrees are removed.
 
 **Branch and worktrees.**
 
-| Branch                         | Where                        | Role                                        |
-| ------------------------------ | ---------------------------- | ------------------------------------------- |
-| `main`                         | remote only                  | Protected. Merge by PR only.                |
-| `claude/quirky-wozniak-9a5b76` | `/home/user/bridgeknowledge` | Lead Agent's working branch, at `6df05e9`   |
-| `claude/w9-a11y-perf`          | `/home/user/bk-w9`           | W9 worker branch, PR #23                    |
-| (detached)                     | `/home/user/bk-w9-run`       | W9 run worktree, safe to remove after merge |
-| `claude/handoff-system`        | `/home/user/bk-handoff`      | This handoff PR                             |
+| Branch                         | Where                        | Role                                      |
+| ------------------------------ | ---------------------------- | ----------------------------------------- |
+| `main`                         | remote only                  | Protected. Merge by PR only.              |
+| `claude/quirky-wozniak-9a5b76` | `/home/user/bridgeknowledge` | Lead Agent's working branch, at `6df05e9` |
 
 Older local branches (`claude/w8-motion`, `w7a`, `w7b`, `w7c`) are merged; delete
 them when convenient.
@@ -190,32 +177,27 @@ them when convenient.
 
 ## 6. NEXT ACTIONS
 
-1. **Check PR #23.** Read the check runs for the _current_ head SHA:
-   `gh api repos/YazanAlshareef/bridgeknowledge/commits/<full-sha>/check-runs --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion)"'`
-   and `gh api repos/YazanAlshareef/bridgeknowledge/pulls/23 --jq '"\(.state) \(.mergeable) \(.mergeable_state) \(.head.sha)"'`.
-   - All four required jobs green and mergeable: merge it (action 2).
-   - End-to-end red: read the job log (`mcp__github__get_job_logs`), reproduce
-     locally in `/home/user/bk-w9`, fix test-first, push to `claude/w9-a11y-perf`.
-     Never skip or disable a test. Never merge red.
-2. **Merge PR #23** with `mcp__github__merge_pull_request` (method `merge`,
-   `expectedHeadSha` = the full 40-character SHA you just read). Then:
-   unsubscribe from the PR; in `/home/user/bridgeknowledge`
-   `git fetch origin && git merge --ff-only origin/main` (if it refuses because the
-   branch has its own commits, use `git merge origin/main`; see `DECISIONS.md` P-004);
-   `git worktree remove /home/user/bk-w9-run` and `/home/user/bk-w9`; update
-   `CHECKPOINT.md` and append `LOG.md`.
-3. **Land this handoff PR** (docs only) if it is still open. Same green-CI rule.
-4. **Dispatch W10.** `git worktree add -b claude/w10-qa-docs /home/user/bk-w10 origin/main`,
-   own database `bk_w10`, port 3491, brief `briefs/W10-final-qa.md`, mid-tier
-   execution model, no plan mode. Tell the worker not to edit `handoff/`.
-5. **Review W10** with a fresh browser reviewer (`rtl-a11y-reviewer`) and, if any
-   service code changed, `authz-reviewer`. Fix pass through the same worker. Open
-   the PR, wait for green CI, merge with the full head SHA, sync the working branch.
-6. **Close out.** Send the user the W10 owner summary (file-sending tool). Make
-   sure `docs/AI_HANDOFF.md`, `PROJECT_STATE.md`, `TASKS.md` carry W7a to W10.
-   Refresh this file's section 5 and `CHECKPOINT.md`.
-7. **Ask the user** (only these): native Arabic read, Neon connector scope,
-   NotebookLM install and sign-in.
+1. **Land the handoff sync PR.** Open a docs-only PR from
+   `claude/quirky-wozniak-9a5b76` to `main`. Wait for green CI on the current head
+   (End-to-end takes 13 to 16 minutes), merge with `mcp__github__merge_pull_request`
+   (method `merge`, `expectedHeadSha` = the full SHA read just now), unsubscribe, then
+   `git fetch origin && git merge origin/main` on the working branch.
+2. **Tell the user the redesign W0 to W10 is complete** and list what only they can do
+   (item 4). The owner summary was already sent.
+3. **Verify, do not assume.** `main` should be at or after `d2a9ae1`; run
+   `pnpm verify:all` and the e2e from a clean checkout if anything looks off. Deployment
+   state is UNKNOWN (see section 5).
+4. **Only the user can:** a native Arabic read of every string from W0 to W9 (the
+   consolidated list is in `docs/TASKS.md` under "W10: final QA"); scope the Neon
+   connector to one project; install `notebooklm-py[browser]` and sign in to Google (for
+   the optional NotebookLM mirror); attach a database to the Vercel project; decide two
+   product rules: lock withdrawn or rejected applications, and anonymous compare; decide
+   whether `http:` photo addresses stay allowed and whether the home "why" section
+   stays (it conflicts with the `bridge-design` skill's rule).
+5. **Next engineering work, by severity** (all in `docs/TASKS.md` W10 table): the
+   withdrawn application drawing a live journey (Medium, needs the rule), blank 404 body
+   without JavaScript (Medium, Next 16.3.6 shell), the slow axe test (watch for a CI
+   timeout), email notifications (largest experience gap), then the Low rows.
 
 ## 7. DECISIONS AND DEAD ENDS
 
@@ -269,23 +251,16 @@ each is **UNVERIFIED** as current:
 
 ## 9. EXACT CONTINUATION POINT
 
-- **What was happening.** Waiting for the End-to-end job on PR #23 head
-  `6aec147`, while building this handoff system in a separate worktree so it does
-  not disturb W9.
-- **Last completed.** Inspected the repository, `docs/AI_HANDOFF.md`, AGENTS.md,
-  CLAUDE.md, `.claude/`, CI workflow, branches and worktrees; created
-  `/home/user/bk-handoff` from `origin/main` and wrote the `handoff/` files.
-- **Last command and result.** At 22:40 ACDT the check-runs query for `6aec147`
-  showed three jobs green and End-to-end `in_progress`. The PR query showed
-  `mergeable=true`, `unstable`.
-- **Next.** Commit and push `claude/handoff-system`, open a docs-only PR, then
-  NEXT ACTIONS 1 and 2.
-- **Files being changed.** Only `handoff/**`, plus one-line pointers in
-  `AGENTS.md`, `README.md` and the header of `docs/AI_HANDOFF.md`.
-- **Risks.** (a) PR #23 e2e may fail again; it already failed earlier in this
-  wave (an a11y spec race, a slow job, compare-page locators). (b) Two PRs (#23 and the handoff one) touch docs; resolve
-  conflicts by merging `origin/main`, never by discarding either side. (c) A
-  usage limit can end the session before action 2; `CHECKPOINT.md` is current.
+Superseded by `CHECKPOINT.md`. At the last refresh:
+
+- **What was happening.** The redesign W0 to W10 is merged; closing out with a docs-only
+  sync PR.
+- **Last completed.** PR #25 merged as `d2a9ae1`; working branch merged with `main`.
+- **Last command and result.** `mcp__github__merge_pull_request` for #25 returned
+  `merged: true`, sha `d2a9ae1e9f02e732534fd2149a90ffd2abae6be8`.
+- **Next.** NEXT ACTIONS item 1.
+- **Files being changed.** `handoff/**` and four rows in `docs/TASKS.md`.
+- **Risks.** CI e2e time; a usage limit mid-close-out (`CHECKPOINT.md` is current).
 
 ## 10. STARTER PROMPT FOR A NEW PERSISTENT SESSION (Agent B)
 
