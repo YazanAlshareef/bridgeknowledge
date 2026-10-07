@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
 
 import AxeBuilder from "@axe-core/playwright";
 import {
@@ -188,6 +189,7 @@ async function measureIncomplete(
           "* { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }",
       });
       const photo = await locator.screenshot({ animations: "disabled" });
+      fs.writeFileSync("/tmp/claude-0/-home-user-bridgeknowledge/fe5f5ea0-057c-5313-89c8-4c9a274829c0/scratchpad/w9/dbg-" + state.replace(/ /g, "_") + ".png", photo);
       const ratio = await page.evaluate(
         async ([png, color]) => {
           const bitmap = await createImageBitmap(
