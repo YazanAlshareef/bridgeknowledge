@@ -27,12 +27,17 @@ entry that says so rather than editing history.
    at three.
 5. **The language toggle's Arabic word uses the device's Arabic face**, not the
    Plex Arabic webfont: 45 KB less on every English page.
-6. **No font preload.** Preloading the weights used above the fold was built and
-   measured on a 4x CPU, 1.6 Mbps profile: first contentful paint moved from
-   about 790 ms to 980 to 1050 ms (high or low priority), because the preloaded
-   files compete with the stylesheet and the main thread. The metric-matched
-   fallbacks already prevent layout shift (CLS 0 to 0.004), so the swap costs
-   nothing visible. Revisit if the fonts change or the stylesheet grows.
+6. **No font preload on English pages.** Preloading the weights used above the
+   fold was built and measured on a 4x CPU, 1.6 Mbps profile: first contentful
+   paint moved from about 790 ms to 980 to 1050 ms (high or low priority),
+   because the preloaded files compete with the stylesheet and the main thread.
+   The metric-matched Latin fallbacks already prevent layout shift (CLS 0 to
+   0.001), so the swap costs nothing visible. **Arabic pages keep the W8
+   preload of the three Arabic faces**: there the fallback is whatever Arabic
+   system face the device has, no metric fits every device, and without the
+   preload the headline re-broke at 412 to 424px (0.2 layout shift). A paint
+   that costs some tens of milliseconds is the price of a page that does not
+   jump. Revisit if the fonts change or the stylesheet grows.
 7. **One catalogue read per request** (`readDestinations`, React `cache`).
 
 ### Cost
