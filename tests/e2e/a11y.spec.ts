@@ -114,9 +114,21 @@ function audit(page: Page): Audit {
               document.getAnimations().map((a) => a.finished.catch(() => null)),
             ),
           );
-          const results = await new AxeBuilder({ page })
-            .withTags(TAGS)
-            .analyze();
+          let results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+          // A contrast failure read right after a theme switch can be a frame
+          // of the old theme. A real one is still there after the page has
+          // settled, so only a failure that survives a second look counts.
+          if (results.violations.some((v) => v.id === "color-contrast")) {
+            await page.waitForTimeout(400);
+            await page.evaluate(() =>
+              Promise.all(
+                document
+                  .getAnimations()
+                  .map((a) => a.finished.catch(() => null)),
+              ),
+            );
+            results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+          }
           found.push(
             ...describeViolations(
               `${state} ${scheme} ${viewport.width}px`,

@@ -612,7 +612,12 @@ async function walkTabStops(page: Page, key: "Tab" | "Shift+Tab") {
         mark = String(Math.random());
         el.setAttribute("data-walk-id", mark);
       }
-      const tiny = el.getBoundingClientRect().width <= 2;
+      // A checkbox or radio is invisible and covers (or hides inside) the
+      // label that draws it: judge the label.
+      const tiny =
+        el.getBoundingClientRect().width <= 2 ||
+        (el instanceof HTMLInputElement &&
+          (el.type === "checkbox" || el.type === "radio"));
       const target = tiny
         ? (el.closest("label") ?? el.parentElement ?? el)
         : el;
