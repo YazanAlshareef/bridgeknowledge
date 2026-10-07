@@ -170,8 +170,7 @@ Arabic wording: needs a native read (see section 7).
 is not recorded. Check the Vercel project before claiming anything is live.
 
 **Uncommitted.** None in `/home/user/bridgeknowledge` or `/home/user/bk-w9` at
-22:40 ACDT. This handoff branch is `claude/handoff-system` in
-(worktree removed after merge).
+22:40 ACDT. Handoff PR #24 is merged (`7c70a10`).
 
 **Branch and worktrees.**
 
@@ -268,23 +267,23 @@ each is **UNVERIFIED** as current:
 
 ## 9. EXACT CONTINUATION POINT
 
-- **What was happening.** Waiting for the End-to-end job on PR #23 head
-  `6aec147`, while building this handoff system in a separate worktree so it does
-  not disturb W9.
-- **Last completed.** Inspected the repository, `docs/AI_HANDOFF.md`, AGENTS.md,
-  CLAUDE.md, `.claude/`, CI workflow, branches and worktrees; created
-  `/home/user/bk-handoff` from `origin/main` and wrote the `handoff/` files.
-- **Last command and result.** At 22:40 ACDT the check-runs query for `6aec147`
-  showed three jobs green and End-to-end `in_progress`. The PR query showed
-  `mergeable=true`, `unstable`.
-- **Next.** Commit and push `claude/handoff-system`, open a docs-only PR, then
-  NEXT ACTIONS 1 and 2.
-- **Files being changed.** Only `handoff/**`, plus one-line pointers in
-  `AGENTS.md`, `README.md` and the header of `docs/AI_HANDOFF.md`.
-- **Risks.** (a) PR #23 e2e may fail again; it already failed earlier in this
-  wave (an a11y spec race, a slow job, compare-page locators). (b) Two PRs (#23 and the handoff one) touch docs; resolve
-  conflicts by merging `origin/main`, never by discarding either side. (c) A
-  usage limit can end the session before action 2; `CHECKPOINT.md` is current.
+Superseded by `CHECKPOINT.md`, which is rewritten on every step. At the last
+refresh (see its timestamp):
+
+- **What was happening.** PR #23 (W9) failed End-to-end on head `6aec147`: one test,
+  `tests/e2e/a11y.spec.ts:418` "schools, unfiltered and filtered", in [en] and [ar],
+  hit its 120 s timeout. The W9 worker was told to split the test and guard the
+  `finally`, and pushed a new head (`232fc01`); its CI result was pending.
+- **Last completed.** Handoff PR #24 merged as `7c70a10`; working branch
+  fast-forwarded and checkpoint pushed.
+- **Last command and result.** `git push origin claude/quirky-wozniak-9a5b76`
+  (normal push), result `6df05e9..52c377e`.
+- **Next.** NEXT ACTIONS item 1.
+- **Files being changed.** None by the Lead. The worker edits
+  `tests/e2e/a11y.spec.ts` in `/home/user/bk-w9`.
+- **Risks.** (a) PR #23 e2e has failed once on timing and takes 13 to 16 minutes.
+  (b) A usage limit can end the session; `CHECKPOINT.md` is current.
+  (c) W10 is not started.
 
 ## 10. STARTER PROMPT FOR A NEW PERSISTENT SESSION (Agent B)
 
