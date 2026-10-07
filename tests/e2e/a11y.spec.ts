@@ -519,6 +519,9 @@ test.describe("accessibility: public pages", () => {
       async () => {
         const response = await page.goto("/schools/no-such-school");
         expect(response?.status()).toBe(404);
+        // The 404 body of a school route is put on the page by script, not
+        // by the first response (see docs/TASKS.md, W9): wait for it.
+        await page.locator("main").waitFor();
       },
       STANDARD,
       "unknown school",

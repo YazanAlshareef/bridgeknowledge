@@ -552,6 +552,14 @@ Done in W9 (D-0035; the design system's Accessibility section is the reference):
       toggle no longer downloads the Arabic webfont (English pages: font bytes
       116 KB to 71 KB). Database: every filter and join column is indexed;
       no migration.
+- [ ] **Found, not fixed (not a W9 regression):** an unknown school or course
+      (`/schools/no-such-school`, `.../courses/nope`) answers 404 with a first
+      response that has no page content in it: the not-found view is put on the
+      page by script (the stream carries it in a template). With JavaScript it
+      reads as a designed 404 (the a11y spec waits for `<main>`); without it the
+      visitor sees a blank body. `/no-such-page` renders in the first response.
+      Look at `notFound()` after the async `generateMetadata` in those two
+      routes.
 - [ ] **Left, with reasons:** font preload (measured, made first paint slower,
       D-0035); lazy-loading sheets and dialogs (a few KB against a 150 KB
       framework floor, and a fetch at the moment of opening); `loading.tsx`

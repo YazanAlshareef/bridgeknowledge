@@ -56,7 +56,7 @@ export function FilterChip({
     >
       <input
         type={type}
-        className="absolute inset-0 size-full cursor-pointer opacity-0"
+        className="pointer-events-none absolute inset-0 size-full opacity-0"
         {...rest}
       />
       <Icon name="check" size={16} className="hidden group-has-checked:block" />
