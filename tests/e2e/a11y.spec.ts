@@ -107,6 +107,13 @@ function audit(page: Page): Audit {
                 ),
               ),
           );
+          // Colours are transitioned (`transition-colors`): a scheme switch
+          // read mid-transition is a blend of the two themes, not a page.
+          await page.evaluate(() =>
+            Promise.all(
+              document.getAnimations().map((a) => a.finished.catch(() => null)),
+            ),
+          );
           const results = await new AxeBuilder({ page })
             .withTags(TAGS)
             .analyze();

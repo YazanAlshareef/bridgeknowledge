@@ -260,7 +260,9 @@ test("removes a school from the comparison, with a toast, until none are left", 
   await page
     .getByRole("button", { name: `Remove ${names[0]} from saved schools` })
     .click();
-  await expect(page.getByText("Removed from saved schools")).toBeVisible();
+  await expect(
+    page.locator("[data-toast-region]").getByText("Removed from saved schools"),
+  ).toBeVisible();
   await expect(table.getByRole("link", { name: names[0]! })).toHaveCount(0);
   // One saved school is not a comparison, and the page says so. It is a card
   // now, not a one-column table (see "one saved school" below).
@@ -305,7 +307,11 @@ test("removes a school from the stacked cards on a phone, in Arabic", async ({
   await page
     .getByRole("button", { name: `أزل ${names[0]} من المعاهد المحفوظة` })
     .click();
-  await expect(page.getByText("تمت الإزالة من المعاهد المحفوظة")).toBeVisible();
+  await expect(
+    page
+      .locator("[data-toast-region]")
+      .getByText("تمت الإزالة من المعاهد المحفوظة"),
+  ).toBeVisible();
   await expect(page.locator("main article")).toHaveCount(1);
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
   await context.close();

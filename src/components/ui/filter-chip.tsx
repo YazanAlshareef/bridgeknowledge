@@ -21,7 +21,9 @@ const CHIP_SIZE = {
  * one of a group of exclusive choices (give the group one `name`): it is
  * announced as a radio button and moves with the arrow keys.
  *
- * The checkbox is `sr-only`; the label is the pill. Selected is shown by the
+ * The checkbox is invisible and stretched over the pill (not shrunk to 1px, so
+ * scrolling it into view clears a sticky bar by the pill's whole height); the
+ * label is the pill. Selected is shown by the
  * tinted background, the accent border AND a tick, so it is never colour
  * alone. `has-checked` and `has-focus-visible` style the label from the state
  * of the input inside it.
@@ -52,7 +54,11 @@ export function FilterChip({
         className,
       )}
     >
-      <input type={type} className="sr-only" {...rest} />
+      <input
+        type={type}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+        {...rest}
+      />
       <Icon name="check" size={16} className="hidden group-has-checked:block" />
       <span>{children}</span>
     </label>

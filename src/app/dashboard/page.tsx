@@ -213,7 +213,8 @@ export default async function DashboardPage() {
             )}
           </div>
 
-          <aside className="min-w-0">
+          {/* Named by the heading inside it (SavedSchools), so the landmark has a name. */}
+          <aside aria-labelledby="shortlist-heading" className="min-w-0">
             <SavedSchools entries={shortlist} locale={locale} />
           </aside>
         </div>

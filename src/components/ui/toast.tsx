@@ -333,6 +333,11 @@ function ToastItem({
   return (
     <div
       ref={itemRef}
+      // A status, but not a live one: the words are spoken from the announcer.
+      // `aria-live="off"` keeps it out of the announcements and still a named
+      // kind of thing for landmark checks (content in a status is not stray).
+      role="status"
+      aria-live="off"
       data-band
       data-leaving={entry.leaving || undefined}
       inert={entry.leaving || undefined}

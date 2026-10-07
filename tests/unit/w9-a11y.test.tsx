@@ -317,7 +317,7 @@ describe("toasts", () => {
     // The toast element itself is not a live region: its words are spoken once.
     const item = source.slice(source.indexOf("function ToastItem"));
     expect(item).not.toContain('aria-live="polite"');
-    expect(item).not.toContain('role="status"');
+    expect(item).toContain('aria-live="off"');
   });
 });
 
