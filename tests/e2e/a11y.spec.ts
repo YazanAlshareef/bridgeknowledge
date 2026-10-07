@@ -233,7 +233,7 @@ async function measureIncomplete(
       const need = large ? 3 : 4.5;
       if (ratio < need) {
         out.push(
-          `[${state}] unverified text measured at ${ratio.toFixed(2)}:1 (needs ${need}): ${selector}`,
+          `[${state}] unverified text measured at ${ratio.toFixed(2)}:1 (needs ${need}, colour ${style.color}): ${selector}`,
         );
       }
     } catch (error) {
