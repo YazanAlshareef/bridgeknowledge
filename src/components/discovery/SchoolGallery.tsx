@@ -60,6 +60,8 @@ export function SchoolGallery({
             width={1200}
             height={800}
             loading="eager"
+            // The one image the page is waiting for.
+            fetchPriority="high"
             decoding="async"
             data-gallery-large
             className="absolute inset-0 h-full w-full object-cover"

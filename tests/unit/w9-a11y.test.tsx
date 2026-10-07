@@ -14,6 +14,7 @@ import { setInertBesides } from "@/components/ui/inert-siblings";
 import { pickAnchor } from "@/components/ui/menu-edge";
 import { Pagination } from "@/components/ui/pagination";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SchoolCard } from "@/components/discovery/SchoolCard";
 import { Sheet } from "@/components/ui/sheet";
 import {
   MAX_DANGER_TOASTS,
@@ -335,5 +336,39 @@ describe("fonts", () => {
     expect(source).toContain("font-system-arabic");
     const css = read("src/app/globals.css");
     expect(css).toMatch(/--font-system-arabic:/);
+  });
+});
+
+describe("images", () => {
+  const school = {
+    id: "00000000-0000-0000-0000-000000000001",
+    slug: "s",
+    name: "S",
+    city: { id: "c", nameEn: "C", nameAr: "م", slug: "c" },
+    country: { code: "xa", nameEn: "X", nameAr: "س", slug: "x" },
+    summary: "x",
+    accreditations: [],
+    yearFounded: null,
+    prices: [],
+    activeCourseCount: 1,
+    coverImageUrl: "https://example.invalid/cover.jpg",
+    coverImageAlt: "A",
+    courseTypes: [],
+    lessonsPerWeek: null,
+    minEntryLevel: null,
+    ageRange: null,
+    weeks: null,
+  } as unknown as Parameters<typeof SchoolCard>[0]["school"];
+
+  it("only the first card's photograph is eager and high priority; the rest are lazy; all have a size", () => {
+    const first = render(<SchoolCard school={school} priority />);
+    expect(first).toContain('loading="eager"');
+    expect(first).toContain('fetchPriority="high"');
+    const later = render(<SchoolCard school={school} />);
+    expect(later).toContain('loading="lazy"');
+    expect(later).not.toContain("fetchPriority");
+    for (const html of [first, later]) {
+      expect(html).toMatch(/<img[^>]*width="800"[^>]*height="600"/);
+    }
   });
 });
