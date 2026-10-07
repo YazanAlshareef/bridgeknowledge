@@ -172,3 +172,10 @@ results, decisions, errors, fixes, commit, next step.
 - **Tests:** `prettier --check` clean. Claims in the playbook were checked against the
   repo (hook lists, package scripts, decisions); session-only observations are labelled.
 - **Next step:** land via a docs-only PR.
+
+## 2026-10-07 10:12 ACDT: playbook merged
+
+- **Agent:** Lead Agent.
+- **Actions:** All four required jobs green on `e43aa18`; merged PR #27 with that full SHA
+  as `ac6881d`. Unsubscribed. Fast-forwarded the working branch.
+- **Next step:** none; wait for the user (see `CHECKPOINT.md`).
