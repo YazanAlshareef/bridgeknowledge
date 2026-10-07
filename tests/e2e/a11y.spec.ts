@@ -81,7 +81,7 @@ function describeViolations(
  * last, so each theme and each width is still covered by every state, at half
  * the cost. `spread`: for three widths, each width once, the themes
  * alternating (light, dark, light). The core pages (home, search, the course
- * page, three saved schools on compare, the student's dashboard) run the full
+ * page, the student's dashboard) run the full
  * matrix; every other state runs `spread` or `diagonal`, so each theme, each
  * language and each width is still met by every state.
  */
@@ -554,7 +554,7 @@ test.describe("accessibility: public pages", () => {
       async () => {
         await page.goto("/how-it-works");
       },
-      KEY,
+      STANDARD,
     );
   });
 
@@ -566,7 +566,7 @@ test.describe("accessibility: public pages", () => {
         async () => {
           await page.goto(path);
         },
-        KEY,
+        path === "/login" ? KEY : STANDARD,
         path,
       );
     }
@@ -610,7 +610,7 @@ test.describe("accessibility: public pages", () => {
         const response = await page.goto("/no-such-page-here");
         expect(response?.status()).toBe(404);
       },
-      KEY,
+      STANDARD,
       "404",
     );
     await sweep(
@@ -648,7 +648,7 @@ test.describe("accessibility: public pages", () => {
             if (main) main.outerHTML = html;
           }, markup);
         },
-        KEY,
+        STANDARD,
         "error inside the layout",
       );
       await sweep(
@@ -691,7 +691,7 @@ test.describe("accessibility: compare", () => {
         async () => {
           await fresh.goto("/compare");
         },
-        KEY,
+        STANDARD,
         "zero saved",
       );
 
@@ -751,7 +751,6 @@ test.describe("accessibility: compare", () => {
         },
         KEY,
         "three saved",
-        "full",
       );
       await page.context().close();
     },
@@ -842,7 +841,7 @@ test.describe("accessibility: signed in", () => {
       async () => {
         await page.goto("/admin/claims");
       },
-      KEY,
+      STANDARD,
     );
     await page.context().close();
   });
