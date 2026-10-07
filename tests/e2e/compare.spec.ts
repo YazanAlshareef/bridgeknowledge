@@ -194,7 +194,20 @@ test.describe("compare layouts", () => {
       }
       // One row per fact, and each school's header carries its city tile.
       await expect(table.getByRole("rowheader")).toHaveCount(8);
-      await expect(table.getByRole("img")).toHaveCount(2);
+      // The picture is decorative inside a header (the column is named by the
+      // school alone, W9), so it is not in the accessibility tree.
+      await expect(table.locator("[data-band]")).toHaveCount(2);
+      await expect(table.getByRole("img")).toHaveCount(0);
+      const headerName = await table
+        .getByRole("columnheader")
+        .nth(1)
+        .evaluate((el) => {
+          const by = el.getAttribute("aria-labelledby");
+          return by
+            ? (document.getElementById(by)?.textContent ?? "").trim()
+            : "";
+        });
+      expect(names, `a school's name heads its column`).toContain(headerName);
 
       const sticky = await table
         .getByRole("rowheader")
