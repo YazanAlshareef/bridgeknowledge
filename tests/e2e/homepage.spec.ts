@@ -837,7 +837,9 @@ test.describe("public homepage", () => {
     // The 90px reflow of the display headline moved the search form under the
     // thumb: 0.12 CLS at 320px. Metric-matched fallbacks keep it small.
     //
-    // The swap is measured between two states the test controls: the webfont
+    // This is the LATE-font case (the preloaded Arabic files arriving after the
+    // first paint, as on a slow connection); the normal load is swept over every
+    // phone width in the next test. The swap is measured between two states the test controls: the webfont
     // files are HELD (every request waits), so the page is drawn in the
     // fallback faces, and then RELEASED. That makes the measurement the swap
     // and nothing else, whatever the network does.
@@ -975,6 +977,53 @@ test.describe("public homepage", () => {
       }
     }
   });
+
+  for (const locale of ["en", "ar"] as const) {
+    test(`the hero does not shift at any phone width from 320 to 440px (${locale})`, async ({
+      browser,
+      baseURL,
+    }) => {
+      // Natural load, cold cache, every 2px. The Arabic headline sits close to
+      // a line break at some width for every font size, so a swap from a
+      // fallback face to Plex Sans Arabic moves the search form by a line in a
+      // band a few pixels wide: found at 412 to 424px in the browser review,
+      // where checking only 320 and 390 saw nothing. The Arabic files are
+      // preloaded (layout.tsx), so on a normal load there is no swap to shift.
+      test.setTimeout(240_000);
+      const bad: string[] = [];
+      for (let width = 320; width <= 440; width += 2) {
+        const context = await browser.newContext({
+          viewport: { width, height: 800 },
+        });
+        await context.addCookies([
+          { name: "bk_locale", value: locale, url: baseURL! },
+        ]);
+        const page = await context.newPage();
+        await page.addInitScript(() => {
+          (window as unknown as { __cls: number }).__cls = 0;
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              const shift = entry as PerformanceEntry & {
+                value: number;
+                hadRecentInput: boolean;
+              };
+              if (!shift.hadRecentInput)
+                (window as unknown as { __cls: number }).__cls += shift.value;
+            }
+          }).observe({ type: "layout-shift", buffered: true });
+        });
+        await page.goto("/");
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(300);
+        const cls = await page.evaluate(
+          () => (window as unknown as { __cls: number }).__cls,
+        );
+        if (cls >= 0.05) bad.push(`${width}px: ${cls.toFixed(3)}`);
+        await context.close();
+      }
+      expect(bad, `CLS of 0.05 or more at: ${bad.join(", ")}`).toEqual([]);
+    });
+  }
 
   test("states plainly that the platform is not a government authority", async ({
     page,
