@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { FilterChip } from "@/components/ui/filter-chip";
@@ -315,6 +317,15 @@ describe("toasts", () => {
     const item = source.slice(source.indexOf("function ToastItem"));
     expect(item).not.toContain('aria-live="polite"');
     expect(item).not.toContain('role="status"');
+  });
+});
+
+describe("forced colours", () => {
+  it("a solid button keeps a border when the system removes its fill", () => {
+    expect(render(<Button>Go</Button>)).toContain("forced-colors:border");
+    expect(
+      render(<IconButton icon="x" label="Close" variant="primary" />),
+    ).toContain("forced-colors:border");
   });
 });
 
