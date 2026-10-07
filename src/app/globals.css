@@ -279,6 +279,15 @@
     "IBM Plex Sans", "IBM Plex Sans Arabic", "Plex Sans Fallback",
     "Plex Arabic Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+
+  /*
+   * The device's own Arabic faces, with no webfont: for the one Arabic word on
+   * an English page (the language toggle), so Plex Sans Arabic is not
+   * downloaded for a single label. `font-system-arabic`.
+   */
+  --font-system-arabic:
+    "Segoe UI", "Geeza Pro", "Noto Sans Arabic", "DejaVu Sans", Arial,
+    sans-serif;
 }
 
 /*

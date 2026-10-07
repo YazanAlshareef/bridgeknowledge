@@ -54,10 +54,14 @@ export function LocaleToggle({
         // visible word, which is what voice-control users say to click it.
         title={copy.switchLanguageAria}
         className={
+          // On an English page the word is Arabic. It is drawn in the device's
+          // own Arabic face rather than the Plex Arabic webfont: one word is not
+          // worth a 45 KB download on every English page.
+          (target === "ar" ? "font-system-arabic " : "") +
           (onBand
             ? "border-band-line text-band-ink hover:bg-band-line"
             : "border-line-strong text-ink hover:bg-surface-sunken") +
-          " rounded-control ease-standard inline-flex min-h-9 items-center border px-3 text-sm font-medium transition-colors duration-120 pointer-coarse:min-h-11"
+          " rounded-control ease-standard inline-flex min-h-11 items-center border px-3 text-sm font-medium transition-colors duration-120"
         }
       >
         {copy.switchLanguage}

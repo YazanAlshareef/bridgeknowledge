@@ -260,10 +260,7 @@ export function SiteHeaderView({
               </Menu>
             ) : (
               <>
-                <Link
-                  href="/login"
-                  className={buttonClassName("ghost", undefined, "sm")}
-                >
+                <Link href="/login" className={buttonClassName("ghost")}>
                   {copy.signIn}
                 </Link>
                 <HeaderCta>{copy.createAccount}</HeaderCta>

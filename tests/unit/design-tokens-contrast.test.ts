@@ -118,6 +118,11 @@ const NON_TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["--bk-accent", "--bk-surface"],
   ["--bk-accent", "--bk-surface-sunken"],
   ["--bk-accent", "--bk-accent-subtle"],
+  // ...and on the status fills an alert or a notice is drawn on, which can
+  // hold a link or a button (W9: every surface a control can sit on).
+  ["--bk-accent", "--bk-success-subtle"],
+  ["--bk-accent", "--bk-warning-subtle"],
+  ["--bk-accent", "--bk-danger-subtle"],
   // Focus ring on an ink band: accent on band is only 2.7:1 in light mode,
   // which is why the band has its own focus colour.
   ["--bk-band-accent", "--bk-band"],
