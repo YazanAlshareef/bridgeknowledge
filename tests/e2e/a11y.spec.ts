@@ -168,7 +168,16 @@ async function measureIncomplete(
   const nodes = results.incomplete
     .filter((rule) => rule.id === "color-contrast")
     .flatMap((rule) => rule.nodes)
-    .slice(0, 60);
+    // One of each kind (a card repeated twenty times is one kind), at most 20.
+    .filter(
+      (node, index, all) =>
+        all.findIndex(
+          (other) =>
+            other.target.join(" ").replace(/:nth-child\(\d+\)/g, "") ===
+            node.target.join(" ").replace(/:nth-child\(\d+\)/g, ""),
+        ) === index,
+    )
+    .slice(0, 20);
   if (nodes.length === 0) return [];
   const out: string[] = [];
   for (const node of nodes) {
