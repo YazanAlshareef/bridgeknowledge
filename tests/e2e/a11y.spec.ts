@@ -269,7 +269,7 @@ function localised(
   body: (fixtures: Fixtures) => Promise<void>,
 ): void {
   for (const locale of LOCALES) {
-    localised(`${name} [${locale}]`, async ({ page, browser, baseURL }) => {
+    test(`${name} [${locale}]`, async ({ page, browser, baseURL }) => {
       activeLocale = locale;
       try {
         await body({ page, browser, baseURL });
