@@ -11,13 +11,6 @@ import { publicEnv } from "@/lib/env";
 import { direction } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-500.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
-import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
-import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
-
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -35,7 +28,7 @@ export const metadata: Metadata = {
 
 /**
  * The Arabic webfont files, as the build serves them (content-hashed, the same
- * URLs `@fontsource`'s CSS above points at, so a preload is used and not
+ * URLs `globals.css`'s @font-face rules point at, so a preload is used and not
  * fetched twice). Arabic pages ask for them before anything else (see below).
  */
 // Written out, one literal each: the bundler turns `new URL(literal, import.meta.url)`

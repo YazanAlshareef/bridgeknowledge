@@ -31,6 +31,67 @@
  * build rather than letting an unreadable pair ship.
  */
 /*
+ * The webfonts (D-0030, D-0035): IBM Plex Sans (Latin) and IBM Plex Sans Arabic at
+ * 400, 500 and 600, from the `@fontsource` files. Declared here, not imported as
+ * fontsource's CSS, for one reason: `font-display: optional`. A face that has not
+ * arrived within the browser's short block period is NOT swapped in later; the
+ * page keeps the metric-matched fallback below for its whole life and the file is
+ * kept for the next page. With `swap` the late arrival re-broke headlines into
+ * different lines (layout shift of 0.2 on a throttled phone at some widths,
+ * whatever the fallback's metrics), and no metric fits every device's Arabic
+ * system face. The Latin and Arabic files are preloaded (layout.tsx), so on a
+ * normal connection they arrive in time and are used from the first paint.
+ */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 400;
+  src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 500;
+  src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 600;
+  src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 400;
+  src: url("../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 500;
+  src: url("../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 600;
+  src: url("../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2")
+    format("woff2");
+}
+
+/*
  * Metric-matched fallbacks for the two webfonts (D-0030), so the page does not
  * reflow when they swap in. Plex is 2 to 6 percent narrower than the system
  * face it replaces and has taller ascent and descent; at the hero's display
@@ -277,8 +338,8 @@
   --text-eyebrow--letter-spacing: 0.08em;
 
   /*
-   * IBM Plex Sans with IBM Plex Sans Arabic, self-hosted through @fontsource
-   * (imported in layout.tsx; font-display: swap) — D-0030. Deliberately NOT a
+   * IBM Plex Sans with IBM Plex Sans Arabic, self-hosted from the @fontsource files
+   * (declared above; font-display: optional) — D-0030. Deliberately NOT a
    * network font: the build must not depend on a fetch. The system faces after
    * them are the fallback while the files load, and carry Arabic if they fail.
    */
