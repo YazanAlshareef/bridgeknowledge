@@ -114,12 +114,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           : {}),
       },
     };
-  } catch (caught) {
-    // An unknown slug is the same 404 here as in the page: Next then answers
-    // with the not-found view in the first response (with only the page's
-    // notFound() it answered 404 with an empty shell and drew the view by
-    // script). Anything else must not throw on the way.
-    if (caught instanceof AppError && caught.code === "not_found") notFound();
+  } catch {
+    // The page itself renders the 404; metadata must not throw on the way.
     return { title: copy.notFound };
   }
 }
