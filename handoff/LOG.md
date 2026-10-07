@@ -108,3 +108,19 @@ results, decisions, errors, fixes, commit, next step.
 - **Tests:** CI e2e on `232fc01` passed (about 14 minutes).
 - **Decisions:** none new.
 - **Next step:** `HANDOFF.md` section 6, items 4 and 5.
+
+## 2026-10-07 07:10 ACDT: W10 built, reviewed, fixed
+
+- **Agent:** Lead Agent.
+- **Actions:** W10 worker killed once by a spend-limit error (HTTP 429), resumed after
+  the reset. It pushed `81e2cec` (two fixes, docs brought true). Opened PR #25.
+  Sent the owner summary to the user. Fresh browser review (findings, not approval):
+  I1 `safeAssetUrl` let through `/\t//evil.test/x.jpg` and credentialed URLs, and
+  Chromium requested the foreign host; I2 PROJECT_STATE said agents cannot apply;
+  8 minors. Worker fixed in `32662e7`. Dispatched a scoped re-review of that commit.
+- **Tests:** worker local on `32662e7`: 1331 unit, 370 integration, 419 e2e, format
+  clean. CI on `32662e7` pending at this entry.
+- **Errors:** worker had deleted four `public/seed/placeholder-*.svg` files; two
+  tests quote their paths as data. Restored.
+- **Decisions:** none new.
+- **Next step:** `HANDOFF.md` section 6, item 2 and 3.

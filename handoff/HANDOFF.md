@@ -135,10 +135,10 @@ State as of 2026-10-07 22:45 ACDT. Re-verify before acting.
 | W7c  | #21 | `4773c15` | Legacy token aliases removed (D-0032)              |
 | W8   | #22 | `6df05e9` | Motion pass, View Transitions (D-0033, D-0034)     |
 
-**In progress.** W10 final QA and docs: worker subagent on branch `claude/w10-qa-docs`
-(worktree `/home/user/bk-w10`, database `bk_w10`, port 3491), dispatched
-23:12 ACDT from `briefs/W10-final-qa.md`. No PR yet. W9 (PR #23) is done: merged as
-`7084d82`; its e2e failed once on a test timeout and was fixed in `232fc01`.
+**In progress.** W10 final QA and docs, PR #25, branch `claude/w10-qa-docs`
+(worktree `/home/user/bk-w10`). Head `32662e7` after a fresh review's fixes; CI and a
+scoped re-review of that commit were pending at 07:10 ACDT. W9 (PR #23) is done:
+merged as `7084d82`.
 
 **Broken or stale (verified from the repo).**
 
@@ -180,28 +180,24 @@ them when convenient.
 
 ## 6. NEXT ACTIONS
 
-1. **Collect W10.** A worker subagent is running on `claude/w10-qa-docs`
-   (`/home/user/bk-w10`). Its report arrives as a notification and lands in the
-   session scratchpad (`w10/task-1-report.md`, `w10/owner-summary.md`). If the
-   worker is gone (agent ids are session-local), read
-   `git log origin/claude/w10-qa-docs`, `git -C /home/user/bk-w10 status`, and resume
-   from `briefs/W10-final-qa.md` with a new worker. Resume a killed worker with
-   `SendMessage` when its id still exists.
-2. **Review W10.** Fresh `rtl-a11y-reviewer` in a real browser on the actual diff;
-   `authz-reviewer` too if any file under `src/server/` or `src/app/api/` changed.
-   Fix pass through the same worker.
-3. **Ship W10.** Open the PR (body ends with the two attribution lines your session
-   gives), subscribe, wait for green CI on the current head (End-to-end takes 13 to
-   16 minutes), merge with `mcp__github__merge_pull_request` (method `merge`,
-   `expectedHeadSha` = full SHA), unsubscribe, then
-   `git fetch origin && git merge --ff-only origin/main` (else `git merge origin/main`)
-   on `claude/quirky-wozniak-9a5b76`. Remove worktrees
-   (`git worktree remove --force /home/user/bk-w10`, same for `/home/user/bk-w9`).
-4. **Close out.** Send the user the W10 owner summary with the file-sending tool.
-   Confirm `docs/AI_HANDOFF.md`, `PROJECT_STATE.md` and `TASKS.md` carry W7a to W10.
-   Refresh section 5 of this file, `CHECKPOINT.md`, `LOG.md`.
-5. **Ask the user** (only these): native Arabic read, Neon connector scope,
-   NotebookLM install and sign-in.
+1. **Check PR #25** on its current head (was `32662e7`):
+   `gh api repos/YazanAlshareef/bridgeknowledge/commits/<full-sha>/check-runs --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion)"'`
+   and `gh api repos/YazanAlshareef/bridgeknowledge/pulls/25 --jq '"\(.state) \(.mergeable) \(.mergeable_state)"'`.
+   Red e2e: read the log (`mcp__github__get_job_logs`), fix on the branch, never skip a
+   test. A second slow axe timeout is possible (see CHECKPOINT risk).
+2. **Re-review.** The fix commit changed a security-relevant helper
+   (`safeAssetUrl` in `src/components/discovery/school-sections.ts`). A fresh scoped
+   review of that commit was dispatched; read its findings and fix any Critical or
+   Important one test-first before merging.
+3. **Merge PR #25** with `mcp__github__merge_pull_request` (method `merge`,
+   `expectedHeadSha` = full SHA read just now). Unsubscribe. On
+   `claude/quirky-wozniak-9a5b76`: `git fetch origin && git merge origin/main`.
+   `git worktree remove --force /home/user/bk-w10`.
+4. **Close out.** Refresh section 5, `CHECKPOINT.md`, `LOG.md`; post a RELEASE for W10
+   in `AGENT_COMMS.md`. The redesign (W0 to W10) is then complete.
+5. **Ask the user** (only these): native Arabic read; Neon connector scope; NotebookLM
+   install and sign-in; two product rules (lock withdrawn or rejected applications;
+   anonymous compare). The owner summary (sent to the user) has the detail.
 
 ## 7. DECISIONS AND DEAD ENDS
 
@@ -255,21 +251,17 @@ each is **UNVERIFIED** as current:
 
 ## 9. EXACT CONTINUATION POINT
 
-Superseded by `CHECKPOINT.md`, which is rewritten on every step. At the last refresh
-(see its timestamp):
+Superseded by `CHECKPOINT.md`. At the last refresh (07:10 ACDT):
 
-- **What was happening.** W9 merged (PR #23, `7084d82`). W10 worker dispatched on
-  `claude/w10-qa-docs`; waiting for its report.
-- **Last completed.** Merged `origin/main` into the working branch; created the W10
-  worktree; dispatched the worker; told the W9 worker to stop.
-- **Last command and result.** `mcp__github__merge_pull_request` for #23 returned
-  `merged: true`, sha `7084d82a4ec614d32c1b6ee9c3762b14b707655d`.
+- **What was happening.** PR #25 (W10) waiting on CI for `32662e7` and a scoped
+  re-review of the photo-address fix.
+- **Last completed.** Review fixes pushed by the W10 worker; re-review dispatched.
+- **Last command and result.** `gh api .../commits/32662e7.../check-runs`: Secret
+  hygiene and Vercel green, the three test jobs in progress.
 - **Next.** NEXT ACTIONS item 1.
-- **Files being changed.** None by the Lead. The W10 worker edits docs and small
-  fixes in `/home/user/bk-w10`.
-- **Risks.** (a) A usage limit can kill the worker. (b) W10 touches the same docs
-  the Lead might update; the Lead only edits `handoff/`. (c) End-to-end on CI is
-  13 to 16 minutes and one a11y test already timed out once.
+- **Files being changed.** None by the Lead.
+- **Risks.** Slow axe test on CI; an unguarded image or link sink the re-review may
+  find; a usage limit killing a worker (resume via `SendMessage`).
 
 ## 10. STARTER PROMPT FOR A NEW PERSISTENT SESSION (Agent B)
 
