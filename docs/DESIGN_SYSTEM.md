@@ -305,10 +305,11 @@ raise a toast) waits for it. A dialog that its caller unmounts to close
 **One primary action per screen.** On `/` the header's "Create account" is
 outlined, because the hero's Search is the page's solid cobalt action
 (`HeaderCta`). On a phone the display headline starts at 2.25rem, so the search
-button is inside a 390x844 first viewport. In Arabic it starts at 2.3125rem
-(`html[lang="ar"] .text-display`), because at 2.25rem the fallback face and Plex
-Sans Arabic broke the title into different numbers of lines at 390px and the
-search form moved 40px when the font swapped in; `homepage.spec.ts` measures it.
+button is inside a 390x844 first viewport. In Arabic it starts at 2.4375rem
+(`html[lang="ar"] .text-display`), because the Arabic title sits near a line break at some phone
+width for every size, the fallback face and Plex Sans Arabic then break it
+differently, and the search form moves a line when the font swaps in; 2.4375rem
+puts that width at 414 to 422px and keeps the 320 to 412px phones clear.
 
 ## Icons
 

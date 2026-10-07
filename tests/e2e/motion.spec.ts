@@ -271,7 +271,10 @@ test.describe("with motion", () => {
       .getByRole("link", { name: /Remove filter/ })
       .first()
       .click({ modifiers: ["ControlOrMeta"] });
-    await (await popup).close();
+    const opened = await popup;
+    // The browser handled the click: the new tab goes to the chip's address.
+    await opened.waitForURL(/\/schools$/);
+    await opened.close();
     // This page did not navigate and no transition ran.
     await expect(page).toHaveURL(/country=au/);
     expect(await transitionsStarted(page)).toEqual([]);
@@ -347,8 +350,10 @@ test.describe("with motion", () => {
       .first()
       .click({ modifiers: ["ControlOrMeta"] });
     const opened = await popup;
-    await opened.waitForLoadState();
-    expect(opened.url()).toMatch(/\/schools\/[a-z0-9-]+$/);
+    // A new tab starts at about:blank and navigates afterwards; reading its
+    // address (or waiting for "load", which about:blank satisfies) straight
+    // away races that navigation.
+    await opened.waitForURL(/\/schools\/[a-z0-9-]+$/);
     await expect(page).toHaveURL(/\/schools$/);
     expect(await transitionsStarted(page)).toEqual([]);
     await page.context().close();
