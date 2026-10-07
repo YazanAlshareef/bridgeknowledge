@@ -63,8 +63,9 @@ supersedes the Better Auth choice in D-0011).
   database leak does not yield usable sessions. Each session can be revoked
   (`signOut`, `signOutEverywhere`) and expires after 30 days.
 - The cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
-- `AuthService.actorFromToken()` is the only place a request becomes an
-  `Actor`.
+- `AuthService.actorFromTokens()` is the only place a request becomes an
+  `Actor` (the cookie is tried first, then the bearer token, D-0029; it calls
+  `actorFromToken` for each).
 - `admin` cannot be registered publicly.
 - A native app gets the same session token from `POST /api/v1/auth/token`
   (sent with `Cache-Control: no-store`) and sends it as

@@ -1,9 +1,11 @@
 # Design system
 
-Last reviewed: 2026-09-30
+Last reviewed: 2026-10-07 (W10)
 
-**Status: a decided direction, "Ink & Paper".** D-0030 (`docs/DECISIONS.md`)
-records the palette, typeface and reasoning. The typed source of every value is
+**Status: a decided direction, built and shipped: "Ink & Paper".** D-0030
+(`docs/DECISIONS.md`) records the palette, typeface and reasoning; D-0031 to
+D-0033 the dark surfaces and token cleanup, D-0034 the motion rules and D-0035
+the accessibility and performance rules. The typed source of every value is
 `src/design/tokens.ts`; `src/app/globals.css` mirrors it, and
 `tests/unit/design-tokens-sync.test.ts` fails the build if they differ. Nothing
 here is locked — change the tokens, propose new values, do not work around
@@ -172,8 +174,11 @@ muddy results.
 
 ### Spacing
 
-`--bk-space-1` through `--bk-space-12` (0.25rem to 3rem). Keep layout on these
-steps rather than inventing intermediate values.
+`--bk-space-1`, `-2`, `-3`, `-4`, `-6`, `-8` and `-12` (seven steps, 0.25rem to
+3rem) are declared in `globals.css` and mirror Tailwind's own spacing scale (`p-4` is 1rem, the same
+as `--bk-space-4`). Components use Tailwind's spacing utilities, so the
+properties themselves are read nowhere today (listed as debt in `docs/TASKS.md`).
+Stay on the scale's steps rather than inventing intermediate values.
 
 ### Radius
 
@@ -316,16 +321,19 @@ sweeps 320 to 440px every 2px for the normal load.
 
 ## Icons
 
-**No icon library is installed yet.** The two directional glyphs in use today
-(`←` `→`, mirrored with `rtl:rotate-180` for back/next affordances) are plain
-text, not SVG — there has been no icon need beyond that. Per the
-`bridge-design` skill: **no emoji as icons** (they render inconsistently
-across platforms and are read aloud by their Unicode name). When a real icon
-is needed, use inline SVG or a small self-hosted set with real stroke-width
-consistency, sized off the type scale, coloured with `currentColor` so it
-inherits `text-ink` / `text-accent` / etc. rather than a hard-coded fill.
-Non-directional icons (a clock, a magnifier, a checkmark) never mirror in
-RTL; directional ones always do.
+A local set, no dependency: `Icon` (`src/components/ui/icon.tsx`) draws the
+paths in `icon-paths.ts`, 27 of them, traced from Lucide (ISC licence, credited
+in `THIRD_PARTY_NOTICES.md`): search, x, check, plus, minus, the four chevrons,
+two arrows, external-link, heart, sliders-horizontal, map-pin, calendar, clock,
+book-open, graduation-cap, bed-double, user, menu, languages, message-square,
+info, alert-triangle and loader. 1.5px stroke on a 24 grid, `currentColor`, so
+an icon inherits `text-ink`, `text-accent` or a band's colour in both themes.
+Only the directional ones (`DIRECTIONAL`: chevrons and arrows) mirror in RTL,
+through the `bk-mirror` class; everything else (a clock, a magnifier, a tick)
+never mirrors. **No emoji as icons** (they render differently per platform and
+are read aloud by their Unicode name). To add one, add its path to
+`icon-paths.ts` and, if it points, to `DIRECTIONAL`, and show it on
+`/dev/design-system`.
 
 ## Components
 
@@ -423,6 +431,8 @@ Rules that hold across them:
   that combine.
 - **Sheet** rules its title off with a hairline, so content scrolled under the
   title does not read as part of it.
+- **Menu** opens toward the edge with room: `menu-edge.ts` flips it only when
+  the other edge fits better and re-measures on resize.
 - **Tabs** are the WAI-ARIA tabs pattern with a roving tabindex. In RTL
   ArrowLeft moves to the next tab. **AnchorTabs** are links, not ARIA tabs.
 - **Directional icons** (`chevron-left/right`, `arrow-left/right`) mirror in
@@ -466,6 +476,9 @@ Rules that hold across them:
   unread messages, with a spoken "New messages". "How it works" (`/how-it-works`, W7a) follows
   Find a school in the desktop nav, the phone menu and the footer's Discover
   column.
+- `HeaderCta` — client only to read the path: the header's "Create account" is
+  outlined on `/` (the hero's Search is the page's one solid action) and solid
+  elsewhere. Still a server-rendered link from the first paint.
 - `MobileNav` — client. A native `<details>` (works with JavaScript off) whose
   panel is fixed under the header and fills the screen, with 48px rows. Adds
   Escape, close on navigation, close on tabbing out, close on resize to
@@ -546,7 +559,9 @@ an ink band (`cn` does not resolve class conflicts, so a band colour cannot be
 passed as a `className` override). Sections carry no `scroll-mt`: the page's
 `scroll-padding-top` already clears the header and strip, and a margin would
 stack with it. `AnchorTabsSpy` marks the last section whose top has passed the
-line under the strip, and the last section at the bottom of the page.
+line under the strip, and the last section at the bottom of the page; it keeps
+the current tab inside a strip that scrolls sideways on a phone, and returns the
+strip to its start when no tab is current (W10).
 
 A course's page (W6, `/schools/[slug]/courses/[courseSlug]`) is built from:
 `CourseDetailHeader` (an ink band: breadcrumb through country, city and school,
@@ -602,6 +617,11 @@ is only drawn when one is chosen. With no valid weeks it says what to enter
 instead of a figure. Error messages come from `applicationErrorMessage`, by code,
 in the page's language (it never prints the server's English on an Arabic page,
 and for a rejected duration in Arabic names the course's allowed weeks).
+
+`src/components/family/FamilyLinks`, `agents/AgentLinks` and
+`admin/ClaimDecision` are the dashboard's family and agency link rows and the
+administrator's claim decision (a `Dialog` that names the school and the
+claimant). `FamilyLinks` and `AgentLinks` share `links/consent-ui.tsx`.
 
 `src/components/auth/` — `AuthForm` (shared shape for register/login; never
 sees a session token, since the server sets an httpOnly cookie), `AuthShell`
@@ -720,6 +740,13 @@ and a polite `role="status"` line, always in the page, says "Message sent."
 
 Still to build, when a real screen needs one: a data table.
 
+**Photographs, when they exist.** A school's cover and gallery are drawn from
+`school_images` and `schools.cover_image_url` as plain `<img>` elements in a
+fixed-ratio box, and only from an address `safeAssetUrl` accepts (`http(s)` without
+credentials, or a path on this site; never `data:`, `javascript:`, `//host`, or
+an address with a control character or a space in it), in the card, the
+gallery and the `og:image`. Until then a `CityCard` stands in.
+
 ## Accessibility — requirements, not aspirations
 
 - **Focus is always visible.** `globals.css` sets a `:focus-visible` outline
@@ -775,18 +802,29 @@ before merge — see the verification section of recent commits for the method
 
 Arabic is a first-class requirement, not a translation pass.
 
-- `<html dir>` is currently hard-coded to `ltr` and must become dynamic.
+- `<html lang dir>` is set from the visitor's `bk_locale` cookie in
+  `src/app/layout.tsx` (D-0019); a page's own `<main lang dir>` is only used by
+  a page that is not yet translated (none is today). Every shipped page has
+  English and Arabic copy, in a typed `Record<Locale, ...>`.
 - Use logical CSS properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`,
-  `text-end`) rather than left/right, so layouts mirror correctly.
-- Directional icons/glyphs need mirroring in RTL (`rtl:rotate-180`).
-- Numbers, dates and currency need locale-aware formatting — see
-  `src/lib/format-money.ts` and `src/lib/locale.ts`.
+  `text-end`, `start-*`, `end-*`) rather than left/right, so layouts mirror
+  correctly. A unit test scans the redesigned pages for physical ones, and a
+  W10 search of `src/` found none.
+- Directional icons mirror; nothing else does (see Icons). Movement uses
+  `--bk-flip`, not the `rtl:` variant (see Motion).
+- Numbers, dates and currency go through `Intl` and `arabicCount`: see
+  `src/lib/format-money.ts`, `src/lib/locale.ts`, `src/lib/arabic-count.ts`.
+  Number fields accept Arabic-Indic digits (`src/lib/numerals.ts`).
+- Text a school or a user wrote is isolated in `<bdi>`, so a full stop or a
+  Latin name does not jump to the wrong end of an Arabic line.
 - **Never give a card a fixed height.** The same sentence commonly runs wider
   in Arabic than in English; a height tuned to English truncates or overflows
   in RTL.
-
-**Dynamic `dir` is not yet implemented.** Writing new components with logical
-properties now costs nothing and avoids a painful retrofit.
+- Arabic pages scale the root to 106.25% (Plex Sans Arabic sets smaller), and
+  the Arabic display headline has its own step (see "One primary action per
+  screen").
+- No string here has been read by a native speaker yet; the list is in
+  `docs/TASKS.md` ("W10: final QA").
 
 ## Money
 

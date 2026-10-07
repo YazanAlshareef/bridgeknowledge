@@ -66,8 +66,9 @@ Add the `--bk-*` property under `:root`, give it a real dark-theme value under
 `prefers-color-scheme: dark`, and expose it in `@theme inline`. Deriving the
 dark value by inverting the light one produces muddy greys; pick it.
 
-Spacing lives on `--bk-space-1` through `--bk-space-12`. Stay on those steps
-rather than inventing intermediate values, so rhythm survives a redesign.
+Spacing follows Tailwind's scale (`--bk-space-1`, `-2`, `-3`, `-4`, `-6`, `-8`
+and `-12` mirror seven of its steps). Stay on the scale's steps rather than
+inventing intermediate values, so rhythm survives a redesign.
 
 ## 2. The Tailwind v4 radius trap
 
@@ -131,9 +132,9 @@ currency code via `Intl.NumberFormat`; do not hard-code `/ 100`.
 ## 4. Arabic and RTL
 
 Arabic is a first-class requirement for a GCC audience, not a translation pass
-bolted on later. `<html dir>` is currently hard-coded to `ltr` and will become
-dynamic. Writing components correctly now costs nothing; retrofitting costs
-weeks.
+bolted on later. `<html lang dir>` is set from the visitor's `bk_locale` cookie
+(D-0019) and every shipped page has English and Arabic copy, so a component that
+hard-codes left or right is already wrong in production.
 
 **Use logical properties. Never hard-code left or right.**
 
@@ -348,6 +349,9 @@ aesthetic assumption. The values live in `src/design/tokens.ts`.
 - **Imagery.** No stock photography. Until real photos exist, use generated,
   labelled "city cards". When photographs arrive: natural light, real
   students, no posed stock, 3:2, no text inside the image.
+  An address a school supplies reaches `<img src>`, a link or `og:image` only
+  through `safeAssetUrl` (`http(s)` without credentials or a local path; never `data:`,
+  `javascript:`, `//host`, or an address with a control character or a space).
 
 ## 8. Before you call a UI change done
 

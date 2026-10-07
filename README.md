@@ -4,11 +4,13 @@ A platform for people in the GCC who want to study English at English language
 colleges and language schools — covering the whole journey, from first search
 to first day of class, not just a school listing.
 
-> **Status: working core, pre-launch.** Search and filter schools, save and
-> compare, register, apply, message the school, and track a nine-stage
-> journey, in English and (for the public pages) Arabic. Not yet in production
-> use: notifications, guardianship links, document upload and verification of
-> school accounts are still to come. See
+> **Status: working core, redesigned, pre-launch.** Search and filter schools
+> (or answer four questions), open a school and a course, see a live quote, save
+> and compare, register, apply, message the school, and track a nine-stage
+> journey, in English and Arabic (right to left) on every page; parents and
+> agents link to a student who accepts. Not yet in production use: the catalogue
+> is invented demo data, and notifications, document upload and automatic
+> verification of school accounts are still to come. See
 > [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) for an honest account and
 > [`docs/TASKS.md`](docs/TASKS.md) for what is next.
 
@@ -46,31 +48,34 @@ Check it is wired up:
 
 ```bash
 curl http://localhost:3000/api/v1/health
-# {"data":{"status":"ok","checks":{"database":{"status":"ok","latencyMs":2}}}}
+# {"data":{"status":"ok","checks":{"database":{"status":"ok","latencyMs":2},"migrations":{"status":"ok","applied":9,"expected":9}}}}
 ```
 
 ## Commands
 
-| Command                     | Purpose                                                                     |
-| --------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                  | Development server                                                          |
-| `pnpm build` / `pnpm start` | Production build and serve                                                  |
-| **`pnpm verify`**           | **format + lint + typecheck + unit tests + build.** Run before every commit |
-| **`pnpm verify:all`**       | **`verify` plus integration tests.** Run before every push                  |
-| `pnpm test`                 | Unit tests (no database needed)                                             |
-| `pnpm test:integration`     | Integration tests (needs Postgres)                                          |
-| `pnpm test:e2e`             | Browser tests against the production build                                  |
-| `pnpm lint` / `pnpm format` | Lint / format                                                               |
-| `pnpm typecheck`            | `tsc --noEmit`                                                              |
-| `pnpm db:generate`          | Schema change → SQL migration (commit the result)                           |
-| `pnpm db:migrate`           | Apply migrations                                                            |
-| `pnpm db:seed`              | Load catalogue data (idempotent)                                            |
-| `pnpm db:studio`            | Browse the database                                                         |
+| Command                      | Purpose                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                   | Development server                                                          |
+| `pnpm build` / `pnpm start`  | Production build and serve                                                  |
+| **`pnpm verify`**            | **format + lint + typecheck + unit tests + build.** Run before every commit |
+| **`pnpm verify:all`**        | **`verify` plus integration tests.** Run before every push                  |
+| `pnpm test`                  | Unit tests (no database needed)                                             |
+| `pnpm test:integration`      | Integration tests (needs Postgres)                                          |
+| `pnpm test:e2e`              | Browser tests against the production build (13 to 16 minutes; needs a DB)   |
+| `pnpm admin:promote <email>` | Make an account an administrator (never possible through the site)          |
+| `pnpm lint` / `pnpm format`  | Lint / format                                                               |
+| `pnpm typecheck`             | `tsc --noEmit`                                                              |
+| `pnpm db:generate`           | Schema change → SQL migration (commit the result)                           |
+| `pnpm db:migrate`            | Apply migrations                                                            |
+| `pnpm db:seed`               | Load catalogue data (idempotent)                                            |
+| `pnpm db:studio`             | Browse the database                                                         |
 
 `pnpm verify` needs no database, so it never exercises `src/server/services/`,
-where every price, filter and access rule lives. `pnpm verify:all` does. If you
-changed anything under `src/app/`, run `pnpm test:e2e` as well; CI runs it
-separately after you push.
+where every price, filter and access rule lives. `pnpm verify:all` does, and it
+needs a migrated database (`pnpm db:migrate` first). If you changed anything under
+`src/app/` or `src/components/`, run `pnpm test:e2e` as well; CI runs it
+separately after you push. The Chromium that Playwright wants may not be the one
+installed: `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium pnpm test:e2e`.
 
 ## Deploying (Vercel)
 
@@ -115,7 +120,10 @@ Also in `.claude/`:
 
 - Hooks: Prettier runs on every file Claude edits; edits to committed
   migrations (`drizzle/NNNN_*.sql`, `drizzle/meta/`) are refused.
-- Skills: `/pr-gate` (the section 13 merge gate as steps) and
+- Hooks also include a session-start hook that starts the local Postgres and
+  creates the dev database in a cloud session.
+- Skills: `bridge-design` (the design and UI-copy standard: tokens, RTL, money,
+  compliance wording), `/pr-gate` (the section 13 merge gate as steps) and
   `/new-migration` (schema change to tested migration).
 - Agents: `authz-reviewer` (access control) and `rtl-a11y-reviewer`
   (Arabic/RTL, accessibility, copy, checked in a browser).
@@ -161,7 +169,7 @@ mobile. The boundary is enforced by ESLint and fails CI — see
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)   | System design                                            |
 | [`docs/DATABASE.md`](docs/DATABASE.md)           | Entities, constraints, migrations                        |
 | [`docs/SECURITY.md`](docs/SECURITY.md)           | Security posture and open risk                           |
-| [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Tokens, components, accessibility                        |
+| [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Tokens, components, motion, accessibility, RTL           |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md)         | Decisions with rationale                                 |
 | [`docs/TASKS.md`](docs/TASKS.md)                 | Backlog                                                  |
 | [`docs/TESTING.md`](docs/TESTING.md)             | Test strategy and results                                |

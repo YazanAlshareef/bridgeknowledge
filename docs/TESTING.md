@@ -1,20 +1,28 @@
 # Testing
 
-Last reviewed: 2026-09-23
+Last reviewed: 2026-10-07 (W10)
 
 ## Current results
 
-All figures below were produced by running the suites, not estimated.
+Produced by running the suites on the W10 branch (`claude/w10-qa-docs`), not
+estimated. The counts move with every change; the commands are the truth.
 
-| Suite            | Command                 | Result                                                   |
-| ---------------- | ----------------------- | -------------------------------------------------------- |
-| Unit             | `pnpm test`             | **39 passed**, 3 files                                   |
-| Integration      | `pnpm test:integration` | **8 passed**, against real Postgres 16                   |
-| End-to-end       | `pnpm test:e2e`         | **3 passed**, real Chromium against the production build |
-| Typecheck        | `pnpm typecheck`        | clean                                                    |
-| Lint             | `pnpm lint`             | clean                                                    |
-| Format           | `pnpm format:check`     | clean                                                    |
-| Production build | `pnpm build`            | succeeds                                                 |
+| Suite            | Command                 | Result                                              |
+| ---------------- | ----------------------- | --------------------------------------------------- |
+| Unit             | `pnpm test`             | **1331 passed** (48 files)                          |
+| Integration      | `pnpm test:integration` | **370 passed** (25 files), real Postgres 16         |
+| End-to-end       | `pnpm test:e2e`         | **419 passed**, real Chromium, the production build |
+| Typecheck        | `pnpm typecheck`        | clean                                               |
+| Lint             | `pnpm lint`             | clean                                               |
+| Format           | `pnpm format:check`     | clean                                               |
+| Production build | `pnpm build`            | succeeds                                            |
+
+`pnpm verify` is format, lint, typecheck, unit and build, with no database;
+`pnpm verify:all` adds the integration suite and is what to run before pushing.
+**`pnpm verify:all` needs a migrated database**: run `pnpm db:migrate` (and
+`pnpm db:seed`) against `DATABASE_URL` first, or every integration file fails on
+a missing table. `pnpm test:e2e` is separate and takes about 13 to 16 minutes;
+run it whenever anything under `src/app/` or `src/components/` changed.
 
 ## Philosophy
 
@@ -30,109 +38,105 @@ Two rules this codebase actually follows:
    here assert that someone is _denied_. An authorisation layer that allows the
    right people but also allows the wrong ones passes every happy-path test.
 
-## Unit tests — `tests/unit/`, Vitest, no database
+## Unit tests: `tests/unit/`, Vitest, no database
 
-`application-status.test.ts` — the application state machine:
+Written test-first where a defect could be pinned down. By area:
 
-- every declared status is covered by the transition map
-- no transition leaves a terminal status
-- review cannot be skipped (`draft -> enrolled` is impossible)
-- the full happy path is walkable
-- a student cannot issue their own offer
-- a school cannot accept an offer on the applicant's behalf
-- an invalid transition is reported before a role problem
+- **Rules and domain:** `application-status`, `authorization`, `quote` (integer
+  arithmetic, every unit, overflow), `journey-progress`, `next-step` (the one
+  next step on the dashboard), `search-filters` (URL to filters and back, major
+  and minor units), `finder-url`, `course-page`, `format-money`, `numerals`,
+  `arabic-count`, `locale`, `env`, `password`, `request-token`, `client-ip`,
+  `http-responses`, `health-report`, `settle`.
+- **Render tests** (`*-render.test.tsx`, server markup with no browser): every
+  primitive and overlay, the school card and page, the course apply card and
+  header, compare, dashboard, application, journey, auth, consent, home, how it
+  works, site shell and motion. They assert accessible names, both languages,
+  the compliance statements (accreditation is "reported by the school"; banned
+  claims are absent), no physical left or right, and that an unsafe photograph
+  address is never loaded.
+- **Design system guards:** `design-tokens-sync` (CSS equals `tokens.ts`),
+  `design-tokens-contrast` (every declared pair, both themes, WCAG AA; the band,
+  focus ring and control border), `design-tokens-parse`,
+  `no-legacy-token-aliases` and `w7a-no-legacy-aliases` (removed token names),
+  `motion-tokens` (no raw duration, easing or `transition-all`),
+  `tailwind-sources`, `mask-reveal`, `view-transition`, `w9-a11y`.
 
-`authorization.test.ts` — the access predicates:
+## Integration tests: `tests/integration/`, needs Postgres
 
-- a student cannot read another student
-- **a parent with no active guardianship cannot read a student** — being a
-  parent is not itself authorisation
-- a school can read an application sent to it but can never edit the
-  applicant's profile
-- a school cannot read an application sent to a different school
-- only the _assigned_ agent can read an application
-- a system actor does not satisfy `requireUser`
-- anonymous callers are refused everywhere
+These prove the database and the services, not only the types: the named
+constraint that rejected a statement, and who may see what.
 
-`env.test.ts` — environment validation:
-
-- a non-Postgres `DATABASE_URL` is rejected
-- a failure names the missing variable **without echoing its value**
-
-## Integration tests — `tests/integration/`, requires Postgres
-
-These prove the _database_ refuses bad data even if application code forgets to
-check — the whole argument for D-0004.
-
-- user email uniqueness is case-insensitive
-- a user cannot be their own guardian
-- a duplicate guardian/student pair is rejected
-- a percentage discount over 100% is rejected
-- a fixed discount with no currency is rejected
-- a validity window ending before it starts is rejected
-- promotion codes are case-insensitive
-- an out-of-range school membership role is rejected
+- **Schema:** `schema-constraints` (email uniqueness, no self-guardianship,
+  discount and window checks, school image checks), `prepare-database` (the
+  deploy step: migrate, seed only a new database, advisory lock),
+  `seed-placeholder-cleanup` (migration 0008), `health`.
+- **Catalogue:** `school-search*` (contract, edge cases, enrichment, ordering,
+  price lines and units), `search-page-contract`, `destinations`,
+  `shortlist-compare`, `school-page-fixture`.
+- **Applications and access:** `application-quote` (the stored figure equals the
+  page's, each unit, KWD and JPY, and the 409 `quote_changed` answer),
+  `application-access`, `application-scope` (the SQL scope equals
+  `canAccessApplication` for fourteen actors at four points in time),
+  `messaging`, `guardianship`, `agent-links`, `school-claims`.
+- **Accounts:** `auth`, `rate-limit`, `preferences`.
 
 Run with a database available:
 
 ```bash
-docker compose up -d
+docker compose up -d        # or any Postgres 15+ at DATABASE_URL
 pnpm db:migrate
+pnpm db:seed
 pnpm test:integration
 ```
 
 Fixtures are cleaned both before and after, so an aborted run cannot wedge the
 suite. Fixture users use `itest+*@example.test`; fixture geography uses country
 code `zz`, which is permanently unassigned in ISO 3166-1 and so can never
-collide with real data.
+collide with real data. The suite runs files serially: they share one database.
 
-The suite runs files serially — they share one database and would otherwise
-cross-talk.
+## End-to-end tests: `tests/e2e/`, Playwright
 
-## End-to-end tests — `tests/e2e/`, Playwright
-
-Runs against the **production build**, not the dev server, so it exercises what
-actually ships.
-
-- the homepage renders its heading and all nine journey stages
-- the homepage states plainly that the platform is not a government authority
-  (a compliance requirement, so it is tested, not trusted)
-- `GET /api/v1/health` reports the database as reachable
+Runs against the **production build** (`pnpm build && pnpm start`), not the dev
+server, so it exercises what actually ships. Specs by area: `homepage`,
+`schools` (search, filters, URL state, pagination), `school-page` (school and
+course pages, the quote, the apply card, bar and sheet, the tab strip),
+`compare`, `how-it-works`, `auth`, `account-and-applications` (the whole loop),
+`messaging`, `workspace` and `school-dashboard` (dashboard, queue, journey),
+`family`, `agents`, `admin-claims`, `native-api` (bearer tokens), `shell`
+(header, footer, menus, 404), `design-system` (primitives by keyboard),
+`motion` (View Transitions, reduced motion, no JavaScript), `layout-shift` (a
+throttled sweep from 320 to 440px), `a11y` (axe on every page and open state, in
+both languages and both themes) and `a11y-behaviour` (target sizes, inert page,
+focus return, toast announcer, forced colours).
 
 ```bash
 pnpm test:e2e:install   # once
-pnpm test:e2e
+pnpm test:e2e           # default port 3100; set E2E_PORT to use another
 ```
 
-If the environment already has a Chromium that does not match this Playwright
-version, point at it instead of downloading:
+Gotchas that cost time before: the session cookie is `Secure`, which
+Playwright's `request` fixture does not send over `http`, so a spec that needs a
+session calls the API with `fetch` inside the page; a stale build on the port
+gives false failures, so rebuild or use a fresh `E2E_PORT`; if the sandbox's
+Chromium differs from the pinned build, point at it:
 
 ```bash
-PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium pnpm test:e2e
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium pnpm test:e2e
 ```
 
-## Required end-to-end journey — not yet possible
+Two fixtures create extra schools for specs that need them: `pnpm e2e:pager
+add|remove` (22 schools, for pagination) and `pnpm e2e:school-page add|remove`
+(photographs, two currencies, eight courses, and a bare school). The specs add
+and remove them themselves.
 
-The brief requires one complete automated happy path:
+## Security tests
 
-```
-student registration → login → browse schools → open school
-→ submit application → view application status
-```
-
-**This cannot be written yet.** It is blocked on authentication (D-0006). It is
-the acceptance criterion for the next phase of work, and it is tracked in
-`docs/TASKS.md`.
-
-## Security tests — not built
-
-Needed once authentication lands:
-
-- privilege escalation attempts for every role pair
-- direct object reference: can user A fetch user B's application by ID?
-- document access: does a signed URL leak across users?
-- rate limit enforcement
-- session fixation and revocation
+Covered today: the authorisation predicates and their refusals (unit), the SQL
+visibility scope against the predicate (integration), rate limits, session
+revocation, bearer-token handling and the open-redirect guard (`safeReturnPath`).
+Still not built (also in `docs/TASKS.md`): a privilege-escalation pass over every
+`/api/v1` route and role pair, and document access (there are no documents yet).
 
 ## Test data rules
 
@@ -146,18 +150,15 @@ Needed once authentication lands:
 
 `.github/workflows/ci.yml` runs four jobs on every push and pull request:
 
-| Job        | Does                                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| `static`   | format, lint, typecheck, unit tests                                                                              |
-| `database` | applies migrations, **fails if the schema changed without a committed migration**, seeds, runs integration tests |
-| `e2e`      | builds, serves, runs Playwright; uploads the report on failure                                                   |
-| `secrets`  | fails if any `.env` file becomes tracked in git                                                                  |
+| Job                              | Does                                                                                                             |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Format, lint, types, unit tests  | format, lint, typecheck, unit tests                                                                              |
+| Migrations and integration tests | applies migrations, **fails if the schema changed without a committed migration**, seeds, runs integration tests |
+| End-to-end                       | installs Chromium, migrates, seeds, builds, serves, runs Playwright; uploads the report on failure               |
+| Secret hygiene                   | fails if any `.env` file becomes tracked in git                                                                  |
 
-The schema-drift check is worth calling out: it regenerates migrations and
-fails if the result differs from what was committed. That closes the most
-likely database mistake — editing the schema and forgetting the migration.
-
-All four jobs passed on their first real execution — see
-[run #1](https://github.com/YazanAlshareef/bridgeknowledge/actions/runs/35802062286). The end-to-end job installs Chromium from scratch and both
-database jobs use a Postgres 16 service container, so CI does not depend on
-anything preinstalled on the runner.
+The schema-drift check regenerates migrations and fails if the result differs
+from what was committed. Both database jobs use a Postgres 16 service
+container, so CI does not depend on anything preinstalled on the runner. The
+end-to-end job is the slow one (13 to 16 minutes, with three workers); a new
+spec should be small, and one accessibility test has timed out there before.
