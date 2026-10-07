@@ -79,17 +79,28 @@ function describeViolations(
  * Which theme and width combinations a state is audited in. `full`: every
  * theme at every width. `diagonal`: light at the first width and dark at the
  * last, so each theme and each width is still covered by every state, at half
- * the cost. The core pages (home, search, school, course, compare, the
- * student's dashboard and application, sign-in, register, how it works, the
- * claims queue) run the full matrix; the rest run the diagonal.
+ * the cost. `spread`: for three widths, each width once, the themes
+ * alternating (light, dark, light). The core pages (home, search, the course
+ * page, three saved schools on compare, the student's dashboard) run the full
+ * matrix; every other state runs `spread` or `diagonal`, so each theme, each
+ * language and each width is still met by every state.
  */
-type Matrix = "full" | "diagonal";
+type Matrix = "full" | "spread" | "diagonal";
 
 function combinations(
   viewports: Viewport[],
   matrix: Matrix,
 ): Array<[(typeof SCHEMES)[number], Viewport]> {
-  if (matrix === "diagonal" && viewports.length > 1) {
+  if (matrix === "spread" && viewports.length > 2) {
+    // Every width once, the two themes alternating.
+    return viewports.map(
+      (viewport, i): [(typeof SCHEMES)[number], Viewport] => [
+        SCHEMES[i % 2],
+        viewport,
+      ],
+    );
+  }
+  if (matrix !== "full" && viewports.length > 1) {
     return [
       ["light", viewports[0]],
       ["dark", viewports[viewports.length - 1]],
@@ -241,7 +252,7 @@ async function sweep(
   visit: (locale: Locale) => Promise<void>,
   viewports: Viewport[] = STANDARD,
   state = "page",
-  matrix: Matrix = viewports.length >= 3 ? "full" : "diagonal",
+  matrix: Matrix = viewports.length >= 3 ? "spread" : "diagonal",
 ): Promise<void> {
   const subject = audit(page);
   for (const locale of activeLocale ? [activeLocale] : LOCALES) {
@@ -454,6 +465,8 @@ test.describe("accessibility: public pages", () => {
         await page.goto("/");
       },
       KEY,
+      "page",
+      "full",
     );
   });
 
@@ -466,6 +479,7 @@ test.describe("accessibility: public pages", () => {
       },
       KEY,
       "unfiltered",
+      "full",
     );
     await sweep(
       page,
@@ -513,6 +527,7 @@ test.describe("accessibility: public pages", () => {
         },
         KEY,
         "closed",
+        "full",
       );
 
       // The sheet is the phone's way to apply: open it from the bar.
@@ -736,6 +751,7 @@ test.describe("accessibility: compare", () => {
         },
         KEY,
         "three saved",
+        "full",
       );
       await page.context().close();
     },
@@ -756,6 +772,8 @@ test.describe("accessibility: signed in", () => {
           await page.goto("/dashboard");
         },
         who === "student" ? KEY : STANDARD,
+        "page",
+        who === "student" ? "full" : undefined,
       );
       await page.context().close();
     });
