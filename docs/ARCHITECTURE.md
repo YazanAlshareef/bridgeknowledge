@@ -1,6 +1,6 @@
 # Architecture
 
-Last reviewed: 2026-09-23
+Last reviewed: 2026-10-07 (W10)
 
 ## Canonical status
 
@@ -100,7 +100,7 @@ questions ("is this parent a verified guardian of this student?") are answered
 without a second query inside every predicate.
 
 A request becomes an `Actor` in exactly one place,
-`AuthService.actorFromToken()`. Pages reach it through `currentActor()`
+`AuthService.actorFromTokens()` (cookie first, then bearer token, D-0029). Pages reach it through `currentActor()`
 (`src/lib/current-actor.ts`, which reads `next/headers`); nothing else parses
 a credential.
 
@@ -112,8 +112,11 @@ a credential.
   Tailwind via `@theme inline`. Components reference tokens
   (`bg-surface`, `text-ink-muted`), never raw hex values.
 - Reusable primitives live in `src/components/ui/`.
-- IBM Plex Sans and Plex Sans Arabic are self-hosted through `@fontsource`
-  (D-0030); the build does not depend on a network fetch.
+- IBM Plex Sans and Plex Sans Arabic are self-hosted from the `@fontsource`
+  files, declared in `globals.css` (D-0030, D-0035); the build does not depend
+  on a network fetch.
+- Colour is "Ink & Paper": one cobalt accent, warm paper, ink bands (D-0030 to
+  D-0033). The legacy token aliases are gone (D-0032).
 - A school's page (`/schools/[slug]`) lists courses and links each to its own
   page. The application is started on the course page,
   `/schools/[slug]/courses/[courseSlug]` (W6): a server component that reads
@@ -131,8 +134,41 @@ a credential.
   link keeps the defaults it was drawn with, not what was typed.
 - Arabic and right-to-left (D-0019): the root layout sets `<html lang dir>`
   from a `bk_locale` cookie. Translated pages take a `locale` prop and keep
-  copy in a typed `Record<Locale, …>`; untranslated pages mark their own
-  `<main lang="en" dir="ltr">`.
+  copy in a typed `Record<Locale, …>`; a page not yet translated would mark its
+  own `<main lang="en" dir="ltr">` (none is left). The language toggle is a form
+  POST to `/api/v1/preferences/locale`, so it works without JavaScript.
+- **Pages** (all server-rendered and dynamic): `/`, `/schools`,
+  `/schools/[slug]`, the course page above, `/compare`, `/how-it-works`,
+  `/dashboard`, `/school`, `/applications/[id]`, `/login`, `/register`,
+  `/admin/claims`, `/dev/design-system` (404 in production), and designed
+  `not-found`, `error` and `global-error`. Search state lives in the URL
+  (`search-filters.ts` parses and writes it); money in the form is major units,
+  in the URL minor units.
+- **Works without JavaScript**: every page's content and the search, finder,
+  filter and language forms are plain HTML forms or links. Script adds the sheet,
+  the apply card's live quote, the save heart, motion and the toast. A hidden
+  state (`Reveal`, `MaskedHeading`) is added by script only, never by the server
+  or CSS alone. There is deliberately **no `loading.tsx`**: a streamed boundary
+  leaves a no-JavaScript visitor on a skeleton and turns a `notFound()` into a
+  200 (`tests/e2e/shell.spec.ts` fails if a boundary appears on `/` or
+  `/schools`).
+- **Motion** (D-0034): CSS only, on the three duration tokens and two easings;
+  same-document View Transitions for a filter change and a school card opening
+  a school (`src/lib/view-transition.ts`), skipped for reduced motion; a
+  `view-transition-name` is set from script for one transition and removed.
+  `tests/unit/motion-tokens.test.ts` fails the build on a raw duration, easing
+  or `transition-all` anywhere in `src/`.
+- **Accessibility and performance** (D-0035): `tests/e2e/a11y.spec.ts` runs axe
+  (WCAG 2.2 A and AA plus best practice, no rule disabled) on every page and
+  open state in both languages and both themes. Webfonts are
+  `font-display: optional` and preloaded; one catalogue read per request
+  (`read-destinations.ts`, React `cache`); `currentActor()` is memoised per
+  request so the layout and the page resolve the session once.
+- **Tokens**: `src/design/tokens.ts` is the typed source, `globals.css` mirrors
+  it, and `tests/unit/design-tokens-sync.test.ts` and
+  `design-tokens-contrast.test.ts` keep both honest, in light and dark.
+  `@source not` in `globals.css` keeps Tailwind from compiling the wrong examples
+  quoted in `docs/`.
 
 ## Backend architecture
 
@@ -158,8 +194,9 @@ file that knows about status codes.
 server-side and returned as a generic 500. Stack traces, SQL and table names
 are never returned to a client.
 
-Implemented so far: `GET /api/v1/health`, and the public catalogue reads
-below. The full route list is in `docs/PROJECT_STATE.md`.
+The full route list is in `docs/PROJECT_STATE.md`. Every capability a page has
+is also a route here (the Android test, `AGENTS.md` section 0); the public
+catalogue reads are below.
 
 #### Public catalogue reads
 
@@ -366,7 +403,7 @@ cookie cannot hide a valid token; logout revokes both (D-0029).
 Enforced server-side, in two layers:
 
 1. **Application layer** — pure predicates in `src/server/auth/`, unit tested,
-   fed by the `Actor` that `AuthService.actorFromToken()` builds.
+   fed by the `Actor` that `AuthService.actorFromTokens()` builds.
    `canAccessStudent`, `canAdministerSchool`, `canAccessApplication`, plus the
    status-transition rules in `src/server/domain/application-status.ts`.
 2. **Database layer** — constraints today; row-level security is planned but

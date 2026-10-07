@@ -1,11 +1,17 @@
 # Tasks
 
-**Updated:** 2026-09-28 by Claude Code.
+**Updated:** 2026-10-07 by Claude Code (W10, the end of the redesign).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
 is. The detailed record of who built what is `docs/AI_HANDOFF.md`, and the
 reasoning behind each architectural choice is in `docs/DECISIONS.md`.
+
+The redesign (W0 to W10, D-0030 to D-0035) is finished. The sections below
+headed W0 to W9 are the record of what each wave deferred; **"W10: final QA"
+(near the end of this file) is the current list to prioritise from**, with a
+severity and a page on every item, and the one place that collects every
+Arabic string still waiting for a native reader.
 
 ---
 
@@ -26,8 +32,8 @@ Only a person can do these, and several block launch.
 - [ ] **Choose a transactional email provider.** Needed for notifications,
       password reset and email verification. It processes personal data, so
       it falls under the same transfer analysis.
-- [ ] **Write the visual direction** (`bridge-design` skill, section 7). The
-      teal palette is still a placeholder.
+- [x] **Write the visual direction** (`bridge-design` skill, section 7).
+      Done: "Ink & Paper", D-0030 (2026-09-30).
 - [ ] **Real school content**: photographs with permission, verified
       listings. Everything in the seed is labelled development data.
 
@@ -56,7 +62,8 @@ Only a person can do these, and several block launch.
    a device list so a user can see and revoke their app sessions.
 6. **Arabic review by a native speaker.** Every page is translated in a
    white Gulf register; a fluent reviewer should read it before launch,
-   especially the journey, payment-safety and compliance lines.
+   especially the journey, payment-safety and compliance lines. The full list
+   of strings nobody native has read yet is under "W10: final QA" below.
 7. **Document upload** (passport, offer letter). Needs a storage provider
    decision (D-0007) and the access log that already exists in the schema.
 8. **Promotion code redemption.** Schema exists; no logic.
@@ -122,7 +129,8 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     A price SORT without `priceUnit` still orders by the lowest over every unit.
   - Seeded schools no longer have cover images or gallery rows (migration
     0008 clears old databases); the card shows the city tile. The
-    `public/seed/placeholder-*.svg` files are unused and can be deleted. The
+    `public/seed/placeholder-*.svg` files are unused by the app (only two
+    integration tests quote their paths as data, so they were kept in W10). The
     school page has no gallery for seeded schools until real photographs exist;
     when W5 designs the gallery it needs a dark-mode treatment for any
     placeholder artwork.
@@ -589,6 +597,122 @@ Arabic strings to read (dev reference page only, new in W9): the landmark names
 لليسار", "التنقل بين الصفحات، كتلة من اليمين لليسار", and the demo dialog that
 declines to close ("افتح نافذة ترفض الإغلاق", "هذي النافذة ترفض الإغلاق", its body,
 "أغلق مباشرة"). No production string changed.
+
+## W10: final QA
+
+Done in W10 (the last wave of the redesign). Method: a production build on a
+seeded database, driven in Chromium as a first-time student (signed out and in),
+a parent with a linked child, an agent, school staff and an administrator;
+English and Arabic, 390 and 1440 wide (320, 768 and 1024 for overflow), light
+and dark; then JavaScript off, reduced motion, a slow connection, a database
+that is down, and the unknown-address pages. Every page state walked had one
+`h1` and one `main`, no sideways scroll, no console error and the right HTTP
+status (72 public states and 55 signed-in states). Not verified: real devices,
+Safari and Firefox (only Chromium is installed here), the live Vercel site (not
+reachable from this sandbox), and any Arabic wording (see the last list).
+
+### Fixed in W10
+
+- A school's photograph is only loaded from an address safe to link
+  (`http(s)` or a path on this site). The card's cover and the gallery's photos
+  went straight from the database to `<img src>`, while the link to the large
+  photo and the `og:image` already used `safeAssetUrl`. No screen accepts such
+  an address today; this closes it before one does. Tests in
+  `school-card-render` and `school-page-render`.
+- On a phone the school page's tab strip scrolls sideways to keep the current
+  tab in view; scrolling back to the top left it scrolled, with "Overview" cut
+  off. It now returns to its start (`AnchorTabsSpy`). Phone e2e added.
+- Documentation brought true: `PROJECT_STATE`, `DESIGN_SYSTEM`, `ARCHITECTURE`,
+  `TESTING`, `FIGMA_INTEGRATION`, `README`, the `bridge-design` skill and
+  `AI_HANDOFF` (each said things the code no longer does: icons, `dir`,
+  Arabic coverage, test counts, the apply contract's place, the route list).
+
+### Open, to prioritise
+
+Severity: **High** blocks launch or a family, **Medium** a real gap a visitor
+meets, **Low** polish or debt. "Owner" is who should decide or do it.
+
+| Sev    | Page                        | Finding                                                                                                                                                                                                                                                                                                                                                           | Owner                        |
+| ------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Medium | `/applications/[id]`        | A **withdrawn** (or rejected) application still draws the whole journey as if live: step 02 reads "In progress", and Confirm accommodation, the flight options and Confirm I have arrived are enabled. `setJourneyStep` checks who may act, not the application's status. Needs a rule (lock the rail when the status is terminal) and a test.                    | Yazan (rule), Claude Code    |
+| Medium | `/compare`, save            | Saving and comparing need an account: a signed-out visitor who presses Save lands on sign-in, and `/compare` is signed-in only. Edvoy lets anyone compare. The shortlist is per user in the database; an anonymous compare would need a cookie-held list. A product decision, not a defect.                                                                       | Yazan                        |
+| Medium | school, course, application | An unknown school or course address (and an unknown application) answers 404 with Next's error shell and no page content; the designed 404 is drawn by script, so it is blank with JavaScript off. Confirmed again in W10 (`__next_error__` present, empty body). Carried from W9. Next step: a minimal app, then a Next issue or upgrade.                        | Claude Code                  |
+| Low    | course                      | At 1440x900 the total and the "Start application" button are below the first screen: the apply card is about 650px tall and starts near the top. A person who types the weeks must scroll to see the price. Consider the total above the accommodation select.                                                                                                    | Gemini (design), Claude Code |
+| Low    | course                      | With no description (none exists in the data) the left column is one short section beside a tall card at 1024 and wider. Honest, but it reads thin. Needs real course content, not decoration.                                                                                                                                                                    | Yazan (content)              |
+| Low    | school, course              | Filters do not carry forward. A card links to `/schools/<slug>` with no query, so "up to 4 weeks" or a level chosen in the finder does not preset the weeks on the course page (it starts at the course's minimum). Choices carry only through sign-in (weeks, accommodation). The plan's principle 6 is met from course to apply, partly from filters to course. | Claude Code, Yazan           |
+| Low    | home                        | The guided finder reserves the height of its tallest question, so step 1 leaves an empty block (about 120px on desktop, about 290px on a phone). The reserve stops the buttons moving between questions; a per-step reserve or a two-column option grid on a phone would shrink it.                                                                               | Gemini (design)              |
+| Low    | any page after a toast      | A toast raised on one page ("Price changed, check the new total") was still on screen on the next page after navigation (the provider lives in the layout, a toast lasts 6s). Seen once, in the apply flow; clear toasts on route change or leave it.                                                                                                             | Claude Code                  |
+| Low    | `/schools`                  | The unfiltered document is 124 KB (the RSC payload of 20 cards) against 29 KB filtered. Carried from W9; look at it when real data arrives.                                                                                                                                                                                                                       | Claude Code                  |
+| Low    | school, course (no JS)      | Desktop without JavaScript: the weeks field and chips draw and cannot be used; the sign-in link keeps its drawn defaults. Carried from W6.                                                                                                                                                                                                                        | Claude Code                  |
+| Low    | school (staff view)         | A school reading an application sees stage text written to the applicant ("Your application is prepared and sent to the school."). Carried from W7b; needs school-voice strings in both languages.                                                                                                                                                                | Claude Code, native reader   |
+
+Quality of the data, not the code, limits the rest: no photographs, no start
+dates, no reviews, no class size, no facilities, no SAR prices (D-0014). Nothing
+was invented to hide that.
+
+### Technical debt
+
+- `--bk-space-1` to `--bk-space-12` are declared in `globals.css` and read
+  nowhere (seven of them, no utility and no `var()`); components use Tailwind's
+  spacing scale, which holds the same values. Delete them or start using them;
+  the design system says so now.
+- `public/seed/placeholder-*.svg` (four files) are loaded by no page since
+  migration 0008. Two integration tests (`schema-constraints`,
+  `seed-placeholder-cleanup`) use their paths as strings in inserted rows, not as
+  files; delete the SVGs and keep the strings if the folder is wanted gone.
+- `PageSkeleton` and `ResultsSkeleton` have no importer outside tests (on
+  purpose, see the loading-state notes above).
+- `tests/unit/w7a-no-legacy-aliases.test.ts` and
+  `no-legacy-token-aliases.test.ts` overlap on the alias scan; the W7a file also
+  scans for raw colours and physical left/right. Merge them when next touched.
+- `pnpm dlx depcheck` flags the two `@fontsource` packages as unused. It is a
+  false positive: `globals.css` reads their files by path.
+- `drizzle/0008` is a data migration that nulls placeholder covers; nothing to
+  do, but it is the reason a very old database changes on deploy.
+- Database checks still deferred from W6: `CHECK` on `courses.price_unit` and
+  on `applications.quoted_total_minor` (see the W6 notes above).
+
+### Next steps, in order
+
+1. A native Arabic read of the list below, before any real family sees the site.
+2. Decide the terminal-application rule and the anonymous-compare question
+   (the two Medium product items above).
+3. Real content: photographs with permission, course descriptions, start dates.
+   Each is a data-model decision before it is a design.
+4. Email notifications (the biggest gap in the family loop, "Next, in order" 1).
+5. The Next 404 shell issue, then a no-JavaScript-safe loading state.
+
+### Arabic strings still waiting for a native reader
+
+No string was added in W10. Strings nobody native has read, by wave. The wave
+sections above hold the full lists for W4 to W9; the lists for W0, W1 and W3
+lived only in the wave reports, so they are copied here.
+
+- **W0 dev reference page and primitives:** the register (Gulf colloquial:
+  "تلقى", "تشيل", "بس", "ما فيه ... للحين"), "معلومة" and "عادي" as badge words,
+  "ما انحفظ" for a failed save against a more formal "تعذّر الحفظ", the step
+  word "الوصول", and the primitives' own Arabic (Toast "إغلاق", ErrorState,
+  Pagination "التنقل بين الصفحات"), which was not re-voiced.
+- **W1 shell:** "ما لقينا هالصفحة" (404 title), "ارجع للصفحة الرئيسية".
+- **W3 home and finder:** "وين تبي تدرس الإنجليزي؟", "ساعدني أختار", "خيارات
+  تناسبك في 30 ثانية", the finder lead ("أربعة أسئلة سريعة ..."), the no-script
+  line, the step labels ("الهدف، الدولة، الميزانية، المدة"), "وش تبي تدرس؟",
+  "للحين ما قررت", "كم ميزانيتك للأسبوع؟", the budget hint, "أعلى مبلغ في
+  الأسبوع", "اكتب رقم صحيح، مثل 300، أو خلّه فاضي.", "كم مدة الدراسة اللي
+  تبيها؟", the four lengths, "اعرض المعاهد المناسبة" (now "اعرض المعاهد"), the
+  explorer's count phrases and "تبدأ من".
+- **W4** `/schools`: see "W4, follow-ups" above (level names, the empty-state
+  suggestion, toasts, "حصص أسبوعيًا", the validation messages).
+- **W5** school page, **W6** course page and quote (two rounds), **W7a**
+  compare, how it works, auth and consent, **W7b** dashboard and application,
+  **W8** "شوف المعهد" and the three toasts, **W9** the dev page's landmark
+  names: the lists are under their headings above.
+- **Seed data, never reviewed:** the Arabic names of the seed's countries and
+  cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
+  common spelling may be "سليما"). These are development data and will be
+  replaced with the real catalogue.
+- School-written text (names, descriptions) and the notes on an application are
+  shown in the language they were written in; that is by design.
 
 ## Platform
 

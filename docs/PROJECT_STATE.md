@@ -1,13 +1,19 @@
 # Project state
 
-**Updated:** 2026-09-28 by Claude Code, against the code on branch
-`claude/quirky-wozniak-9a5b76`.
+**Updated:** 2026-10-07 by Claude Code, against `main` at `7084d82` (W9 merged)
+plus the W10 branch `claude/w10-qa-docs`.
 **Stage:** Working product for the core loop: find a school, save and
-compare, apply, message the school, track the journey. Not yet in
-production use.
+compare, apply with a live quote, message the school, track the journey. The
+redesign ("Ink & Paper", D-0030 to D-0035, waves W0 to W10) is complete. Not yet
+in production use: it runs on invented demo schools, and nothing in it has been
+read by a native Arabic speaker.
 **Architecture:** D-0010 (Next.js App Router, Postgres 15+, Drizzle, logic in
 `src/server/`, REST at `/api/v1/`, `Actor`-based authorisation).
 **Authentication:** first-party sessions (D-0017, superseding D-0011).
+**Design:** "Ink & Paper": IBM Plex Sans and Plex Sans Arabic, one cobalt
+accent, ink bands, generated city cards in place of photographs (D-0030),
+motion by rule (D-0034), accessibility tested by axe (D-0035). The reference is
+`docs/DESIGN_SYSTEM.md`.
 
 Read this before starting work. It says what is **actually true in the
 code**, not what is planned. If you find it wrong, fix it in the same pull
@@ -21,29 +27,35 @@ there was never a competing architecture.
 
 ## What a visitor can do today
 
-| Who          | Can                                                                                                                                                                                     |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Anyone       | Browse the homepage, search and filter schools (country, city, course type, price, currency), open a school, switch English / Arabic.                                                   |
-| Student      | Register, save schools, compare saved schools side by side, choose weeks on a course page and see the quote, start and submit an application, message the school, record journey steps. |
-| Parent       | Everything a student can, plus: link to a child's student account (the child must accept, D-0023), then see and start applications for them.                                            |
-| School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants.    |
-| Agent        | Register, save and compare. Cannot apply for anyone yet; the dashboard and school pages say so.                                                                                         |
-| Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                                  |
+| Who          | Can                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anyone       | Land on `/`, search from the hero or answer the four-question guided finder, filter `/schools` (country, city, course type, English level, currency, price per week, length) with the URL holding every choice, open a school and a course, see the quote for any number of weeks, read how it works, switch English / Arabic. Everything works with JavaScript off except the apply card and the save heart. |
+| Student      | Register (signing in or registering from a course page returns to it with the weeks kept), save schools, compare saved schools, choose weeks on a course page, see the quote, start and submit an application, message the school, withdraw, record journey steps. The dashboard names one next step.                                                                                                         |
+| Parent       | Everything a student can, plus: link to a child's student account (the child must accept, D-0023), then see and start applications for them.                                                                                                                                                                                                                                                                  |
+| School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants.                                                                                                                                                                                                                          |
+| Agent        | Register, save and compare. Cannot apply for anyone yet; the dashboard and school pages say so.                                                                                                                                                                                                                                                                                                               |
+| Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                                                                                                                                                                                                                                                        |
 
 ## Pages (`src/app/`)
 
-| Path                                   | Notes                                                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `/`                                    | Homepage. English and Arabic. Built from `src/components/home/*`, copy in `home-copy.ts`.                    |
-| `/schools`                             | Search with filters kept in the URL. English and Arabic.                                                     |
-| `/schools/[slug]`                      | School detail: facts, courses (each links to its page), accommodation. English and Arabic.                   |
-| `/schools/[slug]/courses/[courseSlug]` | One course: facts, live quote, apply card (sticky from `lg`) or bar and sheet below it. English and Arabic.  |
-| `/compare`                             | Saved schools side by side. English and Arabic. Signed-in only.                                              |
-| `/dashboard`                           | Applicant's applications and saved schools. A school account is redirected to `/school`. English and Arabic. |
-| `/school`                              | School's applications, grouped by status. English and Arabic.                                                |
-| `/applications/[id]`                   | Quote, nine-stage journey, status actions, message thread. English and Arabic.                               |
-| `/login`, `/register`                  | English and Arabic.                                                                                          |
-| `/admin/claims`                        | Administrators only: pending school claims. English and Arabic.                                              |
+| Path                                   | Notes                                                                                                                                                          |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                    | Homepage: hero search, guided finder, catalogue strip (counted), the nine stages, destinations, course types. `src/components/home/*`, copy in `home-copy.ts`. |
+| `/schools`                             | Search: filter panel (sheet on a phone), active chips, true total, sort, numbered pages. The URL is the state; results render on the server.                   |
+| `/schools/[slug]`                      | School: ink fact band, anchored tabs, course and accommodation cards (each course links to its page), a sticky "Choose a course" bar on a phone.               |
+| `/schools/[slug]/courses/[courseSlug]` | One course: facts, weeks, live quote, apply card (from `lg`) or bar and sheet below it. English and Arabic.                                                    |
+| `/compare`                             | Saved schools side by side (cards below `lg`). Student, parent and agent accounts.                                                                             |
+| `/how-it-works`                        | The nine stages, what the platform does and does not do, parents and agents, and the FAQ (the FAQ lives only here).                                            |
+| `/dashboard`                           | One next step, applications, saved schools, family and agency links. A school account is redirected to `/school`.                                              |
+| `/school`                              | School's applications grouped by status; claim state for a pending account.                                                                                    |
+| `/applications/[id]`                   | Stored quote, nine-stage journey rail, status actions behind a confirm dialog, message thread.                                                                 |
+| `/login`, `/register`                  | Field errors beside their fields; `?next=` returns the visitor to where they were, with their choices.                                                         |
+| `/admin/claims`                        | Administrators only: pending school claims, each decision confirmed in a dialog.                                                                               |
+| `/dev/design-system`                   | Every primitive, in both languages. Answers 404 when `VERCEL_ENV` is `production`; `noindex` elsewhere.                                                        |
+| `not-found`, `error`, `global-error`   | Designed 404 and failure pages, English and Arabic together on a failure (the layout may be what failed).                                                      |
+
+There is no `loading.tsx` on purpose (a streamed page breaks with JavaScript off
+and turns a 404 into a 200; `docs/DESIGN_SYSTEM.md`).
 
 Every page is translated (D-0019). A new page that is not yet translated
 must mark its `<main lang="en" dir="ltr">`, so it stays readable inside an
@@ -92,33 +104,53 @@ route (D-0024); it is the same revocable session underneath.
 
 ## Services (`src/server/services/`)
 
-| Service               | Owns                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `AuthService`         | Register, login, logout, session → `Actor`. scrypt hashes, hashed session tokens.                      |
-| `SchoolSearchService` | Public catalogue: search, detail, `byIds`. Only listable schools (published, with a published course). |
-| `DestinationsService` | Countries, cities, currencies and course types that have schools. No dead-end filters.                 |
-| `ShortlistService`    | Saved schools, and `compare`.                                                                          |
-| `ApplicationService`  | Create (quote captured at creation), list, read, status transitions, journey steps.                    |
-| `MessagingService`    | One thread per application (D-0020).                                                                   |
-| `SchoolClaimsService` | School claims and the administrator's decision on them (D-0022).                                       |
-| `GuardianshipService` | Parent-student links, accepted by the student (D-0023).                                                |
-| `AgentLinksService`   | Agent-student links, accepted by the student; revoking removes the agent from applications (D-0026).   |
-| `PreferencesService`  | Locale choice, mirrored to the user's account.                                                         |
-| `HealthService`       | Database configured, reachable, and fully migrated.                                                    |
+| Service               | Owns                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AuthService`         | Register, login, logout, session → `Actor`. scrypt hashes, hashed session tokens.                                                                 |
+| `SchoolSearchService` | Public catalogue: search (with price lines, course-derived facts, level, unit), detail, one course (`getCourse`), `byIds`. Only listable schools. |
+| `DestinationsService` | Countries, cities, currencies and course types that have schools. No dead-end filters.                                                            |
+| `ShortlistService`    | Saved schools, and `compare`.                                                                                                                     |
+| `ApplicationService`  | Create (quote computed by `domain/quote.ts` and stored), list, read, status transitions, journey steps.                                           |
+| `MessagingService`    | One thread per application (D-0020).                                                                                                              |
+| `SchoolClaimsService` | School claims and the administrator's decision on them (D-0022).                                                                                  |
+| `GuardianshipService` | Parent-student links, accepted by the student (D-0023).                                                                                           |
+| `AgentLinksService`   | Agent-student links, accepted by the student; revoking removes the agent from applications (D-0026).                                              |
+| `PreferencesService`  | Locale choice, mirrored to the user's account.                                                                                                    |
+| `HealthService`       | Database configured, reachable, and fully migrated.                                                                                               |
 
 Authorisation lives in `src/server/auth/`. `canAccessApplication` is the one
 rule for who may read, update or move an application, and messaging uses it
 too.
 
+## The apply contract (W6)
+
+`POST /api/v1/applications` takes the course, `durationWeeks` (required for a
+per-week price, inside the course's own limits), optional accommodation and
+student, and optionally `expectedTotalMinor` with `expectedCurrency`: the total
+the person saw. No price is ever sent. The server computes the quote from the
+course row (`computeQuote`, the same function the course page uses) and stores
+it. If it differs from the expected pair the answer is **409 `conflict` with
+`details.reason: "quote_changed"`** and the fresh quote; nothing is created, the
+page shows the new total, and the person confirms again. Omitting the expected
+pair keeps the older behaviour. Details: `docs/ARCHITECTURE.md`.
+
 ## Tests
 
-As of the W6 update: **745 unit, 370 integration, 224 end-to-end**, all green.
+W10 run (counts in the W10 entry of `docs/AI_HANDOFF.md`): **TESTCOUNTS**.
 
 - `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
   touches no database.
 - `pnpm verify:all` adds the integration suite, which is where every
   service, price rule and access rule is actually exercised.
-- `pnpm test:e2e` builds and drives Chromium. CI runs it separately.
+- `pnpm test:e2e` builds and drives Chromium against the production build,
+  with a database. It includes `a11y.spec.ts` (axe, WCAG 2.2 A and AA, every
+  page and open state, English and Arabic, light and dark) and
+  `layout-shift.spec.ts` (a throttled sweep). CI runs it in its own job, about
+  13 to 16 minutes. If Chromium differs from the pinned build:
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`.
+- Fixture schools for the specs that need more data than the seed:
+  `pnpm e2e:pager add|remove`, `pnpm e2e:school-page add|remove`.
+- Suites by area: `docs/TESTING.md`.
 
 ## What is absent, and matters
 
@@ -141,7 +173,32 @@ Honest gaps a new developer should know before promising anything:
 - **Row-level security** is planned, not implemented (D-0008). All access
   control is in the service layer.
 - **Arabic** covers every page. Content the schools write (names, descriptions) and notes stored on an application stay in the language they were written in.
-- **Photos** are labelled placeholders. There is no real school imagery.
+- **Photos.** There is no real school imagery. A school or destination with no
+  photograph shows a generated, labelled "city card" ("Illustration" on its
+  face). The page does not offer an image whose address is not `http(s)` or a
+  local path.
+- **No data for** start dates, class size, facilities, reviews, ratings, visa
+  details, contact details, nationality mix or SAR prices. The design does not
+  imply any of them. Prices stay in the school's currency and are never
+  converted or compared across currencies (D-0014).
+- **Native Arabic read.** Every Arabic string from W0 to W9 is unread by a
+  native speaker. The list is in `docs/TASKS.md` under "W10: final QA".
+
+## Known limits (verified in W10 unless marked)
+
+- An unknown school, course or application address answers 404 with Next's
+  error shell and no page content in the first response; with JavaScript off
+  the page is blank (`docs/TASKS.md`, W9 and W10).
+- A withdrawn or rejected application still shows the journey as live
+  (`docs/TASKS.md`, W10).
+- Saving and comparing need an account.
+- Only Chromium has been tested; Safari and Firefox are UNVERIFIED. Same-
+  document View Transitions are used where the browser has them; D-0034 records
+  that Firefox before 144 and older Safari get the page without them.
+- No `loading.tsx`, so no skeleton while a page loads (the skeletons exist and
+  are deliberately unwired).
+- First visit on a slow connection draws in the fallback face, not Plex
+  (`font-display: optional`, D-0035).
 
 ## Deploying
 
@@ -152,4 +209,9 @@ The app runs on Vercel. It needs:
 - `NEXT_PUBLIC_APP_URL`: optional. Blank or unset falls back to Vercel's own
   `VERCEL_URL`.
 
-Then run `pnpm db:migrate` and `pnpm db:seed` against that database once.
+Every production build runs `pnpm vercel-build` (`vercel.json`): it applies
+migrations and seeds the demo catalogue only into a brand-new database (D-0025,
+D-0028), then runs `next build`. `GET /api/v1/health` reports the database and
+migrations. **Whether the Vercel project has a database attached is not
+recorded in the repository: UNVERIFIED** (see "Needs the human developer" in
+`docs/TASKS.md`). By hand: `pnpm db:migrate` and `pnpm db:seed`.

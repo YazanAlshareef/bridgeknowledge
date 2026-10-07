@@ -1,6 +1,6 @@
 # Figma MCP integration rules
 
-Last reviewed: 2026-09-25
+Last reviewed: 2026-10-07 (W10)
 
 Rules for a Claude Code session using the Figma MCP server (`mcp__Figma__*`)
 to pull a design into this codebase, or push this codebase's design system
@@ -13,9 +13,12 @@ tool integration reads from.
 
 ## 1. Token definitions
 
-**Location:** `src/app/globals.css`, and nowhere else.
+**Location:** `src/design/tokens.ts` is the typed source and
+`src/app/globals.css` mirrors it; a unit test
+(`tests/unit/design-tokens-sync.test.ts`) fails if they differ. A token is added
+in both. Nothing else defines one.
 
-**Structure:** two layers.
+**Structure:** two layers in the CSS.
 
 1. **Source values** — `--bk-*` custom properties under `:root`, redefined
    under `@media (prefers-color-scheme: dark) { :root { ... } }`. These are
@@ -44,7 +47,8 @@ build-time token generator, no `tokens.json` exported from Figma and consumed
 by a script. A token arriving from Figma is translated **by hand** into this
 two-layer CSS structure. Do not introduce a codegen pipeline without a
 decision record (`docs/DECISIONS.md`) — the project has deliberately kept
-this simple while the identity is still moving (D-0016).
+this simple (D-0030 chose the current identity; `tokens.ts` has no imports so
+it can later be exported to Swift and Kotlin).
 
 **Every colour token must have both a light and dark value, chosen
 deliberately.** A token that inherits its light value in dark mode fails a
@@ -67,26 +71,39 @@ a style preference, it is how a real accessibility bug shipped once
 4. Record the change in `docs/DECISIONS.md` as a new entry (never edit
    D-0016 in place) if it's a direction change rather than an addition.
 
-**Spacing/radius:** `--bk-space-1` … `--bk-space-12` (0.25rem steps up to
-1rem, then 1.5/2/3rem), `--bk-radius` / `--bk-radius-lg`. A Figma spacing
-value that doesn't land on one of these steps should be rounded to the
-nearest one, not imported as a one-off arbitrary value.
+**Spacing/radius/shadow:** spacing follows Tailwind's scale (0.25rem steps;
+`--bk-space-1` … `--bk-space-12` mirror it). Radius is `--bk-radius-control`
+(10px), `--bk-radius-card` (16px), `--bk-radius-panel` (24px) and `rounded-full`
+for pills, as the utilities `rounded-control`, `rounded-card`, `rounded-panel`.
+Only two shadows exist, `shadow-overlay` and `shadow-sheet`, for things that
+float. A Figma value that doesn't land on one of these should be rounded to the
+nearest one, not imported as a one-off arbitrary value. Never write
+`rounded-[--radius-card]` (Tailwind v4 compiles it to invalid CSS).
 
 ---
 
 ## 2. Component library
 
-**Location:** `src/components/`, organised by feature area, each with a
-barrel `index.ts` re-exporting its public surface:
+**Location:** `src/components/`, organised by feature area. Only `discovery/`
+has a barrel `index.ts`; elsewhere import from the file.
 
 ```
 src/components/
-  ui/            cross-cutting primitives (Button, Container, SiteHeader)
-  discovery/     the school catalogue (SchoolCard, FilterPanel, ...)
-  auth/          AuthForm
-  journey/       JourneyTimeline, FlightBookingDemo
-  visual/        Reveal
+  ui/            primitives and site chrome (Button, Input, Sheet, Dialog, Menu,
+                 Toast, Icon, CityCard, SiteHeader, SiteFooter, ...)
+  home/          the homepage sections and the guided finder
+  discovery/     the catalogue: school and course pages, filters, quote, compare
+  how-it-works/  the how-it-works page
+  auth/          AuthForm, AuthShell
+  application/   the application card, status badge and quote block
+  dashboard/     the next-step card and saved schools
+  journey/       the nine-stage rail, message thread, FlightBookingDemo
+  family/, agents/, links/, admin/   the dashboard's link rows and the claim decision
+  visual/        Reveal, MaskedHeading
 ```
+
+The inventory, with each primitive's native equivalent, is in
+`docs/DESIGN_SYSTEM.md`, and every primitive is shown at `/dev/design-system`.
 
 **Architecture:** plain React function components, no class components, no
 component-generation framework. Named exports (`export function Button()`),
@@ -135,11 +152,12 @@ copy-pasted `SchoolCard` — see the "no cookie-cutter card grid" rule in
   (config at repo root, aliasing `@/*` to `src/*`), Playwright for e2e.
 - **Language:** TypeScript, strict mode, throughout — including build
   scripts and tests.
-- **No animation library.** Motion is CSS transitions plus a tiny hand-rolled
-  `IntersectionObserver` wrapper (`Reveal`). If a Figma prototype specifies
-  motion beyond what CSS transitions can express reasonably, that is a
-  decision to evaluate (framer-motion, GSAP, …), not an assumption — record
-  the trade-off (bundle cost vs. expressiveness) if one gets added.
+- **No animation library.** Motion is CSS on three duration tokens and two
+  easings, plus two small hand-rolled script helpers (`Reveal`/`MaskedHeading`
+  with an `IntersectionObserver`, and `view-transition.ts`). The rules, and why a
+  prototype's motion may be refused, are D-0034 and the Motion section of
+  `docs/DESIGN_SYSTEM.md`; `tests/unit/motion-tokens.test.ts` enforces them. If
+  a Figma prototype needs more, that is a decision to record, not an assumption.
 - **No 3D/canvas library.** The homepage hero's WebGL panel was removed in
   W3 and replaced by a static SVG contour drawing (`ContourPattern`). Do not
   add three.js or a canvas for a decorative panel without recording the
@@ -149,24 +167,23 @@ copy-pasted `SchoolCard` — see the "no cookie-cutter card grid" rule in
 
 ## 4. Asset management
 
-- **Location:** `public/`, served at the site root. Currently just
-  `public/seed/*.svg` — four placeholder illustrations used by the
-  development seed data.
+- **Location:** `public/`, served at the site root. It holds only four
+  development placeholder SVGs (`public/seed/*.svg`) that no page loads any more
+  (the seed has no images, migration 0008). The favicon and the apple icon are
+  `src/app/icon.svg`, `favicon.ico` and `apple-icon.png`.
 - **No CDN, no remote image host, no `next/image` remote-pattern
   allowlist configured.** Every asset ships in the repo. A Figma export
-  should land as a file in `public/`, referenced by its root-relative path
-  (`/seed/placeholder-campus.svg`), not fetched from `figma.com` or any
-  other remote origin at runtime — D-0001 forbids a build/runtime network
+  should land as a file in `public/`, referenced by its root-relative path, not
+  fetched from `figma.com` or any other remote origin at runtime — D-0001 forbids a build/runtime network
   dependency for assets exactly as it does for fonts.
-- **No image optimisation pipeline beyond Next's default `<Image>`
-  handling**, and most images in this codebase currently use a plain
-  `<img>` with an eslint-disable comment (see `SchoolCard.tsx`,
-  `SchoolDetailHeader.tsx`) rather than `next/image`, because the
-  aspect-ratio-wrapper technique those components use predates adopting
-  `next/image` — check the file's own comment before copying the pattern
-  forward; a genuinely new image use should default to `next/image`.
-- **Every placeholder asset says it's a placeholder, inside the artwork
-  itself** (`"PLACEHOLDER — not a real photograph"`), because a screenshot
+- **School photographs are plain `<img>` elements** (`SchoolCard`,
+  `SchoolGallery`), in a fixed-ratio box, because they are third-party URLs on
+  hosts not known ahead of time; read the component's own comment before copying
+  the pattern. Their addresses go through `safeAssetUrl` first (`http(s)` or a
+  local path only). A school with no photograph shows a generated `CityCard`.
+  A genuinely new image use should default to `next/image`.
+- **Every stand-in says it is one, inside the artwork itself** (the city card
+  carries the word "Illustration"), because a screenshot
   or an exported demo that escapes this repo must never be mistaken for a
   photograph of a real business. Any asset exported from Figma that stands
   in for something this product doesn't actually have yet (a real school
@@ -177,38 +194,23 @@ copy-pasted `SchoolCard` — see the "no cookie-cutter card grid" rule in
 
 ## 5. Icon system
 
-**No icon library or icon component exists yet.** This is a real gap, not an
-oversight to route around silently — flag it in any handoff.
+**A local icon set exists** and is the only one: `Icon`
+(`src/components/ui/icon.tsx`) with 27 paths in `icon-paths.ts`, traced from
+Lucide (ISC, credited in `THIRD_PARTY_NOTICES.md`), 1.5px stroke on a 24 grid,
+`currentColor`. No icon dependency, and no emoji as icons (the `bridge-design`
+skill names this as the clearest "generated interface" tell).
 
-What exists today: two directional glyphs as plain Unicode text (`←`/`→`),
-mirrored in RTL with the Tailwind utility `rtl:rotate-180`. No SVG icon
-components, no `lucide-react` / `heroicons` / similar dependency installed.
+**When a Figma design specifies an icon the set does not have:**
 
-**When a Figma design specifies icons**, and a real icon system is needed:
-
-1. Prefer inline SVG (a small `<Icon* />` component per icon, or one
-   component taking a `name` prop over a curated local set) over adding an
-   icon-font or a large icon package as a dependency — consistent with this
-   project's general bias against dependencies for things a few components
-   can do directly (see the WebGL and motion decisions above).
-2. Size off the type scale (`h-4 w-4`, `h-5 w-5`, matching adjacent text),
-   colour with `currentColor` so an icon inherits `text-ink` /
-   `text-accent` / `text-danger` rather than a baked-in fill — this is what
-   lets one icon set work in both colour schemes with zero per-icon dark
-   variants.
-3. **No emoji as icons** — the `bridge-design` skill names this explicitly
-   as the clearest "generated interface" tell, and emoji render
-   inconsistently across platforms and get read aloud by their Unicode name
-   to a screen reader.
-4. Directional icons (arrows, chevrons, back buttons) mirror in RTL;
-   non-directional ones (clock, magnifier, checkmark) never do. Get this
-   wrong in either direction and it is the single most common way a layout
-   that looked fine in an LTR review breaks for the Arabic half of the
-   audience.
-5. Naming convention once a set exists: match the Figma layer name's
-   semantic intent (`icon-calendar`, not `icon-1`), kebab-case, exported
-   from a single `src/components/ui/icons.ts` (or an `icons/` folder if the
-   set grows past a handful) so every icon has one canonical import path.
+1. Add its path to `icon-paths.ts` (a kebab-case name that says what it is, not
+   `icon-1`); do not install an icon package or an icon font.
+2. Colour with `currentColor` so it inherits `text-ink` / `text-accent` / a
+   band's colour in both themes.
+3. If it points (arrow, chevron), add it to `DIRECTIONAL` so it mirrors in RTL;
+   a clock, magnifier or tick never mirrors. Getting this wrong in either
+   direction is the commonest way a layout that looked right in LTR breaks for
+   the Arabic half of the audience.
+4. Show it on `/dev/design-system`.
 
 ---
 
@@ -222,9 +224,9 @@ components, no `lucide-react` / `heroicons` / similar dependency installed.
   conflicting Tailwind classes. Keep conditional `className` composition
   simple enough that this is not needed.
 - **Global styles:** exactly one file, `src/app/globals.css` — the token
-  definitions, the `@theme inline` mapping, `body` base styles, the
-  `:focus-visible` rule (never remove it), and the reduced-motion-gated
-  `.bk-reveal` rules. No other global stylesheet exists or should be added.
+  definitions, the `@theme inline` mapping, the font faces, `body` base styles,
+  the `:focus-visible` rule (never remove it), and the reduced-motion-gated
+  motion rules. No other global stylesheet exists or should be added.
 - **Responsive design:** mobile-first, Tailwind's default breakpoints
   (`sm` 640 / `md` 768 / `lg` 1024 / `xl` 1280), no custom breakpoints
   configured. Every shipped page is checked for horizontal scroll at
@@ -253,12 +255,14 @@ components, no `lucide-react` / `heroicons` / similar dependency installed.
 src/
   app/                  Next.js App Router — pages, layouts, API routes
     api/v1/             REST endpoints (thin adapters over src/server/services)
-    schools/, applications/, dashboard/, login/, register/   page routes
-    globals.css          the ENTIRE design token system
+    page routes: /, schools/, compare/, how-it-works/, dashboard/, school/,
+                 applications/, login/, register/, admin/claims/, dev/design-system/
+    globals.css          the CSS side of the design token system
   components/            see §2
-  lib/                    client-safe utilities (format-money, locale, cn,
-                          current-actor — the one place next/headers meets
-                          the server-only auth service)
+  design/tokens.ts        the typed token source (no imports)
+  lib/                    utilities (format-money, locale, numerals, cn,
+                          view-transition, current-actor — the one place
+                          next/headers meets the server-only auth service)
   server/                 business logic. MAY NOT import "next" or "react"
                           (ESLint-enforced) — this is what lets the same
                           services back a web route, a job, or a future
