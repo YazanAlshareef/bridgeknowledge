@@ -174,8 +174,8 @@ muddy results.
 
 ### Spacing
 
-`--bk-space-1` through `--bk-space-12` (0.25rem to 3rem) are declared in
-`globals.css` and mirror Tailwind's own spacing scale (`p-4` is 1rem, the same
+`--bk-space-1`, `-2`, `-3`, `-4`, `-6`, `-8` and `-12` (seven steps, 0.25rem to
+3rem) are declared in `globals.css` and mirror Tailwind's own spacing scale (`p-4` is 1rem, the same
 as `--bk-space-4`). Components use Tailwind's spacing utilities, so the
 properties themselves are read nowhere today (listed as debt in `docs/TASKS.md`).
 Stay on the scale's steps rather than inventing intermediate values.
@@ -742,8 +742,9 @@ Still to build, when a real screen needs one: a data table.
 
 **Photographs, when they exist.** A school's cover and gallery are drawn from
 `school_images` and `schools.cover_image_url` as plain `<img>` elements in a
-fixed-ratio box, and only from an address `safeAssetUrl` accepts (`http(s)` or a
-path on this site; never `data:`, `javascript:` or `//host`), in the card, the
+fixed-ratio box, and only from an address `safeAssetUrl` accepts (`http(s)` without
+credentials, or a path on this site; never `data:`, `javascript:`, `//host`, or
+an address with a control character or a space in it), in the card, the
 gallery and the `og:image`. Until then a `CityCard` stands in.
 
 ## Accessibility — requirements, not aspirations

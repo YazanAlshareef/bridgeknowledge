@@ -357,6 +357,9 @@ describe("SchoolCard rendering", () => {
       "data:image/svg+xml,<svg/>",
       "javascript:alert(1)",
       "//evil.test/cover.jpg",
+      "/\t/evil.test/cover.jpg",
+      "/\n/evil.test/cover.jpg",
+      "https://user:pw@evil.test/cover.jpg",
     ]) {
       const html = renderToStaticMarkup(
         <SchoolCard

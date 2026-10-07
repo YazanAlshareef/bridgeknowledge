@@ -16,8 +16,8 @@ worth far more than one that claims success.
 `claude/w7a-compare-howitworks-auth` (#20), W7c `claude/w7c-remove-aliases`
 (#21), W8 `claude/w8-motion` (#22), W9 `claude/w9-a11y-perf` (#23), all merged to
 `main` (`1439bf5`, `74f1a5f`, `4773c15`, `6df05e9`, `7084d82`); W10
-`claude/w10-qa-docs`, pushed, **no pull request opened, not yet reviewed by a
-fresh session** (`AGENTS.md` section 13 step 2). The W6 entry below is older; this
+`claude/w10-qa-docs`, pushed as PR #25 (a fresh review has run; see the PR). The merge gate
+(`AGENTS.md` section 13) is the next step. The W6 entry below is older; this
 one covers everything after it. Decisions: D-0031 to D-0035.
 
 - **W7b (dashboard, application, school queue).** One "next step" card
@@ -50,15 +50,20 @@ one covers everything after it. Decisions: D-0031 to D-0035.
   link (`SchoolCard`, `galleryImages`), and the phone tab strip returns to its
   start at the top of the page. Documentation made true (PROJECT_STATE,
   DESIGN_SYSTEM, ARCHITECTURE, TESTING, FIGMA_INTEGRATION, README, the
-  bridge-design skill, TASKS). The final report, with the principle scorecard,
-  before/after table and the build-size table, was written to the session's
-  scratchpad (`w10/task-1-report.md`), not to the repository; the repository's
-  copy of its content is TASKS "W10: final QA".
+  bridge-design skill, TASKS). The final report (scorecard, before/after
+  table, build sizes) was written outside the repository and is not kept in it;
+  what a later session needs from it is in TASKS "W10: final QA".
 
 ### Verification at the W10 head
 
-At the head of `claude/w10-qa-docs` (the commit that adds this entry): `pnpm format` clean; `pnpm verify:all` green (unit 1327 in 48 files, integration 370 in 25 files, lint, typecheck, build);
-full end-to-end 418 passed in 12.8 minutes (local, two workers, own database, port 3491). An earlier full run had 417 of 418: one axe test (`a11y.spec.ts`, school page, Arabic) hung in `AxeBuilder.analyze` until the 2-minute timeout, passed alone in 8 seconds and passed in the next full run; it is the same kind of slow-axe timeout CI has shown once. Not fixed.
+At the head of `claude/w10-qa-docs` after the review fixes: `pnpm format` clean;
+`pnpm verify:all` green (unit 1331 in 48 files, integration 370 in 25 files, lint, typecheck,
+build); full end-to-end 419 passed in 12.7 minutes (local, two workers, own database, port 3491;
+Playwright's own total). Before the review fixes two full runs took 14.6 and 12.8
+minutes; the first of them had 417 of 418, with one axe test (`a11y.spec.ts`,
+school page, Arabic) hanging in `AxeBuilder.analyze` until the 2-minute timeout.
+It passed alone in 8 seconds and passed in the next full run; it is the same kind
+of slow-axe timeout CI has shown once. Not fixed.
 UNVERIFIED: CI on this branch, Safari, Firefox, real devices, the live site.
 
 ### Traps worth knowing
@@ -66,10 +71,11 @@ UNVERIFIED: CI on this branch, Safari, Firefox, real devices, the live site.
 - `pnpm verify:all` needs a **migrated** database. On a new one the unit tests,
   lint, typecheck and build pass and then 24 of 25 integration files fail on a
   missing table. Run `pnpm db:migrate` and `pnpm db:seed` first.
-- The local end-to-end run is 418 tests and about 25 to 30 minutes with two
-  workers on a four-core sandbox (CI uses three workers, 13 to 16 minutes). It
-  reuses a server already on `E2E_PORT`: kill it by port after changing code or
-  you test a stale build.
+- The local end-to-end run takes 13 to 15 minutes with two workers on a
+  four-core sandbox (14.6 and 12.8 minutes in the two full W10 runs, as printed
+  by Playwright; CI uses three workers and takes 13 to 16). It reuses a server
+  already on `E2E_PORT`: kill it by port after changing code or you test a
+  stale build.
 - Playwright's `request` fixture does not send the `Secure` session cookie over
   `http`; a spec that needs a session calls the API with `fetch` inside the page.
 - The Playwright MCP often fails to connect here; the repo's own Playwright with

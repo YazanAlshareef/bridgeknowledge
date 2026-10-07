@@ -33,26 +33,26 @@ there was never a competing architecture.
 | Student      | Register (signing in or registering from a course page returns to it with the weeks kept), save schools, compare saved schools, choose weeks on a course page, see the quote, start and submit an application, message the school, withdraw, record journey steps. The dashboard names one next step.                                                                                                         |
 | Parent       | Everything a student can, plus: link to a child's student account (the child must accept, D-0023), then see and start applications for them.                                                                                                                                                                                                                                                                  |
 | School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants.                                                                                                                                                                                                                          |
-| Agent        | Register, save and compare. Cannot apply for anyone yet; the dashboard and school pages say so.                                                                                                                                                                                                                                                                                                               |
+| Agent        | Register, save and compare; ask to represent a student, and once the student accepts (D-0026) apply for them from the course page ("Applying for") and follow the application. An agent with nobody linked is told how to get linked.                                                                                                                                                                         |
 | Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                                                                                                                                                                                                                                                        |
 
 ## Pages (`src/app/`)
 
-| Path                                   | Notes                                                                                                                                                          |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                    | Homepage: hero search, guided finder, catalogue strip (counted), the nine stages, destinations, course types. `src/components/home/*`, copy in `home-copy.ts`. |
-| `/schools`                             | Search: filter panel (sheet on a phone), active chips, true total, sort, numbered pages. The URL is the state; results render on the server.                   |
-| `/schools/[slug]`                      | School: ink fact band, anchored tabs, course and accommodation cards (each course links to its page), a sticky "Choose a course" bar on a phone.               |
-| `/schools/[slug]/courses/[courseSlug]` | One course: facts, weeks, live quote, apply card (from `lg`) or bar and sheet below it. English and Arabic.                                                    |
-| `/compare`                             | Saved schools side by side (cards below `lg`). Student, parent and agent accounts.                                                                             |
-| `/how-it-works`                        | The nine stages, what the platform does and does not do, parents and agents, and the FAQ (the FAQ lives only here).                                            |
-| `/dashboard`                           | One next step, applications, saved schools, family and agency links. A school account is redirected to `/school`.                                              |
-| `/school`                              | School's applications grouped by status; claim state for a pending account.                                                                                    |
-| `/applications/[id]`                   | Stored quote, nine-stage journey rail, status actions behind a confirm dialog, message thread.                                                                 |
-| `/login`, `/register`                  | Field errors beside their fields; `?next=` returns the visitor to where they were, with their choices.                                                         |
-| `/admin/claims`                        | Administrators only: pending school claims, each decision confirmed in a dialog.                                                                               |
-| `/dev/design-system`                   | Every primitive, in both languages. Answers 404 when `VERCEL_ENV` is `production`; `noindex` elsewhere.                                                        |
-| `not-found`, `error`, `global-error`   | Designed 404 and failure pages, English and Arabic together on a failure (the layout may be what failed).                                                      |
+| Path                                   | Notes                                                                                                                                                                                                           |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                    | Homepage: hero search, guided finder, catalogue strip (counted), the nine stages, destinations, course types, a short "why" list and a closing call to action. `src/components/home/*`, copy in `home-copy.ts`. |
+| `/schools`                             | Search: filter panel (sheet on a phone), active chips, true total, sort, numbered pages. The URL is the state; results render on the server.                                                                    |
+| `/schools/[slug]`                      | School: ink fact band, anchored tabs, course and accommodation cards (each course links to its page), a sticky "Choose a course" bar on a phone.                                                                |
+| `/schools/[slug]/courses/[courseSlug]` | One course: facts, weeks, live quote, apply card (from `lg`) or bar and sheet below it. English and Arabic.                                                                                                     |
+| `/compare`                             | Saved schools side by side (cards below `lg`). Student, parent and agent accounts.                                                                                                                              |
+| `/how-it-works`                        | The nine stages, what the platform does and does not do, parents and agents, and the FAQ (the FAQ lives only here).                                                                                             |
+| `/dashboard`                           | One next step, applications, saved schools, family and agency links. A school account is redirected to `/school`.                                                                                               |
+| `/school`                              | School's applications grouped by status; claim state for a pending account.                                                                                                                                     |
+| `/applications/[id]`                   | Stored quote, nine-stage journey rail, status actions behind a confirm dialog, message thread.                                                                                                                  |
+| `/login`, `/register`                  | Field errors beside their fields; `?next=` returns the visitor to where they were, with their choices.                                                                                                          |
+| `/admin/claims`                        | Administrators only: pending school claims, each decision confirmed in a dialog.                                                                                                                                |
+| `/dev/design-system`                   | Every primitive, in both languages. Answers 404 when `VERCEL_ENV` is `production`; `noindex` elsewhere.                                                                                                         |
+| `not-found`, `error`, `global-error`   | Designed 404 and failure pages, English and Arabic together on a failure (the layout may be what failed).                                                                                                       |
 
 There is no `loading.tsx` on purpose (a streamed page breaks with JavaScript off
 and turns a 404 into a 200; `docs/DESIGN_SYSTEM.md`).
@@ -136,7 +136,7 @@ pair keeps the older behaviour. Details: `docs/ARCHITECTURE.md`.
 
 ## Tests
 
-W10 run: **1327 unit (48 files), 370 integration (25 files), 418 end-to-end**, all green; `format`, lint, typecheck and build clean.
+W10 run: **1331 unit (48 files), 370 integration (25 files), 419 end-to-end**, all green; `format`, lint, typecheck and build clean.
 
 - `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
   touches no database.
@@ -175,8 +175,9 @@ Honest gaps a new developer should know before promising anything:
 - **Arabic** covers every page. Content the schools write (names, descriptions) and notes stored on an application stay in the language they were written in.
 - **Photos.** There is no real school imagery. A school or destination with no
   photograph shows a generated, labelled "city card" ("Illustration" on its
-  face). The page does not offer an image whose address is not `http(s)` or a
-  local path.
+  face). The page does not load an image whose address is not `http(s)` (without
+  credentials) or a path on this site, and refuses one with a control character
+  or a space in it.
 - **No data for** start dates, class size, facilities, reviews, ratings, visa
   details, contact details, nationality mix or SAR prices. The design does not
   imply any of them. Prices stay in the school's currency and are never

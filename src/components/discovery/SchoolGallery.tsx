@@ -36,6 +36,9 @@ export function SchoolGallery({
   const [index, setIndex] = useState(0);
   const current = images[index] ?? images[0];
   if (!current) return null;
+  // Only an address safe to load is ever drawn: the component does not trust
+  // its caller to have filtered (`galleryImages` does as well).
+  const largeSrc = safeAssetUrl(current.url);
 
   const choose = (event: MouseEvent, position: number) => {
     // Let a new-tab or download click through; only a plain click swaps.
@@ -50,22 +53,24 @@ export function SchoolGallery({
     <div dir={direction(locale)} lang={locale}>
       <figure>
         <div className="border-line bg-surface-sunken rounded-card relative aspect-[3/2] w-full overflow-hidden border">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            // Keyed so a swap replaces the element and never shows the last
-            // photo's pixels under the new alt text while it loads.
-            key={current.id}
-            src={current.url}
-            alt={current.alt}
-            width={1200}
-            height={800}
-            loading="eager"
-            // The one image the page is waiting for.
-            fetchPriority="high"
-            decoding="async"
-            data-gallery-large
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+          {largeSrc && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              // Keyed so a swap replaces the element and never shows the last
+              // photo's pixels under the new alt text while it loads.
+              key={current.id}
+              src={largeSrc}
+              alt={current.alt}
+              width={1200}
+              height={800}
+              loading="eager"
+              // The one image the page is waiting for.
+              fetchPriority="high"
+              decoding="async"
+              data-gallery-large
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
         </div>
         {current.caption && (
           <figcaption className="text-ink-muted mt-2 text-sm">
@@ -87,10 +92,11 @@ export function SchoolGallery({
                   "rounded-control bg-surface-sunken relative block aspect-[3/2] w-full overflow-hidden border-2",
                   position === index ? "border-accent" : "border-transparent",
                 );
-                const picture = (
+                const thumbSrc = safeAssetUrl(image.url);
+                const picture = thumbSrc && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={image.url}
+                    src={thumbSrc}
                     alt=""
                     width={300}
                     height={200}

@@ -2123,6 +2123,34 @@ test.describe("the tab strip on a phone, back at the top", () => {
   });
 });
 
+test.describe("the tab strip in Arabic, back at the top", () => {
+  test("right to left, the strip also returns to its start", async ({
+    browser,
+    baseURL,
+  }) => {
+    // The rich school has five tabs, which overflow 320px in Arabic. The seeded
+    // one does not, so it cannot exercise the right-to-left branch.
+    const page = await newPage(browser, baseURL, {
+      width: 320,
+      height: 700,
+      locale: "ar",
+    });
+    await visit(page, RICH);
+    const list = tabs(page).locator("ul");
+    expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+      true,
+    );
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(tabs(page).locator('a[aria-current="true"]')).toHaveCount(1);
+    expect(await list.evaluate((el) => el.scrollLeft)).not.toBe(0);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(tabs(page).locator('a[aria-current="true"]')).toHaveCount(0);
+    await expect.poll(() => list.evaluate((el) => el.scrollLeft)).toBe(0);
+    await page.context().close();
+  });
+});
+
 test.describe("without JavaScript", () => {
   test("no control looks live and does nothing on a school's page", async ({
     browser,

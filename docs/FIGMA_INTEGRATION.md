@@ -72,7 +72,7 @@ a style preference, it is how a real accessibility bug shipped once
    D-0016 in place) if it's a direction change rather than an addition.
 
 **Spacing/radius/shadow:** spacing follows Tailwind's scale (0.25rem steps;
-`--bk-space-1` … `--bk-space-12` mirror it). Radius is `--bk-radius-control`
+seven `--bk-space-N` steps, 1, 2, 3, 4, 6, 8 and 12, mirror it). Radius is `--bk-radius-control`
 (10px), `--bk-radius-card` (16px), `--bk-radius-panel` (24px) and `rounded-full`
 for pills, as the utilities `rounded-control`, `rounded-card`, `rounded-panel`.
 Only two shadows exist, `shadow-overlay` and `shadow-sheet`, for things that
@@ -179,8 +179,8 @@ copy-pasted `SchoolCard` — see the "no cookie-cutter card grid" rule in
 - **School photographs are plain `<img>` elements** (`SchoolCard`,
   `SchoolGallery`), in a fixed-ratio box, because they are third-party URLs on
   hosts not known ahead of time; read the component's own comment before copying
-  the pattern. Their addresses go through `safeAssetUrl` first (`http(s)` or a
-  local path only). A school with no photograph shows a generated `CityCard`.
+  the pattern. Their addresses go through `safeAssetUrl` first (`http(s)` without
+  credentials, or a local path, and no control characters). A school with no photograph shows a generated `CityCard`.
   A genuinely new image use should default to `next/image`.
 - **Every stand-in says it is one, inside the artwork itself** (the city card
   carries the word "Illustration"), because a screenshot

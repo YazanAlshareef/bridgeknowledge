@@ -607,21 +607,29 @@ English and Arabic, 390 and 1440 wide (320, 768 and 1024 for overflow), light
 and dark; then JavaScript off, reduced motion, a slow connection, a database
 that is down, and the unknown-address pages. Every page state walked had one
 `h1` and one `main`, no sideways scroll, no console error and the right HTTP
-status (72 public states and 55 signed-in states). Not verified: real devices,
+status (the session's walk results counted 72 public and 55 signed-in page
+states; those result files are not kept in the repository, so the figure is
+UNVERIFIED from the repository alone). Not verified: real devices,
 Safari and Firefox (only Chromium is installed here), the live Vercel site (not
 reachable from this sandbox), and any Arabic wording (see the last list).
 
 ### Fixed in W10
 
-- A school's photograph is only loaded from an address safe to link
-  (`http(s)` or a path on this site). The card's cover and the gallery's photos
-  went straight from the database to `<img src>`, while the link to the large
-  photo and the `og:image` already used `safeAssetUrl`. No screen accepts such
-  an address today; this closes it before one does. Tests in
-  `school-card-render` and `school-page-render`.
+- A school's photograph is only loaded from an address safe to link. The
+  card's cover and the gallery's photos went straight from the database to
+  `<img src>`. Now every one goes through `safeAssetUrl`, which was tightened in
+  the W10 review: it refuses `data:`, `javascript:`, `//host`, any address with
+  a tab, newline, other control character or space in it (browsers delete tab
+  and newline, so `"/<TAB>/evil.test/x"` is `//evil.test/x`, and Chromium really
+  requested it), a path that does not stay on this origin, and an address with a
+  user name or password. `safeWebsiteUrl` (the school's website link) refuses
+  credentials too, and `SchoolGallery` checks each `src` itself rather than
+  trusting its caller. No screen accepts such an address today; this closes it
+  before one does. Tests in `school-card-render` and `school-page-render`.
 - On a phone the school page's tab strip scrolls sideways to keep the current
   tab in view; scrolling back to the top left it scrolled, with "Overview" cut
-  off. It now returns to its start (`AnchorTabsSpy`). Phone e2e added.
+  off. It now returns to its start (`AnchorTabsSpy`). E2E added for a phone in
+  English and for 320px in Arabic (right to left), each under a second.
 - Documentation brought true: `PROJECT_STATE`, `DESIGN_SYSTEM`, `ARCHITECTURE`,
   `TESTING`, `FIGMA_INTEGRATION`, `README`, the `bridge-design` skill and
   `AI_HANDOFF` (each said things the code no longer does: icons, `dir`,
@@ -632,55 +640,42 @@ reachable from this sandbox), and any Arabic wording (see the last list).
 Severity: **High** blocks launch or a family, **Medium** a real gap a visitor
 meets, **Low** polish or debt. "Owner" is who should decide or do it.
 
-| Sev    | Page                        | Finding                                                                                                                                                                                                                                                                                                                                                           | Owner                        |
-| ------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Medium | `/applications/[id]`        | A **withdrawn** (or rejected) application still draws the whole journey as if live: step 02 reads "In progress", and Confirm accommodation, the flight options and Confirm I have arrived are enabled. `setJourneyStep` checks who may act, not the application's status. Needs a rule (lock the rail when the status is terminal) and a test.                    | Yazan (rule), Claude Code    |
-| Medium | `/compare`, save            | Saving and comparing need an account: a signed-out visitor who presses Save lands on sign-in, and `/compare` is signed-in only. Edvoy lets anyone compare. The shortlist is per user in the database; an anonymous compare would need a cookie-held list. A product decision, not a defect.                                                                       | Yazan                        |
-| Medium | school, course, application | An unknown school or course address (and an unknown application) answers 404 with Next's error shell and no page content; the designed 404 is drawn by script, so it is blank with JavaScript off. Confirmed again in W10 (`__next_error__` present, empty body). Carried from W9. Next step: a minimal app, then a Next issue or upgrade.                        | Claude Code                  |
-| Low    | course                      | At 1440x900 the total and the "Start application" button are below the first screen: the apply card is about 650px tall and starts near the top. A person who types the weeks must scroll to see the price. Consider the total above the accommodation select.                                                                                                    | Gemini (design), Claude Code |
-| Low    | course                      | With no description (none exists in the data) the left column is one short section beside a tall card at 1024 and wider. Honest, but it reads thin. Needs real course content, not decoration.                                                                                                                                                                    | Yazan (content)              |
-| Low    | school, course              | Filters do not carry forward. A card links to `/schools/<slug>` with no query, so "up to 4 weeks" or a level chosen in the finder does not preset the weeks on the course page (it starts at the course's minimum). Choices carry only through sign-in (weeks, accommodation). The plan's principle 6 is met from course to apply, partly from filters to course. | Claude Code, Yazan           |
-| Low    | home                        | The guided finder reserves the height of its tallest question, so step 1 leaves an empty block (about 120px on desktop, about 290px on a phone). The reserve stops the buttons moving between questions; a per-step reserve or a two-column option grid on a phone would shrink it.                                                                               | Gemini (design)              |
-| Low    | any page after a toast      | A toast raised on one page ("Price changed, check the new total") was still on screen on the next page after navigation (the provider lives in the layout, a toast lasts 6s). Seen once, in the apply flow; clear toasts on route change or leave it.                                                                                                             | Claude Code                  |
-| Low    | `/schools`                  | The unfiltered document is 124 KB (the RSC payload of 20 cards) against 29 KB filtered. Carried from W9; look at it when real data arrives.                                                                                                                                                                                                                       | Claude Code                  |
-| Low    | school, course (no JS)      | Desktop without JavaScript: the weeks field and chips draw and cannot be used; the sign-in link keeps its drawn defaults. Carried from W6.                                                                                                                                                                                                                        | Claude Code                  |
-| Low    | school (staff view)         | A school reading an application sees stage text written to the applicant ("Your application is prepared and sent to the school."). Carried from W7b; needs school-voice strings in both languages.                                                                                                                                                                | Claude Code, native reader   |
+| Sev    | Page                        | Finding                                                                                                                                                                                                                                                                                                                                                                                                   | Owner                           |
+| ------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Medium | `/applications/[id]`        | A **withdrawn** (or rejected) application still draws the whole journey as if live: step 02 reads "In progress", and Confirm accommodation, the flight options and Confirm I have arrived are enabled. `setJourneyStep` checks who may act, not the application's status. Needs a rule (lock the rail when the status is terminal) and a test.                                                            | Yazan (rule), Claude Code       |
+| Medium | `/compare`, save            | Saving and comparing need an account: a signed-out visitor who presses Save lands on sign-in, and `/compare` is signed-in only. Whether the reference sites let a visitor compare without an account is UNVERIFIED (the plan only lists compare among Edvoy's features). The shortlist is per user in the database; an anonymous compare would need a cookie-held list. A product decision, not a defect. | Yazan                           |
+| Medium | school, course, application | An unknown school or course address (and an unknown application) answers 404 with Next's error shell and no page content; the designed 404 is drawn by script, so it is blank with JavaScript off. Confirmed again in W10 (`__next_error__` present, empty body). Carried from W9. Next step: a minimal app, then a Next issue or upgrade.                                                                | Claude Code                     |
+| Low    | course                      | At 1440x900 the total and the "Start application" button are below the first screen: the apply card is about 650px tall and starts near the top. A person who types the weeks must scroll to see the price. Consider the total above the accommodation select.                                                                                                                                            | Design (to assign), Claude Code |
+| Low    | course                      | With no description (none exists in the data) the left column is one short section beside a tall card at 1024 and wider. Honest, but it reads thin. Needs real course content, not decoration.                                                                                                                                                                                                            | Yazan (content)                 |
+| Low    | school, course              | Filters do not carry forward. A card links to `/schools/<slug>` with no query, so "up to 4 weeks" or a level chosen in the finder does not preset the weeks on the course page (it starts at the course's minimum). Choices carry only through sign-in (weeks, accommodation). The plan's principle 6 is met from course to apply, partly from filters to course.                                         | Claude Code, Yazan              |
+| Low    | home                        | The guided finder reserves the height of its tallest question, so step 1 leaves an empty block (about 120px on desktop, about 290px on a phone). The reserve stops the buttons moving between questions; a per-step reserve or a two-column option grid on a phone would shrink it.                                                                                                                       | Design (to assign)              |
+| Low    | any page after a toast      | A toast raised on one page ("Price changed, check the new total") was still on screen on the next page after navigation (the provider lives in the layout, a toast lasts 6s). Seen once, in the apply flow; clear toasts on route change or leave it.                                                                                                                                                     | Claude Code                     |
+| Low    | `/schools`                  | The unfiltered document is 124 KB (the RSC payload of 20 cards) against 29 KB filtered. Carried from W9; look at it when real data arrives.                                                                                                                                                                                                                                                               | Claude Code                     |
+| Low    | school, course (no JS)      | Desktop without JavaScript: the weeks field and chips draw and cannot be used; the sign-in link keeps its drawn defaults. Carried from W6.                                                                                                                                                                                                                                                                | Claude Code                     |
+| Low    | school (phone)              | If keyboard focus is left on a tab link in the section strip while the page is scrolled to the top, the strip stays scrolled sideways (first tab cut off) until another tab becomes current: the focus guard in `AnchorTabsSpy` skips the reset and nothing runs when focus leaves. Rare and cosmetic; reset on `focusout`.                                                                               | Claude Code                     |
+| Low    | school (staff view)         | A school reading an application sees stage text written to the applicant ("Your application is prepared and sent to the school."). Carried from W7b; needs school-voice strings in both languages.                                                                                                                                                                                                        | Claude Code, native reader      |
 
 Quality of the data, not the code, limits the rest: no photographs, no start
 dates, no reviews, no class size, no facilities, no SAR prices (D-0014). Nothing
 was invented to hide that.
 
-### Technical debt
+### Technical debt and next steps
 
-- `--bk-space-1` to `--bk-space-12` are declared in `globals.css` and read
-  nowhere (seven of them, no utility and no `var()`); components use Tailwind's
-  spacing scale, which holds the same values. Delete them or start using them;
-  the design system says so now.
-- `public/seed/placeholder-*.svg` (four files) are loaded by no page since
-  migration 0008. Two integration tests (`schema-constraints`,
-  `seed-placeholder-cleanup`) use their paths as strings in inserted rows, not as
-  files; delete the SVGs and keep the strings if the folder is wanted gone.
-- `PageSkeleton` and `ResultsSkeleton` have no importer outside tests (on
-  purpose, see the loading-state notes above).
-- `tests/unit/w7a-no-legacy-aliases.test.ts` and
-  `no-legacy-token-aliases.test.ts` overlap on the alias scan; the W7a file also
-  scans for raw colours and physical left/right. Merge them when next touched.
-- `pnpm dlx depcheck` flags the two `@fontsource` packages as unused. It is a
-  false positive: `globals.css` reads their files by path.
-- `drizzle/0008` is a data migration that nulls placeholder covers; nothing to
-  do, but it is the reason a very old database changes on deploy.
-- Database checks still deferred from W6: `CHECK` on `courses.price_unit` and
-  on `applications.quoted_total_minor` (see the W6 notes above).
+Same severity scale as above.
 
-### Next steps, in order
-
-1. A native Arabic read of the list below, before any real family sees the site.
-2. Decide the terminal-application rule and the anonymous-compare question
-   (the two Medium product items above).
-3. Real content: photographs with permission, course descriptions, start dates.
-   Each is a data-model decision before it is a design.
-4. Email notifications (the biggest gap in the family loop, "Next, in order" 1).
-5. The Next 404 shell issue, then a no-JavaScript-safe loading state.
+| Sev    | Page or area                | Item                                                                                                                                                                                                                                                                              | Owner                         |
+| ------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| High   | whole site                  | A native Arabic read of the list below, before any real family sees the site.                                                                                                                                                                                                     | Yazan                         |
+| Medium | application, compare        | Decide the two product questions above: lock a terminal application, and anonymous compare.                                                                                                                                                                                       | Yazan                         |
+| Medium | school, course              | Real content: photographs with permission, course descriptions, start dates. Each is a data-model decision before it is a design.                                                                                                                                                 | Yazan                         |
+| Medium | application, dashboard      | Email notifications (the biggest gap in the family loop; "Next, in order" 1 above). Needs an email provider.                                                                                                                                                                      | Yazan (provider), Claude Code |
+| Medium | school, course, application | The Next 404 shell issue, then a no-JavaScript-safe loading state (the skeletons exist, unwired).                                                                                                                                                                                 | Claude Code                   |
+| Low    | design tokens               | `--bk-space-1`, `-2`, `-3`, `-4`, `-6`, `-8` and `-12` are declared in `globals.css` and read nowhere (no utility, no `var()`); components use Tailwind's spacing scale, which holds the same values. Delete them or start using them; the design system says so.                 | Claude Code                   |
+| Low    | `public/seed`               | Four `placeholder-*.svg` files are loaded by no page since migration 0008. Two integration tests (`schema-constraints`, `seed-placeholder-cleanup`) use their paths as strings in inserted rows, not as files; delete the SVGs and keep the strings if the folder is wanted gone. | Claude Code                   |
+| Low    | tests                       | `w7a-no-legacy-aliases.test.ts` and `no-legacy-token-aliases.test.ts` overlap on the alias scan; the W7a file also scans for raw colours and physical left/right. Merge them when next touched.                                                                                   | Claude Code                   |
+| Low    | tooling                     | `pnpm dlx depcheck` flags the two `@fontsource` packages as unused: a false positive, `globals.css` reads their files by path. Nothing to do.                                                                                                                                     | none                          |
+| Low    | database                    | `CHECK` on `courses.price_unit` and on `applications.quoted_total_minor`, deferred from W6 (see the W6 notes above). Migration 0008 is a data migration that nulls placeholder covers; nothing to do, but it is why a very old database changes on deploy.                        | Claude Code                   |
+| Low    | `PageSkeleton`              | `PageSkeleton` and `ResultsSkeleton` have no importer outside tests (on purpose, see the loading-state notes above).                                                                                                                                                              | Claude Code                   |
 
 ### Arabic strings still waiting for a native reader
 

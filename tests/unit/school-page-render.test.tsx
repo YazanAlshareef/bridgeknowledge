@@ -707,6 +707,78 @@ describe("safeAssetUrl and the gallery's links", () => {
     expect(safeAssetUrl(null)).toBeNull();
   });
 
+  it("refuses a protocol-relative address hidden behind a control character, and credentials", () => {
+    // Browsers delete tab, newline and CR when they parse a URL, so
+    // "/<TAB>/evil.test/x" is "//evil.test/x". A credentialed address is a
+    // phishing shape. Found in the W10 review: Chromium really requested these.
+    for (const bad of [
+      "/\t/evil.test/x.jpg",
+      "/\n/evil.test/x.jpg",
+      "/\r/evil.test/x.jpg",
+      "/\u0000/evil.test/x.jpg",
+      "https://user:pw@evil.test/x.jpg",
+      "https://user@evil.test/x.jpg",
+      "http://:pw@evil.test/x.jpg",
+      "https://a.test/a b.jpg",
+      "\\\\evil.test\\x.jpg",
+    ]) {
+      expect(safeAssetUrl(bad), JSON.stringify(bad)).toBeNull();
+    }
+    expect(safeAssetUrl("/seed/a.jpg")).toBe("/seed/a.jpg");
+    expect(safeAssetUrl("  https://a.test/x.jpg ")).toBe(
+      "https://a.test/x.jpg",
+    );
+  });
+
+  it("safeWebsiteUrl refuses credentials too", () => {
+    expect(safeWebsiteUrl("https://user:pw@evil.test/")).toBeNull();
+    expect(safeWebsiteUrl("https://a.test/")).toBe("https://a.test/");
+  });
+
+  it("the gallery never draws an image whose address is not safe, large or thumbnail", () => {
+    const html = renderToStaticMarkup(
+      <SchoolGallery
+        images={[
+          {
+            id: "a",
+            url: "/\t/evil.test/a.jpg",
+            alt: "A",
+            caption: null,
+            position: 0,
+          },
+          {
+            id: "b",
+            url: "https://u:p@evil.test/b.jpg",
+            alt: "B",
+            caption: null,
+            position: 1,
+          },
+        ]}
+      />,
+    );
+    expect(html).not.toMatch(/<img\b/);
+    expect(html).not.toContain("evil.test");
+  });
+
+  it("falls back to a safe cover when every gallery photograph is unsafe", () => {
+    expect(
+      galleryImages({
+        ...bareSchool,
+        images: [
+          {
+            id: "x",
+            url: "data:image/png;base64,AAAA",
+            alt: "X",
+            caption: null,
+            position: 0,
+          },
+        ],
+        coverImageUrl: "https://example.test/c.jpg",
+        coverImageAlt: "The front",
+      }).map((i) => i.url),
+    ).toEqual(["https://example.test/c.jpg"]);
+  });
+
   it("links a thumbnail only when its address is safe, else it is a button", () => {
     const html = renderToStaticMarkup(
       <SchoolGallery

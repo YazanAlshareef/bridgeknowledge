@@ -137,15 +137,17 @@ export function barPrice(prices: readonly SchoolPriceEntry[]): BarPrice {
 /**
  * A school's website as a link target, or null. The address is typed by the
  * school, so only `http` and `https` are ever linked: a `javascript:` or
- * `data:` address would run in the visitor's page.
+ * `data:` address would run in the visitor's page. An address that carries a
+ * user name or password (`https://name:pw@host/`) is refused too: it is a
+ * phishing shape and no school needs one.
  */
 export function safeWebsiteUrl(value: string | null): string | null {
   if (!value) return null;
   try {
     const url = new URL(value.trim());
-    return url.protocol === "https:" || url.protocol === "http:"
-      ? url.toString()
-      : null;
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    if (url.username || url.password) return null;
+    return url.toString();
   } catch {
     return null;
   }
@@ -157,19 +159,28 @@ export function loginHref(path: string): string {
 }
 
 /**
- * An address safe to put in a link or an `og:image`: `http(s)` or a path on
- * this origin, never `data:`, `javascript:` or a protocol-relative `//host`.
- * Photographs are addressed by whoever uploads them.
+ * An address safe to put in a link, an `<img src>` or an `og:image`: `http(s)`
+ * without credentials, or a path on this origin. Never `data:`, `javascript:`,
+ * a protocol-relative `//host`, or any of those hidden behind a control
+ * character: browsers delete tab, newline and CR when they parse a URL, so
+ * `"/<TAB>/evil.test/x"` is `//evil.test/x`. Photographs are addressed by
+ * whoever uploads them. Everything that draws a photograph goes through this.
  */
 export function safeAssetUrl(value: string | null | undefined): string | null {
   if (!value) return null;
   const text = value.trim();
-  if (
-    text.startsWith("/") &&
-    !text.startsWith("//") &&
-    !text.startsWith("/\\")
-  ) {
-    return text;
+  // No control character or whitespace anywhere: a real address has none (a
+  // space is written %20), and each one is a way to disguise another host.
+  if (/[\u0000-\u001f\u007f\s]/.test(text)) return null;
+  if (text.startsWith("/")) {
+    if (text.startsWith("//") || text.startsWith("/\\")) return null;
+    // A path must stay on this origin once the browser has parsed it.
+    try {
+      const base = "http://same-origin.invalid";
+      return new URL(text, base).origin === base ? text : null;
+    } catch {
+      return null;
+    }
   }
   return safeWebsiteUrl(text);
 }

@@ -9,9 +9,9 @@ estimated. The counts move with every change; the commands are the truth.
 
 | Suite            | Command                 | Result                                              |
 | ---------------- | ----------------------- | --------------------------------------------------- |
-| Unit             | `pnpm test`             | **1327 passed** (48 files)                          |
+| Unit             | `pnpm test`             | **1331 passed** (48 files)                          |
 | Integration      | `pnpm test:integration` | **370 passed** (25 files), real Postgres 16         |
-| End-to-end       | `pnpm test:e2e`         | **418 passed**, real Chromium, the production build |
+| End-to-end       | `pnpm test:e2e`         | **419 passed**, real Chromium, the production build |
 | Typecheck        | `pnpm typecheck`        | clean                                               |
 | Lint             | `pnpm lint`             | clean                                               |
 | Format           | `pnpm format:check`     | clean                                               |

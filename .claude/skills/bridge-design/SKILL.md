@@ -66,8 +66,9 @@ Add the `--bk-*` property under `:root`, give it a real dark-theme value under
 `prefers-color-scheme: dark`, and expose it in `@theme inline`. Deriving the
 dark value by inverting the light one produces muddy greys; pick it.
 
-Spacing lives on `--bk-space-1` through `--bk-space-12`. Stay on those steps
-rather than inventing intermediate values, so rhythm survives a redesign.
+Spacing follows Tailwind's scale (`--bk-space-1`, `-2`, `-3`, `-4`, `-6`, `-8`
+and `-12` mirror seven of its steps). Stay on the scale's steps rather than
+inventing intermediate values, so rhythm survives a redesign.
 
 ## 2. The Tailwind v4 radius trap
 
@@ -349,8 +350,8 @@ aesthetic assumption. The values live in `src/design/tokens.ts`.
   labelled "city cards". When photographs arrive: natural light, real
   students, no posed stock, 3:2, no text inside the image.
   An address a school supplies reaches `<img src>`, a link or `og:image` only
-  through `safeAssetUrl` (`http(s)` or a local path; never `data:`,
-  `javascript:` or `//host`).
+  through `safeAssetUrl` (`http(s)` without credentials or a local path; never `data:`,
+  `javascript:`, `//host`, or an address with a control character or a space).
 
 ## 8. Before you call a UI change done
 
