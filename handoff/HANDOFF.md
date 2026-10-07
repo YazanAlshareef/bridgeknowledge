@@ -18,7 +18,8 @@ next work order and the approved plan). Long narrative history stays in
 
 Do these in order, before you edit anything.
 
-1. Read `handoff/CHECKPOINT.md`, then this file, then `handoff/TOOLING.md`.
+1. Read `handoff/CHECKPOINT.md`, then this file, then `handoff/PLAYBOOK.md` (how to act:
+   the lessons learned, traps and checklists), then `handoff/TOOLING.md`.
 2. Read `AGENTS.md` and `CLAUDE.md`. They bind you. Skim `docs/PROJECT_STATE.md`
    for what the code does (it is stale in places, see section 5).
 3. Check the repository, not this file:
@@ -268,15 +269,19 @@ Clone/open the repository YazanAlshareef/bridgeknowledge. Before modifying anyth
 1. Read handoff/CHECKPOINT.md if it exists.
 2. Read handoff/README.md.
 3. Read the canonical handoff file it names (handoff/HANDOFF.md).
-4. Read handoff/TOOLING.md if it exists.
-5. Read the relevant entries in docs/DECISIONS.md and handoff/DECISIONS.md.
-6. Read the latest entries of handoff/LOG.md.
-7. Read handoff/AGENT_COMMS.md.
-8. Check git status.
-9. Check the current branch.
-10. Check current worktrees (git worktree list).
-11. Post an ACK in handoff/AGENT_COMMS.md.
-12. Claim your intended work (CLAIM entry) before editing.
+4. Read handoff/PLAYBOOK.md fully. It teaches how to act on this project. Learn
+   before you act.
+5. Read handoff/TOOLING.md if it exists, and make sure the skills and plugins it
+   lists are present (the session-start hook installs them; plugins appear in the
+   next session).
+6. Read the relevant entries in docs/DECISIONS.md and handoff/DECISIONS.md.
+7. Read the latest entries of handoff/LOG.md.
+8. Read handoff/AGENT_COMMS.md.
+9. Check git status.
+10. Check the current branch.
+11. Check current worktrees (git worktree list).
+12. Post an ACK in handoff/AGENT_COMMS.md.
+13. Claim your intended work (CLAIM entry) before editing.
 
 Do not ask me to explain the project if the information already exists in the
 repository. Continue from the first actionable item in HANDOFF.md section

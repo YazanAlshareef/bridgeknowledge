@@ -156,3 +156,19 @@ results, decisions, errors, fixes, commit, next step.
   source of truth.
 - **Actions:** none beyond this entry. No mirror was created.
 - **Next step:** none. Wait for the user's other decisions (see `CHECKPOINT.md`).
+
+## 2026-10-07 09:56 ACDT: playbook added
+
+- **Agent:** Lead Agent.
+- **Requirement (user, verbatim start):** "Make sure in the handoff you add all
+  information that helps the other agent and teaches him how to act properly."
+- **Actions:** Added `handoff/PLAYBOOK.md` (how to act: skills and hooks, the wave loop,
+  subagent handling, git and CI mechanics, testing traps, code and design knowledge,
+  reviewer-found bug classes, the Lead's own mistakes, user style, checklists). Added the
+  skill and plugin install list to `TOOLING.md`. Wired the playbook into `README.md`,
+  `HANDOFF.md` section 1 and the Agent B starter prompt. Skills cannot be installed by
+  hand from a session; the repo's SessionStart hook installs them (plugins appear next
+  session), which the playbook and `TOOLING.md` now say.
+- **Tests:** `prettier --check` clean. Claims in the playbook were checked against the
+  repo (hook lists, package scripts, decisions); session-only observations are labelled.
+- **Next step:** land via a docs-only PR.
