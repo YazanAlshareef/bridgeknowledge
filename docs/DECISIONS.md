@@ -8,6 +8,43 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0035 — Accessibility and performance pass (W9)
+
+**Status:** Accepted
+**Date:** 2026-10-07
+
+### Decision
+
+1. **Two target tiers.** Dense controls stay 36px with a mouse (44px on touch);
+   primary actions (Close in overlays, week presets, compare remove, header
+   actions) are 44px for every pointer, by taking the `md` size.
+2. **Axe is a test.** `tests/e2e/a11y.spec.ts` fails on any WCAG 2.2 A or AA
+   violation, or best-practice one, on every page and open state in EN and AR,
+   light and dark. No rule is disabled.
+3. **Inert behind the phone menu**, set by script; the toast region and the
+   route announcer are exempt.
+4. **Toast live text is split from its buttons**, and danger toasts are capped
+   at three.
+5. **The language toggle's Arabic word uses the device's Arabic face**, not the
+   Plex Arabic webfont: 45 KB less on every English page.
+6. **No font preload.** Preloading the weights used above the fold was built and
+   measured on a 4x CPU, 1.6 Mbps profile: first contentful paint moved from
+   about 790 ms to 980 to 1050 ms (high or low priority), because the preloaded
+   files compete with the stylesheet and the main thread. The metric-matched
+   fallbacks already prevent layout shift (CLS 0 to 0.004), so the swap costs
+   nothing visible. Revisit if the fonts change or the stylesheet grows.
+7. **One catalogue read per request** (`readDestinations`, React `cache`).
+
+### Cost
+
+Preload is left out although it is conventional advice; the measurement, not the
+convention, decided it. Sheets and dialogs are not lazy-loaded: the whole of
+page-specific JavaScript is 6 to 14 KB gzipped on top of a 150 KB framework
+floor, so splitting a closed sheet out would save a few KB and add a fetch at
+the moment of opening.
+
+---
+
 ## D-0034 — The motion pass: same-document, script-applied, token-timed
 
 **Status:** Accepted

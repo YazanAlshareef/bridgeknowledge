@@ -253,12 +253,7 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
     أسبوعين.", "من 1 إلى أسبوعين" (the range hints and the filter chip, and
     "حتى أسبوعين"), "عشان تشوف معهدين", and the new "اختر عدد أسابيع ضمن المدة
     اللي فوق عشان يظهر الإجمالي.".
-- **W9:** stronger selected-segment cue in SegmentedControl; `Menu` flip logic
-  should test that the other edge fits and re-measure on resize; split the toast
-  live text from its dismiss button and cap stacked danger toasts; e2e Tab-stop
-  walk should test all four corners of the focused rect; a demo that declines
-  `onClose` to cover the native-close re-open path; (the `@source not` for
-  `docs/` was done in W7b).
+- **W9 (done in W9, see the "W9" section below):** the component items from the W0 reviews are closed.
 - **Needs a native Arabic reader:** the new strings in RangeInputs, Stepper,
   ErrorState and the dev page (register, "معلومة"/"عادي" badge words, "الوصول").
 - **Toast during a modal** is inert by design of `showModal()`; documented, not
@@ -518,6 +513,53 @@ Follow-ups and honest limits:
   decoration for something already on the card.
 - No motion on the `/dev/design-system` reference page was added for the new
   patterns beyond the existing overlays and toasts.
+
+## W9: accessibility and performance
+
+Done in W9 (D-0035; the design system's Accessibility section is the reference):
+
+- [x] **Axe audit as a test**: `tests/e2e/a11y.spec.ts`, WCAG 2.2 A and AA plus
+      best practice, every public and signed-in page and open state (phone menu,
+      desktop menus, filter sheet, apply sheet, confirm dialogs, toasts, error
+      forms), EN and AR, light and dark, 390 and 1440 (320 and 1024 where it
+      matters). No rule disabled. Violations found and fixed: duplicate
+      landmark names and unreachable scroll regions on the design-system page,
+      two h1s on the failure page.
+- [x] **Fine-pointer target size**: two tiers (D-0035); primary actions are
+      44px for every pointer. Documented in the design system. (Closes the W6
+      round-two item.)
+- [x] **Inert page behind the phone menu** (W1 deferred M6).
+- [x] **Heading order and landmarks**: asserted on every audited page (one h1,
+      one main, a name on every nav, aside and region).
+- [x] **Focus management and ring**: sheet, dialog, menu, toast return focus
+      (e2e); the ring is measured against the surface it is drawn on on four
+      pages in both themes, and the status fills were added to the token pairs.
+- [x] **Reduced motion, forced colours, zoom**: reflow at 640 and 320px wide
+      (200% and 400% of 1280) in both languages; a solid button keeps a border
+      in forced colours (screenshots reviewed).
+- [x] **Component items**: stronger selected-segment cue (accent edge);
+      `Menu` chooses an edge only if the other fits better and re-measures on
+      resize (`menu-edge.ts`); the toast's live text is split from its dismiss
+      button and danger toasts are capped at three; the Tab-stop walk checks the
+      centre and all four corners; a demo whose parent declines `onClose`
+      covers the native-close re-open path.
+- [x] **Performance**: first card and gallery image priority, one catalogue read
+      per request (14 to 10 statements on `/` and `/schools`), the language
+      toggle no longer downloads the Arabic webfont (English pages: font bytes
+      116 KB to 71 KB). Database: every filter and join column is indexed;
+      no migration.
+- [ ] **Left, with reasons:** font preload (measured, made first paint slower,
+      D-0035); lazy-loading sheets and dialogs (a few KB against a 150 KB
+      framework floor, and a fetch at the moment of opening); `loading.tsx`
+      skeletons (unchanged: still needs the no-JavaScript-safe approach above).
+- [ ] **Arabic Fallback 600 width** (W8 note): not re-measured; CLS on the
+      Arabic home page at 390px is 0.004 here.
+
+Arabic strings to read (dev reference page only, new in W9): the landmark names
+"مسار التنقل، نموذج", "التنقل بين الصفحات، نموذج", "مسار التنقل، كتلة من اليمين
+لليسار", "التنقل بين الصفحات، كتلة من اليمين لليسار", and the demo dialog that
+declines to close ("افتح نافذة ترفض الإغلاق", "هذي النافذة ترفض الإغلاق", its body,
+"أغلق مباشرة"). No production string changed.
 
 ## Platform
 
