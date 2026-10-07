@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import fs from "node:fs";
 
 import AxeBuilder from "@axe-core/playwright";
 import {
@@ -189,7 +188,6 @@ async function measureIncomplete(
           "* { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }",
       });
       const photo = await locator.screenshot({ animations: "disabled" });
-      fs.writeFileSync("/tmp/claude-0/-home-user-bridgeknowledge/fe5f5ea0-057c-5313-89c8-4c9a274829c0/scratchpad/w9/dbg-" + state.replace(/ /g, "_") + ".png", photo);
       const ratio = await page.evaluate(
         async ([png, color]) => {
           const bitmap = await createImageBitmap(
@@ -213,8 +211,21 @@ async function measureIncomplete(
           };
           const lum = (rr: number, gg: number, bb: number) =>
             0.2126 * light(rr) + 0.7152 * light(gg) + 0.0722 * light(bb);
+          // The middle of the box: a rounded box (a badge, a pill) has paper in
+          // its corners, which is not what its text sits on.
+          const inset = Math.floor(Math.min(canvas.width, canvas.height) * 0.2);
           const ratios: number[] = [];
           for (let i = 0; i < data.length; i += 4) {
+            const px = (i / 4) % canvas.width;
+            const py = Math.floor(i / 4 / canvas.width);
+            if (
+              px < inset ||
+              py < inset ||
+              px >= canvas.width - inset ||
+              py >= canvas.height - inset
+            ) {
+              continue;
+            }
             const br = data[i],
               bg = data[i + 1],
               bb = data[i + 2];
@@ -235,7 +246,7 @@ async function measureIncomplete(
       const need = large ? 3 : 4.5;
       if (ratio < need) {
         out.push(
-          `[${state}] unverified text measured at ${ratio.toFixed(2)}:1 (needs ${need}, colour ${style.color}): ${selector}`,
+          `[${state}] unverified text measured at ${ratio.toFixed(2)}:1 (needs ${need}): ${selector}`,
         );
       }
     } catch (error) {
