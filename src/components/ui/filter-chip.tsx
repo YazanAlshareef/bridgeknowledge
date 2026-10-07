@@ -56,11 +56,17 @@ export function FilterChip({
     >
       <input
         type={type}
-        className="pointer-events-none absolute inset-0 size-full opacity-0"
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
         {...rest}
       />
-      <Icon name="check" size={16} className="hidden group-has-checked:block" />
-      <span>{children}</span>
+      <Icon
+        name="check"
+        size={16}
+        className="relative hidden group-has-checked:block"
+      />
+      {/* Positioned, so it paints above the invisible input that covers the pill:
+          a click on the words is a click on the words. */}
+      <span className="relative">{children}</span>
     </label>
   );
 }

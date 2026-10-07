@@ -52,9 +52,9 @@ export function SegmentedControl({
               name={name}
               value={option.value}
               defaultChecked={option.value === selected}
-              className="peer pointer-events-none absolute inset-0 size-full opacity-0"
+              className="peer absolute inset-0 size-full cursor-pointer opacity-0"
             />
-            <span className="text-ink-muted peer-checked:bg-surface peer-checked:text-ink peer-checked:border-accent peer-checked:inset-ring-accent rounded-control hover:text-ink peer-focus-visible:outline-focus ease-standard inline-flex h-9 items-center border border-transparent px-4 text-sm font-medium transition-colors duration-120 peer-checked:inset-ring-1 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 pointer-coarse:h-11">
+            <span className="text-ink-muted peer-checked:bg-surface peer-checked:text-ink peer-checked:border-accent peer-checked:inset-ring-accent rounded-control hover:text-ink peer-focus-visible:outline-focus ease-standard relative inline-flex h-9 items-center border border-transparent px-4 text-sm font-medium transition-colors duration-120 peer-checked:inset-ring-1 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 pointer-coarse:h-11">
               {option.label}
             </span>
           </label>
