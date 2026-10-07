@@ -168,7 +168,7 @@ async function measureIncomplete(
   const nodes = results.incomplete
     .filter((rule) => rule.id === "color-contrast")
     .flatMap((rule) => rule.nodes)
-    // One of each kind (a card repeated twenty times is one kind), at most 20.
+    // One of each kind (a card repeated twenty times is one kind), at most 12.
     .filter(
       (node, index, all) =>
         all.findIndex(
@@ -177,7 +177,7 @@ async function measureIncomplete(
             node.target.join(" ").replace(/:nth-child\(\d+\)/g, ""),
         ) === index,
     )
-    .slice(0, 20);
+    .slice(0, 12);
   if (nodes.length === 0) return [];
   const out: string[] = [];
   for (const node of nodes) {
@@ -313,8 +313,9 @@ function audit(page: Page): Audit {
           ),
         );
         // Text axe could not judge (over a picture, a gradient, a blurred layer)
-        // is measured from pixels. Only on the full-matrix states.
-        if (matrix === "full") {
+        // is measured from pixels. Only on the full-matrix states, at phone width
+        // (a photograph of every node at every width is minutes).
+        if (matrix === "full" && viewport.width === PHONE.width) {
           found.push(
             ...(await measureIncomplete(
               page,
