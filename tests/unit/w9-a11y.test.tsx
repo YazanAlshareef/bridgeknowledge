@@ -17,6 +17,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SchoolCard } from "@/components/discovery/SchoolCard";
 import { Sheet } from "@/components/ui/sheet";
 import {
+  announcedToasts,
   MAX_DANGER_TOASTS,
   raiseToast,
   ToastProvider,
@@ -327,6 +328,46 @@ describe("forced colours", () => {
     expect(
       render(<IconButton icon="x" label="Close" variant="primary" />),
     ).toContain("forced-colors:border");
+  });
+});
+
+describe("the toast announcer", () => {
+  const entry = (over: Partial<ToastEntry>): ToastEntry => ({
+    id: 1,
+    stamp: 0,
+    leaving: false,
+    message: "m",
+    tone: "neutral",
+    ...over,
+  });
+
+  it("is not atomic, so only what is added is spoken", () => {
+    const html = render(
+      <ToastProvider locale="en">
+        <p>page</p>
+      </ToastProvider>,
+    );
+    const announcer = html.match(/<div[^>]*data-toast-announcer[^>]*>/)?.[0];
+    expect(announcer).toContain('aria-atomic="false"');
+  });
+
+  it("keeps the order toasts were raised in, even when a repeat moves in the drawn list", () => {
+    let list: ToastEntry[] = [];
+    list = raiseToast(list, entry({ id: 1, message: "Saved" }));
+    list = raiseToast(
+      list,
+      entry({ id: 2, message: "Failed", tone: "danger" }),
+    );
+    // Saved again while still showing: it is moved to the end of the drawn list
+    // and its stamp bumped, but it keeps its id.
+    list = raiseToast(list, entry({ id: 3, message: "Saved" }));
+    expect(list.map((e) => e.id)).toEqual([2, 1]);
+    expect(announcedToasts(list).map((e) => e.id)).toEqual([1, 2]);
+  });
+
+  it("leaves out a toast that is leaving", () => {
+    const list = [entry({ id: 1, leaving: true }), entry({ id: 2 })];
+    expect(announcedToasts(list).map((e) => e.id)).toEqual([2]);
   });
 });
 

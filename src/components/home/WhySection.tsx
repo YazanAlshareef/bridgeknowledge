@@ -19,7 +19,7 @@ export function WhySection({ locale }: { locale: Locale }) {
   const copy = HOME_COPY[locale];
 
   return (
-    <section aria-labelledby="why-heading">
+    <section>
       <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="min-w-0">
           <SectionHeading id="why-heading" title={copy.whyTitle} />

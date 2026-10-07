@@ -97,6 +97,17 @@ export function raiseToast(
   return surplus.reduce((acc, entry) => leaveToast(acc, entry.id), list);
 }
 
+/**
+ * What the announcer holds: the toasts still showing, in the order they were
+ * raised (by id), not the order they are drawn in. A repeated toast moves to the
+ * end of the drawn list; if the announcer followed it, its <p> would be removed
+ * and inserted again and be read again. Keyed by id and ordered by id, a node
+ * is only ever added at the end or removed.
+ */
+export function announcedToasts(current: readonly ToastEntry[]): ToastEntry[] {
+  return current.filter((entry) => !entry.leaving).sort((a, b) => a.id - b.id);
+}
+
 /** Mark one toast as leaving; the item removes itself after its exit. */
 export function leaveToast(
   current: readonly ToastEntry[],
@@ -234,14 +245,15 @@ export function ToastProvider({
       <div
         role="status"
         aria-live="polite"
+        // `role=status` is atomic by default: each addition would read the whole
+        // region again, old messages included. Only what is added is spoken.
+        aria-atomic="false"
         data-toast-announcer
         className="sr-only"
       >
-        {toasts
-          .filter((entry) => !entry.leaving)
-          .map((entry) => (
-            <p key={entry.id}>{entry.message}</p>
-          ))}
+        {announcedToasts(toasts).map((entry) => (
+          <p key={entry.id}>{entry.message}</p>
+        ))}
       </div>
     </ToastContext.Provider>
   );

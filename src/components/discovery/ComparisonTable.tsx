@@ -192,9 +192,10 @@ export function ComparisonTable({
       />
     );
 
-  const name = (school: SchoolSearchResult) => (
+  const name = (school: SchoolSearchResult, id?: string) => (
     <h2 className="text-h3 font-semibold text-balance rtl:tracking-normal">
       <Link
+        id={id}
         href={`/schools/${school.slug}`}
         prefetch={false}
         className="hover:text-accent underline-offset-4 hover:underline"
@@ -236,11 +237,15 @@ export function ComparisonTable({
                   <th
                     key={school.id}
                     scope="col"
+                    // The column is named by the school's name alone: with the
+                    // picture's label and the Remove button inside, its name was a
+                    // sentence read on every cell in table navigation.
+                    aria-labelledby={`compare-name-${school.id}`}
                     className="border-line min-w-64 border-s p-4 text-start align-top font-normal"
                   >
-                    {tile(school, "tile")}
+                    <div aria-hidden="true">{tile(school, "tile")}</div>
                     <div className="mt-3 flex items-start justify-between gap-2">
-                      {name(school)}
+                      {name(school, `compare-name-${school.id}`)}
                       {remove(school)}
                     </div>
                   </th>

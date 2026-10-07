@@ -84,7 +84,7 @@ export function AuthShell({
           <p className="border-band-line mt-6 border-t pt-4 text-sm">
             <TextLink
               href="/how-it-works"
-              className="text-band-ink hover:text-band-accent"
+              className="text-band-ink hover:text-band-accent inline-flex min-h-6 items-center pointer-coarse:min-h-11"
             >
               {copy.howItWorksLink}
             </TextLink>

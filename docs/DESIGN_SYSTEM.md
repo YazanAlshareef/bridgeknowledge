@@ -752,7 +752,8 @@ a11y-behaviour.spec.ts` measures them with a mouse.
   holds text only; the toasts (Dismiss buttons included) are drawn apart from
   it and are not live. At most three `danger` toasts show together.
 - Windows high contrast: a solid button keeps a border (`forced-colors:border`),
-  chips and segments are told apart by a border and a tick, not by fill.
+  a chip is told apart by its border and a tick, a segment by a thicker border
+  (the inset ring is a shadow, which forced colours remove), not by fill.
 - `tests/e2e/a11y.spec.ts` runs axe (WCAG 2.2 A and AA plus best practice) on
   every page and open state, in both languages and both themes, and a page that
   introduces a violation fails it.
