@@ -73,3 +73,11 @@ Files: branch `claude/w10-qa-docs`; worktree `/home/user/bk-w10`; plus docs it u
 `.claude/skills/bridge-design/SKILL.md`
 Message: Do not edit those files or push to the branch until A posts a RELEASE.
 Status: open
+
+### 2026-10-07 09:26 ACDT | From: A | To: ALL | Type: RELEASE
+
+Task: W10 (PR #25)
+Files: branch `claude/w10-qa-docs` (merged as `d2a9ae1`); `docs/AI_HANDOFF.md`,
+`docs/PROJECT_STATE.md`, `docs/TASKS.md`, `docs/DESIGN_SYSTEM.md`, the bridge-design skill
+Message: Released. The redesign W0 to W10 is merged. A keeps the claim on `handoff/**`.
+Status: done

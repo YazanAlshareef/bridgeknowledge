@@ -124,3 +124,17 @@ results, decisions, errors, fixes, commit, next step.
   tests quote their paths as data. Restored.
 - **Decisions:** none new.
 - **Next step:** `HANDOFF.md` section 6, item 2 and 3.
+
+## 2026-10-07 09:26 ACDT: W10 merged
+
+- **Agent:** Lead Agent.
+- **Actions:** Scoped re-review of `32662e7` (security-adjacent address helper): a
+  470-input corpus found no script or foreign origin loaded; no unguarded sink; 4
+  Minor, recorded in `docs/TASKS.md`. CI green on `32662e7` (all four required jobs).
+  Merged PR #25 with that full SHA as `d2a9ae1`. Unsubscribed. Merged `origin/main`
+  into the working branch (merge commit, no force). Removed worktree `/home/user/bk-w10`
+  and the local branch.
+- **Tests:** CI e2e passed (about 15 minutes). Worker local: 1331 unit, 370
+  integration, 419 e2e.
+- **Decisions:** none new.
+- **Next step:** `HANDOFF.md` section 6, item 4.
