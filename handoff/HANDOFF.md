@@ -171,7 +171,7 @@ is not recorded. Check the Vercel project before claiming anything is live.
 
 **Uncommitted.** None in `/home/user/bridgeknowledge` or `/home/user/bk-w9` at
 22:40 ACDT. This handoff branch is `claude/handoff-system` in
-`/home/user/bk-handoff`.
+(worktree removed after merge).
 
 **Branch and worktrees.**
 
@@ -181,7 +181,6 @@ is not recorded. Check the Vercel project before claiming anything is live.
 | `claude/quirky-wozniak-9a5b76` | `/home/user/bridgeknowledge` | Lead Agent's working branch, at `6df05e9`   |
 | `claude/w9-a11y-perf`          | `/home/user/bk-w9`           | W9 worker branch, PR #23                    |
 | (detached)                     | `/home/user/bk-w9-run`       | W9 run worktree, safe to remove after merge |
-| `claude/handoff-system`        | `/home/user/bk-handoff`      | This handoff PR                             |
 
 Older local branches (`claude/w8-motion`, `w7a`, `w7b`, `w7c`) are merged; delete
 them when convenient.
@@ -204,7 +203,7 @@ them when convenient.
    branch has its own commits, use `git merge origin/main`; see `DECISIONS.md` P-004);
    `git worktree remove /home/user/bk-w9-run` and `/home/user/bk-w9`; update
    `CHECKPOINT.md` and append `LOG.md`.
-3. **Land this handoff PR** (docs only) if it is still open. Same green-CI rule.
+3. ~~Land the handoff PR~~ Done: PR #24 merged as `7c70a10` (2026-10-07).
 4. **Dispatch W10.** `git worktree add -b claude/w10-qa-docs /home/user/bk-w10 origin/main`,
    own database `bk_w10`, port 3491, brief `briefs/W10-final-qa.md`, mid-tier
    execution model, no plan mode. Tell the worker not to edit `handoff/`.

@@ -76,3 +76,20 @@ results, decisions, errors, fixes, commit, next step.
 - **Tests:** `prettier --check` on the new files (result in the commit message).
 - **Commit:** see `git log -- handoff/` on `claude/handoff-system`.
 - **Next step:** push, open PR, then NEXT ACTIONS 1 and 2 in `HANDOFF.md`.
+
+## 2026-10-07 22:57 ACDT: handoff merged; W9 e2e failure
+
+- **Agent:** Lead Agent.
+- **Actions:** PR #24 (handoff) green on `c63c5f5`, merged with that full SHA as
+  `7c70a10`. Working branch `claude/quirky-wozniak-9a5b76` fast-forwarded, no
+  force. Removed worktree `/home/user/bk-handoff` and the local branch. Unsubscribed
+  from #24.
+- **Errors:** PR #23 End-to-end failed twice on head `6aec147`: only
+  `a11y.spec.ts:418` "schools, unfiltered and filtered" in [en] and [ar], each with
+  "Test timeout of 120000ms exceeded". The visible message ("page closed" from the
+  `finally` in `measureIncomplete`) hid the timeout. 409 to 410 other tests passed.
+- **Fixes:** sent the W9 worker the failure with instructions (split the heavy test,
+  guard the `finally`, no skipping, no added CI time). Worker pushed new head
+  `232fc01`; CI result pending at this entry.
+- **Decisions:** none new.
+- **Next step:** `HANDOFF.md` section 6, item 1.
