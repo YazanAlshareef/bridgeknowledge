@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { newPage, studentWithSaved, type Viewport } from "./a11y-helpers";
+import {
+  caller,
+  newPage,
+  studentWithSaved,
+  type Viewport,
+} from "./a11y-helpers";
 import { courseReady, schoolReady } from "./helpers";
 
 /**
@@ -618,6 +623,26 @@ test.describe("forced colours", () => {
       parseFloat(widths.checked),
       "the checked segment's border is thicker than the others'",
     ).toBeGreaterThan(parseFloat(widths.unchecked));
+    await page.context().close();
+  });
+});
+
+test.describe("the journey rail", () => {
+  test("marks exactly one step as the current one", async ({ browser }) => {
+    const page = await studentWithSaved(browser, 0, DESKTOP);
+    const call = caller(page);
+    const school = await call(
+      "GET",
+      "/api/v1/schools/bayfront-school-of-english",
+    );
+    const course = school.body.data.courses[0];
+    const created = await call("POST", "/api/v1/applications", {
+      courseId: course.id,
+      ...(course.priceUnit === "per_week" ? { durationWeeks: 2 } : {}),
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    await page.goto(`/applications/${created.body.data.id}`);
+    await expect(page.locator('ol > li[aria-current="step"]')).toHaveCount(1);
     await page.context().close();
   });
 });
