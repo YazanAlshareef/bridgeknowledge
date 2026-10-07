@@ -151,6 +151,107 @@ async function settle(page: Page): Promise<void> {
   );
 }
 
+/**
+ * axe marks text it cannot judge "incomplete": text on a background image, a
+ * gradient or a translucent blurred layer (the header's, the contour art's). A
+ * rule that passes only because it could not look is not a pass, so each such
+ * node is measured here: the text is made transparent, the box is photographed,
+ * and the text's own colour is compared with the pixels it would sit on. The
+ * 2nd-percentile pixel (a few unlucky ones, a line crossing a letter) must still
+ * meet AA: 4.5:1, or 3:1 for large text.
+ */
+async function measureIncomplete(
+  page: Page,
+  state: string,
+  results: Awaited<ReturnType<AxeBuilder["analyze"]>>,
+): Promise<string[]> {
+  const nodes = results.incomplete
+    .filter((rule) => rule.id === "color-contrast")
+    .flatMap((rule) => rule.nodes)
+    .slice(0, 60);
+  if (nodes.length === 0) return [];
+  const out: string[] = [];
+  for (const node of nodes) {
+    const selector = node.target.map(String).join(" ");
+    const locator = page.locator(selector).first();
+    try {
+      const style = await locator.evaluate((el) => {
+        const computed = getComputedStyle(el);
+        return {
+          color: computed.color,
+          size: parseFloat(computed.fontSize),
+          weight: parseInt(computed.fontWeight, 10),
+        };
+      });
+      await page.addStyleTag({
+        content:
+          "* { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }",
+      });
+      const photo = await locator.screenshot({ animations: "disabled" });
+      const ratio = await page.evaluate(
+        async ([png, color]) => {
+          const bitmap = await createImageBitmap(
+            await (await fetch(`data:image/png;base64,${png}`)).blob(),
+          );
+          const canvas = document.createElement("canvas");
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          const context = canvas.getContext("2d")!;
+          context.drawImage(bitmap, 0, 0);
+          const data = context.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+          ).data;
+          const [r, g, b, a = 1] = (color.match(/[\d.]+/g) ?? []).map(Number);
+          const light = (v: number) => {
+            const x = v / 255;
+            return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          };
+          const lum = (rr: number, gg: number, bb: number) =>
+            0.2126 * light(rr) + 0.7152 * light(gg) + 0.0722 * light(bb);
+          const ratios: number[] = [];
+          for (let i = 0; i < data.length; i += 4) {
+            const br = data[i],
+              bg = data[i + 1],
+              bb = data[i + 2];
+            const tr = r * a + br * (1 - a),
+              tg = g * a + bg * (1 - a),
+              tb = b * a + bb * (1 - a);
+            const l1 = lum(tr, tg, tb),
+              l2 = lum(br, bg, bb);
+            ratios.push((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05));
+          }
+          ratios.sort((x, y) => x - y);
+          return ratios[Math.floor(ratios.length * 0.02)] ?? 21;
+        },
+        [photo.toString("base64"), style.color] as const,
+      );
+      const large =
+        style.size >= 24 || (style.size >= 18.66 && style.weight >= 700);
+      const need = large ? 3 : 4.5;
+      if (ratio < need) {
+        out.push(
+          `[${state}] unverified text measured at ${ratio.toFixed(2)}:1 (needs ${need}): ${selector}`,
+        );
+      }
+    } catch (error) {
+      out.push(
+        `[${state}] could not measure ${selector}: ${String(error).slice(0, 80)}`,
+      );
+    } finally {
+      await page.evaluate(() => {
+        for (const style of document.querySelectorAll("style")) {
+          if (style.textContent?.startsWith("* { color: transparent"))
+            style.remove();
+        }
+      });
+    }
+  }
+  return out;
+}
+
 interface Audit {
   /** The page's current state, in every theme and width given. */
   run(state: string, viewports: Viewport[], matrix: Matrix): Promise<void>;
@@ -189,6 +290,17 @@ function audit(page: Page): Audit {
             results.violations,
           ),
         );
+        // Text axe could not judge (over a picture, a gradient, a blurred layer)
+        // is measured from pixels. Only on the full-matrix states.
+        if (matrix === "full") {
+          found.push(
+            ...(await measureIncomplete(
+              page,
+              `${state} ${scheme} ${viewport.width}px`,
+              results,
+            )),
+          );
+        }
       }
     },
     async structure(state) {
