@@ -157,17 +157,40 @@ describe("runViewTransition", () => {
     expect(released).toBe(true);
   });
 
-  it("never holds the page longer than the cap, and cleans up", async () => {
+  it("never holds the page longer than the cap, but cleans up only when the transition has finished", async () => {
     const { env, started } = fakeBrowser();
+    const classes = new Set<string>();
+    env.root = {
+      classList: {
+        add: (name) => classes.add(name),
+        remove: (name) => classes.delete(name),
+      },
+    };
     const { el, target: t } = target("bk-results");
-    runViewTransition(() => {}, { env, targets: [t] });
+    runViewTransition(() => {}, {
+      env,
+      targets: [t],
+      rootClass: "bk-vt-results",
+    });
     let released = false;
     void started[0].ran().then(() => (released = true));
     await vi.advanceTimersByTimeAsync(VIEW_TRANSITION_MAX_WAIT_MS - 1);
     expect(released).toBe(false);
     await vi.advanceTimersByTimeAsync(2);
     expect(released).toBe(true);
+    // Released, so the browser can take its "after" picture, but the
+    // transition is still running: the name and the root class are still
+    // there (removing them here let a script click into the pictures, and
+    // would break the pairing if the picture is not yet taken).
+    expect(el.styles.get("view-transition-name")).toBe("bk-results");
+    expect(classes.has("bk-vt-results")).toBe(true);
+    expect(viewTransitionActive()).toBe(true);
+
+    started[0].finish();
+    await vi.runAllTimersAsync();
     expect(el.styles.size).toBe(0);
+    expect(classes.size).toBe(0);
+    expect(viewTransitionActive()).toBe(false);
   });
 
   it("holds the page only as long as the call allows", async () => {

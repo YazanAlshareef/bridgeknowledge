@@ -142,7 +142,19 @@ export async function chooseFirstCourse(page: Page): Promise<void> {
 export async function transitionsDone(page: Page): Promise<void> {
   await expect
     .poll(() =>
-      page.evaluate(() => /\bbk-vt-/.test(document.documentElement.className)),
+      page.evaluate(
+        () =>
+          // Marked while running...
+          /\bbk-vt-/.test(document.documentElement.className) ||
+          // ...and, belt and braces, while the browser still has any of the
+          // transition's own (pseudo-element) animations playing.
+          document.documentElement
+            .getAnimations({ subtree: true })
+            .some((animation) => {
+              const effect = animation.effect as KeyframeEffect | null;
+              return Boolean(effect?.pseudoElement);
+            }),
+      ),
     )
     .toBe(false);
 }
