@@ -39,6 +39,26 @@ when `src/app/` changed. Use your own database name and port per worktree.
 `E2E_PORT`, `PLAYWRIGHT_CHROMIUM_EXECUTABLE`, `CI`. Export `DATABASE_URL` in your
 own shell only. Never read `.env*`. Values: `[REDACTED]`.
 
+## Getting skills and plugins (how a new agent "downloads them all")
+
+In a cloud session the repo's SessionStart hook installs everything below and is
+idempotent: `.claude/hooks/session-start.sh`, section 6. Outside the cloud run
+`bash .claude/hooks/session-start.sh` once (read it first: it also starts Postgres, runs
+`pnpm install` and `pnpm db:migrate`). **Plugins appear in the NEXT session; skills are
+available at once.** Failures only warn, so read the hook output.
+
+- Marketplaces: `obra/superpowers`, `headroomlabs-ai/headroom`,
+  `nextlevelbuilder/ui-ux-pro-max-skill`, `hex/claude-marketplace`,
+  `rebelytics/one-skill-to-rule-them-all`, `open-gsd/gsd-core`, `leonxlnx/taste-skill`,
+  `pbakaus/impeccable`.
+- Plugins: `superpowers`, `ui-ux-pro-max`, `headroom`, `claude-guard`, `claude-taskmaster`,
+  `claude-release`, `task-observer`, `gsd-core`, `taste-skill`, `impeccable`.
+- Skills cloned into `~/.claude/skills/`: `unlazy`, `find-skills`, `database-sentinel`,
+  `bullet-proof-business-plan`, `tutor-setup`, `tutor`, plus every skill in
+  `emilkowalski/skills`.
+- Not installed on purpose: `claude-council` (needs API keys for five providers).
+- Which skill to use for which task: `PLAYBOOK.md` section 1.
+
 ## Repo-provided Claude configuration (verified in `.claude/`)
 
 | Name                                                                   | Type   | Purpose                                                                | Req?                         | Enable                             | Status                                     |

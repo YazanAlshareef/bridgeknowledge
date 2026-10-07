@@ -138,3 +138,37 @@ results, decisions, errors, fixes, commit, next step.
   integration, 419 e2e.
 - **Decisions:** none new.
 - **Next step:** `HANDOFF.md` section 6, item 4.
+
+## 2026-10-07 09:43 ACDT: handoff sync merged; redesign complete
+
+- **Agent:** Lead Agent.
+- **Actions:** All four required jobs green on `61d55ee`; merged PR #26 with that full
+  SHA as `593329f`. Unsubscribed. Fast-forwarded the working branch to `main`.
+- **Tests:** CI e2e passed (about 15 minutes).
+- **Decisions:** none new.
+- **Next step:** wait for the user's answers (see `CHECKPOINT.md` blocker).
+
+## 2026-10-07 09:44 ACDT: NotebookLM mirror skipped by the user
+
+- **Agent:** Lead Agent.
+- **Requirement (user's answer):** "Skip it, call it done (Recommended)". The optional
+  NotebookLM mirror needs `notebooklm-py[browser]` and a Google sign-in; GitHub stays the
+  source of truth.
+- **Actions:** none beyond this entry. No mirror was created.
+- **Next step:** none. Wait for the user's other decisions (see `CHECKPOINT.md`).
+
+## 2026-10-07 09:56 ACDT: playbook added
+
+- **Agent:** Lead Agent.
+- **Requirement (user, verbatim start):** "Make sure in the handoff you add all
+  information that helps the other agent and teaches him how to act properly."
+- **Actions:** Added `handoff/PLAYBOOK.md` (how to act: skills and hooks, the wave loop,
+  subagent handling, git and CI mechanics, testing traps, code and design knowledge,
+  reviewer-found bug classes, the Lead's own mistakes, user style, checklists). Added the
+  skill and plugin install list to `TOOLING.md`. Wired the playbook into `README.md`,
+  `HANDOFF.md` section 1 and the Agent B starter prompt. Skills cannot be installed by
+  hand from a session; the repo's SessionStart hook installs them (plugins appear next
+  session), which the playbook and `TOOLING.md` now say.
+- **Tests:** `prettier --check` clean. Claims in the playbook were checked against the
+  repo (hook lists, package scripts, decisions); session-only observations are labelled.
+- **Next step:** land via a docs-only PR.

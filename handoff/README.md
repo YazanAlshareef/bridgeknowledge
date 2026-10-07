@@ -17,6 +17,7 @@ actions_. Everything else has one job, and none of them repeat each other:
 | ------------------------ | --------------------------------------------------------------------------- |
 | `handoff/CHECKPOINT.md`  | Emergency snapshot, under 30 lines. First file in a takeover.               |
 | `handoff/HANDOFF.md`     | Brief, tooling summary, current state, next actions, continuation point.    |
+| `handoff/PLAYBOOK.md`    | How to act: lessons, traps, the wave loop, checklists. Read before coding.  |
 | `handoff/TOOLING.md`     | Exact tool inventory and how to install or verify each one.                 |
 | `handoff/DECISIONS.md`   | Working-process decisions (git, merge, review). Index to architecture ones. |
 | `handoff/LOG.md`         | Append-only operational journal (merges, resets, incidents, corrections).   |
@@ -49,11 +50,12 @@ A stale handoff is a bug. Fix it and record the correction in `LOG.md`.
 1. `handoff/CHECKPOINT.md`
 2. This file
 3. `handoff/HANDOFF.md`
-4. `handoff/TOOLING.md`
-5. The entries in `docs/DECISIONS.md` and `handoff/DECISIONS.md` that touch your area
-6. The latest entries in `handoff/LOG.md`
-7. `handoff/AGENT_COMMS.md`
-8. Then the repository: `git status`, `git branch`, `git worktree list`, open PRs
+4. `handoff/PLAYBOOK.md` (how to act; the lessons learned)
+5. `handoff/TOOLING.md`
+6. The entries in `docs/DECISIONS.md` and `handoff/DECISIONS.md` that touch your area
+7. The latest entries in `handoff/LOG.md`
+8. `handoff/AGENT_COMMS.md`
+9. Then the repository: `git status`, `git branch`, `git worktree list`, open PRs
 
 ## Two agents
 
