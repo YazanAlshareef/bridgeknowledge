@@ -562,8 +562,9 @@ Done in W9 (D-0035; the design system's Accessibility section is the reference):
       visitor sees a blank body. `/no-such-page` renders in the first response.
       Look at `notFound()` after the async `generateMetadata` in those two
       routes.
-- [ ] **Left, with reasons:** font preload on English pages (measured, made first paint
-      slower, D-0035; Arabic keeps W8's preload, which fixes a layout shift); lazy-loading sheets and dialogs (a few KB against a 150 KB
+- [ ] **Left, with reasons:** font preload tuning (W8 preloads all weights per language for a
+      layout shift; W9 measured first paint 150 to 250 ms slower on a throttled
+      phone, D-0035: try 400 and 600 only and re-measure both); lazy-loading sheets and dialogs (a few KB against a 150 KB
       framework floor, and a fetch at the moment of opening); `loading.tsx`
       skeletons (unchanged: still needs the no-JavaScript-safe approach above).
 
