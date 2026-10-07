@@ -1,10 +1,10 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CityCard } from "@/components/ui/city-card";
 import { FactList } from "@/components/ui/fact-list";
+import { Icon } from "@/components/ui/icon";
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
 import { direction, type Locale } from "@/lib/locale";
@@ -15,6 +15,7 @@ import { courseTypeLabel } from "./catalog-labels";
 import { MetaLine } from "./meta-line";
 import { priceTagUnit } from "./price-list";
 import { SaveSchoolButton } from "./SaveSchoolButton";
+import { SchoolLink } from "./SchoolLink";
 import { localisedName, schoolFacts } from "./school-facts";
 import { DISCOVERY_COPY } from "./search-copy";
 
@@ -88,7 +89,10 @@ export function SchoolCard({
          * grid ancestor's automatic minimum width and forced a horizontal
          * scrollbar on phones. Out of flow, it contributes nothing.
          */
-        <div className="bg-surface-sunken rounded-card relative aspect-[21/9] overflow-hidden md:aspect-[4/3]">
+        <div
+          data-vt-media
+          className="bg-surface-sunken rounded-card relative aspect-[21/9] overflow-hidden md:aspect-[4/3]"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={school.coverImageUrl}
@@ -108,16 +112,21 @@ export function SchoolCard({
       locale,
       seed: school.city.slug,
     };
-    media = <CityCard variant="card" {...names} />;
+    media = (
+      <div data-vt-media className="rounded-card">
+        <CityCard variant="card" {...names} />
+      </div>
+    );
   }
 
   return (
     <Card
       as="article"
       interactive
+      data-vt-card
       dir={direction(locale)}
       lang={locale}
-      className={cn("flex min-w-0 flex-col md:flex-row", className)}
+      className={cn("bk-cue-host flex min-w-0 flex-col md:flex-row", className)}
     >
       <div className="p-3 md:w-64 md:shrink-0 md:p-4 md:pe-0">{media}</div>
 
@@ -132,14 +141,18 @@ export function SchoolCard({
               school.yearFounded && copy.established(school.yearFounded),
             ]}
           />
-          <h3 className="text-h3 mt-1 font-semibold text-balance rtl:tracking-normal">
-            <Link
+          <h3
+            data-vt-name
+            className="text-h3 mt-1 w-fit max-w-full font-semibold text-balance rtl:tracking-normal"
+          >
+            <SchoolLink
+              schoolId={school.id}
               href={href}
               prefetch={false}
               className="hover:text-accent after:rounded-card after:absolute after:inset-0"
             >
               <bdi>{school.name}</bdi>
-            </Link>
+            </SchoolLink>
           </h3>
 
           {school.courseTypes.length > 0 && (
@@ -188,6 +201,16 @@ export function SchoolCard({
                 </span>
               </p>
             )}
+            {/* Shown on pointer hover and keyboard focus only (globals.css);
+                the name above is the link, so this adds nothing a touch
+                screen or a screen reader needs. */}
+            <p
+              aria-hidden="true"
+              className="bk-cue text-accent mt-2 items-center gap-1.5 text-sm font-medium"
+            >
+              {copy.view}
+              <Icon name="arrow-right" size={16} />
+            </p>
           </div>
 
           <div className="text-start">

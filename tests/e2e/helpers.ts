@@ -129,3 +129,32 @@ export async function chooseFirstCourse(page: Page): Promise<void> {
   await page.waitForURL(/\/schools\/[a-z0-9-]+\/courses\/[a-z0-9-]+/);
   await courseReady(page);
 }
+
+/**
+ * Wait until no view transition is running. While one runs the browser paints
+ * pictures of the page instead of the page, so a click lands on nothing (a
+ * person is rarely that quick; a script is). Each transition marks the root
+ * (`bk-vt-results`, `bk-vt-school`) for its whole length and removes the mark
+ * when it ends. Call it after something that changes the results or opens a
+ * school, before the next interaction. A page that never starts one passes
+ * at once.
+ */
+export async function transitionsDone(page: Page): Promise<void> {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          // Marked while running...
+          /\bbk-vt-/.test(document.documentElement.className) ||
+          // ...and, belt and braces, while the browser still has any of the
+          // transition's own (pseudo-element) animations playing.
+          document.documentElement
+            .getAnimations({ subtree: true })
+            .some((animation) => {
+              const effect = animation.effect as KeyframeEffect | null;
+              return Boolean(effect?.pseudoElement);
+            }),
+      ),
+    )
+    .toBe(false);
+}

@@ -1,6 +1,8 @@
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { ToastProvider } from "@/components/ui/toast";
 import { CourseApply } from "@/components/discovery/CourseApply";
 import { QuoteSummary, QuoteTotal } from "@/components/discovery/QuoteSummary";
 import { COURSE_COPY } from "@/components/discovery/course-copy";
@@ -11,6 +13,15 @@ import {
 } from "@/components/discovery/school-copy";
 
 import { accommodation, course } from "./school-page-fixtures";
+
+/**
+ * `CourseApply` raises toasts (`useToast`), which throws outside a ToastProvider, as the
+ * root layout always supplies one. Only the components that need it are
+ * wrapped, so the provider's empty live region never lands in the markup of a
+ * test that counts live regions.
+ */
+const renderWithToasts = (element: ReactElement) =>
+  renderToStaticMarkup(<ToastProvider locale="en">{element}</ToastProvider>);
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
@@ -499,7 +510,7 @@ describe("CourseApply, as the server draws it", () => {
   };
 
   it("offers a sign-in link that carries the choice and reopens the sheet", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply
         {...base}
         viewer="anonymous"
@@ -519,7 +530,7 @@ describe("CourseApply, as the server draws it", () => {
 
   it("starts on the course's shortest length and shows that quote", () => {
     const html = text(
-      renderToStaticMarkup(
+      renderWithToasts(
         <CourseApply {...base} viewer="applicant" locale="en" />,
       ),
     );
@@ -530,7 +541,7 @@ describe("CourseApply, as the server draws it", () => {
 
   it("opens on the weeks that came back from signing in", () => {
     const html = text(
-      renderToStaticMarkup(
+      renderWithToasts(
         <CourseApply
           {...base}
           viewer="applicant"
@@ -544,24 +555,20 @@ describe("CourseApply, as the server draws it", () => {
 
   it("explains instead of offering a button the server would refuse", () => {
     const other = text(
-      renderToStaticMarkup(
-        <CourseApply {...base} viewer="other" locale="en" />,
-      ),
+      renderWithToasts(<CourseApply {...base} viewer="other" locale="en" />),
     );
     expect(other).toContain(SCHOOL_COPY.en.apply.otherRole);
     expect(other).not.toContain("Start application");
 
     const agent = text(
-      renderToStaticMarkup(
-        <CourseApply {...base} viewer="agent" locale="en" />,
-      ),
+      renderWithToasts(<CourseApply {...base} viewer="agent" locale="en" />),
     );
     expect(agent).toContain(SCHOOL_COPY.en.apply.agentNoStudents);
   });
 
   it("lets a parent choose a linked child, and an agent only a linked student", () => {
     const students = [{ id: "s1", name: "Sara" }];
-    const parent = renderToStaticMarkup(
+    const parent = renderWithToasts(
       <CourseApply
         {...base}
         viewer="applicant"
@@ -573,7 +580,7 @@ describe("CourseApply, as the server draws it", () => {
     expect(parent).toContain("Myself");
     expect(parent).toContain("Sara");
 
-    const agent = renderToStaticMarkup(
+    const agent = renderWithToasts(
       <CourseApply
         {...base}
         viewer="agent"
@@ -586,14 +593,14 @@ describe("CourseApply, as the server draws it", () => {
   });
 
   it("never puts a price in anything it would send", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply {...base} viewer="applicant" locale="en" />,
     );
     expect(html).not.toMatch(/quotedTotal|priceAmount|name="price/);
   });
 
   it("marks itself hydrated only once React has taken over", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply {...base} viewer="applicant" locale="en" />,
     );
     expect(html).toContain('data-hydrated="false"');
@@ -602,14 +609,14 @@ describe("CourseApply, as the server draws it", () => {
   it("draws the phone bar only once scripts are live, for a signed-in visitor", () => {
     // Its button opens the sheet, which needs JavaScript: before that there is
     // nothing to press, and a control that does nothing is worse than none.
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply {...base} viewer="applicant" locale="en" />,
     );
     expect(html).not.toContain("data-action-bar");
   });
 
   it("gives a signed-out visitor a phone bar with a real sign-in link, to lg", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply {...base} viewer="anonymous" locale="en" />,
     );
     expect(html).toContain('data-action-bar="tablet"');
@@ -621,7 +628,7 @@ describe("CourseApply, as the server draws it", () => {
 
   it("keeps the bar's weeks with their separator, so a wrap never leaves a dangling dot", () => {
     for (const locale of ["en", "ar"] as const) {
-      const html = renderToStaticMarkup(
+      const html = renderWithToasts(
         <CourseApply {...base} viewer="anonymous" locale={locale} />,
       );
       const bar =
@@ -637,7 +644,7 @@ describe("CourseApply, as the server draws it", () => {
   });
 
   it("draws the apply card at its natural height: not sticky, not a scroll container", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply {...base} viewer="applicant" locale="en" />,
     );
     const card = html.slice(0, html.indexOf('<section id="apply"'));
@@ -645,7 +652,7 @@ describe("CourseApply, as the server draws it", () => {
   });
 
   it("draws no bar and no card for a viewer who cannot apply", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply {...base} viewer="other" locale="en" />,
     );
     expect(html).not.toContain("data-action-bar");
@@ -659,7 +666,7 @@ describe("CourseApply, as the server draws it", () => {
       minWeeks: 1,
       maxWeeks: null,
     });
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply
         {...base}
         course={dear}
@@ -675,7 +682,7 @@ describe("CourseApply, as the server draws it", () => {
 
   it("offers no application for a course that cannot be quoted at all (priced per night)", () => {
     const nightly = course({ ...weekly, priceUnit: "per_night" });
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply {...base} course={nightly} viewer="applicant" locale="en" />,
     );
     expect(text(html)).toContain(COURSE_COPY.en.quote.unavailable);
@@ -685,14 +692,14 @@ describe("CourseApply, as the server draws it", () => {
   });
 
   it("draws Start application disabled until scripts are live, so nothing looks live and does nothing", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply {...base} viewer="applicant" locale="en" />,
     );
     expect(html).toMatch(/<button[^>]*disabled[^>]*>[\s\S]*Start application/);
   });
 
   it("is Arabic and right to left in Arabic", () => {
-    const html = renderToStaticMarkup(
+    const html = renderWithToasts(
       <CourseApply {...base} viewer="applicant" locale="ar" />,
     );
     expect(html).toContain(COURSE_COPY.ar.apply.heading);

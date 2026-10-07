@@ -90,6 +90,8 @@ export interface DiscoveryCopy {
     save: (name: string) => string;
     saved: (name: string) => string;
     signInToSave: (name: string) => string;
+    /** The cue that appears on a hovered or focused card. */
+    view: string;
   };
   save: {
     saveLabel: string;
@@ -217,6 +219,7 @@ const EN: DiscoveryCopy = {
     save: (name) => `Save ${name}`,
     saved: (name) => `Remove ${name} from saved schools`,
     signInToSave: (name) => `Sign in to save ${name}`,
+    view: "View school",
   },
   save: {
     saveLabel: "Save school",
@@ -355,6 +358,7 @@ const AR: DiscoveryCopy = {
     save: (name) => `احفظ ${name}`,
     saved: (name) => `أزل ${name} من المعاهد المحفوظة`,
     signInToSave: (name) => `سجّل دخولك عشان تحفظ ${name}`,
+    view: "شوف المعهد",
   },
   save: {
     saveLabel: "احفظ المعهد",

@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FactList, type Fact } from "@/components/ui/fact-list";
+import { Icon } from "@/components/ui/icon";
 import { Heading, type HeadingLevel } from "@/components/ui/heading";
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
@@ -77,7 +78,7 @@ export function CourseCard({
       as="article"
       dir={direction(locale)}
       lang={locale}
-      className={cn("flex min-w-0 flex-col gap-4 p-5", className)}
+      className={cn("bk-cue-host flex min-w-0 flex-col gap-4 p-5", className)}
     >
       <div>
         {showType && (
@@ -129,10 +130,13 @@ export function CourseCard({
           {courseHref && (
             <Link
               href={courseHref}
-              className={buttonClassName("secondary")}
+              className={buttonClassName("secondary", "gap-2")}
               aria-label={`${copy.view}: ${course.name}`}
             >
               {copy.view}
+              {/* Always there; it moves a little when the card is hovered or
+                  its button has keyboard focus (globals.css). */}
+              <Icon name="arrow-right" size={16} className="bk-nudge" />
             </Link>
           )}
         </div>

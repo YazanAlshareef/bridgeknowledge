@@ -20,6 +20,7 @@ import { Select } from "@/components/ui/select";
 import { Sheet } from "@/components/ui/sheet";
 import { StickyActionBar } from "@/components/ui/sticky-action-bar";
 import { TextLink } from "@/components/ui/text-link";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
@@ -281,6 +282,7 @@ export function CourseApply({
   const copy = COURSE_COPY[locale];
   const school = SCHOOL_COPY[locale];
   const router = useRouter();
+  const { toast } = useToast();
   const hydrated = useHydrated();
   const isDesktop = useIsDesktop();
   const headingId = useId();
@@ -332,25 +334,27 @@ export function CourseApply({
   const [sheetRequested, setSheetRequested] = useState(initial.open);
   if (isDesktop && sheetRequested) setSheetRequested(false);
   const sheetOpen = sheetRequested && hydrated && !isDesktop;
+  // The sheet's contents stay drawn while it plays its exit, so it does not
+  // collapse to its header as it leaves; `onClosed` lets them go.
+  const [sheetDrawn, setSheetDrawn] = useState(sheetOpen);
+  if (sheetOpen && !sheetDrawn) setSheetDrawn(true);
 
   // A sheet that opened itself after signing in had no opener to give focus
   // back to, so closing it left focus on the page body, and a keyboard user
-  // started again from the top. Put it on the bar's button instead.
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    if (wasOpen.current && !sheetOpen) {
-      // Stranded: nothing is focused, or focus is still on a control inside
-      // the dialog that has just closed (the browser only moves it to the body
-      // at its next rendering step, after this effect).
-      const active = document.activeElement;
-      const stranded =
-        !active ||
-        active === document.body ||
-        active.closest("dialog:not([open])") !== null;
-      if (stranded) applyButton.current?.focus();
-    }
-    wasOpen.current = sheetOpen;
-  }, [sheetOpen]);
+  // started again from the top. Put it on the bar's button instead. Asked once
+  // the sheet has really closed (`onClosed`): it plays its exit first, and
+  // until then focus is still inside it.
+  function onSheetClosed() {
+    setSheetDrawn(false);
+    // Stranded: nothing is focused, or focus is still on a control inside
+    // the dialog that has just closed.
+    const active = document.activeElement;
+    const stranded =
+      !active ||
+      active === document.body ||
+      active.closest("dialog:not([open])") !== null;
+    if (stranded) applyButton.current?.focus();
+  }
 
   // `apply=1` has done its job once the sheet has had its chance to open;
   // leaving it would reopen the sheet on every reload.
@@ -443,6 +447,11 @@ export function CourseApply({
         ) {
           setFresh(details.course);
           router.refresh();
+          // A toast cannot be seen or announced from behind the modal sheet
+          // (see Toast), and the alert in the sheet already says it there.
+          if (!sheetOpen) {
+            toast({ message: school.errors.priceChangedToast });
+          }
         }
         setError({
           message: applicationErrorMessage(locale, payload?.error),
@@ -636,11 +645,12 @@ export function CourseApply({
           <Sheet
             open={sheetOpen}
             onClose={() => setSheetRequested(false)}
+            onClosed={onSheetClosed}
             title={copy.apply.sheetTitle}
             description={isolate(course.name)}
             locale={locale}
             footer={
-              sheetOpen ? (
+              sheetDrawn ? (
                 // The total sits with the button, in view, so tapping a length
                 // visibly changes something: in the body it was scrolled out of
                 // sight on a phone.
@@ -656,7 +666,7 @@ export function CourseApply({
               ) : undefined
             }
           >
-            {sheetOpen && (
+            {sheetDrawn && (
               <div dir={direction(locale)} lang={locale} className="space-y-5">
                 <Fields idPrefix={`${idPrefix}-sheet`} {...fieldProps} />
                 <div className="border-line border-t pt-5">

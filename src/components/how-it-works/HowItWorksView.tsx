@@ -4,6 +4,7 @@ import { JOURNEY_STAGE_COPY } from "@/components/journey/journey-stage-copy";
 import { Container } from "@/components/ui/container";
 import { ContourPattern } from "@/components/ui/contour-pattern";
 import { Eyebrow, Heading } from "@/components/ui/heading";
+import { MaskedHeading } from "@/components/visual/MaskedHeading";
 import { Icon } from "@/components/ui/icon";
 import type { Locale } from "@/lib/locale";
 import { JOURNEY_STAGES } from "@/server/domain/enums";
@@ -39,14 +40,13 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
         <ContourPattern seed="how-it-works" variant="hero" />
         <Container className="py-12 sm:py-16">
           <Eyebrow tone="band">{copy.eyebrow}</Eyebrow>
-          <Heading
+          <MaskedHeading
             level={1}
             size="h1"
             id="hiw-title"
             className="mt-3 max-w-3xl"
-          >
-            {copy.title}
-          </Heading>
+            text={copy.title}
+          />
           <p className="text-band-muted mt-5 max-w-2xl text-lg leading-relaxed">
             {copy.lead}
           </p>

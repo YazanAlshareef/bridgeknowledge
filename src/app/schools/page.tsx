@@ -5,6 +5,10 @@ import { redirect } from "next/navigation";
 import { ActiveFilters } from "@/components/discovery/ActiveFilters";
 import { FilterPanel } from "@/components/discovery/FilterPanel";
 import { ResultsHeader } from "@/components/discovery/ResultsHeader";
+import {
+  ResultsLinks,
+  ResultsSettle,
+} from "@/components/discovery/results-transition";
 import { SchoolList } from "@/components/discovery/SchoolList";
 import {
   DISCOVERY_COPY,
@@ -211,7 +215,10 @@ export default async function SchoolsPage({
           />
 
           <section aria-label={copy.results.region} className="min-w-0">
-            <div className="flex flex-col gap-4">
+            {/* The one region a filter or sort change cross-fades (a view
+                transition, where supported; see results-transition.tsx). */}
+            <div data-vt-scope="results" className="flex flex-col gap-4">
+              <ResultsSettle signature={returnTo} />
               <p
                 role="status"
                 aria-live="polite"
@@ -221,7 +228,9 @@ export default async function SchoolsPage({
               >
                 {announcement}
               </p>
-              <ActiveFilters filters={chips} locale={locale} />
+              <ResultsLinks>
+                <ActiveFilters filters={chips} locale={locale} />
+              </ResultsLinks>
 
               {"fieldErrors" in results ? (
                 <FieldErrorsAlert

@@ -30,6 +30,7 @@ const CLOSE: Record<Locale, string> = { en: "Close", ar: "إغلاق" };
 export function Sheet({
   open,
   onClose,
+  onClosed,
   title,
   description,
   children,
@@ -39,6 +40,8 @@ export function Sheet({
 }: {
   open: boolean;
   onClose: () => void;
+  /** Once it has really closed (its exit has played). See `useModalDialog`. */
+  onClosed?: () => void;
   title: string;
   description?: string;
   children?: ReactNode;
@@ -49,7 +52,7 @@ export function Sheet({
 }) {
   const titleId = useId();
   const descriptionId = useId();
-  const { ref, dialogProps } = useModalDialog({ open, onClose });
+  const { ref, dialogProps } = useModalDialog({ open, onClose, onClosed });
 
   return (
     <dialog
@@ -58,13 +61,19 @@ export function Sheet({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(
-        "bg-surface text-ink shadow-sheet backdrop:bg-band/60 m-0 max-h-[85dvh] w-full max-w-none flex-col overflow-hidden border-0 p-0 open:flex",
+        "bk-overlay bg-surface text-ink shadow-sheet backdrop:bg-band/60 m-0 max-h-[85dvh] w-full max-w-none flex-col overflow-hidden border-0 p-0 open:flex",
         // Mobile: pinned to the bottom edge.
         "rounded-ss-panel rounded-se-panel start-0 end-0 top-auto bottom-0",
         // sm and up: full-height panel on the inline-end edge.
         "sm:rounded-ss-panel sm:rounded-es-panel sm:start-auto sm:end-0 sm:top-0 sm:h-dvh sm:max-h-none sm:w-[min(28rem,100vw)] sm:rounded-se-none sm:rounded-ee-none",
-        // Slide in from the bottom (mobile) or the end edge (sm and up).
-        "ease-emphasised transition-[translate] duration-320 motion-reduce:transition-none starting:open:translate-y-full sm:starting:open:translate-x-full sm:starting:open:translate-y-0 rtl:sm:starting:open:-translate-x-full",
+        // Slide in from the bottom (mobile) or the end edge (sm and up), and
+        // back out the way it came (`data-closing`, set by the hook, which
+        // calls close() when the transition is done). The end edge is logical:
+        // `--bk-flip` is -1 in a right-to-left page, so the panel comes from
+        // the left in Arabic. Only `translate` moves; the backdrop fades on
+        // its own (`.bk-overlay` in globals.css).
+        "ease-emphasised transition-[translate] duration-320 motion-reduce:transition-none starting:open:translate-y-full sm:starting:open:translate-x-[calc(100%*var(--bk-flip))] sm:starting:open:translate-y-0",
+        "data-closing:translate-y-full data-closing:duration-200 sm:data-closing:translate-x-[calc(100%*var(--bk-flip))] sm:data-closing:translate-y-0",
         className,
       )}
       {...dialogProps}

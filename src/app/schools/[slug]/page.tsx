@@ -174,7 +174,11 @@ export default async function SchoolDetailPage({ params }: Props) {
       <Container className="grid gap-10 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
         <div className="min-w-0 space-y-12 sm:space-y-14">
           {images.length > 0 ? (
-            <section id="photos" aria-labelledby="photos-heading">
+            <section
+              id="photos"
+              aria-labelledby="photos-heading"
+              data-vt-target="media"
+            >
               <h2 id="photos-heading" className="sr-only">
                 {copy.gallery.heading}
               </h2>
@@ -183,13 +187,17 @@ export default async function SchoolDetailPage({ params }: Props) {
           ) : (
             // No photograph yet: a labelled drawing of the city, never a
             // grey placeholder box (D-0030).
-            <CityCard
-              variant="banner"
-              cityName={cityName ?? school.name}
-              countryName={countryName ?? ""}
-              locale={locale}
-              seed={school.city.slug}
-            />
+            // `data-vt-target`: where the results card's picture lands when
+            // the visitor came from it (SchoolTransitionTarget).
+            <div data-vt-target="media" className="rounded-card">
+              <CityCard
+                variant="banner"
+                cityName={cityName ?? school.name}
+                countryName={countryName ?? ""}
+                locale={locale}
+                seed={school.city.slug}
+              />
+            </div>
           )}
 
           <SchoolSection id="overview" title={copy.overview.heading}>

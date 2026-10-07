@@ -10,6 +10,7 @@ import { accreditationList } from "./accreditation-list";
 import { MetaLine } from "./meta-line";
 import { priceTagUnit } from "./price-list";
 import { SaveSchoolButton } from "./SaveSchoolButton";
+import { SchoolTransitionTarget } from "./SchoolTransitionTarget";
 import { localisedName, schoolFacts } from "./school-facts";
 import { SCHOOL_COPY } from "./school-copy";
 import { DISCOVERY_COPY } from "./search-copy";
@@ -112,10 +113,12 @@ export function SchoolDetailHeader({
 
   return (
     <header
+      data-vt-header
       dir={direction(locale)}
       lang={locale}
       className="bg-band text-band-ink"
     >
+      <SchoolTransitionTarget schoolId={school.id} />
       <Container className="py-6 sm:py-8">
         <Breadcrumbs items={trail} locale={locale} tone="band" />
 

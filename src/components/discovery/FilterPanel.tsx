@@ -9,6 +9,7 @@ import type { Locale } from "@/lib/locale";
 import type { CountryOption } from "@/server/services/destinations.types";
 
 import { FilterForm, ResetLink } from "./FilterForm";
+import { navigateResults } from "./results-transition";
 import { DISCOVERY_COPY } from "./search-copy";
 import {
   buildSearchQuery,
@@ -81,9 +82,14 @@ export function FilterPanel({
     // stays on it); a second press from the keyboard must not navigate twice.
     if (pending) return;
     setWaiting(true);
-    startTransition(() => {
-      router.push(href);
-    });
+    const push = () =>
+      startTransition(() => {
+        router.push(href);
+      });
+    // From the sidebar the results cross-fade. From the sheet they do not:
+    // the sheet closing is the motion there, and two at once is noise.
+    if (open) push();
+    else navigateResults(href, push);
   }
 
   function openSheet() {

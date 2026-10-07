@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef } from "react";
 
 import { cn } from "@/lib/cn";
 
+import { PRESS } from "./button";
 import { Icon, type IconName } from "./icon";
 
 export type IconButtonVariant = "ghost" | "secondary" | "primary";
@@ -31,7 +32,8 @@ export function iconButtonClassName(
   size: IconButtonSize = "md",
 ): string {
   return cn(
-    "rounded-control inline-flex shrink-0 items-center justify-center transition-colors duration-120 ease-standard disabled:cursor-not-allowed disabled:opacity-60",
+    "rounded-control inline-flex shrink-0 items-center justify-center transition-[color,background-color,border-color,scale] duration-120 ease-standard disabled:cursor-not-allowed disabled:opacity-60",
+    PRESS,
     SIZE_CLASSES[size],
     VARIANT_CLASSES[variant],
     className,

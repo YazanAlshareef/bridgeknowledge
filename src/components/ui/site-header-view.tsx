@@ -6,6 +6,7 @@ import type { UserRole } from "@/server/domain/enums";
 import type { DestinationsResult } from "@/server/services/destinations.types";
 
 import { buttonClassName } from "./button";
+import { HeaderCta } from "./header-cta";
 import { Container } from "./container";
 import { Icon } from "./icon";
 import { LocaleToggle } from "./locale-toggle";
@@ -265,12 +266,7 @@ export function SiteHeaderView({
                 >
                   {copy.signIn}
                 </Link>
-                <Link
-                  href="/register"
-                  className={buttonClassName("primary", undefined, "sm")}
-                >
-                  {copy.createAccount}
-                </Link>
+                <HeaderCta>{copy.createAccount}</HeaderCta>
               </>
             )}
           </div>

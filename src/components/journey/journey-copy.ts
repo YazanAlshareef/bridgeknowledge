@@ -25,6 +25,8 @@ export const JOURNEY_COPY = {
     withSchool: (school: string) => `With ${school} for review.`,
     withdraw: "Withdraw",
     confirmWithdraw: "Withdraw this application? This cannot be undone.",
+    submittedToast: "Application submitted",
+    withdrawnToast: "Application withdrawn",
 
     acceptOffer: "Accept offer",
     conditionalOfferNote:
@@ -132,6 +134,8 @@ export const JOURNEY_COPY = {
     withSchool: (school: string) => `الطلب عند ${school} للمراجعة.`,
     withdraw: "اسحب الطلب",
     confirmWithdraw: "متأكد تبي تسحب الطلب؟ ما تقدر تتراجع بعدها.",
+    submittedToast: "تم إرسال الطلب",
+    withdrawnToast: "تم سحب الطلب",
 
     acceptOffer: "اقبل العرض",
     conditionalOfferNote:

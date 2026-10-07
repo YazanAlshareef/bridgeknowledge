@@ -20,8 +20,8 @@
 export const color = {
   // Surfaces
   paper: { light: "#F6F4EF", dark: "#0B0D11" }, // page background
-  surface: { light: "#FFFFFF", dark: "#13161C" }, // cards
-  "surface-sunken": { light: "#EFECE5", dark: "#0F1216" },
+  surface: { light: "#FFFFFF", dark: "#171B23" }, // cards
+  "surface-sunken": { light: "#EFECE5", dark: "#10141A" },
 
   // Text
   ink: { light: "#0E1116", dark: "#F1EFEA" },
@@ -43,12 +43,12 @@ export const color = {
   "accent-subtle": { light: "#E8ECFF", dark: "#1A2150" },
 
   // Ink bands (hero, journey, footer) are dark in BOTH modes. In dark mode the
-  // band is LIFTED above the page (1.22:1 against paper): the page is already
-  // near-black, and a band darker than it (1.04:1) vanished.
-  band: { light: "#0E1116", dark: "#1C222D" },
+  // band is LIFTED above the page (1.37:1 against paper, D-0033): the page is
+  // already near-black, and a band darker than it (1.04:1) vanished.
+  band: { light: "#0E1116", dark: "#242B39" },
   "band-ink": { light: "#F6F4EF", dark: "#F1EFEA" }, // text on band
   "band-muted": { light: "#A3A8B2", dark: "#A3A8B2" },
-  "band-line": { light: "#262A33", dark: "#2E3542" },
+  "band-line": { light: "#262A33", dark: "#333C4B" },
   "band-accent": { light: "#8FA0FF", dark: "#8FA0FF" }, // links and focus ring on a band
 
   // Status. The -subtle tints are backgrounds; `ink` must be AA on them.
@@ -109,7 +109,7 @@ export const type = {
   },
   scale: {
     display: {
-      size: "clamp(2.75rem, 6vw, 5.5rem)",
+      size: "clamp(2.25rem, 6vw, 5.5rem)",
       lineHeight: "1.02",
       tracking: "-0.03em",
     },
