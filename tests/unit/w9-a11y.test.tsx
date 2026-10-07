@@ -323,6 +323,17 @@ describe("toasts", () => {
 });
 
 describe("forced colours", () => {
+  it("a checked segment gets a thicker border when the system removes shadows", () => {
+    const html = render(
+      <SegmentedControl
+        name="s"
+        legend="S"
+        options={[{ value: "a", label: "A" }]}
+      />,
+    );
+    expect(html).toContain("forced-colors:peer-checked:border-3");
+  });
+
   it("a solid button keeps a border when the system removes its fill", () => {
     expect(render(<Button>Go</Button>)).toContain("forced-colors:border");
     expect(

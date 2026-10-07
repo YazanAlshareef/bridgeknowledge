@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
  * because on a fast connection it arrives before it. Here the page loads the
  * way a visitor on a slow phone loads it: 1.6 Mbps, 150 ms round trip, a CPU
  * four times slower, cold cache, at every phone width from 320 to 440px (the
- * home page every 8px, the course page and the search every 16px).
+ * home page and the course page every 8px, the search every 16px).
  *
  * The webfonts are `font-display: optional` (globals.css), so a face that is
  * late is not swapped in and nothing re-wraps. This is the test that keeps it
@@ -21,7 +21,7 @@ const PAGES = [
   {
     name: "course page",
     path: "/schools/bayfront-school-of-english/courses/general-english",
-    step: 16,
+    step: 8,
   },
   { name: "search", path: "/schools", step: 16 },
 ];

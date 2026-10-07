@@ -550,3 +550,74 @@ test.describe("text spacing (WCAG 1.4.12)", () => {
     }
   }
 });
+
+test.describe("the toast announcer", () => {
+  test("only ever has messages added to it, never re-read or re-inserted", async ({
+    browser,
+  }) => {
+    const page = await newPage(browser, DESKTOP);
+    await page.goto("/dev/design-system");
+    const announcer = page.locator("[data-toast-announcer]");
+    // role=status is atomic by default and would read the whole region each time.
+    await expect(announcer).toHaveAttribute("aria-atomic", "false");
+    await page.evaluate(() => {
+      const target = document.querySelector("[data-toast-announcer]")!;
+      const log: string[] = [];
+      (window as unknown as { __announced: string[] }).__announced = log;
+      new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of record.addedNodes)
+            log.push(`+${node.textContent}`);
+          for (const node of record.removedNodes)
+            log.push(`-${node.textContent}`);
+        }
+      }).observe(target, { childList: true });
+    });
+
+    const success = page.getByRole("button", { name: "Success", exact: true });
+    const danger = page.getByRole("button", { name: "Danger", exact: true });
+    await success.scrollIntoViewIfNeeded();
+    await success.click();
+    await danger.click();
+    // The same message again while it is still showing: it moves to the end of
+    // the drawn list, but not in the announcer.
+    await success.click();
+    await expect(page.locator("[data-toast-region] > div")).toHaveCount(2);
+
+    const log = await page.evaluate(
+      () => (window as unknown as { __announced: string[] }).__announced,
+    );
+    expect(log).toEqual(["+School saved.", "+Could not save. Try again."]);
+    await page.context().close();
+  });
+});
+
+test.describe("forced colours", () => {
+  test("a checked segment is told apart from the others by its border", async ({
+    browser,
+  }) => {
+    const page = await newPage(browser, DESKTOP);
+    await page.emulateMedia({
+      forcedColors: "active",
+      reducedMotion: "reduce",
+    });
+    await page.goto("/dev/design-system");
+    const widths = await page.evaluate(() => {
+      const read = (selector: string) => {
+        const span = document.querySelector<HTMLElement>(selector);
+        return span ? getComputedStyle(span).borderTopWidth : "missing";
+      };
+      return {
+        checked: read('input[name="ds-sort"]:checked + span'),
+        unchecked: read('input[name="ds-sort"]:not(:checked) + span'),
+      };
+    });
+    expect(widths.checked).not.toBe("missing");
+    expect(widths.unchecked).not.toBe("missing");
+    expect(
+      parseFloat(widths.checked),
+      "the checked segment's border is thicker than the others'",
+    ).toBeGreaterThan(parseFloat(widths.unchecked));
+    await page.context().close();
+  });
+});
