@@ -313,9 +313,11 @@ test.describe("/dev/design-system", () => {
     await expect(region).toContainText("Could not save. Try again.");
     await expect(region).toContainText("Preference saved.");
 
+    // A confirmation leaves on its own after six seconds.
     await page.mouse.move(0, 0);
-    await page.waitForTimeout(4800);
-    await expect(region).not.toContainText("Preference saved.");
+    await expect(region).not.toContainText("Preference saved.", {
+      timeout: 10_000,
+    });
     await expect(
       region,
       "an error toast must not vanish before it can be read and acted on",

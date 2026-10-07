@@ -91,6 +91,149 @@ describe("motion scanner", () => {
   });
 });
 
+describe("motion scanner: every pattern it claims to catch", () => {
+  const rules = (source: string, file = "src/components/x.tsx") =>
+    findRawMotion(source, file).map((v) => v.rule);
+  const css = (source: string) => rules(source, "src/app/x.css");
+
+  const caught: Array<[string, string, string?]> = [
+    // [what, fixture, file]
+    [
+      "a multi-line CSS shorthand with a literal time",
+      ".a {\n  transition:\n    opacity 250ms var(--bk-ease-standard),\n    translate 0.3s var(--bk-ease-standard);\n}",
+      "x.css",
+    ],
+    [
+      "a multi-line animation with a literal time",
+      ".a {\n  animation:\n    rise\n    600ms\n    both;\n}",
+      "x.css",
+    ],
+    [
+      "a one-line rule with a literal time",
+      ".a { transition: opacity 250ms var(--bk-ease-standard); }",
+      "x.css",
+    ],
+    [
+      "transition-duration in a one-line rule",
+      ".a{transition-duration:300ms}",
+      "x.css",
+    ],
+    [
+      "a transition on a layout property with a token duration",
+      ".a { transition: width var(--bk-duration-fast) var(--bk-ease-standard); }",
+      "x.css",
+    ],
+    [
+      "a multi-line transition on a layout property",
+      ".a {\n  transition:\n    opacity var(--bk-duration-fast) var(--bk-ease-standard),\n    height var(--bk-duration-base) var(--bk-ease-standard);\n}",
+      "x.css",
+    ],
+    [
+      "transition-property on layout properties",
+      ".a { transition-property: width, height; transition-duration: var(--bk-duration-fast); }",
+      "x.css",
+    ],
+    [
+      "transition: all with a token duration",
+      ".a { transition: all var(--bk-duration-fast) var(--bk-ease-standard); }",
+      "x.css",
+    ],
+    [
+      "a cubic-bezier in a rule",
+      ".a { transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }",
+      "x.css",
+    ],
+    [
+      "an arbitrary Tailwind animation",
+      'className="animate-[wiggle_1s_ease-in-out_infinite]"',
+    ],
+    ["an unknown Tailwind animation", 'className="animate-bounce"'],
+    [
+      "a Tailwind transition on layout properties with token timing",
+      'className="transition-[width,height] duration-200 ease-standard"',
+    ],
+    [
+      "a named Tailwind transition on a layout property",
+      'className="transition-width duration-200"',
+    ],
+    ["transition-all", 'className="transition-all duration-200"'],
+    ["a duration off the scale", 'className="duration-300"'],
+    ["an arbitrary duration", 'className="duration-[250ms]"'],
+    ["a built-in easing", 'className="ease-out"'],
+    [
+      "a Web Animations call with a literal duration",
+      "el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });",
+    ],
+    [
+      "a Web Animations call with a built-in easing",
+      'el.animate(keyframes, { duration: motion.duration.fast, easing: "ease-out" });',
+    ],
+    [
+      "a style-object transition on a layout property",
+      'style={{ transition: "height 120ms" }}',
+    ],
+    ["a style-object time literal", "style={{ transitionDuration: '250ms' }}"],
+    [
+      "a raw cubic-bezier in tokens.ts outside the definitions",
+      'const slow = "cubic-bezier(0.4, 0, 0.2, 1)";',
+      "src/design/tokens.ts",
+    ],
+  ];
+
+  for (const [what, fixture, file] of caught) {
+    it(`catches ${what}`, () => {
+      const target = file ?? "src/components/x.tsx";
+      const found = target.endsWith(".css")
+        ? css(fixture)
+        : rules(fixture, target);
+      expect(found, fixture).not.toEqual([]);
+    });
+  }
+
+  it("scans tokens.ts, exempting only the definition lines", () => {
+    expect(
+      rules(
+        '    standard: "cubic-bezier(0.2, 0, 0, 1)",',
+        "src/design/tokens.ts",
+      ),
+    ).toEqual([]);
+    expect(
+      rules('const x = "cubic-bezier(0.2, 0, 0, 1)";', "src/design/tokens.ts"),
+    ).not.toEqual([]);
+  });
+
+  it("does not flag what the codebase actually writes", () => {
+    const fine = [
+      ".a {\n  transition:\n    opacity var(--bk-duration-base) var(--bk-ease-standard),\n    translate var(--bk-duration-base) var(--bk-ease-standard);\n}",
+      ".a { transition: transform var(--bk-duration-slow) var(--bk-ease-emphasised); }",
+      ".a { transition-property: opacity, transform; transition-duration: var(--bk-duration-fast); }",
+      "*, ::before { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }",
+      "/* transition: width 250ms; is only a comment */ .a { color: red; }",
+      ".a { view-transition-name: bk-results; }",
+    ];
+    for (const source of fine) expect(css(source), source).toEqual([]);
+    const tsx = [
+      'className="transition-[color,background-color,border-color,scale] duration-120 ease-standard"',
+      'className="transition-[opacity,translate] duration-200 ease-emphasised"',
+      'className="transition-colors duration-120 ease-standard"',
+      'className="transition-transform duration-200"',
+      'className="animate-spin motion-reduce:animate-none"',
+      "// transition-all would be wrong here, so this comment says so",
+      'element.style.setProperty("view-transition-name", name);',
+      "el.animate(keyframes, { duration: motion.duration.fast, easing: motion.easing.standard });",
+    ];
+    for (const source of tsx) expect(rules(source), source).toEqual([]);
+  });
+
+  it("keeps line numbers true across comments and multi-line values", () => {
+    const found = findRawMotion(
+      "/* one\n two */\n.a {\n  transition:\n    opacity 250ms;\n}",
+      "x.css",
+    );
+    expect(found.map((v) => v.line)).toEqual([4]);
+  });
+});
+
 describe("motion in src/", () => {
   const files = sourceFiles(join(ROOT, "src"));
 

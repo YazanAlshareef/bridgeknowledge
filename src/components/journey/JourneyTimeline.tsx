@@ -98,6 +98,11 @@ export function JourneyTimeline({
   const copy = JOURNEY_COPY[locale];
   const router = useRouter();
   const { toast } = useToast();
+  // A confirmation raised while a modal dialog is open would sit in an inert
+  // region and may not be announced (see Toast). Withdrawing is confirmed in a
+  // dialog that stays open until the refresh removes it, so its toast waits
+  // here until the dialog is gone.
+  const pendingToast = useRef<string | null>(null);
   const [pendingStage, setPendingStage] = useState<JourneyStage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -139,7 +144,7 @@ export function JourneyTimeline({
       if (status === "submitted") {
         toast({ message: copy.submittedToast, tone: "success" });
       } else if (status === "withdrawn") {
-        toast({ message: copy.withdrawnToast, tone: "success" });
+        pendingToast.current = copy.withdrawnToast;
       }
       return true;
     } catch {
@@ -186,6 +191,30 @@ export function JourneyTimeline({
       setPendingStage(null);
     }
   }
+
+  // Raised once the status has changed on the page and no dialog is open: the
+  // refresh that changes it also removes the confirm dialog, and its close runs
+  // before this effect does. If a dialog is somehow still up it asks again
+  // every 100 ms, for up to five seconds, rather than being lost.
+  const status = application.status;
+  useEffect(() => {
+    if (pendingToast.current === null) return;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const raise = () => {
+      const message = pendingToast.current;
+      if (message === null) return;
+      if (document.querySelector("dialog[open]") && tries < 50) {
+        tries += 1;
+        timer = setTimeout(raise, 100);
+        return;
+      }
+      pendingToast.current = null;
+      toast({ message, tone: "success" });
+    };
+    raise();
+    return () => clearTimeout(timer);
+  }, [status, toast]);
 
   const current = currentJourneyStage(application);
   const states = railStates(application);

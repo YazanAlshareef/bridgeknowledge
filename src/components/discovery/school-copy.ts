@@ -205,7 +205,7 @@ const EN: SchoolCopy = {
     tooLarge: "That total is too large to record. Choose fewer weeks.",
     priceChanged:
       "The price has changed since you opened this page. The new total is shown. Check it, then apply again.",
-    priceChangedToast: "The price changed. Check the new total.",
+    priceChangedToast: "Price changed, check the new total",
   },
   choose: {
     heading: "Choose a course",
@@ -328,7 +328,7 @@ const AR: SchoolCopy = {
     tooLarge: "الإجمالي كبير وما نقدر نسجّله. اختر عدد أسابيع أقل.",
     priceChanged:
       "تغيّر السعر من وقت ما فتحت الصفحة. الإجمالي الجديد ظاهر قدامك، راجعه وقدّم مرة ثانية.",
-    priceChangedToast: "تغيّر السعر. راجع الإجمالي الجديد.",
+    priceChangedToast: "تغيّر السعر، راجع الإجمالي الجديد",
   },
   choose: {
     heading: "اختر دورة",

@@ -39,7 +39,13 @@ interface ToastApi {
   toast: (options: ToastOptions) => void;
 }
 
-const AUTO_DISMISS_MS = 4000;
+/**
+ * How long a confirmation stays, in ms. Six seconds, not four: a keyboard user
+ * reaches the toast region last in the tab order and a person reading in a
+ * second language needs the time. It still waits while the pointer or focus is
+ * on it, and an error (`danger`) stays until it is dismissed.
+ */
+const AUTO_DISMISS_MS = 6000;
 
 /** How many danger toasts may be on screen together. */
 export const MAX_DANGER_TOASTS = 3;
@@ -56,6 +62,7 @@ export const TOAST_EXIT_MS = motion.duration.fast;
  * stacked: that one restarts its countdown (`stamp`). Save, unsave and save
  * again within a second are three different toasts; a double tap on one control
  * is one. A toast that is already leaving does not count: a fresh one appears.
+ * The restarted one goes to the end of the list.
  */
 export function raiseToast(
   current: readonly ToastEntry[],
@@ -68,9 +75,12 @@ export function raiseToast(
       entry.tone === next.tone,
   );
   if (showing) {
-    return current.map((entry) =>
-      entry === showing ? { ...entry, stamp: entry.stamp + 1 } : entry,
-    );
+    // Moved to the end, so the list reads in the order things happened: save,
+    // unsave, save, unsave must end on "removed", the state the page is in.
+    return [
+      ...current.filter((entry) => entry !== showing),
+      { ...showing, stamp: showing.stamp + 1 },
+    ];
   }
   const list = [...current, next];
   if (next.tone !== "danger") return list;
@@ -133,7 +143,7 @@ export function useToast(): ToastApi {
  * the messages as plain text, and is rendered from the first paint, empty. A live region that is created together with its first
  * message is often not announced; one that already exists and then gains a
  * child is. Bottom-centre on a phone, bottom inline-end on larger screens.
- * Toasts leave on their own after 4 seconds, but not while the pointer is
+ * Toasts leave on their own after 6 seconds, but not while the pointer is
  * over one or focus is inside it, and they can always be dismissed.
  *
  * A toast is for a low-stakes confirmation ("Saved to your shortlist"). An
@@ -279,7 +289,7 @@ function ToastItem({
   }, []);
 
   // Runs when the toast first shows and again whenever the same toast is
-  // raised again (`stamp`): a fresh four seconds, unless the pointer or focus
+  // raised again (`stamp`): a fresh six seconds, unless the pointer or focus
   // is on it, in which case the countdown waits for them to leave.
   useEffect(() => {
     remaining.current = AUTO_DISMISS_MS;

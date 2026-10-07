@@ -308,17 +308,18 @@ html[lang="ar"] {
 
 /*
  * The display headline on a phone, in Arabic. The token steps down to 2.25rem
- * for the search to fit a 390x844 first screen (D-0033), but the Arabic title
- * is about two to three lines long at phone widths, and wherever it sits close
- * to a line break the fallback face (about 1% wider than Plex Sans Arabic even
- * after the metrics above) and Plex break it differently: one line more before
- * the swap, and the search form jumps by a line when the font arrives (0.2
- * layout shift). That happens in a band a few pixels wide at some width for
- * every size. 2.4375rem puts the band at 414 to 422px and keeps 304 to 406px
- * and 430px and up clear (measured every 8px), so the 320, 360, 375, 390 and 412
- * phones are inside the clear range, and the search button still ends at 837px
- * on a 390x844 screen. Re-measure if the title, the weights or the fallback
- * metrics change.
+ * for the search to fit a 390x844 first screen (D-0033). Arabic is a little
+ * larger because of a late webfont: the Arabic files are preloaded (layout.tsx),
+ * so on a normal load there is no swap, but when they arrive after the first
+ * paint (a slow connection) the headline is drawn in a fallback face first, and
+ * where the title sits near a line break the two faces break it differently and
+ * the search form jumps a line. That happens in a band a few pixels wide at
+ * some width for every size, and no fallback metric closes it on every device.
+ * At 2.4375rem the band falls at 414 to 422px on this machine's fallback (not
+ * 412, as an earlier version of this comment said: it was measured wrongly),
+ * which is where a late font matters least. This is the second line of defence;
+ * `homepage.spec.ts` sweeps 320 to 440px for the normal load, and holds the
+ * late-font case to the bound at 320 and 390px.
  */
 html[lang="ar"] .text-display {
   font-size: clamp(2.4375rem, 6vw, 5.5rem);

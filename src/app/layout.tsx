@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
@@ -32,6 +33,28 @@ export const metadata: Metadata = {
     "Find, compare and apply to English language schools — and manage the whole journey from first search to first day of class.",
 };
 
+/**
+ * The Arabic webfont files, as the build serves them (content-hashed, the same
+ * URLs `@fontsource`'s CSS above points at, so a preload is used and not
+ * fetched twice). Arabic pages ask for them before anything else (see below).
+ */
+// Written out, one literal each: the bundler turns `new URL(literal, import.meta.url)`
+// into the served asset, and cannot do it for a template string.
+const ARABIC_FONT_FILES = [
+  new URL(
+    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2",
+    import.meta.url,
+  ).href,
+  new URL(
+    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2",
+    import.meta.url,
+  ).href,
+  new URL(
+    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2",
+    import.meta.url,
+  ).href,
+];
+
 // Props are typed explicitly rather than via Next's generated `LayoutProps`,
 // so `tsc --noEmit` does not require a prior build to succeed.
 export default async function RootLayout({
@@ -45,6 +68,22 @@ export default async function RootLayout({
   // inside an Arabic page. Every page's <main> also carries id="main" and
   // tabIndex={-1}: it is what the skip link jumps to.
   const locale = await currentLocale();
+  // An Arabic page starts fetching its webfont files with the HTML, not when
+  // the first Arabic text is laid out. Without it the files arrive after the
+  // first paint, the headline is drawn in a fallback face (whatever Arabic font
+  // the system has, which no metric adjustment can match everywhere) and then
+  // re-breaks into a different number of lines when Plex Sans Arabic swaps in,
+  // moving the search form a whole line (0.2 layout shift, found in the W8
+  // review at 412 to 424px).
+  if (locale === "ar") {
+    for (const href of ARABIC_FONT_FILES) {
+      preload(href, {
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      });
+    }
+  }
   // Memoised per request: the header and the page ask for the same actor.
   const actor = await currentActor();
 

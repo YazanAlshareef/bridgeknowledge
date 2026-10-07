@@ -170,6 +170,23 @@ describe("runViewTransition", () => {
     expect(el.styles.size).toBe(0);
   });
 
+  it("holds the page only as long as the call allows", async () => {
+    const { env, started } = fakeBrowser();
+    runViewTransition(() => {}, { env, maxWaitMs: 150 });
+    let released = false;
+    void started[0].ran().then(() => (released = true));
+    await vi.advanceTimersByTimeAsync(149);
+    expect(released).toBe(false);
+    await vi.advanceTimersByTimeAsync(2);
+    expect(released).toBe(true);
+  });
+
+  it("keeps the default wait short enough that a click is not lost for long", () => {
+    // A transition paints pictures instead of the page, so nothing can be
+    // clicked while one waits for the server.
+    expect(VIEW_TRANSITION_MAX_WAIT_MS).toBeLessThanOrEqual(200);
+  });
+
   it("a second transition cancels the first cleanly", async () => {
     const { env, started } = fakeBrowser();
     const first = target("bk-results");
