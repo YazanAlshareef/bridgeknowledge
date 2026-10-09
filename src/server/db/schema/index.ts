@@ -7,3 +7,4 @@ export * from "./promotions";
 export * from "./applications";
 export * from "./documents";
 export * from "./messaging";
+export * from "./ai-agents";

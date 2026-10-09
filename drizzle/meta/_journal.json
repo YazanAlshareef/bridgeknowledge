@@ -64,6 +64,13 @@
       "when": 1790816110914,
       "tag": "0008_remove_seed_placeholder_images",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791553309934,
+      "tag": "0009_ai_agent_control_room",
+      "breakpoints": true
     }
   ]
 }

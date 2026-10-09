@@ -1,6 +1,16 @@
 import { pgEnum } from "drizzle-orm/pg-core";
 
 import {
+  AI_AGENT_CONTROL_STATES,
+  AI_AGENT_EVENT_TYPES,
+  AI_AGENT_IMPLEMENTATION_STATUSES,
+  AI_APPROVAL_STATUSES,
+  AI_EVENT_OUTCOMES,
+  AI_EXECUTION_STATUSES,
+  AI_TRIGGER_KINDS,
+  AI_WAITING_ON,
+} from "@/server/domain/ai-agents";
+import {
   ACCOMMODATION_TYPES,
   APPLICATION_STATUSES,
   CEFR_LEVELS,
@@ -59,3 +69,28 @@ export const documentTypeEnum = pgEnum("document_type", DOCUMENT_TYPES);
 export const documentStatusEnum = pgEnum("document_status", DOCUMENT_STATUSES);
 export const discountTypeEnum = pgEnum("discount_type", DISCOUNT_TYPES);
 export const promotionScopeEnum = pgEnum("promotion_scope", PROMOTION_SCOPES);
+
+/** AI agent monitoring (D-0036). Named `ai_*` so they never collide with the human `agent` role. */
+export const aiAgentImplementationStatusEnum = pgEnum(
+  "ai_agent_implementation_status",
+  AI_AGENT_IMPLEMENTATION_STATUSES,
+);
+export const aiAgentControlStateEnum = pgEnum(
+  "ai_agent_control_state",
+  AI_AGENT_CONTROL_STATES,
+);
+export const aiExecutionStatusEnum = pgEnum(
+  "ai_execution_status",
+  AI_EXECUTION_STATUSES,
+);
+export const aiWaitingOnEnum = pgEnum("ai_waiting_on", AI_WAITING_ON);
+export const aiTriggerKindEnum = pgEnum("ai_trigger_kind", AI_TRIGGER_KINDS);
+export const aiAgentEventTypeEnum = pgEnum(
+  "ai_agent_event_type",
+  AI_AGENT_EVENT_TYPES,
+);
+export const aiEventOutcomeEnum = pgEnum("ai_event_outcome", AI_EVENT_OUTCOMES);
+export const aiApprovalStatusEnum = pgEnum(
+  "ai_approval_status",
+  AI_APPROVAL_STATUSES,
+);
