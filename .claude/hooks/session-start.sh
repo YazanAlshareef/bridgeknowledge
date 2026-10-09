@@ -286,6 +286,9 @@ readonly SKILL_REPOS=(
   "amaynez/bulletproof-business-plan skills/bullet-proof-business-plan bullet-proof-business-plan"
   "bevibing/tutor-skills skills/tutor-setup tutor-setup"
   "bevibing/tutor-skills skills/tutor tutor"
+  "vercel-labs/agent-skills skills/react-best-practices vercel-react-best-practices"
+  "vercel-labs/agent-skills skills/composition-patterns vercel-composition-patterns"
+  "vercel-labs/agent-skills skills/react-view-transitions vercel-react-view-transitions"
 )
 
 # Repos that ship many skills under one folder rather than one skill per repo.
