@@ -137,7 +137,7 @@ State as of 2026-10-07 22:45 ACDT. Re-verify before acting.
 | W8   | #22 | `6df05e9` | Motion pass, View Transitions (D-0033, D-0034)     |
 
 **In progress.** Nothing. W10 (PR #25, `d2a9ae1`) and the handoff sync (PR #26, `593329f`)
-are merged. The redesign W0 to W10 is complete as of 09:43 ACDT on 2026-10-07.
+are merged. The redesign W0 to W10 is complete as of 09:43 ACDT on 2026-10-08.
 
 **Broken or stale (verified from the repo).**
 
@@ -151,7 +151,7 @@ Arabic wording: needs a native read (see section 7).
 
 **Blocked on the user.**
 
-- NotebookLM mirror: the user chose to skip it on 2026-10-07. It would have needed
+- NotebookLM mirror: the user chose to skip it on 2026-10-08. It would have needed
   `notebooklm-py[browser]` and a Google sign-in. GitHub is the source of truth either way.
 - The user ran `/compact` on 2026-10-07, so the "free context" request is done.
 

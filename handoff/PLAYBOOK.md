@@ -254,7 +254,8 @@ Copy and compliance (`docs/SECURITY.md`, `bridge-design`):
   tab character and a credentialed URL.
 - Let docs claim things nobody checked (agents "cannot apply", spacing "1 to 12").
 - Wrote estimated timestamps into a log before checking the clock; fixed before commit.
-  Check `TZ=Australia/Adelaide date` and write real times.
+  Check `TZ=Australia/Adelaide date '+%F %H:%M'` and write the real date and time
+  together (dates after midnight Adelaide were first written one day early).
 - Said "W10 is running" when only its brief existed. Verify state before reporting it.
 - Workers push while you wait, so a green check can belong to an old head. Read the
   **current** head SHA and its checks right before every merge.
