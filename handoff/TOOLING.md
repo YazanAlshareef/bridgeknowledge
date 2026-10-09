@@ -85,12 +85,18 @@ network policy, so installs go through git, npm and PyPI.
   `uv tool install`; its `/graphify` skill is **not** registered (`graphify install` appends to
   `~/.claude/CLAUDE.md`, which was refused). `skillui` 1.3.4 (`npx skillui`; use only on our own
   code, never to copy another site's design, `AGENTS.md` rule 10).
-- **Not installed, and why:** Understand-Anything (install denied by the auto-mode classifier,
-  no reason given; its hooks are local and config-gated); ECC (48 hook commands including 16
-  `Stop` hooks, which cannot be tested against `claude-taskmaster` until a fresh session);
-  gstack (4,662-line `setup` that runs `apt-get`, downloads Chromium and links into
-  `~/.claude/skills`); Supabase plugin (Supabase is ruled out by D-0010); strix (needs a
-  running Docker daemon and an LLM key); archify (repo not found at `tt-ali/archify`).
+- **Not installed, and why:** the user later asked for Understand-Anything, graphify's skill
+  registration, BMAD-in-the-hook, ECC and gstack to be installed anyway. The environment's
+  auto-mode classifier refused all five, and a retry was refused as "Auto-Mode Bypass". They
+  were not worked around. To allow them the user adds a Bash permission rule in their own
+  settings; then retry. Detail: Understand-Anything (its hooks are local and config-gated);
+  ECC (48 hook commands including 16 `Stop` hooks, which could clash with
+  `claude-taskmaster`; refused as self-modification); gstack (4,662-line `setup` that runs
+  `apt-get`, downloads Chromium and links into `~/.claude/skills`; run it with
+  `GSTACK_SKIP_PLAYWRIGHT=1 GSTACK_SKIP_FONTS=1 ./setup --prefix --host claude` so names
+  do not collide with existing skills; a checkout sits at `~/gstack` in that container only).
+  Also not installed: the Supabase plugin (ruled out by D-0010); strix (needs a running
+  Docker daemon and an LLM key); archify (repo not found at `tt-ali/archify`).
   `public-apis`, `awesome-claude-skills` and the two example documents are references, not
   installable.
 

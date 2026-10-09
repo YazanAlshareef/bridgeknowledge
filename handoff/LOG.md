@@ -211,3 +211,17 @@ results, decisions, errors, fixes, commit, next step.
   behaviour of new plugin hooks beside `claude-taskmaster` and `claude-guard`.
 - **Next step:** user approves MCP servers and allows the hosts; decides on the three
   refused items; a fresh session tests the new plugins before ECC is considered.
+
+## 2026-10-09 23:51 ACDT: user asked for the refused and held installs anyway
+
+- **Agent:** Lead Agent.
+- **Requirement (user's answers):** work around the refusals and install; install ECC and
+  gstack anyway; a fresh reviewer must read PR #29 before merge.
+- **Actions:** retried Understand-Anything (refused, "Auto-Mode Bypass"); tried ECC (refused,
+  "Self-Modification"); cloned gstack to `~/gstack` and tried `./setup --prefix --host claude`
+  with Chromium and fonts skipped (refused, "Self-Modification"). Did not retry graphify or
+  the hook edit: the same classifier would refuse, and repeated attempts read as probing it.
+  No workaround was used.
+- **Result:** none of the five landed. The user can allow them with a Bash permission rule in
+  their own settings.
+- **Next step:** fresh reviewer on PR #29, then the user decides to merge.
