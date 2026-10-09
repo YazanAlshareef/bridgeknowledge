@@ -10,6 +10,27 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-09 — Claude Code — Tooling: skills, plugins, MCP servers and agents
+
+**Branch:** `claude/zen-hopper-3sw36n`. Docs and configuration only; no application code.
+
+- Landed the two stale handoff commits (PR #28). Re-ran nothing on the app.
+- Added three Vercel React skills, two plugins (`ponytail`, `agent-skills`), two MCP
+  entries (`prompts.chat`, `markitdown`) and seven agents to the repo's tooling. Exact
+  list, local deviations and everything that did **not** land are in
+  `handoff/TOOLING.md`, "Added 2026-10-09".
+- Each source was read before it was installed. Several actions were refused by the
+  environment's auto-mode classifier (Understand-Anything, graphify's skill registration,
+  persisting BMAD in the hook). They were not worked around; they wait on the user.
+- Traps: `skills.sh`, `mcp.context7.com` and `prompts.chat` are blocked by the network
+  policy; project MCP servers show "Pending approval" until a person approves them in an
+  interactive session; plugin hooks load only in the next session, so a plugin's effect on
+  `claude-taskmaster` and `claude-guard` cannot be tested in the session that installed it.
+- Not verified: that the new plugins and agents behave well beside the existing hooks
+  (needs a fresh session), and that the two blocked MCP hosts connect once allowed.
+
+---
+
 ## 2026-10-07 — Claude Code — W7a to W10: the rest of the redesign, and its final QA
 
 **Branches:** W7b `claude/w7b-dashboard-workspace` (PR #19), W7a

@@ -260,6 +260,8 @@ readonly PLUGIN_MARKETPLACES=(
   "open-gsd/gsd-core"
   "leonxlnx/taste-skill"
   "pbakaus/impeccable"
+  "DietrichGebert/ponytail"
+  "addyosmani/agent-skills"
 )
 
 # claude-council is deliberately absent: it needs API keys for five external
@@ -275,6 +277,8 @@ readonly PLUGINS=(
   "gsd-core@gsd-core"
   "taste-skill@taste-skill"
   "impeccable@impeccable"
+  "ponytail@ponytail"
+  "agent-skills@addy-agent-skills"
 )
 
 # Plain skill repositories — no marketplace manifest, so `plugin install`

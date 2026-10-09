@@ -50,14 +50,49 @@ available at once.** Failures only warn, so read the hook output.
 - Marketplaces: `obra/superpowers`, `headroomlabs-ai/headroom`,
   `nextlevelbuilder/ui-ux-pro-max-skill`, `hex/claude-marketplace`,
   `rebelytics/one-skill-to-rule-them-all`, `open-gsd/gsd-core`, `leonxlnx/taste-skill`,
-  `pbakaus/impeccable`.
+  `pbakaus/impeccable`, `DietrichGebert/ponytail`, `addyosmani/agent-skills`.
 - Plugins: `superpowers`, `ui-ux-pro-max`, `headroom`, `claude-guard`, `claude-taskmaster`,
-  `claude-release`, `task-observer`, `gsd-core`, `taste-skill`, `impeccable`.
+  `claude-release`, `task-observer`, `gsd-core`, `taste-skill`, `impeccable`, `ponytail`,
+  `agent-skills`.
 - Skills cloned into `~/.claude/skills/`: `unlazy`, `find-skills`, `database-sentinel`,
-  `bullet-proof-business-plan`, `tutor-setup`, `tutor`, plus every skill in
-  `emilkowalski/skills`.
+  `bullet-proof-business-plan`, `tutor-setup`, `tutor`, the three Vercel skills
+  (`vercel-react-best-practices`, `vercel-composition-patterns`,
+  `vercel-react-view-transitions`), plus every skill in `emilkowalski/skills`.
 - Not installed on purpose: `claude-council` (needs API keys for five providers).
 - Which skill to use for which task: `PLAYBOOK.md` section 1.
+
+### Added 2026-10-09 (tooling session) and what did NOT land
+
+Read each source before installing; the registry `skills.sh` is blocked by the sandbox
+network policy, so installs go through git, npm and PyPI.
+
+- **Agents** in `.claude/agents/` (from `davila7/claude-code-templates`, `cli-tool/components/agents`,
+  read and copied, not run through its installer): `backend-architect`, `backend-developer`,
+  `frontend-developer`, `security-auditor`, `code-reviewer`, `seo-specialist`,
+  `content-marketer`. **Local deviations from upstream, on purpose:** each file has a
+  "Project rules" line after its frontmatter (the dev agents point at D-0010, the marketing
+  agents at `docs/SECURITY.md` compliance copy, the reviewers at "findings, not approvals");
+  `code-reviewer` tools are cut to `Read, Grep, Glob` (upstream also had Write, Edit, Bash).
+  Their descriptions say "use PROACTIVELY", so they may be chosen automatically; the repo's
+  `authz-reviewer` and `rtl-a11y-reviewer` remain the merge-gate reviewers.
+- **MCP** in `.mcp.json`: `context7` (existing), `playwright` (existing), `prompts.chat`
+  (remote HTTP), `markitdown` (`uvx markitdown-mcp==0.0.1a7`). A project MCP server must be
+  approved by the user in an interactive `claude` session before it connects. `context7`
+  and `prompts.chat` also need their hosts allowed in the environment's network policy.
+- **Installed but not persisted** (the hook change was refused as self-modification):
+  BMAD-METHOD, 33 skills under `~/.claude/skills/bmad*` and `bmod*` (`bmad-build` has a broad
+  trigger that can compete with superpowers and GSD). `graphifyy==0.9.82` CLI via
+  `uv tool install`; its `/graphify` skill is **not** registered (`graphify install` appends to
+  `~/.claude/CLAUDE.md`, which was refused). `skillui` 1.3.4 (`npx skillui`; use only on our own
+  code, never to copy another site's design, `AGENTS.md` rule 10).
+- **Not installed, and why:** Understand-Anything (install denied by the auto-mode classifier,
+  no reason given; its hooks are local and config-gated); ECC (48 hook commands including 16
+  `Stop` hooks, which cannot be tested against `claude-taskmaster` until a fresh session);
+  gstack (4,662-line `setup` that runs `apt-get`, downloads Chromium and links into
+  `~/.claude/skills`); Supabase plugin (Supabase is ruled out by D-0010); strix (needs a
+  running Docker daemon and an LLM key); archify (repo not found at `tt-ali/archify`).
+  `public-apis`, `awesome-claude-skills` and the two example documents are references, not
+  installable.
 
 ## Repo-provided Claude configuration (verified in `.claude/`)
 
