@@ -39,6 +39,23 @@ Only a person can do these, and several block launch.
 
 ---
 
+## AI agents (D-0036)
+
+- [x] Registry, executions, events, approvals, redaction, Control Room (EN/AR).
+- [ ] Machine authentication, then an ingestion route, before any agent runs in
+      another process.
+- [ ] Shared knowledge base, tool/integration registry, model-provider
+      abstraction (none built).
+- [ ] Sales Advisor, then Customer Support, on that foundation.
+- [ ] UI for agent configuration and implementation status (API exists).
+- [ ] Retention/purge job for `ai_agent_events`; rate limits on admin agent routes.
+- [ ] Native Arabic read of every string in
+      `src/components/admin/agents/agents-copy.ts` (`ar`).
+- [ ] Add a Control Room link to the site header (left out: header links are
+      audited at several widths).
+
+---
+
 ## Next, in order
 
 0. **Work the school-claims queue, and consider email-domain checks.**

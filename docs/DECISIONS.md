@@ -8,6 +8,62 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0036 — AI Agent Control Room: derived status, two doors, a spent-once approval
+
+**Status:** Accepted
+**Date:** 2026-10-09
+
+### Decision
+
+1. **Namespaced tables.** `ai_agents`, `ai_agent_executions`, `ai_agent_events`,
+   `ai_agent_approvals`. "Agent" already means a human advisor role in this
+   codebase; the prefix keeps the two apart.
+2. **Two statuses, never merged.** Implementation status (`planned`,
+   `in_development`, `implemented`, `connected`, `disabled`) is stored.
+   Runtime status (`idle`, `running`, `waiting_for_approval`, `succeeded`,
+   `failed`, `paused`) is **derived** from executions by `deriveRuntimeStatus`
+   and never stored, so it cannot drift from what happened. `connected` is
+   earned only when a system runtime registers (`registerRuntime`); an
+   administrator cannot set it.
+3. **Two doors.** Administrators read, decide approvals and issue controls.
+   Only a `system` actor reports activity. No HTTP route builds a system actor,
+   so a stolen admin session cannot forge an agent's report and an agent cannot
+   approve itself. There is deliberately **no ingestion route** for
+   out-of-process agents until machine authentication exists.
+4. **The approval gate is one conditional UPDATE.** `status='consumed' WHERE
+status='approved' AND expires_at > now() AND execution/action match
+RETURNING`. It is spent before the action runs, so a replay or a second
+   caller finds nothing. `runTool` is the only safe path; sensitive actions
+   (`SENSITIVE_ACTIONS`) need approval whatever an agent's configuration says.
+5. **The event log is append-only in Postgres** (trigger). Only
+   `actor_user_id` may be nulled (account deletion); a purge needs
+   `SET LOCAL bk.allow_event_purge='on'`. Text is redacted
+   (`src/server/security/redact.ts`) **before** it is stored.
+6. **Controls never overclaim.** Pause becomes `paused` only once in-flight work
+   ends (`settlePauseIfIdle`); until then it is `pause_requested`. Disable
+   stops new work and says it does not stop accepted work. Cancel of a started
+   execution is a request the agent must acknowledge. A retry is a new attempt
+   row (max 5).
+7. **Live view is polling.** `/api/v1/admin/agent-overview` returns the newest
+   event number; the page re-renders only when it moved (15 s, paused in a
+   hidden tab, backs off, says "disconnected" after two failures).
+
+### Reason
+
+A dashboard that can show a status nobody earned is worse than none. Deriving
+status and gating connection on a real runtime make a calm dashboard mean
+"nothing is attached", not "all is well".
+
+### Consequences
+
+Eight planned agents exist as registry rows only. None is connected. The reporter
+(`createAgentReporter`) is in-process; running an agent in another process needs
+a machine-auth decision first (a new record). The admin `GET` of the registry
+upserts the eight planned rows (idempotent). Arabic strings are unreviewed by a
+native reader (listed in `docs/TASKS.md`).
+
+---
+
 ## D-0035 — Accessibility and performance pass (W9)
 
 **Status:** Accepted

@@ -246,6 +246,12 @@ export function agentAcceptsTasks(
 
 export interface PlannedAiAgent {
   key: string;
+  /**
+   * Raised whenever the lists below change in code. A registry row made from an
+   * older version is brought up to date (and the change is logged), so shipping
+   * a better definition does not need a hand-written data migration.
+   */
+  definitionVersion: number;
   nameEn: string;
   nameAr: string;
   purposeEn: string;
@@ -268,6 +274,7 @@ export interface PlannedAiAgent {
 export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   {
     key: "marketing",
+    definitionVersion: 1,
     nameEn: "Marketing Agent",
     nameAr: "وكيل التسويق",
     purposeEn: "Drafts advertising content and marketing emails.",
@@ -294,6 +301,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   },
   {
     key: "omnichannel-support",
+    definitionVersion: 1,
     nameEn: "Omnichannel Support Agent",
     nameAr: "وكيل الدعم متعدد القنوات",
     purposeEn: "Replies to customers across the supported channels.",
@@ -321,6 +329,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   },
   {
     key: "sales-advisor",
+    definitionVersion: 2,
     nameEn: "Sales Advisor Agent",
     nameAr: "وكيل المستشار البيعي",
     purposeEn: "Consults with students and recommends schools and courses.",
@@ -336,17 +345,16 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
       "عدم اختلاق أسعار أو تقييمات أو توفر",
     ],
     implementationStatus: "planned",
-    permittedTools: [
-      "catalogue.read",
-      "student.read",
-      "knowledge.search",
-      "message.send_customer",
-    ],
-    integrations: ["Catalogue"],
+    // Version 2 (D-0037): the first release reads the catalogue and words its
+    // findings; it sends nothing. `message.send_customer` and `student.read`
+    // return when there is something to send or read.
+    permittedTools: ["catalogue.search", "model.generate"],
+    integrations: ["catalogue", "gemini"],
     approvalActions: [],
   },
   {
     key: "admissions",
+    definitionVersion: 1,
     nameEn: "Admissions Agent",
     nameAr: "وكيل القبول",
     purposeEn: "Handles college communications and admissions coordination.",
@@ -374,6 +382,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   },
   {
     key: "visa",
+    definitionVersion: 1,
     nameEn: "Visa Agent",
     nameAr: "وكيل التأشيرات",
     purposeEn:
@@ -403,6 +412,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   },
   {
     key: "student-care",
+    definitionVersion: 1,
     nameEn: "Student Care Agent",
     nameAr: "وكيل رعاية الطلاب",
     purposeEn: "Follows up with students and helps with travel arrangements.",
@@ -431,6 +441,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   },
   {
     key: "complaints",
+    definitionVersion: 1,
     nameEn: "Complaints Resolution Agent",
     nameAr: "وكيل حل الشكاوى",
     purposeEn: "Handles complaints and escalates them to people.",
@@ -459,6 +470,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   },
   {
     key: "pricing-data",
+    definitionVersion: 1,
     nameEn: "Pricing and Database Agent",
     nameAr: "وكيل الأسعار وقاعدة البيانات",
     purposeEn: "Maintains approved pricing and catalogue data.",
@@ -484,3 +496,117 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
     approvalActions: [],
   },
 ];
+
+// --- integrations (D-0037) ------------------------------------------------
+
+export const AI_INTEGRATION_CHECK_OUTCOMES = [
+  "ok",
+  "failed",
+  "skipped",
+] as const;
+export type AiIntegrationCheckOutcome =
+  (typeof AI_INTEGRATION_CHECK_OUTCOMES)[number];
+
+export interface AiIntegrationDefinition {
+  key: string;
+  nameEn: string;
+  nameAr: string;
+  /** Whether the platform has any code for it. `false` is "planned", not "down". */
+  built: boolean;
+  /** Names of the settings it needs, for the administrator's instructions. Never values. */
+  requires: readonly string[];
+  noteEn: string;
+  noteAr: string;
+}
+
+/**
+ * Every system an agent may one day depend on. Only the first two exist in
+ * code. The rest are listed so nobody mistakes a planned integration for a
+ * missing one; they are `not_built` until someone builds and checks them.
+ */
+export const AI_INTEGRATIONS: readonly AiIntegrationDefinition[] = [
+  {
+    key: "catalogue",
+    nameEn: "School catalogue",
+    nameAr: "كتالوج المعاهد",
+    built: true,
+    requires: [],
+    noteEn: "The platform's own published schools and courses.",
+    noteAr: "المعاهد والدورات المنشورة في المنصة نفسها.",
+  },
+  {
+    key: "gemini",
+    nameEn: "Google Gemini (language model)",
+    nameAr: "جوجل جيميني (نموذج لغوي)",
+    built: true,
+    requires: ["GEMINI_API_KEY", "GEMINI_MODEL"],
+    noteEn: "Optional. Without it the agents answer from the catalogue alone.",
+    noteAr: "اختياري. بدونه تجاوب الوكلاء من الكتالوج فقط.",
+  },
+  {
+    key: "email",
+    nameEn: "Email sending",
+    nameAr: "إرسال البريد الإلكتروني",
+    built: false,
+    requires: [],
+    noteEn: "No email provider has been chosen.",
+    noteAr: "ما تم اختيار مزوّد بريد إلكتروني.",
+  },
+  {
+    key: "almatar",
+    nameEn: "Almatar flight search",
+    nameAr: "المطار لبحث الرحلات",
+    built: false,
+    requires: [],
+    noteEn: "Needs API access and documentation from Almatar.",
+    noteAr: "يحتاج صلاحية وتوثيق API من المطار.",
+  },
+  {
+    key: "college-channels",
+    nameEn: "College communication channels",
+    nameAr: "قنوات التواصل مع المعاهد",
+    built: false,
+    requires: [],
+    noteEn: "Not built.",
+    noteAr: "غير مبني.",
+  },
+  {
+    key: "payments",
+    nameEn: "Payments and bookings",
+    nameAr: "الدفع والحجوزات",
+    built: false,
+    requires: [],
+    noteEn: "Not built. Anything involving money will need approval.",
+    noteAr: "غير مبني. أي شي فيه فلوس يحتاج موافقة.",
+  },
+] as const;
+
+export type AiIntegrationHealth =
+  | "not_built"
+  | "not_configured"
+  | "configured_untested"
+  | "verified"
+  | "stale"
+  | "failing";
+
+/** How long a good check counts as current. */
+export const INTEGRATION_FRESH_DAYS = 7;
+
+/**
+ * What can honestly be said about an integration. "Configured" only means the
+ * settings exist; `verified` needs a real, recent, successful check.
+ */
+export function deriveIntegrationHealth(input: {
+  built: boolean;
+  configured: boolean;
+  lastCheck: { outcome: AiIntegrationCheckOutcome; at: Date } | null;
+  now?: Date;
+}): AiIntegrationHealth {
+  if (!input.built) return "not_built";
+  if (!input.configured) return "not_configured";
+  const last = input.lastCheck;
+  if (!last || last.outcome === "skipped") return "configured_untested";
+  if (last.outcome === "failed") return "failing";
+  const age = (input.now ?? new Date()).getTime() - last.at.getTime();
+  return age > INTEGRATION_FRESH_DAYS * 86_400_000 ? "stale" : "verified";
+}

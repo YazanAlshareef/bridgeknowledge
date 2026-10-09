@@ -5,6 +5,7 @@ import {
   eq,
   inArray,
   isNotNull,
+  lt,
   max,
   sql,
 } from "drizzle-orm";
@@ -29,6 +30,7 @@ import {
   agentAcceptsTasks,
   deriveRuntimeStatus,
   type AiAgentControlState,
+  type AiAgentEventType,
   type AiAgentImplementationStatus,
   type AiAgentRuntimeStatus,
   type AiExecutionStatus,
@@ -127,13 +129,13 @@ export interface AiAgentOverview {
 export interface ActivityRow {
   seq: number;
   occurredAt: Date;
-  type: string;
+  type: AiAgentEventType;
   agentKey: string;
   agentNameEn: string;
   agentNameAr: string;
   executionId: string | null;
   summary: string | null;
-  outcome: string | null;
+  outcome: "success" | "failure" | null;
 }
 
 const controlSchema = z
@@ -159,15 +161,21 @@ const runtimeSchema = z
 
 export class AiAgentRegistryService {
   /**
-   * Make sure the eight planned agents exist. Idempotent and additive: it only
-   * inserts a missing key and never touches an existing row, so an
-   * administrator's configuration survives. Called before the first read in any
-   * environment, so a fresh database and production both bootstrap themselves.
+   * Make sure the eight planned agents exist. Idempotent: it inserts a missing
+   * key and leaves a current row alone, so an administrator's configuration
+   * survives. The one exception is a row made from an OLDER `definitionVersion`
+   * than the code now ships: its lists (responsibilities, tools, integrations,
+   * approval actions) are brought up to date once, and an event records it.
+   * Called before the first read in any environment, so a fresh database and
+   * production both bootstrap themselves.
    */
   async ensurePlanned(actor: Actor): Promise<void> {
     requireAgentMonitoringReader(actor);
-    const [{ total }] = await db()
-      .select({ total: count() })
+    const known = await db()
+      .select({
+        key: aiAgents.key,
+        definitionVersion: aiAgents.definitionVersion,
+      })
       .from(aiAgents)
       .where(
         inArray(
@@ -175,26 +183,67 @@ export class AiAgentRegistryService {
           PLANNED_AI_AGENTS.map((agent) => agent.key),
         ),
       );
-    if (total >= PLANNED_AI_AGENTS.length) return;
+    const have = new Map(known.map((row) => [row.key, row.definitionVersion]));
 
-    await db()
-      .insert(aiAgents)
-      .values(
-        PLANNED_AI_AGENTS.map((agent) => ({
-          key: agent.key,
-          nameEn: agent.nameEn,
-          nameAr: agent.nameAr,
-          purposeEn: agent.purposeEn,
-          purposeAr: agent.purposeAr,
-          responsibilitiesEn: [...agent.responsibilitiesEn],
-          responsibilitiesAr: [...agent.responsibilitiesAr],
-          implementationStatus: agent.implementationStatus,
-          permittedTools: [...agent.permittedTools],
-          integrations: [...agent.integrations],
-          approvalActions: [...agent.approvalActions],
-        })),
-      )
-      .onConflictDoNothing({ target: aiAgents.key });
+    const missing = PLANNED_AI_AGENTS.filter((agent) => !have.has(agent.key));
+    if (missing.length > 0) {
+      await db()
+        .insert(aiAgents)
+        .values(
+          missing.map((agent) => ({
+            key: agent.key,
+            nameEn: agent.nameEn,
+            nameAr: agent.nameAr,
+            purposeEn: agent.purposeEn,
+            purposeAr: agent.purposeAr,
+            responsibilitiesEn: [...agent.responsibilitiesEn],
+            responsibilitiesAr: [...agent.responsibilitiesAr],
+            implementationStatus: agent.implementationStatus,
+            definitionVersion: agent.definitionVersion,
+            permittedTools: [...agent.permittedTools],
+            integrations: [...agent.integrations],
+            approvalActions: [...agent.approvalActions],
+          })),
+        )
+        .onConflictDoNothing({ target: aiAgents.key });
+    }
+
+    // A newer definition in code brings an older row up to date, once, and says so.
+    for (const agent of PLANNED_AI_AGENTS) {
+      const version = have.get(agent.key);
+      if (version === undefined || version >= agent.definitionVersion) continue;
+      await db().transaction(async (tx) => {
+        const [updated] = await tx
+          .update(aiAgents)
+          .set({
+            responsibilitiesEn: [...agent.responsibilitiesEn],
+            responsibilitiesAr: [...agent.responsibilitiesAr],
+            permittedTools: [...agent.permittedTools],
+            integrations: [...agent.integrations],
+            approvalActions: [...agent.approvalActions],
+            definitionVersion: agent.definitionVersion,
+            updatedAt: sql`now()`,
+          })
+          .where(
+            and(
+              eq(aiAgents.key, agent.key),
+              lt(aiAgents.definitionVersion, agent.definitionVersion),
+            ),
+          )
+          .returning({ id: aiAgents.id });
+        if (!updated) return; // another request did it first
+        await recordEvent(tx, {
+          agentId: updated.id,
+          type: "agent.config_changed",
+          summary: `Definition updated from version ${version} to ${agent.definitionVersion}.`,
+          data: {
+            from: version,
+            to: agent.definitionVersion,
+            permittedTools: [...agent.permittedTools],
+          },
+        });
+      });
+    }
   }
 
   async list(actor: Actor): Promise<AiAgentSummary[]> {

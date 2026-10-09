@@ -27,6 +27,9 @@ const executions = new AiAgentExecutionService();
 
 let admin: Awaited<ReturnType<typeof createAdmin>>;
 
+/** Agents with real code. All others are registry rows only. */
+const BUILT_AGENTS = ["sales-advisor"];
+
 beforeAll(async () => {
   admin = await createAdmin();
 });
@@ -60,7 +63,12 @@ describe("the planned registry", () => {
 
   it("starts every planned agent as planned with NO runtime status", async () => {
     const list = await registry.list(admin.actor);
-    for (const planned of PLANNED_AI_AGENTS) {
+    // The Sales Advisor has a real implementation (D-0037) and attaches itself
+    // the first time it runs, so it is the one agent that may legitimately be
+    // connected. Every other agent has no code and must still be planned.
+    for (const planned of PLANNED_AI_AGENTS.filter(
+      (p) => !BUILT_AGENTS.includes(p.key),
+    )) {
       const agent = list.find((a) => a.key === planned.key)!;
       expect(agent.implementationStatus).toBe("planned");
       // Not "idle": nothing is attached, so there is nothing to be idle.
@@ -405,8 +413,12 @@ describe("the dashboard overview", () => {
     const sum = Object.values(before.counts).reduce((a, b) => a + b, 0);
     expect(sum).toBe(before.total);
     // The eight planned agents are "not running", never idle or running.
-    expect(before.counts.notRunning).toBeGreaterThanOrEqual(8);
-    expect(before.byImplementation.planned).toBeGreaterThanOrEqual(8);
+    expect(before.counts.notRunning).toBeGreaterThanOrEqual(
+      PLANNED_AI_AGENTS.length - BUILT_AGENTS.length,
+    );
+    expect(before.byImplementation.planned).toBeGreaterThanOrEqual(
+      PLANNED_AI_AGENTS.length - BUILT_AGENTS.length,
+    );
 
     const agent = await createTestAgent();
     const { executionId } = await executions.createTask(runtime, {

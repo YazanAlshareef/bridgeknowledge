@@ -71,6 +71,13 @@
       "when": 1791553309934,
       "tag": "0009_ai_agent_control_room",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791555590443,
+      "tag": "0010_ai_integrations_and_definition_version",
+      "breakpoints": true
     }
   ]
 }

@@ -36,6 +36,21 @@ there was never a competing architecture.
 | Agent        | Register, save and compare; ask to represent a student, and once the student accepts (D-0026) apply for them from the course page ("Applying for") and follow the application. An agent with nobody linked is told how to get linked.                                                                                                                                                                         |
 | Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                                                                                                                                                                                                                                                        |
 
+## AI Agent Control Room (D-0036, 2026-10-09)
+
+Administrators only. `/admin/agents` (overview, approval queue, directory,
+activity), `/admin/agents/[key]`, `/admin/agents/executions/[id]`,
+`/admin/agents/history`; REST under `/api/v1/admin/agent*`. English and Arabic,
+polling live view, loading/empty/error/disconnected states.
+
+**Honest state:** the eight agents (Marketing, Omnichannel Support, Sales
+Advisor, Admissions, Visa, Student Care, Complaints, Pricing and Database) are
+registry rows marked **planned**. **None is connected; no agent runs.** There is
+no HTTP ingestion for an out-of-process agent, no model provider, no knowledge
+base and no tool registry yet. The in-process reporter exists and is tested with
+test agents only. Config and implementation-status editing exist as API
+(`PATCH /agents/[key]`, `POST /agents/[key]/status`) but have no UI.
+
 ## Pages (`src/app/`)
 
 | Path                                   | Notes                                                                                                                                                                                                           |

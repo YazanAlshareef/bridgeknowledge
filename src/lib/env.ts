@@ -94,6 +94,25 @@ const serverEnvSchema = z.object({
   /** Max Postgres connections held by this process. */
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
 
+  /**
+   * Google Gemini API key for the AI agents' model provider (D-0037). Optional:
+   * without it no model is connected and the agents say so. A secret. Never
+   * logged, never sent to the client, never put in a NEXT_PUBLIC_ variable.
+   */
+  GEMINI_API_KEY: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z.string().min(10).optional(),
+  ),
+
+  /** Which Gemini model to call. Set it deliberately; there is no verified default. */
+  GEMINI_MODEL: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9.\-]{1,63}$/)
+      .optional(),
+  ),
+
   /** Enables verbose SQL logging. Must stay off in production. */
   DATABASE_LOG_QUERIES: z
     .enum(["true", "false"])

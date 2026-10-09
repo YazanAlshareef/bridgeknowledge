@@ -4,6 +4,7 @@ import {
   AI_AGENT_CONTROL_STATES,
   AI_AGENT_EVENT_TYPES,
   AI_AGENT_IMPLEMENTATION_STATUSES,
+  AI_INTEGRATION_CHECK_OUTCOMES,
   AI_APPROVAL_STATUSES,
   AI_EVENT_OUTCOMES,
   AI_EXECUTION_STATUSES,
@@ -93,4 +94,8 @@ export const aiEventOutcomeEnum = pgEnum("ai_event_outcome", AI_EVENT_OUTCOMES);
 export const aiApprovalStatusEnum = pgEnum(
   "ai_approval_status",
   AI_APPROVAL_STATUSES,
+);
+export const aiIntegrationCheckOutcomeEnum = pgEnum(
+  "ai_integration_check_outcome",
+  AI_INTEGRATION_CHECK_OUTCOMES,
 );

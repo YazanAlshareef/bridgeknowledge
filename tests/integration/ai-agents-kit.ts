@@ -131,6 +131,37 @@ export async function purgeTestData(): Promise<void> {
   createdUsers.length = 0;
 }
 
+/**
+ * Remove specific executions (and their events and approvals) from an agent the
+ * tests did not create, such as the real Sales Advisor. Same escape hatch as
+ * `purgeTestData`; touches nothing but the given executions.
+ */
+export async function purgeExecutions(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await db().transaction(async (tx) => {
+    await tx.execute(
+      sql`select set_config('bk.allow_event_purge', 'on', true)`,
+    );
+    await tx
+      .delete(aiAgentEvents)
+      .where(inArray(aiAgentEvents.executionId, ids));
+    await tx
+      .delete(aiAgentApprovals)
+      .where(inArray(aiAgentApprovals.executionId, ids));
+    await tx
+      .delete(aiAgentExecutions)
+      .where(
+        and(
+          inArray(aiAgentExecutions.id, ids),
+          isNotNull(aiAgentExecutions.retryOfExecutionId),
+        ),
+      );
+    await tx
+      .delete(aiAgentExecutions)
+      .where(inArray(aiAgentExecutions.id, ids));
+  });
+}
+
 /** Walk Drizzle's wrapped error to the Postgres message, constraint and detail. */
 export function chainText(error: unknown): string {
   const parts: string[] = [];

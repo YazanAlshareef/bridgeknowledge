@@ -20,6 +20,7 @@ import {
   aiApprovalStatusEnum,
   aiEventOutcomeEnum,
   aiExecutionStatusEnum,
+  aiIntegrationCheckOutcomeEnum,
   aiTriggerKindEnum,
   aiWaitingOnEnum,
 } from "./enums";
@@ -79,6 +80,12 @@ export const aiAgents = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    /**
+     * Which version of the built-in definition (`PLANNED_AI_AGENTS`) this row's
+     * lists were last set from. When code ships a newer definition, the lists are
+     * brought up to date and an event records the change.
+     */
+    definitionVersion: integer("definition_version").notNull().default(1),
     /** Set when a runtime attaches and reports; names it, e.g. a version. */
     runtimeLabel: text("runtime_label"),
     connectedAt: timestamp("connected_at", { withTimezone: true }),
@@ -93,6 +100,10 @@ export const aiAgents = pgTable(
       .defaultNow(),
   },
   (table) => [
+    check(
+      "ai_agents_definition_version_positive",
+      sql`${table.definitionVersion} >= 1`,
+    ),
     check(
       "ai_agents_key_format",
       sql`${table.key} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.key}) <= 64`,
@@ -361,6 +372,44 @@ export const aiAgentApprovals = pgTable(
     check(
       "ai_agent_approvals_expiry_after_request",
       sql`${table.expiresAt} > ${table.requestedAt}`,
+    ),
+  ],
+);
+
+/**
+ * The result of an integration check (D-0037): a real attempt to use a system an
+ * agent depends on. "Configured" is read from the environment and proves
+ * nothing; a row here is the only evidence that an integration worked, and it
+ * says when. `skipped` means the check was not attempted (nothing configured).
+ */
+export const aiIntegrationChecks = pgTable(
+  "ai_integration_checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** A key from `AI_INTEGRATIONS`. */
+    integrationKey: text("integration_key").notNull(),
+    outcome: aiIntegrationCheckOutcomeEnum("outcome").notNull(),
+    /** Safe to show an administrator: a kind and a sentence, never a response body. */
+    detail: text("detail").notNull(),
+    checkedAt: timestamp("checked_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    checkedByUserId: uuid("checked_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+  },
+  (table) => [
+    index("ai_integration_checks_latest_idx").on(
+      table.integrationKey,
+      table.checkedAt,
+    ),
+    check(
+      "ai_integration_checks_key_format",
+      sql`${table.integrationKey} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.integrationKey}) <= 64`,
+    ),
+    check(
+      "ai_integration_checks_detail_length",
+      sql`length(${table.detail}) <= 300`,
     ),
   ],
 );

@@ -235,6 +235,22 @@ Required, not built:
   addresses.
 - Admin actions affecting other users' data must be attributable.
 
+### AI agent activity (D-0036)
+
+- The control room is admin-only; non-admins get a 404 page and a 403 from the
+  API. Reports come only from a `system` actor that no route can construct.
+- Sensitive agent actions require a person's approval, enforced server-side by
+  a single conditional UPDATE that spends the approval before the action runs.
+  An agent cannot approve its own request.
+- Event and summary text is redacted before it is stored (bearer tokens, JWTs,
+  provider keys, URL credentials, card numbers, emails masked, phone numbers).
+  This is pattern-based and best effort: agents must still avoid sending
+  personal data.
+- Untrusted text an agent handles (task descriptions, tool output) is rendered
+  as text only, isolated with `<bdi>`, never as markup.
+- Not built: machine authentication for out-of-process agents, retention and
+  purge job for events, rate limiting on the admin agent routes.
+
 ## Privacy
 
 The audience is largely in the GCC, so **Saudi Arabia's Personal Data

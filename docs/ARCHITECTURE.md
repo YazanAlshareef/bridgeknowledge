@@ -351,6 +351,16 @@ Design principles:
 
 Full entity documentation: `docs/DATABASE.md`.
 
+### AI Agent Control Room (D-0036)
+
+`src/server/domain/ai-agents.ts` (vocabularies, state machines, derived
+status, the eight planned agents) → `src/server/services/ai-agent-*.service.ts`
+(registry, executions, approvals; `ai-agent-reporter.ts` is the typed facade an
+agent uses) → `src/app/api/v1/admin/agent*` (admin REST) → `src/app/admin/agents/`
+(overview, `[key]`, `executions/[id]`, `history`) built from
+`src/components/admin/agents/`. Not an agent framework: it records and
+enforces; it does not decide what an agent does or call a model.
+
 ## Authentication
 
 **Implemented, first-party.** `docs/DECISIONS.md` **D-0017** supersedes the

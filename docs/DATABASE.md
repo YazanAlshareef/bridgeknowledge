@@ -197,6 +197,17 @@ flag marks intent; the rule is evaluated server-side.
 enforces **one promotion per application at the database level**, so a race
 between two concurrent requests cannot stack discounts.
 
+### AI agents (D-0036)
+
+`ai_agents` (registry; stored implementation status, control state, permitted
+tools, integrations), `ai_agent_executions` (one row per attempt; retries link
+by `retry_of_execution_id`, unique), `ai_agent_events` (append-only log, identity
+`seq`; trigger blocks UPDATE/DELETE/TRUNCATE), `ai_agent_approvals` (one open
+approval per execution and action; `consumed` iff `consumed_at`). Invariants are
+CHECK constraints, not only TypeScript. Runtime status is not a column.
+Migration `0009_ai_agent_control_room.sql` ends with the two hand-written
+trigger blocks; regenerate nothing over them.
+
 ## Roles and permissions
 
 Authorisation currently lives in the application layer
