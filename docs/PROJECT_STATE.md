@@ -45,11 +45,16 @@ polling live view, loading/empty/error/disconnected states.
 
 **Honest state:** the eight agents (Marketing, Omnichannel Support, Sales
 Advisor, Admissions, Visa, Student Care, Complaints, Pricing and Database) are
-registry rows marked **planned**. **None is connected; no agent runs.** There is
-no HTTP ingestion for an out-of-process agent, no model provider, no knowledge
-base and no tool registry yet. The in-process reporter exists and is tested with
-test agents only. Config and implementation-status editing exist as API
-(`PATCH /agents/[key]`, `POST /agents/[key]/status`) but have no UI.
+registry rows. **One has code: the Sales Advisor (D-0037)**, at `/advisor`, which
+shortlists from the published catalogue and becomes "Connected" only after a
+request has really run. The other seven are **planned** and do nothing. There is
+no HTTP ingestion for an out-of-process agent, no knowledge base, and no
+language model unless `GEMINI_API_KEY` and `GEMINI_MODEL` are set (they are not
+in any environment yet, and the Gemini provider has never made a real call).
+Integration health on the overview lists catalogue and Gemini as built, email,
+Almatar, college channels and payments as not built. Config and
+implementation-status editing exist as API (`PATCH /agents/[key]`,
+`POST /agents/[key]/status`) but have no UI.
 
 ## Pages (`src/app/`)
 

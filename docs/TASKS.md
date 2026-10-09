@@ -44,9 +44,16 @@ Only a person can do these, and several block launch.
 - [x] Registry, executions, events, approvals, redaction, Control Room (EN/AR).
 - [ ] Machine authentication, then an ingestion route, before any agent runs in
       another process.
-- [ ] Shared knowledge base, tool/integration registry, model-provider
-      abstraction (none built).
-- [ ] Sales Advisor, then Customer Support, on that foundation.
+- [x] Model-provider abstraction (Gemini unverified, mock, unavailable),
+      integration health with stored checks (D-0037).
+- [x] Sales Advisor v1 on the catalogue: `/advisor`, no sending, no booking.
+- [ ] Shared knowledge base (policies, verified college facts with source and
+      verification date): not built.
+- [ ] Support cases, then Customer Support; the advisor's "a person is needed"
+      outcome should create a case for a signed-in user.
+- [ ] A real Gemini check: set `GEMINI_API_KEY` and `GEMINI_MODEL`, run the
+      check on the overview, read the result. Until then Gemini is unverified.
+- [ ] Native Arabic read of `src/components/advisor/advisor-copy.ts` (`ar`).
 - [ ] UI for agent configuration and implementation status (API exists).
 - [ ] Retention/purge job for `ai_agent_events`; rate limits on admin agent routes.
 - [ ] Native Arabic read of every string in

@@ -110,6 +110,8 @@ export interface DiscoveryCopy {
     suggestion: (count: number) => readonly [string, string];
     noCatalogueTitle: string;
     noCatalogueDescription: string;
+    /** A way to a person-sized answer when filters find nothing. */
+    advisor: string;
   };
   levelNames: Record<string, string>;
 }
@@ -241,6 +243,7 @@ const EN: DiscoveryCopy = {
     ],
     noCatalogueTitle: "No schools are listed yet",
     noCatalogueDescription: "Check back soon. Nothing is hidden by a filter.",
+    advisor: "Not sure what to change? Ask the advisor",
   },
   levelNames: {
     A1: "Beginner",
@@ -379,6 +382,7 @@ const AR: DiscoveryCopy = {
     ],
     noCatalogueTitle: "ما فيه معاهد معروضة للحين",
     noCatalogueDescription: "ارجع بعد شوي. ما فيه شي مخفي بسبب فلتر.",
+    advisor: "مو متأكد وش تغيّر؟ اسأل المستشار",
   },
   levelNames: {
     A1: "مبتدئ",

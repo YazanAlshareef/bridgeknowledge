@@ -8,6 +8,54 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0037 — The Sales Advisor: retrieval first, a model only to reword
+
+**Status:** Accepted
+**Date:** 2026-10-09
+
+### Decision
+
+1. **The first real agent is the Sales Advisor**, at `/advisor` and
+   `POST /api/v1/advisor`. It takes a structured brief (country, course type,
+   English level, budget, weeks, age, start month) and returns a shortlist from
+   the **published catalogue** via `SchoolSearchService`. It has two tools only:
+   `catalogue.search` and `model.generate`. It cannot send a message, apply,
+   book or take payment, and it promises no outcome. Both tools run through the
+   execution record, so the Control Room shows each request.
+2. **Retrieval decides; a model rewords.** Every school, price and entry level
+   is a catalogue fact. A model may only phrase what was retrieved. Its reply is
+   **discarded** (`checkNarrative`) if it is not the expected JSON, names a
+   school we did not retrieve, contains a number not in the facts (Arabic-Indic
+   digits included), or promises acceptance or an outcome. The plain, templated
+   wording is then used and the notice says so.
+3. **No model is assumed.** `GEMINI_API_KEY` and `GEMINI_MODEL` are both optional.
+   Without them the provider is `UnavailableProvider` and the page says "no AI
+   model is connected". A mock provider exists for tests and labels itself.
+   Configured is not verified: only a stored, successful integration check is.
+4. **Money is never converted.** A budget matches only schools pricing in the
+   same currency and unit, otherwise the answer is "no match" with how many
+   schools there would be without that criterion.
+5. **Minimal data in the record.** The free-text goals box is read once to
+   notice visas, payments, refunds, complaints, guarantees and application
+   status (a person is needed), then dropped: not stored, not sent to a model.
+   The execution stores a short summary of the structured brief only.
+6. **Connected means it ran.** The advisor's runtime is the web app process; it
+   registers itself (`registerRuntime`) on first real use, so the card reads
+   "Connected" only after a request has actually run. A paused or disabled
+   advisor refuses new requests and says so; an administrator's cancel stops an
+   in-flight one at the next checkpoint.
+7. **Definition versions.** `ai_agents.definition_version` lets code ship a better
+   list of tools or integrations; an older registry row is brought up to date
+   once, with an event. (The advisor's list changed in version 2.)
+
+### Not done, on purpose
+
+Sending, applying, booking, human hand-off into a support queue (needs the
+support-case table, next), start-date matching (the catalogue holds no intakes),
+and any use of the student's identity (anonymous visitors are served).
+
+---
+
 ## D-0036 — AI Agent Control Room: derived status, two doors, a spent-once approval
 
 **Status:** Accepted

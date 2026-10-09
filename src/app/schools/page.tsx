@@ -263,6 +263,12 @@ export default async function SchoolsPage({
                         >
                           {copy.empty.reset}
                         </Link>
+                        <TextLink
+                          href="/advisor"
+                          className="inline-flex min-h-9 items-center text-sm pointer-coarse:min-h-11"
+                        >
+                          {copy.empty.advisor}
+                        </TextLink>
                         {suggestions.length > 0 && (
                           <div>
                             <p className="text-ink-muted text-sm">

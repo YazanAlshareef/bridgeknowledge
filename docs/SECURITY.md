@@ -248,6 +248,14 @@ Required, not built:
   personal data.
 - Untrusted text an agent handles (task descriptions, tool output) is rendered
   as text only, isolated with `<bdi>`, never as markup.
+- The Sales Advisor (D-0037) is public like the catalogue it reads, rate
+  limited per client address (20 per 10 minutes), validates its input with
+  Zod (strict), never stores or forwards the free-text goals, and discards a
+  model's wording unless it adds nothing (unknown school, new number or a
+  promise). Only structured fields and catalogue facts reach a model; school
+  descriptions and accreditations (school-written text) are not sent.
+- `GEMINI_API_KEY` is read only in `src/lib/env.ts`, sent in a request header
+  (never a URL) and never echoed: provider errors carry a kind, not a body.
 - Not built: machine authentication for out-of-process agents, retention and
   purge job for events, rate limiting on the admin agent routes.
 

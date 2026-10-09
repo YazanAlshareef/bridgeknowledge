@@ -252,6 +252,32 @@ test.describe("AI Agent Control Room", () => {
     await context.close();
   });
 
+  test("integration health: planned systems are not built, an unconfigured one is not configured, and only a real check verifies", async ({
+    browser,
+    baseURL,
+  }) => {
+    const { page, context } = await account(browser, baseURL, {
+      admin: true,
+      width: 1280,
+      height: 900,
+      locale: "en",
+    });
+    await page.goto("/admin/agents");
+    const row = (key: string) => page.locator(`[data-integration="${key}"]`);
+    await expect(row("email")).toContainText("Not built");
+    await expect(row("email").getByRole("button")).toHaveCount(0);
+    await expect(row("gemini")).toContainText("Not configured");
+
+    const check = row("catalogue").getByRole("button", {
+      name: /Run a check: School catalogue/,
+    });
+    await expect(check).toBeEnabled();
+    await check.click();
+    await expect(row("catalogue")).toContainText("Verified");
+    await expect(row("catalogue")).toContainText("Passed");
+    await context.close();
+  });
+
   test("the history filters by status and shows a failure in words", async ({
     browser,
     baseURL,

@@ -8,6 +8,7 @@ import { ApprovalQueue } from "@/components/admin/agents/approval-queue";
 import { EventItem } from "@/components/admin/agents/event-item";
 import { makeFormat } from "@/components/admin/agents/format";
 import { loadOrFail, requireAdminPage } from "@/components/admin/agents/guard";
+import { IntegrationHealth } from "@/components/admin/agents/integration-health";
 import { LiveRefresh } from "@/components/admin/agents/live-refresh";
 import { StatRow, type Stat } from "@/components/admin/agents/stat-row";
 import { buttonClassName } from "@/components/ui/button";
@@ -18,11 +19,13 @@ import { Heading } from "@/components/ui/heading";
 import { currentLocale } from "@/lib/locale-server";
 import { AiAgentApprovalService } from "@/server/services/ai-agent-approval.service";
 import { AiAgentRegistryService } from "@/server/services/ai-agent-registry.service";
+import { AiIntegrationService } from "@/server/services/ai-integration.service";
 
 export const dynamic = "force-dynamic";
 
 const registry = new AiAgentRegistryService();
 const approvalsService = new AiAgentApprovalService();
+const integrations = new AiIntegrationService();
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: AGENTS_COPY[await currentLocale()].title };
@@ -40,12 +43,13 @@ export default async function AgentControlRoomPage() {
   const format = makeFormat(locale);
 
   const loaded = await loadOrFail(async () => {
-    const [agents, overview, approvals] = await Promise.all([
+    const [agents, overview, approvals, integrationList] = await Promise.all([
       registry.list(actor),
       registry.overview(actor),
       approvalsService.list(actor, { limit: 50 }),
+      integrations.list(actor),
     ]);
-    return { agents, overview, approvals };
+    return { agents, overview, approvals, integrationList };
   });
 
   if (!loaded.ok) {
@@ -72,7 +76,7 @@ export default async function AgentControlRoomPage() {
     );
   }
 
-  const { agents, overview, approvals } = loaded.value;
+  const { agents, overview, approvals, integrationList } = loaded.value;
   const o = copy.overview;
   const none = overview.byImplementation.connected === 0;
   const failed = agents.filter((a) => a.runtimeStatus === "failed").length;
@@ -210,6 +214,12 @@ export default async function AgentControlRoomPage() {
             ))}
           </ul>
         </section>
+
+        <IntegrationHealth
+          integrations={integrationList}
+          locale={locale}
+          format={format}
+        />
 
         <section aria-labelledby="activity-title" className="mt-10">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
