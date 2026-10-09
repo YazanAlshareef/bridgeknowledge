@@ -1,6 +1,6 @@
 # Tooling inventory
 
-**Verified:** 2026-10-07 22:45 ACDT, in the cloud container that ran the Lead
+**Verified:** 2026-10-07 22:45 ACDT (agents and MCP rows updated 2026-10-09 23:56 ACDT), in the cloud container that ran the Lead
 Agent. A future session may have different capabilities. Anything marked
 UNVERIFIED must be checked again (for MCP tools: `ToolSearch`; for plugins and
 skills: the session's skill list; for CLIs: the command shown).
@@ -76,7 +76,9 @@ network policy, so installs go through git, npm and PyPI.
   Their descriptions say "use PROACTIVELY", so they may be chosen automatically; the repo's
   `authz-reviewer` and `rtl-a11y-reviewer` remain the merge-gate reviewers.
 - **MCP** in `.mcp.json`: `context7` (existing), `playwright` (existing), `prompts.chat`
-  (remote HTTP), `markitdown` (`uvx markitdown-mcp==0.0.1a7`). A project MCP server must be
+  (remote HTTP, accepted by the user: its output is untrusted text, see `DECISIONS.md` P-008).
+  `markitdown-mcp` was NOT added: it converts `file:` URIs, so it could read `.env*` around the
+  guard (review finding). A project MCP server must be
   approved by the user in an interactive `claude` session before it connects. `context7`
   and `prompts.chat` also need their hosts allowed in the environment's network policy.
 - **Installed but not persisted** (the hook change was refused as self-modification):
@@ -87,8 +89,9 @@ network policy, so installs go through git, npm and PyPI.
   code, never to copy another site's design, `AGENTS.md` rule 10).
 - **Not installed, and why:** the user later asked for Understand-Anything, graphify's skill
   registration, BMAD-in-the-hook, ECC and gstack to be installed anyway. The environment's
-  auto-mode classifier refused all five, and a retry was refused as "Auto-Mode Bypass". They
-  were not worked around. To allow them the user adds a Bash permission rule in their own
+  auto-mode classifier refused them. Understand-Anything was refused twice (the second as
+  "Auto-Mode Bypass"); ECC and gstack were each refused once; graphify's skill registration
+  and BMAD-in-the-hook were refused once and not retried. None was worked around. To allow them the user adds a Bash permission rule in their own
   settings; then retry. Detail: Understand-Anything (its hooks are local and config-gated);
   ECC (48 hook commands including 16 `Stop` hooks, which could clash with
   `claude-taskmaster`; refused as self-modification); gstack (4,662-line `setup` that runs
@@ -102,17 +105,18 @@ network policy, so installs go through git, npm and PyPI.
 
 ## Repo-provided Claude configuration (verified in `.claude/`)
 
-| Name                                                                   | Type   | Purpose                                                                | Req?                         | Enable                             | Status                                     |
-| ---------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------ |
-| `session-start.sh`                                                     | hook   | Starts Postgres, creates the dev DB, `pnpm install`, `pnpm db:migrate` | Optional                     | `.claude/settings.json`            | verified                                   |
-| `protect-migrations.sh`                                                | hook   | Refuses hand edits to committed migrations                             | Required                     | `.claude/settings.json`            | verified                                   |
-| `format-edited-file.sh`                                                | hook   | Runs Prettier on the file just edited; never blocks                    | Optional                     | `.claude/settings.json`            | verified                                   |
-| `bridge-design`                                                        | skill  | The short design standard: tokens, RTL, money, compliance copy         | Required for UI work         | in repo                            | verified (updated through D-0032)          |
-| `new-migration`                                                        | skill  | Safe schema change procedure                                           | Required for schema work     | in repo; manual invoke             | verified                                   |
-| `pr-gate`                                                              | skill  | Path from "code written" to a merge-ready PR                           | Required before merge        | in repo; manual invoke             | verified                                   |
-| `authz-reviewer`                                                       | agent  | Independent access-control review of a diff. Findings only             | Required for service changes | `.claude/agents/`                  | verified                                   |
-| `rtl-a11y-reviewer`                                                    | agent  | Real-browser review of RTL, accessibility, tokens, copy. Findings only | Required for UI changes      | `.claude/agents/`                  | verified                                   |
-| Plugins `caveman@caveman`, `claude-code-setup@claude-plugins-official` | plugin | Terse chat style; Claude Code setup helper                             | Optional                     | enabled in `.claude/settings.json` | declared in repo; install state UNVERIFIED |
+| Name                                                                                                                                      | Type   | Purpose                                                                                        | Req?                         | Enable                             | Status                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------ |
+| `session-start.sh`                                                                                                                        | hook   | Starts Postgres, creates the dev DB, `pnpm install`, `pnpm db:migrate`                         | Optional                     | `.claude/settings.json`            | verified                                   |
+| `protect-migrations.sh`                                                                                                                   | hook   | Refuses hand edits to committed migrations                                                     | Required                     | `.claude/settings.json`            | verified                                   |
+| `format-edited-file.sh`                                                                                                                   | hook   | Runs Prettier on the file just edited; never blocks                                            | Optional                     | `.claude/settings.json`            | verified                                   |
+| `bridge-design`                                                                                                                           | skill  | The short design standard: tokens, RTL, money, compliance copy                                 | Required for UI work         | in repo                            | verified (updated through D-0032)          |
+| `new-migration`                                                                                                                           | skill  | Safe schema change procedure                                                                   | Required for schema work     | in repo; manual invoke             | verified                                   |
+| `pr-gate`                                                                                                                                 | skill  | Path from "code written" to a merge-ready PR                                                   | Required before merge        | in repo; manual invoke             | verified                                   |
+| `authz-reviewer`                                                                                                                          | agent  | Independent access-control review of a diff. Findings only                                     | Required for service changes | `.claude/agents/`                  | verified                                   |
+| `backend-architect`, `backend-developer`, `frontend-developer`, `security-auditor`, `code-reviewer`, `seo-specialist`, `content-marketer` | agents | Added 2026-10-09 from claude-code-templates; local rules line says D-0010 overrides their body | Optional                     | `.claude/agents/`                  | read, not run in a live session            |
+| `rtl-a11y-reviewer`                                                                                                                       | agent  | Real-browser review of RTL, accessibility, tokens, copy. Findings only                         | Required for UI changes      | `.claude/agents/`                  | verified                                   |
+| Plugins `caveman@caveman`, `claude-code-setup@claude-plugins-official`                                                                    | plugin | Terse chat style; Claude Code setup helper                                                     | Optional                     | enabled in `.claude/settings.json` | declared in repo; install state UNVERIFIED |
 
 ## Session-provided, not declared in the repo (all UNVERIFIED for a new session)
 

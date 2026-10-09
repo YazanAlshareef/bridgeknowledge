@@ -16,12 +16,15 @@ worth far more than one that claims success.
 
 - Landed the two stale handoff commits (PR #28). Re-ran nothing on the app.
 - Added three Vercel React skills, two plugins (`ponytail`, `agent-skills`), two MCP
-  entries (`prompts.chat`, `markitdown`) and seven agents to the repo's tooling. Exact
+  entry (`prompts.chat`; `markitdown` was dropped after review) and seven agents to the repo's tooling. Exact
   list, local deviations and everything that did **not** land are in
   `handoff/TOOLING.md`, "Added 2026-10-09".
 - Each source was read before it was installed. Several actions were refused by the
   environment's auto-mode classifier (Understand-Anything, graphify's skill registration,
   persisting BMAD in the hook). They were not worked around; they wait on the user.
+- After the user asked for the refused items anyway, the classifier refused again (Understand-Anything,
+  ECC, gstack). A fresh reviewer then read PR #29; its findings were fixed (model pins removed,
+  stack rules made explicit, markitdown dropped, docs corrected).
 - Traps: `skills.sh`, `mcp.context7.com` and `prompts.chat` are blocked by the network
   policy; project MCP servers show "Pending approval" until a person approves them in an
   interactive session; plugin hooks load only in the next session, so a plugin's effect on

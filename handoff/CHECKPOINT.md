@@ -3,21 +3,20 @@
 Rewrite this file (do not append). Keep it under 30 lines. First file in a takeover.
 
 - **Agent:** Lead Agent (A). No Agent B exists.
-- **Timestamp:** 2026-10-08 10:12 ACDT
-- **Current task:** none in flight. NotebookLM mirror skipped by the user. Redesign W0 to W10 is merged; handoff synced.
-- **Last completed:** PR #27 (the playbook, docs only) merged as `ac6881d` with green CI.
-  Working branch fast-forwarded to it (no force).
-- **Exact next action:** nothing is pending for engineering. Wait for the user. If they
-  answer the product questions, start from `HANDOFF.md` section 6 item 5 (withdrawn or
-  rejected application drawing a live journey; blank no-JS 404 body; slow axe test;
-  email notifications) and `docs/TASKS.md` "W10: final QA".
-- **Files being modified:** none.
-- **Current branch:** `claude/quirky-wozniak-9a5b76` in `/home/user/bridgeknowledge`
-  (equal to `main` at `ac6881d` plus this checkpoint commit).
-- **Latest commit:** `main` = `ac6881d`.
-- **Uncommitted changes:** none after this commit.
-- **Blocker:** user-side only: native Arabic read; Neon connector scope; Vercel database; two product
-  rules (lock withdrawn or rejected applications; anonymous compare); `http:` photo
-  policy; the home "why" section vs the design skill.
-- **Risk:** deployment state UNKNOWN (GitHub deployments API returned 403). Safari,
-  Firefox and real devices unverified. Local database `bk_w10r` remains (harmless).
+- **Timestamp:** 2026-10-09 23:56 ACDT
+- **Current task:** PR #29 (tooling: plugins, agents, MCP entry, docs) fixed after a fresh review; waiting on
+  CI and on the user's decision to merge. Separately, building the AI Agent Control Room in a local worktree
+  (not pushed; see below).
+- **Last completed:** PR #28 merged as `e0005ad` (two handoff commits). Redesign W0 to W10 is merged.
+- **Exact next action:** when PR #29 is green, the user decides to merge. Then restart
+  `claude/zen-hopper-3sw36n` from `main` for the Control Room (it is branch-bound to that name).
+- **Files being modified:** none under claim.
+- **Current branch:** `claude/zen-hopper-3sw36n` in `/home/user/bridgeknowledge` (PR #29 head).
+  Control Room work: worktree `/home/user/bk-agents`, local branch `claude/agent-control-room`, database `bk_agents`.
+- **Latest commit:** `main` = `e0005ad` (verify with `git fetch`).
+- **Uncommitted changes:** none after the PR #29 fix commit.
+- **Blocker:** user-side: allow hosts `mcp.context7.com` and `prompts.chat`; approve project MCP servers in an
+  interactive `claude`; a Bash permission rule for the refused installs (Understand-Anything, graphify skill,
+  BMAD in the hook, ECC, gstack); native Arabic read; Vercel database; the product rules in `HANDOFF.md`.
+- **Risk:** new plugins (ponytail, agent-skills) are untested beside claude-taskmaster and claude-guard until a
+  fresh session. Deployment state still unknown to this container (vercel.app blocked).

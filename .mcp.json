@@ -11,10 +11,6 @@
     "prompts.chat": {
       "type": "http",
       "url": "https://prompts.chat/api/mcp"
-    },
-    "markitdown": {
-      "command": "uvx",
-      "args": ["markitdown-mcp==0.0.1a7"]
     }
   }
 }

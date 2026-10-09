@@ -33,7 +33,7 @@ What it installs (repo; lists copied from the script, 2026-10-07):
   `.claude/settings.json`). What was added later and what was refused or held back:
   `TOOLING.md`, "Added 2026-10-09".
 - Plain skills: `unlazy`, `find-skills`, `database-sentinel`, `bullet-proof-business-plan`,
-  `tutor-setup`, `tutor`, and the `emilkowalski/skills` collection.
+  `tutor-setup`, `tutor`, the three Vercel React skills, and the `emilkowalski/skills` collection.
 - **Plugins take effect in the NEXT session; skills are available immediately.** If a
   plugin you expect is missing, a fresh session after the hook ran will have it.
 - Failures only warn. Check the hook output, not your memory. If a name is missing from
