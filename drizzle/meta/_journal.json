@@ -85,6 +85,13 @@
       "when": 1791557030487,
       "tag": "0011_knowledge_base_and_support_cases",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1791593666708,
+      "tag": "0012_ai_approvals_forward_only",
+      "breakpoints": true
     }
   ]
 }

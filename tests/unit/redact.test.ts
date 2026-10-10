@@ -222,7 +222,7 @@ describe("redactSummary", () => {
     );
     expect(out).not.toBeNull();
     expectNone(out, "jane@", FAKE.stripe);
-    expect(out!.length).toBeLessThanOrEqual(215);
+    expect(out!.length).toBeLessThanOrEqual(200);
   });
 
   it("returns null for null and undefined, and trims whitespace", () => {
@@ -230,5 +230,66 @@ describe("redactSummary", () => {
     expect(redactSummary(undefined)).toBeNull();
     expect(redactSummary("  hi  ")).toBe("hi");
     expect(redactSummary("   ")).toBeNull();
+  });
+});
+
+describe("review fixes (D-0038)", () => {
+  it("never returns more than the cap, so the result fits the column it is stored in", () => {
+    for (const max of [5, 12, 13, 120, 500]) {
+      const out = redactSummary("word ".repeat(1000), max)!;
+      expect(out.length).toBeLessThanOrEqual(max);
+    }
+    // A phone number becomes longer text; the cap still holds.
+    const expanding = redactSummary("+1234567890 ".repeat(300), 2000)!;
+    expect(expanding.length).toBeLessThanOrEqual(2000);
+  });
+
+  it("recognises a card number written in Arabic-Indic or Persian digits", () => {
+    const arabic = "٤٢٤٢ ٤٢٤٢ ٤٢٤٢ ٤٢٤٢";
+    const persian = "۴۲۴۲ ۴۲۴۲ ۴۲۴۲ ۴۲۴۲";
+    expect(redactText(`card ${arabic}`)).toContain("[REDACTED CARD]");
+    expect(redactText(`card ${persian}`)).toContain("[REDACTED CARD]");
+  });
+
+  it("masks a Google API key, a password written as text, and a hyphenated query secret", () => {
+    const google = "AI" + "za" + "A".repeat(35);
+    expectNone(redactText(`key ${google}`), google);
+    expect(
+      redactText("password: hunter2 and Authorization: Basic abc123"),
+    ).not.toMatch(/hunter2|abc123/);
+    expect(
+      redactText("https://x.test/a?api-key=SECRETVALUE&b=1"),
+    ).not.toContain("SECRETVALUE");
+  });
+
+  it("masks a Saudi mobile number written locally", () => {
+    expect(redactText("call 0501234567 please")).toBe(
+      "call [REDACTED PHONE] please",
+    );
+  });
+
+  it("treats a number under a credential name as a credential, and a usage count as a count", () => {
+    expect(redactValue({ accessToken: 12345678 })).toEqual({
+      accessToken: "[REDACTED]",
+    });
+    expect(redactValue({ inputTokens: 1200, outputTokens: 30 })).toEqual({
+      inputTokens: 1200,
+      outputTokens: 30,
+    });
+  });
+
+  it("redacts object keys too", () => {
+    const out = redactValue({ "jane@example.com": 1 }) as Record<
+      string,
+      unknown
+    >;
+    expect(Object.keys(out)[0]).not.toContain("jane@");
+  });
+
+  it("stays fast on a long run that is not a secret", () => {
+    const started = Date.now();
+    redactText("a".repeat(100_000));
+    redactText("token".repeat(20_000));
+    expect(Date.now() - started).toBeLessThan(2000);
   });
 });

@@ -61,7 +61,7 @@ export function SupportAnswerView({
               </p>
               <p className="text-ink-muted mt-3 text-xs">
                 {a.verified(date.format(new Date(article.verifiedAt)))} ·{" "}
-                {a.owner} <bdi>{article.ownerName}</bdi> · {a.source}:{" "}
+                {a.source}:{" "}
                 {article.sourceUrl ? (
                   <a
                     href={article.sourceUrl}

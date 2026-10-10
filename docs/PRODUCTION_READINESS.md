@@ -6,20 +6,20 @@ item done only after you have seen it work.
 
 ## Status
 
-| Area | Status | Notes |
-| --- | --- | --- |
-| Production database | **Not confirmed.** `docs/TASKS.md` lists "give Vercel a database" as open | Migrations 0009 to 0011 run on deploy (D-0025). Run them on a Neon branch first. |
-| Environment variables | `DATABASE_URL` required. `GEMINI_API_KEY` and `GEMINI_MODEL` optional and **not set anywhere** | Without Gemini the Sales Advisor uses plain wording. Support never uses a model. |
-| Gemini | **Never called.** Host not reachable from the build sandbox | Provider is tested only against a fake. "Run a check" on `/admin/agents` is the proof. |
-| Email provider | **Not chosen.** Nothing sends email | No agent has an email tool. |
-| College channels, Almatar, payments | **Not built** | Shown as "Not built" in integration health. |
-| Monitoring and error reporting | **None configured** | Control Room shows agent runs only. Add error reporting before launch. |
-| Backups | **Unverified.** Neon offers restore; nobody has tested one | Test a restore before real users. |
-| Privacy notice and consent | **Not built** (`docs/SECURITY.md`) | Support cases store a person's words. Needs a notice and a retention rule. |
-| Seed data | **Illustrative.** 20 invented schools (D-0025) | Replace before launch. The advisor recommends whatever is published. |
-| Knowledge base | **Empty** | Staff must write and verify public articles. |
-| Retention and deletion | **Not built** for support cases and agent events | Event log is append-only; purge needs a documented procedure. |
-| Legal review | **Not done** | See below. |
+| Area                                | Status                                                                                         | Notes                                                                                  |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Production database                 | **Not confirmed.** `docs/TASKS.md` lists "give Vercel a database" as open                      | Migrations 0009 to 0011 run on deploy (D-0025). Run them on a Neon branch first.       |
+| Environment variables               | `DATABASE_URL` required. `GEMINI_API_KEY` and `GEMINI_MODEL` optional and **not set anywhere** | Without Gemini the Sales Advisor uses plain wording. Support never uses a model.       |
+| Gemini                              | **Never called.** Host not reachable from the build sandbox                                    | Provider is tested only against a fake. "Run a check" on `/admin/agents` is the proof. |
+| Email provider                      | **Not chosen.** Nothing sends email                                                            | No agent has an email tool.                                                            |
+| College channels, Almatar, payments | **Not built**                                                                                  | Shown as "Not built" in integration health.                                            |
+| Monitoring and error reporting      | **None configured**                                                                            | Control Room shows agent runs only. Add error reporting before launch.                 |
+| Backups                             | **Unverified.** Neon offers restore; nobody has tested one                                     | Test a restore before real users.                                                      |
+| Privacy notice and consent          | **Not built** (`docs/SECURITY.md`)                                                             | Support cases store a person's words. Needs a notice and a retention rule.             |
+| Seed data                           | **Illustrative.** 20 invented schools (D-0025)                                                 | Replace before launch. The advisor recommends whatever is published.                   |
+| Knowledge base                      | **Empty**                                                                                      | Staff must write and verify public articles.                                           |
+| Retention and deletion              | **Not built** for support cases and agent events                                               | Event log is append-only; purge needs a documented procedure.                          |
+| Legal review                        | **Not done**                                                                                   | See below.                                                                             |
 
 ## Needs a qualified lawyer (not an engineering call)
 
@@ -33,6 +33,7 @@ item done only after you have seen it work.
 ## Steps for you (beginner)
 
 ### A. Connect Gemini (optional, free tier may apply; check Google's pricing yourself)
+
 1. Open https://aistudio.google.com/apikey and sign in with your Google account.
 2. Click **Create API key**. Copy it. **This is a secret: never paste it in chat, a file in Git, or a screenshot.**
 3. Choose a model name from Google's current list at https://ai.google.dev/gemini-api/docs/models. Pick one yourself; the code has no default.
@@ -42,14 +43,17 @@ item done only after you have seen it work.
 7. Success: the row says **Verified** and "The model answered (...)". If it says **Failing** with `rejected`, the key or model name is wrong; `rate_limited` means wait; `unavailable` means Google could not be reached. If it says **Not configured**, a variable is missing or you have not redeployed.
 
 ### B. Give the site a production database (needed for everything)
+
 1. In Vercel open the project, then **Storage**, then create a **Neon** database and connect it to the project for Production (see `docs/TASKS.md`).
 2. Redeploy. The build applies migrations 0009 to 0011.
 3. Check: open `/api/v1/health`; then `/admin/agents` as an admin.
 
 ### C. Make an administrator
+
 Run `pnpm admin:promote you@example.com` against the production database URL, from your own computer, after registering that account on the site. Keep the connection string secret.
 
 ### D. Write the first support articles
+
 Open `/admin/knowledge`, press **New article**, fill the fields, set **Public**, save, then press **Verify**. Only verified public articles are ever shown to customers.
 
 ## Before real users

@@ -20,6 +20,7 @@ import {
   type AiApprovalStatus,
 } from "@/server/domain/ai-agents";
 import { conflict, forbidden, notFound } from "@/server/errors";
+import { redactSummary } from "@/server/security/redact";
 import {
   LIMITS,
   assertUuid,
@@ -206,7 +207,7 @@ export class AiAgentApprovalService {
           status: target,
           decidedByUserId: admin.userId,
           decidedAt: sql`now()`,
-          decisionNote: note ?? null,
+          decisionNote: redactSummary(note, LIMITS.note),
         })
         // The same guard the check above made, now enforced by the database.
         .where(

@@ -175,18 +175,30 @@ export const narrativeSchema = z
 
 export type Narrative = z.infer<typeof narrativeSchema>;
 
-/** Words an advisor must never use about an outcome. */
+/** Words an advisor must never use about an outcome. Tested on normalised text. */
 const PROMISES =
-  /guarantee|guaranteed|certain(ly)? (be )?(accepted|admitted|approved)|will be (accepted|admitted|approved)|100 ?%|no risk|visa (is )?(approved|assured)|ضمان|مضمون|أكيد (قبول|موافق)/i;
+  /guarantee|certain(ly)? (be )?(accepted|admitted|approved)|(will|you'?ll|you will) (be )?(accepted|admitted|approved|granted|get a place|get in)|definitely|for sure|no doubt|100 ?[%٪]|no risk|visa (is |will be )?(approved|assured|granted)|secure your (place|seat|spot)|ضمان|مضمون|اكيد (قبول|موافق)|بدون شك/i;
 
-/** Digits as written in Arabic-Indic or Persian forms count as the digits they are. */
-const toAsciiDigits = (text: string) =>
-  text
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+/** Things the platform's voice must not say on a school's behalf. */
+const CONTACT_OR_LINK =
+  /https?:|:\/\/|www\.|@|\bapply (at|now|here)\b|\bwhatsapp\b|\d{7,}/i;
+
+/**
+ * What a reader sees, not what was typed: compatibility forms folded, invisible
+ * format characters and combining marks removed, other scripts' digits turned
+ * into the digits they are. Without this a zero-width character inside a word or
+ * between digits walks past every check below.
+ */
+function asRead(text: string): string {
+  return text
+    .normalize("NFKC")
+    .replace(/[\p{Cf}\p{M}]/gu, "")
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
 
 const numbersIn = (text: string) =>
-  toAsciiDigits(text).match(/\d+(?:[.,]\d+)?/g) ?? [];
+  asRead(text).match(/\d+(?:[.,]\d+)?/g) ?? [];
 
 /**
  * Accept a model's wording only if it adds nothing.
@@ -202,13 +214,24 @@ const numbersIn = (text: string) =>
 export function checkNarrative(
   raw: string,
   retrievedIds: readonly string[],
-  factsText: string,
+  /**
+   * The figures the model was shown: prices, weeks and the student's own numbers.
+   * NOT ids or names: digits inside a UUID or a school's name must not make a
+   * number "known".
+   */
+  knownNumbersText: string,
 ):
   | { ok: true; narrative: Narrative }
   | {
       ok: false;
       reason:
-        "not_json" | "shape" | "unknown_school" | "new_number" | "promise";
+        | "not_json"
+        | "shape"
+        | "unknown_school"
+        | "new_number"
+        | "promise"
+        | "contact_or_link"
+        | "foreign_digits";
     } {
   let json: unknown;
   try {
@@ -231,8 +254,14 @@ export function checkNarrative(
   const text = [narrative.summary, ...narrative.picks.map((p) => p.why)].join(
     " ",
   );
-  if (PROMISES.test(text)) return { ok: false, reason: "promise" };
-  const known = new Set(numbersIn(factsText));
+  const plain = asRead(text);
+  // Digits in a script we cannot read as numbers could carry a figure past the check.
+  if (/(?![0-9])\p{Nd}/u.test(plain))
+    return { ok: false, reason: "foreign_digits" };
+  if (PROMISES.test(plain)) return { ok: false, reason: "promise" };
+  if (CONTACT_OR_LINK.test(plain))
+    return { ok: false, reason: "contact_or_link" };
+  const known = new Set(numbersIn(knownNumbersText));
   if (numbersIn(text).some((n) => !known.has(n))) {
     return { ok: false, reason: "new_number" };
   }

@@ -214,6 +214,9 @@ trigger blocks; regenerate nothing over them.
 immutable), `knowledge_article_versions` (trigger: no update), `support_cases`
 (CHECK: resolved/closed iff `resolved_at`; reference `SUP-XXXXXXXX`). Migration
 `0011_knowledge_base_and_support_cases.sql` ends with the hand-written triggers.
+Migration `0012_ai_approvals_forward_only.sql` (hand-written) makes an approval move
+only forward (pending to decided, approved to spent or cancelled) and freezes its
+execution, action and expiry once decided.
 
 ## Roles and permissions
 

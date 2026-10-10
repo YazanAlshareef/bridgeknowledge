@@ -348,6 +348,49 @@ describe("ai_agent_approvals", () => {
     );
   });
 
+  it("only moves forward: a spent or rejected approval cannot be re-armed, and its target cannot change", async () => {
+    const decide = (id: string, to: string) =>
+      sql`update ai_agent_approvals set status = ${to}::ai_approval_status, decided_at = now(), decided_by_user_id = ${adminId} where id = ${id}`;
+    const spent = await approval();
+    await db().execute(decide(spent.id, "approved"));
+    await db().execute(
+      sql`update ai_agent_approvals set status = 'consumed', consumed_at = now() where id = ${spent.id}`,
+    );
+    await expectDbRefusal(
+      run(
+        sql`update ai_agent_approvals set status = 'approved', consumed_at = null where id = ${spent.id}`,
+      ),
+      "cannot go from consumed to approved",
+    );
+    await expectDbRefusal(
+      run(
+        sql`update ai_agent_approvals set expires_at = now() + interval '30 days' where id = ${spent.id}`,
+      ),
+      "keeps its expiry",
+    );
+
+    const rejected = await approval();
+    await db().execute(decide(rejected.id, "rejected"));
+    await expectDbRefusal(
+      run(decide(rejected.id, "approved")),
+      "cannot go from rejected to approved",
+    );
+
+    const other = await approval();
+    await expectDbRefusal(
+      run(
+        sql`update ai_agent_approvals set execution_id = ${spent.executionId} where id = ${other.id}`,
+      ),
+      "cannot change",
+    );
+    await expectDbRefusal(
+      run(
+        sql`update ai_agent_approvals set action_key = 'price.change_published' where id = ${other.id}`,
+      ),
+      "cannot change",
+    );
+  });
+
   it("allows one open approval per execution and action, and a new one once the first is closed", async () => {
     const { id, executionId } = await approval();
     await expectDbRefusal(

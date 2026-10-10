@@ -124,6 +124,8 @@ export class GeminiProvider implements ModelProvider {
             },
           }),
           signal: AbortSignal.timeout(TIMEOUT_MS),
+          // Never follow a redirect with the key header attached.
+          redirect: "error",
         },
       );
     } catch (error) {

@@ -23,7 +23,7 @@ import {
   SchoolSearchService,
   type SchoolSearchResult,
 } from "./school-search.service";
-import { formatMoney } from "@/lib/format-money";
+import { formatMoney, toMajorUnitString } from "@/lib/format-money";
 import type { Locale } from "@/lib/locale";
 
 /**
@@ -276,6 +276,32 @@ const SYSTEM_PROMPT = [
   "Write summary and why in the requested language, in plain, friendly sentences. Keep each why under 300 characters.",
 ].join("\n");
 
+/**
+ * Every figure the model is shown, in the forms it may reasonably write: the
+ * minor-unit amount, the major amount, and the grouped major amount. Ids and
+ * names are left out on purpose (see `checkNarrative`).
+ */
+function knownNumbersFor(
+  brief: StudentBrief,
+  schools: AdvisorSchool[],
+): string {
+  const out: (number | string)[] = [];
+  const money = (minor: number, currency: string) => {
+    const major = toMajorUnitString(minor, currency);
+    out.push(minor, major, Number(major).toLocaleString("en-US"));
+  };
+  for (const school of schools) {
+    for (const p of school.prices) money(p.lowestPriceMinor, p.currency);
+    for (const m of school.matches) {
+      if (m.kind === "budget") money(m.budgetMinor, m.currency);
+      if (m.kind === "duration") out.push(m.weeks);
+    }
+  }
+  if (brief.budget) money(brief.budget.amountMinor, brief.budget.currency);
+  if (brief.durationWeeks) out.push(brief.durationWeeks);
+  return out.join(" ");
+}
+
 function factsFor(brief: StudentBrief, schools: AdvisorSchool[]) {
   return {
     language: brief.locale === "ar" ? "Arabic" : "English",
@@ -326,7 +352,11 @@ export class SalesAdvisorService {
       }
       await executions
         .fail(runtime, executionId, {
-          error: `The advisor could not finish: ${error instanceof Error ? error.message : "unknown error"}`,
+          error:
+            `The advisor could not finish: ${error instanceof Error ? error.message : "unknown error"}`.slice(
+              0,
+              900,
+            ),
         })
         .catch(() => undefined);
       throw error;
@@ -557,7 +587,7 @@ export class SalesAdvisorService {
         const checked = checkNarrative(
           reply.text,
           schools.map((s) => s.id),
-          factsText,
+          knownNumbersFor(brief, schools),
         );
         if (checked.ok) {
           narrative = {

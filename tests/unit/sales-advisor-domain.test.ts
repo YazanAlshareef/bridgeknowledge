@@ -143,6 +143,37 @@ describe("checkNarrative", () => {
     expect(result.ok).toBe(true);
   });
 
+  it("sees through invisible characters, diacritics and other scripts' digits", () => {
+    const zw = "\u200b";
+    const cases: [string, string][] = [
+      [reply({ summary: `gua${zw}rantee a place` }), "promise"],
+      [reply({ summary: "ضَمَان القبول" }), "promise"],
+      [reply({ summary: `1${zw}2${zw}0${zw}0 only` }), "new_number"],
+      [reply({ summary: "कीमत ५०० है" }), "foreign_digits"],
+      [reply({ summary: "Fullwidth ９９ places" }), "new_number"],
+      [reply({ summary: "You'll get a place for sure" }), "promise"],
+      [reply({ summary: "Apply at https://x.example now" }), "contact_or_link"],
+      [reply({ summary: "Write to admissions@x.example" }), "contact_or_link"],
+      [reply({ summary: "Call 0501234567 today" }), "contact_or_link"],
+    ];
+    for (const [text, why] of cases) {
+      expect(checkNarrative(text, ids, facts)).toEqual({
+        ok: false,
+        reason: why,
+      });
+    }
+  });
+
+  it("digits that exist only in an id or a name do not make a number known", () => {
+    // `facts` is the list of figures shown; an id such as 4f9c0050 is not in it.
+    const text = reply({ summary: "Room 50 is ready" });
+    expect(checkNarrative(text, ids, "24000 4")).toEqual({
+      ok: false,
+      reason: "new_number",
+    });
+    expect(checkNarrative(text, ids, "24000 50").ok).toBe(true);
+  });
+
   it("accepts a number that is in the facts", () => {
     const text = reply({
       picks: [{ schoolId: "school-a", why: "From 24000 for 4 weeks." }],

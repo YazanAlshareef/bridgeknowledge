@@ -134,10 +134,8 @@ describe("answering from verified knowledge", () => {
     });
     expect(r.outcome).toBe("answered");
     expect(r.articles).toHaveLength(1);
-    expect(r.articles[0]).toMatchObject({
-      ownerName: "Support team",
-      sourceNote: "Test procedure",
-    });
+    expect(r.articles[0]).toMatchObject({ sourceNote: "Test procedure" });
+    expect(r.articles[0]).not.toHaveProperty("ownerName");
     expect(r.canSendToTeam).toBe(false);
     const events = await db()
       .select({ type: aiAgentEvents.type, tool: aiAgentEvents.toolKey })

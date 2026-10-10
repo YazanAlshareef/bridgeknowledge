@@ -55,6 +55,16 @@ Only a person can do these, and several block launch.
       deletion rules for cases and agent events; legal review of consent wording.
 - [ ] Native Arabic read of `src/components/support/support-copy.ts` and
       `src/components/admin/support/admin-support-copy.ts` (`ar`).
+- [ ] **Known gaps from the independent review (2026-10-10), not fixed:**
+      account deletion will hit CHECKs that require a named decider
+      (`ai_agent_approvals`, `knowledge_articles`) while their foreign keys say
+      `SET NULL` (decide how to pseudonymise before building deletion); the
+      event-log purge switch is a session setting any database role can use
+      (move purge behind a SECURITY DEFINER function and run the app as a role
+      without DELETE); IPv6 rate-limit keys are per address, not per /64;
+      a definition-version bump replaces an administrator's tool and approval
+      lists; `GET /api/v1/admin/agents` upserts the planned rows;
+      `readJsonBody` ignores Content-Type (CSRF rests on SameSite=Lax).
 - [ ] Plan for the other six agents: `docs/AGENT_ROADMAP.md`.
 - [ ] A real Gemini check: set `GEMINI_API_KEY` and `GEMINI_MODEL`, run the
       check on the overview, read the result. Until then Gemini is unverified.

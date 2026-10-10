@@ -127,6 +127,46 @@ describe("writing and verifying", () => {
     });
   });
 
+  it("widening the audience or changing the source also takes verification away", async () => {
+    const a = await make({
+      audience: "internal",
+      titleEn: `${tag} quagga rule`,
+    });
+    await kb.verify(admin.actor, a.id);
+    const widened = await kb.update(admin.actor, a.id, { audience: "public" });
+    expect(widened).toMatchObject({
+      status: "draft",
+      verifiedAt: null,
+      version: 1,
+    });
+    expect(await kb.search(`${tag} quagga rule`)).toEqual([]);
+
+    const b = await make({ audience: "public", titleEn: `${tag} gnu rule` });
+    await kb.verify(admin.actor, b.id);
+    const resourced = await kb.update(admin.actor, b.id, {
+      sourceNote: "A different procedure",
+    });
+    expect(resourced.status).toBe("draft");
+  });
+
+  it("verifying twice would overwrite the verifier, so it is refused", async () => {
+    const a = await make();
+    await kb.verify(admin.actor, a.id);
+    await expect(kb.verify(admin.actor, a.id)).rejects.toMatchObject({
+      code: "conflict",
+    });
+  });
+
+  it("removing both sources from a verified article makes it a draft instead of crashing", async () => {
+    const a = await make();
+    await kb.verify(admin.actor, a.id);
+    const out = await kb.update(admin.actor, a.id, {
+      sourceNote: null,
+      sourceUrl: null,
+    });
+    expect(out.status).toBe("draft");
+  });
+
   it("a retired article disappears from search and cannot be edited or verified", async () => {
     const a = await make({ audience: "public", titleEn: `${tag} tapir note` });
     await kb.verify(admin.actor, a.id);

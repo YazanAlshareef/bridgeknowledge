@@ -53,7 +53,8 @@ export interface SupportAnswer {
   outcome: SupportOutcome;
   unavailableReason:
     "disabled" | "paused" | "not_implemented" | "cancelled" | null;
-  articles: KnowledgeMatch[];
+  /** Without the owner: a staff name is not for anonymous visitors. */
+  articles: Omit<KnowledgeMatch, "ownerName">[];
   application: SupportApplication | null;
   /** Why no application is shown, when one was asked for. Never says "someone else's". */
   applicationNote: "not_found" | "sign_in_required" | null;
@@ -164,14 +165,18 @@ export class SupportAgentService {
         executionId,
         outcome,
         unavailableReason: null,
-        articles,
+        articles: articles.map(({ ownerName: _owner, ...rest }) => rest),
         application,
         applicationNote,
       };
     } catch (error) {
       await executions
         .fail(runtime, executionId, {
-          error: `The support agent could not finish: ${error instanceof Error ? error.message : "unknown error"}`,
+          error:
+            `The support agent could not finish: ${error instanceof Error ? error.message : "unknown error"}`.slice(
+              0,
+              900,
+            ),
         })
         .catch(() => undefined);
       throw error;

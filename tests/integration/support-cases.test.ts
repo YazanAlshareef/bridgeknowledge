@@ -72,7 +72,6 @@ describe("creating a support request", () => {
       message: "I cannot find my offer letter.",
     });
     expect(c).toMatchObject({
-      userId: ids.alice,
       status: "open",
       locale: "en",
       applicationId: null,
@@ -139,6 +138,55 @@ describe("creating a support request", () => {
   });
 });
 
+describe("long and expanding text", () => {
+  it("accepts a long first line and text that grows when it is redacted", async () => {
+    const long = await cases.create(alice, { message: "word ".repeat(40) });
+    expect(long.subject.length).toBeLessThanOrEqual(120);
+    const growing = await cases.create(alice, {
+      message: "+1234567890 ".repeat(160),
+    });
+    expect(growing.message.length).toBeLessThanOrEqual(2000);
+  });
+});
+
+describe("what the author sees", () => {
+  it("shows no staff or user ids", async () => {
+    const mine = (await cases.listMine(alice))[0];
+    expect(Object.keys(mine)).not.toContain("userId");
+    expect(Object.keys(mine)).not.toContain("assignedToUserId");
+  });
+
+  it("withholds the staff reply and the link once the author can no longer open the application", async () => {
+    const guardian: Actor = {
+      kind: "user",
+      userId: ids.bob,
+      role: "parent",
+      schoolIds: [],
+      guardedStudentIds: [ids.alice],
+    };
+    await clearAttemptsWithPrefix(`support-case:${ids.bob}`);
+    const c = await cases.create(guardian, {
+      message: "About my child's application",
+      applicationId: aliceApplication,
+    });
+    await cases.update(admin.actor, c.id, {
+      status: "resolved",
+      resolutionNote: "Her offer is on its way.",
+    });
+    expect((await cases.getMine(guardian, c.id)).resolutionNote).toBe(
+      "Her offer is on its way.",
+    );
+
+    // The guardianship ends: the same person, no longer guarding that student.
+    const after = { ...guardian, guardedStudentIds: [] } as Actor;
+    const seen = await cases.getMine(after, c.id);
+    expect(seen).toMatchObject({ resolutionNote: null, applicationId: null });
+    expect(
+      (await cases.listMine(after)).find((x) => x.id === c.id),
+    ).toMatchObject({ resolutionNote: null });
+  });
+});
+
 describe("who can read a request", () => {
   it("only its author sees it; another customer gets a 404", async () => {
     const c = await cases
@@ -169,6 +217,12 @@ describe("staff handling", () => {
     });
     await expect(cases.listAll(anonymous)).rejects.toMatchObject({
       code: "unauthenticated",
+    });
+  });
+
+  it("answers a bad status filter with a validation error, not a crash", async () => {
+    await expect(cases.listAll(admin.actor, "bogus")).rejects.toMatchObject({
+      code: "validation_failed",
     });
   });
 

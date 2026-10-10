@@ -12,16 +12,16 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 
 ## State today
 
-| Agent | Status | Evidence |
-| --- | --- | --- |
-| Sales Advisor | **Operational (v1), no model connected** | `/advisor`; catalogue retrieval; tests in `tests/integration/sales-advisor.test.ts` |
-| Omnichannel Support | **Operational for website text only (v1)**; other channels not built | `/support`; `tests/integration/support-agent.test.ts` |
-| Marketing | Planned | no code |
-| Admissions | Planned | no code |
-| Visa | Planned | no code |
-| Student Care | Planned | no code |
-| Complaints Resolution | Planned | no code |
-| Pricing and Database | Planned | no code |
+| Agent                 | Status                                                               | Evidence                                                                            |
+| --------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Sales Advisor         | **Operational (v1), no model connected**                             | `/advisor`; catalogue retrieval; tests in `tests/integration/sales-advisor.test.ts` |
+| Omnichannel Support   | **Operational for website text only (v1)**; other channels not built | `/support`; `tests/integration/support-agent.test.ts`                               |
+| Marketing             | Planned                                                              | no code                                                                             |
+| Admissions            | Planned                                                              | no code                                                                             |
+| Visa                  | Planned                                                              | no code                                                                             |
+| Student Care          | Planned                                                              | no code                                                                             |
+| Complaints Resolution | Planned                                                              | no code                                                                             |
+| Pricing and Database  | Planned                                                              | no code                                                                             |
 
 ## Order, and why
 
@@ -36,6 +36,7 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 ## Per agent
 
 ### Complaints Resolution
+
 - **Records:** `complaints` (user, optional application, category, severity, status, linked support case, timestamps), `complaint_events` (append-only).
 - **Tools:** `complaint.classify` (rule-based first), `support_case.create`, `knowledge.search`. Integrations: knowledge base. No external send.
 - **Autonomous:** record, classify, propose a response as a draft, route to staff.
@@ -44,6 +45,7 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 - **Acceptance:** a complaint can be filed by its owner only; severity rules tested; a draft reply never leaves without an approval row; escalation of legal/safety words always reaches a person.
 
 ### Admissions
+
 - **Records:** `admissions_drafts` (application, school, subject, body, status draft/approved/sent, approver), reuses `conversations`.
 - **Tools:** `application.read` (admin/school scope), `message.draft`, `message.send_college` (sensitive, approval-gated).
 - **Autonomous:** read an application, prepare a draft enquiry or reminder.
@@ -52,6 +54,7 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 - **Acceptance:** a draft is not visible to the school until approved; the approval is spent once; another customer's application is unreachable.
 
 ### Pricing and Database
+
 - **Records:** `price_change_requests` (course, old/new minor units, currency, reason, status, requester, approver), history on the course.
 - **Tools:** `catalogue.read`, `price.propose`, `price.change_published` (sensitive).
 - **Autonomous:** validate a proposed change (integer minor units, same currency, bounds), report anomalies.
@@ -60,6 +63,7 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 - **Acceptance:** no float money; no cross-currency comparison; change is audited with before/after; rejected change leaves the price untouched.
 
 ### Student Care
+
 - **Records:** reuses applications and journey steps; `care_followups` (student, step, due, status, draft).
 - **Tools:** `application.read`, `message.draft`, `message.send_customer` (approval-gated); Almatar flight search only if access and docs are obtained (not available).
 - **Autonomous:** notice a stalled step, draft a nudge.
@@ -68,6 +72,7 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 - **Acceptance:** follow-ups only to the person (or their active guardian); no booking tool exists until payments exist.
 
 ### Marketing
+
 - **Records:** `marketing_drafts` (channel, audience, body, status, approver, published_at).
 - **Tools:** `content.draft`; `email.send_marketing` and `content.publish` are sensitive.
 - **Autonomous:** draft copy from approved articles and catalogue facts.
@@ -76,6 +81,7 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 - **Acceptance:** a draft cannot be published without a spent approval; copy contains no ratings or counts the data cannot prove.
 
 ### Visa
+
 - **Records:** knowledge articles of kind `policy` with `sourceUrl`, `verifiedAt`, per country; an expiry/review date.
 - **Tools:** `knowledge.search` only. It guides; it does not decide, approve or grant (see the registry text).
 - **Autonomous:** quote a verified, dated article.
@@ -84,6 +90,7 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 - **Acceptance:** every answer shows its source and verification date; an out-of-date article is not quoted; no outcome promises.
 
 ### Omnichannel channels
+
 - **Records:** `channel_accounts`, `channel_messages` (inbound/outbound, thread, status).
 - **Tools:** per channel read/draft; send is approval-gated.
 - **Blockers:** accounts and API access for each channel (WhatsApp Business, email), consent and retention rules, **legal review**.

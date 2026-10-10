@@ -254,6 +254,12 @@ Required, not built:
   model's wording unless it adds nothing (unknown school, new number or a
   promise). Only structured fields and catalogue facts reach a model; school
   descriptions and accreditations (school-written text) are not sent.
+- Public agent endpoints (`/api/v1/advisor`, `/api/v1/support/answer`) are limited per
+  client address (a real IP only) **and** for the whole endpoint, so a missing or
+  rotated address cannot lift the limit; redaction normalises Unicode digits before
+  matching and never returns more than its cap; a model's wording is checked after
+  invisible characters, diacritics and other scripts' digits are folded away, and is
+  rejected if it carries a link, an address, a phone number or a promise.
 - Support (D-0038): the support agent never stores a question's text; a support
   case is created only by its author, masks secrets and card numbers, attaches an
   application only if the author can already open it (a missing and a foreign

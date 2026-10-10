@@ -18,6 +18,7 @@ it waits for PR #29 (tooling) to merge, then `claude/zen-hopper-3sw36n` is resta
 `docs/AGENT_ROADMAP.md`; setup steps in `docs/PRODUCTION_READINESS.md`.
 
 ### What exists
+
 - **Control Room** `/admin/agents` (+ `[key]`, `executions/[id]`, `history`): registry, executions,
   append-only events, approvals spent once, redaction, integration health, polling live view, EN/AR.
 - **Sales Advisor** `/advisor`: catalogue retrieval, optional model that may only reword and is
@@ -28,11 +29,13 @@ it waits for PR #29 (tooling) to merge, then `claude/zen-hopper-3sw36n` is resta
 - Migrations 0009 to 0011 (hand-written trigger blocks at the end of 0009 and 0011).
 
 ### What does not exist
+
 Seven agents have no code. Gemini has never been called. No email, no monitoring, no backups
 test, no privacy notice, no retention rule, no staff notification for new cases, no ingestion
 route for out-of-process agents (needs machine authentication and its own decision).
 
 ### Traps worth knowing
+
 - `loading.tsx` makes `notFound()` answer **200**; the repo has none on purpose.
 - JSON turns `Date` into a string: a client component given an API result must wrap dates.
 - Tests that share the e2e database must use unique words: a generic word matched an earlier
@@ -41,6 +44,7 @@ route for out-of-process agents (needs machine authentication and its own decisi
 - Tests use own databases: `bk_agents` (e2e) and `bk_agents_dev` (integration). The role needs CREATEDB for `prepare-database.test.ts`.
 
 ### Verification at the last commit
+
 `pnpm verify:all` exit 0 (unit 1572, integration 536 passed). Full e2e result and the reviewers'
 findings are in the final report of the session; see `docs/TASKS.md` for what is open.
 ## 2026-10-09 — Claude Code — Tooling: skills, plugins, MCP servers and agents

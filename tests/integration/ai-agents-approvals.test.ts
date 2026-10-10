@@ -521,9 +521,20 @@ describe("the gate: a sensitive action cannot run without a valid approval", () 
     const { executionId, approvalId } = await runningWithRequest();
     await approvals.decide(admin.actor, approvalId, { decision: "approve" });
     await executions.resumeAfterApproval(runtime, executionId, approvalId);
-    await db().execute(
-      sql`update ai_agent_approvals set expires_at = now() - interval '1 second', requested_at = now() - interval '1 hour' where id = ${approvalId}`,
-    );
+    // Time passing is the one thing that may move a decided approval's expiry,
+    // and the forward-only trigger forbids a stray UPDATE doing it. The test
+    // stands in for the clock by switching the trigger off for one statement.
+    await db().transaction(async (tx) => {
+      await tx.execute(
+        sql`alter table ai_agent_approvals disable trigger ai_agent_approvals_forward_only`,
+      );
+      await tx.execute(
+        sql`update ai_agent_approvals set expires_at = now() - interval '1 second', requested_at = now() - interval '1 hour' where id = ${approvalId}`,
+      );
+      await tx.execute(
+        sql`alter table ai_agent_approvals enable trigger ai_agent_approvals_forward_only`,
+      );
+    });
     const action = vi.fn(async () => "x");
     await expectAppError(
       () =>

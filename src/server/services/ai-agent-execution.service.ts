@@ -255,7 +255,13 @@ const cancelAckSchema = z
   .object({ summary: zOptionalText(LIMITS.summary) })
   .strict();
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD.");
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD.")
+  .refine(
+    (v) => !Number.isNaN(Date.parse(`${v}T00:00:00.000Z`)),
+    "Use a real date, YYYY-MM-DD.",
+  );
 
 const listSchema = z
   .object({
@@ -649,7 +655,13 @@ export class AiAgentExecutionService {
         toolKey: params.toolKey,
         outcome: "failure",
         integration: params.integration,
-        summary: `Failed: ${error instanceof Error ? error.message : "unknown error"}`,
+        // Cut to the report limit: a long driver message must not replace the
+        // failure it describes with a validation error.
+        summary:
+          `Failed: ${error instanceof Error ? error.message : "unknown error"}`.slice(
+            0,
+            480,
+          ),
         approvalId,
       });
       throw error;

@@ -71,7 +71,9 @@ function isSensitiveKey(key: string, value: unknown): boolean {
   if (!SENSITIVE_KEY_PARTS.some((part) => normal.includes(part))) return false;
   // `inputTokens: 1200` is a usage count, not a credential.
   if (typeof value === "number" && /tokens?(count)?$/.test(normal)) {
-    return !/(access|auth|api|session|bearer|refresh|id)tokens?$/.test(normal);
+    // A number under a credential-shaped name is a credential; a usage count
+    // (input, output, total, max) is not.
+    return /(access|auth|api|session|bearer|refresh|id)tokens?$/.test(normal);
   }
   return true;
 }
@@ -91,21 +93,44 @@ function luhnValid(digits: string): boolean {
   return sum % 10 === 0;
 }
 
+const TRUNCATED = "…[truncated]";
+
+/** Never longer than `max`, so a result can always be stored in a column of that size. */
 function truncate(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max)}…[truncated]` : text;
+  if (text.length <= max) return text;
+  if (max <= TRUNCATED.length) return text.slice(0, max);
+  return `${text.slice(0, max - TRUNCATED.length)}${TRUNCATED}`;
 }
+
+/**
+ * Digits written in other scripts are the same digits. Without this, a card
+ * number typed in Arabic-Indic digits would walk past every number rule.
+ */
+function asciiDigits(text: string): string {
+  return text
+    .normalize("NFKC")
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
+/** Longest text the patterns below are ever run on (they are not all linear). */
+const SCAN_LIMIT = 4000;
 
 /** Secret and personal-data shapes in free text. Order matters. */
 export function redactText(input: string): string {
-  let text = input;
+  let text = asciiDigits(input.slice(0, SCAN_LIMIT));
 
   // Credentials inside a URL, then secrets in its query string.
   text = text.replace(/(:\/\/)[^\s/@:]+:[^\s/@]+@/g, `$1${REDACTED}@`);
   text = text.replace(
-    /([?&][a-z_]*(?:token|key|secret|password|signature|sig|code|auth)[a-z_]*=)[^&\s#]+/gi,
+    /([?&;][a-z_-]*(?:token|key|secret|password|signature|sig|code|auth)[a-z_-]*=)[^&\s#]+/gi,
     `$1${REDACTED}`,
   );
-
+  // "password: hunter2", "api key = abc", "Authorization: Basic xyz".
+  text = text.replace(
+    /\b((?:pass(?:word|wd)?|secret|token|api[-_ ]?key|authorization)\s*[=:]\s*)((?:Basic|Bearer)\s+)?\S+/gi,
+    `$1$2${REDACTED}`,
+  );
   text = text.replace(
     /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
     `Bearer ${REDACTED}`,
@@ -124,6 +149,9 @@ export function redactText(input: string): string {
     /\bgh[pousr]_[A-Za-z0-9]{20,}/g,
     /\bAKIA[0-9A-Z]{16}\b/g,
     /\bxox[baprs]-[A-Za-z0-9-]{10,}/g,
+    /\bAIza[0-9A-Za-z_-]{35}/g,
+    /\bya29\.[0-9A-Za-z_-]{20,}/g,
+    /\bSG\.[0-9A-Za-z_-]{16,}\.[0-9A-Za-z_-]{16,}/g,
   ];
   for (const pattern of providerKeys) text = text.replace(pattern, REDACTED);
 
@@ -146,6 +174,8 @@ export function redactText(input: string): string {
     "$1***@$2",
   );
   text = text.replace(/\+\d[\d\s().-]{7,}\d/g, "[REDACTED PHONE]");
+  // Saudi mobile numbers written locally (05x xxx xxxx).
+  text = text.replace(/\b05\d[ -]?\d{3}[ -]?\d{4}\b/g, "[REDACTED PHONE]");
 
   return truncate(text, MAX_STRING);
 }
@@ -203,7 +233,8 @@ function walk(value: unknown, depth: number, seen: WeakSet<object>): unknown {
         continue;
       }
       const cleaned = walk(item, depth + 1, seen);
-      if (cleaned !== undefined) out[key] = cleaned;
+      // A key can carry data too ({"jane@x.com": 1}).
+      if (cleaned !== undefined) out[redactText(key).slice(0, 100)] = cleaned;
     }
     if (entries.length > MAX_ITEMS) {
       out._truncated = `[+${entries.length - MAX_ITEMS} more keys]`;

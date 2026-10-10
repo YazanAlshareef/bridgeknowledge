@@ -19,7 +19,6 @@ const base: SupportAnswer = {
       verifiedAt: new Date("2026-10-01T00:00:00Z"),
       sourceUrl: "https://example.test/withdraw",
       sourceNote: null,
-      ownerName: "Support team",
     },
   ],
   application: null,
@@ -38,7 +37,7 @@ describe("SupportAnswerView", () => {
     const out = html(base);
     expect(out).toContain("How to withdraw");
     expect(out).toContain("Checked on 1 Oct 2026");
-    expect(out).toContain("Support team");
+    expect(out).not.toContain("Support team");
     expect(out).toContain('href="https://example.test/withdraw"');
     expect(out).toContain('rel="noopener noreferrer"');
     expect(out).toContain(SUPPORT_COPY.en.answer.notAnAuthority);

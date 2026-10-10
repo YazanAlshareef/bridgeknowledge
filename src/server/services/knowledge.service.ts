@@ -153,8 +153,17 @@ export class KnowledgeService {
       const textChanged = TEXT_FIELDS.some(
         (f) => f in input && (input[f] ?? null) !== current[f],
       );
-      // A changed text is a new claim: whoever verified the old one did not verify this.
-      const unverify = current.status === "verified" && textChanged;
+      // A changed text is a new claim: whoever verified the old one did not verify
+      // this. So is a wider audience or a different source: what was checked was
+      // "this text, from this source, for this audience".
+      const scopeChanged =
+        ("audience" in input && input.audience !== current.audience) ||
+        ("sourceUrl" in input &&
+          (input.sourceUrl ?? null) !== current.sourceUrl) ||
+        ("sourceNote" in input &&
+          (input.sourceNote ?? null) !== current.sourceNote);
+      const unverify =
+        current.status === "verified" && (textChanged || scopeChanged);
       const [row] = await tx
         .update(knowledgeArticles)
         .set({
@@ -194,6 +203,9 @@ export class KnowledgeService {
       if (!current) throw notFound("Article not found.");
       if (current.status === "retired")
         throw conflict("A retired article cannot be verified.");
+      // Verifying again would overwrite who verified it and when.
+      if (current.status === "verified")
+        throw conflict("This article is already verified.");
       if (!current.sourceUrl && !current.sourceNote) {
         throw conflict(
           "Add a source (a web address or a note saying where it comes from) before verifying.",

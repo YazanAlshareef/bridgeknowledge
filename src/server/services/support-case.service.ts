@@ -12,7 +12,7 @@ import {
   SUPPORT_LIMITS as L,
   canTransitionCase,
 } from "@/server/domain/knowledge";
-import { conflict, notFound } from "@/server/errors";
+import { AppError, conflict, notFound } from "@/server/errors";
 import { redactSummary } from "@/server/security/redact";
 import { consumeAttempt, type RateLimit } from "@/server/security/rate-limit";
 
@@ -51,6 +51,22 @@ const updateSchema = z
 
 export type SupportCase = typeof supportCases.$inferSelect;
 
+/** What the person who wrote a request may see of it. No staff or user ids. */
+export type MyCase = Pick<
+  SupportCase,
+  | "id"
+  | "reference"
+  | "subject"
+  | "message"
+  | "locale"
+  | "status"
+  | "resolutionNote"
+  | "applicationId"
+  | "createdAt"
+  | "updatedAt"
+  | "resolvedAt"
+>;
+
 const applications = new ApplicationService();
 
 function newReference(): string {
@@ -61,7 +77,7 @@ function newReference(): string {
 }
 
 export class SupportCaseService {
-  async create(actor: Actor, params: unknown): Promise<SupportCase> {
+  async create(actor: Actor, params: unknown): Promise<MyCase> {
     const user = requireUser(actor);
     const input = parseOrFail(createSchema, params, "Invalid support request.");
     await consumeAttempt(`support-case:${user.userId}`, CASE_LIMIT);
@@ -89,22 +105,23 @@ export class SupportCaseService {
         })
         .onConflictDoNothing({ target: supportCases.reference })
         .returning();
-      if (row) return row;
+      if (row) return this.forAuthor(actor, row);
     }
     throw conflict("Could not create the request. Try again.");
   }
 
-  async listMine(actor: Actor): Promise<SupportCase[]> {
+  async listMine(actor: Actor): Promise<MyCase[]> {
     const user = requireUser(actor);
-    return db()
+    const rows = await db()
       .select()
       .from(supportCases)
       .where(eq(supportCases.userId, user.userId))
       .orderBy(desc(supportCases.createdAt))
       .limit(50);
+    return Promise.all(rows.map((row) => this.forAuthor(actor, row)));
   }
 
-  async getMine(actor: Actor, id: string): Promise<SupportCase> {
+  async getMine(actor: Actor, id: string): Promise<MyCase> {
     const user = requireUser(actor);
     assertUuid(id, "Support request");
     const [row] = await db()
@@ -115,12 +132,51 @@ export class SupportCaseService {
       );
     // Someone else's case is "not found", never "forbidden".
     if (!row) throw notFound("Support request not found.");
-    return row;
+    return this.forAuthor(actor, row);
+  }
+
+  /**
+   * What the author may see NOW. Attaching an application was allowed because
+   * they could open it then; if they can no longer (a guardianship ended, an
+   * agent link was revoked) the staff reply, which may speak about that
+   * application, and the link to it are withheld.
+   */
+  private async forAuthor(actor: Actor, row: SupportCase): Promise<MyCase> {
+    const mine: MyCase = {
+      id: row.id,
+      reference: row.reference,
+      subject: row.subject,
+      message: row.message,
+      locale: row.locale,
+      status: row.status,
+      resolutionNote: row.resolutionNote,
+      applicationId: row.applicationId,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      resolvedAt: row.resolvedAt,
+    };
+    if (!row.applicationId) return mine;
+    try {
+      await applications.getById(actor, row.applicationId);
+      return mine;
+    } catch (error) {
+      if (
+        error instanceof AppError &&
+        (error.code === "not_found" || error.code === "forbidden")
+      ) {
+        return { ...mine, resolutionNote: null, applicationId: null };
+      }
+      throw error;
+    }
   }
 
   async listAll(actor: Actor, status?: string) {
     requireAgentAdmin(actor);
-    const filter = z.enum(SUPPORT_CASE_STATUSES).optional().parse(status);
+    const filter = parseOrFail(
+      z.enum(SUPPORT_CASE_STATUSES).optional(),
+      status,
+      "Invalid status filter.",
+    );
     return db()
       .select({ case: supportCases, email: users.email })
       .from(supportCases)

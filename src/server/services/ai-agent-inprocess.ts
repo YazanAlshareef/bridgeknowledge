@@ -50,9 +50,21 @@ export async function beginTask(input: {
         trigger: { kind: "api" },
         inputSummary: input.inputSummary,
       });
-      await executions.start(actor, executionId, {
-        currentStep: input.firstStep,
-      });
+      try {
+        await executions.start(actor, executionId, {
+          currentStep: input.firstStep,
+        });
+      } catch (error) {
+        // Paused or disabled between creating the task and starting it: do not
+        // leave a queued run nobody will ever pick up (it would also stop a
+        // pause from ever completing).
+        await executions
+          .acknowledgeCancel(actor, executionId, {
+            summary: "Not started: the agent stopped taking tasks.",
+          })
+          .catch(() => undefined);
+        throw error;
+      }
       return { ok: true, executionId };
     } catch (error) {
       if (!(error instanceof AppError) || error.code !== "conflict")
