@@ -1,4 +1,9 @@
-import { AppError, validationFailed, type AppErrorCode } from "@/server/errors";
+import {
+  AppError,
+  payloadTooLarge,
+  validationFailed,
+  type AppErrorCode,
+} from "@/server/errors";
 
 /**
  * HTTP adapter for the service layer.
@@ -15,6 +20,7 @@ const STATUS_BY_CODE: Record<AppErrorCode, number> = {
   validation_failed: 422,
   conflict: 409,
   rate_limited: 429,
+  payload_too_large: 413,
   internal: 500,
 };
 
@@ -51,11 +57,43 @@ export function jsonError(error: AppError): Response {
  * shape is acceptable.
  */
 export async function readJsonBody(request: Request): Promise<unknown> {
+  // Every body this API takes is a few fields. The cap stops a megabyte of
+  // JSON being parsed (and a long password being hashed) for nothing.
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) {
+    throw payloadTooLarge();
+  }
+
+  // `Content-Length` can be absent (chunked) or wrong, so the bytes actually
+  // read are counted too.
+  const text = await readCapped(request);
   try {
-    return await request.json();
+    return JSON.parse(text);
   } catch {
     throw validationFailed("The request body must be valid JSON.");
   }
+}
+
+/** The largest JSON request body the API reads: 64 KiB. */
+export const MAX_JSON_BODY_BYTES = 64 * 1024;
+
+async function readCapped(request: Request): Promise<string> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let received = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    if (received > MAX_JSON_BODY_BYTES) {
+      await reader.cancel();
+      throw payloadTooLarge();
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
 }
 
 /**

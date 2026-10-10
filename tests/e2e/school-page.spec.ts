@@ -2186,6 +2186,7 @@ test.describe("viewers who cannot apply", () => {
     await page.getByLabel("Last name").fill("Nobody");
     await page.getByLabel("Email").fill(`e2e-agentnone-${stamp}@example.test`);
     await page.getByLabel("Password").fill("a long enough password");
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(/\/dashboard/);
 
@@ -2285,6 +2286,7 @@ test.describe("the apply card on a short screen", () => {
       await page.getByLabel("Last name").fill("Short");
       await page.getByLabel("Email").fill(email);
       await page.getByLabel("Password").fill(password);
+      await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: "Create account" }).click();
       await page.waitForURL(/\/dashboard/);
     }

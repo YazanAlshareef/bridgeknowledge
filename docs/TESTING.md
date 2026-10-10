@@ -47,7 +47,11 @@ Written test-first where a defect could be pinned down. By area:
   next step on the dashboard), `search-filters` (URL to filters and back, major
   and minor units), `finder-url`, `course-page`, `format-money`, `numerals`,
   `arabic-count`, `locale`, `env`, `password`, `request-token`, `client-ip`,
-  `http-responses`, `health-report`, `settle`.
+  `http-responses` (including the 64 KiB body cap), `health-report`, `settle`,
+  `proxy` (cross-site writes refused, a fresh CSP nonce per request),
+  `security-log` (what a log line can and cannot contain), `legal-render` (the
+  notices match the code: cookie names, no em dash, no claim the platform
+  cannot back).
 - **Render tests** (`*-render.test.tsx`, server markup with no browser): every
   primitive and overlay, the school card and page, the course apply card and
   header, compare, dashboard, application, journey, auth, consent, home, how it
@@ -103,7 +107,10 @@ server, so it exercises what actually ships. Specs by area: `homepage`,
 course pages, the quote, the apply card, bar and sheet, the tab strip),
 `compare`, `how-it-works`, `auth`, `account-and-applications` (the whole loop),
 `messaging`, `workspace` and `school-dashboard` (dashboard, queue, journey),
-`family`, `agents`, `admin-claims`, `native-api` (bearer tokens), `shell`
+`family`, `agents`, `admin-claims`, `native-api` (bearer tokens),
+`legal-and-discovery` (legal pages, the consent box, privacy requests, robots,
+sitemap, noindex, preview image, canonical, HSTS and CSP headers, the health
+response, a cross-site write), `shell`
 (header, footer, menus, 404), `design-system` (primitives by keyboard),
 `motion` (View Transitions, reduced motion, no JavaScript), `layout-shift` (a
 throttled sweep from 320 to 440px), `a11y` (axe on every page and open state, in
@@ -133,8 +140,12 @@ and remove them themselves.
 ## Security tests
 
 Covered today: the authorisation predicates and their refusals (unit), the SQL
-visibility scope against the predicate (integration), rate limits, session
-revocation, bearer-token handling and the open-redirect guard (`safeReturnPath`).
+visibility scope against the predicate (integration), rate limits (sign-in
+keyed on email and address, so a stranger cannot lock the owner out), session
+revocation, bearer-token handling, the open-redirect guard (`safeReturnPath`),
+the cross-site write guard and the CSP nonce (`proxy`), the registration
+honeypot, privacy-request scoping and uniqueness (`data-requests`), and the
+sitemap listing only searchable schools (`sitemap`).
 Still not built (also in `docs/TASKS.md`): a privilege-escalation pass over every
 `/api/v1` route and role pair, and document access (there are no documents yet).
 

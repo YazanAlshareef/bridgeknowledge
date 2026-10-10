@@ -54,6 +54,14 @@ export const AUTH_COPY = {
     passwordRequired: "Enter your password.",
     passwordTooShort: "Use at least 10 characters.",
     schoolRequired: "Choose the school you represent.",
+    termsRequired: "Tick the box to agree before you create an account.",
+    agreeBefore: "I agree to the ",
+    termsLink: "terms of use",
+    agreeBetween: " and the ",
+    privacyLink: "privacy notice",
+    agreeAfter: ".",
+    childNote:
+      "If the student is under 18, please create the account together with a parent or guardian.",
     // The ink panel beside the form on a wide screen: three plain facts about
     // what the account is, each true of the product today.
     panelLabel: "About your account",
@@ -113,6 +121,14 @@ export const AUTH_COPY = {
     passwordRequired: "اكتب كلمة المرور.",
     passwordTooShort: "استخدم 10 أحرف على الأقل.",
     schoolRequired: "اختر المعهد اللي تمثّله.",
+    termsRequired: "علّم على المربع للموافقة قبل إنشاء الحساب.",
+    agreeBefore: "أوافق على ",
+    termsLink: "شروط الاستخدام",
+    agreeBetween: " و",
+    privacyLink: "إشعار الخصوصية",
+    agreeAfter: ".",
+    childNote:
+      "إذا كان الطالب أقل من 18 سنة، نرجو أن يُنشأ الحساب بمشاركة أحد والديه أو ولي أمره.",
     // The ink panel beside the form on a wide screen.
     panelLabel: "عن حسابك",
     howItWorksLink: "كيف تشتغل بريدج نولدج",

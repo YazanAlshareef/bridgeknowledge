@@ -1,6 +1,6 @@
 # Security
 
-Last reviewed: 2026-09-28
+Last reviewed: 2026-10-10
 
 This document separates **what is implemented** from **what is required but
 not yet built**. Treat the "not built" sections as open risk, not as
@@ -8,24 +8,28 @@ description.
 
 ## Current security posture — honest summary
 
-| Area                           | State                                                                                          |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Secret handling                | Implemented and enforced                                                                       |
-| Environment validation         | Implemented                                                                                    |
-| Authentication                 | Implemented, first-party (D-0017)                                                              |
-| Session management             | Implemented: hashed tokens in Postgres, revocable, 30-day expiry                               |
-| Authorisation                  | Implemented on every route, against the `Actor`                                                |
-| Database integrity constraints | Implemented                                                                                    |
-| Error leakage protection       | Implemented; malformed input is a 4xx, never a 500                                             |
-| Input validation               | Zod in every service                                                                           |
-| Rate limiting                  | Sign-in, registration and messaging, shared in Postgres (D-0021). Public reads are not limited |
-| Email verification             | **Not built.** Accounts are `active` on registration                                           |
-| School account verification    | Administrator approval of each claim (D-0022)                                                  |
-| File upload handling           | **Not built** (no uploads exist)                                                               |
-| Row-level security             | **Not built** (D-0008)                                                                         |
-| Audit logging                  | Status changes recorded in `application_status_events`; `document_access_log` unused           |
-| CSRF                           | `SameSite=Lax` session cookie; Origin check on the one sessionless form route                  |
-| Security headers               | Partial: CSP and HSTS still missing                                                            |
+| Area                           | State                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Secret handling                | Implemented and enforced                                                                                                              |
+| Environment validation         | Implemented                                                                                                                           |
+| Authentication                 | Implemented, first-party (D-0017)                                                                                                     |
+| Session management             | Implemented: hashed tokens in Postgres, revocable, 30-day expiry                                                                      |
+| Authorisation                  | Implemented on every route, against the `Actor`                                                                                       |
+| Database integrity constraints | Implemented                                                                                                                           |
+| Error leakage protection       | Implemented; malformed input is a 4xx, never a 500                                                                                    |
+| Input validation               | Zod in every service                                                                                                                  |
+| Rate limiting                  | Sign-in (per email and address), registration, messaging, privacy requests, shared in Postgres (D-0021). Public reads are not limited |
+| Bot protection                 | Rate limits plus a hidden honeypot field on registration. No CAPTCHA (no third-party script)                                          |
+| Email verification             | **Not built.** Accounts are `active` on registration                                                                                  |
+| School account verification    | Administrator approval of each claim (D-0022)                                                                                         |
+| File upload handling           | **Not built** (no uploads exist)                                                                                                      |
+| Row-level security             | **Deferred on purpose** (D-0036); least-privilege runtime role script instead                                                         |
+| Audit logging                  | Status changes in `application_status_events`; security events in a redacted log; `document_access_log` unused                        |
+| CSRF                           | `SameSite=Lax` session cookie plus an Origin / `Sec-Fetch-Site` check on every API write (D-0037)                                     |
+| Security headers               | CSP with a per-request nonce, HSTS, nosniff, frame denial, referrer and permissions policy                                            |
+| Dependency scanning            | `pnpm audit --prod --audit-level=high` in CI                                                                                          |
+| Privacy notice, terms, cookies | Built (`/privacy`, `/terms`, `/cookies`); needs a legal read and the business details                                                 |
+| Data requests (PDPL)           | Copy and deletion requests recorded and tracked; fulfilment is by an administrator, by hand                                           |
 
 ## Secrets
 
@@ -76,9 +80,19 @@ supersedes the Better Auth choice in D-0011).
   echoes a token.
 - `POST /api/v1/auth/logout-all` revokes every session on the account, for
   a lost phone.
-- Rate limiting covers sign-in (per email), registration (per client
-  address) and messaging (per sender), counted in Postgres so it holds
-  across instances (D-0021).
+- Rate limiting covers sign-in, registration (per client address),
+  messaging (per sender) and privacy requests (per person), counted in
+  Postgres so it holds across instances (D-0021). Sign-in is limited per
+  email **and** client address together, so a stranger who knows an email
+  cannot lock its owner out, plus a looser per-email hourly ceiling against
+  a guesser who rotates addresses.
+- Registration carries a honeypot field a person never sees. A request that
+  fills it is refused and logged. There is deliberately no CAPTCHA: it would
+  mean a third-party script on the sign-up page.
+- A person agrees to the terms and privacy notice with a checkbox at
+  registration; the time and the version (`LEGAL_VERSION`) are stored on the
+  account. The field is optional in the API so a native client with its own
+  consent screen can send it.
 
 Known and accepted:
 
@@ -92,7 +106,12 @@ Open, and each is a launch blocker:
 
 - **No email verification.** Accounts are `active` immediately. Needs the
   transactional email provider (`docs/TASKS.md`).
-- **No password reset.** Same dependency.
+- **No password reset.** Same dependency. When it is built it must: store
+  only a hash of the reset token; make it single-use and valid for an hour or
+  less; answer identically whether or not the email has an account; rate limit
+  requests per email and per address; and call `signOutEverywhere` when the
+  password changes. The same applies to a "change password" form, which does
+  not exist yet.
 
 ## Authorisation
 
@@ -190,13 +209,22 @@ strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and a
   checks `Origin` (`isSameOriginRequest`).
 - The search endpoint caps page size at 50.
 
+Also implemented (2026-10-10, D-0037):
+
+- **Content-Security-Policy with a per-request nonce** from `src/proxy.ts`:
+  no inline or eval scripts, `frame-ancestors 'none'`, `object-src 'none'`.
+  Verified in a real browser on the key pages with no violations.
+- **Cross-site writes to `/api/*` are refused** (Origin / `Sec-Fetch-Site`).
+  Native apps send neither header and are unaffected.
+- `Strict-Transport-Security`, two years, `includeSubDomains`, no `preload`.
+- JSON request bodies are capped at 64 KiB (413).
+- `/api/v1/health` returns only status words in public, no counts or latency.
+- No CORS headers are set, so browsers refuse cross-origin reads. The native
+  apps do not use CORS.
+
 Required, not built:
 
 - Rate limiting on public reads (search), best done at the edge.
-- **Content-Security-Policy.** Not set. Next.js needs a per-request nonce for
-  inline scripts, so a correct CSP belongs in middleware. It was left out
-  rather than added as a broken directive that gives false assurance.
-- `Strict-Transport-Security` — belongs at the edge/host, once deployed.
 - Pagination on the applicant and school application lists, and on the
   shortlist. They return every row for their owner today.
 
@@ -210,11 +238,19 @@ Implemented:
 - One promotion per application enforced by a unique index, so a concurrent
   double-submit cannot stack discounts.
 
+Implemented:
+
+- A least-privilege runtime role: `scripts/sql/app-role.sql`, set up as in
+  `docs/DATABASE.md`. Run as that role, the integration suite passes except the
+  test that creates a database. **Applying it to production is the owner's
+  step** and has not been done by the code.
+
+Deferred on purpose:
+
+- Row-level security (D-0036). The access rule stays in the application layer.
+
 Required, not built:
 
-- Row-level security as a second layer (D-0008).
-- A least-privilege application database role. Local development currently uses
-  an owner role; production must not.
 - Connection over TLS in production.
 - Backups with a tested restore. An untested backup is not a backup.
 
@@ -226,14 +262,19 @@ Implemented:
   text.
 - Audit tables exist: `application_status_events`, `document_access_log`.
 
+- `src/server/security/security-log.ts` writes one JSON line per security
+  event (failed and rate-limited sign-in, rate-limited registration, a bot
+  caught by the honeypot, sign-out everywhere, a school claim decision, a
+  privacy request). Users and addresses appear only as 12-character SHA-256
+  digests; there is no free-form field for an email or token to slip into.
+  Admin claim decisions are attributable by digest here and by
+  `decided_by_user_id` in the database.
+
 Required, not built:
 
-- Something must actually write to those tables. They are currently empty by
-  design, not by accident.
-- Structured logging with a redaction policy. Never log: passwords, tokens,
-  session identifiers, full document contents, passport numbers, or full IP
-  addresses.
-- Admin actions affecting other users' data must be attributable.
+- Something must actually write to `document_access_log`. It is empty by
+  design until documents exist.
+- Log shipping and alerting: the lines go to standard output only.
 
 ## Privacy
 
@@ -254,8 +295,19 @@ Principles applied in the design:
 - **Sensitive data in URLs.** Never put personal data or document identifiers
   in a query string that will be logged by proxies and analytics.
 
-Required, not built: a privacy notice, consent capture, a documented retention
-schedule, and a working data export and erasure path.
+Built (2026-10-10): the privacy notice, terms of use and cookie notice
+(`/privacy`, `/terms`, `/cookies`, English and Arabic); consent at
+registration (checkbox, time and version stored); the Privacy requests page
+and API (`/account/privacy`, `/api/v1/account/data-requests`), with a
+one-open-request-per-kind database constraint; administrators list and answer
+requests at `/api/v1/admin/data-requests`. The answer is shown to the person.
+
+Required, not built: a documented retention schedule; a fulfilment tool (an
+administrator erases or exports by hand today, and must weigh what a school has
+already received); the controller's identity, address, contact email and
+governing law on the notices; a legal review of the notice and terms. The
+notices state only what the code does, and must be changed in the same pull
+request as any change to what is collected.
 
 ## Deployment security
 
@@ -267,7 +319,8 @@ Nothing is deployed. Before anything is:
 - Separate databases for development, staging and production. Never develop
   against production data.
 - Production database not publicly reachable.
-- Dependency and vulnerability scanning in CI.
+- Dependency and vulnerability scanning in CI (done: `pnpm audit --prod
+--audit-level=high`; `pnpm.overrides` carry patches for transitive packages).
 
 ## Product-integrity rules
 
@@ -283,3 +336,33 @@ These are compliance requirements, not style preferences:
 ## Reporting a vulnerability
 
 Do not open a public issue. Contact the repository owner directly.
+
+## The 2026-10-10 security checklist, answered for this product
+
+A long generic checklist was applied to this site. Each item is one of:
+
+- **Done before.** Authorisation on the server against the `Actor`; record
+  scoping (`canAccessApplication`); scrypt password hashing; Drizzle
+  parameterised queries; strict Zod validation; HttpOnly, SameSite, Secure
+  session cookie with hashed, revocable tokens; sign-in without an
+  enumeration oracle; prices computed and stored server side; escaped output
+  (no `dangerouslySetInnerHTML`); secrets kept server side (`NEXT_PUBLIC_`
+  rule, ESLint, CI job); alt text enforced by a database constraint.
+- **Built now.** Dependency patches and CI audit; HSTS; CSP with nonce; Origin
+  check on API writes; body-size cap; sign-in keyed on email and address;
+  honeypot; security event log; trimmed health response; least-privilege role
+  script; terms checkbox; legal pages; privacy requests; robots, sitemap,
+  noindex on private pages, canonical and preview image.
+- **Not applicable (nothing to protect).** Vendor API keys or a public database
+  key (own Postgres, no vendor keys); a leaked Git secret (history checked:
+  only `.env.example` was ever committed); payment webhooks, refunds and
+  payment-time prices (no payments are taken); prompt injection and AI usage
+  caps (no AI feature); upload restrictions (no uploads; the rules are written
+  above for when they exist); directory listing (platform); a default admin
+  route (the one admin page is role gated, `/dev` is not served in
+  production); email unsubscribe (no email is sent); a cookie banner (essential
+  cookies only); column encryption (no documents or high-risk fields stored).
+- **Deferred or waiting.** Row-level security (D-0036). Password reset, email
+  verification and any email (needs a provider). Change-password (does not
+  exist; requirement recorded above). The business details and legal review.
+  Applying the database role to production.

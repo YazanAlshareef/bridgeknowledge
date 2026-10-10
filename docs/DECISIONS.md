@@ -8,6 +8,157 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0039 — Legal pages, consent at registration, and privacy requests
+
+**Status:** Accepted
+**Date:** 2026-10-10
+
+### Decision
+
+1. **Three notices, written from the code.** `/privacy`, `/terms` and
+   `/cookies`, in English and Arabic, state what is collected, who can see it,
+   which two cookies are set and that nothing else is: no analytics, no
+   third-party script, no uploads, no payments. `tests/unit/legal-render.test.tsx`
+   ties the cookie notice to the cookie names in the code. The notices change
+   in the same pull request as any change to what is collected.
+2. **No cookie banner, no refund policy.** Both cookies are strictly
+   necessary, so there is nothing to consent to; a banner would be a dark
+   pattern on a site that sets none. Bridge Knowledge takes no payments (fees
+   go to the school), so a refund policy would describe something that does not
+   exist. If either changes, so does this.
+3. **Consent is a checkbox at registration**, stored as `users.terms_accepted_at`
+   plus `users.terms_version` (`LEGAL_VERSION`), the two together or neither (a
+   database check). The web form requires it; the API accepts it optionally, so
+   a native client with its own consent screen can send it. Under-18 students
+   are told to create the account with a parent or guardian; no legal age is
+   asserted, because the right one depends on the law that applies.
+4. **Privacy requests are recorded, tracked and answered by a person.**
+   `data_requests` holds a copy request or a deletion request per person, one
+   open request per kind (a partial unique index). Administrators list and
+   answer them over the API; the answer is shown on `/account/privacy`. Nothing
+   is erased automatically: whether an application a school already holds can
+   go is a judgement, not a delete statement.
+5. **A honeypot, not a CAPTCHA.** A hidden form field plus the existing rate
+   limits. A CAPTCHA means a third-party script on the sign-up page, against the
+   cookie and SDK position above. Revisit if abuse appears.
+
+### Not decided here
+
+The controller's name, address, contact email and governing law (the owner's
+details, not yet given), a retention schedule, and a legal review. All are on
+`docs/TASKS.md` and the notices are incomplete until they are done.
+
+---
+
+## D-0038 — No scroll-reveal and no hover fades; solid header
+
+**Status:** Accepted. Supersedes the scroll-reveal part of D-0034 (items on
+`Reveal`); the rest of D-0034 stands.
+**Date:** 2026-10-10
+
+### Decision
+
+The owner listed twenty patterns that make a site look generated. Four were
+present, and are removed:
+
+1. **`Reveal` (fade-and-rise as a section scrolls into view) is deleted**, with
+   its `.bk-reveal` CSS and its two uses (How it works, Why). Content is
+   simply there.
+2. **Buttons no longer fade on hover.** `Button`, `IconButton` and the save
+   heart transition `scale` only (the press, 97%); the hover colour changes at
+   once. Navigation links and menu rows keep their 120 ms colour change.
+3. **The sticky header and the section tab strip are solid paper**, not
+   translucent with `backdrop-blur`.
+4. **No em dash in text a visitor reads** (five strings changed). Code
+   comments are unaffected.
+
+Kept, and said so: the **headline word-rise** (`MaskedHeading`) on the home and
+How it works H1s is a one-time entrance of the headline, not a scroll fade; it
+stays unless the owner says otherwise. The icon set is local SVG traced from
+Lucide (ISC) with no icon dependency, in use for functional icons only.
+
+### Rule going forward
+
+None of the twenty patterns ships: no purple-to-blue gradient, gradient text,
+emoji in headings, Inter everywhere, coloured-border or glass cards, low
+contrast dark mode, three icon boxes in a row, badge above the headline,
+Lucide icons everywhere, untouched shadcn, scroll fade-in, cursor-following
+beam, hover fades, inconsistent spacing, em dashes, buzzword copy, serif italic
+accents, Space Grotesk with Instrument Serif, or grain over a gradient.
+
+### Cost
+
+The motion pass (D-0034) loses its scroll reveal. `tests/e2e/motion.spec.ts`
+no longer checks `.bk-reveal`.
+
+---
+
+## D-0036 — Row-level security deferred on purpose; the runtime database role is least-privilege
+
+**Status:** Accepted. Settles D-0008 (Open) as "deferred", not "planned".
+**Date:** 2026-10-10
+
+### Decision
+
+1. **Row-level security is not implemented now.** The access rule stays in the
+   application layer: `Actor`-based predicates in `src/server/auth/`, one rule
+   per question (`canAccessApplication` and its SQL twin
+   `visibleApplicationsScope`), checked on every route and covered by unit and
+   integration tests.
+2. **The compensating control is a least-privilege runtime role**
+   (`scripts/sql/app-role.sql`, `docs/DATABASE.md`). The site connects as a role
+   that reads and writes rows only. A bug or an injected query can then alter
+   data the site can already reach, but cannot drop, create or truncate tables,
+   create databases or roles, or reach other databases.
+3. **Revisit** RLS when either (a) a second client reaches the database other
+   than through `src/server/` (a reporting tool, a direct mobile backend), or
+   (b) an access bug is found that a database policy would have contained. RLS
+   needs a per-request `SET LOCAL` of the actor on a connection that may be
+   pooled; that is a design of its own and should not be rushed in beside other
+   work.
+
+### Cost
+
+Access control has one layer. The authorisation reviewer's checklist
+(`CLAUDE.md`) remains the control for it. Documentation must not claim RLS.
+
+---
+
+## D-0037 — Request guards: nonce CSP and an Origin check, no CSRF tokens
+
+**Status:** Accepted
+**Date:** 2026-10-10
+
+### Decision
+
+1. `src/proxy.ts` sets a Content-Security-Policy with a per-request nonce on
+   every page (`script-src 'self' 'nonce-…' 'strict-dynamic'`, no
+   `unsafe-inline` or `unsafe-eval` for scripts; `frame-ancestors 'none'`;
+   `object-src 'none'`). `style-src-attr 'unsafe-inline'` is allowed because a
+   few components set a CSS custom property or a width in a `style` attribute,
+   and a style attribute cannot run script. School photographs are third-party
+   addresses, so `img-src` allows `https:`.
+2. **Cross-site writes to `/api/*` are refused with a 403** in the same file:
+   a `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` is not this site's, or
+   which the browser marks `Sec-Fetch-Site: cross-site`. A request with neither
+   header (a native app, `curl`) is allowed.
+3. **No CSRF tokens.** The session cookie is `SameSite=Lax`, the Origin check
+   is the second layer, and the native apps authenticate with a bearer token
+   and no cookie (D-0024), which a token scheme would only obstruct.
+4. HSTS (`max-age` two years, `includeSubDomains`, no `preload`) is a static
+   header in `next.config.ts`. `preload` is a one-way listing for the owner to
+   choose once the domain is final.
+5. JSON request bodies are capped at 64 KiB (`readJsonBody`, 413 beyond).
+
+### Cost
+
+Every page is rendered per request, because a nonce cannot be baked into a
+static page. The layout already read the locale cookie, so no page was static.
+A new inline `<script>` in a page needs the nonce (`headers().get("x-nonce")`);
+a script loaded by a nonced script is allowed by `strict-dynamic`.
+
+---
+
 ## D-0035 — Accessibility and performance pass (W9)
 
 **Status:** Accepted

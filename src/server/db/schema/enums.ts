@@ -11,6 +11,8 @@ import {
   GUARDIAN_RELATIONSHIPS,
   GUARDIANSHIP_STATUSES,
   AGENT_LINK_STATUSES,
+  DATA_REQUEST_STATUSES,
+  DATA_REQUEST_TYPES,
   JOURNEY_STAGES,
   JOURNEY_STEP_STATUSES,
   PRICE_UNITS,
@@ -34,6 +36,14 @@ export const guardianshipStatusEnum = pgEnum(
 export const agentLinkStatusEnum = pgEnum(
   "agent_link_status",
   AGENT_LINK_STATUSES,
+);
+export const dataRequestTypeEnum = pgEnum(
+  "data_request_type",
+  DATA_REQUEST_TYPES,
+);
+export const dataRequestStatusEnum = pgEnum(
+  "data_request_status",
+  DATA_REQUEST_STATUSES,
 );
 export const cefrLevelEnum = pgEnum("cefr_level", CEFR_LEVELS);
 export const courseTypeEnum = pgEnum("course_type", COURSE_TYPES);

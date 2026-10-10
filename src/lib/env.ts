@@ -196,6 +196,14 @@ export function vercelEnvironment(): string | undefined {
   return blankToUndefined(process.env.VERCEL_ENV);
 }
 
+/**
+ * Whether this is `next dev`. Separate from `serverEnv()` because the proxy
+ * runs on every request and must not need database credentials to decide it.
+ */
+export function isDevelopment(): boolean {
+  return process.env.NODE_ENV === "development";
+}
+
 export const publicEnv: PublicEnv = publicEnvSchema.parse({
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
 });

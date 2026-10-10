@@ -1,0 +1,106 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+import { isDevelopment } from "@/lib/env";
+import { isSameOriginRequest } from "@/server/http/responses";
+
+/**
+ * Two request-time guards that a static header in `next.config.ts` cannot be.
+ *
+ * 1. **Content-Security-Policy with a per-request nonce.** Next.js reads the
+ *    nonce from the policy on the request and stamps it on its own scripts, so
+ *    a script an attacker injects (no nonce) does not run. `strict-dynamic`
+ *    lets a nonced script load the bundles it needs and nothing else.
+ * 2. **Cross-site writes to the API are refused.** The session cookie is
+ *    `SameSite=Lax`, which already keeps it off a cross-site POST. This is the
+ *    second layer for the same attack, and it also stops a login CSRF, where
+ *    the cookie does not exist yet. It is an Origin check, not a token: the
+ *    native apps authenticate with a bearer token and send no `Origin`, so a
+ *    token scheme would only get in their way (D-0024).
+ */
+
+const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+export function proxy(request: NextRequest): NextResponse {
+  const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith("/api/")) {
+    if (UNSAFE_METHODS.has(request.method) && !isSameSiteWrite(request)) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "forbidden",
+            message: "Cross-site requests are not accepted.",
+          },
+        },
+        { status: 403 },
+      );
+    }
+    // JSON has nothing for a script policy to govern.
+    return NextResponse.next();
+  }
+
+  return withContentSecurityPolicy(request);
+}
+
+/**
+ * Whether a state-changing API request may have come from this site, or from
+ * a client that is not a browser page at all.
+ *
+ * A browser always sends `Origin` on a cross-site POST and `Sec-Fetch-Site`
+ * on every request, and a page cannot forge either. A request with neither is
+ * not from a browser page (a native app, `curl`, another server) and carries
+ * no victim's cookies, so it is allowed.
+ */
+function isSameSiteWrite(request: Request): boolean {
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site") return false;
+  return isSameOriginRequest(request);
+}
+
+function withContentSecurityPolicy(request: NextRequest): NextResponse {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const isDev = isDevelopment();
+
+  const policy = [
+    "default-src 'self'",
+    // `unsafe-eval` only under `next dev`: React uses eval there to rebuild
+    // server stack traces in the browser. Production never needs it.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    // Stylesheets are served from this origin. A few components set a CSS
+    // custom property or a width in a `style` attribute, which only the
+    // `-attr` directive governs; style attributes cannot run script.
+    `style-src 'self' 'nonce-${nonce}'`,
+    "style-src-attr 'unsafe-inline'",
+    // School photographs are third-party addresses (see SchoolCard).
+    "img-src 'self' data: blob: https:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+
+  const headers = new Headers(request.headers);
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", policy);
+
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
+}
+
+export const config = {
+  matcher: [
+    // Everything except build output and the favicon. Prefetches are left
+    // out of the policy work: they render nothing a page will run.
+    {
+      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg).*)",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+  ],
+};

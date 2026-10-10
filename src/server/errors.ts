@@ -13,6 +13,7 @@ export type AppErrorCode =
   | "validation_failed"
   | "conflict"
   | "rate_limited"
+  | "payload_too_large"
   | "internal";
 
 export class AppError extends Error {
@@ -61,3 +62,7 @@ export const internalError = (
 
 export const rateLimited = (message = "Too many requests. Please slow down.") =>
   new AppError("rate_limited", message);
+
+/** A request body larger than the API accepts. Mapped to 413. */
+export const payloadTooLarge = (message = "The request body is too large.") =>
+  new AppError("payload_too_large", message);

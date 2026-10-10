@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { summariseHealth } from "@/server/services/health.service";
+import {
+  publicHealth,
+  summariseHealth,
+} from "@/server/services/health.service";
 
 import journal from "../../drizzle/meta/_journal.json";
 
@@ -44,5 +47,32 @@ describe("summariseHealth", () => {
       // However many this build of the code has.
       expected: journal.entries.length,
     });
+  });
+});
+
+describe("publicHealth", () => {
+  it("keeps the verdict and each check's status, and drops the numbers", () => {
+    const report = summariseHealth(
+      { status: "ok", latencyMs: 3 },
+      { applied: 6, expected: 6 },
+    );
+    expect(publicHealth(report)).toEqual({
+      status: "ok",
+      checks: {
+        database: { status: "ok" },
+        migrations: { status: "ok" },
+      },
+    });
+  });
+
+  it("still says which check is failing, for a deploy to diagnose", () => {
+    const report = summariseHealth(
+      { status: "ok", latencyMs: 3 },
+      { applied: 5, expected: 6 },
+    );
+    const body = publicHealth(report);
+    expect(body.status).toBe("degraded");
+    expect(body.checks.migrations.status).toBe("pending");
+    expect(JSON.stringify(body)).not.toMatch(/latency|applied|expected/);
   });
 });

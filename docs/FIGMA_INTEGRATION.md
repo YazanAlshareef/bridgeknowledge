@@ -99,7 +99,7 @@ src/components/
   dashboard/     the next-step card and saved schools
   journey/       the nine-stage rail, message thread, FlightBookingDemo
   family/, agents/, links/, admin/   the dashboard's link rows and the claim decision
-  visual/        Reveal, MaskedHeading
+  visual/        MaskedHeading
 ```
 
 The inventory, with each primitive's native equivalent, is in
@@ -153,7 +153,7 @@ copy-pasted `SchoolCard` — see the "no cookie-cutter card grid" rule in
 - **Language:** TypeScript, strict mode, throughout — including build
   scripts and tests.
 - **No animation library.** Motion is CSS on three duration tokens and two
-  easings, plus two small hand-rolled script helpers (`Reveal`/`MaskedHeading`
+  easings, plus two small hand-rolled script helpers (`MaskedHeading`
   with an `IntersectionObserver`, and `view-transition.ts`). The rules, and why a
   prototype's motion may be refused, are D-0034 and the Motion section of
   `docs/DESIGN_SYSTEM.md`; `tests/unit/motion-tokens.test.ts` enforces them. If

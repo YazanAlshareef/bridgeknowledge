@@ -512,8 +512,11 @@ test.describe("text spacing (WCAG 1.4.12)", () => {
         browser,
         baseURL,
       }) => {
+        // The spacing probe injects a <style>, which the site's CSP refuses;
+        // the policy is exercised in legal-and-discovery.spec.ts.
         const context = await browser.newContext({
           viewport: { width, height: 800 },
+          bypassCSP: true,
         });
         await context.addCookies([
           { name: "bk_locale", value: locale, url: baseURL! },

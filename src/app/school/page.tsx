@@ -16,9 +16,10 @@ import { requireUser } from "@/server/auth/context";
 import { ApplicationService } from "@/server/services/application.service";
 import { MessagingService } from "@/server/services/messaging.service";
 import { SchoolClaimsService } from "@/server/services/school-claims.service";
+import { NO_INDEX } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: COPY[await currentLocale()].metaTitle };
+  return { title: COPY[await currentLocale()].metaTitle, robots: NO_INDEX };
 }
 export const dynamic = "force-dynamic";
 

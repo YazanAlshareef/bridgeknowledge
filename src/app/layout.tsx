@@ -23,7 +23,12 @@ export const metadata: Metadata = {
     template: "%s · Bridge Knowledge",
   },
   description:
-    "Find, compare and apply to English language schools — and manage the whole journey from first search to first day of class.",
+    "Find, compare and apply to English language schools, and manage the whole journey from first search to first day of class.",
+  // Each page's own address, without its query string: a filtered search is
+  // one page, not a thousand.
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: "Bridge Knowledge" },
+  twitter: { card: "summary_large_image" },
 };
 
 /**

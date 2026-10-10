@@ -9,7 +9,7 @@ import type { AuthCopy } from "./auth-copy";
 export const PASSWORD_MIN_LENGTH = 10;
 
 export type AuthField =
-  "schoolId" | "firstName" | "lastName" | "email" | "password";
+  "schoolId" | "firstName" | "lastName" | "email" | "password" | "terms";
 
 /** The order a reader meets the fields, which is also the order focus goes. */
 export const AUTH_FIELD_ORDER: readonly AuthField[] = [
@@ -18,6 +18,7 @@ export const AUTH_FIELD_ORDER: readonly AuthField[] = [
   "lastName",
   "email",
   "password",
+  "terms",
 ];
 
 export type AuthErrors = Partial<Record<AuthField, string>>;
@@ -29,6 +30,8 @@ export interface AuthValues {
   password: string;
   role: string;
   schoolId: string;
+  /** The agree-to-terms box. Only checked on registration. */
+  acceptTerms: boolean;
 }
 
 /**
@@ -52,6 +55,7 @@ export function validateAuth(
     | "passwordRequired"
     | "passwordTooShort"
     | "schoolRequired"
+    | "termsRequired"
   >,
 ): AuthErrors {
   const errors: AuthErrors = {};
@@ -76,6 +80,10 @@ export function validateAuth(
     values.password.length < PASSWORD_MIN_LENGTH
   ) {
     errors.password = copy.passwordTooShort;
+  }
+
+  if (mode === "register" && !values.acceptTerms) {
+    errors.terms = copy.termsRequired;
   }
 
   return errors;

@@ -164,6 +164,7 @@ test.describe("sign-up errors, field by field", () => {
 
     await page.getByLabel("Email", { exact: true }).fill(uniqueEmail("fixed"));
     await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(/\/dashboard/);
   });
@@ -189,6 +190,7 @@ test.describe("sign-up errors, field by field", () => {
     await page.getByLabel("Last name").fill("Copy");
     await page.getByLabel("Email", { exact: true }).fill(email);
     await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
 
     await expect(
@@ -261,6 +263,7 @@ test.describe("roles", () => {
     await page.getByLabel("Last name").fill("Team");
     await page.getByLabel("Email", { exact: true }).fill(uniqueEmail("school"));
     await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
 
     await expect(search).toHaveAttribute("aria-invalid", "true");

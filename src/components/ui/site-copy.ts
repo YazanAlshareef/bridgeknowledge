@@ -40,6 +40,11 @@ export interface SiteCopy {
   savedSchools: string;
   footerAccount: string;
   footerLanguage: string;
+  footerLegal: string;
+  privacyNotice: string;
+  termsOfUse: string;
+  cookieNotice: string;
+  privacyRequests: string;
   copyright: (year: number) => string;
   notFoundTitle: string;
   notFoundBody: string;
@@ -81,6 +86,11 @@ export const SITE_COPY = {
     savedSchools: "Saved schools",
     footerAccount: "Account",
     footerLanguage: "Language",
+    footerLegal: "Legal",
+    privacyNotice: "Privacy notice",
+    termsOfUse: "Terms of use",
+    cookieNotice: "Cookie notice",
+    privacyRequests: "Privacy requests",
     copyright: (year) => `© ${year} Bridge Knowledge`,
     notFoundTitle: "We couldn't find that page",
     notFoundBody:
@@ -122,6 +132,11 @@ export const SITE_COPY = {
     savedSchools: "المعاهد المحفوظة",
     footerAccount: "الحساب",
     footerLanguage: "اللغة",
+    footerLegal: "قانوني",
+    privacyNotice: "إشعار الخصوصية",
+    termsOfUse: "شروط الاستخدام",
+    cookieNotice: "إشعار الكوكيز",
+    privacyRequests: "طلبات الخصوصية",
     copyright: (year) => `© ${year} بريدج نولدج`,
     notFoundTitle: "ما لقينا هالصفحة",
     notFoundBody:

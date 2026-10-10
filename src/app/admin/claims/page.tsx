@@ -10,6 +10,7 @@ import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { SchoolClaimsService } from "@/server/services/school-claims.service";
+import { NO_INDEX } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +73,7 @@ const COPY = {
 >;
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: COPY[await currentLocale()].title };
+  return { title: COPY[await currentLocale()].title, robots: NO_INDEX };
 }
 
 /**

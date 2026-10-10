@@ -147,7 +147,7 @@ a credential.
 - **Works without JavaScript**: every page's content and the search, finder,
   filter and language forms are plain HTML forms or links. Script adds the sheet,
   the apply card's live quote, the save heart, motion and the toast. A hidden
-  state (`Reveal`, `MaskedHeading`) is added by script only, never by the server
+  state (`MaskedHeading`) is added by script only, never by the server
   or CSS alone. There is deliberately **no `loading.tsx`**: a streamed boundary
   leaves a no-JavaScript visitor on a skeleton and turns a `notFound()` into a
   200 (`tests/e2e/shell.spec.ts` fails if a boundary appears on `/` or

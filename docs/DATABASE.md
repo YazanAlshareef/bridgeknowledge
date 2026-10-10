@@ -216,8 +216,42 @@ Authorisation currently lives in the application layer
 
 Currently the database enforces _integrity_ (constraints, foreign keys,
 uniqueness) and the application enforces _access_. RLS as a defence-in-depth
-second layer is planned but not written. Do not describe this system as having
-RLS.
+second layer is deferred on purpose (D-0036). Do not describe this system as
+having RLS.
+
+### The runtime database role
+
+The website connects as a role that can read and write rows and nothing else
+(D-0036). It cannot create, alter, drop or truncate a table, create a
+database, or create a role.
+
+Set it up once per environment, as the database owner, after the first
+migration:
+
+```bash
+psql "$OWNER_DATABASE_URL" \
+  -v app_role=bridgeknowledge_app \
+  -v app_password='<a long random password, kept in the host secret manager>' \
+  -f scripts/sql/app-role.sql
+```
+
+Then, in the host's environment variables:
+
+| Variable                | Value                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| `DATABASE_URL`          | the restricted role (pooled, if the host gives a pooled URL)                 |
+| `DATABASE_URL_UNPOOLED` | the owner's direct URL, used only by the build step that migrates (`env.ts`) |
+
+`src/lib/env.ts` already sends migrations to `DATABASE_URL_UNPOOLED` when it is
+set, so no code changes. Run the script as the same role that runs migrations:
+its `ALTER DEFAULT PRIVILEGES` covers tables that role creates later, so a new
+migration needs no new grant. Re-running it with a new password rotates the
+password.
+
+Verified against this repository's integration suite: run as the restricted
+role, every file passes except the one that creates a scratch database
+(`prepare-database.test.ts`), which is the owner's job and is refused as it
+should be.
 
 ## Migration strategy
 

@@ -46,7 +46,8 @@ export async function newPage(
   browser: Browser,
   viewport: Viewport = { width: 1440, height: 900 },
 ): Promise<Page> {
-  const context = await browser.newContext({ viewport });
+  // See bypassCSP in a11y.spec.ts: the audits inject their own measuring style.
+  const context = await browser.newContext({ viewport, bypassCSP: true });
   const page = await context.newPage();
   await page.goto("/");
   return page;

@@ -15,6 +15,7 @@ const valid = {
   password: "a long enough password",
   role: "student" as const,
   schoolId: "",
+  acceptTerms: true,
 };
 
 describe("PASSWORD_MIN_LENGTH", () => {
@@ -90,7 +91,16 @@ describe("validateAuth", () => {
       "lastName",
       "email",
       "password",
+      "terms",
     ]);
+  });
+
+  it("asks for the agree box on registration only", () => {
+    const unticked = { ...valid, acceptTerms: false };
+    expect(validateAuth("register", unticked, AUTH_COPY.en).terms).toBe(
+      AUTH_COPY.en.termsRequired,
+    );
+    expect(validateAuth("login", unticked, AUTH_COPY.en)).toEqual({});
   });
 });
 

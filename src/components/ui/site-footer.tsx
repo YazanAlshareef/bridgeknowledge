@@ -79,9 +79,14 @@ export function SiteFooter({
             </FooterColumn>
             <FooterColumn title={copy.footerAccount}>
               {account ? (
-                <Link href={account.href} className={LINK}>
-                  {account.label}
-                </Link>
+                <>
+                  <Link href={account.href} className={LINK}>
+                    {account.label}
+                  </Link>
+                  <Link href="/account/privacy" className={LINK}>
+                    {copy.privacyRequests}
+                  </Link>
+                </>
               ) : (
                 <>
                   <Link href="/login" className={LINK}>
@@ -92,6 +97,17 @@ export function SiteFooter({
                   </Link>
                 </>
               )}
+            </FooterColumn>
+            <FooterColumn title={copy.footerLegal}>
+              <Link href="/privacy" className={LINK}>
+                {copy.privacyNotice}
+              </Link>
+              <Link href="/terms" className={LINK}>
+                {copy.termsOfUse}
+              </Link>
+              <Link href="/cookies" className={LINK}>
+                {copy.cookieNotice}
+              </Link>
             </FooterColumn>
           </nav>
 

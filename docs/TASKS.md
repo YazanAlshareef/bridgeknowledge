@@ -32,6 +32,23 @@ Only a person can do these, and several block launch.
 - [ ] **Choose a transactional email provider.** Needed for notifications,
       password reset and email verification. It processes personal data, so
       it falls under the same transfer analysis.
+- [ ] **Business details for the legal pages** (skipped on request, 2026-10-10,
+      to be done later): the legal or trading name, registered address, a
+      contact email, and the governing law. The privacy notice, terms and
+      cookie notice (`/privacy`, `/terms`, `/cookies`) are written without them
+      and are incomplete until they are added to
+      `src/components/legal/legal-copy.ts`. **Launch blocker.**
+- [ ] **A legal read of the privacy notice and terms.** They were drafted from
+      what the code does, in plain language. They are not legal advice. Also
+      decide how long each kind of record is kept (there is no retention
+      schedule yet) and what an administrator may erase when a school already
+      holds an application.
+- [ ] **Apply the least-privilege database role to production**
+      (`scripts/sql/app-role.sql`, steps in `docs/DATABASE.md`), then point
+      `DATABASE_URL` at it and keep the owner in `DATABASE_URL_UNPOOLED`.
+- [ ] **Answer privacy requests.** Until a fulfilment tool exists, an
+      administrator reads `GET /api/v1/admin/data-requests`, does the work by
+      hand, and answers with `POST /api/v1/admin/data-requests/<id>`.
 - [x] **Write the visual direction** (`bridge-design` skill, section 7).
       Done: "Ink & Paper", D-0030 (2026-09-30).
 - [ ] **Real school content**: photographs with permission, verified
@@ -269,31 +286,37 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
 
 ## Security hardening, before real users
 
-- [ ] Content-Security-Policy with a per-request nonce (baseline headers are
-      in `next.config.ts`; CSP is not)
-- [ ] HSTS at the edge
-- [ ] Row-level security (D-0008), or a documented decision not to
-- [ ] Least-privilege database role for the application
-- [ ] Structured logging with a redaction policy
-- [ ] Privacy notice, consent capture, retention schedule
-- [ ] Data export and erasure (PDPL)
+- [x] Content-Security-Policy with a per-request nonce (`src/proxy.ts`, D-0037)
+- [x] HSTS (`next.config.ts`; add `preload` only once the domain is final)
+- [x] Row-level security: a documented decision not to, for now (D-0036)
+- [x] Least-privilege database role: script and docs written; applying it to
+      production is on the owner's list above
+- [x] Structured logging with a redaction policy (`security-log.ts`); shipping
+      and alerting are not built
+- [x] Privacy notice, terms, cookie notice, consent capture. Retention
+      schedule: not written.
+- [ ] Data export and erasure (PDPL): requests are recorded and answered
+      (D-0039); a tool that does the erasing and the export is not built
+- [ ] A change-password form, and password reset once there is an email
+      provider. Both must end every other session (`signOutEverywhere`).
+- [ ] Native Arabic read of the legal pages, the Privacy requests page and the
+      registration consent strings (`legal-copy.ts`, `privacy-copy.ts`,
+      `auth-copy.ts`: `agree*`, `termsRequired`, `childNote`)
 - [ ] A security test pass: privilege escalation and direct object
       references across every `/api/v1` route
 
 Deferred from the fifth and sixth reviews (2026-09-29); every Critical and
 Important finding was fixed (D-0027 to D-0029):
 
-- [ ] Sign-in lockout: the limit is per email, so anyone who knows an
-      email can lock its owner out for 10 minutes at a time. Key it on
-      email and client address together.
+- [x] Sign-in lockout: now keyed on email and client address together, with a
+      looser per-email hourly ceiling (2026-10-10)
 - [ ] Self-hosting only: `X-Forwarded-For` is trusted as sent, which
       bypasses the per-address registration limit. On Vercel the platform
       sets it. Trust it only behind a known proxy.
 - [ ] Mark-as-read stamps "now", so a message arriving between render and
       mark is counted read unseen. Mark read up to the newest message
       shown.
-- [ ] `/api/v1/health` shows migration counts and latency publicly. Keep
-      only `status` public once the site is set up.
+- [x] `/api/v1/health` shows status words only in public (2026-10-10)
 - [ ] School search matches the English name only; typing a school's
       Arabic name finds nothing.
 - [ ] The school sees an agent's messages on the applicant side under the

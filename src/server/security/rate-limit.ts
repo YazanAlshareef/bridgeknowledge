@@ -13,10 +13,27 @@ export interface RateLimit {
   message: string;
 }
 
-/** Sign-in failures per email. Reset on a successful sign-in. */
+/**
+ * Sign-in attempts per email AND client address together. Reset on a
+ * successful sign-in.
+ *
+ * Keyed on the pair so that someone who only knows an email address cannot
+ * lock its owner out: their attempts fill their own bucket, not the owner's.
+ */
 export const SIGN_IN_LIMIT: RateLimit = {
   limit: 8,
   windowMs: 10 * 60 * 1000,
+  message: "Too many sign-in attempts. Try again later.",
+};
+
+/**
+ * Sign-in attempts per email from every address combined, the ceiling that
+ * still stops a guesser who spreads attempts across many addresses. Set well
+ * above what one person can do, so it is a backstop and not a lock-out tool.
+ */
+export const SIGN_IN_CEILING: RateLimit = {
+  limit: 100,
+  windowMs: 60 * 60 * 1000,
   message: "Too many sign-in attempts. Try again later.",
 };
 

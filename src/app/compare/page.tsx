@@ -13,9 +13,13 @@ import { TextLink } from "@/components/ui/text-link";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
 import { ShortlistService } from "@/server/services/shortlist.service";
+import { NO_INDEX } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: COMPARE_COPY[await currentLocale()].title };
+  return {
+    title: COMPARE_COPY[await currentLocale()].title,
+    robots: NO_INDEX,
+  };
 }
 export const dynamic = "force-dynamic";
 

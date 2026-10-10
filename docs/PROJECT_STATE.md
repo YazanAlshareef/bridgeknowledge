@@ -1,7 +1,8 @@
 # Project state
 
-**Updated:** 2026-10-07 by Claude Code, against `main` at `7084d82` (W9 merged)
-plus the W10 branch `claude/w10-qa-docs`.
+**Updated:** 2026-10-10 by Claude Code, on `claude/lucid-pascal-j9leqv` (from
+`main` at `e0005ad`): the security, launch and compliance pass (D-0036 to
+D-0039).
 **Stage:** Working product for the core loop: find a school, save and
 compare, apply with a live quote, message the school, track the journey. The
 redesign ("Ink & Paper", D-0030 to D-0035, waves W0 to W10) is complete. Not yet
@@ -49,7 +50,9 @@ there was never a competing architecture.
 | `/dashboard`                           | One next step, applications, saved schools, family and agency links. A school account is redirected to `/school`.                                                                                               |
 | `/school`                              | School's applications grouped by status; claim state for a pending account.                                                                                                                                     |
 | `/applications/[id]`                   | Stored quote, nine-stage journey rail, status actions behind a confirm dialog, message thread.                                                                                                                  |
-| `/login`, `/register`                  | Field errors beside their fields; `?next=` returns the visitor to where they were, with their choices.                                                                                                          |
+| `/login`, `/register`                  | Field errors beside their fields; `?next=` returns the visitor to where they were, with their choices. Registration needs the agree-to-terms box and carries a honeypot field.                                  |
+| `/privacy`, `/terms`, `/cookies`       | The privacy notice, terms of use and cookie notice, English and Arabic (D-0039). Written from the code; no business details yet.                                                                                |
+| `/account/privacy`                     | Signed-in: ask for a copy of your data or its deletion, and read the answer. `noindex`.                                                                                                                         |
 | `/admin/claims`                        | Administrators only: pending school claims, each decision confirmed in a dialog.                                                                                                                                |
 | `/dev/design-system`                   | Every primitive, in both languages. Answers 404 when `VERCEL_ENV` is `production`; `noindex` elsewhere.                                                                                                         |
 | `not-found`, `error`, `global-error`   | Designed 404 and failure pages, English and Arabic together on a failure (the layout may be what failed).                                                                                                       |
@@ -65,34 +68,36 @@ Arabic site.
 
 Every capability a page has is also here, so a mobile app can use it.
 
-| Route                                        | Methods             |
-| -------------------------------------------- | ------------------- |
-| `health`                                     | GET                 |
-| `auth/register`, `auth/login`, `auth/logout` | POST                |
-| `auth/token` (native apps, D-0024)           | POST                |
-| `auth/logout-all`                            | POST                |
-| `auth/me`                                    | GET                 |
-| `schools`, `schools/[slug]`                  | GET                 |
-| `schools/[slug]/courses/[courseSlug]`        | GET                 |
-| `destinations`                               | GET                 |
-| `shortlist`                                  | GET, POST           |
-| `shortlist/[id]`                             | DELETE              |
-| `shortlist/compare`                          | GET                 |
-| `applications`                               | GET, POST           |
-| `applications/unread`                        | GET                 |
-| `applications/[id]`                          | GET                 |
-| `applications/[id]/transition`               | POST                |
-| `applications/[id]/journey/[stage]`          | POST                |
-| `applications/[id]/messages`                 | GET, POST           |
-| `applications/[id]/messages/read`            | POST                |
-| `school-claims`                              | GET                 |
-| `admin/school-claims`                        | GET                 |
-| `admin/school-claims/[id]`                   | POST                |
-| `guardianships`                              | GET, POST           |
-| `guardianships/[id]`                         | POST                |
-| `agent-links` (D-0026)                       | GET, POST           |
-| `agent-links/[id]`                           | POST                |
-| `preferences/locale`                         | POST (JSON or form) |
+| Route                                             | Methods             |
+| ------------------------------------------------- | ------------------- |
+| `health`                                          | GET                 |
+| `auth/register`, `auth/login`, `auth/logout`      | POST                |
+| `auth/token` (native apps, D-0024)                | POST                |
+| `auth/logout-all`                                 | POST                |
+| `auth/me`                                         | GET                 |
+| `schools`, `schools/[slug]`                       | GET                 |
+| `schools/[slug]/courses/[courseSlug]`             | GET                 |
+| `destinations`                                    | GET                 |
+| `shortlist`                                       | GET, POST           |
+| `shortlist/[id]`                                  | DELETE              |
+| `shortlist/compare`                               | GET                 |
+| `applications`                                    | GET, POST           |
+| `applications/unread`                             | GET                 |
+| `applications/[id]`                               | GET                 |
+| `applications/[id]/transition`                    | POST                |
+| `applications/[id]/journey/[stage]`               | POST                |
+| `applications/[id]/messages`                      | GET, POST           |
+| `applications/[id]/messages/read`                 | POST                |
+| `school-claims`                                   | GET                 |
+| `admin/school-claims`                             | GET                 |
+| `admin/school-claims/[id]`                        | POST                |
+| `guardianships`                                   | GET, POST           |
+| `guardianships/[id]`                              | POST                |
+| `agent-links` (D-0026)                            | GET, POST           |
+| `agent-links/[id]`                                | POST                |
+| `preferences/locale`                              | POST (JSON or form) |
+| `account/data-requests` (D-0039)                  | GET, POST           |
+| `admin/data-requests`, `admin/data-requests/[id]` | GET, POST           |
 
 Errors are `{ error: { code, message } }`, with the status chosen in one
 place, `src/server/http/responses.ts`. Request bodies are read with
@@ -116,7 +121,9 @@ route (D-0024); it is the same revocable session underneath.
 | `GuardianshipService` | Parent-student links, accepted by the student (D-0023).                                                                                           |
 | `AgentLinksService`   | Agent-student links, accepted by the student; revoking removes the agent from applications (D-0026).                                              |
 | `PreferencesService`  | Locale choice, mirrored to the user's account.                                                                                                    |
-| `HealthService`       | Database configured, reachable, and fully migrated.                                                                                               |
+| `HealthService`       | Database configured, reachable, and fully migrated. Public output is status words only.                                                           |
+| `DataRequestsService` | Copy and deletion requests about one's own data; administrators list and answer them (D-0039).                                                    |
+| `SitemapService`      | The listable schools and their published courses, for `sitemap.xml`.                                                                              |
 
 Authorisation lives in `src/server/auth/`. `canAccessApplication` is the one
 rule for who may read, update or move an application, and messaging uses it
@@ -136,7 +143,7 @@ pair keeps the older behaviour. Details: `docs/ARCHITECTURE.md`.
 
 ## Tests
 
-W10 run: **1331 unit (48 files), 370 integration (25 files), 419 end-to-end**, all green; `format`, lint, typecheck and build clean.
+W10 run: **1331 unit (48 files), 370 integration (25 files), 419 end-to-end**, all green; `format`, lint, typecheck and build clean. The 2026-10-10 pass adds unit, integration and end-to-end tests (counts are in `docs/AI_HANDOFF.md`).
 
 - `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
   touches no database.
@@ -168,10 +175,19 @@ Honest gaps a new developer should know before promising anything:
 - **No admin screens** for moderation of listings or accounts.
 - **School claims need an administrator** (D-0022). Someone must work the
   queue at `/admin/claims`; nothing checks claims automatically yet.
-- **Rate limiting** covers sign-in, registration and messaging, shared in
-  Postgres (D-0021). Public reads are not limited.
-- **Row-level security** is planned, not implemented (D-0008). All access
-  control is in the service layer.
+- **Rate limiting** covers sign-in (per email and address), registration,
+  messaging and privacy requests, shared in Postgres (D-0021). Public reads are
+  not limited.
+- **Row-level security** is deferred on purpose (D-0036). All access control is
+  in the service layer; the runtime database role is meant to be least-privilege
+  (`scripts/sql/app-role.sql`), which the owner applies in production.
+- **Request guards** (D-0037): `src/proxy.ts` sets a nonce CSP on pages and
+  refuses cross-site writes to `/api/*`; HSTS is in `next.config.ts`; JSON
+  bodies are capped at 64 KiB.
+- **No email.** No verification, no password reset, no change-password form, no
+  notifications; they wait for a provider (`docs/TASKS.md`).
+- **The legal pages are incomplete** until the business details are added, and
+  have had no legal review. Privacy requests are answered by hand.
 - **Arabic** covers every page. Content the schools write (names, descriptions) and notes stored on an application stay in the language they were written in.
 - **Photos.** There is no real school imagery. A school or destination with no
   photograph shows a generated, labelled "city card" ("Illustration" on its
