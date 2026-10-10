@@ -12,6 +12,13 @@ import {
   AI_WAITING_ON,
 } from "@/server/domain/ai-agents";
 import {
+  KNOWLEDGE_AUDIENCES,
+  KNOWLEDGE_KINDS,
+  KNOWLEDGE_ORIGINS,
+  KNOWLEDGE_STATUSES,
+  SUPPORT_CASE_STATUSES,
+} from "@/server/domain/knowledge";
+import {
   ACCOMMODATION_TYPES,
   APPLICATION_STATUSES,
   CEFR_LEVELS,
@@ -98,4 +105,23 @@ export const aiApprovalStatusEnum = pgEnum(
 export const aiIntegrationCheckOutcomeEnum = pgEnum(
   "ai_integration_check_outcome",
   AI_INTEGRATION_CHECK_OUTCOMES,
+);
+
+/** Knowledge base and support cases (D-0038). */
+export const knowledgeKindEnum = pgEnum("knowledge_kind", KNOWLEDGE_KINDS);
+export const knowledgeStatusEnum = pgEnum(
+  "knowledge_status",
+  KNOWLEDGE_STATUSES,
+);
+export const knowledgeOriginEnum = pgEnum(
+  "knowledge_origin",
+  KNOWLEDGE_ORIGINS,
+);
+export const knowledgeAudienceEnum = pgEnum(
+  "knowledge_audience",
+  KNOWLEDGE_AUDIENCES,
+);
+export const supportCaseStatusEnum = pgEnum(
+  "support_case_status",
+  SUPPORT_CASE_STATUSES,
 );
