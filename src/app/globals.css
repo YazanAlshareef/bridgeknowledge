@@ -702,3 +702,19 @@ html.bk-vt-results::view-transition-new(root) {
     translate: calc(var(--bk-flip) * 3px) 0;
   }
 }
+
+/*
+ * Without JavaScript the filters cannot open from their button, so the full
+ * panel is shown on the page instead. This was a <noscript><style> block, which
+ * the site's Content-Security-Policy (src/proxy.ts) refuses: an inline style
+ * needs a nonce. `scripting: none` is true exactly when scripts cannot run.
+ */
+@media (scripting: none) {
+  .bk-filters-desktop {
+    display: block !important;
+  }
+
+  .bk-filters-mobile {
+    display: none !important;
+  }
+}

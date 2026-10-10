@@ -104,7 +104,7 @@ test.describe("registration consent", () => {
       role: "student",
       firstName: "Bot",
       lastName: "Filler",
-      companyWebsite: "https://spam.example",
+      bkTrap: "https://spam.example",
     });
     expect(response.status).toBe(422);
   });

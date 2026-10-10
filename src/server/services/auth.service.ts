@@ -41,7 +41,6 @@ import {
   clearAttempts,
   clearAttemptsWithPrefix,
   consumeAttempt,
-  SIGN_IN_CEILING,
   SIGN_IN_LIMIT,
 } from "@/server/security/rate-limit";
 import { logSecurityEvent } from "@/server/security/security-log";
@@ -91,7 +90,7 @@ const registerSchema = z
      * fills; a script that fills every field does. Any value at all means the
      * request did not come from a person at the form, and it is refused.
      */
-    companyWebsite: z.string().max(500).optional(),
+    bkTrap: z.string().max(500).optional(),
     /**
      * The person agreed to the terms and privacy notice. The web form
      * requires it; the field is optional here so the API stays usable by a
@@ -135,15 +134,19 @@ export interface SignedInSession {
 
 /**
  * Sign-in attempts are limited in Postgres (`src/server/security/rate-limit.ts`),
- * so the limit holds across every instance and survives a deploy. The main
- * bucket is the lowercased email plus the client address, so a stranger cannot
- * lock an owner out of their own account; with no usable address (a local
- * run) it is the email alone. A second, looser bucket per email catches a
- * guesser who rotates addresses.
+ * so the limit holds across every instance and survives a deploy. The bucket is
+ * the lowercased email plus the client address, so a stranger cannot lock an
+ * owner out of their own account; with no usable address (a local run) it is the
+ * email alone.
+ *
+ * There is deliberately NO limit per email across all addresses. Any such limit
+ * is a lock-out tool: a stranger who knows an email and a few addresses can keep
+ * its owner out for good (found in review). A guesser who rotates addresses is
+ * slowed by the cost of every scrypt check instead; the step beyond that is a
+ * notice to the owner, which needs email (`docs/TASKS.md`).
  */
 const signInKey = (email: string, clientIp: string | null | undefined) =>
   clientIp ? `signin:${email}|${clientIp}` : `signin:${email}`;
-const signInCeilingKey = (email: string) => `signin:ceiling:${email}`;
 
 export interface SignInContext {
   userAgent?: string;
@@ -168,10 +171,15 @@ export class AuthService {
     const parsed = this.parse(registerSchema, params);
     const email = parsed.email.toLowerCase();
 
-    if (parsed.companyWebsite && parsed.companyWebsite.trim() !== "") {
+    if (parsed.bkTrap && parsed.bkTrap.trim() !== "") {
       logSecurityEvent("registration_bot_rejected");
-      // Deliberately vague: it should not say which field gave it away.
-      throw validationFailed("The account could not be created.");
+      // Vague about the cause (it should not say which field gave it away) but
+      // actionable: a person whose browser filled the field for them needs to
+      // know a reload will fix it. `reason` lets the form say it in the page's
+      // language.
+      throw validationFailed("Reload the page and try again.", {
+        reason: "bot_check",
+      });
     }
 
     const existing = await db()
@@ -233,7 +241,6 @@ export class AuthService {
 
     try {
       await consumeAttempt(signInKey(email, clientIp), SIGN_IN_LIMIT);
-      await consumeAttempt(signInCeilingKey(email), SIGN_IN_CEILING);
     } catch (caught) {
       logSecurityEvent("sign_in_rate_limited", { clientIp });
       throw caught;

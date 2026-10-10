@@ -152,6 +152,7 @@ async function makeAccount(
   await setup.getByLabel("Last name").fill("Student");
   await setup.getByLabel("Email").fill(email);
   await setup.getByLabel("Password").fill("a long enough password");
+  await setup.getByRole("checkbox").check();
   await setup.getByRole("button", { name: "Create account" }).click();
   await setup.waitForURL(/\/dashboard/);
   await setup.context().close();

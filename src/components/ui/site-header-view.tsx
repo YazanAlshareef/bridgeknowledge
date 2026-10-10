@@ -39,11 +39,11 @@ export interface SiteHeaderViewProps {
 
 /** A top-level link in the desktop bar. 44px tall on touch, as the menus are. */
 const NAV_LINK =
-  "text-ink hover:bg-surface-sunken rounded-control ease-standard inline-flex min-h-11 items-center px-3 text-sm font-medium transition-[color,background-color] duration-120";
+  "text-ink hover:bg-surface-sunken rounded-control inline-flex min-h-11 items-center px-3 text-sm font-medium";
 
 /** A full-width row in the phone menu. 48px: a thumb, not a cursor. */
 const ROW =
-  "text-ink hover:bg-surface-sunken rounded-control ease-standard flex min-h-12 items-center justify-between gap-3 px-3 text-base font-medium transition-[color,background-color] duration-120";
+  "text-ink hover:bg-surface-sunken rounded-control flex min-h-12 items-center justify-between gap-3 px-3 text-base font-medium";
 
 /** A link inside a desktop menu panel that is not a plain row. */
 const PANEL_LINK =
@@ -131,7 +131,7 @@ export function SiteHeaderView({
                       <li key={country.code}>
                         <Link
                           href={`/schools?country=${country.code}`}
-                          className="text-ink hover:text-accent ease-standard flex min-h-8 items-baseline justify-between gap-3 font-semibold transition-[color,background-color] duration-120 pointer-coarse:min-h-11 pointer-coarse:items-center"
+                          className="text-ink hover:text-accent flex min-h-8 items-baseline justify-between gap-3 font-semibold pointer-coarse:min-h-11 pointer-coarse:items-center"
                         >
                           <span>
                             {localName(isAr, country.nameEn, country.nameAr)}
@@ -205,7 +205,7 @@ export function SiteHeaderView({
             <Link
               href="/compare"
               aria-label={copy.savedAria(saved)}
-              className="text-ink hover:bg-surface-sunken rounded-control ease-standard inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2.5 text-sm font-medium transition-[color,background-color] duration-120"
+              className="text-ink hover:bg-surface-sunken rounded-control inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2.5 text-sm font-medium"
             >
               <span className="relative inline-flex">
                 <Icon name="heart" />

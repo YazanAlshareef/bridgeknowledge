@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import { digest, securityEventLine } from "@/server/security/security-log";
@@ -37,6 +39,11 @@ describe("security event line", () => {
   it("omits what it was not given", () => {
     const bare = JSON.parse(securityEventLine("registration_bot_rejected"));
     expect(Object.keys(bare).sort()).toEqual(["at", "event", "type"]);
+  });
+
+  it("is keyed: it is not the plain SHA-256 an attacker could precompute", () => {
+    const plain = createHash("sha256").update(ip).digest("hex").slice(0, 12);
+    expect(digest(ip)).not.toBe(plain);
   });
 
   it("gives the same digest for the same input and a different one otherwise", () => {

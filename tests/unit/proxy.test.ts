@@ -45,6 +45,40 @@ describe("cross-site writes to the API", () => {
     expect(response.status).toBe(200);
   });
 
+  it("allows a wrapper app's token-only write even though it sends an Origin", () => {
+    const response = proxy(
+      api("POST", {
+        authorization: "Bearer abc",
+        origin: "capacitor://localhost",
+      }),
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("does not let a bearer header excuse a request that carries a cookie", () => {
+    const response = proxy(
+      api("POST", {
+        authorization: "Bearer abc",
+        cookie: "bk_session=x",
+        origin: "https://evil.test",
+      }),
+    );
+    expect(response.status).toBe(403);
+  });
+
+  it("is not switched off for the API by prefetch headers", () => {
+    const prefetchHeaders: Record<string, string>[] = [
+      { "next-router-prefetch": "1" },
+      { purpose: "prefetch" },
+    ];
+    for (const header of prefetchHeaders) {
+      const response = proxy(
+        api("POST", { origin: "https://evil.test", ...header }),
+      );
+      expect(response.status).toBe(403);
+    }
+  });
+
   it("never blocks a read", () => {
     const response = proxy(api("GET", { origin: "https://evil.test" }));
     expect(response.status).toBe(200);
@@ -76,6 +110,15 @@ describe("Content-Security-Policy", () => {
         r.headers.get("content-security-policy") ?? "",
       )?.[1];
     expect(nonce(page())).not.toBe(nonce(page()));
+  });
+
+  it("leaves a prefetch without a policy of its own", () => {
+    const prefetch = proxy(
+      new NextRequest("https://bridge.test/schools", {
+        headers: { host: "bridge.test", "next-router-prefetch": "1" },
+      }),
+    );
+    expect(prefetch.headers.get("content-security-policy")).toBeNull();
   });
 
   it("does not put a page policy on API responses", () => {

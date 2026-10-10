@@ -35,7 +35,7 @@ export default async function PrivacyRequestsPage() {
   const date = (value: Date) =>
     new Intl.DateTimeFormat(
       locale === "ar" ? "ar-u-nu-latn-ca-gregory" : "en-GB",
-      { dateStyle: "medium", timeZone: "UTC" },
+      { dateStyle: "long", timeZone: "UTC" },
     ).format(value);
   const hasOpen = (type: "export" | "deletion") =>
     mine.some((r) => r.type === type && r.status === "open");
@@ -99,19 +99,23 @@ export default async function PrivacyRequestsPage() {
                   <p className="text-ink font-medium">
                     {copy.type[request.type]}
                     <span className="text-ink-muted font-normal">
-                      {" · "}
+                      <span aria-hidden="true">{" · "}</span>
                       {copy.status[request.status]}
                     </span>
                   </p>
                   <p className="text-ink-muted mt-1 text-sm tabular-nums">
                     {copy.sent(date(request.createdAt))}
-                    {request.resolvedAt &&
-                      ` · ${copy.answered(date(request.resolvedAt))}`}
+                    {request.resolvedAt && (
+                      <>
+                        <span aria-hidden="true">{" · "}</span>
+                        {copy.answered(date(request.resolvedAt))}
+                      </>
+                    )}
                   </p>
                   {request.resolutionNote && (
                     <p className="text-ink mt-2 max-w-xl text-base leading-relaxed">
                       <span className="font-medium">{copy.ourAnswer}: </span>
-                      {request.resolutionNote}
+                      <bdi>{request.resolutionNote}</bdi>
                     </p>
                   )}
                 </li>

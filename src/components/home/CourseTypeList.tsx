@@ -47,7 +47,7 @@ export function CourseTypeList({
             <li key={type} className="border-line border-b">
               <Link
                 href={`/schools?courseType=${type}`}
-                className="group ease-standard flex items-center justify-between gap-6 py-5 transition-colors duration-120"
+                className="group flex items-center justify-between gap-6 py-5"
               >
                 <span className="min-w-0">
                   <span className="text-h3 text-ink group-hover:text-accent block font-semibold rtl:tracking-normal">

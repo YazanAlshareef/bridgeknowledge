@@ -329,22 +329,23 @@ describe("SiteHeaderView", () => {
   });
 });
 
-describe("the header, menus and footer do not fade their focus ring in", () => {
-  // `transition-colors` includes `outline-color`, so on focus the ring
-  // animates from currentColor to its colour instead of appearing at once.
+describe("the header, menus and footer change colour at once", () => {
+  // No hover fades anywhere (D-0038). A colour transition also includes
+  // `outline-color`, so on focus the ring would animate from currentColor to
+  // its colour instead of appearing at once.
   for (const file of [
     "site-header-view.tsx",
     "mobile-nav.tsx",
     "menu.tsx",
     "site-footer.tsx",
   ]) {
-    it(`${file} transitions colour and background only`, () => {
+    it(`${file} has no colour transition`, () => {
       const source = readFileSync(
         join(process.cwd(), "src/components/ui", file),
         "utf8",
       );
       expect(source).not.toMatch(/\btransition-colors\b/);
-      expect(source).toContain("transition-[color,background-color]");
+      expect(source).not.toMatch(/transition-\[(color|background-color)/);
     });
   }
 });

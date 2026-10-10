@@ -58,7 +58,7 @@ export function SavedSchools({
               <li key={entry.id}>
                 <Link
                   href={`/schools/${entry.school.slug}`}
-                  className="border-line bg-surface hover:border-line-strong rounded-card ease-standard block min-w-0 border p-4 transition-colors duration-200"
+                  className="border-line bg-surface hover:border-line-strong rounded-card block min-w-0 border p-4"
                 >
                   <span className="text-ink block font-medium wrap-anywhere">
                     <bdi>{entry.school.name}</bdi>

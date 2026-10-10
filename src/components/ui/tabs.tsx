@@ -65,7 +65,7 @@ export function AnchorTabs({
             <li key={item.id} className="shrink-0">
               <a
                 href={`#${item.id}`}
-                className="text-ink-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink ease-standard inline-flex h-11 items-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-120"
+                className="text-ink-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink inline-flex h-11 items-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap"
               >
                 {item.label}
               </a>

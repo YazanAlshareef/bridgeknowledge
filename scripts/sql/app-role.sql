@@ -10,7 +10,10 @@
 -- to run again: it only adds grants.
 --
 -- HOW (psql, as the owner; the password is a value you choose and keep in the
--- host's secret manager, never in the repository):
+-- host's secret manager, never in the repository). Note that `-v` puts the
+-- password on the command line, where other users of the machine can see it and
+-- shell history keeps it: run this from a machine you alone use, or start psql
+-- without `-v app_password` and `\set app_password '...'` at its prompt.
 --
 --   psql "$OWNER_DATABASE_URL" \
 --     -v app_role=bridgeknowledge_app \
@@ -46,6 +49,13 @@ SELECT format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA publ
 SELECT format('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO %I', :'app_role')
 \gexec
 
+-- The audit trails are append-only for the application. If the site were
+-- compromised it could add history but not rewrite it.
+SELECT format('REVOKE UPDATE, DELETE ON application_status_events, document_access_log FROM %I', :'app_role')
+WHERE to_regclass('public.application_status_events') IS NOT NULL
+  AND to_regclass('public.document_access_log') IS NOT NULL
+\gexec
+
 -- Tables a later migration creates are covered too, because the owner creates
 -- them. Without this, every new table would need this script run again.
 SELECT format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', :'app_role')
@@ -61,7 +71,8 @@ SELECT format('GRANT SELECT ON drizzle.__drizzle_migrations TO %I', :'app_role')
 WHERE to_regclass('drizzle.__drizzle_migrations') IS NOT NULL
 \gexec
 
--- No role can create objects in public by default on Postgres 15 and later.
--- Say so explicitly, so an older default can never widen it.
+-- Postgres 15 and later (this project requires it, D-0010) does not let
+-- ordinary roles create objects in public. This revokes any direct grant to the
+-- role; on an older server a grant to PUBLIC would also need revoking.
 SELECT format('REVOKE CREATE ON SCHEMA public FROM %I', :'app_role')
 \gexec

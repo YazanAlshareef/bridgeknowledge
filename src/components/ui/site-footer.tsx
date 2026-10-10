@@ -12,7 +12,7 @@ import { accountLink } from "./site-nav";
 
 /** A footer link: quiet on the band, lit on hover, a 44px target on touch. */
 const LINK =
-  "text-band-ink hover:text-band-accent ease-standard inline-flex min-h-8 items-center text-sm transition-[color,background-color] duration-120 pointer-coarse:min-h-11";
+  "text-band-ink hover:text-band-accent inline-flex min-h-8 items-center text-sm pointer-coarse:min-h-11";
 
 /**
  * Global closing chrome, on every page: an ink band.

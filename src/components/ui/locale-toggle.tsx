@@ -61,7 +61,7 @@ export function LocaleToggle({
           (onBand
             ? "border-band-line text-band-ink hover:bg-band-line"
             : "border-line-strong text-ink hover:bg-surface-sunken") +
-          " rounded-control ease-standard inline-flex min-h-11 items-center border px-3 text-sm font-medium transition-colors duration-120"
+          " rounded-control inline-flex min-h-11 items-center border px-3 text-sm font-medium"
         }
       >
         {copy.switchLanguage}

@@ -1,4 +1,6 @@
-import { createHash } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
+
+import { securityLogKey } from "@/lib/env";
 
 /**
  * Security event log.
@@ -11,7 +13,8 @@ import { createHash } from "node:crypto";
  * auditability"): a password, a token, a session id, an email address, a
  * name, or a full IP address. That is enforced by the shape of the API, not
  * by care: the only free-form values are an event name and a reason from a
- * fixed list, and the only identifiers are SHA-256 digests, cut short.
+ * fixed list, and the only identifiers are keyed digests (HMAC-SHA-256), cut
+ * short. Unkeyed, an IPv4 digest could be reversed by trying every address.
  */
 
 export type SecurityEvent =
@@ -32,9 +35,22 @@ export interface SecurityEventFields {
   reason?: string;
 }
 
-/** Twelve hex characters: enough to tell two actors apart in a log. */
+/**
+ * Used when `SECURITY_LOG_KEY` is not set: unguessable, and gone when the
+ * process ends. Without a key of this kind a digest of an IPv4 address can be
+ * reversed by trying every address (found in review: 65,536 in 51 ms).
+ */
+const PROCESS_KEY = randomBytes(32);
+
+/**
+ * Twelve hex characters of an HMAC-SHA-256: enough to tell two actors apart in
+ * a log, and not enough, without the key, to recover who they were.
+ */
 export function digest(value: string): string {
-  return createHash("sha256").update(value).digest("hex").slice(0, 12);
+  return createHmac("sha256", securityLogKey() ?? PROCESS_KEY)
+    .update(value)
+    .digest("hex")
+    .slice(0, 12);
 }
 
 export function securityEventLine(

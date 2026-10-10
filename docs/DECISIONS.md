@@ -64,9 +64,13 @@ present, and are removed:
 1. **`Reveal` (fade-and-rise as a section scrolls into view) is deleted**, with
    its `.bk-reveal` CSS and its two uses (How it works, Why). Content is
    simply there.
-2. **Buttons no longer fade on hover.** `Button`, `IconButton` and the save
-   heart transition `scale` only (the press, 97%); the hover colour changes at
-   once. Navigation links and menu rows keep their 120 ms colour change.
+2. **Nothing fades on hover.** `Button`, `IconButton` and the save heart
+   transition `scale` only (the press, 97%); every hover colour or border
+   change, in the header, menus, footer, tabs, chips, pagination and cards,
+   happens at once. (An independent review found the first pass had removed it
+   from buttons only, which left the nav fading while the buttons snapped.)
+   Form fields and selected-state controls keep their short colour change:
+   those are focus and selection, not hover.
 3. **The sticky header and the section tab strip are solid paper**, not
    translucent with `backdrop-blur`.
 4. **No em dash in text a visitor reads** (five strings changed). Code
@@ -148,7 +152,15 @@ Access control has one layer. The authorisation reviewer's checklist
 4. HSTS (`max-age` two years, `includeSubDomains`, no `preload`) is a static
    header in `next.config.ts`. `preload` is a one-way listing for the owner to
    choose once the domain is final.
-5. JSON request bodies are capped at 64 KiB (`readJsonBody`, 413 beyond).
+5. JSON request bodies, and the one form post (the language switch), are
+   capped at 64 KiB (`readCappedText`, 413 beyond).
+6. The Origin check is unconditional for API writes: it lives in `proxy()`, not
+   in the matcher, because a matcher exemption for prefetch requests (the
+   `next-router-prefetch` and `purpose` headers) also switched the check off for
+   the API (found in review). A write that carries a bearer token and **no
+   cookie** is let through whatever its Origin, so an app wrapper (Capacitor,
+   Ionic) can call the API; a browser never attaches an Authorization header
+   by itself.
 
 ### Cost
 

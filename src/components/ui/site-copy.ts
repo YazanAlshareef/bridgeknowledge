@@ -132,7 +132,7 @@ export const SITE_COPY = {
     savedSchools: "المعاهد المحفوظة",
     footerAccount: "الحساب",
     footerLanguage: "اللغة",
-    footerLegal: "قانوني",
+    footerLegal: "معلومات قانونية",
     privacyNotice: "إشعار الخصوصية",
     termsOfUse: "شروط الاستخدام",
     cookieNotice: "إشعار الكوكيز",

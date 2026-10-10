@@ -48,7 +48,7 @@ export function ApplicationCard({
     <Link
       href={href}
       className={cn(
-        "border-line bg-surface hover:border-line-strong rounded-card ease-standard flex h-full min-w-0 flex-col border p-5 transition-colors duration-200",
+        "border-line bg-surface hover:border-line-strong rounded-card flex h-full min-w-0 flex-col border p-5",
         className,
       )}
     >

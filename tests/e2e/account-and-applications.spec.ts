@@ -151,6 +151,7 @@ test.describe("the account's language", () => {
     await page.getByLabel("اسم العائلة").fill("Test");
     await page.getByLabel("البريد الإلكتروني").fill(email);
     await page.getByLabel("كلمة المرور").fill("a long enough password");
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "أنشئ الحساب" }).click();
     await page.waitForURL(/\/dashboard/);
 

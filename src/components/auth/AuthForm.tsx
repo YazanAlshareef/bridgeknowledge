@@ -108,7 +108,7 @@ export function AuthForm({
       password: String(form.get("password") ?? ""),
       role: String(form.get("role") ?? "student"),
       schoolId: String(form.get("schoolId") ?? ""),
-      companyWebsite: String(form.get("companyWebsite") ?? ""),
+      bkTrap: String(form.get("bkTrap") ?? ""),
       acceptTerms: form.get("acceptTerms") === "on",
     };
 
@@ -130,9 +130,7 @@ export function AuthForm({
           ...(role === "school" ? { schoolId: values.schoolId } : {}),
           acceptTerms: true,
           // Empty for a person; see the honeypot field below.
-          ...(values.companyWebsite !== ""
-            ? { companyWebsite: values.companyWebsite }
-            : {}),
+          ...(values.bkTrap !== "" ? { bkTrap: values.bkTrap } : {}),
         }
       : { email: values.email, password: values.password };
 
@@ -151,9 +149,11 @@ export function AuthForm({
         // The server's messages are English. The common ones are translated
         // by code; anything else falls back to the server's own wording.
         setError(
-          copy.errorByCode[payload?.error?.code] ??
-            payload?.error?.message ??
-            copy.genericError,
+          payload?.error?.details?.reason === "bot_check"
+            ? copy.botCheck
+            : (copy.errorByCode[payload?.error?.code] ??
+                payload?.error?.message ??
+                copy.genericError),
         );
         // A duplicate email is about one field; say so there too.
         if (isRegister && payload?.error?.code === "conflict") {
@@ -206,7 +206,7 @@ export function AuthForm({
         >
           <input
             type="text"
-            name="companyWebsite"
+            name="bkTrap"
             tabIndex={-1}
             autoComplete="off"
             defaultValue=""
@@ -299,12 +299,7 @@ export function AuthForm({
 
       {isRegister && (
         <div>
-          <label
-            className={cn(
-              CHOICE_ROW_CLASS,
-              fieldErrors.terms && "border-danger",
-            )}
-          >
+          <label className={CHOICE_ROW_CLASS}>
             <input
               id={FIELD_ID.terms}
               type="checkbox"

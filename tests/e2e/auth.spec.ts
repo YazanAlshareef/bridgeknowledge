@@ -216,6 +216,7 @@ test.describe("sign-up errors, field by field", () => {
       "dir",
       "ltr",
     );
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "أنشئ الحساب" }).click();
     await expect(page.getByLabel("الاسم الأول")).toBeFocused();
     expect(await description(page, "الاسم الأول")).toContain(

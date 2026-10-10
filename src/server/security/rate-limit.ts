@@ -27,17 +27,6 @@ export const SIGN_IN_LIMIT: RateLimit = {
 };
 
 /**
- * Sign-in attempts per email from every address combined, the ceiling that
- * still stops a guesser who spreads attempts across many addresses. Set well
- * above what one person can do, so it is a backstop and not a lock-out tool.
- */
-export const SIGN_IN_CEILING: RateLimit = {
-  limit: 100,
-  windowMs: 60 * 60 * 1000,
-  message: "Too many sign-in attempts. Try again later.",
-};
-
-/**
  * New accounts per client address. Generous: a family, a school office or a
  * university network can share one address, and a legitimate burst is a
  * handful of accounts, not dozens.

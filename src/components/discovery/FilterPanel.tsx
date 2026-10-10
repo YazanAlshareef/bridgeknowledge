@@ -129,10 +129,6 @@ export function FilterPanel({
       data-hydrated={hydrated}
       className="lg:sticky lg:top-24 lg:self-start"
     >
-      <noscript>
-        <style>{`.bk-filters-desktop{display:block!important}.bk-filters-mobile{display:none!important}`}</style>
-      </noscript>
-
       <div className="bk-filters-mobile lg:hidden">
         <Button
           type="button"

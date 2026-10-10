@@ -84,8 +84,10 @@ supersedes the Better Auth choice in D-0011).
   messaging (per sender) and privacy requests (per person), counted in
   Postgres so it holds across instances (D-0021). Sign-in is limited per
   email **and** client address together, so a stranger who knows an email
-  cannot lock its owner out, plus a looser per-email hourly ceiling against
-  a guesser who rotates addresses.
+  cannot lock its owner out. There is no limit per email across all
+  addresses, because any such limit is a lock-out tool for a stranger (found in
+  review). A guesser who rotates addresses is slowed by the cost of each scrypt
+  check; the next step, telling the owner about failed attempts, needs email.
 - Registration carries a honeypot field a person never sees. A request that
   fills it is refused and logged. There is deliberately no CAPTCHA: it would
   mean a third-party script on the sign-up page.
@@ -214,10 +216,12 @@ Also implemented (2026-10-10, D-0037):
 - **Content-Security-Policy with a per-request nonce** from `src/proxy.ts`:
   no inline or eval scripts, `frame-ancestors 'none'`, `object-src 'none'`.
   Verified in a real browser on the key pages with no violations.
-- **Cross-site writes to `/api/*` are refused** (Origin / `Sec-Fetch-Site`).
-  Native apps send neither header and are unaffected.
+- **Cross-site writes to `/api/*` are refused** (Origin / `Sec-Fetch-Site`),
+  unconditionally (no request header can skip it). Native apps send neither
+  header and are unaffected; a token-only request (no cookie) is let through
+  whatever its Origin, for app wrappers.
 - `Strict-Transport-Security`, two years, `includeSubDomains`, no `preload`.
-- JSON request bodies are capped at 64 KiB (413).
+- Request bodies (JSON, and the language form) are capped at 64 KiB (413).
 - `/api/v1/health` returns only status words in public, no counts or latency.
 - No CORS headers are set, so browsers refuse cross-origin reads. The native
   apps do not use CORS.
@@ -241,7 +245,8 @@ Implemented:
 Implemented:
 
 - A least-privilege runtime role: `scripts/sql/app-role.sql`, set up as in
-  `docs/DATABASE.md`. Run as that role, the integration suite passes except the
+  `docs/DATABASE.md`. The audit tables are append-only for it (no UPDATE or
+  DELETE). Run as that role, the integration suite passes except the
   test that creates a database. **Applying it to production is the owner's
   step** and has not been done by the code.
 
@@ -265,8 +270,14 @@ Implemented:
 - `src/server/security/security-log.ts` writes one JSON line per security
   event (failed and rate-limited sign-in, rate-limited registration, a bot
   caught by the honeypot, sign-out everywhere, a school claim decision, a
-  privacy request). Users and addresses appear only as 12-character SHA-256
-  digests; there is no free-form field for an email or token to slip into.
+  privacy request). Users and addresses appear only as 12-character keyed
+  digests (HMAC-SHA-256, key `SECURITY_LOG_KEY` or a random per-process key),
+  so a digest cannot be reversed by trying every IPv4 address; there is no
+  free-form field for an email or token to slip into. Unexpected database
+  errors are logged without their SQL and parameters (`describeForLog`), which
+  contain what people typed.
+- The rate-limit counters in Postgres are keyed on the raw email and address
+  for a short time, and the privacy notice says so. They are not in the log.
   Admin claim decisions are attributable by digest here and by
   `decided_by_user_id` in the database.
 

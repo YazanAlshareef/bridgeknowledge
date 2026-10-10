@@ -406,7 +406,7 @@ function ToastItem({
         type="button"
         aria-label={dismissLabel}
         onClick={dismissFromButton}
-        className="hover:bg-band-line rounded-control ease-standard inline-flex size-11 shrink-0 items-center justify-center transition-colors duration-120"
+        className="hover:bg-band-line rounded-control inline-flex size-11 shrink-0 items-center justify-center"
       >
         <Icon name="x" size={18} />
       </button>

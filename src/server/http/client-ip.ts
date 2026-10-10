@@ -1,3 +1,6 @@
+/** Longer than any IPv6 address (45). A header can be any length; a limiter key must not be. */
+const MAX_ADDRESS = 64;
+
 /**
  * The client's address, as reported by the hosting platform, or null.
  *
@@ -13,14 +16,15 @@
  * client, so there is nothing meaningful to count by.
  */
 export function clientIp(request: Request): string | null {
-  const realIp = request.headers.get("x-real-ip")?.trim();
+  const realIp = request.headers.get("x-real-ip")?.trim().slice(0, MAX_ADDRESS);
   if (realIp && !isLoopback(realIp)) return realIp;
 
   // The first entry is the original client; later ones are proxies.
   const forwarded = request.headers
     .get("x-forwarded-for")
     ?.split(",")[0]
-    ?.trim();
+    ?.trim()
+    .slice(0, MAX_ADDRESS);
   if (forwarded && !isLoopback(forwarded)) return forwarded;
 
   return null;

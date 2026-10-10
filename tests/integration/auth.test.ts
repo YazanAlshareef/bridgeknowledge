@@ -266,7 +266,7 @@ describe("registration bot trap", () => {
         role: "student",
         firstName: "Test",
         lastName: "Bot",
-        companyWebsite: "https://spam.example",
+        bkTrap: "https://spam.example",
       }),
     ).rejects.toMatchObject({ code: "validation_failed" });
 
@@ -285,7 +285,7 @@ describe("registration bot trap", () => {
       role: "student",
       firstName: "Test",
       lastName: "Person",
-      companyWebsite: "",
+      bkTrap: "",
     });
     created.push(session.userId);
     expect(session.token).toBeTruthy();

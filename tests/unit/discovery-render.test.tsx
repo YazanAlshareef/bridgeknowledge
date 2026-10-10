@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -295,8 +298,22 @@ describe("FilterPanel", () => {
   });
 
   it("shows the sidebar form without a script, on every screen", () => {
+    // Done in the stylesheet with `@media (scripting: none)`, not an inline
+    // <style> in a <noscript>: the site's Content-Security-Policy refuses an
+    // inline style that has no nonce.
     const html = renderToStaticMarkup(<FilterPanel {...props} />);
-    expect(html).toContain(".bk-filters-desktop{display:block!important}");
+    expect(html).not.toContain("<style");
+    const css = readFileSync(
+      join(process.cwd(), "src/app/globals.css"),
+      "utf8",
+    );
+    const block = css.slice(css.indexOf("@media (scripting: none)"));
+    expect(block).toMatch(
+      /\.bk-filters-desktop\s*\{\s*display:\s*block\s*!important/,
+    );
+    expect(block).toMatch(
+      /\.bk-filters-mobile\s*\{\s*display:\s*none\s*!important/,
+    );
   });
 });
 

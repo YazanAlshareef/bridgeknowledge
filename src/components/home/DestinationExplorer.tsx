@@ -82,7 +82,7 @@ export function DestinationExplorer({
                     aria-label={`${countryName(country)}${comma} ${copy.schoolCount(country.schoolCount)}`}
                     className={cn(
                       "rounded-full border px-4 py-2 text-sm font-medium",
-                      "ease-standard inline-flex min-h-11 items-center gap-2 transition-colors duration-120",
+                      "inline-flex min-h-11 items-center gap-2",
                       isSelected
                         ? "border-ink bg-ink text-paper"
                         : "border-control-border text-ink hover:border-ink",

@@ -44,8 +44,7 @@ export function Card({
     <Tag
       className={cn(
         "border-line bg-surface rounded-card relative border",
-        interactive &&
-          "hover:border-line-strong ease-standard transition-colors duration-200",
+        interactive && "hover:border-line-strong",
         className,
       )}
       {...rest}

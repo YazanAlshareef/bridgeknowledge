@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/lib/locale";
@@ -28,6 +28,15 @@ export function PrivacyRequestButton({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const status = useRef<HTMLParagraphElement>(null);
+
+  // The button disables itself once a request is open, which would leave
+  // keyboard focus on nothing. Move it to the confirmation, which a screen
+  // reader then reads out.
+  useEffect(() => {
+    if (sent) status.current?.focus();
+  }, [sent]);
 
   async function send() {
     if (pending) return;
@@ -48,6 +57,7 @@ export function PrivacyRequestButton({
         );
         return;
       }
+      setSent(true);
       router.refresh();
     } catch {
       setError(copy.networkError);
@@ -71,6 +81,16 @@ export function PrivacyRequestButton({
             ? copy.deletionButton
             : copy.exportButton}
       </Button>
+      {sent && (
+        <p
+          ref={status}
+          role="status"
+          tabIndex={-1}
+          className="text-ink mt-3 text-sm font-medium outline-none"
+        >
+          {copy.requestSent}
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-danger mt-2 text-sm">
           {error}

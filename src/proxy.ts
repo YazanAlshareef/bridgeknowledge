@@ -24,6 +24,9 @@ export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/api/")) {
+    // Unconditional for API writes: no request header can switch it off. (The
+    // prefetch exemption below belongs to pages only. It used to sit in the
+    // matcher, where two request headers skipped this check for the API too.)
     if (UNSAFE_METHODS.has(request.method) && !isSameSiteWrite(request)) {
       return NextResponse.json(
         {
@@ -36,6 +39,15 @@ export function proxy(request: NextRequest): NextResponse {
       );
     }
     // JSON has nothing for a script policy to govern.
+    return NextResponse.next();
+  }
+
+  // A prefetch (next/link) renders nothing a page will run, so it needs no
+  // policy of its own.
+  if (
+    request.headers.has("next-router-prefetch") ||
+    request.headers.get("purpose") === "prefetch"
+  ) {
     return NextResponse.next();
   }
 
@@ -52,6 +64,15 @@ export function proxy(request: NextRequest): NextResponse {
  * no victim's cookies, so it is allowed.
  */
 function isSameSiteWrite(request: Request): boolean {
+  // A bearer token with no cookie is not ambient authority: a browser never
+  // attaches an Authorization header by itself, so there is nothing to forge.
+  // This lets an app wrapper (Capacitor, Ionic) whose pages send an Origin of
+  // `capacitor://localhost` call the API with its token.
+  const bearer = /^Bearer\s+\S/i.test(
+    request.headers.get("authorization") ?? "",
+  );
+  if (bearer && !request.headers.has("cookie")) return true;
+
   const fetchSite = request.headers.get("sec-fetch-site");
   if (fetchSite === "cross-site") return false;
   return isSameOriginRequest(request);
@@ -92,15 +113,7 @@ function withContentSecurityPolicy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: [
-    // Everything except build output and the favicon. Prefetches are left
-    // out of the policy work: they render nothing a page will run.
-    {
-      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
-  ],
+  // Everything except build output and the favicon. The API is included on
+  // purpose: its writes are checked here.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],
 };

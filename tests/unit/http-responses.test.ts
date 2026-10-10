@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { internalError } from "@/server/errors";
 import {
   MAX_JSON_BODY_BYTES,
+  describeForLog,
+  readCappedText,
   isSameOriginRequest,
   jsonOk,
   readJsonBody,
@@ -27,6 +29,45 @@ function post(body: string): Request {
     body,
   });
 }
+
+describe("describeForLog", () => {
+  it("keeps the Postgres code and constraint and drops the SQL and its parameters", () => {
+    const error = Object.assign(
+      new Error(
+        'Failed query: insert into "users" ("email") values ($1)\nparams: person@example.test',
+      ),
+      {
+        name: "DrizzleQueryError",
+        query: 'insert into "users" ("email") values ($1)',
+        params: ["person@example.test"],
+        cause: { code: "23505", constraint_name: "users_email_unique" },
+      },
+    );
+    const logged = JSON.stringify(describeForLog(error));
+    expect(logged).toContain("23505");
+    expect(logged).toContain("users_email_unique");
+    expect(logged).not.toContain("person@example.test");
+    expect(logged).not.toContain("insert into");
+  });
+
+  it("logs any other error whole", () => {
+    const error = new Error("boom");
+    expect(describeForLog(error)).toBe(error);
+  });
+});
+
+describe("readCappedText", () => {
+  it("refuses a form body over the cap", async () => {
+    const request = new Request("http://localhost/api/v1/preferences/locale", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: `locale=${"a".repeat(MAX_JSON_BODY_BYTES)}`,
+    });
+    await expect(readCappedText(request)).rejects.toMatchObject({
+      code: "payload_too_large",
+    });
+  });
+});
 
 describe("readJsonBody size cap", () => {
   it("refuses a body larger than 64 KiB with a 413", async () => {

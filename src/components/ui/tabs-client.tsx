@@ -124,7 +124,7 @@ export function Tabs({
               tabIndex={isSelected ? 0 : -1}
               onClick={() => select(tab.id, false)}
               className={cn(
-                "ease-standard -mb-px inline-flex h-11 shrink-0 items-center border-b-2 px-4 text-sm font-medium whitespace-nowrap transition-colors duration-120",
+                "-mb-px inline-flex h-11 shrink-0 items-center border-b-2 px-4 text-sm font-medium whitespace-nowrap",
                 isSelected
                   ? "border-accent text-ink"
                   : "text-ink-muted hover:text-ink border-transparent",

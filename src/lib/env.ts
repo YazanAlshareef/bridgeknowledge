@@ -197,6 +197,18 @@ export function vercelEnvironment(): string | undefined {
 }
 
 /**
+ * The secret that keys the security log's digests (`SECURITY_LOG_KEY`), or
+ * undefined when none is set. Separate from `serverEnv()` because a log line
+ * must never fail for want of database credentials. When it is not set the log
+ * uses a random key made per process, which is safe by default: digests then
+ * match only within one running instance. Set it to correlate across instances.
+ */
+export function securityLogKey(): string | undefined {
+  const value = blankToUndefined(process.env.SECURITY_LOG_KEY);
+  return value && value.length >= 16 ? value : undefined;
+}
+
+/**
  * Whether this is `next dev`. Separate from `serverEnv()` because the proxy
  * runs on every request and must not need database credentials to decide it.
  */

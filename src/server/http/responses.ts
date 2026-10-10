@@ -59,14 +59,7 @@ export function jsonError(error: AppError): Response {
 export async function readJsonBody(request: Request): Promise<unknown> {
   // Every body this API takes is a few fields. The cap stops a megabyte of
   // JSON being parsed (and a long password being hashed) for nothing.
-  const declared = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) {
-    throw payloadTooLarge();
-  }
-
-  // `Content-Length` can be absent (chunked) or wrong, so the bytes actually
-  // read are counted too.
-  const text = await readCapped(request);
+  const text = await readCappedText(request);
   try {
     return JSON.parse(text);
   } catch {
@@ -77,7 +70,16 @@ export async function readJsonBody(request: Request): Promise<unknown> {
 /** The largest JSON request body the API reads: 64 KiB. */
 export const MAX_JSON_BODY_BYTES = 64 * 1024;
 
-async function readCapped(request: Request): Promise<string> {
+/**
+ * The request body as text, refusing more than `MAX_JSON_BODY_BYTES` with a
+ * 413. `Content-Length` can be absent (chunked) or wrong, so the bytes actually
+ * read are counted, not the header. Every route that reads a body uses this.
+ */
+export async function readCappedText(request: Request): Promise<string> {
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) {
+    throw payloadTooLarge();
+  }
   if (!request.body) return "";
   const reader = request.body.getReader();
   const decoder = new TextDecoder();
@@ -152,12 +154,12 @@ export function withErrorHandling<Args extends unknown[]>(
         // logged. The cause goes to the log only: `jsonError` sends the client
         // the generic sentence and nothing else, and no personal data is in it.
         if (caught.code === "internal") {
-          console.error("[api] internal error", caught);
+          console.error("[api] internal error", describeForLog(caught));
         }
         return jsonError(caught);
       }
 
-      console.error("[api] unhandled error", caught);
+      console.error("[api] unhandled error", describeForLog(caught));
       return Response.json(
         {
           error: {
@@ -168,5 +170,37 @@ export function withErrorHandling<Args extends unknown[]>(
         { status: 500 },
       );
     }
+  };
+}
+
+/**
+ * What goes in the log for an unexpected error.
+ *
+ * A failed database query's message is the SQL and its parameters, and the
+ * parameters are what people typed: an email, a note, a name. Logging the error
+ * as it is would put them in the log, against `docs/SECURITY.md`. For those
+ * errors only the kind, the Postgres code and the constraint name are kept,
+ * which is what is needed to diagnose them; any other error is logged whole.
+ */
+export function describeForLog(error: unknown): unknown {
+  if (!error || typeof error !== "object") return error;
+  const record = error as {
+    name?: string;
+    message?: string;
+    query?: unknown;
+    params?: unknown;
+    cause?: { code?: string; constraint_name?: string; severity?: string };
+  };
+  const looksLikeQuery =
+    "query" in record ||
+    "params" in record ||
+    (typeof record.message === "string" &&
+      record.message.startsWith("Failed query"));
+  if (!looksLikeQuery) return error;
+  return {
+    name: record.name ?? "Error",
+    summary: "database query failed; SQL and parameters withheld",
+    postgresCode: record.cause?.code,
+    constraint: record.cause?.constraint_name,
   };
 }
