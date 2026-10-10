@@ -12,9 +12,8 @@ worth far more than one that claims success.
 
 ## 2026-10-10 — Claude Code — AI Agent Control Room, Sales Advisor, Support, knowledge base
 
-Branch `claude/agent-control-room` (worktree `/home/user/bk-agents`), **local, not pushed**:
-it waits for PR #29 (tooling) to merge, then `claude/zen-hopper-3sw36n` is restarted from
-`main` and this work is rebased on it. Decisions D-0036 to D-0038. Roadmap in
+Branch `claude/agent-control-room` (worktree `/home/user/bk-agents`), **local, not pushed**,
+rebased onto `main` after PR #29 (tooling) merged as `9892cba`. Nothing here is on `main` yet. Decisions D-0036 to D-0038. Roadmap in
 `docs/AGENT_ROADMAP.md`; setup steps in `docs/PRODUCTION_READINESS.md`.
 
 ### What exists
