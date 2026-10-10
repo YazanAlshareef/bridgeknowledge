@@ -4,3 +4,9 @@ onlyBuiltDependencies:
   - esbuild
   - "@tailwindcss/oxide"
   - unrs-resolver
+
+# Security patches for transitive dependencies that the parent package has not
+# bumped yet (found by `pnpm audit`). Remove an entry once its parent ships the fix.
+overrides:
+  sharp: ">=0.35.5"
+  source-map-js: ">=1.2.2"
