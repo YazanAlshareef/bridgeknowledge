@@ -65,7 +65,17 @@ Only a person can do these, and several block launch.
       a definition-version bump replaces an administrator's tool and approval
       lists; `GET /api/v1/admin/agents` upserts the planned rows;
       `readJsonBody` ignores Content-Type (CSRF rests on SameSite=Lax).
-- [ ] Plan for the other six agents: `docs/AGENT_ROADMAP.md`.
+- [x] Complaints Resolution v1 (D-0039): `/complaints`, `/admin/complaints`, rule-based
+      triage, staff-only draft, nothing sent.
+- [ ] Complaints, from the independent security review (2026-10-10), open: staff
+      override of severity/category, an alert or age-based escalation for `urgent`/`high`
+      and for any complaint nobody has opened, paging beyond 200, keeping the staff
+      note and draft text in the history, and a limit on newlines in a complaint.
+- [ ] Complaints follow-ups: a link from the site header, a history view on the staff
+      page, a staff notification, a complaints policy article (staff must write and
+      verify it), retention rules, legal review, and a native Arabic read of
+      `src/components/complaints/complaints-copy.ts` (`ar`).
+- [ ] Plan for the other five agents: `docs/AGENT_ROADMAP.md` (next: Admissions drafts).
 - [ ] A real Gemini check: set `GEMINI_API_KEY` and `GEMINI_MODEL`, run the
       check on the overview, read the result. Until then Gemini is unverified.
 - [ ] Native Arabic read of `src/components/advisor/advisor-copy.ts` (`ar`).

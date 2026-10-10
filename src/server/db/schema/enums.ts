@@ -12,6 +12,11 @@ import {
   AI_WAITING_ON,
 } from "@/server/domain/ai-agents";
 import {
+  COMPLAINT_CATEGORIES,
+  COMPLAINT_SEVERITIES,
+  COMPLAINT_STATUSES,
+} from "@/server/domain/complaints";
+import {
   KNOWLEDGE_AUDIENCES,
   KNOWLEDGE_KINDS,
   KNOWLEDGE_ORIGINS,
@@ -124,4 +129,17 @@ export const knowledgeAudienceEnum = pgEnum(
 export const supportCaseStatusEnum = pgEnum(
   "support_case_status",
   SUPPORT_CASE_STATUSES,
+);
+
+export const complaintCategoryEnum = pgEnum(
+  "complaint_category",
+  COMPLAINT_CATEGORIES,
+);
+export const complaintSeverityEnum = pgEnum(
+  "complaint_severity",
+  COMPLAINT_SEVERITIES,
+);
+export const complaintStatusEnum = pgEnum(
+  "complaint_status",
+  COMPLAINT_STATUSES,
 );

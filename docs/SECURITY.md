@@ -265,6 +265,12 @@ Required, not built:
   application only if the author can already open it (a missing and a foreign
   application are indistinguishable), and is readable by its author and
   administrators only. Customers see only verified, public knowledge articles.
+- Complaints (D-0039): filed only by the signed-in person about themselves, rate
+  limited, secrets and card numbers masked, an attached application must be one the
+  person can open. The agent's draft and severity are staff-only and are not in the
+  author's projection; the author sees status and the staff-written reply, and loses
+  the reply if they lose access to the attached application. The agent has no send
+  or refund tool.
 - `GEMINI_API_KEY` is read only in `src/lib/env.ts`, sent in a request header
   (never a URL) and never echoed: provider errors carry a kind, not a body.
 - Not built: machine authentication for out-of-process agents, retention and

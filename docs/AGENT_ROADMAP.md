@@ -20,12 +20,12 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 | Admissions            | Planned                                                              | no code                                                                             |
 | Visa                  | Planned                                                              | no code                                                                             |
 | Student Care          | Planned                                                              | no code                                                                             |
-| Complaints Resolution | Planned                                                              | no code                                                                             |
+| Complaints Resolution | **Operational (v1), website text only**; no sending, no refunds      | `/complaints`, `/admin/complaints`; `tests/integration/complaints.test.ts`          |
 | Pricing and Database  | Planned                                                              | no code                                                                             |
 
 ## Order, and why
 
-1. **Complaints Resolution.** Reuses support cases; low external risk; real value.
+1. **Complaints Resolution. Built (v1, D-0039)**: rule-based triage, escalation, staff-only draft; the rest below (reply sending, refunds) stays unbuilt.
 2. **Admissions (drafts).** Reuses the application and messaging services; drafts need approval.
 3. **Pricing and Database.** Needs validation and change history; approval for anything published.
 4. **Student Care.** Needs the journey data and a send channel (approval-gated).

@@ -438,7 +438,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   },
   {
     key: "complaints",
-    definitionVersion: 1,
+    definitionVersion: 2,
     nameEn: "Complaints Resolution Agent",
     nameAr: "وكيل حل الشكاوى",
     purposeEn: "Handles complaints and escalates them to people.",
@@ -454,15 +454,11 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
       "تصعيد الشكاوى الجدية فورًا",
     ],
     implementationStatus: "planned",
-    permittedTools: [
-      "ticket.create",
-      "ticket.escalate",
-      "application.read",
-      "message.draft",
-      "message.send_customer",
-      "refund.issue",
-    ],
-    integrations: ["Support inbox", "Payments"],
+    // Version 2 (D-0039): rule-based triage and a draft for staff. It sends
+    // nothing and decides nothing about money; `message.send_customer` and
+    // `refund.issue` stay out of the list until a channel and payments exist.
+    permittedTools: ["complaint.triage", "knowledge.search", "ticket.escalate"],
+    integrations: ["knowledge-base"],
     approvalActions: [],
   },
   {

@@ -25,7 +25,11 @@ const stamp = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 // These two have real code (D-0037, D-0038) and attach themselves the first
 // time a visitor uses them, so whether they are still planned depends on what
 // ran before. The other six have no code and must say so.
-const BUILT = ["Sales Advisor Agent", "Omnichannel Support Agent"];
+const BUILT = [
+  "Sales Advisor Agent",
+  "Omnichannel Support Agent",
+  "Complaints Resolution Agent",
+];
 
 const PLANNED = [
   "Marketing Agent",
@@ -197,7 +201,7 @@ test.describe("AI Agent Control Room", () => {
       await expect(card).toBeVisible();
       // The Sales Advisor has real code (D-0037) and attaches itself the first
       // time a visitor uses it, so whether it is still planned depends on what
-      // else ran first. The other seven have no code and must say so.
+      // else ran first. The other five have no code and must say so.
       if (BUILT.includes(name)) continue;
       await expect(card).toContainText("Planned");
       await expect(card).toContainText("Not running");

@@ -45,10 +45,11 @@ polling live view, loading/empty/error/disconnected states.
 
 **Honest state:** the eight agents (Marketing, Omnichannel Support, Sales
 Advisor, Admissions, Visa, Student Care, Complaints, Pricing and Database) are
-registry rows. **One has code: the Sales Advisor (D-0037)**, at `/advisor`, which
-shortlists from the published catalogue and becomes "Connected" only after a
-request has really run. The other seven are **planned** and do nothing. There is
-no HTTP ingestion for an out-of-process agent, no knowledge base, and no
+registry rows. **Three have code**: the Sales Advisor (D-0037, `/advisor`), the
+Support agent (D-0038, `/support`, website text only) and Complaints Resolution
+(D-0039, `/complaints`). Each becomes "Connected" only after a request has really
+run. The other five are **planned** and do nothing. There is no HTTP ingestion
+for an out-of-process agent, the knowledge base starts empty, and there is no
 language model unless `GEMINI_API_KEY` and `GEMINI_MODEL` are set (they are not
 in any environment yet, and the Gemini provider has never made a real call).
 Integration health on the overview lists catalogue and Gemini as built, email,
@@ -65,6 +66,15 @@ retire articles), `/admin/support` (cases queue). REST: `/api/v1/support/answer`
 The knowledge base starts **empty**: until staff write and verify public articles
 the support agent answers nothing from articles and says so. No article content
 has been written; none is invented here. Migration 0011.
+
+## Complaints (D-0039, 2026-10-10)
+
+`/complaints` (needs an account: file a complaint, see status and the staff reply),
+`/admin/complaints` (queue, most serious first, the agent's staff-only draft, status
+and reply). REST: `/api/v1/complaints*`, `/api/v1/admin/complaints*`. The agent
+classifies by fixed rules, escalates serious ones and sends nothing. Not linked from
+the site header. Migration 0013. Two agents plus this one are now "Connected" once
+used: Sales Advisor, Support, Complaints; the other five are planned.
 
 ## Pages (`src/app/`)
 

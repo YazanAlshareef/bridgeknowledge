@@ -14,7 +14,7 @@ export function AdminNav({
   current,
   locale,
 }: {
-  current: "claims" | "agents" | "knowledge" | "support";
+  current: "claims" | "agents" | "knowledge" | "support" | "complaints";
   locale: Locale;
 }) {
   const copy = AGENTS_COPY[locale].nav;
@@ -23,6 +23,11 @@ export function AdminNav({
     { id: "agents", href: "/admin/agents", label: copy.agents },
     { id: "knowledge", href: "/admin/knowledge", label: copy.knowledge },
     { id: "support", href: "/admin/support", label: copy.support },
+    {
+      id: "complaints",
+      href: "/admin/complaints",
+      label: copy.complaints,
+    },
   ] as const;
   return (
     <nav aria-label={copy.label} className="border-line mb-6 border-b">

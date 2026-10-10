@@ -10,6 +10,63 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-10 — Claude Code — Complaints Resolution agent (v1)
+
+Branch `claude/zen-hopper-3sw36n` (built in the worktree `/home/user/bk-agents`). The entry below
+this one still says "local, not pushed": that was true then; it was pushed at `90713b8` and this
+work sits on top of it. Decision D-0039. Migration `0013_complaints.sql`.
+
+### What exists now
+
+- **Complaints** `/complaints` (needs an account) and `/admin/complaints`; REST
+  `/api/v1/complaints[/id]` and `/api/v1/admin/complaints[/id]`. A person files a complaint about
+  themselves; the agent (`complaints`) classifies it with fixed keyword rules (English and Arabic),
+  escalates high and urgent ones, looks for a verified policy article and prepares a **staff-only
+  draft**. It sends nothing and has no refund tool. The author sees status and the reply a staff
+  member writes. Every complaint is filed as `new`, so the author cannot tell how it was ranked.
+- Control Room: `complaints` becomes "Connected" after its first real use; five agents remain planned.
+
+### Verified (final code, this session)
+
+`pnpm verify:all` with `DATABASE_URL` set: exit 0, **unit 1607, integration 565**. Full
+`pnpm test:e2e`: **444 passed**. Two independent reviews (access control, security) ran on the real
+diff. The first `verify:all` of this session exited 1 because `DATABASE_URL` was unset; that is an
+environment trap, not a code failure (`DATABASE_URL=...bk_agents_c13 pnpm verify:all`).
+
+### Review findings that were fixed
+
+The trigger on `complaint_events` blocked deleting any staff account that had handled a complaint
+(now only the foreign key clearing the staff member is allowed); triage matched letters inside
+ordinary words ("issue" as "sue", "feel" as "fee", "applied" as "lied") and missed Arabic
+inflections, spellings and safeguarding terms; the unfiltered staff list could push new complaints
+past its 200-row limit; an agent failure could leave a half-recorded complaint; a later staff
+update took over another's assignment; "Use draft" copied the "not sent" line; a status of
+"triaged" at filing revealed the ranking. Each fix has a test, and the first four were shown to
+fail before the fix.
+
+### Not done (all in `docs/TASKS.md`)
+
+Staff override of severity/category, an alert or age-based escalation, paging beyond 200, keeping
+note and draft text in the history, a header link to `/complaints`, a staff notification, a complaints
+policy article (staff must write and verify one), retention rules, legal review, and a native Arabic
+read of `src/components/complaints/complaints-copy.ts`. No model is connected and Gemini has never been
+called. Marketing, Admissions, Visa, Student Care and Pricing/Database are still planned.
+
+### Traps worth knowing
+
+- Apply a migration to a test database with `pnpm db:migrate`, never by hand with `psql`: the journal
+  then lacks it and `health.test.ts` fails. Test databases: `bk_agents_c13` (integration, fresh
+  migration), `bk_agents` (e2e). `bk_agents_dev` carries a hand-applied copy of 0013 and is stale.
+- The Control Room e2e test lists the built agents by name (`BUILT`); add a new agent there.
+- A bare-word `matches()` in `domain/complaints.ts` is start-of-word; a trailing `$` means whole word.
+
+### Next step
+
+Admissions drafts (`docs/AGENT_ROADMAP.md`): reuses applications and messaging; every message needs an
+approval row.
+
+---
+
 ## 2026-10-10 — Claude Code — AI Agent Control Room, Sales Advisor, Support, knowledge base
 
 Branch `claude/agent-control-room` (worktree `/home/user/bk-agents`), **local, not pushed**,

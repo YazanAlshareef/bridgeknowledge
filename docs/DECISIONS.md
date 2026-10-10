@@ -8,6 +8,62 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0039 — Complaints: classified by fixed rules, answered by a person
+
+**Status:** Accepted
+**Date:** 2026-10-10
+
+### Decision
+
+1. **A complaint is a record, not a ticket in a support case.** `complaints`
+   (reference `CMP-XXXXXXXX`) and `complaint_events` hold category, severity, flags,
+   status, the person's masked words, a staff-only draft reply and the staff reply.
+   Support cases are untouched.
+2. **Filed only by the person it is about**, signed in, rate limited, and an
+   attached application must be one they can already open (a missing and a foreign
+   application are both "not found"). Another person's complaint is a 404.
+3. **The Complaints Resolution agent** (`complaints`, website text only) classifies
+   by plain keyword rules in `src/server/domain/complaints.ts` (English and Arabic:
+   safety, legal and fraud words are `urgent`; payment and personal data are `high`;
+   conduct and visa `medium`). High and urgent are escalated. It looks for a verified
+   policy article and prepares a **draft reply that only staff can see**. No model.
+4. **It sends nothing and decides nothing.** Its tools are `complaint.triage`,
+   `knowledge.search` and `ticket.escalate`; `message.send_customer` and
+   `refund.issue` are not in its list. The customer sees only the reply a staff
+   member writes. `resolved` needs a written reply (also a database CHECK).
+5. **A complaint is always recorded**, even when the agent is paused or disabled; it
+   then has no draft and no execution.
+6. **History cannot be edited** (trigger on `complaint_events`), but deletion is left
+   possible so removing an account removes its complaints (right to erasure). The one
+   update the trigger allows is the foreign key clearing a deleted staff member
+   (`actor_user_id` to NULL); an independent review found the first version blocked
+   deleting any staff account that had handled a complaint.
+7. **Triage matches words, not letters.** A word matches at the start of a word (a
+   trailing `$` means the whole word), after folding Arabic diacritics, tatweel,
+   Persian letter variants and invisible characters, and allowing Arabic one-letter
+   prefixes. "issue" is not "sue", "feel" is not "fee", "منصب" is not "نصب". Safeguarding
+   and violence terms, English and Arabic, count as urgent.
+8. **Every complaint is filed as `new`**, whatever its severity, so the author's view
+   does not reveal how it was ranked; the escalation flag is for staff only.
+9. **A closed complaint is final**, words included. The first staff member to handle a
+   complaint keeps it; a later update does not take it over. The staff list shows open
+   complaints before finished ones and says when the 200-row limit cut it off.
+
+### Not done
+
+Found by the independent security review and left open on purpose: staff cannot
+correct a wrong severity or category (a keyword miss stays `low`), nothing alerts a
+person when a complaint is escalated, there is no age-based escalation, the staff
+note and draft text are not kept in the history (only that they changed), and the
+list has a 200-row limit with no paging. A paused agent still classifies by the
+fixed rules, because that is a rule on the person's own words, not agent work.
+Also: retention rules, a staff notification when one arrives, a link from the site header
+(`/complaints` is reached by address), a history view on the staff page (the detail
+API returns events), and a legal review of how complaints about schools, payments
+and personal data must be handled.
+
+---
+
 ## D-0038 — Knowledge base and support: verified by a person, handed over by the customer
 
 **Status:** Accepted
