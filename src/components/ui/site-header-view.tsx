@@ -103,7 +103,7 @@ export function SiteHeaderView({
     <header className="sticky top-0 z-40">
       <div
         aria-hidden="true"
-        className="bg-paper/85 border-line absolute inset-0 -z-10 border-b backdrop-blur"
+        className="bg-paper border-line absolute inset-0 -z-10 border-b"
       />
       <Container className="text-ink flex h-16 items-center gap-2 lg:gap-4">
         <Link

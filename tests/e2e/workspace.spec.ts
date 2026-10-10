@@ -572,7 +572,7 @@ test.describe("the school's queue", () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText("Workspace Student");
     // The school's own wording, not the applicant's.
-    await expect(card).toContainText("New — awaiting review");
+    await expect(card).toContainText("New, awaiting review");
     await expect(card).toContainText(/Quoted total/);
     await context.close();
   });

@@ -548,33 +548,6 @@ body:has([data-action-bar]) [data-toast-region] {
   outline: none;
 }
 
-/**
- * Scroll-reveal animation.
- *
- * Defined in CSS rather than JavaScript so it costs no bundle and cannot
- * block paint. `.bk-reveal` is the resting (hidden) state; a small observer
- * adds `.bk-reveal-in` when the element scrolls into view.
- *
- * The `no-preference` guard is the whole mechanism, not a nicety: under
- * `prefers-reduced-motion: reduce` the rules below never apply at all, so the
- * content is simply visible. Content that only appears once an animation runs
- * is content a reduced-motion user never sees.
- */
-@media (prefers-reduced-motion: no-preference) {
-  .bk-reveal {
-    opacity: 0;
-    transform: translateY(12px);
-    transition:
-      opacity var(--bk-duration-slow) var(--bk-ease-emphasised),
-      transform var(--bk-duration-slow) var(--bk-ease-emphasised);
-  }
-
-  .bk-reveal-in {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* Belt and braces: anything else that animates or scrolls smoothly stops. */
 @media (prefers-reduced-motion: reduce) {
   *,

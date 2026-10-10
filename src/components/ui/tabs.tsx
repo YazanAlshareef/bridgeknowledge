@@ -51,7 +51,7 @@ export function AnchorTabs({
     <nav
       aria-label={label}
       className={cn(
-        "border-line bg-paper/90 sticky z-20 border-b backdrop-blur",
+        "border-line bg-paper sticky z-20 border-b",
         offset,
         className,
       )}

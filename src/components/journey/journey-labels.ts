@@ -113,7 +113,7 @@ export const APPLICATION_STATUS_LABEL: Record<
 > = {
   en: {
     applicant: {
-      draft: "Draft — not yet submitted",
+      draft: "Draft, not yet submitted",
       submitted: "Submitted",
       under_review: "Under review",
       awaiting_documents: "Awaiting documents",
@@ -129,7 +129,7 @@ export const APPLICATION_STATUS_LABEL: Record<
     },
     school: {
       draft: "Draft",
-      submitted: "New — awaiting review",
+      submitted: "New, awaiting review",
       under_review: "Under review",
       awaiting_documents: "Awaiting documents",
       conditional_offer: "Conditional offer made",

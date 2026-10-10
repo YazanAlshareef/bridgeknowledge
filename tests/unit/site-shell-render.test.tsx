@@ -199,20 +199,21 @@ describe("SiteHeaderView", () => {
     expect(html).not.toContain("Sign out");
   });
 
-  it("is sticky on translucent paper, 64px tall, with a hairline", () => {
+  it("is sticky on solid paper (no frosted glass), 64px tall, with a hairline", () => {
     const html = header();
     expect(html).toContain("sticky");
-    expect(html).toContain("bg-paper/85");
-    expect(html).toContain("backdrop-blur");
+    expect(html).toContain("bg-paper");
+    expect(html).not.toContain("bg-paper/");
+    expect(html).not.toContain("backdrop-blur");
     expect(html).toContain("border-line");
     expect(html).toContain("h-16");
     expect(html).toContain("text-ink");
   });
 
-  it("does not put the blur on the header itself, which would trap the fixed mobile panel", () => {
+  it("puts no filter on the header itself, which would trap the fixed mobile panel", () => {
     const html = header();
     const opening = html.match(/<header[^>]*>/)![0];
-    expect(opening).not.toContain("backdrop-blur");
+    expect(opening).not.toContain("backdrop-");
   });
 
   it("links the catalogue's destinations and courses (no dead ends)", () => {

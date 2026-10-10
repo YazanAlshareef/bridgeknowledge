@@ -234,7 +234,7 @@ export function FlightBookingDemo({
         onClick={() =>
           selected &&
           onConfirm(
-            `${selected.airline} ${selected.flightNumber}, ${selected.origin} → ${destinationCity}, ${selected.departTime}–${selected.arriveTime} (${selected.stops === 0 ? "direct" : "1 stop"}) — simulated, no real booking made.`,
+            `${selected.airline} ${selected.flightNumber}, ${selected.origin} → ${destinationCity}, ${selected.departTime}–${selected.arriveTime} (${selected.stops === 0 ? "direct" : "1 stop"}). Simulated, no real booking made.`,
           )
         }
       >
