@@ -14,13 +14,15 @@ export function AdminNav({
   current,
   locale,
 }: {
-  current: "claims" | "agents";
+  current: "claims" | "agents" | "knowledge" | "support";
   locale: Locale;
 }) {
   const copy = AGENTS_COPY[locale].nav;
   const links = [
     { id: "claims", href: "/admin/claims", label: copy.claims },
     { id: "agents", href: "/admin/agents", label: copy.agents },
+    { id: "knowledge", href: "/admin/knowledge", label: copy.knowledge },
+    { id: "support", href: "/admin/support", label: copy.support },
   ] as const;
   return (
     <nav aria-label={copy.label} className="border-line mb-6 border-b">

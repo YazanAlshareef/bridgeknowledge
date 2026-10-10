@@ -301,30 +301,27 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   },
   {
     key: "omnichannel-support",
-    definitionVersion: 1,
+    definitionVersion: 2,
     nameEn: "Omnichannel Support Agent",
     nameAr: "وكيل الدعم متعدد القنوات",
     purposeEn: "Replies to customers across the supported channels.",
     purposeAr: "يرد على العملاء عبر القنوات المدعومة.",
     responsibilitiesEn: [
       "Answer common questions from approved knowledge",
-      "Draft replies for each supported channel",
+      "Answer in text on the website; other channels are not built",
       "Hand the conversation to a person when it cannot answer",
     ],
     responsibilitiesAr: [
       "الإجابة عن الأسئلة الشائعة من المعلومات المعتمدة",
-      "كتابة مسودات الردود لكل قناة مدعومة",
+      "الإجابة بالنص في الموقع؛ القنوات الثانية غير مبنية",
       "تحويل المحادثة إلى شخص عندما لا يستطيع الإجابة",
     ],
     implementationStatus: "planned",
-    permittedTools: [
-      "knowledge.search",
-      "message.draft",
-      "ticket.create",
-      "ticket.escalate",
-      "message.send_customer",
-    ],
-    integrations: ["Messaging channels", "Support inbox"],
+    // Version 2 (D-0038): website text only. It reads verified public
+    // knowledge and the asker's own application; it sends nothing. Channel
+    // tools return with the channels.
+    permittedTools: ["knowledge.search", "application.read"],
+    integrations: ["knowledge-base", "catalogue"],
     approvalActions: [],
   },
   {
@@ -542,6 +539,17 @@ export const AI_INTEGRATIONS: readonly AiIntegrationDefinition[] = [
     requires: ["GEMINI_API_KEY", "GEMINI_MODEL"],
     noteEn: "Optional. Without it the agents answer from the catalogue alone.",
     noteAr: "اختياري. بدونه تجاوب الوكلاء من الكتالوج فقط.",
+  },
+  {
+    key: "knowledge-base",
+    nameEn: "Knowledge base",
+    nameAr: "قاعدة المعرفة",
+    built: true,
+    requires: [],
+    noteEn:
+      "Verified articles the support agent may quote. Needs at least one verified public article.",
+    noteAr:
+      "مقالات موثّقة يقدر وكيل الدعم يقتبس منها. تحتاج مقالة عامة موثّقة وحدة على الأقل.",
   },
   {
     key: "email",

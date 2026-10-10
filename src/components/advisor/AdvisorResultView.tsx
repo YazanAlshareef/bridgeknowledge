@@ -12,6 +12,8 @@ import type {
   Match,
 } from "@/server/services/sales-advisor.service";
 
+import { SendToTeam } from "@/components/support/SendToTeam";
+
 import { ADVISOR_COPY, type AdvisorCopy } from "./advisor-copy";
 
 function matchText(match: Match, copy: AdvisorCopy, locale: Locale): string {
@@ -122,9 +124,12 @@ function SchoolCard({
 export function AdvisorResultView({
   result,
   locale,
+  handoff,
 }: {
   result: AdvisorResult;
   locale: Locale;
+  /** What the visitor wrote that needs a person, and whether they can send it. */
+  handoff?: { message: string; signedIn: boolean };
 }) {
   const copy = ADVISOR_COPY[locale];
   const r = copy.results;
@@ -143,9 +148,18 @@ export function AdvisorResultView({
       </Heading>
 
       {result.humanReview.length > 0 && (
-        <p className="border-line bg-surface-sunken rounded-card mt-4 max-w-3xl border p-4 text-sm">
-          {r.person}
-        </p>
+        <div className="border-line bg-surface-sunken rounded-card mt-4 max-w-3xl border p-4 text-sm">
+          <p>{r.person}</p>
+          {handoff && handoff.message && (
+            <div className="mt-3">
+              <SendToTeam
+                message={handoff.message}
+                signedIn={handoff.signedIn}
+                locale={locale}
+              />
+            </div>
+          )}
+        </div>
       )}
 
       {result.outcome === "unavailable" && (

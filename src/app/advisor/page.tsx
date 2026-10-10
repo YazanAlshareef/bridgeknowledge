@@ -4,6 +4,7 @@ import { ADVISOR_COPY } from "@/components/advisor/advisor-copy";
 import { AdvisorForm } from "@/components/advisor/AdvisorForm";
 import { Container } from "@/components/ui/container";
 import { ErrorState } from "@/components/ui/error-state";
+import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
 import { anonymousActor } from "@/server/auth/context";
 import { DestinationsService } from "@/server/services/destinations.service";
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * shortlists; it does not apply, book, message anyone or promise a place.
  */
 export default async function AdvisorPage() {
-  const locale = await currentLocale();
+  const [locale, actor] = await Promise.all([currentLocale(), currentActor()]);
   const copy = ADVISOR_COPY[locale];
   let options;
   try {
@@ -45,6 +46,7 @@ export default async function AdvisorPage() {
             currencies={options.currencies}
             courseTypes={options.courseTypes}
             locale={locale}
+            signedIn={actor.kind === "user"}
           />
         ) : (
           <ErrorState className="mt-8" locale={locale} />

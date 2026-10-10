@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { configuredModelProvider, modelConfigured } from "@/server/ai";
@@ -9,7 +9,11 @@ import {
 } from "@/server/auth/ai-agent-access";
 import type { Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
-import { aiIntegrationChecks, schools } from "@/server/db/schema";
+import {
+  aiIntegrationChecks,
+  knowledgeArticles,
+  schools,
+} from "@/server/db/schema";
 import {
   AI_INTEGRATIONS,
   deriveIntegrationHealth,
@@ -160,6 +164,24 @@ export class AiIntegrationService {
         : {
             outcome: "failed",
             detail: "The catalogue has no published schools.",
+          };
+    }
+
+    if (definition.key === "knowledge-base") {
+      const [row] = await db()
+        .select({ n: sql<number>`count(*)::int` })
+        .from(knowledgeArticles)
+        .where(
+          and(
+            eq(knowledgeArticles.status, "verified"),
+            eq(knowledgeArticles.audience, "public"),
+          ),
+        );
+      return row.n > 0
+        ? { outcome: "ok", detail: `${row.n} verified public articles.` }
+        : {
+            outcome: "failed",
+            detail: "There are no verified public articles yet.",
           };
     }
 

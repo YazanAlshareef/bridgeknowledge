@@ -30,11 +30,13 @@ export function AdvisorForm({
   currencies,
   courseTypes,
   locale,
+  signedIn,
 }: {
   countries: readonly CountryOption[];
   currencies: readonly string[];
   courseTypes: readonly string[];
   locale: Locale;
+  signedIn: boolean;
 }) {
   const copy = ADVISOR_COPY[locale];
   const f = copy.form;
@@ -45,6 +47,7 @@ export function AdvisorForm({
   );
   const [failure, setFailure] = useState<Failure | null>(null);
   const [result, setResult] = useState<AdvisorResult | null>(null);
+  const [goals, setGoals] = useState("");
   const resultRef = useRef<HTMLDivElement>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -98,6 +101,7 @@ export function AdvisorForm({
       }
       const parsed = (await response.json()) as { data: AdvisorResult };
       setResult(parsed.data);
+      setGoals(data.goals?.trim() ?? "");
       // Move to the answer: it appears below the form, off screen on a phone.
       setTimeout(() => resultRef.current?.focus(), 0);
     } catch {
@@ -216,7 +220,13 @@ export function AdvisorForm({
             title={copy.results.errors[failure]}
           />
         )}
-        {result && <AdvisorResultView result={result} locale={locale} />}
+        {result && (
+          <AdvisorResultView
+            result={result}
+            locale={locale}
+            handoff={{ message: goals, signedIn }}
+          />
+        )}
       </div>
     </>
   );

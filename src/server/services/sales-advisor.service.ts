@@ -1,6 +1,6 @@
 import { configuredModelProvider } from "@/server/ai";
 import { ProviderError, type ModelProvider } from "@/server/ai/provider";
-import { anonymousActor, systemActor } from "@/server/auth/context";
+import { anonymousActor } from "@/server/auth/context";
 import {
   briefSchema,
   ageFits,
@@ -15,14 +15,10 @@ import {
   type StudentBrief,
 } from "@/server/domain/sales-advisor";
 import type { CefrLevel } from "@/server/domain/enums";
-import { AppError } from "@/server/errors";
 
 import { parseOrFail } from "./ai-agent-shared";
-import {
-  AiAgentExecutionService,
-  type ExecutionSignal,
-} from "./ai-agent-execution.service";
-import { AiAgentRegistryService } from "./ai-agent-registry.service";
+import type { ExecutionSignal } from "./ai-agent-execution.service";
+import { beginTask, executions, runtimeActor } from "./ai-agent-inprocess";
 import {
   SchoolSearchService,
   type SchoolSearchResult,
@@ -119,11 +115,7 @@ export interface AdvisorResult {
 }
 
 const search = new SchoolSearchService();
-const registry = new AiAgentRegistryService();
-const executions = new AiAgentExecutionService();
-const runtime = systemActor(`ai-agent:${AGENT_KEY}`);
-
-let connected = false;
+const runtime = runtimeActor(AGENT_KEY);
 
 function summarize(brief: StudentBrief): string {
   const parts = [
@@ -317,7 +309,6 @@ export class SalesAdvisorService {
     const brief = parseOrFail(briefSchema, input, "Invalid student brief.");
     const review = humanReviewReasons(brief);
 
-    await registry.ensurePlanned(runtime);
     const taken = await this.takeTask(brief);
     if (!taken.ok) return this.unavailable(taken.reason, review);
     const { executionId } = taken;
@@ -342,49 +333,16 @@ export class SalesAdvisorService {
     }
   }
 
-  private async takeTask(
-    brief: StudentBrief,
-  ): Promise<
-    | { ok: true; executionId: string }
-    | { ok: false; reason: "disabled" | "paused" | "not_implemented" }
-  > {
-    try {
-      if (!connected) {
-        // The runtime is this code, in this server process, and the thing it
-        // needs (the catalogue database) is the one we just used to register.
-        await registry.registerRuntime(runtime, AGENT_KEY, {
-          label: "web app, in-process",
-        });
-        connected = true;
-      }
-      const { executionId } = await executions.createTask(runtime, {
-        agentKey: AGENT_KEY,
-        description: "Recommend schools for a student brief",
-        intendedOutcome:
-          "A short list from the published catalogue, or the questions still needed",
-        trigger: { kind: "api" },
-        inputSummary: summarize(brief),
-      });
-      await executions.start(runtime, executionId, {
-        currentStep: "Reading the brief",
-      });
-      return { ok: true, executionId };
-    } catch (error) {
-      if (error instanceof AppError && error.code === "conflict") {
-        const reason = (error.details as { reason?: string } | undefined)
-          ?.reason;
-        if (
-          reason === "paused" ||
-          reason === "disabled" ||
-          reason === "not_implemented"
-        ) {
-          return { ok: false, reason };
-        }
-        // `registerRuntime` refuses a disabled agent with a plain conflict.
-        return { ok: false, reason: "disabled" };
-      }
-      throw error;
-    }
+  private takeTask(brief: StudentBrief) {
+    return beginTask({
+      agentKey: AGENT_KEY,
+      runtimeLabel: "web app, in-process",
+      description: "Recommend schools for a student brief",
+      intendedOutcome:
+        "A short list from the published catalogue, or the questions still needed",
+      inputSummary: summarize(brief),
+      firstStep: "Reading the brief",
+    });
   }
 
   private unavailable(
