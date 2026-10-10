@@ -10,6 +10,56 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-10 — Claude Code — Security, launch and compliance pass
+
+**Branch:** `claude/lucid-pascal-j9leqv` (from `main` at `e0005ad`), pushed; no pull
+request yet. Decisions: D-0036 to D-0039.
+
+**Request (user):** a ~100-item security, launch and legal checklist, to be
+"tailored to our website and business, never add something we don't need or
+previously had", plus twenty "looks vibecoded" patterns not to introduce.
+Answers given: remove the scroll fade-in; no analytics; defer row-level
+security with a least-privilege role; business details skipped for now.
+
+- **What it became.** Most items were already done, do not apply (no payments,
+  AI, uploads, email, vendor keys), or wait on something (an email provider).
+  The per-item answer is the last section of `docs/SECURITY.md`. What was
+  built: patched `next` and two transitive packages and a CI audit step; HSTS;
+  a nonce CSP and a cross-site-write guard in `src/proxy.ts` (D-0037); a 64 KiB
+  body cap; sign-in limit keyed on email and address; a registration honeypot;
+  a redacted security log; a status-only public health response; the
+  `scripts/sql/app-role.sql` runtime role (D-0036); `/privacy`, `/terms`,
+  `/cookies`, the agree-to-terms box with stored time and version, and the
+  Privacy requests page, table, service and API (D-0039); `robots.txt`,
+  `sitemap.xml`, `noindex` on private pages, canonical and a preview image;
+  removal of `Reveal`, hover colour fades, the frosted header and five em
+  dashes (D-0038).
+- **Not built, on purpose.** A change-password endpoint (nothing in the product
+  changes a password, and no one asked for it; the requirement is written down
+  for the reset work). A cookie banner and a refund policy (nothing to consent
+  to, no payments). A CAPTCHA (third-party script).
+- **Found in self-review:** `Disallow: /school` in `robots.txt` would have
+  hidden `/schools`, the whole catalogue (rules match by prefix). Fixed as
+  `/school$` with a test that no sitemap URL is disallowed.
+- **Harness trap.** The CSP correctly refuses the injected `<style>` and
+  `data:` fetch of the two axe/spacing specs, so `a11y.spec.ts`, `a11y-helpers`
+  and one context in `a11y-behaviour.spec.ts` set `bypassCSP`. The policy itself
+  is exercised in `legal-and-discovery.spec.ts`, including a no-violations sweep
+  in both languages. Do not copy `bypassCSP` into other specs.
+- **Verified:** typecheck, lint, format, 1395 unit tests; integration green on
+  a migrated database; run as the restricted role, every integration file passes
+  except the one that creates a database; headers, CSP and the guards checked in
+  a real Chromium. Full end-to-end and the two independent reviews: see the
+  state of the PR and `handoff/CHECKPOINT.md`.
+- **Waiting on the owner:** business details and a legal read of the notices;
+  applying the database role in production; a native Arabic read of the new
+  strings (listed in `docs/TASKS.md`); answering privacy requests by hand; an
+  email provider (reset, verification, unsubscribe); whether to keep the
+  headline word-rise (`MaskedHeading`), which was left in because it is not a
+  scroll fade.
+
+---
+
 ## 2026-10-07 — Claude Code — W7a to W10: the rest of the redesign, and its final QA
 
 **Branches:** W7b `claude/w7b-dashboard-workspace` (PR #19), W7a

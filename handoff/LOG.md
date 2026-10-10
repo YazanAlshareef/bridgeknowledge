@@ -189,3 +189,22 @@ results, decisions, errors, fixes, commit, next step.
   `AGENT_COMMS.md`, `CHECKPOINT.md` and `HANDOFF.md`. Always write the date and the
   time from that command together; never assume the date.
 - **Next step:** none.
+
+## 2026-10-10 11:42 ACDT: security, launch and compliance pass
+
+- **Agent:** Claude Code (single session, branch `claude/lucid-pascal-j9leqv`).
+- **Requirement (user, summarised):** apply a ~100-item security, launch and
+  legal checklist only where it fits this product; avoid twenty generated-site
+  patterns. Decisions given: remove scroll fade-in, no analytics, defer RLS
+  with a least-privilege role, skip business details for now.
+- **Actions:** see the 2026-10-10 entry in `docs/AI_HANDOFF.md`. Commits
+  `c7aef3d`, `d8542bb`, `8601085` pushed; no PR opened.
+- **Tests:** unit 1395 passing; integration passing on a local database; the new
+  end-to-end spec passes; the full end-to-end run and two fresh-reviewer reads
+  (authz, RTL and accessibility) were in progress when this was written.
+- **Errors and fixes:** `robots.txt` prefix bug (found in self-review, fixed);
+  axe and spacing specs needed `bypassCSP` (harness, not product).
+- **Next step:** read the reviewers' findings, fix, re-run end-to-end, push; then
+  the owner's list in `docs/TASKS.md`. A script sandbox note: `pkill -f` and
+  `pgrep -f` match the shell running them and kill it (exit 144); use
+  `ps -eo pid,args | grep "[x]yz"`.
