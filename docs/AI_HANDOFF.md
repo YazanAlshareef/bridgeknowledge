@@ -46,6 +46,7 @@ route for out-of-process agents (needs machine authentication and its own decisi
 
 `pnpm verify:all` exit 0 (unit 1572, integration 536 passed). Full e2e result and the reviewers'
 findings are in the final report of the session; see `docs/TASKS.md` for what is open.
+
 ## 2026-10-09 — Claude Code — Tooling: skills, plugins, MCP servers and agents
 
 **Branch:** `claude/zen-hopper-3sw36n`. Docs and configuration only; no application code.
