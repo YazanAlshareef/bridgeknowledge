@@ -46,11 +46,18 @@ security with a least-privilege role; business details skipped for now.
   and one context in `a11y-behaviour.spec.ts` set `bypassCSP`. The policy itself
   is exercised in `legal-and-discovery.spec.ts`, including a no-violations sweep
   in both languages. Do not copy `bypassCSP` into other specs.
-- **Verified:** typecheck, lint, format, 1395 unit tests; integration green on
-  a migrated database; run as the restricted role, every integration file passes
-  except the one that creates a database; headers, CSP and the guards checked in
-  a real Chromium. Full end-to-end and the two independent reviews: see the
-  state of the PR and `handoff/CHECKPOINT.md`.
+- **Verified (at `240fa20`):** format, lint, typecheck, 1403 unit and 385
+  integration tests, and the production build (`pnpm verify:all`); a full
+  end-to-end run of 441 tests, 440 passed and one failed (a catalogue-count
+  heading in `schools.spec.ts`, passes alone and with its file; see
+  `docs/TESTING.md`). Run as the restricted database role, every integration file
+  passes except the one that creates a database. Two fresh-session reviews (access
+  control; Arabic, RTL and accessibility in a real browser) were read and their
+  findings fixed: the per-email sign-in ceiling was a lock-out tool and is gone,
+  the CSRF check could be skipped by two request headers, log digests of
+  addresses were reversible, the honeypot could dead-end a real user, and hover
+  fades remained outside buttons. The no-JavaScript filter panel broke under the
+  CSP (inline style) and now uses `@media (scripting: none)`.
 - **Waiting on the owner:** business details and a legal read of the notices;
   applying the database role in production; a native Arabic read of the new
   strings (listed in `docs/TASKS.md`); answering privacy requests by hand; an

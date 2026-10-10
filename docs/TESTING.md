@@ -4,18 +4,25 @@ Last reviewed: 2026-10-07 (W10)
 
 ## Current results
 
-Produced by running the suites on the W10 branch (`claude/w10-qa-docs`), not
-estimated. The counts move with every change; the commands are the truth.
+Produced by running the suites on `claude/lucid-pascal-j9leqv` at `240fa20`
+(2026-10-10), not estimated. The counts move with every change; the commands are the truth.
 
-| Suite            | Command                 | Result                                              |
-| ---------------- | ----------------------- | --------------------------------------------------- |
-| Unit             | `pnpm test`             | **1331 passed** (48 files)                          |
-| Integration      | `pnpm test:integration` | **370 passed** (25 files), real Postgres 16         |
-| End-to-end       | `pnpm test:e2e`         | **419 passed**, real Chromium, the production build |
-| Typecheck        | `pnpm typecheck`        | clean                                               |
-| Lint             | `pnpm lint`             | clean                                               |
-| Format           | `pnpm format:check`     | clean                                               |
-| Production build | `pnpm build`            | succeeds                                            |
+| Suite            | Command                 | Result                                                                                 |
+| ---------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| Unit             | `pnpm test`             | **1403 passed** (51 files)                                                             |
+| Integration      | `pnpm test:integration` | **385 passed** (27 files), real Postgres 16                                            |
+| End-to-end       | `pnpm test:e2e`         | **440 of 441 passed** in one full run, real Chromium, the production build (see below) |
+| Typecheck        | `pnpm typecheck`        | clean                                                                                  |
+| Lint             | `pnpm lint`             | clean                                                                                  |
+| Format           | `pnpm format:check`     | clean                                                                                  |
+| Production build | `pnpm build`            | succeeds                                                                               |
+
+One end-to-end failure in the last full run: `schools.spec.ts` "the Arabic page is
+right to left, with Arabic filters and counts". It compares a heading to a count
+read from the API a moment earlier, and passes alone and with its whole file
+(45 of 45). The likely cause is another spec adding or removing fixture schools
+at the same moment (inferred, not proven). If it fails again, read the heading
+count against the API count before changing anything.
 
 `pnpm verify` is format, lint, typecheck, unit and build, with no database;
 `pnpm verify:all` adds the integration suite and is what to run before pushing.

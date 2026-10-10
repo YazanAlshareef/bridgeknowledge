@@ -2,22 +2,23 @@
 
 Rewrite this file (do not append). Keep it under 30 lines. First file in a takeover.
 
-- **Agent:** Lead Agent (A). No Agent B exists.
-- **Timestamp:** 2026-10-08 10:12 ACDT
-- **Current task:** none in flight. NotebookLM mirror skipped by the user. Redesign W0 to W10 is merged; handoff synced.
-- **Last completed:** PR #27 (the playbook, docs only) merged as `ac6881d` with green CI.
-  Working branch fast-forwarded to it (no force).
-- **Exact next action:** nothing is pending for engineering. Wait for the user. If they
-  answer the product questions, start from `HANDOFF.md` section 6 item 5 (withdrawn or
-  rejected application drawing a live journey; blank no-JS 404 body; slow axe test;
-  email notifications) and `docs/TASKS.md` "W10: final QA".
+- **Agent:** Claude Code (single session).
+- **Timestamp:** 2026-10-10 ACDT (see `LOG.md` for the time)
+- **Current task:** none in flight. The security, launch and compliance pass is built, reviewed
+  by two fresh sessions, fixed, and pushed. No pull request opened.
+- **Last completed:** `240fa20` on `claude/lucid-pascal-j9leqv` (from `main` at `e0005ad`).
+  `pnpm verify:all` green; full end-to-end 440 of 441 (one catalogue-count heading in
+  `schools.spec.ts`, passes alone; see `docs/TESTING.md`).
+- **Exact next action:** wait for the user. If they want it merged: open a PR from the branch,
+  let CI run, and follow `AGENTS.md` section 13 (the review step is already done once; a
+  reviewer who did not write the later fixes should read commit `240fa20`).
 - **Files being modified:** none.
-- **Current branch:** `claude/quirky-wozniak-9a5b76` in `/home/user/bridgeknowledge`
-  (equal to `main` at `ac6881d` plus this checkpoint commit).
-- **Latest commit:** `main` = `ac6881d`.
-- **Uncommitted changes:** none after this commit.
-- **Blocker:** user-side only: native Arabic read; Neon connector scope; Vercel database; two product
-  rules (lock withdrawn or rejected applications; anonymous compare); `http:` photo
-  policy; the home "why" section vs the design skill.
-- **Risk:** deployment state UNKNOWN (GitHub deployments API returned 403). Safari,
-  Firefox and real devices unverified. Local database `bk_w10r` remains (harmless).
+- **Current branch:** `claude/lucid-pascal-j9leqv`.
+- **Uncommitted changes:** none after the commit that adds this file.
+- **Blocker (user side only):** business details for the legal pages (skipped on request);
+  a legal read of `/privacy` and `/terms`; applying `scripts/sql/app-role.sql` in production;
+  a native Arabic read of the new strings (`docs/TASKS.md`); an email provider (reset,
+  verification); two small calls: keep the homepage headline word-rise (`MaskedHeading`)? add
+  a confirm step to the privacy deletion button?
+- **Risk:** a throwaway local database `bkwork` and role `bkwork` exist in this container only.
+  Deployment state is still unknown. The privacy requests are answered by hand.

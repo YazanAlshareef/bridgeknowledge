@@ -208,3 +208,13 @@ results, decisions, errors, fixes, commit, next step.
   the owner's list in `docs/TASKS.md`. A script sandbox note: `pkill -f` and
   `pgrep -f` match the shell running them and kill it (exit 144); use
   `ps -eo pid,args | grep "[x]yz"`.
+
+## 2026-10-10: reviews acted on, full end-to-end run
+
+- **Agent:** Claude Code.
+- **Actions:** two fresh-session reviews read and fixed (commit `240fa20`); `pnpm verify:all`
+  green (1403 unit, 385 integration); full end-to-end 440 of 441, the one failure
+  (`schools.spec.ts` Arabic count heading) passes alone and with its whole file.
+- **Errors and fixes:** inline `<noscript><style>` blocked by the CSP (now
+  `@media (scripting: none)`); registration paths in specs needed the terms box ticked.
+- **Next step:** none; wait for the user (see `CHECKPOINT.md`).
