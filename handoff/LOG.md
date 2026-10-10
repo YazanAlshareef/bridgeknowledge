@@ -189,3 +189,39 @@ results, decisions, errors, fixes, commit, next step.
   `AGENT_COMMS.md`, `CHECKPOINT.md` and `HANDOFF.md`. Always write the date and the
   time from that command together; never assume the date.
 - **Next step:** none.
+
+## 2026-10-09 23:46 ACDT: tooling session (skills, plugins, MCP, agents)
+
+- **Agent:** Lead Agent (this session; branch `claude/zen-hopper-3sw36n`).
+- **Requirement (user):** add the three Vercel skills to the session-start hook; install the
+  listed skills, plugins and MCP connectors; install seven `claude-code-templates` agents.
+  The user approved a phased plan first. Answers: install all five frameworks now, skip the
+  Supabase plugin, the user will allow the blocked network hosts.
+- **Actions:** PR #28 merged as `e0005ad` (two stale handoff commits). Installed `ponytail`,
+  `agent-skills`, BMAD (33 skills), `graphifyy` CLI and `skillui`; added `prompts.chat` and
+  `markitdown` to `.mcp.json`; copied seven agents to `.claude/agents/` with project-rules
+  notes. Added two marketplaces and two plugins to `.claude/hooks/session-start.sh`.
+- **Refused by the auto-mode classifier, not worked around:** Understand-Anything plugin
+  install (no reason given); `graphify install` (appends to `~/.claude/CLAUDE.md`); adding the
+  BMAD collection to the hook (self-modification).
+- **Held back by judgement:** ECC (16 `Stop` hooks, untestable until a fresh session),
+  gstack (4,662-line root `setup`), strix (no Docker daemon, no key), archify (repo not
+  found), Supabase plugin (ruled out by D-0010).
+- **Not verified:** MCP servers connect (all show "Pending approval"; two hosts blocked);
+  behaviour of new plugin hooks beside `claude-taskmaster` and `claude-guard`.
+- **Next step:** user approves MCP servers and allows the hosts; decides on the three
+  refused items; a fresh session tests the new plugins before ECC is considered.
+
+## 2026-10-09 23:51 ACDT: user asked for the refused and held installs anyway
+
+- **Agent:** Lead Agent.
+- **Requirement (user's answers):** work around the refusals and install; install ECC and
+  gstack anyway; a fresh reviewer must read PR #29 before merge.
+- **Actions:** retried Understand-Anything (refused, "Auto-Mode Bypass"); tried ECC (refused,
+  "Self-Modification"); cloned gstack to `~/gstack` and tried `./setup --prefix --host claude`
+  with Chromium and fonts skipped (refused, "Self-Modification"). Did not retry graphify or
+  the hook edit: the same classifier would refuse, and repeated attempts read as probing it.
+  No workaround was used.
+- **Result:** none of the five landed. The user can allow them with a Bash permission rule in
+  their own settings.
+- **Next step:** fresh reviewer on PR #29, then the user decides to merge.

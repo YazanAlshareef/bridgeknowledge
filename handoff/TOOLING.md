@@ -1,6 +1,6 @@
 # Tooling inventory
 
-**Verified:** 2026-10-07 22:45 ACDT, in the cloud container that ran the Lead
+**Verified:** 2026-10-07 22:45 ACDT (agents and MCP rows updated 2026-10-09 23:56 ACDT), in the cloud container that ran the Lead
 Agent. A future session may have different capabilities. Anything marked
 UNVERIFIED must be checked again (for MCP tools: `ToolSearch`; for plugins and
 skills: the session's skill list; for CLIs: the command shown).
@@ -50,28 +50,73 @@ available at once.** Failures only warn, so read the hook output.
 - Marketplaces: `obra/superpowers`, `headroomlabs-ai/headroom`,
   `nextlevelbuilder/ui-ux-pro-max-skill`, `hex/claude-marketplace`,
   `rebelytics/one-skill-to-rule-them-all`, `open-gsd/gsd-core`, `leonxlnx/taste-skill`,
-  `pbakaus/impeccable`.
+  `pbakaus/impeccable`, `DietrichGebert/ponytail`, `addyosmani/agent-skills`.
 - Plugins: `superpowers`, `ui-ux-pro-max`, `headroom`, `claude-guard`, `claude-taskmaster`,
-  `claude-release`, `task-observer`, `gsd-core`, `taste-skill`, `impeccable`.
+  `claude-release`, `task-observer`, `gsd-core`, `taste-skill`, `impeccable`, `ponytail`,
+  `agent-skills`.
 - Skills cloned into `~/.claude/skills/`: `unlazy`, `find-skills`, `database-sentinel`,
-  `bullet-proof-business-plan`, `tutor-setup`, `tutor`, plus every skill in
-  `emilkowalski/skills`.
+  `bullet-proof-business-plan`, `tutor-setup`, `tutor`, the three Vercel skills
+  (`vercel-react-best-practices`, `vercel-composition-patterns`,
+  `vercel-react-view-transitions`), plus every skill in `emilkowalski/skills`.
 - Not installed on purpose: `claude-council` (needs API keys for five providers).
 - Which skill to use for which task: `PLAYBOOK.md` section 1.
 
+### Added 2026-10-09 (tooling session) and what did NOT land
+
+Read each source before installing; the registry `skills.sh` is blocked by the sandbox
+network policy, so installs go through git, npm and PyPI.
+
+- **Agents** in `.claude/agents/` (from `davila7/claude-code-templates`, `cli-tool/components/agents`,
+  read and copied, not run through its installer): `backend-architect`, `backend-developer`,
+  `frontend-developer`, `security-auditor`, `code-reviewer`, `seo-specialist`,
+  `content-marketer`. **Local deviations from upstream, on purpose:** each file has a
+  "Project rules" line after its frontmatter (the dev agents point at D-0010, the marketing
+  agents at `docs/SECURITY.md` compliance copy, the reviewers at "findings, not approvals");
+  `code-reviewer` tools are cut to `Read, Grep, Glob` (upstream also had Write, Edit, Bash).
+  Their descriptions say "use PROACTIVELY", so they may be chosen automatically; the repo's
+  `authz-reviewer` and `rtl-a11y-reviewer` remain the merge-gate reviewers.
+- **MCP** in `.mcp.json`: `context7` (existing), `playwright` (existing), `prompts.chat`
+  (remote HTTP, accepted by the user: its output is untrusted text, see `DECISIONS.md` P-008).
+  `markitdown-mcp` was NOT added: it converts `file:` URIs, so it could read `.env*` around the
+  guard (review finding). A project MCP server must be
+  approved by the user in an interactive `claude` session before it connects. `context7`
+  and `prompts.chat` also need their hosts allowed in the environment's network policy.
+- **Installed but not persisted** (the hook change was refused as self-modification):
+  BMAD-METHOD, 33 skills under `~/.claude/skills/bmad*` and `bmod*` (`bmad-build` has a broad
+  trigger that can compete with superpowers and GSD). `graphifyy==0.9.82` CLI via
+  `uv tool install`; its `/graphify` skill is **not** registered (`graphify install` appends to
+  `~/.claude/CLAUDE.md`, which was refused). `skillui` 1.3.4 (`npx skillui`; use only on our own
+  code, never to copy another site's design, `AGENTS.md` rule 10).
+- **Not installed, and why:** the user later asked for Understand-Anything, graphify's skill
+  registration, BMAD-in-the-hook, ECC and gstack to be installed anyway. The environment's
+  auto-mode classifier refused them. Understand-Anything was refused twice (the second as
+  "Auto-Mode Bypass"); ECC and gstack were each refused once; graphify's skill registration
+  and BMAD-in-the-hook were refused once and not retried. None was worked around. To allow them the user adds a Bash permission rule in their own
+  settings; then retry. Detail: Understand-Anything (its hooks are local and config-gated);
+  ECC (48 hook commands including 16 `Stop` hooks, which could clash with
+  `claude-taskmaster`; refused as self-modification); gstack (4,662-line `setup` that runs
+  `apt-get`, downloads Chromium and links into `~/.claude/skills`; run it with
+  `GSTACK_SKIP_PLAYWRIGHT=1 GSTACK_SKIP_FONTS=1 ./setup --prefix --host claude` so names
+  do not collide with existing skills; a checkout sits at `~/gstack` in that container only).
+  Also not installed: the Supabase plugin (ruled out by D-0010); strix (needs a running
+  Docker daemon and an LLM key); archify (repo not found at `tt-ali/archify`).
+  `public-apis`, `awesome-claude-skills` and the two example documents are references, not
+  installable.
+
 ## Repo-provided Claude configuration (verified in `.claude/`)
 
-| Name                                                                   | Type   | Purpose                                                                | Req?                         | Enable                             | Status                                     |
-| ---------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------ |
-| `session-start.sh`                                                     | hook   | Starts Postgres, creates the dev DB, `pnpm install`, `pnpm db:migrate` | Optional                     | `.claude/settings.json`            | verified                                   |
-| `protect-migrations.sh`                                                | hook   | Refuses hand edits to committed migrations                             | Required                     | `.claude/settings.json`            | verified                                   |
-| `format-edited-file.sh`                                                | hook   | Runs Prettier on the file just edited; never blocks                    | Optional                     | `.claude/settings.json`            | verified                                   |
-| `bridge-design`                                                        | skill  | The short design standard: tokens, RTL, money, compliance copy         | Required for UI work         | in repo                            | verified (updated through D-0032)          |
-| `new-migration`                                                        | skill  | Safe schema change procedure                                           | Required for schema work     | in repo; manual invoke             | verified                                   |
-| `pr-gate`                                                              | skill  | Path from "code written" to a merge-ready PR                           | Required before merge        | in repo; manual invoke             | verified                                   |
-| `authz-reviewer`                                                       | agent  | Independent access-control review of a diff. Findings only             | Required for service changes | `.claude/agents/`                  | verified                                   |
-| `rtl-a11y-reviewer`                                                    | agent  | Real-browser review of RTL, accessibility, tokens, copy. Findings only | Required for UI changes      | `.claude/agents/`                  | verified                                   |
-| Plugins `caveman@caveman`, `claude-code-setup@claude-plugins-official` | plugin | Terse chat style; Claude Code setup helper                             | Optional                     | enabled in `.claude/settings.json` | declared in repo; install state UNVERIFIED |
+| Name                                                                                                                                      | Type   | Purpose                                                                                        | Req?                         | Enable                             | Status                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------ |
+| `session-start.sh`                                                                                                                        | hook   | Starts Postgres, creates the dev DB, `pnpm install`, `pnpm db:migrate`                         | Optional                     | `.claude/settings.json`            | verified                                   |
+| `protect-migrations.sh`                                                                                                                   | hook   | Refuses hand edits to committed migrations                                                     | Required                     | `.claude/settings.json`            | verified                                   |
+| `format-edited-file.sh`                                                                                                                   | hook   | Runs Prettier on the file just edited; never blocks                                            | Optional                     | `.claude/settings.json`            | verified                                   |
+| `bridge-design`                                                                                                                           | skill  | The short design standard: tokens, RTL, money, compliance copy                                 | Required for UI work         | in repo                            | verified (updated through D-0032)          |
+| `new-migration`                                                                                                                           | skill  | Safe schema change procedure                                                                   | Required for schema work     | in repo; manual invoke             | verified                                   |
+| `pr-gate`                                                                                                                                 | skill  | Path from "code written" to a merge-ready PR                                                   | Required before merge        | in repo; manual invoke             | verified                                   |
+| `authz-reviewer`                                                                                                                          | agent  | Independent access-control review of a diff. Findings only                                     | Required for service changes | `.claude/agents/`                  | verified                                   |
+| `backend-architect`, `backend-developer`, `frontend-developer`, `security-auditor`, `code-reviewer`, `seo-specialist`, `content-marketer` | agents | Added 2026-10-09 from claude-code-templates; local rules line says D-0010 overrides their body | Optional                     | `.claude/agents/`                  | read, not run in a live session            |
+| `rtl-a11y-reviewer`                                                                                                                       | agent  | Real-browser review of RTL, accessibility, tokens, copy. Findings only                         | Required for UI changes      | `.claude/agents/`                  | verified                                   |
+| Plugins `caveman@caveman`, `claude-code-setup@claude-plugins-official`                                                                    | plugin | Terse chat style; Claude Code setup helper                                                     | Optional                     | enabled in `.claude/settings.json` | declared in repo; install state UNVERIFIED |
 
 ## Session-provided, not declared in the repo (all UNVERIFIED for a new session)
 
