@@ -254,6 +254,11 @@ Required, not built:
   model's wording unless it adds nothing (unknown school, new number or a
   promise). Only structured fields and catalogue facts reach a model; school
   descriptions and accreditations (school-written text) are not sent.
+- Support (D-0038): the support agent never stores a question's text; a support
+  case is created only by its author, masks secrets and card numbers, attaches an
+  application only if the author can already open it (a missing and a foreign
+  application are indistinguishable), and is readable by its author and
+  administrators only. Customers see only verified, public knowledge articles.
 - `GEMINI_API_KEY` is read only in `src/lib/env.ts`, sent in a request header
   (never a URL) and never echoed: provider errors carry a kind, not a body.
 - Not built: machine authentication for out-of-process agents, retention and

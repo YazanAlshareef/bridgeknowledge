@@ -56,6 +56,16 @@ Almatar, college channels and payments as not built. Config and
 implementation-status editing exist as API (`PATCH /agents/[key]`,
 `POST /agents/[key]/status`) but have no UI.
 
+## Support and knowledge (D-0038, 2026-10-10)
+
+`/support` (public; ask a question, see the source and date of each answer, send
+it to staff if signed in, read replies), `/admin/knowledge` (write, verify,
+retire articles), `/admin/support` (cases queue). REST: `/api/v1/support/answer`,
+`/api/v1/support/cases`, `/api/v1/admin/knowledge*`, `/api/v1/admin/support-cases`.
+The knowledge base starts **empty**: until staff write and verify public articles
+the support agent answers nothing from articles and says so. No article content
+has been written; none is invented here. Migration 0011.
+
 ## Pages (`src/app/`)
 
 | Path                                   | Notes                                                                                                                                                                                                           |

@@ -208,6 +208,13 @@ CHECK constraints, not only TypeScript. Runtime status is not a column.
 Migration `0009_ai_agent_control_room.sql` ends with the two hand-written
 trigger blocks; regenerate nothing over them.
 
+### Knowledge base and support (D-0038)
+
+`knowledge_articles` (CHECK: verified needs person, time and source; trigger: origin
+immutable), `knowledge_article_versions` (trigger: no update), `support_cases`
+(CHECK: resolved/closed iff `resolved_at`; reference `SUP-XXXXXXXX`). Migration
+`0011_knowledge_base_and_support_cases.sql` ends with the hand-written triggers.
+
 ## Roles and permissions
 
 Authorisation currently lives in the application layer

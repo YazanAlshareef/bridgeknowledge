@@ -47,10 +47,15 @@ Only a person can do these, and several block launch.
 - [x] Model-provider abstraction (Gemini unverified, mock, unavailable),
       integration health with stored checks (D-0037).
 - [x] Sales Advisor v1 on the catalogue: `/advisor`, no sending, no booking.
-- [ ] Shared knowledge base (policies, verified college facts with source and
-      verification date): not built.
-- [ ] Support cases, then Customer Support; the advisor's "a person is needed"
-      outcome should create a case for a signed-in user.
+- [x] Knowledge base, support cases, Customer Support v1 (website text), staff
+      pages, hand-off button (also on the advisor): D-0038.
+- [ ] **Staff must write and verify the first public articles** (`/admin/knowledge`).
+      None exist; support answers nothing from articles until they do.
+- [ ] Staff notification when a support case arrives (none today); retention and
+      deletion rules for cases and agent events; legal review of consent wording.
+- [ ] Native Arabic read of `src/components/support/support-copy.ts` and
+      `src/components/admin/support/admin-support-copy.ts` (`ar`).
+- [ ] Plan for the other six agents: `docs/AGENT_ROADMAP.md`.
 - [ ] A real Gemini check: set `GEMINI_API_KEY` and `GEMINI_MODEL`, run the
       check on the overview, read the result. Until then Gemini is unverified.
 - [ ] Native Arabic read of `src/components/advisor/advisor-copy.ts` (`ar`).

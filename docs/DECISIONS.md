@@ -8,6 +8,45 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0038 — Knowledge base and support: verified by a person, handed over by the customer
+
+**Status:** Accepted
+**Date:** 2026-10-10
+
+### Decision
+
+1. **Knowledge articles** (`knowledge_articles`, with `knowledge_article_versions`)
+   hold what the business has decided is true: an owner, a source (web address or
+   note), a kind, an audience (`public` or `internal`), and a verification by a
+   **named person**. The database refuses `verified` without a person, a time and
+   a source, refuses to change an article's `origin`, and keeps old text (history
+   cannot be edited).
+2. **AI suggestions are separate.** An agent may only `suggest`: an internal
+   draft marked `ai_suggestion`. A person may verify it after reading it; the
+   origin stays on the record.
+3. **Editing changes the claim.** Changing the text of a verified article makes it
+   a draft again and bumps its version; changing only the owner or source does not.
+4. **Customers only ever see verified, public articles**, found by a plain,
+   explainable score (title words count three, body words one; a threshold decides
+   whether to answer). No model decides relevance.
+5. **Support cases** are created only by the signed-in person, only by pressing a
+   button after being told what is sent, and can attach only an application that
+   person could already open. A case is readable by its author and administrators;
+   someone else's case is a 404.
+6. **The Customer Support agent** (`omnichannel-support`, website text only)
+   answers from articles and from the asker's own application status, and says
+   when it cannot. It uses no model, sends nothing, and records only the question's
+   length and flags, never its text. Visas, payments, refunds, complaints and
+   guarantees are sent to a person. Other channels are not built.
+
+### Not done
+
+Retention rules for support cases and agent events, export/deletion of a person's
+cases, a staff notification when a case arrives, and a legal review of consent
+wording for the target markets.
+
+---
+
 ## D-0037 — The Sales Advisor: retrieval first, a model only to reword
 
 **Status:** Accepted
