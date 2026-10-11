@@ -40,7 +40,7 @@ export function HowItWorks({ locale }: { locale: Locale }) {
           {JOURNEY_STAGES.map((stage, index) => (
             <li
               key={stage}
-              className="border-band-muted/40 before:bg-band-accent relative border-s ps-8 pb-10 before:absolute before:-start-1 before:top-0 before:size-2 before:rounded-full sm:border-s-0 sm:border-t sm:ps-0 sm:pe-8 sm:pt-6 sm:before:start-0 sm:before:-top-1"
+              className="bk-draw border-band-muted/40 before:bg-band-accent relative border-s ps-8 pb-10 before:absolute before:-start-1 before:top-0 before:size-2 before:rounded-full sm:border-s-0 sm:border-t sm:ps-0 sm:pe-8 sm:pt-6 sm:before:start-0 sm:before:-top-1"
             >
               <span
                 aria-hidden="true"

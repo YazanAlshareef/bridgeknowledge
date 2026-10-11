@@ -321,3 +321,79 @@ test.describe("the Content-Security-Policy in a real browser", () => {
     });
   }
 });
+
+test.describe("switching language", () => {
+  test("changes language in place: same page, scroll kept, fonts ready", async ({
+    page,
+  }) => {
+    await page.goto("/schools?country=gb");
+    await page.evaluate(() => {
+      window.scrollTo(0, 400);
+      (window as unknown as { __same: boolean }).__same = true;
+    });
+    let loads = 0;
+    page.on("load", () => loads++);
+
+    // A real mouse click: the page must not scroll or reload.
+    const toggle = page.locator("header").getByRole("button", { name: "عربي" });
+    const box = (await toggle.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page).toHaveTitle(/معهد/);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __same?: boolean }).__same,
+      ),
+    ).toBe(true);
+    expect(loads).toBe(0);
+    expect(await page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(300);
+    // The Arabic face is a loaded face on this very first Arabic view.
+    expect(
+      await page.evaluate(() =>
+        document.fonts.check('400 16px "IBM Plex Sans Arabic"', "ن"),
+      ),
+    ).toBe(true);
+    // The choice was saved, and survives a reload.
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+
+    // And back.
+    await page
+      .locator("header")
+      .getByRole("button", { name: "English" })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  });
+
+  test("keeps the filters in the address when it switches", async ({
+    page,
+  }) => {
+    await page.goto("/schools?country=gb");
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    expect(new URL(page.url()).searchParams.get("country")).toBe("gb");
+  });
+
+  test("falls back to the plain form post when the call fails", async ({
+    page,
+  }) => {
+    await page.goto("/how-it-works");
+    // Refuse the fetch only; the form post that follows must go through.
+    let refused = 0;
+    await page.route("**/api/v1/preferences/locale", async (route) => {
+      const request = route.request();
+      if (request.headers()["content-type"]?.includes("application/json")) {
+        refused++;
+        return route.abort("failed");
+      }
+      return route.continue();
+    });
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    expect(refused).toBe(1);
+    await expect(page).toHaveURL(/\/how-it-works$/);
+  });
+});

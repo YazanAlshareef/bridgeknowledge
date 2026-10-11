@@ -184,6 +184,9 @@ Honest gaps a new developer should know before promising anything:
 - **Request guards** (D-0037): `src/proxy.ts` sets a nonce CSP on pages and
   refuses cross-site writes to `/api/*`; HSTS is in `next.config.ts`; JSON
   bodies are capped at 64 KiB.
+- **Motion** (D-0038, D-0040): no scroll reveal and no hover fades; two
+  scroll-linked effects (hero contour drift, journey line draw), CSS only. The
+  language switch refreshes in place after loading the new fonts.
 - **No email.** No verification, no password reset, no change-password form, no
   notifications; they wait for a provider (`docs/TASKS.md`).
 - **The legal pages are incomplete** until the business details are added, and

@@ -718,3 +718,85 @@ html.bk-vt-results::view-transition-new(root) {
     display: none !important;
   }
 }
+
+/*
+ * Scroll-linked movement (D-0040). Two effects, both driven by the scroll
+ * position itself (CSS scroll-driven animations): no script, no inline style,
+ * no timing of their own. Both are inside `prefers-reduced-motion:
+ * no-preference` and `@supports`, so a browser that cannot do them (or a person
+ * who asked for no motion) simply sees the finished, still page. Neither hides
+ * anything: content is there before, during and after, and each animates
+ * `transform` only.
+ *
+ * 1. `.bk-drift`: the contour drawing behind an ink hero slides slowly down as
+ *    the page scrolls away from the top, so the band feels like it has depth.
+ *    The drawing is made taller than its band by the distance it travels, so
+ *    its edge never shows.
+ * 2. `.bk-draw`: on each journey stage the accent line is drawn along the
+ *    stage's own rule as the stage scrolls into view (down the side on a phone,
+ *    along the top from the reading-start side on a wider screen, so it
+ *    follows the direction of the language).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes bk-contour-drift {
+      to {
+        transform: translateY(2.5rem);
+      }
+    }
+
+    .bk-drift {
+      top: -2.5rem;
+      height: calc(100% + 5rem);
+      animation: bk-contour-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 40rem;
+    }
+
+    @keyframes bk-draw-down {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    @keyframes bk-draw-across {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .bk-draw::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: -1px;
+      width: 1px;
+      background: var(--bk-band-accent);
+      transform-origin: top;
+      animation: bk-draw-down linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+
+    @media (min-width: 40rem) {
+      .bk-draw::after {
+        inset-block: -1px auto;
+        inset-inline: 0;
+        width: auto;
+        height: 1px;
+        transform-origin: left;
+        animation-name: bk-draw-across;
+      }
+
+      [dir="rtl"] .bk-draw::after {
+        transform-origin: right;
+      }
+    }
+  }
+}

@@ -8,6 +8,46 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0040 — Scroll-linked movement, and a language switch that does not reload
+
+**Status:** Accepted. Narrows D-0038 (no scroll reveal) without reversing it.
+**Date:** 2026-10-11
+
+### Decision
+
+1. **Two scroll-linked effects, and no others.** The contour drawing behind the
+   two ink heroes (home, How it works) drifts down slowly as the page scrolls
+   away from the top; each journey stage on the homepage draws its accent line
+   as it scrolls into view. Both are CSS scroll-driven animations
+   (`animation-timeline`), written in `globals.css` under `.bk-drift` and
+   `.bk-draw`: no script, no inline style, no timing of their own. They animate
+   `transform` only, sit inside `prefers-reduced-motion: no-preference` and an
+   `@supports` test, and hide nothing, so they are not the scroll fade-in that
+   D-0038 removed. A browser without support, or a visitor who asked for no
+   motion, sees the finished page. `tests/unit/scroll-motion.test.ts` pins
+   those rules.
+2. **Not chosen, so not built:** hover lift on cards, page-to-page transitions,
+   and any "appear on scroll".
+3. **The language switch changes the language in place.** It used to be a form
+   post and a redirect, so every switch was a full reload that lost the scroll
+   position and, because the webfonts are `font-display: optional` (D-0035), only
+   asked for the new language's fonts after the reload and so drew the first view
+   in the fallback face. Now (`src/components/ui/locale-switch.ts`): the new
+   language's fonts are requested (also on hover, focus and touch), the server
+   is told, the page waits for both (fonts for at most 800 ms), and the server
+   components are refreshed in place. Scroll, focus and the address with its
+   filters are kept. Any failure falls back to the old form post, and with no
+   JavaScript the form works as before. No cross-fade between the two
+   languages: mirrored layouts ghost when blended.
+
+### Cost
+
+The two effects need a recent browser (Chrome and Edge now; Safari and Firefox
+show the still page). The switch relies on `router.refresh()`, so a page whose
+client state depends on the language must take it from props.
+
+---
+
 ## D-0039 — Legal pages, consent at registration, and privacy requests
 
 **Status:** Accepted

@@ -313,11 +313,16 @@ export function AuthForm({
               <TextLink href="/terms" external locale={locale}>
                 {copy.termsLink}
               </TextLink>
-              {copy.agreeBetween}
-              <TextLink href="/privacy" external locale={locale}>
-                {copy.privacyLink}
-              </TextLink>
-              {copy.agreeAfter}
+              {/* The conjunction stays with the link that follows it: the link is
+                  an inline-flex box, which the line may otherwise break before
+                  (in Arabic the "و" was left stranded at the end of a line). */}
+              <span className="whitespace-nowrap">
+                {copy.agreeBetween}
+                <TextLink href="/privacy" external locale={locale}>
+                  {copy.privacyLink}
+                </TextLink>
+                {copy.agreeAfter}
+              </span>
             </span>
           </label>
           {fieldErrors.terms && (

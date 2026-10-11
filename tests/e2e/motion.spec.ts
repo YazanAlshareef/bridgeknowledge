@@ -924,3 +924,55 @@ test.describe("no sideways scroll", () => {
     }
   }
 });
+
+test.describe("scroll-linked movement (D-0040)", () => {
+  test("the hero drifts and the journey lines draw as the page scrolls", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await openPage(browser, baseURL, {});
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const drift = () =>
+      page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector("svg.bk-drift")!).transform,
+      );
+    expect(await drift()).toBe("matrix(1, 0, 0, 1, 0, 0)");
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect.poll(drift).not.toBe("matrix(1, 0, 0, 1, 0, 0)");
+
+    // Content is never hidden: every stage is fully visible whatever is drawn.
+    for (const item of await page.locator("li.bk-draw").all()) {
+      expect(await item.evaluate((el) => getComputedStyle(el).opacity)).toBe(
+        "1",
+      );
+    }
+    await page.evaluate(() =>
+      document.querySelector("li.bk-draw")?.scrollIntoView({ block: "center" }),
+    );
+    const line = () =>
+      page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector("li.bk-draw")!, "::after")
+            .transform,
+      );
+    await expect.poll(line).not.toBe("none");
+    await page.context().close();
+  });
+
+  test("with reduced motion nothing moves", async ({ browser, baseURL }) => {
+    const page = await openPage(browser, baseURL, { reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => window.scrollTo(0, 400));
+    const state = await page.evaluate(() => ({
+      drift: getComputedStyle(document.querySelector("svg.bk-drift")!)
+        .animationName,
+      line: getComputedStyle(document.querySelector("li.bk-draw")!, "::after")
+        .animationName,
+    }));
+    expect(state).toEqual({ drift: "none", line: "none" });
+    await page.context().close();
+  });
+});
