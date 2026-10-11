@@ -203,3 +203,48 @@ describe("draftReply never reveals the ranking", () => {
     }
   });
 });
+
+describe("triage coverage (third review)", () => {
+  it("catches harm, abuse and coercion phrasings in English", () => {
+    for (const text of [
+      "The agent hit me when I refused to sign",
+      "He beat my son at the dorm",
+      "A teacher touched me inappropriately",
+      "I want to die",
+      "They confiscated my passport and will not return it",
+      "I will file a lawsuit",
+      "They forced me to work unpaid",
+      "You took my money and disappeared",
+      "My daughter does not feel safe at the host family",
+      "The school was racist",
+    ]) {
+      expect(triageComplaint(text).severity, text).toBe("urgent");
+    }
+  });
+
+  it("catches fused Arabic prefixes and verb forms", () => {
+    for (const text of [
+      "تعرضت للتهديد",
+      "تعرضت للتحرش",
+      "تعرضت للنصب",
+      "هو يبتزني",
+      "سيقتلني",
+      "حصل اغتصاب",
+      "تمييز عنصري",
+    ]) {
+      expect(triageComplaint(text).severity, text).toBe("urgent");
+    }
+  });
+
+  it("does not fire on someone who feels safe", () => {
+    expect(
+      triageComplaint("I feel safe and the room is nice").severity,
+    ).not.toBe("urgent");
+  });
+
+  it("does not treat courtesy as a court", () => {
+    expect(
+      triageComplaint("The staff showed great courtesy").severity,
+    ).not.toBe("urgent");
+  });
+});

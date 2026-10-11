@@ -597,3 +597,20 @@ describe("second review fixes", () => {
     expect(a).toBe(b);
   });
 });
+
+describe("staff decide whether a complaint stays escalated", () => {
+  it("clears a wrong escalation when staff lower the severity", async () => {
+    await reset();
+    const c = await service.file(alice, {
+      message: "The staff showed great courtesy but the tennis court is shut.",
+    });
+    await service.update(admin.actor, c.id, { severity: "urgent" });
+    expect((await service.get(admin.actor, c.id)).complaint.escalated).toBe(
+      true,
+    );
+    await service.update(admin.actor, c.id, { severity: "low" });
+    expect((await service.get(admin.actor, c.id)).complaint.escalated).toBe(
+      false,
+    );
+  });
+});

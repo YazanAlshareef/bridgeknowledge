@@ -388,12 +388,12 @@ export class ComplaintService {
           status: next,
           severity: input.severity ?? current.severity,
           category: input.category ?? current.category,
-          // Raising a complaint to high or urgent escalates it; lowering it
-          // does not quietly un-escalate (a person decides that by reading it).
-          escalated:
-            current.escalated ||
-            input.severity === "high" ||
-            input.severity === "urgent",
+          // A person who sets the severity decides whether it is escalated:
+          // high or urgent escalates it, low or medium clears a wrong flag.
+          // Without a severity in the request, nothing changes.
+          escalated: input.severity
+            ? input.severity === "high" || input.severity === "urgent"
+            : current.escalated,
           resolutionNote: note,
           draftReply: input.draftReply ?? current.draftReply,
           // The first member of staff to handle it keeps it; a later update

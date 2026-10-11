@@ -22,7 +22,7 @@ export const GET = withErrorHandling(
   },
 );
 
-/** `{ status?, resolutionNote?, draftReply?, assignToMe? }`. Transitions are checked. */
+/** `{ status?, severity?, category?, resolutionNote?, draftReply?, assignToMe? }`. Transitions are checked. */
 export const PATCH = withErrorHandling(
   async (request: Request, { params }: Context) => {
     const { id } = await params;
