@@ -10,6 +10,61 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-11 — Claude Code — Complaints hardened, Admissions agent (v1)
+
+Branch `claude/zen-hopper-3sw36n` (built in the worktree `/home/user/bk-agents`). Decisions D-0039 (amended) and D-0040.
+Migrations 0014 and 0015. The branch is **11+ commits ahead of `main` and has never been merged; no pull request existed
+when this was written.** Nothing is deployed.
+
+### What exists now
+
+- **Admissions** `/admin/admissions` (administrators only); REST `/api/v1/admin/admissions[/id]` plus `recheck`, `approve`,
+  `sent`, `response`, `close`. Staff name an application; the agent reads it and the published catalogue, flags what is missing
+  or conflicting, and writes a plain English enquiry as a **draft**. A named staff member edits and approves the exact text;
+  staff then record that they sent it themselves and what the college said. **The platform sends nothing**: there is no email
+  provider and no verified college contact address in the database (a school has only `website_url`). The agent has no send
+  tool, and a unit test scans the source for sending code.
+- Approval is bound to a SHA-256 fingerprint of the text read; approve and "mark sent" re-read the application and catalogue;
+  a trigger (0015) freezes the text while an approval stands and forever once sent.
+- **Complaints** hardened after three independent reviews: staff can correct severity and category (and clear a wrong
+  escalation), unrecognised text is ranked medium, unopened complaints count as needing attention after two days, wider Arabic
+  and English triage, the draft no longer reveals the ranking, `/support` links to `/complaints`.
+- Control Room: `admissions` is "Connected" after first use; four agents have code (Sales Advisor, Support, Complaints,
+  Admissions), four are planned.
+
+### Verified (final code, this session)
+
+`pnpm verify:all` with `DATABASE_URL` set: exit 0, **unit 1657, integration 602**. Full `pnpm test:e2e`: **448 passed**, 0 failed.
+Independent reviews (access control and security) ran on Complaints three times and on Admissions once each; their findings
+were fixed and are in the commits. Not done: a browser-based accessibility/RTL review by a person or `rtl-a11y-reviewer`
+(automated axe scans in English and Arabic pass), a native Arabic read of the new strings, and a fresh review of the final
+Admissions diff after the fixes.
+
+### Not done (all in `docs/TASKS.md`)
+
+Sending to colleges (needs an email provider, verified college contacts with a named verifier, and a decision on which
+student details a college may be sent), reminders, paging beyond 200, a real alert for escalated complaints, a complaints
+policy article (staff must write and verify one), retention rules, legal review. No model is connected; Gemini has never
+been called. Pricing and Database, Student Care, Marketing and Visa are still planned.
+
+### Traps worth knowing
+
+- Apply migrations to test databases with `pnpm db:migrate`, never by hand with `psql`. Test databases: `bk_agents_c13`
+  (integration, freshly migrated) and `bk_agents` (e2e). `bk_agents_dev` is stale.
+- A killed e2e run can leave `next start --port 3217` running (ignores SIGTERM, spins a CPU). The next run then attaches to it
+  or hangs and times out. Check `ps` and kill that PID with `-9` before re-running. A "passed"/"exit 0" line in a log from an
+  interrupted run is not a result: read the pass and fail counts.
+- The Control Room e2e test lists the built agents by name (`BUILT`); add a new agent there and to `BUILT_AGENTS` in
+  `tests/integration/ai-agents-registry.test.ts`.
+- `domain/complaints.ts` `matches()` is start-of-word with Arabic one-letter prefixes; a trailing `$` means whole word.
+
+### Next step
+
+Open the pull request (the compare link is in the report), have a person who did not write the code review it, and merge
+it. Then Pricing and Database (`docs/AGENT_ROADMAP.md`).
+
+---
+
 ## 2026-10-10 — Claude Code — Complaints Resolution agent (v1)
 
 Branch `claude/zen-hopper-3sw36n` (built in the worktree `/home/user/bk-agents`). The entry below

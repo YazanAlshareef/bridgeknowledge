@@ -91,6 +91,10 @@ Only a person can do these, and several block launch.
       but unforgiving); deleting an application deletes its enquiries and history; no paging
       past 200; the list payload carries full message bodies; flags such as
       `age_out_of_range` are derived facts about a student visible to administrators.
+- [ ] Admissions: if "who approved it" must outlive the staff account, record the
+      approver's name or email on the enquiry (today deleting the account clears
+      `approved_by_user_id`, and the time and the history stay); decide whether a
+      sent enquiry should survive deleting its application (today it does not).
 - [ ] Plan for the other four agents: `docs/AGENT_ROADMAP.md` (next: Pricing and Database).
 - [ ] A real Gemini check: set `GEMINI_API_KEY` and `GEMINI_MODEL`, run the
       check on the overview, read the result. Until then Gemini is unverified.

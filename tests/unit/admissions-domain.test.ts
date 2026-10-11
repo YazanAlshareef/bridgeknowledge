@@ -242,3 +242,16 @@ describe("subject lines and placeholders", () => {
     expect(hasPlaceholder("Kind regards, Sara")).toBe(false);
   });
 });
+
+describe("very long catalogue names", () => {
+  it("keep the subject inside its limit and still read as current", () => {
+    const long = {
+      ...facts,
+      courseName: "C".repeat(200),
+      schoolName: "S".repeat(200),
+    };
+    const d = buildDraft(long);
+    expect(d.subject.length).toBeLessThanOrEqual(150);
+    expect(draftIsCurrent(long, d.subject, d.body)).toBe(true);
+  });
+});

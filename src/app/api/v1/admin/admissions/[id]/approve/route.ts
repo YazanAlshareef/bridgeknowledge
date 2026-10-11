@@ -20,7 +20,7 @@ export const POST = withErrorHandling(
       await admissions.approve(
         await currentActor(),
         id,
-        await readJsonBody(request).catch(() => ({})),
+        await readJsonBody(request),
       ),
     );
   },

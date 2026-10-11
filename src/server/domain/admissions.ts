@@ -160,8 +160,8 @@ export function draftIsCurrent(
   return (
     body.includes(`Requested start: ${start}`) &&
     body.includes(`Requested length: ${length}`) &&
-    subject.includes(oneLine(f.courseName)) &&
-    subject.includes(oneLine(f.schoolName))
+    subject.includes(shortName(f.courseName)) &&
+    subject.includes(shortName(f.schoolName))
   );
 }
 
@@ -179,6 +179,15 @@ export function enquiryFlags(
 /** Names from the catalogue go into a subject line: no line breaks, no runs of space. */
 function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim();
+}
+
+/**
+ * A catalogue name as it appears in the subject. Bounded, so two very long names
+ * cannot push the subject past its limit and make the draft impossible to store.
+ */
+function shortName(text: string, max = 50): string {
+  const line = oneLine(text);
+  return line.length <= max ? line : `${line.slice(0, max - 1).trimEnd()}…`;
 }
 
 function requested(f: EnquiryFacts) {
@@ -201,7 +210,7 @@ export function buildDraft(f: EnquiryFacts): {
   subject: string;
   body: string;
 } {
-  const subject = `Enquiry about ${oneLine(f.courseName)} at ${oneLine(f.schoolName)} (our ref ${f.reference})`;
+  const subject = `Enquiry about ${shortName(f.courseName)} at ${shortName(f.schoolName)} (our ref ${f.reference})`;
   const { start, length } = requested(f);
 
   const records: string[] = [];
