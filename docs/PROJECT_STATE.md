@@ -143,7 +143,7 @@ pair keeps the older behaviour. Details: `docs/ARCHITECTURE.md`.
 
 ## Tests
 
-W10 run: **1331 unit (48 files), 370 integration (25 files), 419 end-to-end**, all green; `format`, lint, typecheck and build clean. The 2026-10-10 pass runs **1403 unit (51 files), 385 integration (27 files) and 441 end-to-end** (440 passed in one full run; the one failure passes alone, see `docs/TESTING.md`).
+W10 run: **1331 unit (48 files), 370 integration (25 files), 419 end-to-end**, all green; `format`, lint, typecheck and build clean. The 2026-10-10 pass runs **1420 unit (53 files), 385 integration (27 files) and 448 end-to-end** (447 passed in one full run; the one failure passed twice alone, see `docs/TESTING.md`).
 
 - `pnpm verify` runs format, lint, typecheck, unit tests and the build. It
   touches no database.

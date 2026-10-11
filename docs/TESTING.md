@@ -4,25 +4,26 @@ Last reviewed: 2026-10-07 (W10)
 
 ## Current results
 
-Produced by running the suites on `claude/lucid-pascal-j9leqv` at `240fa20`
-(2026-10-10), not estimated. The counts move with every change; the commands are the truth.
+Produced by running the suites on `claude/lucid-pascal-j9leqv` at `79d5fbb`
+(2026-10-11), not estimated. The counts move with every change; the commands are the truth.
 
 | Suite            | Command                 | Result                                                                                 |
 | ---------------- | ----------------------- | -------------------------------------------------------------------------------------- |
-| Unit             | `pnpm test`             | **1403 passed** (51 files)                                                             |
+| Unit             | `pnpm test`             | **1420 passed** (53 files)                                                             |
 | Integration      | `pnpm test:integration` | **385 passed** (27 files), real Postgres 16                                            |
-| End-to-end       | `pnpm test:e2e`         | **440 of 441 passed** in one full run, real Chromium, the production build (see below) |
+| End-to-end       | `pnpm test:e2e`         | **447 of 448 passed** in one full run, real Chromium, the production build (see below) |
 | Typecheck        | `pnpm typecheck`        | clean                                                                                  |
 | Lint             | `pnpm lint`             | clean                                                                                  |
 | Format           | `pnpm format:check`     | clean                                                                                  |
 | Production build | `pnpm build`            | succeeds                                                                               |
 
-One end-to-end failure in the last full run: `schools.spec.ts` "the Arabic page is
-right to left, with Arabic filters and counts". It compares a heading to a count
-read from the API a moment earlier, and passes alone and with its whole file
-(45 of 45). The likely cause is another spec adding or removing fixture schools
-at the same moment (inferred, not proven). If it fails again, read the heading
-count against the API count before changing anything.
+One end-to-end failure in the last full run: `a11y.spec.ts` "a course page, and its
+apply sheet open [en]". It measures the contrast of text by screenshot and flagged
+an `aria-hidden` middot separator at 1.00:1 (a measurement, not a real failure).
+It passed twice when run alone and passed in the run before. The run before that
+had a different one-off (`schools.spec.ts`, a catalogue-count heading read from
+the API a moment earlier, likely while another spec added fixture schools). If
+either fails again, rerun it alone before changing anything.
 
 `pnpm verify` is format, lint, typecheck, unit and build, with no database;
 `pnpm verify:all` adds the integration suite and is what to run before pushing.

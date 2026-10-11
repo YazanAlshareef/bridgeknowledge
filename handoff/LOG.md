@@ -218,3 +218,19 @@ results, decisions, errors, fixes, commit, next step.
 - **Errors and fixes:** inline `<noscript><style>` blocked by the CSP (now
   `@media (scripting: none)`); registration paths in specs needed the terms box ticked.
 - **Next step:** none; wait for the user (see `CHECKPOINT.md`).
+
+## 2026-10-11: language switch, scroll motion, deletion confirm
+
+- **Agent:** Claude Code.
+- **Requirement (user, summarised):** questions for the owner as chat text; fix the Arabic and
+  the language switch; scroll movement (chose hero drift and journey line draw only); confirm
+  step on the deletion button; email provider later; stay on Neon; steps for the user always in
+  chat. Business details stay out for now.
+- **Actions:** commits `225d387` (deletion confirm, paste-in role SQL) and `79d5fbb` (in-place
+  language switch with font preload, two scroll effects, Arabic fixes). D-0040.
+- **Tests:** `pnpm verify:all` green (1420 unit, 385 integration); full end-to-end 447 of 448,
+  the one failure (a screenshot contrast measurement) passed twice alone.
+- **Could not do:** compare with Masiratna and other Arabic sites. The sandbox cannot open them
+  (hosts do not resolve) and search returned only snippets. Arabic corrections from the user
+  are still awaited.
+- **Next step:** wait for the user (see `CHECKPOINT.md`).
