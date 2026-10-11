@@ -228,12 +228,11 @@ database, or create a role.
 Set it up once per environment, as the database owner, after the first
 migration:
 
-```bash
-psql "$OWNER_DATABASE_URL" \
-  -v app_role=bridgeknowledge_app \
-  -v app_password='<a long random password, kept in the host secret manager>' \
-  -f scripts/sql/app-role.sql
-```
+Open `scripts/sql/app-role.sql`, change the password on the line marked EDIT,
+paste the whole file into the database's SQL editor (Neon: SQL Editor) while
+signed in as the owner, and run it. It is safe to run twice, and it refuses to run
+until the password has been changed. (The steps are also given in the chat that
+asked for this; this file is the reference.)
 
 Then, in the host's environment variables:
 

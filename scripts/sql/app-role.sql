@@ -3,76 +3,74 @@
 -- WHY: the website only ever reads and writes rows. It never creates, alters
 -- or drops a table, so the account it connects as should not be able to. If a
 -- bug or an injected query reaches the database, the damage is then limited to
--- rows, not the schema, and never to other databases or roles.
+-- rows, not the schema.
 --
--- WHEN: once per environment (production, and staging if there is one), run by
--- the database OWNER, after the first migration has been applied. It is safe
--- to run again: it only adds grants.
+-- HOW: paste this WHOLE file into the database's SQL editor (Neon: your project,
+-- SQL Editor) while connected as the OWNER, after the first migration has run.
+-- Before running, change the two values marked EDIT below. It is safe to run
+-- again; running it again with a new password changes the password.
 --
--- HOW (psql, as the owner; the password is a value you choose and keep in the
--- host's secret manager, never in the repository). Note that `-v` puts the
--- password on the command line, where other users of the machine can see it and
--- shell history keeps it: run this from a machine you alone use, or start psql
--- without `-v app_password` and `\set app_password '...'` at its prompt.
+-- THEN: point the site's DATABASE_URL at this role, and keep the owner's direct
+-- connection in DATABASE_URL_UNPOOLED so the deploy build step (which migrates)
+-- keeps running as the owner. The password is a secret: keep it in the host's
+-- environment variables, never in the repository or a chat.
 --
---   psql "$OWNER_DATABASE_URL" \
---     -v app_role=bridgeknowledge_app \
---     -v app_password='<a long random password>' \
---     -f scripts/sql/app-role.sql
---
--- THEN: point the site's DATABASE_URL at this role, and keep the owner's
--- direct connection in DATABASE_URL_UNPOOLED. Migrations (the deploy build
--- step) use the unpooled URL when there is one, so they keep running as the
--- owner and the site runs as this role. See docs/DATABASE.md.
+-- If the editor refuses CREATE ROLE, create the role in the provider's console
+-- (Neon: Roles) with a password, then run this file anyway: it skips creation
+-- when the role exists and only grants.
 
--- Create the role if it is missing. Not a superuser, cannot create databases,
--- roles or objects, and inherits nothing.
-SELECT format(
-  'CREATE ROLE %I LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT',
-  :'app_role', :'app_password'
-)
-WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'app_role')
-\gexec
+DO $$
+DECLARE
+  app_role     text := 'bridgeknowledge_app';       -- EDIT (optional): the role's name
+  app_password text := 'CHANGE-ME-TO-A-LONG-RANDOM-PASSWORD';  -- EDIT: a long random password
+BEGIN
+  IF app_password LIKE 'CHANGE-ME%' THEN
+    RAISE EXCEPTION 'Set app_password at the top of this file before running it.';
+  END IF;
 
--- A repeat run with a new password rotates it.
-SELECT format('ALTER ROLE %I WITH PASSWORD %L', :'app_role', :'app_password')
-\gexec
+  -- Create the role if it is missing: can sign in, but is not a superuser and
+  -- cannot create databases or roles. Otherwise just set the password.
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = app_role) THEN
+    EXECUTE format(
+      'CREATE ROLE %I LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT',
+      app_role, app_password);
+  ELSE
+    EXECUTE format('ALTER ROLE %I WITH LOGIN PASSWORD %L', app_role, app_password);
+  END IF;
 
-SELECT format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), :'app_role')
-\gexec
+  EXECUTE format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), app_role);
 
--- The application's tables: rows only. No TRUNCATE, no REFERENCES, no TRIGGER.
-SELECT format('GRANT USAGE ON SCHEMA public TO %I', :'app_role')
-\gexec
-SELECT format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO %I', :'app_role')
-\gexec
-SELECT format('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO %I', :'app_role')
-\gexec
+  -- The application's tables: rows only. No TRUNCATE, no REFERENCES, no TRIGGER.
+  EXECUTE format('GRANT USAGE ON SCHEMA public TO %I', app_role);
+  EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO %I', app_role);
+  EXECUTE format('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO %I', app_role);
 
--- The audit trails are append-only for the application. If the site were
--- compromised it could add history but not rewrite it.
-SELECT format('REVOKE UPDATE, DELETE ON application_status_events, document_access_log FROM %I', :'app_role')
-WHERE to_regclass('public.application_status_events') IS NOT NULL
-  AND to_regclass('public.document_access_log') IS NOT NULL
-\gexec
+  -- The audit trails are append-only for the application: it can add history
+  -- but not rewrite it.
+  IF to_regclass('public.application_status_events') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.application_status_events FROM %I', app_role);
+  END IF;
+  IF to_regclass('public.document_access_log') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.document_access_log FROM %I', app_role);
+  END IF;
 
--- Tables a later migration creates are covered too, because the owner creates
--- them. Without this, every new table would need this script run again.
-SELECT format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', :'app_role')
-\gexec
-SELECT format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO %I', :'app_role')
-\gexec
+  -- Tables a later migration creates are covered too, provided the same owner
+  -- creates them (the deploy build step does).
+  EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', app_role);
+  EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO %I', app_role);
 
--- /api/v1/health counts the applied migrations. Read-only, and only that.
-SELECT format('GRANT USAGE ON SCHEMA drizzle TO %I', :'app_role')
-WHERE EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'drizzle')
-\gexec
-SELECT format('GRANT SELECT ON drizzle.__drizzle_migrations TO %I', :'app_role')
-WHERE to_regclass('drizzle.__drizzle_migrations') IS NOT NULL
-\gexec
+  -- /api/v1/health counts the applied migrations. Read-only, and only that.
+  IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'drizzle') THEN
+    EXECUTE format('GRANT USAGE ON SCHEMA drizzle TO %I', app_role);
+  END IF;
+  IF to_regclass('drizzle.__drizzle_migrations') IS NOT NULL THEN
+    EXECUTE format('GRANT SELECT ON drizzle.__drizzle_migrations TO %I', app_role);
+  END IF;
 
--- Postgres 15 and later (this project requires it, D-0010) does not let
--- ordinary roles create objects in public. This revokes any direct grant to the
--- role; on an older server a grant to PUBLIC would also need revoking.
-SELECT format('REVOKE CREATE ON SCHEMA public FROM %I', :'app_role')
-\gexec
+  -- Postgres 15 and later (required by this project) does not let ordinary
+  -- roles create objects in public. This removes any direct grant as well.
+  EXECUTE format('REVOKE CREATE ON SCHEMA public FROM %I', app_role);
+
+  RAISE NOTICE 'Role % is ready.', app_role;
+END
+$$;

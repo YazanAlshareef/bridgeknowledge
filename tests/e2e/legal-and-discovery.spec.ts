@@ -131,13 +131,29 @@ test.describe("privacy requests", () => {
     );
     await expect(page.getByText("You have not made a request.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Ask for deletion" }).click();
+    // The first click only asks. Cancel sends nothing and returns focus.
+    const ask = page.getByRole("button", { name: "Ask for deletion" });
+    await ask.click();
+    const dialog = page.getByRole("dialog", { name: "Delete your data?" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(ask).toBeFocused();
+    await expect(page.getByText("You have not made a request.")).toBeVisible();
+
+    // The second click sends it.
+    await ask.click();
+    await dialog.getByRole("button", { name: "Yes, request deletion" }).click();
+    await expect(dialog).toBeHidden();
     await expect(
       page.getByText("Received, waiting for our answer"),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Ask for deletion" }),
     ).toBeDisabled();
+    // Focus lands on the confirmation, not on nothing.
+    await expect(page.getByText("Request sent.")).toBeFocused();
   });
 
   test("redirects a visitor to sign in", async ({ page }) => {

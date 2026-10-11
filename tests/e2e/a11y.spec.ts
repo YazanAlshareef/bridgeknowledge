@@ -986,6 +986,29 @@ test.describe("accessibility: signed in", () => {
     },
   );
 
+  localised(
+    "the deletion confirm, open, as the student",
+    async ({ browser, baseURL }) => {
+      const page = await signedIn(browser, world.student);
+      await sweep(
+        page,
+        baseURL,
+        async (locale) => {
+          await page.goto("/account/privacy");
+          await page
+            .getByRole("button", {
+              name: locale === "ar" ? "اطلب الحذف" : "Ask for deletion",
+            })
+            .click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+        },
+        [PHONE],
+        "dialog",
+      );
+      await page.context().close();
+    },
+  );
+
   localised("an application, as the student", async ({ browser, baseURL }) => {
     const page = await signedIn(browser, world.student);
     await sweep(

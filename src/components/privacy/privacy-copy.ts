@@ -18,6 +18,11 @@ export const PRIVACY_COPY = {
     deletionBody:
       "We will delete or anonymise your personal details. Some records, such as an application a school has already received, may have to stay, and we will say what we kept and why. Your account stays usable until we have answered.",
     deletionButton: "Ask for deletion",
+    confirmTitle: "Delete your data?",
+    confirmBody:
+      "We will review your request and delete or anonymise your personal details. Some records, such as an application a school has already received, may have to stay, and we will say what we kept and why. Your account stays usable until we answer. Once the deletion is done it cannot be undone.",
+    confirmNo: "Cancel",
+    confirmYes: "Yes, request deletion",
     working: "Sending…",
     yourRequests: "Your requests",
     none: "You have not made a request.",
@@ -47,6 +52,11 @@ export const PRIVACY_COPY = {
     deletionBody:
       "سنحذف بياناتك الشخصية أو نجعلها مجهولة. وقد يلزم أن تبقى بعض السجلات، مثل طلب وصل المعهد فعلًا، وسنوضح ما بقي ولماذا. ويبقى حسابك شغالًا إلى أن نرد عليك.",
     deletionButton: "اطلب الحذف",
+    confirmTitle: "حذف بياناتك؟",
+    confirmBody:
+      "راح نراجع طلبك ونحذف بياناتك الشخصية أو نجعلها مجهولة. وقد يلزم أن تبقى بعض السجلات، مثل طلب وصل المعهد فعلًا، وسنوضح لك ما بقي ولماذا. ويبقى حسابك شغالًا إلى أن نرد عليك. وبعد تنفيذ الحذف ما نقدر نرجّع بياناتك.",
+    confirmNo: "إلغاء",
+    confirmYes: "نعم، اطلب الحذف",
     working: "جارٍ الإرسال…",
     yourRequests: "طلباتك",
     none: "ما قدّمت أي طلب.",
