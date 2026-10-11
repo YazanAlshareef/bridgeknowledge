@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,6 +42,10 @@ export function EnquiryActions({
   const copy = ADMISSIONS_COPY[locale];
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
+  // The server answers before the page has the new text and its fingerprint.
+  // Until the refresh lands, approve and sent would quote the old ones.
+  const [refreshing, startRefresh] = useTransition();
+  const settling = refreshing && pending === null;
   const [message, setMessage] = useState<{
     text: string;
     failed: boolean;
@@ -57,7 +61,7 @@ export function EnquiryActions({
     method: "PATCH" | "POST",
     payload?: Record<string, unknown>,
   ) {
-    if (pending) return;
+    if (pending || refreshing) return;
     setPending(step);
     setMessage(null);
     try {
@@ -71,7 +75,7 @@ export function EnquiryActions({
         return;
       }
       setMessage({ text: copy.saved, failed: false });
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch {
       setMessage({ text: copy.failed, failed: true });
     } finally {
@@ -177,6 +181,7 @@ export function EnquiryActions({
           className="grid gap-3"
           onSubmit={(e) => {
             const d = fields(e);
+            if (settling) return;
             if (dirty) {
               setMessage({ text: copy.unsaved, failed: true });
               return;
@@ -202,7 +207,7 @@ export function EnquiryActions({
             <Button
               type="submit"
               size="sm"
-              loading={pending === "approve"}
+              loading={pending === "approve" || settling}
               aria-label={`${copy.approve}: ${reference}`}
             >
               {copy.approve}
@@ -216,6 +221,7 @@ export function EnquiryActions({
           className="grid gap-3"
           onSubmit={(e) => {
             const d = fields(e);
+            if (settling) return;
             void call("sent", "/sent", "POST", { textHash, note: d.note });
           }}
         >
@@ -230,7 +236,7 @@ export function EnquiryActions({
             <Button
               type="submit"
               size="sm"
-              loading={pending === "sent"}
+              loading={pending === "sent" || settling}
               aria-label={`${copy.markSent}: ${reference}`}
             >
               {copy.markSent}
