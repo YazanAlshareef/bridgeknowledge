@@ -286,9 +286,9 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
 
 ## Security hardening, before real users
 
-- [x] Content-Security-Policy with a per-request nonce (`src/proxy.ts`, D-0037)
+- [x] Content-Security-Policy with a per-request nonce (`src/proxy.ts`, D-0042)
 - [x] HSTS (`next.config.ts`; add `preload` only once the domain is final)
-- [x] Row-level security: a documented decision not to, for now (D-0036)
+- [x] Row-level security: a documented decision not to, for now (D-0041)
 - [x] Least-privilege database role: script and docs written; applying it to
       production is on the owner's list above
 - [x] Structured logging with a redaction policy (`security-log.ts`); shipping
@@ -296,7 +296,7 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
 - [x] Privacy notice, terms, cookie notice, consent capture. Retention
       schedule: not written.
 - [ ] Data export and erasure (PDPL): requests are recorded and answered
-      (D-0039); a tool that does the erasing and the export is not built
+      (D-0044); a tool that does the erasing and the export is not built
 - [ ] A change-password form, and password reset once there is an email
       provider. Both must end every other session (`signOutEverywhere`).
 - [ ] Native Arabic read of the legal pages, the Privacy requests page and the

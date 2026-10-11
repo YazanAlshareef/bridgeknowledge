@@ -8,9 +8,9 @@ entry that says so rather than editing history.
 
 ---
 
-## D-0040 — Scroll-linked movement, and a language switch that does not reload
+## D-0045 — Scroll-linked movement, and a language switch that does not reload
 
-**Status:** Accepted. Narrows D-0038 (no scroll reveal) without reversing it.
+**Status:** Accepted. Narrows D-0043 (no scroll reveal) without reversing it.
 **Date:** 2026-10-11
 
 ### Decision
@@ -23,7 +23,7 @@ entry that says so rather than editing history.
    `.bk-draw`: no script, no inline style, no timing of their own. They animate
    `transform` only, sit inside `prefers-reduced-motion: no-preference` and an
    `@supports` test, and hide nothing, so they are not the scroll fade-in that
-   D-0038 removed. A browser without support, or a visitor who asked for no
+   D-0043 removed. A browser without support, or a visitor who asked for no
    motion, sees the finished page. `tests/unit/scroll-motion.test.ts` pins
    those rules.
 2. **Not chosen, so not built:** hover lift on cards, page-to-page transitions,
@@ -48,7 +48,7 @@ client state depends on the language must take it from props.
 
 ---
 
-## D-0039 — Legal pages, consent at registration, and privacy requests
+## D-0044 — Legal pages, consent at registration, and privacy requests
 
 **Status:** Accepted
 **Date:** 2026-10-10
@@ -90,7 +90,7 @@ details, not yet given), a retention schedule, and a legal review. All are on
 
 ---
 
-## D-0038 — No scroll-reveal and no hover fades; solid header
+## D-0043 — No scroll-reveal and no hover fades; solid header
 
 **Status:** Accepted. Supersedes the scroll-reveal part of D-0034 (items on
 `Reveal`); the rest of D-0034 stands.
@@ -137,7 +137,7 @@ no longer checks `.bk-reveal`.
 
 ---
 
-## D-0036 — Row-level security deferred on purpose; the runtime database role is least-privilege
+## D-0041 — Row-level security deferred on purpose; the runtime database role is least-privilege
 
 **Status:** Accepted. Settles D-0008 (Open) as "deferred", not "planned".
 **Date:** 2026-10-10
@@ -168,7 +168,7 @@ Access control has one layer. The authorisation reviewer's checklist
 
 ---
 
-## D-0037 — Request guards: nonce CSP and an Origin check, no CSRF tokens
+## D-0042 — Request guards: nonce CSP and an Origin check, no CSRF tokens
 
 **Status:** Accepted
 **Date:** 2026-10-10

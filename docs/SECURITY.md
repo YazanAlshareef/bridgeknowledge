@@ -23,9 +23,9 @@ description.
 | Email verification             | **Not built.** Accounts are `active` on registration                                                                                  |
 | School account verification    | Administrator approval of each claim (D-0022)                                                                                         |
 | File upload handling           | **Not built** (no uploads exist)                                                                                                      |
-| Row-level security             | **Deferred on purpose** (D-0036); least-privilege runtime role script instead                                                         |
+| Row-level security             | **Deferred on purpose** (D-0041); least-privilege runtime role script instead                                                         |
 | Audit logging                  | Status changes in `application_status_events`; security events in a redacted log; `document_access_log` unused                        |
-| CSRF                           | `SameSite=Lax` session cookie plus an Origin / `Sec-Fetch-Site` check on every API write (D-0037)                                     |
+| CSRF                           | `SameSite=Lax` session cookie plus an Origin / `Sec-Fetch-Site` check on every API write (D-0042)                                     |
 | Security headers               | CSP with a per-request nonce, HSTS, nosniff, frame denial, referrer and permissions policy                                            |
 | Dependency scanning            | `pnpm audit --prod --audit-level=high` in CI                                                                                          |
 | Privacy notice, terms, cookies | Built (`/privacy`, `/terms`, `/cookies`); needs a legal read and the business details                                                 |
@@ -211,7 +211,7 @@ strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and a
   checks `Origin` (`isSameOriginRequest`).
 - The search endpoint caps page size at 50.
 
-Also implemented (2026-10-10, D-0037):
+Also implemented (2026-10-10, D-0042):
 
 - **Content-Security-Policy with a per-request nonce** from `src/proxy.ts`:
   no inline or eval scripts, `frame-ancestors 'none'`, `object-src 'none'`.
@@ -252,7 +252,7 @@ Implemented:
 
 Deferred on purpose:
 
-- Row-level security (D-0036). The access rule stays in the application layer.
+- Row-level security (D-0041). The access rule stays in the application layer.
 
 Required, not built:
 
@@ -373,7 +373,7 @@ A long generic checklist was applied to this site. Each item is one of:
   route (the one admin page is role gated, `/dev` is not served in
   production); email unsubscribe (no email is sent); a cookie banner (essential
   cookies only); column encryption (no documents or high-risk fields stored).
-- **Deferred or waiting.** Row-level security (D-0036). Password reset, email
+- **Deferred or waiting.** Row-level security (D-0041). Password reset, email
   verification and any email (needs a provider). Change-password (does not
   exist; requirement recorded above). The business details and legal review.
   Applying the database role to production.

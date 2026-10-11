@@ -1,8 +1,8 @@
 # Project state
 
 **Updated:** 2026-10-10 by Claude Code, on `claude/lucid-pascal-j9leqv` (from
-`main` at `e0005ad`): the security, launch and compliance pass (D-0036 to
-D-0039).
+`main` at `e0005ad`): the security, launch and compliance pass (D-0041 to
+D-0044).
 **Stage:** Working product for the core loop: find a school, save and
 compare, apply with a live quote, message the school, track the journey. The
 redesign ("Ink & Paper", D-0030 to D-0035, waves W0 to W10) is complete. Not yet
@@ -51,7 +51,7 @@ there was never a competing architecture.
 | `/school`                              | School's applications grouped by status; claim state for a pending account.                                                                                                                                     |
 | `/applications/[id]`                   | Stored quote, nine-stage journey rail, status actions behind a confirm dialog, message thread.                                                                                                                  |
 | `/login`, `/register`                  | Field errors beside their fields; `?next=` returns the visitor to where they were, with their choices. Registration needs the agree-to-terms box and carries a honeypot field.                                  |
-| `/privacy`, `/terms`, `/cookies`       | The privacy notice, terms of use and cookie notice, English and Arabic (D-0039). Written from the code; no business details yet.                                                                                |
+| `/privacy`, `/terms`, `/cookies`       | The privacy notice, terms of use and cookie notice, English and Arabic (D-0044). Written from the code; no business details yet.                                                                                |
 | `/account/privacy`                     | Signed-in: ask for a copy of your data or its deletion, and read the answer. `noindex`.                                                                                                                         |
 | `/admin/claims`                        | Administrators only: pending school claims, each decision confirmed in a dialog.                                                                                                                                |
 | `/dev/design-system`                   | Every primitive, in both languages. Answers 404 when `VERCEL_ENV` is `production`; `noindex` elsewhere.                                                                                                         |
@@ -96,7 +96,7 @@ Every capability a page has is also here, so a mobile app can use it.
 | `agent-links` (D-0026)                            | GET, POST           |
 | `agent-links/[id]`                                | POST                |
 | `preferences/locale`                              | POST (JSON or form) |
-| `account/data-requests` (D-0039)                  | GET, POST           |
+| `account/data-requests` (D-0044)                  | GET, POST           |
 | `admin/data-requests`, `admin/data-requests/[id]` | GET, POST           |
 
 Errors are `{ error: { code, message } }`, with the status chosen in one
@@ -122,7 +122,7 @@ route (D-0024); it is the same revocable session underneath.
 | `AgentLinksService`   | Agent-student links, accepted by the student; revoking removes the agent from applications (D-0026).                                              |
 | `PreferencesService`  | Locale choice, mirrored to the user's account.                                                                                                    |
 | `HealthService`       | Database configured, reachable, and fully migrated. Public output is status words only.                                                           |
-| `DataRequestsService` | Copy and deletion requests about one's own data; administrators list and answer them (D-0039).                                                    |
+| `DataRequestsService` | Copy and deletion requests about one's own data; administrators list and answer them (D-0044).                                                    |
 | `SitemapService`      | The listable schools and their published courses, for `sitemap.xml`.                                                                              |
 
 Authorisation lives in `src/server/auth/`. `canAccessApplication` is the one
@@ -178,13 +178,13 @@ Honest gaps a new developer should know before promising anything:
 - **Rate limiting** covers sign-in (per email and address), registration,
   messaging and privacy requests, shared in Postgres (D-0021). Public reads are
   not limited.
-- **Row-level security** is deferred on purpose (D-0036). All access control is
+- **Row-level security** is deferred on purpose (D-0041). All access control is
   in the service layer; the runtime database role is meant to be least-privilege
   (`scripts/sql/app-role.sql`), which the owner applies in production.
-- **Request guards** (D-0037): `src/proxy.ts` sets a nonce CSP on pages and
+- **Request guards** (D-0042): `src/proxy.ts` sets a nonce CSP on pages and
   refuses cross-site writes to `/api/*`; HSTS is in `next.config.ts`; JSON
   bodies are capped at 64 KiB.
-- **Motion** (D-0038, D-0040): no scroll reveal and no hover fades; two
+- **Motion** (D-0043, D-0045): no scroll reveal and no hover fades; two
   scroll-linked effects (hero contour drift, journey line draw), CSS only. The
   language switch refreshes in place after loading the new fonts.
 - **No email.** No verification, no password reset, no change-password form, no

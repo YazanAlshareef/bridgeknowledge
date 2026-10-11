@@ -1,4 +1,4 @@
--- Least-privilege runtime role for Bridge Knowledge (D-0036).
+-- Least-privilege runtime role for Bridge Knowledge (D-0041).
 --
 -- WHY: the website only ever reads and writes rows. It never creates, alters
 -- or drops a table, so the account it connects as should not be able to. If a

@@ -736,7 +736,7 @@ measured pairs), and the sender's name says who it is, so the tint is never the
 only cue. The composer is the W0 `Textarea` with the delivery note as its hint,
 and a polite `role="status"` line, always in the page, says "Message sent."
 
-`src/components/visual/` — `MaskedHeading` only (the scroll reveal was removed, D-0038). The WebGL hero panel is gone (W3).
+`src/components/visual/` — `MaskedHeading` only (the scroll reveal was removed, D-0043). The WebGL hero panel is gone (W3).
 
 Still to build, when a real screen needs one: a data table.
 

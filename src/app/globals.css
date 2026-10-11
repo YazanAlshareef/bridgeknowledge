@@ -720,7 +720,7 @@ html.bk-vt-results::view-transition-new(root) {
 }
 
 /*
- * Scroll-linked movement (D-0040). Two effects, both driven by the scroll
+ * Scroll-linked movement (D-0045). Two effects, both driven by the scroll
  * position itself (CSS scroll-driven animations): no script, no inline style,
  * no timing of their own. Both are inside `prefers-reduced-motion:
  * no-preference` and `@supports`, so a browser that cannot do them (or a person

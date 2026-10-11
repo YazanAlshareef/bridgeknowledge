@@ -216,13 +216,13 @@ Authorisation currently lives in the application layer
 
 Currently the database enforces _integrity_ (constraints, foreign keys,
 uniqueness) and the application enforces _access_. RLS as a defence-in-depth
-second layer is deferred on purpose (D-0036). Do not describe this system as
+second layer is deferred on purpose (D-0041). Do not describe this system as
 having RLS.
 
 ### The runtime database role
 
 The website connects as a role that can read and write rows and nothing else
-(D-0036). It cannot create, alter, drop or truncate a table, create a
+(D-0041). It cannot create, alter, drop or truncate a table, create a
 database, or create a role.
 
 Set it up once per environment, as the database owner, after the first

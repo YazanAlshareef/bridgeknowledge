@@ -227,7 +227,7 @@ results, decisions, errors, fixes, commit, next step.
   step on the deletion button; email provider later; stay on Neon; steps for the user always in
   chat. Business details stay out for now.
 - **Actions:** commits `225d387` (deletion confirm, paste-in role SQL) and `79d5fbb` (in-place
-  language switch with font preload, two scroll effects, Arabic fixes). D-0040.
+  language switch with font preload, two scroll effects, Arabic fixes). D-0045.
 - **Tests:** `pnpm verify:all` green (1420 unit, 385 integration); full end-to-end 447 of 448,
   the one failure (a screenshot contrast measurement) passed twice alone.
 - **Could not do:** compare with Masiratna and other Arabic sites. The sandbox cannot open them

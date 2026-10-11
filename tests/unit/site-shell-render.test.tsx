@@ -330,7 +330,7 @@ describe("SiteHeaderView", () => {
 });
 
 describe("the header, menus and footer change colour at once", () => {
-  // No hover fades anywhere (D-0038). A colour transition also includes
+  // No hover fades anywhere (D-0043). A colour transition also includes
   // `outline-color`, so on focus the ring would animate from currentColor to
   // its colour instead of appearing at once.
   for (const file of [

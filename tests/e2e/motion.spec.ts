@@ -925,7 +925,7 @@ test.describe("no sideways scroll", () => {
   }
 });
 
-test.describe("scroll-linked movement (D-0040)", () => {
+test.describe("scroll-linked movement (D-0045)", () => {
   test("the hero drifts and the journey lines draw as the page scrolls", async ({
     browser,
     baseURL,

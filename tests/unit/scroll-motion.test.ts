@@ -4,17 +4,17 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * The two scroll-linked effects (D-0040): the hero's contour drawing drifts and
+ * The two scroll-linked effects (D-0045): the hero's contour drawing drifts and
  * each journey stage draws its accent line. They are CSS scroll-driven
  * animations, and the rules below are what keeps them from becoming the
- * scroll-reveal that was removed (D-0038): nothing is hidden, only `transform`
+ * scroll-reveal that was removed (D-0043): nothing is hidden, only `transform`
  * moves, and a person who asked for no motion, or a browser that cannot do it,
  * gets the finished page.
  */
 
 const root = process.cwd();
 const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-const block = css.slice(css.indexOf("Scroll-linked movement (D-0040)"));
+const block = css.slice(css.indexOf("Scroll-linked movement (D-0045)"));
 
 describe("scroll-linked movement CSS", () => {
   it("lives inside reduced-motion no-preference and a feature test", () => {
