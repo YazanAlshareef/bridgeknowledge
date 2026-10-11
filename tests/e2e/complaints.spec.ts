@@ -70,7 +70,7 @@ test.describe("complaints", () => {
     // Raised to high by staff, so it now counts as needing attention.
     await staff.page.reload();
     await expect(staff.page.locator("[data-attention]")).toContainText(
-      "open complaints ranked high or urgent",
+      "open complaints need attention",
     );
     expect(
       (await new AxeBuilder({ page: staff.page }).withTags(AXE_TAGS).analyze())

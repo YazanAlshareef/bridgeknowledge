@@ -544,3 +544,56 @@ describe("pre-merge fixes", () => {
     expect(row?.ageDays).toBe(0);
   });
 });
+
+describe("second review fixes", () => {
+  it("refuses control characters instead of failing in the database", async () => {
+    await reset();
+    await expectAppError(
+      () =>
+        service.file(alice, {
+          message: "Your reply was slow\u0000 and I was waiting a week.",
+        }),
+      "validation_failed",
+    );
+  });
+
+  it("counts an unopened complaint after two days, whatever its rank", async () => {
+    await reset();
+    const base = await service.countNeedingAttention(admin.actor);
+    const c = await service.file(alice, {
+      message: "Your reply was slow and I was waiting a week for an answer.",
+    });
+    expect(await service.countNeedingAttention(admin.actor)).toBe(base);
+    await db()
+      .update(complaints)
+      .set({ createdAt: new Date(Date.now() - 3 * 86_400_000) })
+      .where(eq(complaints.id, c.id));
+    expect(await service.countNeedingAttention(admin.actor)).toBe(base + 1);
+  });
+
+  it("records when staff escalate by raising the severity", async () => {
+    await reset();
+    const c = await service.file(alice, {
+      message: "Your reply was slow and I was waiting a week for an answer.",
+    });
+    await service.update(admin.actor, c.id, { severity: "high" });
+    const kinds = (await service.get(admin.actor, c.id)).events.map(
+      (e) => e.kind,
+    );
+    expect(kinds).toContain("escalated");
+  });
+
+  it("gives every complaint the same draft, whatever its rank", async () => {
+    await reset();
+    const serious = await service.file(alice, {
+      message: "I think this is a scam and I will contact the police.",
+    });
+    const ordinary = await service.file(alice, {
+      message: "Your reply was slow and I was waiting a week for an answer.",
+    });
+    const a = (await service.get(admin.actor, serious.id)).complaint.draftReply;
+    const b = (await service.get(admin.actor, ordinary.id)).complaint
+      .draftReply;
+    expect(a).toBe(b);
+  });
+});

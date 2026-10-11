@@ -45,9 +45,17 @@ entry that says so rather than editing history.
    and violence terms, English and Arabic, count as urgent.
 8. **Every complaint is filed as `new`**, whatever its severity, so the author's view
    does not reveal how it was ranked; the escalation flag is for staff only.
-9. **A closed complaint is final**, words included. The first staff member to handle a
-   complaint keeps it; a later update does not take it over. The staff list shows open
-   complaints before finished ones and says when the 200-row limit cut it off.
+9. **Unrecognised text fails open.** A complaint the rules do not recognise is ranked
+   `medium`, not `low`; an open `new` complaint nobody has opened for two days counts as
+   needing attention whatever its rank; staff can correct severity and category (recorded
+   as events). The draft reply never says how a complaint was ranked, because the
+   customer can see what staff copy from it. Control characters are refused with a 422.
+   A second independent review found the Arabic prefixes and spelling variants
+   (ة/ه, ى/ي, "بالشرطة", "للمحامي"), self-harm, breach and money wording thin; they were
+   extended and tested.
+10. **A closed complaint is final**, words included. The first staff member to handle a
+    complaint keeps it; a later update does not take it over. The staff list shows open
+    complaints before finished ones and says when the 200-row limit cut it off.
 
 ### Not done
 

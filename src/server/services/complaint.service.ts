@@ -49,7 +49,14 @@ const FILE_LIMIT: RateLimit = {
 
 const fileSchema = z
   .object({
-    message: z.string().trim().min(10).max(L.message),
+    message: z
+      .string()
+      .trim()
+      .min(10)
+      .max(L.message)
+      // A NUL or other control character would pass here and fail in the
+      // database as a 500; refuse it cleanly (tab and line breaks are fine).
+      .refine((v) => !/(?![\t\n\r])\p{Cc}/u.test(v), "Invalid characters."),
     applicationId: z.uuid().optional(),
     locale: z.enum(["en", "ar"]).default("en"),
   })
@@ -312,7 +319,7 @@ export class ComplaintService {
       .limit(200);
   }
 
-  /** Open complaints ranked high or urgent: what a person should look at first. */
+  /** Open complaints ranked high or urgent, or still unopened after two days: what a person should look at first. */
   async countNeedingAttention(actor: Actor): Promise<number> {
     requireAgentAdmin(actor);
     const [row] = await db()
@@ -321,7 +328,7 @@ export class ComplaintService {
       .where(
         and(
           inArray(complaints.status, ["new", "triaged", "in_progress"]),
-          inArray(complaints.severity, ["high", "urgent"]),
+          sql`(${complaints.severity} IN ('high','urgent') OR (${complaints.status} = 'new' AND ${complaints.createdAt} < now() - interval '2 days'))`,
         ),
       );
     return row?.n ?? 0;
@@ -415,6 +422,12 @@ export class ComplaintService {
           "severity_changed",
           `Severity ${current.severity} to ${input.severity} by staff.`,
         );
+      }
+      if (
+        (input.severity === "high" || input.severity === "urgent") &&
+        !current.escalated
+      ) {
+        await log("escalated", `Escalated by staff, ${input.severity}.`);
       }
       if (input.category && input.category !== current.category) {
         await log(

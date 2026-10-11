@@ -67,10 +67,13 @@ Only a person can do these, and several block launch.
       `readJsonBody` ignores Content-Type (CSRF rests on SameSite=Lax).
 - [x] Complaints Resolution v1 (D-0039): `/complaints`, `/admin/complaints`, rule-based
       triage, staff-only draft, nothing sent.
-- [ ] Complaints, from the independent security review (2026-10-10), open: staff
-      override of severity/category, an alert or age-based escalation for `urgent`/`high`
-      and for any complaint nobody has opened, paging beyond 200, keeping the staff
-      note and draft text in the history, and a limit on newlines in a complaint.
+- [ ] Complaints, from the independent security reviews (2026-10-10/11), still open:
+      a real alert (needs an email provider; today there is only the attention count),
+      paging beyond 200, keeping the staff note and draft text in the history, a limit
+      on newlines in a complaint, no cap on the number of accounts that can file
+      (queue flooding with "lawyer"), the staff note being visible to the author as soon
+      as it is saved (before the status is resolved; intended, but say so in the UI),
+      and the English article title appearing inside the Arabic draft.
 - [ ] Complaints follow-ups: a link from the site header, a history view on the staff
       page, a staff notification, a complaints policy article (staff must write and
       verify it), retention rules, legal review, and a native Arabic read of

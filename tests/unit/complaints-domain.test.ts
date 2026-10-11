@@ -38,9 +38,9 @@ describe("triageComplaint", () => {
     ).toMatchObject({ category: "service", severity: "low", escalate: false });
   });
 
-  it("falls back to other/low and never puts the complaint text in the flags", () => {
+  it("ranks text it does not recognise medium, not low, and never puts the complaint text in the flags", () => {
     const t = triageComplaint("Something happened that I did not like at all");
-    expect(t).toMatchObject({ category: "other", severity: "low" });
+    expect(t).toMatchObject({ category: "other", severity: "medium" });
     expect(JSON.stringify(t)).not.toContain("did not like");
   });
 
@@ -120,6 +120,86 @@ describe("triage matching (review findings)", () => {
       "تهديـــد", // tatweel
     ]) {
       expect(triageComplaint(text).severity, text).toBe("urgent");
+    }
+  });
+});
+
+describe("triage coverage (second review)", () => {
+  it("catches the phrasings the second review found, in Arabic", () => {
+    for (const text of [
+      "سأبلغ بالشرطة", // I will report to the police (prefix + ال)
+      "سأذهب للشرطة", // لل
+      "سأتصل للمحامي",
+      "اتصلت بمحام", // standard written form of lawyer
+      "أفكر أن أنتحر", // self-harm verb
+      "سأنتحر",
+      "هذه سرقه", // ta marbuta typed as ha
+      "شرطه", // same
+      "رفعت دعوي", // alef maqsura typed as yeh
+      "هددني المدير", // threatened me
+      "هو يهددني كل يوم",
+      "هي تهددني",
+      "حصل ابتزني",
+      "حصل تسريب لبياناتي",
+      "تم اختراق حسابي",
+    ]) {
+      expect(triageComplaint(text).severity, text).toBe("urgent");
+    }
+  });
+
+  it("catches the phrasings the second review found, in English", () => {
+    for (const text of [
+      "this is harrassment",
+      "he was abusive to me",
+      "I am suing you",
+      "they were stealing from students",
+      "it was a robbery",
+      "my data was leaked",
+      "there was a breach",
+      "I want legal advice",
+      "talk to a legal\naction team",
+      "legal  action", // two spaces
+      "I want to hurt myself",
+    ]) {
+      expect(triageComplaint(text).severity, text).toBe("urgent");
+    }
+  });
+
+  it("recognises money complaints that do not use the word payment", () => {
+    for (const text of [
+      "I was overcharged by the agency",
+      "I need my money back",
+      "I am paying twice for the same thing",
+    ]) {
+      expect(triageComplaint(text), text).toMatchObject({
+        category: "payment",
+        severity: "high",
+      });
+    }
+  });
+
+  it("still does not fire on ordinary words", () => {
+    for (const text of [
+      "I have an issue with the booking",
+      "عندي مشكلة مع منصب الموظف",
+      "the tissue paper in the room was nice",
+    ]) {
+      expect(triageComplaint(text).severity, text).not.toBe("urgent");
+    }
+  });
+});
+
+describe("draftReply never reveals the ranking", () => {
+  it("is the same text for a serious and an ordinary complaint", () => {
+    const serious = triageComplaint("I think this is a scam and the police");
+    const ordinary = triageComplaint("Your reply was slow and I was waiting");
+    for (const locale of ["en", "ar"] as const) {
+      expect(draftReply(serious, locale, null)).toBe(
+        draftReply(ordinary, locale, null),
+      );
+      expect(draftReply(serious, locale, null)).not.toMatch(
+        /prompt attention|عاجل/,
+      );
     }
   });
 });

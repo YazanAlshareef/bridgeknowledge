@@ -54,7 +54,8 @@ const en = {
     status: "Status",
     severity: "Severity",
     category: "Category",
-    attention: "open complaints ranked high or urgent",
+    attention:
+      "open complaints need attention (ranked high or urgent, or not opened for two days)",
     openFor: "Open for",
     days: "days",
     note: "Reply the customer will see",
@@ -131,7 +132,8 @@ const ar: typeof en = {
     status: "الحالة",
     severity: "الأهمية",
     category: "التصنيف",
-    attention: "شكاوى مفتوحة مصنّفة عالية أو عاجلة",
+    attention:
+      "شكاوى مفتوحة تحتاج إلى انتباه (عالية أو عاجلة، أو لم تُفتح منذ يومين)",
     openFor: "مفتوحة منذ",
     days: "يومًا",
     note: "الرد الذي سيراه العميل",

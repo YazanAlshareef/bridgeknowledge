@@ -61,27 +61,42 @@ const URGENT = [
   "legal action",
   "sue$",
   "sued$",
+  "suing",
   "attorney",
   "court",
   "police",
   "threat",
-  "harass",
-  "abuse",
+  "harras",
+  "abus",
   "assault",
   "unsafe",
   "danger",
   "fraud",
   "scam",
-  "stolen",
-  "stole$",
-  "steal$",
+  "stol",
+  "steal",
   "theft",
-  "robbed",
+  "robb",
   "blackmail",
   "kill",
   "rape",
   "violence",
   "illegal",
+  "legal",
+  "ombudsman",
+  "regulator",
+  "extort",
+  "kidnap",
+  "weapon",
+  "bomb",
+  "bribe",
+  "leak",
+  "breach",
+  "hack",
+  "hurt myself",
+  "end my life",
+  "kill myself",
+  "want to die",
   "discriminat",
   "trafficking",
   "suicide",
@@ -109,6 +124,19 @@ const URGENT = [
   "دعوى",
   "قضية",
   "انتحار",
+  "انتحر",
+  "تهدد",
+  "قتل",
+  "اغتصاب",
+  "محكم",
+  "محام",
+  "خطير",
+  "مسروق",
+  "ابتز",
+  "اعتد",
+  "تسريب",
+  "اختراق",
+  "ابلغ الشرطه",
 ];
 
 const CATEGORY_WORDS: Record<
@@ -119,7 +147,12 @@ const CATEGORY_WORDS: Record<
     "refund",
     "charge",
     "payment",
+    "pay",
     "paid",
+    "money",
+    "overcharg",
+    "cash",
+    "bank",
     "invoice",
     "deposit",
     "fee$",
@@ -197,7 +230,9 @@ function fold(text: string): string {
     .toLowerCase()
     .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
     .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-    .replace(/\u06CC/g, "\u064A")
+    .replace(/\s+/g, " ")
+    .replace(/[\u06CC\u0649]/g, "\u064A")
+    .replace(/\u0629/g, "\u0647")
     .replace(/\u06A9/g, "\u0643")
     .replace(/[\u0623\u0625\u0622]/g, "\u0627");
 }
@@ -215,7 +250,7 @@ function matches(text: string, word: string): boolean {
   );
   // Arabic glues one-letter prefixes (and, with, for, the) onto a word.
   const prefix = /\p{Script=Arabic}/u.test(stem)
-    ? "(?:\\u0648?\\u0627\\u0644|[\\u0648\\u0628\\u0644\\u0641\\u0643\\u0633])?"
+    ? "(?:[\\u0648\\u0628\\u0644\\u0641\\u0643\\u0633]{0,2}\\u0627\\u0644|\\u0644\\u0644|[\\u0648\\u0628\\u0644\\u0641\\u0643\\u0633])?"
     : "";
   const tail = whole ? "(?![\\p{L}\\p{N}])" : "";
   return new RegExp(`(?<![\\p{L}\\p{N}])${prefix}${stem}${tail}`, "u").test(
@@ -254,7 +289,9 @@ export function triageComplaint(message: string): ComplaintTriage {
   if (category === "payment") flags.push("money");
   if (category === "data_privacy") flags.push("personal_data");
 
-  let severity: ComplaintSeverity = "low";
+  // "No signal" is not "harmless": text the rules do not recognise is ranked
+  // medium, not low, so it is not buried under recognised complaints.
+  let severity: ComplaintSeverity = category === "other" ? "medium" : "low";
   if (urgent) severity = "urgent";
   else if (category === "payment" || category === "data_privacy")
     severity = "high";
@@ -281,9 +318,8 @@ export function draftReply(
   if (locale === "ar") {
     return [
       "شكرًا لتواصلك معنا. استلمنا شكواك وسيراجعها أحد أعضاء فريقنا.",
-      triage.escalate
-        ? "تم تصنيفها كأمر عاجل وستُعرض على مختص في أقرب وقت."
-        : "سنعود إليك بعد المراجعة.",
+      // Never say how the complaint was ranked: the customer can see this text.
+      "سنعود إليك بعد المراجعة.",
       policyTitle ? `قد يفيدك أيضًا الاطلاع على: ${policyTitle}.` : "",
       "هذه مسودة ولم تُرسل. لا نَعِد بنتيجة قبل مراجعة الحالة.",
     ]
@@ -292,9 +328,8 @@ export function draftReply(
   }
   return [
     "Thank you for telling us. We have received your complaint and a member of our team will review it.",
-    triage.escalate
-      ? "It has been marked as needing prompt attention and will go to a person as soon as possible."
-      : "We will come back to you after the review.",
+    // Never say how the complaint was ranked: the customer can see this text.
+    "We will come back to you after the review.",
     policyTitle ? `You may also find this useful: ${policyTitle}.` : "",
     "This is a draft and has not been sent. We do not promise an outcome before the case is reviewed.",
   ]
