@@ -56,6 +56,75 @@ Only a person can do these, and several block launch.
 
 ---
 
+## AI agents (D-0036)
+
+- [x] Registry, executions, events, approvals, redaction, Control Room (EN/AR).
+- [ ] Machine authentication, then an ingestion route, before any agent runs in
+      another process.
+- [x] Model-provider abstraction (Gemini unverified, mock, unavailable),
+      integration health with stored checks (D-0037).
+- [x] Sales Advisor v1 on the catalogue: `/advisor`, no sending, no booking.
+- [x] Knowledge base, support cases, Customer Support v1 (website text), staff
+      pages, hand-off button (also on the advisor): D-0038.
+- [ ] **Staff must write and verify the first public articles** (`/admin/knowledge`).
+      None exist; support answers nothing from articles until they do.
+- [ ] Staff notification when a support case arrives (none today); retention and
+      deletion rules for cases and agent events; legal review of consent wording.
+- [ ] Native Arabic read of `src/components/support/support-copy.ts` and
+      `src/components/admin/support/admin-support-copy.ts` (`ar`).
+- [ ] **Known gaps from the independent review (2026-10-10), not fixed:**
+      account deletion will hit CHECKs that require a named decider
+      (`ai_agent_approvals`, `knowledge_articles`) while their foreign keys say
+      `SET NULL` (decide how to pseudonymise before building deletion); the
+      event-log purge switch is a session setting any database role can use
+      (move purge behind a SECURITY DEFINER function and run the app as a role
+      without DELETE); IPv6 rate-limit keys are per address, not per /64;
+      a definition-version bump replaces an administrator's tool and approval
+      lists; `GET /api/v1/admin/agents` upserts the planned rows;
+      `readJsonBody` ignores Content-Type (CSRF rests on SameSite=Lax).
+- [x] Complaints Resolution v1 (D-0039): `/complaints`, `/admin/complaints`, rule-based
+      triage, staff-only draft, nothing sent.
+- [ ] Complaints, from the independent security reviews (2026-10-10/11), still open:
+      a real alert (needs an email provider; today there is only the attention count),
+      paging beyond 200, keeping the staff note and draft text in the history, a limit
+      on newlines in a complaint, no cap on the number of accounts that can file
+      (queue flooding with "lawyer"), the staff note being visible to the author as soon
+      as it is saved (before the status is resolved; intended, but say so in the UI),
+      and the English article title appearing inside the Arabic draft.
+- [ ] Complaints follow-ups: a link from the site header, a history view on the staff
+      page, a staff notification, a complaints policy article (staff must write and
+      verify it), retention rules, legal review, and a native Arabic read of
+      `src/components/complaints/complaints-copy.ts` (`ar`).
+- [x] Admissions v1 (D-0040): `/admin/admissions`, drafts for staff review, nothing sent.
+- [ ] Admissions follow-ups: sending (needs an email provider, verified college contact
+      addresses with a named verifier, and a decision on which student details a
+      college may be sent), reminders for unanswered enquiries, a recheck when the
+      application changes, paging beyond 200, a native Arabic read of
+      `src/components/admissions/admissions-copy.ts` (`ar`), legal review of sharing
+      student details with colleges.
+- [ ] Admissions, accepted by design or left open after the security review: the same
+      administrator can prepare, approve, mark sent and record the reply (no second
+      person); a wrongly typed "sent" or "response" note cannot be corrected (audit-friendly,
+      but unforgiving); deleting an application deletes its enquiries and history; no paging
+      past 200; the list payload carries full message bodies; flags such as
+      `age_out_of_range` are derived facts about a student visible to administrators.
+- [ ] Admissions: if "who approved it" must outlive the staff account, record the
+      approver's name or email on the enquiry (today deleting the account clears
+      `approved_by_user_id`, and the time and the history stay); decide whether a
+      sent enquiry should survive deleting its application (today it does not).
+- [ ] Plan for the other four agents: `docs/AGENT_ROADMAP.md` (next: Pricing and Database).
+- [ ] A real Gemini check: set `GEMINI_API_KEY` and `GEMINI_MODEL`, run the
+      check on the overview, read the result. Until then Gemini is unverified.
+- [ ] Native Arabic read of `src/components/advisor/advisor-copy.ts` (`ar`).
+- [ ] UI for agent configuration and implementation status (API exists).
+- [ ] Retention/purge job for `ai_agent_events`; rate limits on admin agent routes.
+- [ ] Native Arabic read of every string in
+      `src/components/admin/agents/agents-copy.ts` (`ar`).
+- [ ] Add a Control Room link to the site header (left out: header links are
+      audited at several widths).
+
+---
+
 ## Next, in order
 
 0. **Work the school-claims queue, and consider email-domain checks.**

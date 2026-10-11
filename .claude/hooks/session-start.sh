@@ -260,6 +260,12 @@ readonly PLUGIN_MARKETPLACES=(
   "open-gsd/gsd-core"
   "leonxlnx/taste-skill"
   "pbakaus/impeccable"
+  "DietrichGebert/ponytail"
+  "addyosmani/agent-skills"
+  "ruvnet/ruflo"
+  "thedotmack/claude-mem"
+  "Egonex-AI/Understand-Anything"
+  "affaan-m/ecc"
 )
 
 # claude-council is deliberately absent: it needs API keys for five external
@@ -275,6 +281,12 @@ readonly PLUGINS=(
   "gsd-core@gsd-core"
   "taste-skill@taste-skill"
   "impeccable@impeccable"
+  "ponytail@ponytail"
+  "agent-skills@addy-agent-skills"
+  "ruflo-core@ruflo"
+  "claude-mem@thedotmack"
+  "understand-anything@understand-anything"
+  "ecc@ecc"
 )
 
 # Plain skill repositories — no marketplace manifest, so `plugin install`
@@ -286,6 +298,9 @@ readonly SKILL_REPOS=(
   "amaynez/bulletproof-business-plan skills/bullet-proof-business-plan bullet-proof-business-plan"
   "bevibing/tutor-skills skills/tutor-setup tutor-setup"
   "bevibing/tutor-skills skills/tutor tutor"
+  "vercel-labs/agent-skills skills/react-best-practices vercel-react-best-practices"
+  "vercel-labs/agent-skills skills/composition-patterns vercel-composition-patterns"
+  "vercel-labs/agent-skills skills/react-view-transitions vercel-react-view-transitions"
 )
 
 # Repos that ship many skills under one folder rather than one skill per repo.
@@ -293,6 +308,16 @@ readonly SKILL_REPOS=(
 # installed under its own name. Format: "<repo> <folder holding the skills>".
 readonly SKILL_COLLECTIONS=(
   "emilkowalski/skills skills"
+)
+
+# Picked skills from repos that hold many. One clone per repo; only the listed
+# skills are installed (a whole plugin repo would add hundreds of unrelated
+# ones). Format: "<repo> <path>=<installed name> <path>=<installed name> ...".
+readonly SKILL_PICKS=(
+  "anthropics/skills skills/mcp-builder=mcp-builder skills/webapp-testing=webapp-testing skills/frontend-design=frontend-design skills/web-artifacts-builder=web-artifacts-builder skills/canvas-design=canvas-design skills/algorithmic-art=algorithmic-art skills/slack-gif-creator=slack-gif-creator skills/internal-comms=internal-comms skills/docx=docx skills/xlsx=xlsx skills/skill-creator=skill-creator"
+  "coreyhaines31/marketingskills skills/seo-audit=seo-audit skills/programmatic-seo=programmatic-seo skills/ai-seo=ai-seo skills/cro=cro skills/ad-creative=ad-creative skills/marketing-psychology=marketing-psychology skills/social=social skills/copywriting=copywriting skills/content-strategy=content-strategy skills/video=video skills/emails=emails skills/pricing=pricing skills/launch=launch"
+  "anthropics/financial-services-plugins plugins/vertical-plugins/financial-analysis/skills/dcf-model=dcf-model plugins/vertical-plugins/financial-analysis/skills/3-statement-model=3-statement-model plugins/vertical-plugins/financial-analysis/skills/lbo-model=lbo-model plugins/vertical-plugins/financial-analysis/skills/comps-analysis=comps-analysis"
+  "anthropics/knowledge-work-plugins operations/skills/process-doc=process-doc operations/skills/runbook=runbook engineering/skills/incident-response=incident-response legal/skills/review-contract=review-contract legal/skills/triage-nda=triage-nda legal/skills/legal-risk-assessment=legal-risk-assessment legal/skills/compliance-check=compliance-check data/skills/sql-queries=sql-queries"
 )
 
 readonly SKILLS_DIR="${HOME}/.claude/skills"
@@ -391,6 +416,31 @@ install_plugins() {
       info "skill: $skill_name (from $coll_repo)"
     done
     rm -rf "$coll_tmp"
+  done
+
+  local pick_entry pick_repo pick_tmp pick pick_path pick_name
+  for pick_entry in "${SKILL_PICKS[@]}"; do
+    read -r pick_repo pick_rest <<<"$pick_entry"
+    pick_tmp="$(mktemp -d)"
+    if ! timeout 240 git clone --depth 1 --quiet "https://github.com/${pick_repo}" "$pick_tmp" 2>/dev/null; then
+      warn "skill picks: $pick_repo FAILED to clone — continuing without them."
+      rm -rf "$pick_tmp"
+      continue
+    fi
+    for pick in $pick_rest; do
+      pick_path="${pick%%=*}"
+      pick_name="${pick##*=}"
+      if [ -d "${SKILLS_DIR}/${pick_name}" ]; then
+        info "skill: $pick_name (already installed)"
+      elif [ -f "${pick_tmp}/${pick_path}/SKILL.md" ]; then
+        cp -r "${pick_tmp}/${pick_path}" "${SKILLS_DIR}/${pick_name}"
+        strip_extras "$SKILLS_DIR" "$pick_name"
+        info "skill: $pick_name (from $pick_repo)"
+      else
+        warn "skill: $pick_name not found in $pick_repo — continuing without it."
+      fi
+    done
+    rm -rf "$pick_tmp"
   done
 
   trap 'on_error $LINENO' ERR

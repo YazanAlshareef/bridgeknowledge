@@ -2,22 +2,21 @@
 
 Rewrite this file (do not append). Keep it under 30 lines. First file in a takeover.
 
-- **Agent:** Claude Code (single session).
-- **Timestamp:** 2026-10-10 ACDT (see `LOG.md` for the time)
-- **Current task:** none in flight. The security, launch and compliance pass is built, reviewed
-  by two fresh sessions, fixed, and pushed. No pull request opened.
-- **Last completed:** `79d5fbb` on `claude/lucid-pascal-j9leqv` (from `main` at `e0005ad`).
-  `pnpm verify:all` green; full end-to-end 447 of 448 (the one failure passed twice alone; see `docs/TESTING.md`).
-- **Exact next action:** wait for the user. If they want it merged: open a PR from the branch,
-  let CI run, and follow `AGENTS.md` section 13 (the review step is already done once; a
-  reviewer who did not write the later fixes should read commit `79d5fbb`).
-- **Files being modified:** none.
-- **Current branch:** `claude/lucid-pascal-j9leqv`.
-- **Uncommitted changes:** none after the commit that adds this file.
-- **Blocker (user side only):** business details for the legal pages (skipped on request);
-  a legal read of `/privacy` and `/terms`; the user's Arabic corrections and Masiratna's address; applying `scripts/sql/app-role.sql` in production;
-  a native Arabic read of the new strings (`docs/TASKS.md`); an email provider (reset,
-  verification); two small calls: keep the homepage headline word-rise (`MaskedHeading`)? add
-  a confirm step to the privacy deletion button?
-- **Risk:** a throwaway local database `bkwork` and role `bkwork` exist in this container only.
-  Deployment state is still unknown. The privacy requests are answered by hand.
+- **Agent:** Lead Agent (A). No Agent B exists.
+- **Timestamp:** 2026-10-09 23:56 ACDT
+- **Current task:** PR #29 (tooling: plugins, agents, MCP entry, docs) fixed after a fresh review; waiting on
+  CI and on the user's decision to merge. Separately, building the AI Agent Control Room in a local worktree
+  (not pushed; see below).
+- **Last completed:** PR #28 merged as `e0005ad` (two handoff commits). Redesign W0 to W10 is merged.
+- **Exact next action:** when PR #29 is green, the user decides to merge. Then restart
+  `claude/zen-hopper-3sw36n` from `main` for the Control Room (it is branch-bound to that name).
+- **Files being modified:** none under claim.
+- **Current branch:** `claude/zen-hopper-3sw36n` in `/home/user/bridgeknowledge` (PR #29 head).
+  Control Room work: worktree `/home/user/bk-agents`, local branch `claude/agent-control-room`, database `bk_agents`.
+- **Latest commit:** `main` = `e0005ad` (verify with `git fetch`).
+- **Uncommitted changes:** none after the PR #29 fix commit.
+- **Blocker:** user-side: allow hosts `mcp.context7.com` and `prompts.chat`; approve project MCP servers in an
+  interactive `claude`; a Bash permission rule for the refused installs (Understand-Anything, graphify skill,
+  BMAD in the hook, ECC, gstack); native Arabic read; Vercel database; the product rules in `HANDOFF.md`.
+- **Risk:** new plugins (ponytail, agent-skills) are untested beside claude-taskmaster and claude-guard until a
+  fresh session. Deployment state still unknown to this container (vercel.app blocked).

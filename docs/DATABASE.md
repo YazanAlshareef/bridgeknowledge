@@ -197,6 +197,37 @@ flag marks intent; the rule is evaluated server-side.
 enforces **one promotion per application at the database level**, so a race
 between two concurrent requests cannot stack discounts.
 
+### AI agents (D-0036)
+
+`ai_agents` (registry; stored implementation status, control state, permitted
+tools, integrations), `ai_agent_executions` (one row per attempt; retries link
+by `retry_of_execution_id`, unique), `ai_agent_events` (append-only log, identity
+`seq`; trigger blocks UPDATE/DELETE/TRUNCATE), `ai_agent_approvals` (one open
+approval per execution and action; `consumed` iff `consumed_at`). Invariants are
+CHECK constraints, not only TypeScript. Runtime status is not a column.
+Migration `0009_ai_agent_control_room.sql` ends with the two hand-written
+trigger blocks; regenerate nothing over them.
+
+### Knowledge base and support (D-0038)
+
+`knowledge_articles` (CHECK: verified needs person, time and source; trigger: origin
+immutable), `knowledge_article_versions` (trigger: no update), `support_cases`
+(CHECK: resolved/closed iff `resolved_at`; reference `SUP-XXXXXXXX`). Migration
+`0011_knowledge_base_and_support_cases.sql` ends with the hand-written triggers.
+Migration `0015_admissions_hardening.sql` adds two CHECKs (`sent_has_approval`,
+`subject_one_line`) and replaces the freeze trigger so the text cannot change while an
+approval stands or after the enquiry was sent.
+Migration `0014_admissions.sql` adds `admissions_enquiries` (CHECKs: approved needs a time,
+unapproved has none, sent needs a time and a note, a response needs words; unique index:
+one open enquiry per application; trigger: the text of an approved enquiry is frozen) and
+`admissions_events` (trigger: no update except clearing a deleted staff member).
+Migration `0013_complaints.sql` adds `complaints` (CHECKs: resolved needs a reply,
+resolved/closed iff `resolved_at`, reference `CMP-XXXXXXXX`) and `complaint_events`
+(trigger: no update; delete left possible so account removal cascades).
+Migration `0012_ai_approvals_forward_only.sql` (hand-written) makes an approval move
+only forward (pending to decided, approved to spent or cancelled) and freezes its
+execution, action and expiry once decided.
+
 ## Roles and permissions
 
 Authorisation currently lives in the application layer

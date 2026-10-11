@@ -211,6 +211,278 @@ a script loaded by a nonced script is allowed by `strict-dynamic`.
 
 ---
 
+## D-0040 — Admissions: drafts for staff, never sent by the platform
+
+**Status:** Accepted
+**Date:** 2026-10-11
+
+### Decision
+
+1. **The Admissions agent prepares a draft, nothing more.** Staff name an
+   application (`/admin/admissions`, `POST /api/v1/admin/admissions`). The agent reads
+   the application and the published catalogue through the shared execution record
+   (tools `application.read`, `catalogue.read`, `message.draft`, `ticket.escalate`),
+   finds what is missing or conflicting, and writes a plain English enquiry from a
+   fixed template. No model.
+2. **It states only what the platform holds, and asks the college to confirm
+   everything else.** The draft carries catalogue facts labelled as "our records"
+   and asks about availability, current entry requirements, fees and next steps. It
+   never states a requirement, availability or outcome, and has no student name, date
+   of birth or contact: placeholders (`[... staff to add]`) must be replaced before
+   approval. Execution records hold only the application reference.
+3. **Missing and conflicting facts go to staff.** Flags: no start date, no length of
+   stay, age or English level unknown where the course limits them, length of stay,
+   age or English level outside what the course lists, start date in the past,
+   course or college not published, application withdrawn, rejected or cancelled. A
+   flagged enquiry is `needs_info`, with an `escalated` event. Approving it needs a
+   written reason.
+4. **A named person approves the exact text.** `approved_at` is required by a CHECK;
+   a trigger freezes subject and body once approved; editing an approved draft
+   withdraws the approval first. One open enquiry per application (unique index).
+5. **"Sent" and "response" are staff's words.** `message.send_college` and
+   `customer_record.modify` are not in the agent's tools. There is no email
+   provider and the database holds no verified college contact address (a school
+   has only `website_url`), so there is nothing to send to. When sending is built it
+   goes through `runTool` and the approval queue, and verified contacts get their own
+   table with a named verifier, as the knowledge base has.
+6. **History cannot be edited** (`admissions_events` trigger, with the same
+   deleted-staff exception as complaints); deleting an application or a user cascades.
+   A paused or disabled agent refuses to prepare, and says so.
+7. **Approval is bound to the text that was read.** Approve and "mark sent" quote a
+   SHA-256 fingerprint of the stored subject and body and are refused (409) if the text
+   changed since the page loaded, so two staff cannot approve each other's unseen edits,
+   and a copy taken before a withdraw-edit-re-approve cannot be marked sent. The page
+   shows an approved text read-only (withdraw the approval to edit) and will not approve
+   while the editor holds unsaved changes.
+8. **Facts are re-read at the staff steps.** Approving judges the flags against the
+   application and catalogue as they are now, including a `draft_out_of_date` flag when
+   the written start, length, course or college no longer match; "mark sent" refuses
+   if a new flag appeared after approval. Recheck refreshes flags and never touches
+   the text.
+9. **The freeze is tighter (migration 0015).** While an approval stands the text cannot
+   change whatever else the statement does to `approved_at`; once marked sent the text
+   can never change, even after closing; a sent enquiry must keep its approval; the
+   subject is one line (a CHECK, plus no control or bidi characters in either field,
+   because a subject may be pasted into an email header). A "staff to add" mark is found
+   however the brackets or spacing were edited. Error text recorded in the Control Room
+   is a fixed message, since a database error can quote the draft it failed to store.
+
+### Not done
+
+Sending (needs an email provider, verified college contacts and a decision on what
+personal data a college may be sent), reminders for enquiries nobody answered, an
+automatic recheck when the application changes, paging beyond 200, a native Arabic read
+of the page text, and a legal review of sharing student details with colleges.
+
+---
+
+## D-0039 — Complaints: classified by fixed rules, answered by a person
+
+**Status:** Accepted
+**Date:** 2026-10-10
+
+### Decision
+
+1. **A complaint is a record, not a ticket in a support case.** `complaints`
+   (reference `CMP-XXXXXXXX`) and `complaint_events` hold category, severity, flags,
+   status, the person's masked words, a staff-only draft reply and the staff reply.
+   Support cases are untouched.
+2. **Filed only by the person it is about**, signed in, rate limited, and an
+   attached application must be one they can already open (a missing and a foreign
+   application are both "not found"). Another person's complaint is a 404.
+3. **The Complaints Resolution agent** (`complaints`, website text only) classifies
+   by plain keyword rules in `src/server/domain/complaints.ts` (English and Arabic:
+   safety, legal and fraud words are `urgent`; payment and personal data are `high`;
+   conduct and visa `medium`). High and urgent are escalated. It looks for a verified
+   policy article and prepares a **draft reply that only staff can see**. No model.
+4. **It sends nothing and decides nothing.** Its tools are `complaint.triage`,
+   `knowledge.search` and `ticket.escalate`; `message.send_customer` and
+   `refund.issue` are not in its list. The customer sees only the reply a staff
+   member writes. `resolved` needs a written reply (also a database CHECK).
+5. **A complaint is always recorded**, even when the agent is paused or disabled; it
+   then has no draft and no execution.
+6. **History cannot be edited** (trigger on `complaint_events`), but deletion is left
+   possible so removing an account removes its complaints (right to erasure). The one
+   update the trigger allows is the foreign key clearing a deleted staff member
+   (`actor_user_id` to NULL); an independent review found the first version blocked
+   deleting any staff account that had handled a complaint.
+7. **Triage matches words, not letters.** A word matches at the start of a word (a
+   trailing `$` means the whole word), after folding Arabic diacritics, tatweel,
+   Persian letter variants and invisible characters, and allowing Arabic one-letter
+   prefixes. "issue" is not "sue", "feel" is not "fee", "منصب" is not "نصب". Safeguarding
+   and violence terms, English and Arabic, count as urgent.
+8. **Every complaint is filed as `new`**, whatever its severity, so the author's view
+   does not reveal how it was ranked; the escalation flag is for staff only.
+9. **Unrecognised text fails open.** A complaint the rules do not recognise is ranked
+   `medium`, not `low`; an open `new` complaint nobody has opened for two days counts as
+   needing attention whatever its rank; staff can correct severity and category (recorded
+   as events). The draft reply never says how a complaint was ranked, because the
+   customer can see what staff copy from it. Control characters are refused with a 422.
+   A second independent review found the Arabic prefixes and spelling variants
+   (ة/ه, ى/ي, "بالشرطة", "للمحامي"), self-harm, breach and money wording thin; they were
+   extended and tested.
+10. **A closed complaint is final**, words included. The first staff member to handle a
+    complaint keeps it; a later update does not take it over. The staff list shows open
+    complaints before finished ones and says when the 200-row limit cut it off.
+
+### Not done
+
+Found by the independent security review and left open on purpose: staff cannot
+correct a wrong severity or category (a keyword miss stays `low`), nothing alerts a
+person when a complaint is escalated, there is no age-based escalation, the staff
+note and draft text are not kept in the history (only that they changed), and the
+list has a 200-row limit with no paging. A paused agent still classifies by the
+fixed rules, because that is a rule on the person's own words, not agent work.
+Also: retention rules, a staff notification when one arrives, a link from the site header
+(`/complaints` is reached by address), a history view on the staff page (the detail
+API returns events), and a legal review of how complaints about schools, payments
+and personal data must be handled.
+
+---
+
+## D-0038 — Knowledge base and support: verified by a person, handed over by the customer
+
+**Status:** Accepted
+**Date:** 2026-10-10
+
+### Decision
+
+1. **Knowledge articles** (`knowledge_articles`, with `knowledge_article_versions`)
+   hold what the business has decided is true: an owner, a source (web address or
+   note), a kind, an audience (`public` or `internal`), and a verification by a
+   **named person**. The database refuses `verified` without a person, a time and
+   a source, refuses to change an article's `origin`, and keeps old text (history
+   cannot be edited).
+2. **AI suggestions are separate.** An agent may only `suggest`: an internal
+   draft marked `ai_suggestion`. A person may verify it after reading it; the
+   origin stays on the record.
+3. **Editing changes the claim.** Changing the text of a verified article makes it
+   a draft again and bumps its version; changing only the owner or source does not.
+4. **Customers only ever see verified, public articles**, found by a plain,
+   explainable score (title words count three, body words one; a threshold decides
+   whether to answer). No model decides relevance.
+5. **Support cases** are created only by the signed-in person, only by pressing a
+   button after being told what is sent, and can attach only an application that
+   person could already open. A case is readable by its author and administrators;
+   someone else's case is a 404.
+6. **The Customer Support agent** (`omnichannel-support`, website text only)
+   answers from articles and from the asker's own application status, and says
+   when it cannot. It uses no model, sends nothing, and records only the question's
+   length and flags, never its text. Visas, payments, refunds, complaints and
+   guarantees are sent to a person. Other channels are not built.
+
+### Not done
+
+Retention rules for support cases and agent events, export/deletion of a person's
+cases, a staff notification when a case arrives, and a legal review of consent
+wording for the target markets.
+
+---
+
+## D-0037 — The Sales Advisor: retrieval first, a model only to reword
+
+**Status:** Accepted
+**Date:** 2026-10-09
+
+### Decision
+
+1. **The first real agent is the Sales Advisor**, at `/advisor` and
+   `POST /api/v1/advisor`. It takes a structured brief (country, course type,
+   English level, budget, weeks, age, start month) and returns a shortlist from
+   the **published catalogue** via `SchoolSearchService`. It has two tools only:
+   `catalogue.search` and `model.generate`. It cannot send a message, apply,
+   book or take payment, and it promises no outcome. Both tools run through the
+   execution record, so the Control Room shows each request.
+2. **Retrieval decides; a model rewords.** Every school, price and entry level
+   is a catalogue fact. A model may only phrase what was retrieved. Its reply is
+   **discarded** (`checkNarrative`) if it is not the expected JSON, names a
+   school we did not retrieve, contains a number not in the facts (Arabic-Indic
+   digits included), or promises acceptance or an outcome. The plain, templated
+   wording is then used and the notice says so.
+3. **No model is assumed.** `GEMINI_API_KEY` and `GEMINI_MODEL` are both optional.
+   Without them the provider is `UnavailableProvider` and the page says "no AI
+   model is connected". A mock provider exists for tests and labels itself.
+   Configured is not verified: only a stored, successful integration check is.
+4. **Money is never converted.** A budget matches only schools pricing in the
+   same currency and unit, otherwise the answer is "no match" with how many
+   schools there would be without that criterion.
+5. **Minimal data in the record.** The free-text goals box is read once to
+   notice visas, payments, refunds, complaints, guarantees and application
+   status (a person is needed), then dropped: not stored, not sent to a model.
+   The execution stores a short summary of the structured brief only.
+6. **Connected means it ran.** The advisor's runtime is the web app process; it
+   registers itself (`registerRuntime`) on first real use, so the card reads
+   "Connected" only after a request has actually run. A paused or disabled
+   advisor refuses new requests and says so; an administrator's cancel stops an
+   in-flight one at the next checkpoint.
+7. **Definition versions.** `ai_agents.definition_version` lets code ship a better
+   list of tools or integrations; an older registry row is brought up to date
+   once, with an event. (The advisor's list changed in version 2.)
+
+### Not done, on purpose
+
+Sending, applying, booking, human hand-off into a support queue (needs the
+support-case table, next), start-date matching (the catalogue holds no intakes),
+and any use of the student's identity (anonymous visitors are served).
+
+---
+
+## D-0036 — AI Agent Control Room: derived status, two doors, a spent-once approval
+
+**Status:** Accepted
+**Date:** 2026-10-09
+
+### Decision
+
+1. **Namespaced tables.** `ai_agents`, `ai_agent_executions`, `ai_agent_events`,
+   `ai_agent_approvals`. "Agent" already means a human advisor role in this
+   codebase; the prefix keeps the two apart.
+2. **Two statuses, never merged.** Implementation status (`planned`,
+   `in_development`, `implemented`, `connected`, `disabled`) is stored.
+   Runtime status (`idle`, `running`, `waiting_for_approval`, `succeeded`,
+   `failed`, `paused`) is **derived** from executions by `deriveRuntimeStatus`
+   and never stored, so it cannot drift from what happened. `connected` is
+   earned only when a system runtime registers (`registerRuntime`); an
+   administrator cannot set it.
+3. **Two doors.** Administrators read, decide approvals and issue controls.
+   Only a `system` actor reports activity. No HTTP route builds a system actor,
+   so a stolen admin session cannot forge an agent's report and an agent cannot
+   approve itself. There is deliberately **no ingestion route** for
+   out-of-process agents until machine authentication exists.
+4. **The approval gate is one conditional UPDATE.** `status='consumed' WHERE
+status='approved' AND expires_at > now() AND execution/action match
+RETURNING`. It is spent before the action runs, so a replay or a second
+   caller finds nothing. `runTool` is the only safe path; sensitive actions
+   (`SENSITIVE_ACTIONS`) need approval whatever an agent's configuration says.
+5. **The event log is append-only in Postgres** (trigger). Only
+   `actor_user_id` may be nulled (account deletion); a purge needs
+   `SET LOCAL bk.allow_event_purge='on'`. Text is redacted
+   (`src/server/security/redact.ts`) **before** it is stored.
+6. **Controls never overclaim.** Pause becomes `paused` only once in-flight work
+   ends (`settlePauseIfIdle`); until then it is `pause_requested`. Disable
+   stops new work and says it does not stop accepted work. Cancel of a started
+   execution is a request the agent must acknowledge. A retry is a new attempt
+   row (max 5).
+7. **Live view is polling.** `/api/v1/admin/agent-overview` returns the newest
+   event number; the page re-renders only when it moved (15 s, paused in a
+   hidden tab, backs off, says "disconnected" after two failures).
+
+### Reason
+
+A dashboard that can show a status nobody earned is worse than none. Deriving
+status and gating connection on a real runtime make a calm dashboard mean
+"nothing is attached", not "all is well".
+
+### Consequences
+
+Eight planned agents exist as registry rows only. None is connected. The reporter
+(`createAgentReporter`) is in-process; running an agent in another process needs
+a machine-auth decision first (a new record). The admin `GET` of the registry
+upserts the eight planned rows (idempotent). Arabic strings are unreviewed by a
+native reader (listed in `docs/TASKS.md`).
+
+---
+
 ## D-0035 — Accessibility and performance pass (W9)
 
 **Status:** Accepted

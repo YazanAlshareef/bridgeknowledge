@@ -1,6 +1,30 @@
 import { pgEnum } from "drizzle-orm/pg-core";
 
 import {
+  AI_AGENT_CONTROL_STATES,
+  AI_AGENT_EVENT_TYPES,
+  AI_AGENT_IMPLEMENTATION_STATUSES,
+  AI_INTEGRATION_CHECK_OUTCOMES,
+  AI_APPROVAL_STATUSES,
+  AI_EVENT_OUTCOMES,
+  AI_EXECUTION_STATUSES,
+  AI_TRIGGER_KINDS,
+  AI_WAITING_ON,
+} from "@/server/domain/ai-agents";
+import { ENQUIRY_STATUSES } from "@/server/domain/admissions";
+import {
+  COMPLAINT_CATEGORIES,
+  COMPLAINT_SEVERITIES,
+  COMPLAINT_STATUSES,
+} from "@/server/domain/complaints";
+import {
+  KNOWLEDGE_AUDIENCES,
+  KNOWLEDGE_KINDS,
+  KNOWLEDGE_ORIGINS,
+  KNOWLEDGE_STATUSES,
+  SUPPORT_CASE_STATUSES,
+} from "@/server/domain/knowledge";
+import {
   ACCOMMODATION_TYPES,
   APPLICATION_STATUSES,
   CEFR_LEVELS,
@@ -69,3 +93,69 @@ export const documentTypeEnum = pgEnum("document_type", DOCUMENT_TYPES);
 export const documentStatusEnum = pgEnum("document_status", DOCUMENT_STATUSES);
 export const discountTypeEnum = pgEnum("discount_type", DISCOUNT_TYPES);
 export const promotionScopeEnum = pgEnum("promotion_scope", PROMOTION_SCOPES);
+
+/** AI agent monitoring (D-0036). Named `ai_*` so they never collide with the human `agent` role. */
+export const aiAgentImplementationStatusEnum = pgEnum(
+  "ai_agent_implementation_status",
+  AI_AGENT_IMPLEMENTATION_STATUSES,
+);
+export const aiAgentControlStateEnum = pgEnum(
+  "ai_agent_control_state",
+  AI_AGENT_CONTROL_STATES,
+);
+export const aiExecutionStatusEnum = pgEnum(
+  "ai_execution_status",
+  AI_EXECUTION_STATUSES,
+);
+export const aiWaitingOnEnum = pgEnum("ai_waiting_on", AI_WAITING_ON);
+export const aiTriggerKindEnum = pgEnum("ai_trigger_kind", AI_TRIGGER_KINDS);
+export const aiAgentEventTypeEnum = pgEnum(
+  "ai_agent_event_type",
+  AI_AGENT_EVENT_TYPES,
+);
+export const aiEventOutcomeEnum = pgEnum("ai_event_outcome", AI_EVENT_OUTCOMES);
+export const aiApprovalStatusEnum = pgEnum(
+  "ai_approval_status",
+  AI_APPROVAL_STATUSES,
+);
+export const aiIntegrationCheckOutcomeEnum = pgEnum(
+  "ai_integration_check_outcome",
+  AI_INTEGRATION_CHECK_OUTCOMES,
+);
+
+/** Knowledge base and support cases (D-0038). */
+export const knowledgeKindEnum = pgEnum("knowledge_kind", KNOWLEDGE_KINDS);
+export const knowledgeStatusEnum = pgEnum(
+  "knowledge_status",
+  KNOWLEDGE_STATUSES,
+);
+export const knowledgeOriginEnum = pgEnum(
+  "knowledge_origin",
+  KNOWLEDGE_ORIGINS,
+);
+export const knowledgeAudienceEnum = pgEnum(
+  "knowledge_audience",
+  KNOWLEDGE_AUDIENCES,
+);
+export const supportCaseStatusEnum = pgEnum(
+  "support_case_status",
+  SUPPORT_CASE_STATUSES,
+);
+
+export const complaintCategoryEnum = pgEnum(
+  "complaint_category",
+  COMPLAINT_CATEGORIES,
+);
+export const complaintSeverityEnum = pgEnum(
+  "complaint_severity",
+  COMPLAINT_SEVERITIES,
+);
+export const complaintStatusEnum = pgEnum(
+  "complaint_status",
+  COMPLAINT_STATUSES,
+);
+
+export const admissionsEnquiryStatusEnum = pgEnum(
+  "admissions_enquiry_status",
+  ENQUIRY_STATUSES,
+);

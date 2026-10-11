@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { AdminNav } from "@/components/admin/agents/admin-nav";
 import { ClaimDecision } from "@/components/admin/ClaimDecision";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -98,6 +99,7 @@ export default async function SchoolClaimsPage() {
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Container className="max-w-3xl py-8 sm:py-12">
+        <AdminNav current="claims" locale={locale} />
         <h1
           id={HEADING_ID}
           tabIndex={-1}

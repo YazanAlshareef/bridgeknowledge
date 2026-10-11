@@ -287,6 +287,54 @@ Required, not built:
   design until documents exist.
 - Log shipping and alerting: the lines go to standard output only.
 
+### AI agent activity (D-0036)
+
+- The control room is admin-only; non-admins get a 404 page and a 403 from the
+  API. Reports come only from a `system` actor that no route can construct.
+- Sensitive agent actions require a person's approval, enforced server-side by
+  a single conditional UPDATE that spends the approval before the action runs.
+  An agent cannot approve its own request.
+- Event and summary text is redacted before it is stored (bearer tokens, JWTs,
+  provider keys, URL credentials, card numbers, emails masked, phone numbers).
+  This is pattern-based and best effort: agents must still avoid sending
+  personal data.
+- Untrusted text an agent handles (task descriptions, tool output) is rendered
+  as text only, isolated with `<bdi>`, never as markup.
+- The Sales Advisor (D-0037) is public like the catalogue it reads, rate
+  limited per client address (20 per 10 minutes), validates its input with
+  Zod (strict), never stores or forwards the free-text goals, and discards a
+  model's wording unless it adds nothing (unknown school, new number or a
+  promise). Only structured fields and catalogue facts reach a model; school
+  descriptions and accreditations (school-written text) are not sent.
+- Public agent endpoints (`/api/v1/advisor`, `/api/v1/support/answer`) are limited per
+  client address (a real IP only) **and** for the whole endpoint, so a missing or
+  rotated address cannot lift the limit; redaction normalises Unicode digits before
+  matching and never returns more than its cap; a model's wording is checked after
+  invisible characters, diacritics and other scripts' digits are folded away, and is
+  rejected if it carries a link, an address, a phone number or a promise.
+- Support (D-0038): the support agent never stores a question's text; a support
+  case is created only by its author, masks secrets and card numbers, attaches an
+  application only if the author can already open it (a missing and a foreign
+  application are indistinguishable), and is readable by its author and
+  administrators only. Customers see only verified, public knowledge articles.
+- Complaints (D-0039): filed only by the signed-in person about themselves, rate
+  limited, secrets and card numbers masked, an attached application must be one the
+  person can open. The agent's draft and severity are staff-only and are not in the
+  author's projection; the author sees status and the staff-written reply, and loses
+  the reply if they lose access to the attached application. The agent has no send
+  or refund tool.
+- Admissions (D-0040): administrators only, in the service and on every route. The
+  agent has no send tool and there is no email integration, so the platform sends no
+  message to a college. A draft is built from the application and the published
+  catalogue, holds no student name, date of birth or contact (placeholders staff must
+  replace), and states no requirement or outcome. The Control Room records only the
+  application reference. The approved text is frozen by a trigger; approval names a
+  person and the time.
+- `GEMINI_API_KEY` is read only in `src/lib/env.ts`, sent in a request header
+  (never a URL) and never echoed: provider errors carry a kind, not a body.
+- Not built: machine authentication for out-of-process agents, retention and
+  purge job for events, rate limiting on the admin agent routes.
+
 ## Privacy
 
 The audience is largely in the GCC, so **Saudi Arabia's Personal Data

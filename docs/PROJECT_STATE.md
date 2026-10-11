@@ -37,6 +37,56 @@ there was never a competing architecture.
 | Agent        | Register, save and compare; ask to represent a student, and once the student accepts (D-0026) apply for them from the course page ("Applying for") and follow the application. An agent with nobody linked is told how to get linked.                                                                                                                                                                         |
 | Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                                                                                                                                                                                                                                                        |
 
+## AI Agent Control Room (D-0036, 2026-10-09)
+
+Administrators only. `/admin/agents` (overview, approval queue, directory,
+activity), `/admin/agents/[key]`, `/admin/agents/executions/[id]`,
+`/admin/agents/history`; REST under `/api/v1/admin/agent*`. English and Arabic,
+polling live view, loading/empty/error/disconnected states.
+
+**Honest state:** the eight agents (Marketing, Omnichannel Support, Sales
+Advisor, Admissions, Visa, Student Care, Complaints, Pricing and Database) are
+registry rows. **Four have code**: the Sales Advisor (D-0037, `/advisor`), the
+Support agent (D-0038, `/support`, website text only), Complaints Resolution
+(D-0039, `/complaints`) and Admissions (D-0040, `/admin/admissions`, drafts only). Each becomes "Connected" only after a request has really
+run. The other four are **planned** and do nothing. There is no HTTP ingestion
+for an out-of-process agent, the knowledge base starts empty, and there is no
+language model unless `GEMINI_API_KEY` and `GEMINI_MODEL` are set (they are not
+in any environment yet, and the Gemini provider has never made a real call).
+Integration health on the overview lists catalogue and Gemini as built, email,
+Almatar, college channels and payments as not built. Config and
+implementation-status editing exist as API (`PATCH /agents/[key]`,
+`POST /agents/[key]/status`) but have no UI.
+
+## Support and knowledge (D-0038, 2026-10-10)
+
+`/support` (public; ask a question, see the source and date of each answer, send
+it to staff if signed in, read replies), `/admin/knowledge` (write, verify,
+retire articles), `/admin/support` (cases queue). REST: `/api/v1/support/answer`,
+`/api/v1/support/cases`, `/api/v1/admin/knowledge*`, `/api/v1/admin/support-cases`.
+The knowledge base starts **empty**: until staff write and verify public articles
+the support agent answers nothing from articles and says so. No article content
+has been written; none is invented here. Migration 0011.
+
+## Complaints (D-0039, 2026-10-10)
+
+`/complaints` (needs an account: file a complaint, see status and the staff reply),
+`/admin/complaints` (queue, most serious first, the agent's staff-only draft, status
+and reply). REST: `/api/v1/complaints*`, `/api/v1/admin/complaints*`. The agent
+classifies by fixed rules, escalates serious ones and sends nothing. Not linked from
+the site header. Migration 0013. Two agents plus this one are now "Connected" once
+used: Sales Advisor, Support, Complaints; the other five are planned.
+
+## Admissions (D-0040, 2026-10-11)
+
+`/admin/admissions` (administrators only): prepare a draft enquiry for an application,
+see what is missing or conflicting, edit and approve the text, then record that you
+sent it yourself and what the college said. REST: `/api/v1/admin/admissions*`. The
+agent writes from a fixed template using only catalogue and application facts and
+**sends nothing**; there is no email provider and no verified college contact in the
+database. Migration 0014. Four agents now have code (Sales Advisor, Support, Complaints,
+Admissions); four are planned.
+
 ## Pages (`src/app/`)
 
 | Path                                   | Notes                                                                                                                                                                                                           |

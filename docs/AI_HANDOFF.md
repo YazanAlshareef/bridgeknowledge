@@ -65,6 +65,177 @@ security with a least-privilege role; business details skipped for now.
   headline word-rise (`MaskedHeading`), which was left in because it is not a
   scroll fade.
 
+## 2026-10-11 — Claude Code — Complaints hardened, Admissions agent (v1)
+
+Branch `claude/zen-hopper-3sw36n` (built in the worktree `/home/user/bk-agents`). Decisions D-0039 (amended) and D-0040.
+Migrations 0014 and 0015. The branch is **11+ commits ahead of `main` and has never been merged; no pull request existed
+when this was written.** Nothing is deployed.
+
+### What exists now
+
+- **Admissions** `/admin/admissions` (administrators only); REST `/api/v1/admin/admissions[/id]` plus `recheck`, `approve`,
+  `sent`, `response`, `close`. Staff name an application; the agent reads it and the published catalogue, flags what is missing
+  or conflicting, and writes a plain English enquiry as a **draft**. A named staff member edits and approves the exact text;
+  staff then record that they sent it themselves and what the college said. **The platform sends nothing**: there is no email
+  provider and no verified college contact address in the database (a school has only `website_url`). The agent has no send
+  tool, and a unit test scans the source for sending code.
+- Approval is bound to a SHA-256 fingerprint of the text read; approve and "mark sent" re-read the application and catalogue;
+  a trigger (0015) freezes the text while an approval stands and forever once sent.
+- **Complaints** hardened after three independent reviews: staff can correct severity and category (and clear a wrong
+  escalation), unrecognised text is ranked medium, unopened complaints count as needing attention after two days, wider Arabic
+  and English triage, the draft no longer reveals the ranking, `/support` links to `/complaints`.
+- Control Room: `admissions` is "Connected" after first use; four agents have code (Sales Advisor, Support, Complaints,
+  Admissions), four are planned.
+
+### Verified (final code, this session)
+
+`pnpm verify:all` with `DATABASE_URL` set: exit 0, **unit 1657, integration 602**. Full `pnpm test:e2e`: **448 passed**, 0 failed.
+Independent reviews (access control and security) ran on Complaints three times and on Admissions once each; their findings
+were fixed and are in the commits. Not done: a browser-based accessibility/RTL review by a person or `rtl-a11y-reviewer`
+(automated axe scans in English and Arabic pass), a native Arabic read of the new strings, and a fresh review of the final
+Admissions diff after the fixes.
+
+### Not done (all in `docs/TASKS.md`)
+
+Sending to colleges (needs an email provider, verified college contacts with a named verifier, and a decision on which
+student details a college may be sent), reminders, paging beyond 200, a real alert for escalated complaints, a complaints
+policy article (staff must write and verify one), retention rules, legal review. No model is connected; Gemini has never
+been called. Pricing and Database, Student Care, Marketing and Visa are still planned.
+
+### Traps worth knowing
+
+- Apply migrations to test databases with `pnpm db:migrate`, never by hand with `psql`. Test databases: `bk_agents_c13`
+  (integration, freshly migrated) and `bk_agents` (e2e). `bk_agents_dev` is stale.
+- A killed e2e run can leave `next start --port 3217` running (ignores SIGTERM, spins a CPU). The next run then attaches to it
+  or hangs and times out. Check `ps` and kill that PID with `-9` before re-running. A "passed"/"exit 0" line in a log from an
+  interrupted run is not a result: read the pass and fail counts.
+- The Control Room e2e test lists the built agents by name (`BUILT`); add a new agent there and to `BUILT_AGENTS` in
+  `tests/integration/ai-agents-registry.test.ts`.
+- `domain/complaints.ts` `matches()` is start-of-word with Arabic one-letter prefixes; a trailing `$` means whole word.
+
+### Next step
+
+Open the pull request (the compare link is in the report), have a person who did not write the code review it, and merge
+it. Then Pricing and Database (`docs/AGENT_ROADMAP.md`).
+
+---
+
+## 2026-10-10 — Claude Code — Complaints Resolution agent (v1)
+
+Branch `claude/zen-hopper-3sw36n` (built in the worktree `/home/user/bk-agents`). The entry below
+this one still says "local, not pushed": that was true then; it was pushed at `90713b8` and this
+work sits on top of it. Decision D-0039. Migration `0013_complaints.sql`.
+
+### What exists now
+
+- **Complaints** `/complaints` (needs an account) and `/admin/complaints`; REST
+  `/api/v1/complaints[/id]` and `/api/v1/admin/complaints[/id]`. A person files a complaint about
+  themselves; the agent (`complaints`) classifies it with fixed keyword rules (English and Arabic),
+  escalates high and urgent ones, looks for a verified policy article and prepares a **staff-only
+  draft**. It sends nothing and has no refund tool. The author sees status and the reply a staff
+  member writes. Every complaint is filed as `new`, so the author cannot tell how it was ranked.
+- Control Room: `complaints` becomes "Connected" after its first real use; five agents remain planned.
+
+### Verified (final code, this session)
+
+`pnpm verify:all` with `DATABASE_URL` set: exit 0, **unit 1607, integration 565**. Full
+`pnpm test:e2e`: **444 passed**. Two independent reviews (access control, security) ran on the real
+diff. The first `verify:all` of this session exited 1 because `DATABASE_URL` was unset; that is an
+environment trap, not a code failure (`DATABASE_URL=...bk_agents_c13 pnpm verify:all`).
+
+### Review findings that were fixed
+
+The trigger on `complaint_events` blocked deleting any staff account that had handled a complaint
+(now only the foreign key clearing the staff member is allowed); triage matched letters inside
+ordinary words ("issue" as "sue", "feel" as "fee", "applied" as "lied") and missed Arabic
+inflections, spellings and safeguarding terms; the unfiltered staff list could push new complaints
+past its 200-row limit; an agent failure could leave a half-recorded complaint; a later staff
+update took over another's assignment; "Use draft" copied the "not sent" line; a status of
+"triaged" at filing revealed the ranking. Each fix has a test, and the first four were shown to
+fail before the fix.
+
+### Not done (all in `docs/TASKS.md`)
+
+Staff override of severity/category, an alert or age-based escalation, paging beyond 200, keeping
+note and draft text in the history, a header link to `/complaints`, a staff notification, a complaints
+policy article (staff must write and verify one), retention rules, legal review, and a native Arabic
+read of `src/components/complaints/complaints-copy.ts`. No model is connected and Gemini has never been
+called. Marketing, Admissions, Visa, Student Care and Pricing/Database are still planned.
+
+### Traps worth knowing
+
+- Apply a migration to a test database with `pnpm db:migrate`, never by hand with `psql`: the journal
+  then lacks it and `health.test.ts` fails. Test databases: `bk_agents_c13` (integration, fresh
+  migration), `bk_agents` (e2e). `bk_agents_dev` carries a hand-applied copy of 0013 and is stale.
+- The Control Room e2e test lists the built agents by name (`BUILT`); add a new agent there.
+- A bare-word `matches()` in `domain/complaints.ts` is start-of-word; a trailing `$` means whole word.
+
+### Next step
+
+Admissions drafts (`docs/AGENT_ROADMAP.md`): reuses applications and messaging; every message needs an
+approval row.
+
+---
+
+## 2026-10-10 — Claude Code — AI Agent Control Room, Sales Advisor, Support, knowledge base
+
+Branch `claude/agent-control-room` (worktree `/home/user/bk-agents`), **local, not pushed**,
+rebased onto `main` after PR #29 (tooling) merged as `9892cba`. Nothing here is on `main` yet. Decisions D-0036 to D-0038. Roadmap in
+`docs/AGENT_ROADMAP.md`; setup steps in `docs/PRODUCTION_READINESS.md`.
+
+### What exists
+
+- **Control Room** `/admin/agents` (+ `[key]`, `executions/[id]`, `history`): registry, executions,
+  append-only events, approvals spent once, redaction, integration health, polling live view, EN/AR.
+- **Sales Advisor** `/advisor`: catalogue retrieval, optional model that may only reword and is
+  discarded if it adds a school, a number or a promise. **No model is connected anywhere.**
+- **Support** `/support`: answers from verified public knowledge articles and the asker's own
+  application status; "send to our team" creates a support case; staff pages `/admin/knowledge`,
+  `/admin/support`. **The knowledge base is empty.**
+- Migrations 0009 to 0011 (hand-written trigger blocks at the end of 0009 and 0011).
+
+### What does not exist
+
+Seven agents have no code. Gemini has never been called. No email, no monitoring, no backups
+test, no privacy notice, no retention rule, no staff notification for new cases, no ingestion
+route for out-of-process agents (needs machine authentication and its own decision).
+
+### Traps worth knowing
+
+- `loading.tsx` makes `notFound()` answer **200**; the repo has none on purpose.
+- JSON turns `Date` into a string: a client component given an API result must wrap dates.
+- Tests that share the e2e database must use unique words: a generic word matched an earlier
+  run's verified article.
+- `drizzle-kit migrate` can swallow SQL errors; check state or run the SQL with `psql -1`.
+- Tests use own databases: `bk_agents` (e2e) and `bk_agents_dev` (integration). The role needs CREATEDB for `prepare-database.test.ts`.
+
+### Verification at the last commit
+
+`pnpm verify:all` exit 0 (unit 1572, integration 536 passed). Full e2e result and the reviewers'
+findings are in the final report of the session; see `docs/TASKS.md` for what is open.
+
+## 2026-10-09 — Claude Code — Tooling: skills, plugins, MCP servers and agents
+
+**Branch:** `claude/zen-hopper-3sw36n`. Docs and configuration only; no application code.
+
+- Landed the two stale handoff commits (PR #28). Re-ran nothing on the app.
+- Added three Vercel React skills, two plugins (`ponytail`, `agent-skills`), two MCP
+  entry (`prompts.chat`; `markitdown` was dropped after review) and seven agents to the repo's tooling. Exact
+  list, local deviations and everything that did **not** land are in
+  `handoff/TOOLING.md`, "Added 2026-10-09".
+- Each source was read before it was installed. Several actions were refused by the
+  environment's auto-mode classifier (Understand-Anything, graphify's skill registration,
+  persisting BMAD in the hook). They were not worked around; they wait on the user.
+- After the user asked for the refused items anyway, the classifier refused again (Understand-Anything,
+  ECC, gstack). A fresh reviewer then read PR #29; its findings were fixed (model pins removed,
+  stack rules made explicit, markitdown dropped, docs corrected).
+- Traps: `skills.sh`, `mcp.context7.com` and `prompts.chat` are blocked by the network
+  policy; project MCP servers show "Pending approval" until a person approves them in an
+  interactive session; plugin hooks load only in the next session, so a plugin's effect on
+  `claude-taskmaster` and `claude-guard` cannot be tested in the session that installed it.
+- Not verified: that the new plugins and agents behave well beside the existing hooks
+  (needs a fresh session), and that the two blocked MCP hosts connect once allowed.
+
 ---
 
 ## 2026-10-07 — Claude Code — W7a to W10: the rest of the redesign, and its final QA

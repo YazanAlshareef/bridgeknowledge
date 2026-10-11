@@ -1,5 +1,5 @@
 {
-  "id": "f6b92b6e-4a48-4875-9e8e-c2ca18ad4ff9",
+  "id": "8a8777b9-5116-4c31-aeac-8eb1866e9e25",
   "prevId": "6acf7450-f4e8-4e86-9ffa-e972fa50e774",
   "version": "7",
   "dialect": "postgresql",
@@ -585,18 +585,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "terms_accepted_at": {
-          "name": "terms_accepted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "terms_version": {
-          "name": "terms_version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -650,12 +638,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "users_terms_acceptance_pair": {
-          "name": "users_terms_acceptance_pair",
-          "value": "(\"users\".\"terms_accepted_at\" is null) = (\"users\".\"terms_version\" is null)"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.rate_limit_buckets": {
@@ -3448,8 +3431,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.data_requests": {
-      "name": "data_requests",
+    "public.ai_agent_approvals": {
+      "name": "ai_agent_approvals",
       "schema": "",
       "columns": {
         "id": {
@@ -3459,29 +3442,623 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "user_id": {
-          "name": "user_id",
+        "agent_id": {
+          "name": "agent_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "execution_id": {
+          "name": "execution_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action_key": {
+          "name": "action_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload_summary": {
+          "name": "payload_summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "ai_approval_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "requested_at": {
+          "name": "requested_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "decided_by_user_id": {
+          "name": "decided_by_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decision_note": {
+          "name": "decision_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "consumed_at": {
+          "name": "consumed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "ai_event_outcome",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ai_agent_approvals_queue_idx": {
+          "name": "ai_agent_approvals_queue_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "requested_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_agent_approvals_execution_idx": {
+          "name": "ai_agent_approvals_execution_idx",
+          "columns": [
+            {
+              "expression": "execution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_agent_approvals_one_open_uidx": {
+          "name": "ai_agent_approvals_one_open_uidx",
+          "columns": [
+            {
+              "expression": "execution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "action_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"ai_agent_approvals\".\"status\" IN ('pending','approved')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ai_agent_approvals_agent_id_ai_agents_id_fk": {
+          "name": "ai_agent_approvals_agent_id_ai_agents_id_fk",
+          "tableFrom": "ai_agent_approvals",
+          "tableTo": "ai_agents",
+          "columnsFrom": [
+            "agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ai_agent_approvals_execution_id_ai_agent_executions_id_fk": {
+          "name": "ai_agent_approvals_execution_id_ai_agent_executions_id_fk",
+          "tableFrom": "ai_agent_approvals",
+          "tableTo": "ai_agent_executions",
+          "columnsFrom": [
+            "execution_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ai_agent_approvals_decided_by_user_id_users_id_fk": {
+          "name": "ai_agent_approvals_decided_by_user_id_users_id_fk",
+          "tableFrom": "ai_agent_approvals",
+          "tableTo": "users",
+          "columnsFrom": [
+            "decided_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ai_agent_approvals_pending_undecided": {
+          "name": "ai_agent_approvals_pending_undecided",
+          "value": "\"ai_agent_approvals\".\"status\" <> 'pending' OR (\"ai_agent_approvals\".\"decided_at\" IS NULL AND \"ai_agent_approvals\".\"decided_by_user_id\" IS NULL)"
+        },
+        "ai_agent_approvals_decision_attributed": {
+          "name": "ai_agent_approvals_decision_attributed",
+          "value": "\"ai_agent_approvals\".\"status\" NOT IN ('approved','rejected','consumed')\n        OR (\"ai_agent_approvals\".\"decided_at\" IS NOT NULL AND \"ai_agent_approvals\".\"decided_by_user_id\" IS NOT NULL)"
+        },
+        "ai_agent_approvals_consumed_iff": {
+          "name": "ai_agent_approvals_consumed_iff",
+          "value": "(\"ai_agent_approvals\".\"status\" = 'consumed') = (\"ai_agent_approvals\".\"consumed_at\" IS NOT NULL)\n        AND (\"ai_agent_approvals\".\"outcome\" IS NULL OR \"ai_agent_approvals\".\"status\" = 'consumed')"
+        },
+        "ai_agent_approvals_expiry_after_request": {
+          "name": "ai_agent_approvals_expiry_after_request",
+          "value": "\"ai_agent_approvals\".\"expires_at\" > \"ai_agent_approvals\".\"requested_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.ai_agent_events": {
+      "name": "ai_agent_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "ai_agent_events_seq_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "execution_id": {
+          "name": "execution_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
         "type": {
           "name": "type",
-          "type": "data_request_type",
+          "type": "ai_agent_event_type",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
         },
-        "status": {
-          "name": "status",
-          "type": "data_request_status",
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actor_user_id": {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tool_key": {
+          "name": "tool_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "integration": {
+          "name": "integration",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "ai_event_outcome",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ai_agent_events_seq_uidx": {
+          "name": "ai_agent_events_seq_uidx",
+          "columns": [
+            {
+              "expression": "seq",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_agent_events_execution_idx": {
+          "name": "ai_agent_events_execution_idx",
+          "columns": [
+            {
+              "expression": "execution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "seq",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_agent_events_agent_idx": {
+          "name": "ai_agent_events_agent_idx",
+          "columns": [
+            {
+              "expression": "agent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "seq",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_agent_events_type_idx": {
+          "name": "ai_agent_events_type_idx",
+          "columns": [
+            {
+              "expression": "type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "seq",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_agent_events_occurred_idx": {
+          "name": "ai_agent_events_occurred_idx",
+          "columns": [
+            {
+              "expression": "occurred_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ai_agent_events_agent_id_ai_agents_id_fk": {
+          "name": "ai_agent_events_agent_id_ai_agents_id_fk",
+          "tableFrom": "ai_agent_events",
+          "tableTo": "ai_agents",
+          "columnsFrom": [
+            "agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ai_agent_events_execution_id_ai_agent_executions_id_fk": {
+          "name": "ai_agent_events_execution_id_ai_agent_executions_id_fk",
+          "tableFrom": "ai_agent_events",
+          "tableTo": "ai_agent_executions",
+          "columnsFrom": [
+            "execution_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ai_agent_events_actor_user_id_users_id_fk": {
+          "name": "ai_agent_events_actor_user_id_users_id_fk",
+          "tableFrom": "ai_agent_events",
+          "tableTo": "users",
+          "columnsFrom": [
+            "actor_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ai_agent_events_tool_has_key": {
+          "name": "ai_agent_events_tool_has_key",
+          "value": "\"ai_agent_events\".\"type\" NOT IN ('tool.requested','tool.executed') OR \"ai_agent_events\".\"tool_key\" IS NOT NULL"
+        },
+        "ai_agent_events_executed_has_outcome": {
+          "name": "ai_agent_events_executed_has_outcome",
+          "value": "\"ai_agent_events\".\"type\" <> 'tool.executed' OR \"ai_agent_events\".\"outcome\" IS NOT NULL"
+        },
+        "ai_agent_events_task_has_execution": {
+          "name": "ai_agent_events_task_has_execution",
+          "value": "\"ai_agent_events\".\"type\"::text LIKE 'agent.%' OR \"ai_agent_events\".\"execution_id\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.ai_agent_executions": {
+      "name": "ai_agent_executions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "task_id": {
+          "name": "task_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "trigger_kind": {
+          "name": "trigger_kind",
+          "type": "ai_trigger_kind",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
-          "default": "'open'"
+          "default": "'manual'"
         },
-        "note": {
-          "name": "note",
+        "trigger_ref": {
+          "name": "trigger_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "ai_execution_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'queued'"
+        },
+        "task_description": {
+          "name": "task_description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "intended_outcome": {
+          "name": "intended_outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "current_step": {
+          "name": "current_step",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "next_step": {
+          "name": "next_step",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_action": {
+          "name": "last_action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "progress_current": {
+          "name": "progress_current",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "progress_total": {
+          "name": "progress_total",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "waiting_on": {
+          "name": "waiting_on",
+          "type": "ai_waiting_on",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "waiting_detail": {
+          "name": "waiting_detail",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "error_summary": {
+          "name": "error_summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "attempt": {
+          "name": "attempt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "retry_of_execution_id": {
+          "name": "retry_of_execution_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "input_summary": {
+          "name": "input_summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "output_summary": {
+          "name": "output_summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancel_requested_at": {
+          "name": "cancel_requested_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancel_requested_by_user_id": {
+          "name": "cancel_requested_by_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "input_tokens": {
+          "name": "input_tokens",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "output_tokens": {
+          "name": "output_tokens",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estimated_cost_micro_usd": {
+          "name": "estimated_cost_micro_usd",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usage_source": {
+          "name": "usage_source",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -3493,50 +4070,93 @@
           "notNull": true,
           "default": "now()"
         },
-        "resolved_at": {
-          "name": "resolved_at",
+        "started_at": {
+          "name": "started_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
-        "resolved_by_user_id": {
-          "name": "resolved_by_user_id",
-          "type": "uuid",
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
-        "resolution_note": {
-          "name": "resolution_note",
-          "type": "text",
+        "last_event_at": {
+          "name": "last_event_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {
-        "data_requests_one_open_per_type": {
-          "name": "data_requests_one_open_per_type",
+        "ai_agent_executions_task_attempt_uidx": {
+          "name": "ai_agent_executions_task_attempt_uidx",
           "columns": [
             {
-              "expression": "user_id",
+              "expression": "agent_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             },
             {
-              "expression": "type",
+              "expression": "task_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "attempt",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "where": "\"data_requests\".\"status\" = 'open'",
           "concurrently": false,
           "method": "btree",
           "with": {}
         },
-        "data_requests_status_idx": {
-          "name": "data_requests_status_idx",
+        "ai_agent_executions_retry_of_uidx": {
+          "name": "ai_agent_executions_retry_of_uidx",
+          "columns": [
+            {
+              "expression": "retry_of_execution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"ai_agent_executions\".\"retry_of_execution_id\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_agent_executions_agent_created_idx": {
+          "name": "ai_agent_executions_agent_created_idx",
+          "columns": [
+            {
+              "expression": "agent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_agent_executions_status_idx": {
+          "name": "ai_agent_executions_status_idx",
           "columns": [
             {
               "expression": "status",
@@ -3558,12 +4178,25 @@
         }
       },
       "foreignKeys": {
-        "data_requests_user_id_users_id_fk": {
-          "name": "data_requests_user_id_users_id_fk",
-          "tableFrom": "data_requests",
+        "ai_agent_executions_agent_id_ai_agents_id_fk": {
+          "name": "ai_agent_executions_agent_id_ai_agents_id_fk",
+          "tableFrom": "ai_agent_executions",
+          "tableTo": "ai_agents",
+          "columnsFrom": [
+            "agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "ai_agent_executions_cancel_requested_by_user_id_users_id_fk": {
+          "name": "ai_agent_executions_cancel_requested_by_user_id_users_id_fk",
+          "tableFrom": "ai_agent_executions",
           "tableTo": "users",
           "columnsFrom": [
-            "user_id"
+            "cancel_requested_by_user_id"
           ],
           "columnsTo": [
             "id"
@@ -3571,17 +4204,17 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "data_requests_resolved_by_user_id_users_id_fk": {
-          "name": "data_requests_resolved_by_user_id_users_id_fk",
-          "tableFrom": "data_requests",
-          "tableTo": "users",
+        "ai_agent_executions_retry_of_fk": {
+          "name": "ai_agent_executions_retry_of_fk",
+          "tableFrom": "ai_agent_executions",
+          "tableTo": "ai_agent_executions",
           "columnsFrom": [
-            "resolved_by_user_id"
+            "retry_of_execution_id"
           ],
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -3589,13 +4222,214 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "data_requests_resolved_consistent": {
-          "name": "data_requests_resolved_consistent",
-          "value": "(\"data_requests\".\"status\" = 'open') = (\"data_requests\".\"resolved_at\" is null)"
+        "ai_agent_executions_finished_iff_terminal": {
+          "name": "ai_agent_executions_finished_iff_terminal",
+          "value": "(\"ai_agent_executions\".\"finished_at\" IS NOT NULL) = (\"ai_agent_executions\".\"status\" IN ('succeeded','failed','cancelled'))"
         },
-        "data_requests_note_length": {
-          "name": "data_requests_note_length",
-          "value": "\"data_requests\".\"note\" is null or length(\"data_requests\".\"note\") <= 500"
+        "ai_agent_executions_started_when_running": {
+          "name": "ai_agent_executions_started_when_running",
+          "value": "\"ai_agent_executions\".\"status\" IN ('queued','failed','cancelled') OR \"ai_agent_executions\".\"started_at\" IS NOT NULL"
+        },
+        "ai_agent_executions_progress_both_or_neither": {
+          "name": "ai_agent_executions_progress_both_or_neither",
+          "value": "(\"ai_agent_executions\".\"progress_current\" IS NULL) = (\"ai_agent_executions\".\"progress_total\" IS NULL)\n        AND (\"ai_agent_executions\".\"progress_current\" IS NULL\n          OR (\"ai_agent_executions\".\"progress_current\" >= 0 AND \"ai_agent_executions\".\"progress_total\" > 0\n              AND \"ai_agent_executions\".\"progress_current\" <= \"ai_agent_executions\".\"progress_total\"))"
+        },
+        "ai_agent_executions_waiting_consistent": {
+          "name": "ai_agent_executions_waiting_consistent",
+          "value": "(\"ai_agent_executions\".\"waiting_on\" IS NULL OR \"ai_agent_executions\".\"status\" IN ('running','waiting_approval'))\n        AND (\"ai_agent_executions\".\"status\" <> 'waiting_approval' OR \"ai_agent_executions\".\"waiting_on\" = 'approval')"
+        },
+        "ai_agent_executions_failed_has_error": {
+          "name": "ai_agent_executions_failed_has_error",
+          "value": "\"ai_agent_executions\".\"status\" <> 'failed' OR \"ai_agent_executions\".\"error_summary\" IS NOT NULL"
+        },
+        "ai_agent_executions_retry_consistent": {
+          "name": "ai_agent_executions_retry_consistent",
+          "value": "\"ai_agent_executions\".\"attempt\" >= 1 AND (\"ai_agent_executions\".\"retry_of_execution_id\" IS NULL) = (\"ai_agent_executions\".\"attempt\" = 1)"
+        },
+        "ai_agent_executions_usage_valid": {
+          "name": "ai_agent_executions_usage_valid",
+          "value": "(\"ai_agent_executions\".\"input_tokens\" IS NULL) = (\"ai_agent_executions\".\"output_tokens\" IS NULL)\n        AND (\"ai_agent_executions\".\"input_tokens\" IS NULL OR (\"ai_agent_executions\".\"input_tokens\" >= 0 AND \"ai_agent_executions\".\"output_tokens\" >= 0))\n        AND (\"ai_agent_executions\".\"estimated_cost_micro_usd\" IS NULL\n          OR (\"ai_agent_executions\".\"estimated_cost_micro_usd\" >= 0 AND \"ai_agent_executions\".\"input_tokens\" IS NOT NULL))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.ai_agents": {
+      "name": "ai_agents",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_en": {
+          "name": "name_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_ar": {
+          "name": "name_ar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "purpose_en": {
+          "name": "purpose_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "purpose_ar": {
+          "name": "purpose_ar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "responsibilities_en": {
+          "name": "responsibilities_en",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "responsibilities_ar": {
+          "name": "responsibilities_ar",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "implementation_status": {
+          "name": "implementation_status",
+          "type": "ai_agent_implementation_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'planned'"
+        },
+        "previous_implementation_status": {
+          "name": "previous_implementation_status",
+          "type": "ai_agent_implementation_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "control_state": {
+          "name": "control_state",
+          "type": "ai_agent_control_state",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "permitted_tools": {
+          "name": "permitted_tools",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "integrations": {
+          "name": "integrations",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "approval_actions": {
+          "name": "approval_actions",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "runtime_label": {
+          "name": "runtime_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "connected_at": {
+          "name": "connected_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pause_requested_at": {
+          "name": "pause_requested_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paused_at": {
+          "name": "paused_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "disabled_at": {
+          "name": "disabled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ai_agents_key_unique": {
+          "name": "ai_agents_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ai_agents_key_format": {
+          "name": "ai_agents_key_format",
+          "value": "\"ai_agents\".\"key\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(\"ai_agents\".\"key\") <= 64"
+        },
+        "ai_agents_disabled_consistent": {
+          "name": "ai_agents_disabled_consistent",
+          "value": "(\"ai_agents\".\"implementation_status\" = 'disabled') = (\"ai_agents\".\"disabled_at\" IS NOT NULL)\n        AND (\"ai_agents\".\"implementation_status\" = 'disabled') = (\"ai_agents\".\"previous_implementation_status\" IS NOT NULL)\n        AND \"ai_agents\".\"previous_implementation_status\" IS DISTINCT FROM 'disabled'"
+        },
+        "ai_agents_pause_consistent": {
+          "name": "ai_agents_pause_consistent",
+          "value": "(\"ai_agents\".\"control_state\" = 'paused') = (\"ai_agents\".\"paused_at\" IS NOT NULL)\n        AND (\"ai_agents\".\"control_state\" <> 'pause_requested' OR \"ai_agents\".\"pause_requested_at\" IS NOT NULL)"
+        },
+        "ai_agents_connected_has_runtime": {
+          "name": "ai_agents_connected_has_runtime",
+          "value": "\"ai_agents\".\"implementation_status\" <> 'connected' OR \"ai_agents\".\"connected_at\" IS NOT NULL"
+        },
+        "ai_agents_lists_bounded": {
+          "name": "ai_agents_lists_bounded",
+          "value": "cardinality(\"ai_agents\".\"permitted_tools\") <= 100\n        AND cardinality(\"ai_agents\".\"integrations\") <= 100\n        AND cardinality(\"ai_agents\".\"approval_actions\") <= 100"
         }
       },
       "isRLSEnabled": false
@@ -3620,6 +4454,101 @@
         "pending",
         "active",
         "revoked"
+      ]
+    },
+    "public.ai_agent_control_state": {
+      "name": "ai_agent_control_state",
+      "schema": "public",
+      "values": [
+        "active",
+        "pause_requested",
+        "paused"
+      ]
+    },
+    "public.ai_agent_event_type": {
+      "name": "ai_agent_event_type",
+      "schema": "public",
+      "values": [
+        "task.created",
+        "task.started",
+        "task.progress",
+        "tool.requested",
+        "tool.executed",
+        "approval.requested",
+        "approval.decided",
+        "task.succeeded",
+        "task.failed",
+        "task.retried",
+        "task.cancel_requested",
+        "task.cancelled",
+        "agent.connected",
+        "agent.config_changed",
+        "agent.pause_requested",
+        "agent.paused",
+        "agent.resumed",
+        "agent.disabled",
+        "agent.enabled"
+      ]
+    },
+    "public.ai_agent_implementation_status": {
+      "name": "ai_agent_implementation_status",
+      "schema": "public",
+      "values": [
+        "planned",
+        "in_development",
+        "implemented",
+        "connected",
+        "disabled"
+      ]
+    },
+    "public.ai_approval_status": {
+      "name": "ai_approval_status",
+      "schema": "public",
+      "values": [
+        "pending",
+        "approved",
+        "rejected",
+        "cancelled",
+        "consumed"
+      ]
+    },
+    "public.ai_event_outcome": {
+      "name": "ai_event_outcome",
+      "schema": "public",
+      "values": [
+        "success",
+        "failure"
+      ]
+    },
+    "public.ai_execution_status": {
+      "name": "ai_execution_status",
+      "schema": "public",
+      "values": [
+        "queued",
+        "running",
+        "waiting_approval",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "public.ai_trigger_kind": {
+      "name": "ai_trigger_kind",
+      "schema": "public",
+      "values": [
+        "manual",
+        "schedule",
+        "event",
+        "api"
+      ]
+    },
+    "public.ai_waiting_on": {
+      "name": "ai_waiting_on",
+      "schema": "public",
+      "values": [
+        "tool",
+        "service",
+        "approval"
       ]
     },
     "public.application_status": {
@@ -3665,23 +4594,6 @@
         "toefl_preparation",
         "junior_programme",
         "private_tuition"
-      ]
-    },
-    "public.data_request_status": {
-      "name": "data_request_status",
-      "schema": "public",
-      "values": [
-        "open",
-        "completed",
-        "declined"
-      ]
-    },
-    "public.data_request_type": {
-      "name": "data_request_type",
-      "schema": "public",
-      "values": [
-        "export",
-        "deletion"
       ]
     },
     "public.discount_type": {
