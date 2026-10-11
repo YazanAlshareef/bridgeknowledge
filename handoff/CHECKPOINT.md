@@ -2,21 +2,23 @@
 
 Rewrite this file (do not append). Keep it under 30 lines. First file in a takeover.
 
-- **Agent:** Lead Agent (A). No Agent B exists.
-- **Timestamp:** 2026-10-09 23:56 ACDT
-- **Current task:** PR #29 (tooling: plugins, agents, MCP entry, docs) fixed after a fresh review; waiting on
-  CI and on the user's decision to merge. Separately, building the AI Agent Control Room in a local worktree
-  (not pushed; see below).
-- **Last completed:** PR #28 merged as `e0005ad` (two handoff commits). Redesign W0 to W10 is merged.
-- **Exact next action:** when PR #29 is green, the user decides to merge. Then restart
-  `claude/zen-hopper-3sw36n` from `main` for the Control Room (it is branch-bound to that name).
-- **Files being modified:** none under claim.
-- **Current branch:** `claude/zen-hopper-3sw36n` in `/home/user/bridgeknowledge` (PR #29 head).
-  Control Room work: worktree `/home/user/bk-agents`, local branch `claude/agent-control-room`, database `bk_agents`.
-- **Latest commit:** `main` = `e0005ad` (verify with `git fetch`).
-- **Uncommitted changes:** none after the PR #29 fix commit.
-- **Blocker:** user-side: allow hosts `mcp.context7.com` and `prompts.chat`; approve project MCP servers in an
-  interactive `claude`; a Bash permission rule for the refused installs (Understand-Anything, graphify skill,
-  BMAD in the hook, ECC, gstack); native Arabic read; Vercel database; the product rules in `HANDOFF.md`.
-- **Risk:** new plugins (ponytail, agent-skills) are untested beside claude-taskmaster and claude-guard until a
-  fresh session. Deployment state still unknown to this container (vercel.app blocked).
+- **Agent:** Claude Code (single session).
+- **Timestamp:** 2026-10-11 ACDT (see `LOG.md`)
+- **Current task:** branch reconciliation. `claude/zen-hopper-3sw36n` (Control Room, shared agent
+  infrastructure, Sales Advisor, Customer Support, Complaints, Admissions) is merged into
+  `claude/lucid-pascal-j9leqv` (security, privacy, language switch, scroll motion) so one pull request
+  carries everything. Nothing is merged into `main`.
+- **How conflicts were settled:** zen-hopper migrations 0009 to 0015 keep their numbers; this branch's
+  terms/data-request migration is now `0016`. This branch's decisions D-0036..D-0040 are now
+  D-0041..D-0045 (zen-hopper's D-0036..D-0040 are written into its migrations and code).
+- **Exact next action:** a fresh Claude Code session reviews the PR diff (`AGENTS.md` section 13,
+  step 2: the author may not), including `authz-reviewer` and `rtl-a11y-reviewer`; then the owner merges.
+- **Current branch:** `claude/lucid-pascal-j9leqv`. `zen-hopper` stays as it is; do not delete either branch.
+- **Uncommitted changes:** none after the commit that adds this file.
+- **Blocker (user side):** independent review and merge; business details for the legal pages; a legal
+  read of `/privacy` and `/terms`; a native Arabic read; applying `scripts/sql/app-role.sql` in production
+  (it does not yet revoke UPDATE/DELETE on the agent, complaint and admissions audit tables: extend it
+  after the merge); an email provider; deployment state still unknown.
+- **Risk:** the production database has never been migrated past what `main` holds; the merged branch adds
+  migrations 0009 to 0016. Run them on a Neon branch first. A database that already applied the old
+  lucid `0009` must be recreated, not migrated (only local throwaway databases did).
