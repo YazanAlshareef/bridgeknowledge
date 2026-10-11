@@ -13,6 +13,62 @@ Canonical branch is `main`.
 Not Vite. Not Prisma. If you think that is wrong, supersede D-0010 in a pull
 request — do not build the alternative alongside it.
 
+## Git delivery policy (standing instruction from the owner)
+
+Applies to every task, without being reminded. Claude Code owns the whole Git
+workflow; do not stop after the code to ask whether to commit or push.
+
+1. **Before work:** confirm repo root and branch, run `git status`, fetch,
+   look at the target branch and recent history, and check for other branches
+   or PRs holding related work. Never overwrite, reset or commit someone's
+   unrelated changes. No `reset --hard`, `clean -fd` or force-push as routine
+   cleanup; never force-push without explicit authorisation for that push.
+2. **Sync:** never trust an old local copy. Bring the branch up to date with
+   its base before finishing, and before any integration into `main`. Resolve
+   conflicts only when the correct outcome is clear; otherwise preserve both
+   sides and stop that integration.
+3. **Commit** each coherent, independently useful unit with a descriptive
+   message. Review `git diff` and `git diff --cached` first: no secrets,
+   local env files, personal data or unrelated files. No filler commits.
+4. **Push** the working branch after each valid commit and verify the remote
+   has it. If a push is blocked, report the exact blocker; never claim a push
+   that did not happen.
+5. **Integrate** by the safest route the repository allows. A pull request is
+   required here (`AGENTS.md` section 13), so open or update it automatically
+   after pushing. Where several branches hold related work, compare
+   histories, merge bases, migrations and docs first and combine them through
+   one integration branch or PR. Do not assume the newest branch contains the
+   earlier ones.
+6. **Merging to `main`:** only when every check below passes **and** the merge
+   gate in `AGENTS.md` section 13 is met, which includes review by a fresh
+   session that did not write the change. A builder cannot satisfy that for
+   its own branch, so for its own work Claude Code leaves a PR ready for
+   review and says exactly what is blocking. Never bypass a required review,
+   branch protection or CI check.
+7. **Quality gates** (use the real scripts in `package.json`): `pnpm verify:all`
+   always; `pnpm test:e2e` when `src/app/` or user journeys changed; migration
+   drift check (`pnpm db:generate` must report no changes). Fix failures your
+   change caused; record unrelated failures separately with evidence. Never
+   report a check as passed unless it was run and passed.
+8. **Never, even under this policy:** commit secrets; weaken authentication,
+   authorisation or CI to force a merge; delete a branch that may hold
+   unreconciled work; run destructive or migrating operations against
+   production outside the deployment procedure; spend money; deploy
+   irreversibly; send real customer messages, refunds or bookings outside the
+   application's approval controls.
+9. **Report with distinct statuses, never interchangeable:** implemented
+   locally, committed, pushed to remote, pull request opened, checks passed,
+   merged into `main`, deployed to production, production verified. Include
+   the commands run with real results, commit hashes and messages, branches,
+   the PR URL, and what is blocked or unfinished.
+10. **Several agents:** before merging another agent's work, read its actual
+    diff, check migrations, API contracts, shared components and docs for
+    conflicts, and confirm the feature is wired into the application, not only
+    that its files exist. Migration numbers and `docs/DECISIONS.md` IDs
+    collide when branches are cut from the same point: renumber the branch
+    that is not yet merged, never a number already written into a committed
+    migration.
+
 ## Role
 
 Claude Code is the **builder and integrator** on this project: backend
