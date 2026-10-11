@@ -14,6 +14,9 @@ Rewrite this file (do not append). Keep it under 30 lines. First file in a takeo
 - **Exact next action:** a fresh Claude Code session reviews the PR diff (`AGENTS.md` section 13,
   step 2: the author may not), including `authz-reviewer` and `rtl-a11y-reviewer`; then the owner merges.
 - **Current branch:** `claude/lucid-pascal-j9leqv`. `zen-hopper` stays as it is; do not delete either branch.
+- **Verified (2026-10-11):** merge checked on a fresh database (17 migrations, `db:generate` reports no
+  drift). The old language-switch e2e tests clicked the toggle and moved on before the switch had saved;
+  they now wait for `lang="ar"`.
 - **Uncommitted changes:** none after the commit that adds this file.
 - **Blocker (user side):** independent review and merge; business details for the legal pages; a legal
   read of `/privacy` and `/terms`; a native Arabic read; applying `scripts/sql/app-role.sql` in production

@@ -82,6 +82,19 @@ Only a person can do these, and several block launch.
       a definition-version bump replaces an administrator's tool and approval
       lists; `GET /api/v1/admin/agents` upserts the planned rows;
       `readJsonBody` ignores Content-Type (CSRF rests on SameSite=Lax).
+- [ ] **Launch-readiness gaps from the review of the reconciled branch (2026-10-11), not fixed:**
+      agent event and execution rows grow without a purge job; `scripts/sql/app-role.sql`
+      does not revoke UPDATE/DELETE on the agent, complaint and admissions audit tables
+      and the purge switch (`bk.allow_event_purge`) works for any role; the privacy and
+      terms pages promise deletion and anonymisation that no code performs (data
+      requests are only recorded) and predate the agents and any model provider;
+      `/auth/register` has no endpoint-wide cap (only per-address); client-address trust
+      assumes Vercel's forwarded headers; the `src/proxy.ts` WebView comment overpromises;
+      `/complaints` is not in the sitemap and is `noindex`; the in-place language switch
+      can lose the choice if the visitor navigates away mid-request.
+- [ ] Production database: run migrations 0009 to 0016 on a Neon branch first. A database
+      that applied the old security-branch `0009` (terms and data requests) must be
+      recreated, not migrated; only local throwaway databases did.
 - [x] Complaints Resolution v1 (D-0039): `/complaints`, `/admin/complaints`, rule-based
       triage, staff-only draft, nothing sent.
 - [ ] Complaints, from the independent security reviews (2026-10-10/11), still open:
