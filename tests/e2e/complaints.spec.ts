@@ -63,9 +63,15 @@ test.describe("complaints", () => {
     await row
       .getByLabel("Reply the customer will see")
       .fill("We are sorry for the wait. A person has now picked this up.");
+    await row.getByLabel("Severity").selectOption("high");
     await row.getByLabel("Status").selectOption("in_progress");
     await row.getByRole("button", { name: `Update: ${reference}` }).click();
     await expect(row.getByText("Saved.")).toBeVisible();
+    // Raised to high by staff, so it now counts as needing attention.
+    await staff.page.reload();
+    await expect(staff.page.locator("[data-attention]")).toContainText(
+      "open complaints ranked high or urgent",
+    );
     expect(
       (await new AxeBuilder({ page: staff.page }).withTags(AXE_TAGS).analyze())
         .violations,
@@ -111,6 +117,23 @@ test.describe("complaints", () => {
           .analyze()
       ).violations,
     ).toEqual([]);
+    await customer.context.close();
+  });
+
+  test("the support page links to the complaints page", async ({
+    browser,
+    baseURL,
+  }) => {
+    const customer = await account(browser, baseURL, {
+      admin: false,
+      ...size,
+      locale: "en",
+    });
+    await customer.page.goto("/support");
+    await customer.page
+      .getByRole("link", { name: "Want to make a complaint instead?" })
+      .click();
+    await expect(customer.page).toHaveURL(/\/complaints$/);
     await customer.context.close();
   });
 });

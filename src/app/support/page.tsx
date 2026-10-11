@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { SUPPORT_COPY } from "@/components/support/support-copy";
 import { SupportForm } from "@/components/support/SupportForm";
@@ -43,6 +44,11 @@ export default async function SupportPage() {
         </h1>
         <p className="text-ink-muted mt-3 text-base leading-relaxed">
           {copy.lead}
+        </p>
+        <p className="mt-3 text-sm">
+          <Link href="/complaints" className="underline underline-offset-4">
+            {copy.complaintLink}
+          </Link>
         </p>
         <SupportForm
           locale={locale}

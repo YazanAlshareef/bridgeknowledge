@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { requireAgentAdmin } from "@/server/auth/ai-agent-access";
@@ -8,7 +8,9 @@ import { requireUser, type Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import { complaintEvents, complaints, users } from "@/server/db/schema";
 import {
+  COMPLAINT_CATEGORIES,
   COMPLAINT_LIMITS as L,
+  COMPLAINT_SEVERITIES,
   COMPLAINT_STATUSES,
   canTransitionComplaint,
   draftReply,
@@ -56,6 +58,9 @@ const fileSchema = z
 const updateSchema = z
   .object({
     status: z.enum(COMPLAINT_STATUSES).optional(),
+    // Staff can correct what the keyword rules got wrong (D-0039).
+    severity: z.enum(COMPLAINT_SEVERITIES).optional(),
+    category: z.enum(COMPLAINT_CATEGORIES).optional(),
     resolutionNote: z.string().trim().min(1).max(L.note).optional(),
     draftReply: z.string().trim().min(1).max(L.draft).optional(),
     assignToMe: z.boolean().optional(),
@@ -287,7 +292,12 @@ export class ComplaintService {
       "Invalid status filter.",
     );
     return db()
-      .select({ complaint: complaints, email: users.email })
+      .select({
+        complaint: complaints,
+        email: users.email,
+        // Computed by the database so a page does not need the clock.
+        ageDays: sql<number>`floor(extract(epoch from (now() - ${complaints.createdAt})) / 86400)::int`,
+      })
       .from(complaints)
       .innerJoin(users, eq(users.id, complaints.userId))
       .where(filter ? eq(complaints.status, filter) : undefined)
@@ -300,6 +310,21 @@ export class ComplaintService {
         asc(complaints.createdAt),
       )
       .limit(200);
+  }
+
+  /** Open complaints ranked high or urgent: what a person should look at first. */
+  async countNeedingAttention(actor: Actor): Promise<number> {
+    requireAgentAdmin(actor);
+    const [row] = await db()
+      .select({ n: sql<number>`count(*)::int` })
+      .from(complaints)
+      .where(
+        and(
+          inArray(complaints.status, ["new", "triaged", "in_progress"]),
+          inArray(complaints.severity, ["high", "urgent"]),
+        ),
+      );
+    return row?.n ?? 0;
   }
 
   async get(actor: Actor, id: string) {
@@ -354,6 +379,14 @@ export class ComplaintService {
         .update(complaints)
         .set({
           status: next,
+          severity: input.severity ?? current.severity,
+          category: input.category ?? current.category,
+          // Raising a complaint to high or urgent escalates it; lowering it
+          // does not quietly un-escalate (a person decides that by reading it).
+          escalated:
+            current.escalated ||
+            input.severity === "high" ||
+            input.severity === "urgent",
           resolutionNote: note,
           draftReply: input.draftReply ?? current.draftReply,
           // The first member of staff to handle it keeps it; a later update
@@ -376,6 +409,18 @@ export class ComplaintService {
         });
       if (input.status && input.status !== current.status) {
         await log("status_changed", `${current.status} to ${next}.`);
+      }
+      if (input.severity && input.severity !== current.severity) {
+        await log(
+          "severity_changed",
+          `Severity ${current.severity} to ${input.severity} by staff.`,
+        );
+      }
+      if (input.category && input.category !== current.category) {
+        await log(
+          "category_changed",
+          `Category ${current.category} to ${input.category} by staff.`,
+        );
       }
       if (input.resolutionNote !== undefined) {
         await log("note_set", "Resolution note written.");

@@ -465,3 +465,82 @@ describe("review findings", () => {
     expect(after.assignedToUserId).toBe(admin.userId);
   });
 });
+
+describe("pre-merge fixes", () => {
+  it("lets staff correct a wrong severity and category, and records it", async () => {
+    await reset();
+    const c = await service.file(alice, {
+      message: "Your reply was slow and I was waiting a week for an answer.",
+    });
+    const before = await service.get(admin.actor, c.id);
+    expect(before.complaint).toMatchObject({
+      severity: "low",
+      escalated: false,
+    });
+    const after = await service.update(admin.actor, c.id, {
+      severity: "urgent",
+      category: "conduct",
+    });
+    expect(after).toMatchObject({
+      severity: "urgent",
+      category: "conduct",
+      escalated: true,
+    });
+    const kinds = (await service.get(admin.actor, c.id)).events.map(
+      (e) => e.kind,
+    );
+    expect(kinds).toEqual(
+      expect.arrayContaining(["severity_changed", "category_changed"]),
+    );
+    // The author still sees none of it.
+    expect(await service.getMine(alice, c.id)).not.toHaveProperty("severity");
+  });
+
+  it("refuses a severity change from anyone but staff, and a made-up severity", async () => {
+    await reset();
+    const c = await service.file(alice, {
+      message: "Your reply was slow and I was waiting a week for an answer.",
+    });
+    await expectAppError(
+      () => service.update(alice, c.id, { severity: "low" }),
+      "forbidden",
+    );
+    await expectAppError(
+      () => service.update(admin.actor, c.id, { severity: "catastrophic" }),
+      "validation_failed",
+    );
+  });
+
+  it("counts only open high or urgent complaints for staff", async () => {
+    await reset();
+    const base = await service.countNeedingAttention(admin.actor);
+    const serious = await service.file(alice, {
+      message: "I think this is a scam and I will contact the police.",
+    });
+    await service.file(alice, {
+      message: "Your reply was slow and I was waiting a week for an answer.",
+    });
+    expect(await service.countNeedingAttention(admin.actor)).toBe(base + 1);
+    await service.update(admin.actor, serious.id, { status: "in_progress" });
+    await service.update(admin.actor, serious.id, {
+      status: "resolved",
+      resolutionNote: "Handled.",
+    });
+    expect(await service.countNeedingAttention(admin.actor)).toBe(base);
+    await expectAppError(
+      () => service.countNeedingAttention(alice),
+      "forbidden",
+    );
+  });
+
+  it("tells staff how many days a complaint has been open", async () => {
+    await reset();
+    const c = await service.file(alice, {
+      message: "Your reply was slow and I was waiting a week for an answer.",
+    });
+    const row = (await service.listAll(admin.actor)).find(
+      (r) => r.complaint.id === c.id,
+    );
+    expect(row?.ageDays).toBe(0);
+  });
+});

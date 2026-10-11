@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { Locale } from "@/lib/locale";
-import { COMPLAINT_STATUSES } from "@/server/domain/complaints";
+import {
+  COMPLAINT_CATEGORIES,
+  COMPLAINT_SEVERITIES,
+  COMPLAINT_STATUSES,
+} from "@/server/domain/complaints";
 
 import { COMPLAINTS_COPY } from "./complaints-copy";
 
@@ -15,6 +19,8 @@ import { COMPLAINTS_COPY } from "./complaints-copy";
 export function ComplaintUpdate({
   id,
   status,
+  severity,
+  category,
   note,
   draft,
   reference,
@@ -22,6 +28,8 @@ export function ComplaintUpdate({
 }: {
   id: string;
   status: string;
+  severity: string;
+  category: string;
   note: string | null;
   draft: string | null;
   reference: string;
@@ -45,6 +53,8 @@ export function ComplaintUpdate({
     >;
     const body: Record<string, unknown> = { assignToMe: true };
     if (d.status !== status) body.status = d.status;
+    if (d.severity !== severity) body.severity = d.severity;
+    if (d.category !== category) body.category = d.category;
     if (d.note?.trim() && d.note.trim() !== (note ?? ""))
       body.resolutionNote = d.note.trim();
     setPending(true);
@@ -78,6 +88,20 @@ export function ComplaintUpdate({
         {COMPLAINT_STATUSES.map((s) => (
           <option key={s} value={s}>
             {COMPLAINTS_COPY[locale].mine.status[s]}
+          </option>
+        ))}
+      </Select>
+      <Select label={copy.severity} name="severity" defaultValue={severity}>
+        {COMPLAINT_SEVERITIES.map((s) => (
+          <option key={s} value={s}>
+            {copy.severities[s]}
+          </option>
+        ))}
+      </Select>
+      <Select label={copy.category} name="category" defaultValue={category}>
+        {COMPLAINT_CATEGORIES.map((c) => (
+          <option key={c} value={c}>
+            {copy.categories[c]}
           </option>
         ))}
       </Select>

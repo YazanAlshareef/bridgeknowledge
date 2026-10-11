@@ -101,7 +101,7 @@ export const complaintEvents = pgTable(
     complaintId: uuid("complaint_id")
       .notNull()
       .references(() => complaints.id, { onDelete: "cascade" }),
-    /** filed | triaged | escalated | draft_prepared | status_changed | note_set | assigned */
+    /** filed | escalated | draft_prepared | status_changed | severity_changed | category_changed | note_set | assigned */
     kind: text("kind").notNull(),
     /** The staff member, or null for the agent. */
     actorUserId: uuid("actor_user_id").references(() => users.id, {

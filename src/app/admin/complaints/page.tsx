@@ -47,6 +47,9 @@ export default async function ComplaintsAdminPage({
     },
   );
   const loaded = await loadOrFail(() => complaints.listAll(actor, status));
+  const attention = await complaints
+    .countNeedingAttention(actor)
+    .catch(() => 0);
 
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
@@ -58,6 +61,16 @@ export default async function ComplaintsAdminPage({
         <p className="text-ink-muted mt-3 max-w-3xl text-base leading-relaxed">
           {copy.lead}
         </p>
+
+        {attention > 0 && (
+          <p
+            role="status"
+            data-attention={attention}
+            className="border-line bg-surface-sunken rounded-card mt-6 border p-3 text-sm font-medium"
+          >
+            <bdi>{attention}</bdi> {copy.attention}
+          </p>
+        )}
 
         <nav
           aria-label={copy.filter}
@@ -91,7 +104,7 @@ export default async function ComplaintsAdminPage({
               </p>
             )}
             <ul className="mt-6 space-y-4">
-              {loaded.value.map(({ complaint: c, email }) => (
+              {loaded.value.map(({ complaint: c, email, ageDays }) => (
                 <Card
                   as="li"
                   key={c.id}
@@ -123,6 +136,12 @@ export default async function ComplaintsAdminPage({
                     {copy.from} <bdi>{email}</bdi>
                     {c.applicationId && <> · {copy.application}</>}
                     {c.escalated && <> · {copy.escalated}</>}
+                    {c.status !== "resolved" && c.status !== "closed" && (
+                      <>
+                        {" "}
+                        · {copy.openFor} <bdi>{ageDays}</bdi> {copy.days}
+                      </>
+                    )}
                   </p>
                   <p className="mt-3 text-sm break-words whitespace-pre-wrap">
                     <bdi>{c.message}</bdi>
@@ -136,6 +155,8 @@ export default async function ComplaintsAdminPage({
                   <ComplaintUpdate
                     id={c.id}
                     status={c.status}
+                    severity={c.severity}
+                    category={c.category}
                     note={c.resolutionNote}
                     draft={c.draftReply}
                     reference={c.reference}
