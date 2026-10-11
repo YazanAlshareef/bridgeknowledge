@@ -11,6 +11,7 @@ import {
   AI_TRIGGER_KINDS,
   AI_WAITING_ON,
 } from "@/server/domain/ai-agents";
+import { ENQUIRY_STATUSES } from "@/server/domain/admissions";
 import {
   COMPLAINT_CATEGORIES,
   COMPLAINT_SEVERITIES,
@@ -142,4 +143,9 @@ export const complaintSeverityEnum = pgEnum(
 export const complaintStatusEnum = pgEnum(
   "complaint_status",
   COMPLAINT_STATUSES,
+);
+
+export const admissionsEnquiryStatusEnum = pgEnum(
+  "admissions_enquiry_status",
+  ENQUIRY_STATUSES,
 );

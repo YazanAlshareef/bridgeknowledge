@@ -10,3 +10,4 @@ export * from "./messaging";
 export * from "./ai-agents";
 export * from "./knowledge";
 export * from "./complaints";
+export * from "./admissions";

@@ -351,7 +351,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
   },
   {
     key: "admissions",
-    definitionVersion: 1,
+    definitionVersion: 2,
     nameEn: "Admissions Agent",
     nameAr: "وكيل القبول",
     purposeEn: "Handles college communications and admissions coordination.",
@@ -367,14 +367,18 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
       "إرسال رسالة لمعهد فقط بعد موافقة شخص",
     ],
     implementationStatus: "planned",
+    // Version 2 (D-0040): drafts for staff review. It reads an application and
+    // the published catalogue, writes a draft and flags what is missing or
+    // conflicting. It sends nothing: `message.send_college` and
+    // `customer_record.modify` stay out of the list until an email provider
+    // exists and a person has approved sending.
     permittedTools: [
       "application.read",
+      "catalogue.read",
       "message.draft",
-      "ticket.create",
-      "message.send_college",
-      "customer_record.modify",
+      "ticket.escalate",
     ],
-    integrations: ["Applications", "Email provider"],
+    integrations: ["catalogue"],
     approvalActions: [],
   },
   {

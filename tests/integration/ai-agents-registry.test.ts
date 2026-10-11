@@ -28,7 +28,12 @@ const executions = new AiAgentExecutionService();
 let admin: Awaited<ReturnType<typeof createAdmin>>;
 
 /** Agents with real code. All others are registry rows only. */
-const BUILT_AGENTS = ["sales-advisor", "omnichannel-support", "complaints"];
+const BUILT_AGENTS = [
+  "sales-advisor",
+  "omnichannel-support",
+  "complaints",
+  "admissions",
+];
 
 beforeAll(async () => {
   admin = await createAdmin();

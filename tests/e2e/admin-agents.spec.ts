@@ -29,6 +29,7 @@ const BUILT = [
   "Sales Advisor Agent",
   "Omnichannel Support Agent",
   "Complaints Resolution Agent",
+  "Admissions Agent",
 ];
 
 const PLANNED = [
@@ -201,7 +202,7 @@ test.describe("AI Agent Control Room", () => {
       await expect(card).toBeVisible();
       // The Sales Advisor has real code (D-0037) and attaches itself the first
       // time a visitor uses it, so whether it is still planned depends on what
-      // else ran first. The other five have no code and must say so.
+      // else ran first. The other four have no code and must say so.
       if (BUILT.includes(name)) continue;
       await expect(card).toContainText("Planned");
       await expect(card).toContainText("Not running");
