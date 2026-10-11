@@ -50,6 +50,17 @@ export function AdvisorForm({
   const [goals, setGoals] = useState("");
   const resultRef = useRef<HTMLDivElement>(null);
 
+  // The language switch refreshes in place, so this state survives it. What
+  // the server wrote or the form validated is in the old language: drop it and
+  // keep what the visitor typed.
+  const [shownLocale, setShownLocale] = useState(locale);
+  if (shownLocale !== locale) {
+    setShownLocale(locale);
+    setErrors({});
+    setFailure(null);
+    setResult(null);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;

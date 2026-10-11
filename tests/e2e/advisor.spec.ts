@@ -93,6 +93,32 @@ test.describe("Sales Advisor page", () => {
     expect(sent).toBe(false);
   });
 
+  test("switching language drops an answer and an error written in the old one", async ({
+    page,
+    baseURL,
+  }) => {
+    await openAdvisor(page, baseURL, "en");
+    // An error written in English, then the switch.
+    await page.getByRole("button", { name: "Shortlist schools" }).click();
+    await expect(page.getByText("Choose a country first.")).toBeVisible();
+    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    await expect(page.getByText("Choose a country first.")).toHaveCount(0);
+
+    // An answer written in Arabic, then the switch back: no Arabic is left on
+    // the English page.
+    await page.getByLabel("وين تبي تدرس؟").first().selectOption({ index: 1 });
+    await page.getByRole("button", { name: "رشّح لي معاهد" }).click();
+    const result = page.locator("[data-outcome]");
+    await expect(result).toBeVisible();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "English" })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("[data-outcome]")).toHaveCount(0);
+  });
+
   test("a budget no school meets says what would change it, and does not convert money", async ({
     page,
     baseURL,

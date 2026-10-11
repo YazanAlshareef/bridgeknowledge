@@ -30,6 +30,16 @@ export function SupportForm({
   } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
+  // The language switch refreshes in place, so this state survives it. The
+  // answer was written in the old language: drop it and keep the question box.
+  const [shownLocale, setShownLocale] = useState(locale);
+  if (shownLocale !== locale) {
+    setShownLocale(locale);
+    setTooShort(false);
+    setFailure(null);
+    setResult(null);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
