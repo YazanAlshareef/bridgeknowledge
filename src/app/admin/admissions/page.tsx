@@ -13,7 +13,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { currentLocale } from "@/lib/locale-server";
 import { ENQUIRY_STATUSES } from "@/server/domain/admissions";
-import { AdmissionsService } from "@/server/services/admissions.service";
+import {
+  AdmissionsService,
+  enquiryTextHash,
+} from "@/server/services/admissions.service";
 
 export const dynamic = "force-dynamic";
 
@@ -88,97 +91,107 @@ export default async function AdmissionsAdminPage({
             title={copy.none}
           />
         ) : (
-          <ul className="mt-6 space-y-4">
-            {loaded.value.map(
-              ({
-                enquiry: e,
-                applicationReference,
-                schoolName,
-                courseName,
-              }) => (
-                <Card
-                  as="li"
-                  key={e.id}
-                  className="p-5"
-                  data-enquiry={e.reference}
-                >
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="font-mono text-xs">
-                      <bdi dir="ltr">{e.reference}</bdi>
-                    </span>
-                    <Badge
-                      tone={e.status === "needs_info" ? "warning" : "neutral"}
-                    >
-                      {copy.statuses[e.status]}
-                    </Badge>
-                    <span className="text-ink-muted">
-                      {date.format(e.createdAt)} UTC
-                    </span>
-                  </div>
-                  <p className="text-ink-muted mt-1 text-sm">
-                    {copy.from}{" "}
-                    <span className="font-mono text-xs">
-                      <bdi dir="ltr">{applicationReference}</bdi>
-                    </span>{" "}
-                    · <bdi>{schoolName}</bdi> · <bdi>{courseName}</bdi>
-                  </p>
-                  {e.flags.length > 0 && (
-                    <div className="mt-3">
-                      <p className="text-sm font-medium">{copy.flagsHeading}</p>
-                      <ul className="mt-1 list-disc ps-5 text-sm">
-                        {e.flags.map((f) => (
-                          <li key={f}>{copy.flags[f] ?? f}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {e.status === "sent" ||
-                  e.status === "response_received" ||
-                  e.status === "closed" ? (
-                    <div className="mt-3 text-sm">
-                      <p className="font-medium">
-                        <bdi dir="ltr">{e.subject}</bdi>
-                      </p>
-                      <p className="text-ink-muted mt-1 break-words whitespace-pre-wrap">
-                        <bdi dir="ltr">{e.body}</bdi>
-                      </p>
-                    </div>
-                  ) : null}
-                  {e.approvedAt && (
-                    <p className="text-ink-muted mt-2 text-sm">
-                      {copy.approvedBy} {date.format(e.approvedAt)} UTC
-                      {e.acknowledgementNote && (
-                        <>
-                          {" "}
-                          · <bdi>{e.acknowledgementNote}</bdi>
-                        </>
-                      )}
-                    </p>
-                  )}
-                  {e.sentAt && (
-                    <p className="text-ink-muted mt-1 text-sm">
-                      {copy.sentLabel} {date.format(e.sentAt)} UTC ·{" "}
-                      <bdi>{e.sentNote}</bdi>
-                    </p>
-                  )}
-                  {e.responseAt && (
-                    <p className="mt-1 text-sm">
-                      {copy.responseLabel}: <bdi>{e.responseNote}</bdi>
-                    </p>
-                  )}
-                  <EnquiryActions
-                    id={e.id}
-                    reference={e.reference}
-                    status={e.status}
-                    hasFlags={e.flags.length > 0}
-                    subject={e.subject}
-                    body={e.body}
-                    locale={locale}
-                  />
-                </Card>
-              ),
+          <>
+            {loaded.value.length >= 200 && (
+              <p role="status" className="text-warning mt-4 text-sm">
+                {copy.capped}
+              </p>
             )}
-          </ul>
+            <ul className="mt-6 space-y-4">
+              {loaded.value.map(
+                ({
+                  enquiry: e,
+                  applicationReference,
+                  schoolName,
+                  courseName,
+                }) => (
+                  <Card
+                    as="li"
+                    key={e.id}
+                    className="p-5"
+                    data-enquiry={e.reference}
+                  >
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-mono text-xs">
+                        <bdi dir="ltr">{e.reference}</bdi>
+                      </span>
+                      <Badge
+                        tone={e.status === "needs_info" ? "warning" : "neutral"}
+                      >
+                        {copy.statuses[e.status]}
+                      </Badge>
+                      <span className="text-ink-muted">
+                        {date.format(e.createdAt)} UTC
+                      </span>
+                    </div>
+                    <p className="text-ink-muted mt-1 text-sm">
+                      {copy.from}{" "}
+                      <span className="font-mono text-xs">
+                        <bdi dir="ltr">{applicationReference}</bdi>
+                      </span>{" "}
+                      · <bdi>{schoolName}</bdi> · <bdi>{courseName}</bdi>
+                    </p>
+                    {e.flags.length > 0 && (
+                      <div className="mt-3">
+                        <p className="text-sm font-medium">
+                          {copy.flagsHeading}
+                        </p>
+                        <ul className="mt-1 list-disc ps-5 text-sm">
+                          {e.flags.map((f) => (
+                            <li key={f}>{copy.flags[f] ?? f}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {e.status === "sent" ||
+                    e.status === "response_received" ||
+                    e.status === "closed" ? (
+                      <div className="mt-3 text-sm">
+                        <p className="font-medium">
+                          <bdi dir="ltr">{e.subject}</bdi>
+                        </p>
+                        <p className="text-ink-muted mt-1 break-words whitespace-pre-wrap">
+                          <bdi dir="ltr">{e.body}</bdi>
+                        </p>
+                      </div>
+                    ) : null}
+                    {e.approvedAt && (
+                      <p className="text-ink-muted mt-2 text-sm">
+                        {copy.approvedBy} {date.format(e.approvedAt)} UTC
+                        {e.acknowledgementNote && (
+                          <>
+                            {" "}
+                            · <bdi>{e.acknowledgementNote}</bdi>
+                          </>
+                        )}
+                      </p>
+                    )}
+                    {e.sentAt && (
+                      <p className="text-ink-muted mt-1 text-sm">
+                        {copy.sentLabel} {date.format(e.sentAt)} UTC ·{" "}
+                        <bdi>{e.sentNote}</bdi>
+                      </p>
+                    )}
+                    {e.responseAt && (
+                      <p className="mt-1 text-sm">
+                        {copy.responseLabel}: <bdi>{e.responseNote}</bdi>
+                      </p>
+                    )}
+                    <EnquiryActions
+                      id={e.id}
+                      reference={e.reference}
+                      status={e.status}
+                      hasFlags={e.flags.length > 0}
+                      subject={e.subject}
+                      body={e.body}
+                      textHash={enquiryTextHash(e)}
+                      locale={locale}
+                    />
+                  </Card>
+                ),
+              )}
+            </ul>
+          </>
         )}
       </Container>
     </main>

@@ -78,7 +78,20 @@ Only a person can do these, and several block launch.
       page, a staff notification, a complaints policy article (staff must write and
       verify it), retention rules, legal review, and a native Arabic read of
       `src/components/complaints/complaints-copy.ts` (`ar`).
-- [ ] Plan for the other five agents: `docs/AGENT_ROADMAP.md` (next: Admissions drafts).
+- [x] Admissions v1 (D-0040): `/admin/admissions`, drafts for staff review, nothing sent.
+- [ ] Admissions follow-ups: sending (needs an email provider, verified college contact
+      addresses with a named verifier, and a decision on which student details a
+      college may be sent), reminders for unanswered enquiries, a recheck when the
+      application changes, paging beyond 200, a native Arabic read of
+      `src/components/admissions/admissions-copy.ts` (`ar`), legal review of sharing
+      student details with colleges.
+- [ ] Admissions, accepted by design or left open after the security review: the same
+      administrator can prepare, approve, mark sent and record the reply (no second
+      person); a wrongly typed "sent" or "response" note cannot be corrected (audit-friendly,
+      but unforgiving); deleting an application deletes its enquiries and history; no paging
+      past 200; the list payload carries full message bodies; flags such as
+      `age_out_of_range` are derived facts about a student visible to administrators.
+- [ ] Plan for the other four agents: `docs/AGENT_ROADMAP.md` (next: Pricing and Database).
 - [ ] A real Gemini check: set `GEMINI_API_KEY` and `GEMINI_MODEL`, run the
       check on the overview, read the result. Until then Gemini is unverified.
 - [ ] Native Arabic read of `src/components/advisor/advisor-copy.ts` (`ar`).

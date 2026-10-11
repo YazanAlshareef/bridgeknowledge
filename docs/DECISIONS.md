@@ -8,6 +8,71 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0040 — Admissions: drafts for staff, never sent by the platform
+
+**Status:** Accepted
+**Date:** 2026-10-11
+
+### Decision
+
+1. **The Admissions agent prepares a draft, nothing more.** Staff name an
+   application (`/admin/admissions`, `POST /api/v1/admin/admissions`). The agent reads
+   the application and the published catalogue through the shared execution record
+   (tools `application.read`, `catalogue.read`, `message.draft`, `ticket.escalate`),
+   finds what is missing or conflicting, and writes a plain English enquiry from a
+   fixed template. No model.
+2. **It states only what the platform holds, and asks the college to confirm
+   everything else.** The draft carries catalogue facts labelled as "our records"
+   and asks about availability, current entry requirements, fees and next steps. It
+   never states a requirement, availability or outcome, and has no student name, date
+   of birth or contact: placeholders (`[... staff to add]`) must be replaced before
+   approval. Execution records hold only the application reference.
+3. **Missing and conflicting facts go to staff.** Flags: no start date, no length of
+   stay, age or English level unknown where the course limits them, length of stay,
+   age or English level outside what the course lists, start date in the past,
+   course or college not published, application withdrawn, rejected or cancelled. A
+   flagged enquiry is `needs_info`, with an `escalated` event. Approving it needs a
+   written reason.
+4. **A named person approves the exact text.** `approved_at` is required by a CHECK;
+   a trigger freezes subject and body once approved; editing an approved draft
+   withdraws the approval first. One open enquiry per application (unique index).
+5. **"Sent" and "response" are staff's words.** `message.send_college` and
+   `customer_record.modify` are not in the agent's tools. There is no email
+   provider and the database holds no verified college contact address (a school
+   has only `website_url`), so there is nothing to send to. When sending is built it
+   goes through `runTool` and the approval queue, and verified contacts get their own
+   table with a named verifier, as the knowledge base has.
+6. **History cannot be edited** (`admissions_events` trigger, with the same
+   deleted-staff exception as complaints); deleting an application or a user cascades.
+   A paused or disabled agent refuses to prepare, and says so.
+7. **Approval is bound to the text that was read.** Approve and "mark sent" quote a
+   SHA-256 fingerprint of the stored subject and body and are refused (409) if the text
+   changed since the page loaded, so two staff cannot approve each other's unseen edits,
+   and a copy taken before a withdraw-edit-re-approve cannot be marked sent. The page
+   shows an approved text read-only (withdraw the approval to edit) and will not approve
+   while the editor holds unsaved changes.
+8. **Facts are re-read at the staff steps.** Approving judges the flags against the
+   application and catalogue as they are now, including a `draft_out_of_date` flag when
+   the written start, length, course or college no longer match; "mark sent" refuses
+   if a new flag appeared after approval. Recheck refreshes flags and never touches
+   the text.
+9. **The freeze is tighter (migration 0015).** While an approval stands the text cannot
+   change whatever else the statement does to `approved_at`; once marked sent the text
+   can never change, even after closing; a sent enquiry must keep its approval; the
+   subject is one line (a CHECK, plus no control or bidi characters in either field,
+   because a subject may be pasted into an email header). A "staff to add" mark is found
+   however the brackets or spacing were edited. Error text recorded in the Control Room
+   is a fixed message, since a database error can quote the draft it failed to store.
+
+### Not done
+
+Sending (needs an email provider, verified college contacts and a decision on what
+personal data a college may be sent), reminders for enquiries nobody answered, an
+automatic recheck when the application changes, paging beyond 200, a native Arabic read
+of the page text, and a legal review of sharing student details with colleges.
+
+---
+
 ## D-0039 — Complaints: classified by fixed rules, answered by a person
 
 **Status:** Accepted

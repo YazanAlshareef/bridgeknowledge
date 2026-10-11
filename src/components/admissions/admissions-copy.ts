@@ -24,6 +24,11 @@ const en = {
   filter: "Filter by status",
   all: "All",
   none: "No enquiries yet.",
+  approvedText: "Approved text (read only)",
+  withdraw: "Withdraw the approval to edit",
+  capped:
+    "Only the first 200 are shown. Use the status filter to see the rest.",
+  unsaved: "You have unsaved changes. Save the draft before approving it.",
   from: "Application",
   statuses: {
     needs_info: "Needs staff",
@@ -50,6 +55,8 @@ const en = {
     school_not_published: "The college is not published in the catalogue.",
     application_not_active:
       "The application was withdrawn, rejected or cancelled.",
+    draft_out_of_date:
+      "The text no longer matches the application or catalogue (dates, length, course or college). Update it.",
   } as Record<string, string>,
   flagsHeading: "Needs your attention",
   subject: "Subject",
@@ -62,7 +69,7 @@ const en = {
   acknowledgement: "Why the open points are acceptable",
   approve: "Approve this text",
   placeholderHint:
-    "Replace every [… staff to add] mark before approving. Do not add more personal details than the college needs.",
+    "Replace every “staff to add” mark before approving. Do not add more personal details than the college needs.",
   sentHeading: "After you have sent it",
   sentNote: "How and to whom you sent it",
   markSent: "Mark as sent",
@@ -99,6 +106,10 @@ const ar: typeof en = {
   filter: "تصفية حسب الحالة",
   all: "الكل",
   none: "لا توجد استفسارات بعد.",
+  approvedText: "النص المعتمد (للقراءة فقط)",
+  withdraw: "سحب الاعتماد للتعديل",
+  capped: "تظهر أول 200 فقط. استخدم تصفية الحالة لعرض الباقي.",
+  unsaved: "لديك تعديلات غير محفوظة. احفظ المسودة قبل اعتمادها.",
   from: "الطلب",
   statuses: {
     needs_info: "يحتاج إلى موظف",
@@ -122,6 +133,8 @@ const ar: typeof en = {
     course_not_published: "الدورة غير منشورة في الكتالوج.",
     school_not_published: "المعهد غير منشور في الكتالوج.",
     application_not_active: "الطلب مسحوب أو مرفوض أو ملغى.",
+    draft_out_of_date:
+      "النص لم يعد يطابق الطلب أو الكتالوج (التواريخ أو المدة أو الدورة أو المعهد). حدّثه.",
   },
   flagsHeading: "يحتاج إلى انتباهك",
   subject: "الموضوع",
@@ -134,7 +147,7 @@ const ar: typeof en = {
   acknowledgement: "لماذا النقاط المفتوحة مقبولة",
   approve: "اعتماد هذا النص",
   placeholderHint:
-    "استبدل كل علامة [… staff to add] قبل الاعتماد. لا تضف من البيانات الشخصية أكثر مما يحتاجه المعهد.",
+    "استبدل كل علامة «staff to add» قبل الاعتماد. لا تضف من البيانات الشخصية أكثر مما يحتاجه المعهد.",
   sentHeading: "بعد أن ترسلها",
   sentNote: "كيف ولمن أرسلتها",
   markSent: "تسجيل أنها أُرسلت",

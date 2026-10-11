@@ -17,7 +17,7 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 | Sales Advisor         | **Operational (v1), no model connected**                             | `/advisor`; catalogue retrieval; tests in `tests/integration/sales-advisor.test.ts` |
 | Omnichannel Support   | **Operational for website text only (v1)**; other channels not built | `/support`; `tests/integration/support-agent.test.ts`                               |
 | Marketing             | Planned                                                              | no code                                                                             |
-| Admissions            | Planned                                                              | no code                                                                             |
+| Admissions            | **Operational (v1): drafts for staff review only; sends nothing**    | `/admin/admissions`; `tests/integration/admissions.test.ts`                         |
 | Visa                  | Planned                                                              | no code                                                                             |
 | Student Care          | Planned                                                              | no code                                                                             |
 | Complaints Resolution | **Operational (v1), website text only**; no sending, no refunds      | `/complaints`, `/admin/complaints`; `tests/integration/complaints.test.ts`          |
@@ -26,7 +26,7 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 ## Order, and why
 
 1. **Complaints Resolution. Built (v1, D-0039)**: rule-based triage, escalation, staff-only draft; the rest below (reply sending, refunds) stays unbuilt.
-2. **Admissions (drafts).** Reuses the application and messaging services; drafts need approval.
+2. **Admissions (drafts). Built (v1, D-0040)**: drafts for staff review, approval by a named person, staff record what they sent and what came back. Sending is not built.
 3. **Pricing and Database.** Needs validation and change history; approval for anything published.
 4. **Student Care.** Needs the journey data and a send channel (approval-gated).
 5. **Marketing.** Blocked on an email provider and a publishing path.
@@ -46,12 +46,11 @@ needed, `ModelProvider` with `checkNarrative`-style validation.
 
 ### Admissions
 
-- **Records:** `admissions_drafts` (application, school, subject, body, status draft/approved/sent, approver), reuses `conversations`.
-- **Tools:** `application.read` (admin/school scope), `message.draft`, `message.send_college` (sensitive, approval-gated).
-- **Autonomous:** read an application, prepare a draft enquiry or reminder.
-- **Needs approval:** every message to a college or student; sharing personal data externally.
-- **Blockers:** a decision on who may see which application fields in a draft; the college channel (messaging exists, email does not).
-- **Acceptance:** a draft is not visible to the school until approved; the approval is spent once; another customer's application is unreachable.
+**Built (v1, D-0040):** `admissions_enquiries` and `admissions_events`; tools `application.read`, `catalogue.read`, `message.draft`, `ticket.escalate`; staff-only page `/admin/admissions`. It drafts, flags missing or conflicting facts, and records what staff did. It does not send.
+
+- **Still to build:** sending through `message.send_college` (sensitive, approval-gated, spent once), reminders for unanswered enquiries, a recheck when the application changes.
+- **Blockers:** an email provider; verified college contact addresses with a named verifier (the database holds only `website_url`); a decision on which student details a college may be sent; legal review.
+- **Acceptance (met for v1):** a draft states only catalogue and application facts; approval needs a named person and names the text; an approved text cannot change; another role cannot reach it; nothing is sent.
 
 ### Pricing and Database
 

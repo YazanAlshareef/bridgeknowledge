@@ -101,6 +101,16 @@ export const admissionsEnquiries = pgTable(
       "admissions_enquiries_sent_has_time_and_note",
       sql`${table.status} NOT IN ('sent','response_received') OR (${table.sentAt} IS NOT NULL AND ${table.sentNote} IS NOT NULL)`,
     ),
+    // A sent enquiry was approved: the approval cannot be erased afterwards.
+    check(
+      "admissions_enquiries_sent_has_approval",
+      sql`${table.sentAt} IS NULL OR ${table.approvedAt} IS NOT NULL`,
+    ),
+    // The subject becomes a mail header: one line, always.
+    check(
+      "admissions_enquiries_subject_one_line",
+      sql`position(chr(10) in ${table.subject}) = 0 AND position(chr(13) in ${table.subject}) = 0`,
+    ),
     check(
       "admissions_enquiries_response_has_words",
       sql`${table.status} <> 'response_received' OR (${table.responseNote} IS NOT NULL AND ${table.responseAt} IS NOT NULL)`,

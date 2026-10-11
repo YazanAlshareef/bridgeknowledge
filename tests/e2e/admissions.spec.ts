@@ -104,6 +104,11 @@ test.describe("admissions", () => {
       .fill(
         "Dear Admissions Team,\n\nPlease confirm availability and the current entry requirements for this course.\n\nKind regards,\nSara\nBridge Knowledge",
       );
+    // Unsaved edits cannot be approved: what is on screen must be what is approved.
+    await card
+      .getByRole("button", { name: `Approve this text: ${reference}` })
+      .click();
+    await expect(card.getByText(/unsaved changes/)).toBeVisible();
     await card
       .getByRole("button", { name: `Save draft: ${reference}` })
       .click();
@@ -119,6 +124,16 @@ test.describe("admissions", () => {
     await expect(card).toContainText(
       "The student will confirm the start date.",
     );
+    // An approved text is read-only: you must withdraw the approval to change it.
+    await expect(card.locator("[data-approved-text]")).toContainText(
+      "Please confirm availability",
+    );
+    await expect(card.getByLabel("Message")).toHaveCount(0);
+    await expect(
+      card.getByRole("button", {
+        name: `Withdraw the approval to edit: ${reference}`,
+      }),
+    ).toBeVisible();
 
     await card
       .getByLabel("How and to whom you sent it")

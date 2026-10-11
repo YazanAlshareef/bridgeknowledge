@@ -5,6 +5,8 @@ import {
   buildDraft,
   canTransitionEnquiry,
   checkEnquiry,
+  draftIsCurrent,
+  enquiryFlags,
   hasPlaceholder,
   type EnquiryFacts,
 } from "@/server/domain/admissions";
@@ -183,5 +185,60 @@ describe("canTransitionEnquiry", () => {
     expect(canTransitionEnquiry("needs_info", "sent")).toBe(false);
     expect(canTransitionEnquiry("approved", "response_received")).toBe(false);
     expect(canTransitionEnquiry("closed", "drafted")).toBe(false);
+  });
+});
+
+describe("a draft that has fallen behind the facts", () => {
+  const draft = buildDraft(facts);
+
+  it("is current when nothing moved", () => {
+    expect(draftIsCurrent(facts, draft.subject, draft.body)).toBe(true);
+    expect(enquiryFlags(facts, draft.subject, draft.body)).toEqual([]);
+  });
+
+  it("is out of date when the dates, length, course or college moved", () => {
+    for (const moved of [
+      { intendedStartDate: "2027-09-01" },
+      { durationWeeks: 12 },
+      { courseName: "Business English" },
+      { schoolName: "Another College" },
+    ] as Partial<EnquiryFacts>[]) {
+      const now = { ...facts, ...moved };
+      expect(
+        draftIsCurrent(now, draft.subject, draft.body),
+        JSON.stringify(moved),
+      ).toBe(false);
+      expect(enquiryFlags(now, draft.subject, draft.body)).toContain(
+        "draft_out_of_date",
+      );
+    }
+  });
+
+  it("does not mind text staff added around the facts", () => {
+    expect(
+      draftIsCurrent(facts, draft.subject, `${draft.body}\nP.S. Thank you.`),
+    ).toBe(true);
+  });
+});
+
+describe("subject lines and placeholders", () => {
+  it("keeps a catalogue name with a line break on one line", () => {
+    const d = buildDraft({
+      ...facts,
+      courseName: "General\nEnglish\r\nBcc: x@example.test",
+    });
+    expect(d.subject).not.toMatch(/[\r\n]/);
+  });
+
+  it("sees a 'staff to add' mark however the brackets or spaces were edited", () => {
+    for (const text of [
+      "[name: staff to add]",
+      "[name: Staff  to   ADD]",
+      "staff to add",
+      "[staff\nto add",
+    ]) {
+      expect(hasPlaceholder(text), text).toBe(true);
+    }
+    expect(hasPlaceholder("Kind regards, Sara")).toBe(false);
   });
 });

@@ -55,6 +55,8 @@ export const ENQUIRY_FLAGS = [
   "course_not_published",
   "school_not_published",
   "application_not_active",
+  // The text no longer matches the facts it was written from.
+  "draft_out_of_date",
 ] as const;
 export type EnquiryFlag = (typeof ENQUIRY_FLAGS)[number];
 
@@ -137,10 +139,54 @@ export function checkEnquiry(f: EnquiryFacts): EnquiryFlag[] {
 }
 
 /** Marks in a draft that staff must replace before it can be approved. */
-export const PLACEHOLDER = /\[[^\]\n]*staff to add[^\]\n]*\]/i;
+export const PLACEHOLDER = /staff\s+to\s+add/i;
 
+/** Any "staff to add" mark left in the text, however the brackets were edited. */
 export function hasPlaceholder(text: string): boolean {
   return PLACEHOLDER.test(text);
+}
+
+/**
+ * Whether the text still says what the application and catalogue say now: the
+ * requested start and length, the course and the college. It cannot know what a
+ * person added, only that the facts it was built from have not moved.
+ */
+export function draftIsCurrent(
+  f: EnquiryFacts,
+  subject: string,
+  body: string,
+): boolean {
+  const { start, length } = requested(f);
+  return (
+    body.includes(`Requested start: ${start}`) &&
+    body.includes(`Requested length: ${length}`) &&
+    subject.includes(oneLine(f.courseName)) &&
+    subject.includes(oneLine(f.schoolName))
+  );
+}
+
+/** Flags from the facts, plus whether the written text has fallen behind them. */
+export function enquiryFlags(
+  f: EnquiryFacts,
+  subject: string,
+  body: string,
+): EnquiryFlag[] {
+  const flags = checkEnquiry(f);
+  if (!draftIsCurrent(f, subject, body)) flags.push("draft_out_of_date");
+  return flags;
+}
+
+/** Names from the catalogue go into a subject line: no line breaks, no runs of space. */
+function oneLine(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function requested(f: EnquiryFacts) {
+  return {
+    start: f.intendedStartDate ?? "not yet decided",
+    length:
+      f.durationWeeks !== null ? `${f.durationWeeks} weeks` : "not yet decided",
+  };
 }
 
 /**
@@ -155,10 +201,8 @@ export function buildDraft(f: EnquiryFacts): {
   subject: string;
   body: string;
 } {
-  const subject = `Enquiry about ${f.courseName} at ${f.schoolName} (our ref ${f.reference})`;
-  const start = f.intendedStartDate ?? "not yet decided";
-  const length =
-    f.durationWeeks !== null ? `${f.durationWeeks} weeks` : "not yet decided";
+  const subject = `Enquiry about ${oneLine(f.courseName)} at ${oneLine(f.schoolName)} (our ref ${f.reference})`;
+  const { start, length } = requested(f);
 
   const records: string[] = [];
   records.push(

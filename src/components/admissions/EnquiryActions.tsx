@@ -14,6 +14,10 @@ import { ADMISSIONS_COPY } from "./admissions-copy";
  * Everything a member of staff can do to one enquiry, by status. The server
  * checks every step; this only shows the steps that make sense. Nothing here
  * sends a message to a college.
+ *
+ * Approve and "mark sent" quote the fingerprint of the stored text, so they are
+ * refused if the text changed since this page loaded. An approved text is shown
+ * read-only: to change it you withdraw the approval first.
  */
 export function EnquiryActions({
   id,
@@ -22,6 +26,7 @@ export function EnquiryActions({
   hasFlags,
   subject,
   body,
+  textHash,
   locale,
 }: {
   id: string;
@@ -30,6 +35,8 @@ export function EnquiryActions({
   hasFlags: boolean;
   subject: string;
   body: string;
+  /** Fingerprint of the stored text; approve and sent must quote it. */
+  textHash: string;
   locale: Locale;
 }) {
   const copy = ADMISSIONS_COPY[locale];
@@ -39,7 +46,10 @@ export function EnquiryActions({
     text: string;
     failed: boolean;
   } | null>(null);
-  const editable = ["needs_info", "drafted", "approved"].includes(status);
+  const [subjectText, setSubjectText] = useState(subject);
+  const [bodyText, setBodyText] = useState(body);
+  const dirty = subjectText !== subject || bodyText !== body;
+  const editable = status === "needs_info" || status === "drafted";
 
   async function call(
     step: string,
@@ -83,30 +93,30 @@ export function EnquiryActions({
         <form
           className="grid gap-3"
           onSubmit={(e) => {
-            const d = fields(e);
+            e.preventDefault();
             void call("save", "", "PATCH", {
-              subject: d.subject,
-              body: d.body,
+              subject: subjectText,
+              body: bodyText,
             });
           }}
         >
           <Input
             label={copy.subject}
             name="subject"
-            defaultValue={subject}
+            value={subjectText}
+            onChange={(e) => setSubjectText(e.target.value)}
             maxLength={150}
             dir="ltr"
           />
           <Textarea
             label={copy.body}
             name="body"
-            defaultValue={body}
+            value={bodyText}
+            onChange={(e) => setBodyText(e.target.value)}
             rows={14}
             maxLength={4000}
             dir="ltr"
-            hint={
-              status === "approved" ? copy.editWarning : copy.placeholderHint
-            }
+            hint={copy.placeholderHint}
           />
           <div className="flex flex-wrap gap-3">
             <Button
@@ -118,28 +128,61 @@ export function EnquiryActions({
             >
               {pending === "save" ? copy.saving : copy.save}
             </Button>
-            {(status === "needs_info" || status === "drafted") && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                loading={pending === "recheck"}
-                onClick={() => void call("recheck", "/recheck", "POST")}
-                aria-label={`${copy.recheck}: ${reference}`}
-              >
-                {copy.recheck}
-              </Button>
-            )}
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              loading={pending === "recheck"}
+              onClick={() => void call("recheck", "/recheck", "POST")}
+              aria-label={`${copy.recheck}: ${reference}`}
+            >
+              {copy.recheck}
+            </Button>
           </div>
         </form>
       )}
 
-      {(status === "needs_info" || status === "drafted") && (
+      {status === "approved" && (
+        <div className="grid gap-3">
+          <p className="text-sm font-medium">{copy.approvedText}</p>
+          <p className="text-sm font-medium">
+            <bdi dir="ltr">{subject}</bdi>
+          </p>
+          <p
+            data-approved-text
+            className="border-line bg-surface-sunken rounded-card border p-3 text-sm break-words whitespace-pre-wrap"
+          >
+            <bdi dir="ltr">{body}</bdi>
+          </p>
+          <div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              loading={pending === "withdraw"}
+              onClick={() =>
+                // Saving the same words is an edit: the server withdraws the approval.
+                void call("withdraw", "", "PATCH", { subject, body })
+              }
+              aria-label={`${copy.withdraw}: ${reference}`}
+            >
+              {copy.withdraw}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {editable && (
         <form
           className="grid gap-3"
           onSubmit={(e) => {
             const d = fields(e);
+            if (dirty) {
+              setMessage({ text: copy.unsaved, failed: true });
+              return;
+            }
             void call("approve", "/approve", "POST", {
+              textHash,
               ...(d.acknowledgement?.trim()
                 ? { acknowledgement: d.acknowledgement.trim() }
                 : {}),
@@ -173,7 +216,7 @@ export function EnquiryActions({
           className="grid gap-3"
           onSubmit={(e) => {
             const d = fields(e);
-            void call("sent", "/sent", "POST", { note: d.note });
+            void call("sent", "/sent", "POST", { textHash, note: d.note });
           }}
         >
           <p className="text-sm font-medium">{copy.sentHeading}</p>

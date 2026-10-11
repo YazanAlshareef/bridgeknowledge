@@ -214,6 +214,13 @@ trigger blocks; regenerate nothing over them.
 immutable), `knowledge_article_versions` (trigger: no update), `support_cases`
 (CHECK: resolved/closed iff `resolved_at`; reference `SUP-XXXXXXXX`). Migration
 `0011_knowledge_base_and_support_cases.sql` ends with the hand-written triggers.
+Migration `0015_admissions_hardening.sql` adds two CHECKs (`sent_has_approval`,
+`subject_one_line`) and replaces the freeze trigger so the text cannot change while an
+approval stands or after the enquiry was sent.
+Migration `0014_admissions.sql` adds `admissions_enquiries` (CHECKs: approved needs a time,
+unapproved has none, sent needs a time and a note, a response needs words; unique index:
+one open enquiry per application; trigger: the text of an approved enquiry is frozen) and
+`admissions_events` (trigger: no update except clearing a deleted staff member).
 Migration `0013_complaints.sql` adds `complaints` (CHECKs: resolved needs a reply,
 resolved/closed iff `resolved_at`, reference `CMP-XXXXXXXX`) and `complaint_events`
 (trigger: no update; delete left possible so account removal cascades).

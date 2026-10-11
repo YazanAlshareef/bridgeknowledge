@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -20,11 +20,12 @@ import {
   ENQUIRY_STATUSES,
   buildDraft,
   canTransitionEnquiry,
-  checkEnquiry,
+  enquiryFlags,
   hasPlaceholder,
   type EnquiryFacts,
+  type EnquiryFlag,
 } from "@/server/domain/admissions";
-import { conflict, notFound } from "@/server/errors";
+import { AppError, conflict, notFound } from "@/server/errors";
 
 import { assertUuid, parseOrFail } from "./ai-agent-shared";
 import { beginTask, executions, runtimeActor } from "./ai-agent-inprocess";
@@ -46,24 +47,63 @@ import { ApplicationService } from "./application.service";
 const AGENT_KEY = "admissions";
 const runtime = runtimeActor(AGENT_KEY);
 
+/** No control characters (a line break in a subject becomes a mail header), no bidi overrides, no zero-width marks. */
+const INVISIBLE = /[​-‏‪-‮⁦-⁩﻿]/u;
+const CONTROL_NOT_LINE = /(?![\t\n\r])\p{Cc}/u;
+const subjectText = z
+  .string()
+  .trim()
+  .min(1)
+  .max(L.subject)
+  .refine(
+    (v) => !/\p{Cc}/u.test(v) && !INVISIBLE.test(v),
+    "The subject must be one plain line.",
+  );
+const bodyText = z
+  .string()
+  .trim()
+  .min(1)
+  .max(L.body)
+  .refine(
+    (v) => !CONTROL_NOT_LINE.test(v) && !INVISIBLE.test(v),
+    "The message contains characters that cannot be shown.",
+  );
+const hash = z.string().regex(/^[0-9a-f]{64}$/, "Missing text version.");
+
 const prepareSchema = z
   .object({ applicationReference: z.string().trim().min(3).max(40) })
   .strict();
 const editSchema = z
   .object({
-    subject: z.string().trim().min(1).max(L.subject).optional(),
-    body: z.string().trim().min(1).max(L.body).optional(),
+    subject: subjectText.optional(),
+    body: bodyText.optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, "Send at least one field.");
 const approveSchema = z
-  .object({ acknowledgement: z.string().trim().min(1).max(L.note).optional() })
+  .object({
+    textHash: hash,
+    acknowledgement: z.string().trim().min(1).max(L.note).optional(),
+  })
+  .strict();
+const sentSchema = z
+  .object({ textHash: hash, note: z.string().trim().min(1).max(L.note) })
   .strict();
 const noteSchema = z
   .object({ note: z.string().trim().min(1).max(L.note) })
   .strict();
 
 export type Enquiry = typeof admissionsEnquiries.$inferSelect;
+
+/**
+ * A fingerprint of the exact text. Approve and mark-sent must quote the one the
+ * person saw, so a draft that changed underneath them is refused, not approved.
+ */
+export function enquiryTextHash(e: { subject: string; body: string }): string {
+  return createHash("sha256")
+    .update(`${e.subject}\u0000${e.body}`)
+    .digest("hex");
+}
 
 const applicationsService = new ApplicationService();
 
@@ -73,17 +113,77 @@ function newReference(): string {
   return `ENQ-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
 }
 
+/** Postgres unique violation on the one-open-enquiry index. */
+function isOneOpenViolation(error: unknown): boolean {
+  const cause = (
+    error as { cause?: { code?: string; constraint_name?: string } }
+  ).cause;
+  return (
+    cause?.code === "23505" &&
+    (cause.constraint_name ?? "").includes("one_open")
+  );
+}
+
+type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
+
 export class AdmissionsService {
-  /** Facts for the checks, read through the agent's recorded tools. */
+  /** The catalogue half of the facts, given an application already read. */
+  private async catalogueFacts(
+    app: Awaited<ReturnType<ApplicationService["getById"]>>,
+    applicationId: string,
+  ): Promise<{ facts: EnquiryFacts; schoolId: string; courseId: string }> {
+    const [row] = await db()
+      .select({
+        schoolId: schools.id,
+        courseId: courses.id,
+        schoolStatus: schools.status,
+        courseStatus: courses.status,
+        minWeeks: courses.minWeeks,
+        maxWeeks: courses.maxWeeks,
+        minAge: courses.minAge,
+        maxAge: courses.maxAge,
+        minEnglishLevel: courses.minEnglishLevel,
+        dateOfBirth: studentProfiles.dateOfBirth,
+        englishLevel: studentProfiles.currentEnglishLevel,
+      })
+      .from(applications)
+      .innerJoin(schools, eq(schools.id, applications.schoolId))
+      .innerJoin(courses, eq(courses.id, applications.courseId))
+      .leftJoin(
+        studentProfiles,
+        eq(studentProfiles.userId, applications.studentUserId),
+      )
+      .where(eq(applications.id, applicationId));
+    if (!row) throw notFound("Application not found.");
+    const facts: EnquiryFacts = {
+      reference: app.reference,
+      applicationStatus: app.status,
+      schoolName: app.school.name,
+      cityName: app.city.nameEn,
+      countryName: app.country.nameEn,
+      schoolPublished: row.schoolStatus === "published",
+      courseName: app.course.name,
+      coursePublished: row.courseStatus === "published",
+      minWeeks: row.minWeeks,
+      maxWeeks: row.maxWeeks,
+      minAge: row.minAge,
+      maxAge: row.maxAge,
+      minEnglishLevel: row.minEnglishLevel,
+      durationWeeks: app.durationWeeks,
+      intendedStartDate: app.intendedStartDate,
+      studentDateOfBirth: row.dateOfBirth,
+      studentEnglishLevel: row.englishLevel,
+      today: new Date().toISOString().slice(0, 10),
+    };
+    return { facts, schoolId: row.schoolId, courseId: row.courseId };
+  }
+
+  /** Facts for the agent's run, read through its recorded tools. */
   private async gather(
     actor: Actor,
     executionId: string,
     applicationId: string,
-  ): Promise<{
-    facts: EnquiryFacts;
-    schoolId: string;
-    courseId: string;
-  }> {
+  ) {
     const app = await executions.runTool(
       runtime,
       executionId,
@@ -102,54 +202,14 @@ export class AdmissionsService {
         integration: "catalogue",
         summary: "Read the published course and school",
       },
-      async () => {
-        const [row] = await db()
-          .select({
-            studentUserId: applications.studentUserId,
-            schoolId: schools.id,
-            courseId: courses.id,
-            schoolStatus: schools.status,
-            courseStatus: courses.status,
-            minWeeks: courses.minWeeks,
-            maxWeeks: courses.maxWeeks,
-            minAge: courses.minAge,
-            maxAge: courses.maxAge,
-            minEnglishLevel: courses.minEnglishLevel,
-            dateOfBirth: studentProfiles.dateOfBirth,
-            englishLevel: studentProfiles.currentEnglishLevel,
-          })
-          .from(applications)
-          .innerJoin(schools, eq(schools.id, applications.schoolId))
-          .innerJoin(courses, eq(courses.id, applications.courseId))
-          .leftJoin(
-            studentProfiles,
-            eq(studentProfiles.userId, applications.studentUserId),
-          )
-          .where(eq(applications.id, applicationId));
-        if (!row) throw notFound("Application not found.");
-        const facts: EnquiryFacts = {
-          reference: app.reference,
-          applicationStatus: app.status,
-          schoolName: app.school.name,
-          cityName: app.city.nameEn,
-          countryName: app.country.nameEn,
-          schoolPublished: row.schoolStatus === "published",
-          courseName: app.course.name,
-          coursePublished: row.courseStatus === "published",
-          minWeeks: row.minWeeks,
-          maxWeeks: row.maxWeeks,
-          minAge: row.minAge,
-          maxAge: row.maxAge,
-          minEnglishLevel: row.minEnglishLevel,
-          durationWeeks: app.durationWeeks,
-          intendedStartDate: app.intendedStartDate,
-          studentDateOfBirth: row.dateOfBirth,
-          studentEnglishLevel: row.englishLevel,
-          today: new Date().toISOString().slice(0, 10),
-        };
-        return { facts, schoolId: row.schoolId, courseId: row.courseId };
-      },
+      () => this.catalogueFacts(app, applicationId),
     );
+  }
+
+  /** The same facts as they are now, for a staff step. Not an agent run, so not recorded as one. */
+  private async currentFacts(actor: Actor, applicationId: string) {
+    const app = await applicationsService.getById(actor, applicationId);
+    return (await this.catalogueFacts(app, applicationId)).facts;
   }
 
   /** Start a recorded run; a paused or disabled agent refuses, and says so. */
@@ -172,14 +232,13 @@ export class AdmissionsService {
     return taken.executionId;
   }
 
+  /** A fixed message: a database error's text can carry the draft it failed to store. */
   private async fail(executionId: string, error: unknown): Promise<void> {
+    const reason =
+      error instanceof AppError ? error.publicMessage : "an unexpected error";
     await executions
       .fail(runtime, executionId, {
-        error:
-          `The admissions agent could not finish: ${error instanceof Error ? error.message : "unknown error"}`.slice(
-            0,
-            900,
-          ),
+        error: `The admissions agent could not finish: ${reason}`.slice(0, 900),
       })
       .catch(() => undefined);
   }
@@ -193,6 +252,25 @@ export class AdmissionsService {
     await db()
       .insert(admissionsEvents)
       .values({ enquiryId, actorUserId, kind, summary });
+  }
+
+  private async lock(tx: Tx, id: string) {
+    const [current] = await tx
+      .select()
+      .from(admissionsEnquiries)
+      .where(eq(admissionsEnquiries.id, id))
+      .for("update");
+    if (!current) throw notFound("Enquiry not found.");
+    return current;
+  }
+
+  private async read(id: string): Promise<Enquiry> {
+    const [current] = await db()
+      .select()
+      .from(admissionsEnquiries)
+      .where(eq(admissionsEnquiries.id, id));
+    if (!current) throw notFound("Enquiry not found.");
+    return current;
   }
 
   async prepare(actor: Actor, params: unknown): Promise<Enquiry> {
@@ -230,13 +308,13 @@ export class AdmissionsService {
         executionId,
         app.id,
       );
-      const flags = checkEnquiry(facts);
       const draft = await executions.runTool(
         runtime,
         executionId,
         { toolKey: "message.draft", summary: "Write the draft enquiry" },
         async () => buildDraft(facts),
       );
+      const flags = enquiryFlags(facts, draft.subject, draft.body);
 
       let row: Enquiry | undefined;
       for (let attempt = 0; attempt < 3 && !row; attempt++) {
@@ -257,8 +335,8 @@ export class AdmissionsService {
             .onConflictDoNothing({ target: admissionsEnquiries.reference })
             .returning();
         } catch (error) {
-          // The one-open-enquiry index: someone else prepared it a moment ago.
-          if (String((error as { cause?: unknown }).cause).includes("one_open"))
+          // Someone prepared it a moment ago: the one-open-enquiry index.
+          if (isOneOpenViolation(error))
             throw conflict("An enquiry is already open for this application.");
           throw error;
         }
@@ -318,8 +396,8 @@ export class AdmissionsService {
       .innerJoin(courses, eq(courses.id, admissionsEnquiries.courseId))
       .where(filter ? eq(admissionsEnquiries.status, filter) : undefined)
       .orderBy(
-        // Needing staff first, then drafts, then the rest; oldest first.
-        sql`CASE ${admissionsEnquiries.status} WHEN 'needs_info' THEN 0 WHEN 'drafted' THEN 1 WHEN 'approved' THEN 2 WHEN 'sent' THEN 3 ELSE 4 END`,
+        // What needs a person first; a recorded reply sits with sent, not with history.
+        sql`CASE ${admissionsEnquiries.status} WHEN 'needs_info' THEN 0 WHEN 'drafted' THEN 1 WHEN 'approved' THEN 2 WHEN 'sent' THEN 3 WHEN 'response_received' THEN 3 ELSE 4 END`,
         asc(admissionsEnquiries.createdAt),
       )
       .limit(200);
@@ -328,11 +406,7 @@ export class AdmissionsService {
   async get(actor: Actor, id: string) {
     requireAgentAdmin(actor);
     assertUuid(id, "Enquiry");
-    const [enquiry] = await db()
-      .select()
-      .from(admissionsEnquiries)
-      .where(eq(admissionsEnquiries.id, id));
-    if (!enquiry) throw notFound("Enquiry not found.");
+    const enquiry = await this.read(id);
     const events = await db()
       .select({ event: admissionsEvents, actorEmail: users.email })
       .from(admissionsEvents)
@@ -342,28 +416,11 @@ export class AdmissionsService {
     return { enquiry, events };
   }
 
-  private async lock(
-    tx: Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0],
-    id: string,
-  ) {
-    const [current] = await tx
-      .select()
-      .from(admissionsEnquiries)
-      .where(eq(admissionsEnquiries.id, id))
-      .for("update");
-    if (!current) throw notFound("Enquiry not found.");
-    return current;
-  }
-
   /** Re-read the facts and refresh the flags. Never touches the text staff edited. */
   async recheck(actor: Actor, id: string): Promise<Enquiry> {
     const admin = requireAgentAdmin(actor);
     assertUuid(id, "Enquiry");
-    const [current] = await db()
-      .select()
-      .from(admissionsEnquiries)
-      .where(eq(admissionsEnquiries.id, id));
-    if (!current) throw notFound("Enquiry not found.");
+    const current = await this.read(id);
     if (current.status !== "needs_info" && current.status !== "drafted") {
       throw conflict(`A ${current.status} enquiry cannot be rechecked.`);
     }
@@ -377,12 +434,13 @@ export class AdmissionsService {
         executionId,
         current.applicationId,
       );
-      const flags = checkEnquiry(facts);
       const row = await db().transaction(async (tx) => {
         const locked = await this.lock(tx, id);
         if (locked.status !== "needs_info" && locked.status !== "drafted") {
           throw conflict(`A ${locked.status} enquiry cannot be rechecked.`);
         }
+        // Flags are judged against the text as it is now, under the lock.
+        const flags = enquiryFlags(facts, locked.subject, locked.body);
         const [updated] = await tx
           .update(admissionsEnquiries)
           .set({
@@ -401,7 +459,7 @@ export class AdmissionsService {
         return updated;
       });
       await executions.succeed(runtime, executionId, {
-        outputSummary: `Rechecked ${current.reference}, ${flags.length} flags.`,
+        outputSummary: `Rechecked ${current.reference}, ${row.flags.length} flags.`,
       });
       return row;
     } catch (error) {
@@ -457,37 +515,47 @@ export class AdmissionsService {
   }
 
   /**
-   * A named member of staff approves the text as it stands. Approval is refused
-   * while the draft still has a placeholder, and while flags are open unless the
-   * approver writes why they are acceptable.
+   * A named member of staff approves the text they saw, quoted by its
+   * fingerprint. Refused while a "staff to add" mark is left, if the text
+   * changed since they loaded it, and while flags are open (judged against the
+   * facts as they are NOW) unless they write why that is acceptable.
    */
   async approve(actor: Actor, id: string, params: unknown): Promise<Enquiry> {
     const admin = requireAgentAdmin(actor);
     assertUuid(id, "Enquiry");
-    const input = parseOrFail(approveSchema, params ?? {}, "Invalid approval.");
+    const input = parseOrFail(approveSchema, params, "Invalid approval.");
+    const facts = await this.currentFacts(
+      actor,
+      (await this.read(id)).applicationId,
+    );
     return db().transaction(async (tx) => {
       const current = await this.lock(tx, id);
       if (!canTransitionEnquiry(current.status, "approved")) {
         throw conflict(`A ${current.status} enquiry cannot be approved.`);
       }
-      if (hasPlaceholder(current.body) || hasPlaceholder(current.subject)) {
+      if (enquiryTextHash(current) !== input.textHash) {
         throw conflict(
-          "Fill in every [... staff to add] placeholder before approving.",
+          "The text changed since you opened it. Reload and read it again.",
         );
       }
-      if (current.flags.length > 0 && !input.acknowledgement) {
+      if (hasPlaceholder(current.body) || hasPlaceholder(current.subject)) {
+        throw conflict("Replace every 'staff to add' mark before approving.");
+      }
+      const flags = enquiryFlags(facts, current.subject, current.body);
+      if (flags.length > 0 && !input.acknowledgement) {
         throw conflict(
           "This enquiry has open flags. Write why they are acceptable to approve it anyway.",
+          { flags },
         );
       }
       const [row] = await tx
         .update(admissionsEnquiries)
         .set({
           status: "approved",
+          flags,
           approvedByUserId: admin.userId,
           approvedAt: sql`now()`,
-          acknowledgementNote:
-            current.flags.length > 0 ? input.acknowledgement : null,
+          acknowledgementNote: flags.length > 0 ? input.acknowledgement : null,
           updatedAt: sql`now()`,
         })
         .where(eq(admissionsEnquiries.id, id))
@@ -497,7 +565,7 @@ export class AdmissionsService {
         actorUserId: admin.userId,
         kind: "approved",
         summary:
-          current.flags.length > 0
+          flags.length > 0
             ? "Approved with open flags acknowledged."
             : "Approved.",
       });
@@ -505,15 +573,36 @@ export class AdmissionsService {
     });
   }
 
-  /** Staff say they sent the approved text themselves. The platform sends nothing. */
+  /**
+   * Staff say they sent the approved text themselves, quoting its fingerprint so
+   * a draft withdrawn and re-approved in between is refused. The platform sends
+   * nothing. Facts that changed for the worse since approval also refuse it.
+   */
   async markSent(actor: Actor, id: string, params: unknown): Promise<Enquiry> {
     const admin = requireAgentAdmin(actor);
     assertUuid(id, "Enquiry");
-    const input = parseOrFail(noteSchema, params, "Say how it was sent.");
+    const input = parseOrFail(sentSchema, params, "Say how it was sent.");
+    const facts = await this.currentFacts(
+      actor,
+      (await this.read(id)).applicationId,
+    );
     return db().transaction(async (tx) => {
       const current = await this.lock(tx, id);
       if (current.status !== "approved") {
         throw conflict("Only an approved enquiry can be marked as sent.");
+      }
+      if (enquiryTextHash(current) !== input.textHash) {
+        throw conflict(
+          "This is not the text that was approved. Reload and check it.",
+        );
+      }
+      const now = enquiryFlags(facts, current.subject, current.body);
+      const worse = now.filter((f: EnquiryFlag) => !current.flags.includes(f));
+      if (worse.length > 0) {
+        throw conflict(
+          "The facts changed after approval. Withdraw the approval and check again.",
+          { flags: worse },
+        );
       }
       const [row] = await tx
         .update(admissionsEnquiries)

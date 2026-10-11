@@ -271,6 +271,13 @@ Required, not built:
   author's projection; the author sees status and the staff-written reply, and loses
   the reply if they lose access to the attached application. The agent has no send
   or refund tool.
+- Admissions (D-0040): administrators only, in the service and on every route. The
+  agent has no send tool and there is no email integration, so the platform sends no
+  message to a college. A draft is built from the application and the published
+  catalogue, holds no student name, date of birth or contact (placeholders staff must
+  replace), and states no requirement or outcome. The Control Room records only the
+  application reference. The approved text is frozen by a trigger; approval names a
+  person and the time.
 - `GEMINI_API_KEY` is read only in `src/lib/env.ts`, sent in a request header
   (never a URL) and never echoed: provider errors carry a kind, not a body.
 - Not built: machine authentication for out-of-process agents, retention and
