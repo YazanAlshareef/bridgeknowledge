@@ -143,6 +143,8 @@ test.describe("the account's language", () => {
     // Register while browsing in Arabic: that becomes the account's language.
     await page.goto("/");
     await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    // The switch saves the language in the background: wait for it before moving on.
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 
     // The registration page is in Arabic too, so the labels are Arabic.
