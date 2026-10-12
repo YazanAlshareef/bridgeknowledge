@@ -110,6 +110,33 @@ export function startableSlots(input: {
   return Math.min(globalFree, agentFree);
 }
 
+export const WORKER_STATUSES = [
+  "never_run",
+  "healthy",
+  "delayed",
+  "stopped",
+] as const;
+export type WorkerStatus = (typeof WORKER_STATUSES)[number];
+
+/**
+ * Whether background work is actually being processed, from the last tick
+ * alone. A scheduler that ticks every five minutes is `healthy` while the last
+ * tick is under 15 minutes old; up to 2 hours it is `delayed` (GitHub may defer
+ * a scheduled run); beyond that it is `stopped`. A deployment whose only
+ * scheduler is a once-a-day cron is therefore `stopped` most of the day, which
+ * is the truth: it does not process work continuously.
+ */
+export function deriveWorkerStatus(
+  lastTickAt: Date | null,
+  now: Date,
+): WorkerStatus {
+  if (!lastTickAt) return "never_run";
+  const age = now.getTime() - lastTickAt.getTime();
+  if (age <= 15 * 60 * 1000) return "healthy";
+  if (age <= 2 * 60 * 60 * 1000) return "delayed";
+  return "stopped";
+}
+
 /** Constant-time string comparison for a shared secret. */
 export function safeEqual(a: string, b: string): boolean {
   const length = Math.max(a.length, b.length);

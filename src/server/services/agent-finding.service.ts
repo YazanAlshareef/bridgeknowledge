@@ -2,7 +2,11 @@ import { and, count, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Actor } from "@/server/auth/context";
-import { isAdmin } from "@/server/auth/context";
+import {
+  requireAgentAdmin,
+  requireAgentMonitoringReader,
+  requireAgentRuntime,
+} from "@/server/auth/ai-agent-access";
 import { db } from "@/server/db/client";
 import { aiAgentFindings } from "@/server/db/schema";
 import {
@@ -11,7 +15,7 @@ import {
   type FindingSeverity,
   type FindingStatus,
 } from "@/server/domain/agent-runtime";
-import { forbidden, notFound } from "@/server/errors";
+import { notFound } from "@/server/errors";
 import { redactSummary, redactValue } from "@/server/security/redact";
 
 import { assertUuid, parseOrFail } from "./ai-agent-shared";
@@ -45,12 +49,11 @@ const raiseSchema = z
   .strict();
 
 function requireReader(actor: Actor): void {
-  if (actor.kind === "system" || isAdmin(actor)) return;
-  throw forbidden();
+  requireAgentMonitoringReader(actor);
 }
 
 function requireSystem(actor: Actor): void {
-  if (actor.kind !== "system") throw forbidden();
+  requireAgentRuntime(actor);
 }
 
 export class AgentFindingService {
@@ -177,7 +180,7 @@ export class AgentFindingService {
     id: string,
     status: FindingStatus,
   ): Promise<FindingRow> {
-    if (actor.kind !== "user" || !isAdmin(actor)) throw forbidden();
+    const admin = requireAgentAdmin(actor);
     assertUuid(id, "Finding");
     parseOrFail(z.enum(FINDING_STATUSES), status, "Unknown status.");
     const finished = status === "resolved" || status === "dismissed";
@@ -186,7 +189,7 @@ export class AgentFindingService {
       .set({
         status,
         resolvedAt: finished ? sql`now()` : null,
-        resolvedByUserId: finished ? actor.userId : null,
+        resolvedByUserId: finished ? admin.userId : null,
       })
       .where(eq(aiAgentFindings.id, id))
       .returning();

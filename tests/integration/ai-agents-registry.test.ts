@@ -27,12 +27,17 @@ const executions = new AiAgentExecutionService();
 
 let admin: Awaited<ReturnType<typeof createAdmin>>;
 
-/** Agents with real code. All others are registry rows only. */
+/**
+ * Agents with real code. All others are registry rows only.
+ * `pricing-data` has one real job so far (the scheduled catalogue quality scan,
+ * D-0046); it attaches itself when the worker first runs it.
+ */
 const BUILT_AGENTS = [
   "sales-advisor",
   "omnichannel-support",
   "complaints",
   "admissions",
+  "pricing-data",
 ];
 
 beforeAll(async () => {

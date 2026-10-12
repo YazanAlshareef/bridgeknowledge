@@ -16,6 +16,7 @@ import {
 import { PermanentJobError, type JobHandler } from "@/server/jobs/types";
 import { AgentFindingService } from "@/server/services/agent-finding.service";
 import { AgentJobService } from "@/server/services/agent-jobs.service";
+import { AgentRuntimeOverviewService } from "@/server/services/agent-runtime-overview.service";
 import { AgentWorkerService } from "@/server/services/agent-worker.service";
 import { ProjectBlockerService } from "@/server/services/project-blocker.service";
 
@@ -125,13 +126,7 @@ describe("enqueue", () => {
     await expectAppError(
       jobs.enqueue(anonymous, { kind: "it.job" }),
       "unauthenticated",
-    ).catch(async () => {
-      // Anonymous callers are refused as forbidden by this service.
-      await expectAppError(
-        jobs.enqueue(anonymous, { kind: "it.job" }),
-        "forbidden",
-      );
-    });
+    );
     await expectAppError(
       jobs.enqueue(userActor("student"), { kind: "it.job" }),
       "forbidden",
@@ -197,7 +192,7 @@ describe("claiming", () => {
   it("only the system may claim", async () => {
     await enqueue();
     await expectAppError(jobs.claimNext(admin.actor, "x"), "forbidden");
-    await expectAppError(jobs.claimNext(anonymous, "x"), "forbidden");
+    await expectAppError(jobs.claimNext(anonymous, "x"), "unauthenticated");
   });
 });
 
@@ -842,7 +837,7 @@ describe("the blocker register", () => {
       blockers.setStatus(userActor("student"), any.id, { status: "resolved" }),
       "forbidden",
     );
-    await expectAppError(blockers.list(anonymous), "forbidden");
+    await expectAppError(blockers.list(anonymous), "unauthenticated");
     await expectAppError(
       blockers.setStatus(admin.actor, any.id, { status: "nonsense" }),
       "validation_failed",
@@ -960,6 +955,133 @@ describe("the database refuses what the services should never send", () => {
         .values({ ...base, key: "BLK-997", status: "resolved" }),
       "project_blockers_resolved_iff",
     );
+  });
+});
+
+describe("the runtime overview and controls", () => {
+  const overview = new AgentRuntimeOverviewService();
+
+  it("reports the runtime from the database, and never as healthy before a tick", async () => {
+    await db().delete(aiWorkerHeartbeats);
+    const before = await overview.overview(admin.actor);
+    expect(before.worker.status).toBe("never_run");
+    expect(before.worker.lastTickAt).toBeNull();
+    expect(before.settings.paused).toBe(false);
+
+    await jobs.recordHeartbeat(system, "it-overview", {
+      at: new Date(),
+      tickMs: 12,
+      jobsRun: 0,
+      jobsFailed: 0,
+      recovered: 0,
+      error: null,
+    });
+    const after = await overview.overview(admin.actor);
+    expect(after.worker.status).toBe("healthy");
+    expect(after.worker.workers.map((w) => w.worker)).toContain("it-overview");
+
+    const old = await overview.overview(
+      admin.actor,
+      new Date(Date.now() + 3 * 3600 * 1000),
+    );
+    expect(old.worker.status).toBe("stopped");
+  });
+
+  it("counts jobs and shows model use as 'not estimated' without prices", async () => {
+    await enqueue();
+    const data = await overview.overview(admin.actor);
+    expect(data.jobs.counts.queued).toBeGreaterThanOrEqual(1);
+    expect(data.model.today.costMicroUsd).toBeNull();
+    expect(typeof data.model.configured).toBe("boolean");
+  });
+
+  it("is for administrators and the runtime only", async () => {
+    await expectAppError(overview.overview(anonymous), "unauthenticated");
+    await expectAppError(overview.overview(userActor("student")), "forbidden");
+    await expectAppError(overview.overview(userActor("school")), "forbidden");
+  });
+
+  it("an administrator can pause, resume, change limits and act on a job", async () => {
+    await overview.act(admin.actor, { action: "pause", reason: "test" });
+    expect((await jobs.getSettings()).paused).toBe(true);
+    await overview.act(admin.actor, { action: "resume" });
+    expect((await jobs.getSettings()).paused).toBe(false);
+    await overview.act(admin.actor, {
+      action: "limits",
+      maxConcurrentJobs: 3,
+      maxConcurrentPerAgent: 2,
+    });
+    expect((await jobs.getSettings()).maxConcurrentJobs).toBe(3);
+
+    const { id } = await enqueue();
+    await overview.act(admin.actor, { action: "cancel_job", id });
+    expect((await jobs.get(system, id)).status).toBe("cancelled");
+    await overview.act(admin.actor, { action: "retry_job", id });
+    expect((await jobs.get(system, id)).status).toBe("queued");
+  });
+
+  it("refuses an unknown or malformed action, and every non-administrator", async () => {
+    await expectAppError(
+      overview.act(admin.actor, { action: "delete_everything" }),
+      "validation_failed",
+    );
+    await expectAppError(
+      overview.act(admin.actor, { action: "limits", maxConcurrentJobs: 500 }),
+      "validation_failed",
+    );
+    await expectAppError(
+      overview.act(userActor("student"), { action: "pause" }),
+      "forbidden",
+    );
+    await expectAppError(
+      overview.act(anonymous, { action: "resume" }),
+      "unauthenticated",
+    );
+  });
+
+  it("'run now' queues one run of a schedule and does not stack", async () => {
+    await jobs.ensureSchedule(system, {
+      key: "it.manual",
+      kind: "it.job",
+      description: "Manual",
+      intervalSeconds: 3600,
+    });
+    await overview.act(admin.actor, {
+      action: "run_schedule",
+      key: "it.manual",
+    });
+    await overview.act(admin.actor, {
+      action: "run_schedule",
+      key: "it.manual",
+    });
+    const rows = await db()
+      .select()
+      .from(aiAgentJobs)
+      .where(eq(aiAgentJobs.dedupeKey, "schedule:it.manual"));
+    expect(rows).toHaveLength(1);
+    await expectAppError(
+      overview.act(admin.actor, { action: "run_schedule", key: "it.nope" }),
+      "not_found",
+    );
+  });
+
+  it("a finding's status is changed through the same door", async () => {
+    const row = await findings.raise(system, {
+      kind: "it-check",
+      severity: "low",
+      title: "T",
+      detail: "D",
+      dedupeKey: "it:act",
+    });
+    await overview.act(admin.actor, {
+      action: "finding",
+      id: row.id,
+      status: "acknowledged",
+    });
+    const [after] = await findings.list(admin.actor, {
+      status: "acknowledged",
+    });
+    expect(after.id).toBe(row.id);
   });
 });
 

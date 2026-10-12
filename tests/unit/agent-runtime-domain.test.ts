@@ -5,6 +5,7 @@ import {
   BLOCKER_CATEGORIES,
   BLOCKER_STATUSES,
   canRetry,
+  deriveWorkerStatus,
   isOpenBlocker,
   isTerminalJob,
   nextRetryAt,
@@ -190,5 +191,26 @@ describe("the known blockers fit the database and hold no secret", () => {
     expect(text).not.toMatch(/AIza[0-9A-Za-z_-]{20,}/);
     expect(text).not.toMatch(/postgres(ql)?:\/\//i);
     expect(text).not.toMatch(/sk-[A-Za-z0-9]{20,}/);
+  });
+});
+
+describe("worker status", () => {
+  const now = new Date("2026-06-01T12:00:00Z");
+  const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
+
+  it("is never_run until a tick has happened", () => {
+    expect(deriveWorkerStatus(null, now)).toBe("never_run");
+  });
+
+  it("is healthy within 15 minutes, delayed within 2 hours, then stopped", () => {
+    expect(deriveWorkerStatus(ago(0), now)).toBe("healthy");
+    expect(deriveWorkerStatus(ago(15), now)).toBe("healthy");
+    expect(deriveWorkerStatus(ago(16), now)).toBe("delayed");
+    expect(deriveWorkerStatus(ago(120), now)).toBe("delayed");
+    expect(deriveWorkerStatus(ago(121), now)).toBe("stopped");
+  });
+
+  it("a once-a-day scheduler reads as stopped for most of the day", () => {
+    expect(deriveWorkerStatus(ago(6 * 60), now)).toBe("stopped");
   });
 });

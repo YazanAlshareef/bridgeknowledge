@@ -12,7 +12,10 @@ import {
 import { z } from "zod";
 
 import type { Actor } from "@/server/auth/context";
-import { isAdmin } from "@/server/auth/context";
+import {
+  requireAgentAdmin,
+  requireAgentMonitoringReader,
+} from "@/server/auth/ai-agent-access";
 import { db } from "@/server/db/client";
 import { projectBlockers } from "@/server/db/schema";
 import {
@@ -23,7 +26,7 @@ import {
   type BlockerStatus,
 } from "@/server/domain/agent-runtime";
 import { KNOWN_BLOCKERS } from "@/server/domain/blockers";
-import { forbidden, notFound } from "@/server/errors";
+import { notFound } from "@/server/errors";
 
 import { assertUuid, escapeLike, parseOrFail } from "./ai-agent-shared";
 
@@ -44,8 +47,7 @@ const OPEN_STATUSES = [
 ] as const;
 
 function requireAdminOrSystem(actor: Actor): void {
-  if (actor.kind === "system" || isAdmin(actor)) return;
-  throw forbidden();
+  requireAgentMonitoringReader(actor);
 }
 
 const statusSchema = z
@@ -167,7 +169,7 @@ export class ProjectBlockerService {
     id: string,
     params: unknown,
   ): Promise<BlockerRow> {
-    if (actor.kind !== "user" || !isAdmin(actor)) throw forbidden();
+    const admin = requireAgentAdmin(actor);
     assertUuid(id, "Blocker");
     const input = parseOrFail(statusSchema, params, "Invalid status.");
     const finished = !isOpenBlocker(input.status);
@@ -178,7 +180,7 @@ export class ProjectBlockerService {
         statusNote: input.note?.trim() || null,
         resolvedAt: finished ? sql`now()` : null,
         updatedAt: sql`now()`,
-        updatedByUserId: actor.userId,
+        updatedByUserId: admin.userId,
       })
       .where(eq(projectBlockers.id, id))
       .returning();
@@ -188,7 +190,7 @@ export class ProjectBlockerService {
 
   /** Add a blocker found later. The next free BLK number is assigned. */
   async create(actor: Actor, params: unknown): Promise<BlockerRow> {
-    if (actor.kind !== "user" || !isAdmin(actor)) throw forbidden();
+    const admin = requireAgentAdmin(actor);
     const input = parseOrFail(createSchema, params, "Invalid blocker.");
     return db().transaction(async (tx) => {
       // Serialise numbering so two additions cannot take the same key.
@@ -214,7 +216,7 @@ export class ProjectBlockerService {
           blocks: input.blocks,
           ownerAction: input.ownerAction,
           status: "open",
-          updatedByUserId: actor.userId,
+          updatedByUserId: admin.userId,
         })
         .returning();
       return row;

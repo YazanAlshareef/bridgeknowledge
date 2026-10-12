@@ -15,7 +15,10 @@ import {
 import { z } from "zod";
 
 import type { Actor } from "@/server/auth/context";
-import { isAdmin } from "@/server/auth/context";
+import {
+  requireAgentAdmin,
+  requireAgentRuntime,
+} from "@/server/auth/ai-agent-access";
 import { db } from "@/server/db/client";
 import {
   aiAgentJobs,
@@ -35,7 +38,7 @@ import {
   startableSlots,
   type JobStatus,
 } from "@/server/domain/agent-runtime";
-import { conflict, forbidden, notFound } from "@/server/errors";
+import { conflict, notFound } from "@/server/errors";
 import { redactSummary } from "@/server/security/redact";
 
 import { assertUuid, parseOrFail } from "./ai-agent-shared";
@@ -58,13 +61,15 @@ export type RuntimeSettings = typeof aiRuntimeSettings.$inferSelect;
 /** Held while a claim decides. Any constant; it only has to be the same everywhere. */
 const CLAIM_LOCK_KEY = 71_040_461;
 
+/** The runtime itself, or an administrator (401 if anonymous, 403 otherwise). */
 function requireRuntimeControl(actor: Actor): void {
-  if (actor.kind === "system" || isAdmin(actor)) return;
-  throw forbidden();
+  if (actor.kind === "system") return;
+  requireAgentAdmin(actor);
 }
 
+/** Only the server's own worker. No person, an administrator included. */
 function requireSystem(actor: Actor): void {
-  if (actor.kind !== "system") throw forbidden();
+  requireAgentRuntime(actor);
 }
 
 const agentKeySchema = z
@@ -780,6 +785,32 @@ export class AgentJobService {
       .returning();
     if (!rows[0]) throw notFound("Schedule not found.");
     return rows[0];
+  }
+
+  /**
+   * Queue one run of a schedule now, as an administrator asked. It uses the
+   * schedule's own job definition and the same dedupe rule as its automatic
+   * runs, so pressing it twice, or while a run is active, queues nothing new.
+   */
+  async runScheduleNow(
+    actor: Actor,
+    key: string,
+  ): Promise<{ id: string; created: boolean }> {
+    requireRuntimeControl(actor);
+    const [schedule] = await db()
+      .select()
+      .from(aiAgentSchedules)
+      .where(eq(aiAgentSchedules.key, key))
+      .limit(1);
+    if (!schedule) throw notFound("Schedule not found.");
+    return this.enqueue(actor, {
+      agentKey: schedule.agentKey,
+      kind: schedule.kind,
+      payload: schedule.payload,
+      maxAttempts: schedule.maxAttempts,
+      timeoutSeconds: schedule.timeoutSeconds,
+      dedupeKey: `schedule:${schedule.key}`,
+    });
   }
 
   /**
