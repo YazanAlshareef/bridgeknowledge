@@ -54,6 +54,28 @@ BEGIN
     EXECUTE format('REVOKE UPDATE, DELETE ON public.document_access_log FROM %I', app_role);
   END IF;
 
+  -- The agent, complaint, admissions and knowledge histories are append-only
+  -- for the application too. Their database triggers stop an UPDATE, but a
+  -- trigger can be switched off by the session that runs it (the agent event
+  -- log has a purge switch for the test suite) and several do not stop a
+  -- DELETE. A revoked privilege cannot be switched off from inside the app.
+  -- No service updates or deletes these tables.
+  IF to_regclass('public.ai_agent_events') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.ai_agent_events FROM %I', app_role);
+  END IF;
+  IF to_regclass('public.complaint_events') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.complaint_events FROM %I', app_role);
+  END IF;
+  IF to_regclass('public.admissions_events') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.admissions_events FROM %I', app_role);
+  END IF;
+  IF to_regclass('public.knowledge_article_versions') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.knowledge_article_versions FROM %I', app_role);
+  END IF;
+  IF to_regclass('public.ai_integration_checks') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.ai_integration_checks FROM %I', app_role);
+  END IF;
+
   -- Tables a later migration creates are covered too, provided the same owner
   -- creates them (the deploy build step does).
   EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', app_role);

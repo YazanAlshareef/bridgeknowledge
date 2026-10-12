@@ -17,8 +17,9 @@ Rewrite this file (do not append). Keep it under 30 lines. First file in a takeo
 - **Uncommitted changes:** none after the commit that adds this file.
 - **Blocker (user side):** independent review and merge; business details for the legal pages; a legal
   read of `/privacy` and `/terms`; a native Arabic read; applying `scripts/sql/app-role.sql` in production
-  (it does not yet revoke UPDATE/DELETE on the agent, complaint and admissions audit tables: extend it
-  after the merge); an email provider; deployment state still unknown.
+  (it now locks the agent, complaint, admissions, knowledge and integration history tables; DELETE on
+  `ai_agent_approvals`, `ai_agent_executions`, `data_requests` is still open, and the agent event log's
+  purge switch `bk.allow_event_purge` can be set by any session: replace it with a role check); an email provider; deployment state still unknown.
 - **Risk:** the production database has never been migrated past what `main` holds; the merged branch adds
   migrations 0009 to 0016. Run them on a Neon branch first. A database that already applied the old
   lucid `0009` must be recreated, not migrated (only local throwaway databases did).

@@ -245,10 +245,21 @@ Implemented:
 Implemented:
 
 - A least-privilege runtime role: `scripts/sql/app-role.sql`, set up as in
-  `docs/DATABASE.md`. The audit tables are append-only for it (no UPDATE or
-  DELETE). Run as that role, the integration suite passes except the
-  test that creates a database. **Applying it to production is the owner's
-  step** and has not been done by the code.
+  `docs/DATABASE.md`. These history tables are append-only for it, by a
+  revoked privilege and not only by a trigger: `application_status_events`,
+  `document_access_log`, `ai_agent_events`, `complaint_events`,
+  `admissions_events`, `knowledge_article_versions` and
+  `ai_integration_checks`. A trigger can be switched off from inside the
+  session that runs it (the agent event log has a purge switch for the test
+  suite); a revoked privilege cannot. Still open: `ai_agent_approvals`,
+  `ai_agent_executions` and `data_requests` can be deleted from by the role
+  (their rows are changed in normal use, so they are guarded by triggers and
+  constraints only). The script was run against a migrated database as that
+  role and refused DELETE, TRUNCATE, DROP and CREATE. The integration suite
+  was last run as that role before the agent tables existed; the cleanup
+  helpers there use the purge switch and would need the owner's connection.
+  **Applying it to production is the owner's step** and has not been done by
+  the code.
 
 Deferred on purpose:
 
