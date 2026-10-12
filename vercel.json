@@ -1,4 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "pnpm vercel-build"
+  "buildCommand": "pnpm vercel-build",
+  "crons": [
+    { "path": "/api/v1/internal/worker/tick", "schedule": "17 3 * * *" }
+  ]
 }

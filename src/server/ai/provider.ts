@@ -48,7 +48,8 @@ export type ProviderFailure =
   | "timeout"
   | "rate_limited"
   | "rejected" // the provider refused the request (bad key, bad model, blocked)
-  | "bad_response"; // the reply was not usable
+  | "bad_response" // the reply was not usable
+  | "over_budget"; // the daily token budget is used (raised by the gateway)
 
 /** Always safe to show an administrator: it carries a kind, never a key or a body. */
 export class ProviderError extends Error {

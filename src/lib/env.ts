@@ -113,6 +113,30 @@ const serverEnvSchema = z.object({
       .optional(),
   ),
 
+  /**
+   * Most Gemini tokens (input + output) all agents may use in a UTC day. Unset
+   * means no cap, which is NOT a recommended production setting. When reached,
+   * model calls are refused for the rest of the day and agents fall back.
+   */
+  GEMINI_DAILY_TOKEN_LIMIT: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z.coerce.number().int().min(1000).max(1_000_000_000).optional(),
+  ),
+
+  /**
+   * List prices in US dollars per million tokens, from Google's current pricing
+   * page. Optional: with both set a cost estimate is stored; without them cost
+   * is reported as "not estimated", never guessed.
+   */
+  GEMINI_INPUT_USD_PER_MTOK: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z.coerce.number().min(0).max(1000).optional(),
+  ),
+  GEMINI_OUTPUT_USD_PER_MTOK: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z.coerce.number().min(0).max(1000).optional(),
+  ),
+
   /** Enables verbose SQL logging. Must stay off in production. */
   DATABASE_LOG_QUERIES: z
     .enum(["true", "false"])
@@ -225,6 +249,18 @@ export function vercelEnvironment(): string | undefined {
 export function securityLogKey(): string | undefined {
   const value = blankToUndefined(process.env.SECURITY_LOG_KEY);
   return value && value.length >= 16 ? value : undefined;
+}
+
+/**
+ * The shared secret that lets a scheduler call the worker tick
+ * (`CRON_SECRET`), or undefined when none is set or it is too short to be a
+ * secret. Separate from `serverEnv()` so the tick route can answer "not
+ * configured" without database credentials. Vercel Cron sends it as a Bearer
+ * token; the GitHub Actions scheduler sends the same value.
+ */
+export function workerSecret(): string | undefined {
+  const value = blankToUndefined(process.env.CRON_SECRET);
+  return value && value.length >= 32 ? value : undefined;
 }
 
 /**

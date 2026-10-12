@@ -12,3 +12,4 @@ export * from "./knowledge";
 export * from "./complaints";
 export * from "./admissions";
 export * from "./privacy";
+export * from "./agent-runtime";

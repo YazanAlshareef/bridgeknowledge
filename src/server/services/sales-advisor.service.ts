@@ -1,4 +1,4 @@
-import { configuredModelProvider } from "@/server/ai";
+import { modelGateway } from "@/server/ai";
 import { ProviderError, type ModelProvider } from "@/server/ai/provider";
 import { anonymousActor } from "@/server/auth/context";
 import {
@@ -559,7 +559,12 @@ export class SalesAdvisorService {
     let usage:
       { inputTokens: number; outputTokens: number; source: string } | undefined;
 
-    const provider = injected ?? configuredModelProvider();
+    const provider =
+      injected ??
+      modelGateway().asProvider({
+        agentKey: "sales-advisor",
+        purpose: "advisor.reword",
+      });
     if (provider.id === "unavailable") {
       notices.push("no_model_connected");
     } else {
