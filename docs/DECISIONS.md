@@ -8,6 +8,77 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0046 — A durable agent runtime on Postgres, ticked by a scheduler
+
+**Status:** Accepted. Extends D-0036 and D-0037; supersedes nothing.
+**Date:** 2026-10-12
+
+### Decision
+
+1. **The queue is a table.** `ai_agent_jobs` holds what to run, who holds it,
+   until when (a lease), and how many times it was tried. A worker claims a job
+   under a transaction-scoped advisory lock with `FOR UPDATE SKIP LOCKED`, so the
+   concurrency caps (global and per agent, in `ai_runtime_settings`) are exact.
+   Nothing about a job lives in a process, a browser or a terminal.
+2. **The worker is a function, not a server.** `AgentWorkerService.tick()`
+   recovers expired leases, turns due schedules into jobs, then claims and runs
+   jobs inside a time budget (45 s, under Vercel's 60 s). It keeps no state
+   between ticks, so any scheduler can drive it and any host can kill it.
+3. **A scheduler calls one secured route.** `GET /api/v1/internal/worker/tick`
+   needs `Authorization: Bearer $CRON_SECRET` (32+ characters, constant-time
+   compare) and answers 503 when no secret is set. Two schedulers are provided:
+   a GitHub Actions workflow every five minutes, and a daily Vercel cron as a
+   fallback that is valid on every Vercel plan. A sub-daily Vercel cron is
+   deliberately not used: it can fail a deploy on a plan that forbids it.
+4. **Exactly-once per slot, never a burst.** A schedule's due time is its slot;
+   a unique index makes a second insert a no-op. After an outage a schedule runs
+   once, not once per missed interval. A schedule whose last job is still active
+   is not stacked (dedupe key).
+5. **Every agent job is also an execution.** The worker opens, reports and
+   closes an `ai_agent_executions` row through the existing services, so the
+   Control Room shows background work with no second ledger. Platform
+   maintenance jobs (`agent_key` null) have no execution.
+6. **Findings, not actions.** Scheduled checks are deterministic, call no model,
+   change no business record, and write **findings** (`ai_agent_findings`) with
+   counts and reference codes as evidence. The same problem is one row,
+   counted; a check settles findings that are no longer true; a person's
+   dismissal stands.
+7. **One model gateway.** Every model call goes through `ModelGateway`: daily
+   token budget (`GEMINI_DAILY_TOKEN_LIMIT`), one bounded retry for rate limits
+   and timeouts, a usage row per call (`ai_model_usage`, tokens as reported,
+   cost only when prices are configured), and validated structured output with
+   one corrective retry that never echoes the bad reply. It stores no prompt or
+   reply. With no model configured it fails at once and records nothing.
+8. **Worker status is derived, and strict.** `never_run`, `healthy` (tick within
+   15 minutes), `delayed` (within 2 hours), `stopped`. A once-a-day scheduler
+   therefore reads as `stopped` for most of the day, which is true.
+9. **A blocker register** (`project_blockers`, BLK-nnn) records what is missing,
+   why, what continues, and who must act. Known blockers are seeded once by key;
+   afterwards the row is the truth and only an administrator changes it.
+
+### Reason
+
+The agents ran only inside web requests, so nothing happened when nobody visited
+the site, and a missing credential or integration was visible only in people's
+heads. Vercel has no long-lived process and its Hobby cron runs once a day, so
+the smallest honest design is a database queue plus a stateless tick that any
+scheduler can call. Reusing the execution ledger avoids a competing event system
+(D-0036). Findings keep scheduled work from acting on its own.
+
+### Consequences
+
+- Continuous operation is **not** achieved by this code alone: it needs
+  `CRON_SECRET` and a scheduler secret/URL (BLK-004). Until the Control Room
+  shows `healthy`, nobody may claim the agents run when no one is using the site.
+- GitHub may delay or pause scheduled workflows; the heartbeat makes that visible.
+- A handler that ignores its abort signal can keep running after its job is
+  recorded as timed out; handlers must check `signal`.
+- `ai_model_usage` and finished jobs are pruned by `system.prune-history`
+  (30 and 90 days). The app role may delete them; the audit tables of D-0036
+  keep their append-only rule.
+
+---
+
 ## D-0045 — Scroll-linked movement, and a language switch that does not reload
 
 **Status:** Accepted. Narrows D-0043 (no scroll reveal) without reversing it.

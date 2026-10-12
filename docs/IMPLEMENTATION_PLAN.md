@@ -1,0 +1,73 @@
+# Implementation plan and operational status
+
+**Updated:** 2026-10-12. Written from the code, the database tests and GitHub
+check results. **Nothing here has been observed on the live site**: the build
+environment cannot reach `*.vercel.app` (BLK-005), and no branch with the agent
+work has been merged or deployed. Mark a row done only after you have seen it
+work where it is claimed to.
+
+## Where the work is
+
+| What                                                                                                             | Branch / PR                                                       | State                             |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------- |
+| Control Room, shared agent infrastructure, Advisor, Support, Complaints, Admissions, security, privacy, language | `claude/lucid-pascal-j9leqv`, PR #30 into `main`                  | Open. Needs an independent review |
+| Durable queue, worker tick, scheduled checks, findings, blocker register, model gateway, admin API               | `claude/agent-runtime`, PR #31 into the branch above              | Open. CI running                  |
+| `/admin/runtime` and `/admin/blockers` pages, decision D-0046, this plan                                         | `claude/agent-control-room-ui`, stacked on `claude/agent-runtime` | Pushed with its own PR            |
+
+`main` is `9892cba` and contains none of it. Merge order: #30, then #31, then the pages.
+
+## The eight agents, stage by stage
+
+"Executing in the intended runtime" means the deployed worker has run it. None has.
+
+| Agent                | Implemented                                   | On shared infrastructure | Tested | Executing in runtime           | Deployed | Verified live |
+| -------------------- | --------------------------------------------- | ------------------------ | ------ | ------------------------------ | -------- | ------------- |
+| Sales Advisor        | Yes (catalogue retrieval; model only rewords) | Yes, via the gateway     | Yes    | Web requests only              | No       | No            |
+| Omnichannel Support  | Website channel only; drafts and cases        | Yes                      | Yes    | Web requests only              | No       | No            |
+| Admissions           | Drafts for staff; nothing is sent             | Yes                      | Yes    | Web requests only              | No       | No            |
+| Complaints           | Intake, triage, staff reply; overdue check    | Yes                      | Yes    | Overdue check needs the worker | No       | No            |
+| Pricing and Database | **One job**: catalogue quality scan           | Yes                      | Yes    | Needs the worker               | No       | No            |
+| Marketing            | Not built                                     | Registry row only        | No     | No                             | No       | No            |
+| Visa Guidance        | Not built                                     | Registry row only        | No     | No                             | No       | No            |
+| Student Care         | Not built                                     | Registry row only        | No     | No                             | No       | No            |
+
+Pricing-rule administration, imports with duplicate detection, and approval of
+production price changes are **not built**. No agent has a tool that sends email,
+publishes, refunds or runs arbitrary SQL; a unit test guards the Admissions one.
+
+## Running when Claude Code is closed
+
+The code can: the queue and a stateless tick live in Postgres. It **does not
+yet**, because nothing calls the tick in production. Needed from the owner
+(BLK-004): `CRON_SECRET` in Vercel, and `CRON_SECRET` + `WORKER_TICK_URL` as
+GitHub Actions secrets. The Control Room reports `healthy` only when a tick
+happened in the last 15 minutes; until then do not say "24/7".
+
+## Next tasks, in order
+
+1. Independent review and merge of #30, then #31 and the pages. Run migrations
+   0009 to 0017 on a Neon branch first (BLK-006).
+2. Owner: `CRON_SECRET`, `WORKER_TICK_URL`, rotated Gemini key, `GEMINI_MODEL`
+   (BLK-001, 003, 004). Then press "Run a check" on Gemini and watch
+   `/admin/runtime` go healthy (BLK-002).
+3. Pricing and Database: validated import, duplicate detection beyond the scan,
+   pricing-rule admin with approval for production price changes.
+4. Student Care: onboarding milestones, reminders as drafts, escalation. No
+   sending until an email provider exists (BLK-008).
+5. Visa Guidance: knowledge-base workflow with verified official sources only
+   (BLK-011); clear "general information, not legal advice" framing.
+6. Marketing: campaign plans and drafts, kept apart from published content;
+   approval before anything public.
+7. Header/footer links and sitemap entries for `/advisor`, `/support`,
+   `/complaints`; a native Arabic read (BLK-013).
+8. Extend `scripts/sql/app-role.sql` for the new tables (jobs and usage may be
+   pruned; findings and blockers are ordinary rows).
+
+## Rules that keep this honest
+
+- A status on a page comes from a row. No row, no claim.
+- A check raises a finding. It never changes a business record.
+- A missing credential is a blocker plus a tested boundary, never a pretend
+  integration.
+- Sensitive student, immigration, financial or complaint text is not sent to a
+  model until the data flow is reviewed (BLK-014).

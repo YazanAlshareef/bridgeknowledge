@@ -3,6 +3,8 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
+import { RUNTIME_COPY } from "../runtime/runtime-copy";
+
 import { AGENTS_COPY } from "./agents-copy";
 
 /**
@@ -15,10 +17,18 @@ export function AdminNav({
   locale,
 }: {
   current:
-    "claims" | "agents" | "knowledge" | "support" | "complaints" | "admissions";
+    | "claims"
+    | "agents"
+    | "knowledge"
+    | "support"
+    | "complaints"
+    | "admissions"
+    | "runtime"
+    | "blockers";
   locale: Locale;
 }) {
   const copy = AGENTS_COPY[locale].nav;
+  const extra = RUNTIME_COPY[locale].nav;
   const links = [
     { id: "claims", href: "/admin/claims", label: copy.claims },
     { id: "agents", href: "/admin/agents", label: copy.agents },
@@ -30,6 +40,8 @@ export function AdminNav({
       label: copy.complaints,
     },
     { id: "admissions", href: "/admin/admissions", label: copy.admissions },
+    { id: "runtime", href: "/admin/runtime", label: extra.runtime },
+    { id: "blockers", href: "/admin/blockers", label: extra.blockers },
   ] as const;
   return (
     <nav aria-label={copy.label} className="border-line mb-6 border-b">
