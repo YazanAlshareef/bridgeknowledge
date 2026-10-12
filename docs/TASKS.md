@@ -84,8 +84,11 @@ Only a person can do these, and several block launch.
       `readJsonBody` ignores Content-Type (CSRF rests on SameSite=Lax).
 - [ ] **Launch-readiness gaps from the review of the reconciled branch (2026-10-11), not fixed:**
       agent event and execution rows grow without a purge job; `scripts/sql/app-role.sql`
-      does not revoke UPDATE/DELETE on the agent, complaint and admissions audit tables
-      and the purge switch (`bk.allow_event_purge`) works for any role; the privacy and
+      now revokes UPDATE/DELETE on the agent, complaint, admissions, knowledge-version and
+      integration-check histories (fixed after this review), but still leaves DELETE open on
+      `ai_agent_approvals`, `ai_agent_executions` and `data_requests`, and the purge switch
+      (`bk.allow_event_purge`) works for any session: replace it with a role check;
+      `clientIp()` now keys one client to one canonical address (fixed after this review); the privacy and
       terms pages promise deletion and anonymisation that no code performs (data
       requests are only recorded) and predate the agents and any model provider;
       `/auth/register` has no endpoint-wide cap (only per-address); client-address trust
