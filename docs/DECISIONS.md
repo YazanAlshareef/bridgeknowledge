@@ -8,6 +8,55 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0047 — Price changes by proposal: approved by a person, applied as one guarded update
+
+**Status:** Accepted. Extends D-0046 and the Pricing and Database agent of D-0036.
+**Date:** 2026-10-12
+
+### Decision
+
+1. **A price changes in three steps, each by an administrator:** propose,
+   approve, apply. A proposal (`price_change_proposals`) snapshots the course's
+   current price and currency, and its own currency is always the course's.
+2. **Applying is one guarded `UPDATE` of one column.** It sets
+   `courses.price_amount_minor` only `WHERE` the price and currency still equal
+   the snapshot. If they moved, the proposal becomes `stale`, says so in its
+   history, and nothing is overwritten. This is the only SQL in the platform that
+   writes a price.
+3. **No agent, job, import or model can reach it.** Every method requires a
+   signed-in administrator; the runtime's system actor is refused. The Pricing
+   and Database agent's scheduled scan (D-0046) raises findings; it never
+   proposes or applies a price.
+4. **Money is an integer in the currency's minor unit.** The screen turns what a
+   person types into exact minor units using the currency's own exponent (JPY 0,
+   SAR 2, KWD 3) and refuses anything not exact. A zero price is refused: it
+   means a missing price. A zero current price can be repaired by proposal.
+5. **A large change needs a written reason to approve.** More than 25% either way
+   (2,500 basis points), or any change from a zero price.
+6. **One open proposal per course** (unique partial index), so two people cannot
+   race two prices.
+7. **History is append-only** (`price_change_events`, trigger), except the foreign
+   key clearing a deleted staff account, as with complaints (D-0039).
+
+### Reason
+
+"Require approval for production price changes" and "never let an AI agent make
+uncontrolled production data changes" are the brief's own rules. A proposal row
+with a compare-and-set apply makes both structural: there is no unapproved path,
+and a decision made on a stale price cannot silently overwrite a newer one.
+
+### Consequences
+
+- Four-eyes is **not** enforced: the same administrator may propose, approve and
+  apply. For a one-person operator that is the only workable rule; the history
+  records who did each step. A second-approver rule can be added later.
+- Bulk changes (an import with validation and duplicate detection) are not built;
+  each course is a separate proposal.
+- The public catalogue shows the new price as soon as it is applied; there is no
+  scheduled effective date yet.
+
+---
+
 ## D-0046 — A durable agent runtime on Postgres, ticked by a scheduler
 
 **Status:** Accepted. Extends D-0036 and D-0037; supersedes nothing.

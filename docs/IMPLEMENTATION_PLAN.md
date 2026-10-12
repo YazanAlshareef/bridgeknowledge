@@ -8,31 +8,33 @@ work where it is claimed to.
 
 ## Where the work is
 
-| What                                                                                                             | Branch / PR                                                       | State                             |
-| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------- |
-| Control Room, shared agent infrastructure, Advisor, Support, Complaints, Admissions, security, privacy, language | `claude/lucid-pascal-j9leqv`, PR #30 into `main`                  | Open. Needs an independent review |
-| Durable queue, worker tick, scheduled checks, findings, blocker register, model gateway, admin API               | `claude/agent-runtime`, PR #31 into the branch above              | Open. CI running                  |
-| `/admin/runtime` and `/admin/blockers` pages, decision D-0046, this plan                                         | `claude/agent-control-room-ui`, stacked on `claude/agent-runtime` | Pushed with its own PR            |
+| What                                                                                                             | Branch / PR                                                      | State                             |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------- |
+| Control Room, shared agent infrastructure, Advisor, Support, Complaints, Admissions, security, privacy, language | `claude/lucid-pascal-j9leqv`, PR #30 into `main`                 | Open. Needs an independent review |
+| Durable queue, worker tick, scheduled checks, findings, blocker register, model gateway, admin API               | `claude/agent-runtime`, PR #31 into the branch above             | Open. CI running                  |
+| `/admin/runtime` and `/admin/blockers` pages, decision D-0046, this plan                                         | `claude/agent-control-room-ui`, PR #32 into the branch above     | Open                              |
+| Price changes by proposal (`/admin/pricing`), decision D-0047, migration 0018                                    | `claude/pricing-data`, stacked on `claude/agent-control-room-ui` | Pushed with its own PR            |
 
-`main` is `9892cba` and contains none of it. Merge order: #30, then #31, then the pages.
+`main` is `9892cba` and contains none of it. Merge order: #30, then #31, then #32, then the pricing PR.
 
 ## The eight agents, stage by stage
 
 "Executing in the intended runtime" means the deployed worker has run it. None has.
 
-| Agent                | Implemented                                   | On shared infrastructure | Tested | Executing in runtime           | Deployed | Verified live |
-| -------------------- | --------------------------------------------- | ------------------------ | ------ | ------------------------------ | -------- | ------------- |
-| Sales Advisor        | Yes (catalogue retrieval; model only rewords) | Yes, via the gateway     | Yes    | Web requests only              | No       | No            |
-| Omnichannel Support  | Website channel only; drafts and cases        | Yes                      | Yes    | Web requests only              | No       | No            |
-| Admissions           | Drafts for staff; nothing is sent             | Yes                      | Yes    | Web requests only              | No       | No            |
-| Complaints           | Intake, triage, staff reply; overdue check    | Yes                      | Yes    | Overdue check needs the worker | No       | No            |
-| Pricing and Database | **One job**: catalogue quality scan           | Yes                      | Yes    | Needs the worker               | No       | No            |
-| Marketing            | Not built                                     | Registry row only        | No     | No                             | No       | No            |
-| Visa Guidance        | Not built                                     | Registry row only        | No     | No                             | No       | No            |
-| Student Care         | Not built                                     | Registry row only        | No     | No                             | No       | No            |
+| Agent                | Implemented                                                                     | On shared infrastructure | Tested | Executing in runtime                              | Deployed | Verified live |
+| -------------------- | ------------------------------------------------------------------------------- | ------------------------ | ------ | ------------------------------------------------- | -------- | ------------- |
+| Sales Advisor        | Yes (catalogue retrieval; model only rewords)                                   | Yes, via the gateway     | Yes    | Web requests only                                 | No       | No            |
+| Omnichannel Support  | Website channel only; drafts and cases                                          | Yes                      | Yes    | Web requests only                                 | No       | No            |
+| Admissions           | Drafts for staff; nothing is sent                                               | Yes                      | Yes    | Web requests only                                 | No       | No            |
+| Complaints           | Intake, triage, staff reply; overdue check                                      | Yes                      | Yes    | Overdue check needs the worker                    | No       | No            |
+| Pricing and Database | Price changes by proposal, approval and a guarded apply; scheduled quality scan | Yes                      | Yes    | Scan needs the worker; proposals are human-driven | No       | No            |
+| Marketing            | Not built                                                                       | Registry row only        | No     | No                                                | No       | No            |
+| Visa Guidance        | Not built                                                                       | Registry row only        | No     | No                                                | No       | No            |
+| Student Care         | Not built                                                                       | Registry row only        | No     | No                                                | No       | No            |
 
-Pricing-rule administration, imports with duplicate detection, and approval of
-production price changes are **not built**. No agent has a tool that sends email,
+Price changes need an administrator at every step and no agent can reach them
+(D-0047). Bulk imports with duplicate detection, pricing rules and scheduled
+effective dates are **not built**. No agent has a tool that sends email,
 publishes, refunds or runs arbitrary SQL; a unit test guards the Admissions one.
 
 ## Running when Claude Code is closed
@@ -46,12 +48,12 @@ happened in the last 15 minutes; until then do not say "24/7".
 ## Next tasks, in order
 
 1. Independent review and merge of #30, then #31 and the pages. Run migrations
-   0009 to 0017 on a Neon branch first (BLK-006).
+   0009 to 0018 on a Neon branch first (BLK-006).
 2. Owner: `CRON_SECRET`, `WORKER_TICK_URL`, rotated Gemini key, `GEMINI_MODEL`
    (BLK-001, 003, 004). Then press "Run a check" on Gemini and watch
    `/admin/runtime` go healthy (BLK-002).
-3. Pricing and Database: validated import, duplicate detection beyond the scan,
-   pricing-rule admin with approval for production price changes.
+3. Pricing and Database: validated bulk import, duplicate detection beyond the
+   scan, pricing rules, effective dates (single price changes are done, D-0047).
 4. Student Care: onboarding milestones, reminders as drafts, escalation. No
    sending until an email provider exists (BLK-008).
 5. Visa Guidance: knowledge-base workflow with verified official sources only

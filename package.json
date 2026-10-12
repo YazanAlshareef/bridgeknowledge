@@ -28,6 +28,7 @@
     "e2e:pager": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/pager-fixture.ts",
     "e2e:agent": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/agent-fixture.ts",
     "e2e:school-page": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/school-page-fixture.ts",
+    "e2e:price": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/price-fixture.ts",
     "admin:promote": "tsx --env-file-if-exists=.env.local scripts/promote-admin.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "test:integration": "vitest run --config vitest.integration.config.ts",
