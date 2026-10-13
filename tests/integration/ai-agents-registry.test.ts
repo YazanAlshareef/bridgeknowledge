@@ -41,6 +41,7 @@ const BUILT_AGENTS = [
   "pricing-data",
   "student-care",
   "visa",
+  "marketing",
 ];
 
 beforeAll(async () => {
@@ -92,15 +93,15 @@ describe("the planned registry", () => {
   });
 
   it("refuses a task for a planned agent: there is no runtime to take it", async () => {
-    // Whichever agent still has no code. When the last one is built, this
-    // needs a fixture agent instead.
-    const stillPlanned = PLANNED_AI_AGENTS.find(
-      (p) => !BUILT_AGENTS.includes(p.key),
-    )!;
+    // Every registry agent now has code, so use a fixture that is still planned.
+    const planned = await createTestAgent({
+      implementationStatus: "planned",
+      connectedAt: null,
+    });
     const result = await expectAppError(
       () =>
         executions.createTask(runtime, {
-          agentKey: stillPlanned.key,
+          agentKey: planned.key,
           description: "Should never be accepted",
         }),
       "conflict",
@@ -226,7 +227,11 @@ describe("implementation status is separate from runtime status", () => {
   });
 
   it("an administrator can mark planned, in development and implemented, never connected", async () => {
-    const [planned] = PLANNED_AI_AGENTS;
+    // A fixture: every registry agent has code now and can be connected.
+    const planned = await createTestAgent({
+      implementationStatus: "planned",
+      connectedAt: null,
+    });
     const before = (await registry.get(admin.actor, planned.key))
       .implementationStatus;
     for (const status of [

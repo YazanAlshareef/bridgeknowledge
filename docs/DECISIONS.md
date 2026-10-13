@@ -8,6 +8,62 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0050 — Marketing: drafts a person approves and posts, never published by the platform
+
+**Status:** Accepted. Extends the Marketing agent of D-0036 and the copy rules of
+`docs/SECURITY.md`.
+**Date:** 2026-10-13
+
+### Decision
+
+1. **The agent writes drafts, nothing else.** Given a published school with a
+   published course, it writes a short factual announcement from catalogue data:
+   name, city, country, number of courses, and the accreditations **the school
+   reports**. Fixed wording, no price, no ranking, no model. Staff can also write
+   drafts. Both are rows in `marketing_drafts` with status `draft`.
+2. **A draft is not published content.** The states are `draft`, `approved`,
+   `published`, `rejected`. `published` only records that a person says they posted
+   the approved copy themselves ("I posted this myself"). The platform has no
+   email provider, no social account and no website publishing path, and this
+   decision adds none (BLK-008, BLK-012).
+3. **Approval is refused while the copy breaks a rule**, checked by the server at
+   approval time: guarantees, visa promises, counts/ratings/testimonials the
+   platform cannot prove, claims of verification or partnership by Bridge
+   Knowledge, superlatives, and false urgency, in English and Arabic. The screen
+   shows which rule and why. The rules are keyword patterns that err towards
+   blocking; a person rewords.
+4. **Each step is one guarded `UPDATE ... WHERE status = <expected>`**, so two
+   people cannot decide the same draft twice. Approved copy cannot be edited.
+   `published` and `rejected` are final.
+5. **Administrators only**, for every method. The runtime's system actor is
+   refused. History is append-only (`marketing_draft_events`, trigger).
+6. **A scheduled check** (`marketing.review-drafts`, every 6 hours) raises a
+   low-severity finding for drafts or approved copy waiting over 72 hours. It
+   changes none of them.
+
+### Reason
+
+The brief asks Marketing to draft content, to keep campaign drafts apart from
+published content, and to require approval before anything public. The design
+standard forbids invented social proof, guarantees and authority claims.
+Encoding both as server checks means a model, or a tired person, cannot get
+non-compliant copy approved by accident.
+
+### Consequences
+
+- Nothing is ever posted or sent by the platform. Sending email needs a provider
+  and the `email.send_marketing` approval path, which is not built.
+- Four-eyes is not enforced: the same administrator may draft and approve. The
+  history records who did each step.
+- The keyword rules will both miss clever phrasings and block innocent ones
+  (for example the word "leading" in a different sense). They are a safety net,
+  not a copy editor.
+- Campaign plans, audience segments, A/B variants and performance reporting are
+  not built.
+- The Arabic wording has had no native read (BLK-013).
+
+---
+
 ## D-0049 — Visa Guidance: sourced general information, or an honest "we have none"
 
 **Status:** Accepted. Extends D-0038 (knowledge base) and the Visa agent of D-0036.

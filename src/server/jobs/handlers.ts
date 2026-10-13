@@ -9,9 +9,11 @@ import {
   complaints,
   courses,
   knowledgeArticles,
+  marketingDrafts,
   schools,
   supportCases,
 } from "@/server/db/schema";
+import { MARKETING_LIMITS } from "@/server/domain/marketing";
 import {
   VISA_KEY_PREFIX,
   VISA_STALE_DAYS,
@@ -496,6 +498,52 @@ export const reviewVisaKnowledge: JobHandler = {
     const resolved = await findings.settle(actor, "visa-knowledge", active);
     return {
       summary: `${rows.length} verified visa article(s), ${stale.length} stale, ${resolved} finding(s) cleared.`,
+    };
+  },
+};
+
+export const reviewMarketingDrafts: JobHandler = {
+  kind: "marketing.review-drafts",
+  agentKey: "marketing",
+  description:
+    "Find marketing drafts that have waited too long for a person to decide or post.",
+  async run({ actor, now, signal }: JobContext): Promise<JobResult> {
+    stop(signal);
+    // Reads drafts and raises a finding. It approves, edits and posts nothing.
+    const cutoff = new Date(now.getTime() - MARKETING_LIMITS.staleHours * HOUR);
+    const waiting = await db()
+      .select({
+        reference: marketingDrafts.reference,
+        status: marketingDrafts.status,
+      })
+      .from(marketingDrafts)
+      .where(
+        and(
+          inArray(marketingDrafts.status, ["draft", "approved"]),
+          lt(marketingDrafts.updatedAt, cutoff),
+        ),
+      )
+      .limit(200);
+    const active: string[] = [];
+    if (waiting.length > 0) {
+      active.push("marketing:waiting");
+      await findings.raise(actor, {
+        agentKey: "marketing",
+        kind: "marketing-waiting",
+        severity: "low",
+        title: `${waiting.length} marketing draft(s) have waited over ${MARKETING_LIMITS.staleHours} hours`,
+        detail:
+          "Open /admin/marketing to approve, reject, or mark approved copy as posted. Nothing is ever posted for you.",
+        dedupeKey: "marketing:waiting",
+        evidence: {
+          count: waiting.length,
+          references: waiting.slice(0, 20).map((d) => d.reference),
+        },
+      });
+    }
+    const resolved = await findings.settle(actor, "marketing-waiting", active);
+    return {
+      summary: `${waiting.length} draft(s) waiting over ${MARKETING_LIMITS.staleHours} hours, ${resolved} finding(s) cleared.`,
     };
   },
 };

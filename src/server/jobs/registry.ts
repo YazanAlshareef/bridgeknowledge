@@ -11,6 +11,7 @@ import {
   recoverStalledExecutions,
   reviewFailedExecutions,
   reviewJourneys,
+  reviewMarketingDrafts,
   reviewOverdueComplaints,
   reviewStaleSupportCases,
   reviewVisaKnowledge,
@@ -35,6 +36,7 @@ export const JOB_HANDLERS: readonly JobHandler[] = [
   scanCatalogueQuality,
   reviewJourneys,
   reviewVisaKnowledge,
+  reviewMarketingDrafts,
 ];
 
 const MINUTE = 60;
@@ -102,6 +104,15 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDefinition[] = [
     description:
       "Check that verified, sourced visa guidance exists and has been re-checked lately.",
     intervalSeconds: 24 * HOUR,
+    timeoutSeconds: 45,
+  },
+  {
+    key: "marketing.review-drafts",
+    agentKey: "marketing",
+    kind: "marketing.review-drafts",
+    description:
+      "Find marketing drafts that have waited too long for a person to decide or post.",
+    intervalSeconds: 6 * HOUR,
     timeoutSeconds: 45,
   },
   {

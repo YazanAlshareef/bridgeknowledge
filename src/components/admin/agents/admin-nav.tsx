@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
+import { MARKETING_COPY } from "../marketing/marketing-copy";
 import { PRICING_COPY } from "../pricing/pricing-copy";
 import { RUNTIME_COPY } from "../runtime/runtime-copy";
 import { CARE_COPY } from "../student-care/care-copy";
@@ -28,7 +29,8 @@ export function AdminNav({
     | "runtime"
     | "blockers"
     | "pricing"
-    | "student-care";
+    | "student-care"
+    | "marketing";
   locale: Locale;
 }) {
   const copy = AGENTS_COPY[locale].nav;
@@ -51,6 +53,11 @@ export function AdminNav({
       id: "student-care",
       href: "/admin/student-care",
       label: CARE_COPY[locale].nav,
+    },
+    {
+      id: "marketing",
+      href: "/admin/marketing",
+      label: MARKETING_COPY[locale].nav,
     },
   ] as const;
   return (
