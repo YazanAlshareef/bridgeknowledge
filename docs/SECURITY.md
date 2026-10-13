@@ -248,8 +248,9 @@ Implemented:
   `docs/DATABASE.md`. These history tables are append-only for it, by a
   revoked privilege and not only by a trigger: `application_status_events`,
   `document_access_log`, `ai_agent_events`, `complaint_events`,
-  `admissions_events`, `knowledge_article_versions` and
-  `ai_integration_checks`. A trigger can be switched off from inside the
+  `admissions_events`, `knowledge_article_versions`,
+  `ai_integration_checks`, `price_change_events`, `care_task_events` and
+  `marketing_draft_events`. A trigger can be switched off from inside the
   session that runs it (the agent event log has a purge switch for the test
   suite); a revoked privilege cannot. Still open: `ai_agent_approvals`,
   `ai_agent_executions` and `data_requests` can be deleted from by the role

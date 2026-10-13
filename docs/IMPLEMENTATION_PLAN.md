@@ -71,10 +71,19 @@ happened in the last 15 minutes; until then do not say "24/7".
 6. Marketing: drafts are built (D-0050); a person approves and posts them.
    Not built: campaign plans, audiences, sending email (needs a provider,
    BLK-008), A/B variants, performance reporting.
-7. Header/footer links and sitemap entries for `/advisor`, `/support`,
-   `/complaints`; a native Arabic read (BLK-013).
-8. Extend `scripts/sql/app-role.sql` for the new tables (jobs and usage may be
-   pruned; findings and blockers are ordinary rows).
+7. Done on `claude/hardening-links`: a footer Help column and sitemap entries
+   for `/support`, `/visa` and `/advisor` (`/complaints` is linked but not in the
+   sitemap, since it sends visitors to sign in). Still open: a native Arabic
+   read (BLK-013).
+8. Done on `claude/hardening-links`: `scripts/sql/app-role.sql` now revokes
+   UPDATE and DELETE on `price_change_events`, `care_task_events` and
+   `marketing_draft_events`. Tried on a scratch local database as a throwaway
+   role: INSERT works, UPDATE and DELETE are refused, and deleting a parent row
+   still removes its history. Student Care, Marketing, Pricing and Visa
+   integration tests ran as that role: 61 passed; the 3 failures expected the
+   trigger's wording and got "permission denied", and 2 files failed in cleanup
+   deleting `ai_agent_events` (already revoked). **Not run against the real
+   production role or database.**
 
 ## Rules that keep this honest
 
