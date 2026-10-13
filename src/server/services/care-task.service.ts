@@ -119,7 +119,11 @@ export class CareTaskService {
    * tasks whose step has since moved on. Safe to run every few minutes: an open
    * task already exists for a step, so it adds nothing twice.
    */
-  async scan(actor: Actor, now: Date): Promise<ScanResult> {
+  async scan(
+    actor: Actor,
+    now: Date,
+    rowCap: number = CARE_LIMITS.scanRows,
+  ): Promise<ScanResult> {
     requireAgentRuntime(actor);
     const cutoff = new Date(
       now.getTime() - CARE_LIMITS.blockedDays * 24 * 60 * 60 * 1000,
@@ -146,7 +150,9 @@ export class CareTaskService {
         ),
       )
       .orderBy(asc(applicationJourneySteps.updatedAt))
-      .limit(1000);
+      .limit(rowCap);
+    // A full page means there may be more stalled steps than we looked at.
+    const truncated = steps.length >= rowCap;
 
     const wanted = new Set<string>();
     let opened = 0;
@@ -186,7 +192,9 @@ export class CareTaskService {
       if (inserted) opened += 1;
     }
 
-    // Close open tasks whose step no longer needs a person.
+    // Close open tasks whose step no longer needs a person. Absence from the
+    // list above only proves that when the list was not cut short, so a long
+    // backlog delays closing; it never closes a step that is still stalled.
     const open = await db()
       .select({
         id: careTasks.id,
@@ -198,7 +206,7 @@ export class CareTaskService {
       .where(eq(careTasks.status, "open"))
       .limit(2000);
     let movedOn = 0;
-    for (const task of open) {
+    for (const task of truncated ? [] : open) {
       if (wanted.has(`${task.applicationId}:${task.stage}:${task.kind}`)) {
         continue;
       }

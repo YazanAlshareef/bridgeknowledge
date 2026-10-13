@@ -62,6 +62,13 @@ non-compliant copy approved by accident.
   not built.
 - The Arabic wording has had no native read (BLK-013).
 
+**Update, 2026-10-13 (after an independent access-control review).** Items 3
+and 4 now hold under concurrency, not only in the service: the approving UPDATE
+also requires the exact title and body that passed the rule check (so an edit
+that lands in between makes the approval a conflict), and migration 0021 adds a
+trigger that refuses any title or body change once a draft is no longer a
+`draft`.
+
 ---
 
 ## D-0049 — Visa Guidance: sourced general information, or an honest "we have none"

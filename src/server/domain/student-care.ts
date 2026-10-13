@@ -22,6 +22,8 @@ export const CARE_LIMITS = {
   draft: 1000,
   /** Tasks one scan may open, so a bad day cannot flood staff. */
   perScan: 100,
+  /** Stalled steps one scan looks at. A full page means it may have missed some. */
+  scanRows: 1000,
 } as const;
 
 /** Applications in these states have a journey someone is walking. */

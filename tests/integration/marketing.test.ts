@@ -225,6 +225,36 @@ describe("writing, editing and deciding", () => {
     expect(approved.decidedAt).toBeInstanceOf(Date);
   });
 
+  it("does not approve copy that was edited after the rule check ran", async () => {
+    const d = await draft();
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    // Another request edits the draft and has not committed yet.
+    const editing = db().transaction(async (tx) => {
+      await tx
+        .update(marketingDrafts)
+        .set({ title: "We guarantee your visa approval" })
+        .where(eq(marketingDrafts.id, d.id));
+      await held;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    // The approval reads the clean copy, passes the check, then waits on the lock.
+    const approving = marketing
+      .act(admin.actor, d.id, { action: "approve" })
+      .then(
+        () => null,
+        (error: unknown) => error as { code?: string },
+      );
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    release();
+    await editing;
+
+    const error = await approving;
+    expect(error, "approval must not succeed").not.toBeNull();
+    expect(["conflict", "validation_failed"]).toContain(error!.code);
+    expect((await reload(d.id)).status).toBe("draft");
+  });
+
   it("freezes the copy once approved", async () => {
     const d = await draft();
     await marketing.act(admin.actor, d.id, { action: "approve" });
@@ -420,6 +450,35 @@ describe("what the database itself refuses", () => {
         .where(eq(marketingDrafts.id, d.id)),
       "marketing_drafts_published_iff",
     );
+  });
+
+  it("refuses a change to the title or text of a draft that is no longer a draft", async () => {
+    const d = await draft();
+    // Editing a draft is fine.
+    await db()
+      .update(marketingDrafts)
+      .set({ title: "Still a draft" })
+      .where(eq(marketingDrafts.id, d.id));
+    await marketing.act(admin.actor, d.id, { action: "approve" });
+    for (const change of [{ title: "Changed" }, { body: "Changed" }]) {
+      await expectDbRefusal(
+        db()
+          .update(marketingDrafts)
+          .set(change)
+          .where(eq(marketingDrafts.id, d.id)),
+        "copy is frozen",
+      );
+    }
+    // Later steps do not touch the text, so they still work.
+    await marketing.act(admin.actor, d.id, { action: "publish" });
+    await expectDbRefusal(
+      db()
+        .update(marketingDrafts)
+        .set({ body: "Changed after posting" })
+        .where(eq(marketingDrafts.id, d.id)),
+      "copy is frozen",
+    );
+    expect((await reload(d.id)).title).toBe("Still a draft");
   });
 
   it("keeps history append-only", async () => {

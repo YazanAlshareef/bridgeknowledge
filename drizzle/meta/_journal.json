@@ -148,6 +148,13 @@
       "when": 1791868601834,
       "tag": "0020_marketing_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1791901161447,
+      "tag": "0021_marketing_frozen_copy",
+      "breakpoints": true
     }
   ]
 }

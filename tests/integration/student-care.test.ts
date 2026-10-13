@@ -233,6 +233,24 @@ describe("the scan", () => {
     expect(kinds.sort()).toEqual(["moved_on", "opened"]);
   });
 
+  it("does not close a task just because the scan's list was cut short", async () => {
+    const a = await makeApplication("en");
+    const b = await makeApplication("ar");
+    await quiet(a);
+    await quiet(b);
+    await setStep(a, "visa", "blocked", 5);
+    await setStep(b, "visa", "blocked", 6);
+    await care.scan(runtime, new Date());
+    expect((await tasksOf(a))[0].status).toBe("open");
+    expect((await tasksOf(b))[0].status).toBe("open");
+
+    // A scan that can only see one step (the oldest) has no proof about the other.
+    const capped = await care.scan(runtime, new Date(), 1);
+    expect(capped.movedOn).toBe(0);
+    expect((await tasksOf(a))[0].status).toBe("open");
+    expect((await tasksOf(b))[0].status).toBe("open");
+  });
+
   it("changes no application and leaves the journey steps as they were", async () => {
     const id = await makeApplication("en");
     await quiet(id);

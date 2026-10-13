@@ -326,6 +326,18 @@ describe("retry, recovery and cancellation", () => {
     ).toBe("failed");
   });
 
+  it("retrying a failed job whose key was queued again is a conflict, not a database error", async () => {
+    const { id } = await enqueue({ dedupeKey: "it:retry-dup", maxAttempts: 1 });
+    await jobs.claimNext(system, "it-w");
+    expect(await jobs.fail(system, id, "it-w", "boom")).toBe("failed");
+    // A schedule (or anyone) queues a fresh job with the same key.
+    const fresh = await enqueue({ dedupeKey: "it:retry-dup" });
+    expect(fresh.id).not.toBe(id);
+
+    await expectAppError(jobs.retry(admin.actor, id), "conflict");
+    expect((await jobs.get(system, id)).status).toBe("failed");
+  });
+
   it("a job whose worker died is requeued, and fails when attempts are spent", async () => {
     const longAgo = new Date(Date.now() - minutes(10));
     const { id } = await enqueue({
@@ -860,6 +872,37 @@ describe("the blocker register", () => {
     await db()
       .delete(projectBlockers)
       .where(eq(projectBlockers.id, created.id));
+  });
+
+  it("keeps numbering past BLK-999 (text order would repeat 1000)", async () => {
+    const base = {
+      title: "IT edge",
+      category: "decision" as const,
+      description: "d",
+      affected: "a",
+      missing: "m",
+      whyNeeded: "w",
+      canContinue: "c",
+      ownerAction: "o",
+    };
+    const input = { ...base, blocks: [] as string[] };
+    const [seed] = await db()
+      .insert(projectBlockers)
+      .values({ ...base, key: "BLK-999" })
+      .returning({ id: projectBlockers.id });
+    const made: string[] = [seed.id];
+    try {
+      const first = await blockers.create(admin.actor, input);
+      made.push(first.id);
+      expect(first.key).toBe("BLK-1000");
+      const second = await blockers.create(admin.actor, input);
+      made.push(second.id);
+      expect(second.key).toBe("BLK-1001");
+    } finally {
+      await db()
+        .delete(projectBlockers)
+        .where(inArray(projectBlockers.id, made));
+    }
   });
 });
 

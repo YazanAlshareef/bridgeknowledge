@@ -62,6 +62,18 @@ export type RuntimeSettings = typeof aiRuntimeSettings.$inferSelect;
 const CLAIM_LOCK_KEY = 71_040_461;
 
 /** The runtime itself, or an administrator (401 if anonymous, 403 otherwise). */
+/** A Postgres unique violation, which Drizzle wraps on the cause chain. */
+function isUniqueViolation(error: unknown): boolean {
+  for (
+    let current: unknown = error;
+    current && typeof current === "object";
+    current = (current as { cause?: unknown }).cause
+  ) {
+    if ((current as { code?: string }).code === "23505") return true;
+  }
+  return false;
+}
+
 function requireRuntimeControl(actor: Actor): void {
   if (actor.kind === "system") return;
   requireAgentAdmin(actor);
@@ -622,25 +634,37 @@ export class AgentJobService {
   async retry(actor: Actor, jobId: string): Promise<JobRow> {
     requireRuntimeControl(actor);
     assertUuid(jobId, "Job");
-    const rows = await db()
-      .update(aiAgentJobs)
-      .set({
-        status: "queued",
-        attempts: 0,
-        runAt: sql`now()`,
-        lastError: null,
-        cancelRequestedAt: null,
-        finishedAt: null,
-        executionId: null,
-        updatedAt: sql`now()`,
-      })
-      .where(
-        and(
-          eq(aiAgentJobs.id, jobId),
-          inArray(aiAgentJobs.status, ["failed", "cancelled"]),
-        ),
-      )
-      .returning();
+    let rows: JobRow[];
+    try {
+      rows = await db()
+        .update(aiAgentJobs)
+        .set({
+          status: "queued",
+          attempts: 0,
+          runAt: sql`now()`,
+          lastError: null,
+          cancelRequestedAt: null,
+          finishedAt: null,
+          executionId: null,
+          updatedAt: sql`now()`,
+        })
+        .where(
+          and(
+            eq(aiAgentJobs.id, jobId),
+            inArray(aiAgentJobs.status, ["failed", "cancelled"]),
+          ),
+        )
+        .returning();
+    } catch (error) {
+      // A schedule may already have queued a fresh job with the same key; only
+      // one active job per key is allowed (ai_agent_jobs_dedupe_active_uidx).
+      if (isUniqueViolation(error)) {
+        throw conflict(
+          "An active job with the same key already exists, so this one was not retried.",
+        );
+      }
+      throw error;
+    }
     if (rows[0]) return rows[0];
     await this.find(jobId);
     throw conflict("Only a failed or cancelled job can be retried.");

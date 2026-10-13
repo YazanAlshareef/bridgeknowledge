@@ -198,7 +198,11 @@ export class ProjectBlockerService {
       const [last] = await tx
         .select({ key: projectBlockers.key })
         .from(projectBlockers)
-        .orderBy(desc(projectBlockers.key))
+        // Longest key first, so BLK-1000 sorts above BLK-999 (text order would not).
+        .orderBy(
+          sql`length(${projectBlockers.key}) desc`,
+          desc(projectBlockers.key),
+        )
         .limit(1);
       const next = (last ? Number(last.key.slice(4)) : 0) + 1;
       const [row] = await tx

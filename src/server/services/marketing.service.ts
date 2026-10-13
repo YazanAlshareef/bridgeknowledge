@@ -360,7 +360,14 @@ export class MarketingService {
               }),
         })
         .where(
-          and(eq(marketingDrafts.id, id), eq(marketingDrafts.status, from)),
+          and(
+            eq(marketingDrafts.id, id),
+            eq(marketingDrafts.status, from),
+            // The copy check above ran on exactly this text. If an edit landed
+            // since, the check no longer covers what would be approved.
+            eq(marketingDrafts.title, current.title),
+            eq(marketingDrafts.body, current.body),
+          ),
         )
         .returning();
       if (!row) {
