@@ -14,9 +14,10 @@ work where it is claimed to.
 | Durable queue, worker tick, scheduled checks, findings, blocker register, model gateway, admin API               | `claude/agent-runtime`, PR #31 into the branch above         | Open. CI running                                          |
 | `/admin/runtime` and `/admin/blockers` pages, decision D-0046, this plan                                         | `claude/agent-control-room-ui`, PR #32 into the branch above | Open                                                      |
 | Price changes by proposal (`/admin/pricing`), decision D-0047, migration 0018                                    | `claude/pricing-data`, PR #33 into the branch above          | Open. Its Vercel preview failed (cause unread, see below) |
-| Student care tasks (`/admin/student-care`), decision D-0048, migration 0019                                      | `claude/student-care`, stacked on `claude/pricing-data`      | Local; not yet pushed                                     |
+| Student care tasks (`/admin/student-care`), decision D-0048, migration 0019                                      | `claude/student-care`, PR #34 into the branch above          | Open. CI never started: Actions gave its jobs no runner   |
+| Visa guidance (`/visa`, `/api/v1/visa/answer`), decision D-0049, no migration                                    | `claude/visa-guidance`, stacked on `claude/student-care`     | Local; not yet pushed                                     |
 
-`main` is `9892cba` and contains none of it. Merge order: #30, then #31, then #32, then #33, then the student care PR.
+`main` is `9892cba` and contains none of it. Merge order: #30, then #31, then #32, then #33, then #34, then the visa PR.
 
 **PR #33's Vercel preview failed** on `cf1abe8` while its preview on #32 passed.
 GitHub checks on #33 are all green. The build log is on vercel.com, which this
@@ -35,7 +36,7 @@ database exits 0 locally. Someone with Vercel access should read the log.
 | Complaints           | Intake, triage, staff reply; overdue check                                      | Yes                      | Yes    | Overdue check needs the worker                    | No       | No            |
 | Pricing and Database | Price changes by proposal, approval and a guarded apply; scheduled quality scan | Yes                      | Yes    | Scan needs the worker; proposals are human-driven | No       | No            |
 | Marketing            | Not built                                                                       | Registry row only        | No     | No                                                | No       | No            |
-| Visa Guidance        | Not built                                                                       | Registry row only        | No     | No                                                | No       | No            |
+| Visa Guidance        | Answers from verified, sourced `visa-` articles or says it has none; no model   | Yes                      | Yes    | Daily check needs the worker; answers are web     | No       | No            |
 | Student Care         | Care tasks for stalled or blocked journey steps, with draft wording; no sending | Yes                      | Yes    | Scan needs the worker; closing tasks is human     | No       | No            |
 
 Price changes need an administrator at every step and no agent can reach them
@@ -63,8 +64,9 @@ happened in the last 15 minutes; until then do not say "24/7".
 4. Student Care: the care-task scan is built (D-0048). Not built: onboarding
    milestones beyond the nine journey stages, travel arrangements, and any
    sending (needs an email provider, BLK-008).
-5. Visa Guidance: knowledge-base workflow with verified official sources only
-   (BLK-011); clear "general information, not legal advice" framing.
+5. Visa Guidance: built (D-0049) but empty. Staff must add and verify `visa-`
+   articles with an official source page in `/admin/knowledge` (BLK-011). Not
+   built: per-student checklists, appointments, document uploads.
 6. Marketing: campaign plans and drafts, kept apart from published content;
    approval before anything public.
 7. Header/footer links and sitemap entries for `/advisor`, `/support`,

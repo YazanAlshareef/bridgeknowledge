@@ -281,7 +281,18 @@ export class KnowledgeService {
    * Open to any actor because it returns nothing an administrator has not
    * chosen to publish.
    */
-  async search(question: string, limit = 3): Promise<KnowledgeMatch[]> {
+  async search(
+    question: string,
+    limit = 3,
+    options: {
+      /** Only articles whose key starts with this (a fixed constant, never input). */
+      keyPrefix?: string;
+      /** Only articles that cite an http(s) source page. */
+      requireSource?: boolean;
+      /** Show the Arabic title and text when the article has them. */
+      locale?: "en" | "ar";
+    } = {},
+  ): Promise<KnowledgeMatch[]> {
     const terms = searchTerms(question);
     if (terms.length === 0) return [];
     const rows = await db()
@@ -291,9 +302,16 @@ export class KnowledgeService {
         and(
           eq(knowledgeArticles.status, "verified"),
           eq(knowledgeArticles.audience, "public"),
+          options.keyPrefix
+            ? sql`${knowledgeArticles.key} like ${`${escapeLike(options.keyPrefix)}%`}`
+            : undefined,
+          options.requireSource
+            ? sql`${knowledgeArticles.sourceUrl} is not null`
+            : undefined,
         ),
       )
       .limit(500);
+    const arabic = options.locale === "ar";
     return rows
       .map((row) => ({ row, score: scoreArticle(terms, row) }))
       .filter((m) => m.score >= CONFIDENT_SCORE)
@@ -301,8 +319,8 @@ export class KnowledgeService {
       .slice(0, limit)
       .map(({ row, score }) => ({
         key: row.key,
-        title: row.titleEn,
-        excerpt: excerpt(row.bodyEn),
+        title: (arabic && row.titleAr) || row.titleEn,
+        excerpt: excerpt((arabic && row.bodyAr) || row.bodyEn),
         score,
         verifiedAt: row.verifiedAt!,
         sourceUrl: row.sourceUrl,

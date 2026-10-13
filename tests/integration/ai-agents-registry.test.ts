@@ -40,6 +40,7 @@ const BUILT_AGENTS = [
   "admissions",
   "pricing-data",
   "student-care",
+  "visa",
 ];
 
 beforeAll(async () => {
@@ -91,10 +92,15 @@ describe("the planned registry", () => {
   });
 
   it("refuses a task for a planned agent: there is no runtime to take it", async () => {
+    // Whichever agent still has no code. When the last one is built, this
+    // needs a fixture agent instead.
+    const stillPlanned = PLANNED_AI_AGENTS.find(
+      (p) => !BUILT_AGENTS.includes(p.key),
+    )!;
     const result = await expectAppError(
       () =>
         executions.createTask(runtime, {
-          agentKey: "visa",
+          agentKey: stillPlanned.key,
           description: "Should never be accepted",
         }),
       "conflict",

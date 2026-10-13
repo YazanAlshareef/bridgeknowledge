@@ -33,6 +33,7 @@ const BUILT = [
   "Admissions Agent",
   "Pricing and Database Agent",
   "Student Care Agent",
+  "Visa Agent",
 ];
 
 const PLANNED = [

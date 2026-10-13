@@ -8,9 +8,15 @@ import {
   aiModelUsage,
   complaints,
   courses,
+  knowledgeArticles,
   schools,
   supportCases,
 } from "@/server/db/schema";
+import {
+  VISA_KEY_PREFIX,
+  VISA_STALE_DAYS,
+  isVisaArticleStale,
+} from "@/server/domain/visa-guidance";
 import {
   publicEnv,
   securityLogKey,
@@ -427,6 +433,69 @@ export const scanCatalogueQuality: JobHandler = {
     const resolved = await findings.settle(actor, "catalogue-quality", active);
     return {
       summary: `${active.length} data-quality finding(s) open, ${resolved} cleared.`,
+    };
+  },
+};
+
+export const reviewVisaKnowledge: JobHandler = {
+  kind: "visa.review-knowledge",
+  agentKey: "visa",
+  description:
+    "Check that verified, sourced visa guidance exists and has been re-checked lately.",
+  async run({ actor, now, signal }: JobContext): Promise<JobResult> {
+    stop(signal);
+    // Reads articles and raises findings. It edits no article and answers no one.
+    const rows = await db()
+      .select({
+        key: knowledgeArticles.key,
+        verifiedAt: knowledgeArticles.verifiedAt,
+      })
+      .from(knowledgeArticles)
+      .where(
+        and(
+          eq(knowledgeArticles.status, "verified"),
+          eq(knowledgeArticles.audience, "public"),
+          sql`${knowledgeArticles.key} like ${`${VISA_KEY_PREFIX}%`}`,
+          sql`${knowledgeArticles.sourceUrl} is not null`,
+        ),
+      )
+      .limit(500);
+    const active: string[] = [];
+    if (rows.length === 0) {
+      active.push("visa:no-guidance");
+      await findings.raise(actor, {
+        agentKey: "visa",
+        kind: "visa-knowledge",
+        severity: "medium",
+        title: "No verified visa guidance exists yet",
+        detail:
+          "The Visa agent will tell every visitor it has no verified source. In /admin/knowledge, add public articles whose key starts with visa-, each citing an official source page, and verify them.",
+        dedupeKey: "visa:no-guidance",
+        evidence: { articles: 0 },
+      });
+    }
+    const stale = rows.filter(
+      (r) => r.verifiedAt && isVisaArticleStale(r.verifiedAt, now),
+    );
+    if (stale.length > 0) {
+      active.push("visa:stale");
+      await findings.raise(actor, {
+        agentKey: "visa",
+        kind: "visa-knowledge",
+        severity: "medium",
+        title: `${stale.length} visa article(s) were last verified over ${VISA_STALE_DAYS} days ago`,
+        detail:
+          "Visa rules change. Check each against its official source page, edit if needed, and verify it again.",
+        dedupeKey: "visa:stale",
+        evidence: {
+          count: stale.length,
+          keys: stale.slice(0, 20).map((r) => r.key),
+        },
+      });
+    }
+    const resolved = await findings.settle(actor, "visa-knowledge", active);
+    return {
+      summary: `${rows.length} verified visa article(s), ${stale.length} stale, ${resolved} finding(s) cleared.`,
     };
   },
 };

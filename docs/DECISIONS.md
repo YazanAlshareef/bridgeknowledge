@@ -8,6 +8,58 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0049 — Visa Guidance: sourced general information, or an honest "we have none"
+
+**Status:** Accepted. Extends D-0038 (knowledge base) and the Visa agent of D-0036.
+**Date:** 2026-10-13
+
+### Decision
+
+1. **It answers only from the knowledge base**, and only from articles that are
+   `verified`, `public`, have a key starting `visa-`, and cite an http(s) source
+   page. A person verifies (D-0038); the agent can never verify. No model is
+   called and nothing is answered from memory.
+2. **No matching source is an answer.** The outcome is `no_source`: the page says
+   it has no checked source, will not guess, and points the visitor to the
+   official authority.
+3. **Some questions go to a person with no article shown:** a refusal or
+   enforcement matter (refused, rejected, appeal, overstay, deportation) or a
+   request for legal advice, in English or Arabic. A general page can mislead
+   someone whose case is already specific.
+4. **Every answer carries the notice** that this is general information, not
+   legal or immigration advice, that Bridge Knowledge is not a government
+   authority, and that the official source governs. The notice is produced by the
+   server, in the asked language, for all four outcomes.
+5. **Nothing personal is kept.** The execution records the question's length and
+   which flags fired, not its words.
+6. **A daily check** (`visa.review-knowledge`) raises a finding when no
+   verified, sourced visa article exists, and another when any was last verified
+   more than 180 days ago. It edits no article.
+7. **Reachable without the website:** `POST /api/v1/visa/answer` (rate limited
+   like support); the `/visa` page is a client of it.
+
+### Reason
+
+The brief asks for verified official sources only, no legal-advice claims, and no
+invented sources (BLK-011). Visa rules change and a wrong answer costs a family
+a season, so an empty answer with a named official authority is better than a
+fluent guess.
+
+### Consequences
+
+- **Today it answers nothing**: no `visa-` articles exist (BLK-011), so every
+  ordinary question gets `no_source`, and the daily check will say so. That is the
+  correct state until staff add and verify sourced articles in `/admin/knowledge`.
+- Matching is the knowledge base's word scoring (D-0038). It is explainable and
+  weak: a paraphrase can miss.
+- The review patterns are keyword lists, not understanding. They err towards
+  handing a question to a person; a misworded refusal could still get an article.
+- Document checklists per student, appointments and uploads (the registry's
+  `data.upload_sensitive` tool) are not built; sensitive documents are out of scope.
+- The Arabic wording has had no native read (BLK-013).
+
+---
+
 ## D-0048 — Student Care: a scan that opens care tasks, and people who do the caring
 
 **Status:** Accepted. Extends D-0046 and the Student Care agent of D-0036.

@@ -13,6 +13,7 @@ import {
   reviewJourneys,
   reviewOverdueComplaints,
   reviewStaleSupportCases,
+  reviewVisaKnowledge,
   scanCatalogueQuality,
 } from "./handlers";
 import type { JobHandler } from "./types";
@@ -33,6 +34,7 @@ export const JOB_HANDLERS: readonly JobHandler[] = [
   reviewStaleSupportCases,
   scanCatalogueQuality,
   reviewJourneys,
+  reviewVisaKnowledge,
 ];
 
 const MINUTE = 60;
@@ -91,6 +93,15 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDefinition[] = [
     description:
       "Open a care task when a journey step has stalled or stayed blocked.",
     intervalSeconds: 2 * HOUR,
+    timeoutSeconds: 45,
+  },
+  {
+    key: "visa.review-knowledge",
+    agentKey: "visa",
+    kind: "visa.review-knowledge",
+    description:
+      "Check that verified, sourced visa guidance exists and has been re-checked lately.",
+    intervalSeconds: 24 * HOUR,
     timeoutSeconds: 45,
   },
   {
