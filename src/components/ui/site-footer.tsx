@@ -77,6 +77,20 @@ export function SiteFooter({
                 </Link>
               )}
             </FooterColumn>
+            <FooterColumn title={copy.footerHelp}>
+              <Link href="/support" className={LINK}>
+                {copy.helpSupport}
+              </Link>
+              <Link href="/visa" className={LINK}>
+                {copy.helpVisa}
+              </Link>
+              <Link href="/advisor" className={LINK}>
+                {copy.helpAdvisor}
+              </Link>
+              <Link href="/complaints" className={LINK}>
+                {copy.helpComplaint}
+              </Link>
+            </FooterColumn>
             <FooterColumn title={copy.footerAccount}>
               {account ? (
                 <>

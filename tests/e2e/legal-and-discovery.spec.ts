@@ -210,8 +210,13 @@ test.describe("crawlers, previews and headers", () => {
     const body = await response.text();
     expect(body).toContain("/how-it-works");
     expect(body).toContain("/privacy");
+    for (const path of ["/support", "/visa", "/advisor"]) {
+      expect(body, path).toMatch(new RegExp(`${path}</loc>`));
+    }
     expect(body).toMatch(/\/schools\/[a-z0-9-]+</);
     expect(body).not.toContain("/dashboard");
+    // Pages that send a visitor to sign in are not advertised.
+    expect(body).not.toContain("/complaints");
   });
 
   test("signed-in pages ask not to be indexed", async ({ page }) => {

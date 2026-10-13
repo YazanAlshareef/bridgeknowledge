@@ -37,6 +37,12 @@ export interface SiteCopy {
   savedAria: (count: number) => string;
   /** Column headings in the footer. */
   footerDiscover: string;
+  /** Footer "Help" column: where a visitor asks, as opposed to browses. */
+  footerHelp: string;
+  helpSupport: string;
+  helpVisa: string;
+  helpAdvisor: string;
+  helpComplaint: string;
   savedSchools: string;
   footerAccount: string;
   footerLanguage: string;
@@ -83,6 +89,11 @@ export const SITE_COPY = {
     savedAria: (count) =>
       count > 0 ? `Saved schools, ${count}` : "Saved schools",
     footerDiscover: "Discover",
+    footerHelp: "Help",
+    helpSupport: "Help and support",
+    helpVisa: "Visa guidance",
+    helpAdvisor: "Find a school with the advisor",
+    helpComplaint: "Make a complaint",
     savedSchools: "Saved schools",
     footerAccount: "Account",
     footerLanguage: "Language",
@@ -129,6 +140,11 @@ export const SITE_COPY = {
     savedAria: (count) =>
       count > 0 ? `المعاهد المحفوظة، ${count}` : "المعاهد المحفوظة",
     footerDiscover: "استكشف",
+    footerHelp: "المساعدة",
+    helpSupport: "المساعدة والدعم",
+    helpVisa: "إرشادات التأشيرة",
+    helpAdvisor: "دوّر على معهد مع المستشار",
+    helpComplaint: "تقديم شكوى",
     savedSchools: "المعاهد المحفوظة",
     footerAccount: "الحساب",
     footerLanguage: "اللغة",
