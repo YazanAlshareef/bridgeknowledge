@@ -22,14 +22,17 @@ import {
 const PASSWORD = "a long enough password";
 const stamp = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-// These two have real code (D-0037, D-0038) and attach themselves the first
-// time a visitor uses them, so whether they are still planned depends on what
-// ran before. The other six have no code and must say so.
+// These have real code (D-0037, D-0038, D-0046, D-0048) and attach themselves
+// the first time a visitor uses them or the worker runs their scheduled check
+// (the runtime spec calls the real tick), so whether they are still planned
+// depends on what ran before. The others have no code and must say so.
 const BUILT = [
   "Sales Advisor Agent",
   "Omnichannel Support Agent",
   "Complaints Resolution Agent",
   "Admissions Agent",
+  "Pricing and Database Agent",
+  "Student Care Agent",
 ];
 
 const PLANNED = [
