@@ -16,10 +16,20 @@ export const isVisaArticleKey = (key: string): boolean =>
 /** An article not re-checked in this many days is shown to staff as stale. */
 export const VISA_STALE_DAYS = 180;
 
+/** Shown with an answer that carries a source page ("linked below" is true). */
 export const VISA_NOTICE = {
   en: "General information only, not legal or immigration advice. Bridge Knowledge is not a government authority and does not decide visas. Rules change: always confirm with the official source linked below.",
-  ar: "معلومات عامة فقط وليست استشارة قانونية أو هجرية. بريدج نوليدج ليست جهة حكومية ولا تبتّ في التأشيرات. القواعد تتغير: تأكد دائمًا من المصدر الرسمي المرفق أدناه.",
+  ar: "معلومات عامة فقط وليست استشارة قانونية أو هجرية. بريدج نولدج ليست جهة حكومية ولا تبتّ في التأشيرات. القواعد تتغير: تأكد دائمًا من المصدر الرسمي المرفق أدناه.",
 } as const;
+
+/** Shown when no source is displayed, so it must not point at one. */
+export const VISA_NOTICE_NO_SOURCE = {
+  en: "General information only, not legal or immigration advice. Bridge Knowledge is not a government authority and does not decide visas. Rules change: always confirm with the official government source.",
+  ar: "معلومات عامة فقط وليست استشارة قانونية أو هجرية. بريدج نولدج ليست جهة حكومية ولا تبتّ في التأشيرات. القواعد تتغير: تأكد دائمًا من المصدر الحكومي الرسمي.",
+} as const;
+
+export const visaNotice = (locale: "en" | "ar", hasSources: boolean): string =>
+  hasSources ? VISA_NOTICE[locale] : VISA_NOTICE_NO_SOURCE[locale];
 
 export type VisaReviewReason = "refusal_or_enforcement" | "legal_advice";
 

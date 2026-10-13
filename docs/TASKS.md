@@ -850,6 +850,63 @@ findings; each was checked against the code before acting.
 Caveat: the reviewer made no HTTP calls and reproduced no race. The fixes above
 have their own tests, run against a real Postgres.
 
+### Arabic, RTL and accessibility (`rtl-a11y-reviewer`, real browser)
+
+Eighteen findings on `/visa`, `/admin/marketing`, `/admin/student-care`,
+`/admin/pricing`, `/admin/runtime` and `/admin/blockers`, English and Arabic,
+phone and desktop. Each was checked against the code before acting. The
+numbers are the reviewer's.
+
+**Fixed in this branch**
+
+- **#1 (high): the marketing copy check let the claims it advertises blocking
+  through.** "Visa approved in 14 days", Arabic visa promises ("نحصل لك على
+  التأشيرة"), Arabic verification claims, pressure and social proof all passed.
+  The rules are widened for English and Arabic, and Arabic text is folded
+  (diacritics, hamza, alif-maqsura) before matching. The reviewer's examples are
+  unit tests. **The check is still keyword matching** and a rewording passes;
+  the page now says so and tells staff to read every draft.
+- **#5, #11: Arabic copy.** The generated announcement now counts courses with
+  correct Arabic grammar (`arabicCount`), spells the brand "بريدج نولدج" as the
+  site does (it had "نوليدج" in three places), and says "المعهد" for a school.
+- **#10: the visa notice said "linked below" when no source was shown.** An
+  answer without a source now carries a notice that does not point at one.
+- **#9: `parseMajorToMinor` read the decimal comma in "1250,50" as 125,050**
+  (a 100x error). A comma is now accepted only as a thousands separator.
+- **#2: the stat strip's dividers** used a reversed divider in RTL that
+  Tailwind v4's logical borders do not need, and no divider colour.
+- **#3: the blockers page** mixed English data into Arabic text with no
+  isolation; the data is now wrapped in `<bdi>` and the list joins with "،".
+- **#4: marketing drafts** are shown with their own `lang` and `dir`, not the
+  page's.
+- **#6, #8: confirmations vanished.** After a care task, price proposal or draft
+  reached a final state its buttons (and the message) were removed. They now
+  keep a persistent status message and focus moves to it; opening the draft
+  editor focuses its title. On the care page's "Open" filter the card still
+  leaves the list on refresh, because it no longer matches the filter.
+- **#7: "You have not sent any requests"** stayed after a request was sent;
+  the page refreshes.
+- **#12, #13, #15 (the cheap parts):** the visa "Ask our team" link has a 44 px
+  target, the visa answer region no longer has `aria-live` on a wrapper that is
+  also focused, and free-text fields use `dir="auto"`.
+
+**Not fixed, on purpose or not yet**
+
+- **#14**: several "View this school" links share one accessible name. Needs a
+  per-school label in the catalogue cards, outside this change.
+- **#16**: "pause all" has no confirmation. Not changed: pausing is reversible
+  and stops work rather than starting it, but a confirmation is a reasonable
+  ask for an owner to decide.
+- **#17**: the agents page refreshes itself with no way to pause it.
+- **#18**: the admin tab row wraps at some widths.
+- **Arabic register and native read.** The Arabic is not read by a native
+  speaker (BLK-013). Wording consistency between pages is unreviewed.
+
+**Caveats.** The reviewer used screenshots and scripts, not a screen reader, and
+tested Chromium only (no Firefox or Safari). Its probing left rows in the local
+test database `bk_care_test` (probe drafts, one price proposal, support cases,
+two accounts); nothing was run against production.
+
 ## Platform
 
 - [ ] Staging environment

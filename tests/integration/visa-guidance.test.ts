@@ -8,7 +8,10 @@ import {
   aiAgentFindings,
   knowledgeArticles,
 } from "@/server/db/schema";
-import { VISA_NOTICE } from "@/server/domain/visa-guidance";
+import {
+  VISA_NOTICE,
+  VISA_NOTICE_NO_SOURCE,
+} from "@/server/domain/visa-guidance";
 import { reviewVisaKnowledge } from "@/server/jobs/handlers";
 import type { JobContext } from "@/server/jobs/types";
 import { KnowledgeService } from "@/server/services/knowledge.service";
@@ -150,7 +153,8 @@ describe("answering", () => {
     });
     expect(r.outcome).toBe("no_source");
     expect(r.articles).toEqual([]);
-    expect(r.notice).toBe(VISA_NOTICE.en);
+    expect(r.notice).toBe(VISA_NOTICE_NO_SOURCE.en);
+    expect(r.notice).not.toMatch(/linked below/i);
   });
 
   it("never returns an article without the visa- key, a source page, verification or a public audience", async () => {
@@ -175,7 +179,7 @@ describe("answering", () => {
       expect(r.outcome, question).toBe("needs_person");
       expect(r.articles, question).toEqual([]);
       expect(r.reasons.length, question).toBeGreaterThan(0);
-      expect(r.notice).toBe(VISA_NOTICE.en);
+      expect(r.notice).toBe(VISA_NOTICE_NO_SOURCE.en);
     }
   });
 });

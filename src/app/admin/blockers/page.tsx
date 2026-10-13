@@ -159,9 +159,11 @@ export default async function BlockersAdminPage({
                         <Time value={b.resolvedAt} format={format} />
                       )}
                     </div>
-                    <h2 className="mt-2 text-base font-semibold">{b.title}</h2>
+                    <h2 className="mt-2 text-base font-semibold">
+                      <bdi>{b.title}</bdi>
+                    </h2>
                     <p className="mt-2 text-sm leading-relaxed">
-                      {b.description}
+                      <bdi>{b.description}</bdi>
                     </p>
                     <dl className="mt-3 grid gap-3 text-sm">
                       {(
@@ -178,7 +180,9 @@ export default async function BlockersAdminPage({
                           value && (
                             <div key={term}>
                               <dt className="text-ink-muted">{term}</dt>
-                              <dd className="mt-0.5">{value}</dd>
+                              <dd className="mt-0.5">
+                                <bdi>{value}</bdi>
+                              </dd>
                             </div>
                           ),
                       )}
@@ -189,7 +193,7 @@ export default async function BlockersAdminPage({
                             ? "–"
                             : b.blocks
                                 .map((x) => copy.block[x] ?? x)
-                                .join(", ")}
+                                .join(locale === "ar" ? "، " : ", ")}
                         </dd>
                       </div>
                       <div>

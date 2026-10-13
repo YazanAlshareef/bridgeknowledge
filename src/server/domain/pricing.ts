@@ -118,7 +118,13 @@ export function parseMajorToMinor(
   currency: string,
 ): number | null {
   const exponent = minorUnitExponent(currency);
-  const cleaned = input.trim().replace(/[,\s]/g, "");
+  const spaced = input.trim().replace(/\s/g, "");
+  // A comma is only a thousands separator ("1,250.50"). "1250,50" is a decimal
+  // comma, and dropping it would read as 125,050: refuse rather than guess.
+  if (spaced.includes(",") && !/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(spaced)) {
+    return null;
+  }
+  const cleaned = spaced.replace(/,/g, "");
   const pattern =
     exponent === 0 ? /^\d+$/ : new RegExp(`^\\d+(\\.\\d{1,${exponent}})?$`);
   if (!pattern.test(cleaned)) return null;

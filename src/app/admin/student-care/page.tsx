@@ -146,13 +146,12 @@ export default async function StudentCareAdminPage({
                         {copy.note}: <bdi>{task.closedNote}</bdi>
                       </p>
                     )}
-                    {st === "open" && (
-                      <CareTaskActions
-                        id={task.id}
-                        label={`${stage} ${task.applicationReference}`}
-                        locale={locale}
-                      />
-                    )}
+                    <CareTaskActions
+                      id={task.id}
+                      label={`${stage} ${task.applicationReference}`}
+                      open={st === "open"}
+                      locale={locale}
+                    />
                   </Card>
                 );
               })}

@@ -139,6 +139,7 @@ export function MarketingForms({
             <Input
               label={copy.titleField}
               name="title"
+              dir="auto"
               maxLength={MARKETING_LIMITS.title}
               required
             />
@@ -147,6 +148,7 @@ export function MarketingForms({
             <Textarea
               label={copy.bodyField}
               name="body"
+              dir="auto"
               rows={4}
               maxLength={MARKETING_LIMITS.body}
               hint={copy.bodyHint}

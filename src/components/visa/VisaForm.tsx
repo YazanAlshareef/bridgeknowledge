@@ -87,6 +87,7 @@ export function VisaForm({ locale }: { locale: Locale }) {
           label={copy.form.question}
           hint={copy.form.questionHint}
           name="question"
+          dir="auto"
           rows={4}
           maxLength={1000}
           error={tooShort ? copy.form.tooShort : undefined}
@@ -97,7 +98,7 @@ export function VisaForm({ locale }: { locale: Locale }) {
           </Button>
         </div>
       </form>
-      <div ref={ref} tabIndex={-1} className="outline-none" aria-live="polite">
+      <div ref={ref} tabIndex={-1} className="outline-none">
         {failure && (
           <ErrorState
             className="mt-8"
@@ -128,7 +129,7 @@ export function VisaForm({ locale }: { locale: Locale }) {
                 <p className="mt-3 text-sm">
                   <Link
                     href="/support"
-                    className="text-accent underline underline-offset-4"
+                    className="text-accent inline-flex min-h-11 items-center underline underline-offset-4"
                   >
                     {a.supportLink}
                   </Link>

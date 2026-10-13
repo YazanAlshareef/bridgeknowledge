@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { postJson } from "@/components/admin/agents/post-json";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,21 @@ export function DraftActions({
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<Action | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // The pressed button can vanish (a final state, or the edit form closing):
+  // move focus to the result so it is not lost.
+  useEffect(() => {
+    if (message) statusRef.current?.focus();
+  }, [message]);
+  // Opening the editor moves focus into it.
+  useEffect(() => {
+    if (editing) {
+      (
+        formRef.current?.elements.namedItem("title") as HTMLElement | null
+      )?.focus();
+    }
+  }, [editing]);
 
   async function run(action: Action, extra: Record<string, unknown> = {}) {
     if (pending) return;
@@ -68,11 +83,20 @@ export function DraftActions({
     router.refresh();
   }
 
-  if (status === "published" || status === "rejected") return null;
+  const statusLine = (
+    <p role="status" tabIndex={-1} ref={statusRef} className="text-sm">
+      {message}
+    </p>
+  );
+
+  if (status === "published" || status === "rejected") {
+    return <div className="mt-3">{statusLine}</div>;
+  }
 
   if (editing) {
     return (
       <form
+        ref={formRef}
         className="mt-3 grid gap-3"
         onSubmit={(e) => {
           e.preventDefault();
@@ -88,6 +112,7 @@ export function DraftActions({
           name="title"
           defaultValue={title}
           maxLength={MARKETING_LIMITS.title}
+          dir="auto"
           required
         />
         <Textarea
@@ -96,6 +121,7 @@ export function DraftActions({
           rows={5}
           defaultValue={body}
           maxLength={MARKETING_LIMITS.body}
+          dir="auto"
           required
         />
         <div className="flex flex-wrap items-center gap-2">
@@ -116,10 +142,8 @@ export function DraftActions({
           >
             {copy.cancel}
           </Button>
-          <span role="status" className="text-sm">
-            {message}
-          </span>
         </div>
+        {statusLine}
       </form>
     );
   }
@@ -182,10 +206,8 @@ export function DraftActions({
         >
           {copy.reject}
         </Button>
-        <span role="status" className="text-sm">
-          {message}
-        </span>
       </div>
+      <div className="mt-2">{statusLine}</div>
     </div>
   );
 }

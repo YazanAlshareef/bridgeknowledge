@@ -121,11 +121,20 @@ export default async function MarketingAdminPage({
                       {copy.created}{" "}
                       <Time value={d.createdAt} format={format} />
                     </p>
-                    <h3 className="mt-2 text-base font-semibold">
-                      <bdi>{d.title}</bdi>
+                    {/* The draft is in ITS language, not the page's. */}
+                    <h3
+                      lang={d.locale}
+                      dir={d.locale === "ar" ? "rtl" : "ltr"}
+                      className="mt-2 text-base font-semibold"
+                    >
+                      {d.title}
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed break-words whitespace-pre-line">
-                      <bdi>{d.body}</bdi>
+                    <p
+                      lang={d.locale}
+                      dir={d.locale === "ar" ? "rtl" : "ltr"}
+                      className="mt-1 text-sm leading-relaxed break-words whitespace-pre-line"
+                    >
+                      {d.body}
                     </p>
                     {d.violations.length > 0 && (
                       <div className="mt-3 text-sm">

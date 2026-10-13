@@ -109,6 +109,14 @@ describe("parseMajorToMinor", () => {
     expect(parseMajorToMinor("19.99", "EUR")).toBe(1_999);
   });
 
+  it("refuses a decimal comma instead of reading it as thousands", () => {
+    for (const bad of ["1250,50", "12,5", "1,25", "1,2500", ",500", "1,,000"]) {
+      expect(parseMajorToMinor(bad, "EUR"), bad).toBeNull();
+    }
+    expect(parseMajorToMinor("1,250", "EUR")).toBe(125_000);
+    expect(parseMajorToMinor("12,345,678.9", "EUR")).toBe(1_234_567_890);
+  });
+
   it("refuses anything that is not a plain amount", () => {
     for (const bad of [
       "",

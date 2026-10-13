@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { postJson } from "@/components/admin/agents/post-json";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,12 @@ export function ProposalActions({
     text: string;
     failed: boolean;
   } | null>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  // The pressed button disappears when the proposal reaches a final state:
+  // move focus to the result so it is not lost.
+  useEffect(() => {
+    if (message) statusRef.current?.focus();
+  }, [message]);
 
   async function run(action: Action) {
     if (pending) return;
@@ -76,7 +82,14 @@ export function ProposalActions({
     router.refresh();
   }
 
-  if (status !== "proposed" && status !== "approved") return null;
+  const statusLine = (
+    <p role="status" tabIndex={-1} ref={statusRef} className="text-sm">
+      {message?.text}
+    </p>
+  );
+  if (status !== "proposed" && status !== "approved") {
+    return <div className="mt-3">{statusLine}</div>;
+  }
 
   return (
     <div className="mt-3">
@@ -139,10 +152,8 @@ export function ProposalActions({
         >
           {copy.withdraw}
         </Button>
-        <span role="status" className="text-sm">
-          {message?.text}
-        </span>
       </div>
+      <div className="mt-2">{statusLine}</div>
     </div>
   );
 }

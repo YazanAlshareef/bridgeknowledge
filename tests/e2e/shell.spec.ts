@@ -454,7 +454,11 @@ test.describe("footer", () => {
     // A keyboard press first, so the focus that follows is a keyboard focus
     // and `:focus-visible` applies.
     await page.keyboard.press("Tab");
-    const link = footer.getByRole("link", { name: "Find a school" });
+    // Exact: the footer's Help column also has "Find a school with the advisor".
+    const link = footer.getByRole("link", {
+      name: "Find a school",
+      exact: true,
+    });
     await link.focus();
     // The light band ring (#8FA0FF), not cobalt, read at once: the link
     // transitions colour and background only, so the ring does not fade in.

@@ -1,10 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ADMIN_SUPPORT_COPY } from "@/components/admin/support/admin-support-copy";
 import { SUPPORT_COPY } from "@/components/support/support-copy";
 import { SupportAnswerView } from "@/components/support/SupportAnswerView";
 import type { SupportAnswer } from "@/server/services/support-agent.service";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: () => {}, refresh: () => {} }),
+}));
 
 const base: SupportAnswer = {
   executionId: "e1",

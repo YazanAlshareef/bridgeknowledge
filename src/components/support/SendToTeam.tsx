@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ export function SendToTeam({
   locale: Locale;
 }) {
   const copy = SUPPORT_COPY[locale].team;
+  const router = useRouter();
   const [state, setState] = useState<
     | { kind: "idle" }
     | { kind: "sending" }
@@ -69,6 +71,8 @@ export function SendToTeam({
       }
       const body = (await response.json()) as { data: { reference: string } };
       setState({ kind: "sent", reference: body.data.reference });
+      // The page lists the visitor's requests; without this it still says none.
+      router.refresh();
     } catch {
       setState({ kind: "error", text: copy.failed });
     }

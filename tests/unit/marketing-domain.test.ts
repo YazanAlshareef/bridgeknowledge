@@ -28,6 +28,23 @@ describe("checkCopy", () => {
     ["guarantee", "نضمن لك القبول"],
     ["guarantee", "هذه الدورة مضمونة"],
     ["superlative", "الأفضل في لندن"],
+    // Phrasings the first version let through (RTL/a11y review, 2026-10-13).
+    ["visa_promise", "Visa approved in 14 days"],
+    ["visa_promise", "Visa in 14 days, guaranteed by us"],
+    ["visa_promise", "We arrange your student visa"],
+    ["visa_promise", "نحصل لك على التأشيرة"],
+    ["visa_promise", "احصل على تأشيرتك معنا في 14 يوم"],
+    ["visa_promise", "التأشيرة مضمونة"],
+    ["verification_claim", "معهد موثّق ومعتمد من بريدج نولدج"],
+    ["verification_claim", "شريك رسمي"],
+    ["pressure", "سجّل الآن، آخر فرصة!"],
+    ["pressure", "المقاعد محدودة"],
+    ["pressure", "Act now"],
+    ["social_proof", "أكثر من 10,000 طالب يثقون بنا"],
+    ["social_proof", "تقييم 5 نجوم"],
+    ["social_proof", "أكثر من ١٠٬٠٠٠ طالب"],
+    ["superlative", "الأفضل"],
+    ["superlative", "الأرخص"],
   ];
   it.each(broken)("flags %s in %j", (rule, text) => {
     expect(checkCopy(text).map((v) => v.rule)).toContain(rule);
@@ -85,6 +102,18 @@ describe("announceSchool", () => {
     const { body } = announceSchool({ ...facts, accreditations: [] }, "en");
     expect(body).not.toContain("Accreditations");
     expect(body).not.toMatch(/[$€£]|\bfrom \d/);
+  });
+
+  it("counts courses in correct Arabic and uses the site's brand spelling", () => {
+    const at = (n: number) =>
+      announceSchool({ ...facts, publishedCourses: n }, "ar").body;
+    expect(at(1)).toContain("دورة واحدة");
+    expect(at(2)).toContain("دورتان");
+    expect(at(4)).toContain("4 دورات");
+    expect(at(11)).toContain("11 دورة");
+    expect(at(4)).toContain("بريدج نولدج");
+    expect(at(4)).not.toContain("نوليدج");
+    expect(at(4)).toContain("المعهد");
   });
 
   it("says 1 course in the singular", () => {

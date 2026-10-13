@@ -6,6 +6,8 @@
  * here sends, posts or schedules anything.
  */
 
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
+
 export const MARKETING_CHANNELS = ["website", "email", "social"] as const;
 export type MarketingChannel = (typeof MARKETING_CHANNELS)[number];
 
@@ -53,51 +55,87 @@ export interface CopyViolation {
  * The product's compliance rules for marketing copy (docs/SECURITY.md, the
  * design standard): no guarantees, no visa promises, no invented social proof,
  * no claim of platform verification or authority, no superlatives, no pressure.
- * Keyword patterns: they err towards blocking, and a person can reword.
+ *
+ * These are keyword patterns, not understanding. They catch the common phrasings
+ * in English and Arabic and err towards blocking, but a determined rewording
+ * passes. A person must still read every draft before approving it.
  * Approval is refused while any rule matches.
  */
+// Patterns below are written against `foldArabic` output: no hamza, no diacritics.
+const AR_VISA = "(?:ال)?تاشير(?:ة|تك)";
+const AR_NUM = "[\\d,٠-٩٬]+";
+const AR_PERIOD = "(?:يوم|ايام|اسبوع|اسابيع|شهر|اشهر)";
+
 const RULES: { rule: string; label: string; pattern: RegExp }[] = [
   {
     rule: "guarantee",
     label: "Promises or guarantees an outcome",
-    pattern: /guarante|100\s?%|risk[- ]free|no risk|نضمن|يضمن|أضمن|ضمان|مضمون/i,
+    pattern: /guarante|100\s?%|risk[- ]free|no risk|نضمن|يضمن|اضمن|ضمان|مضمون/i,
   },
   {
     rule: "visa_promise",
     label: "Promises or sells a visa outcome",
-    pattern:
-      /(get|secure|guarantee|obtain)\w*\s+(your\s+)?(student\s+)?visa|visa\s+(approval|guaranteed)|تأشيرة مضمونة/i,
+    pattern: new RegExp(
+      [
+        "(get|secure|guarantee|obtain|arrange|win)\\w*\\s+(your\\s+)?(student\\s+)?visa",
+        "visa[\\s-]+(approv\\w*|guarantee\\w*)",
+        "visa\\s+in\\s+\\d+\\s+(days?|weeks?|months?)",
+        `${AR_VISA}\\s+مضمونة`,
+        `(نحصل|نستخرج|نخلص|نؤمن|احصل|استخرج)\\s+(لك\\s+)?(علي\\s+)?${AR_VISA}`,
+        `${AR_VISA}\\s+معنا`,
+        `${AR_VISA}\\s+(?:\\S+\\s+){0,3}?في\\s+${AR_NUM}\\s+${AR_PERIOD}`,
+      ].join("|"),
+      "i",
+    ),
   },
   {
     rule: "social_proof",
     label: "Counts, ratings or testimonials the platform cannot prove",
-    pattern:
-      /\b\d[\d,]*\+?\s+(happy\s+|satisfied\s+)?(students|families|parents)\b|trusted by|five[- ]star|\b5[- ]star|\b\d(\.\d)?\s*\/\s*5\b|testimonial|\brated\b/i,
+    pattern: new RegExp(
+      [
+        "\\b\\d[\\d,]*\\+?\\s+(happy\\s+|satisfied\\s+)?(students|families|parents)\\b",
+        "trusted by|five[- ]star|\\b5[- ]star|\\b\\d(\\.\\d)?\\s*\\/\\s*5\\b|testimonial|\\brated\\b",
+        `${AR_NUM}\\+?\\s+(?:طالب|طلاب|طالبة|اسرة|عائلة|اولياء)`,
+        "(?:\\d|٥)\\s+نجوم|نجوم\\s+(?:\\d|٥)|تقييم|شهادات\\s+(?:الطلاب|العملاء)|يثق\\s+بنا",
+      ].join("|"),
+      "i",
+    ),
   },
   {
     rule: "verification_claim",
     label:
       "Claims verification, accreditation or partnership by Bridge Knowledge",
     pattern:
-      /verified by (us|bridge)|platform[- ]verified|officially\s+(approved|accredited|recognised|recognized)|official partner|accredited and verified|معتمد رسميا/i,
+      /verified by (us|bridge)|platform[- ]verified|officially\s+(approved|accredited|recognised|recognized)|official partner|accredited and verified|معتمد رسميا|معتمد من بريدج|موثق|شريك رسمي/i,
   },
   {
     rule: "superlative",
     label: "Uses a superlative that cannot be proved",
     pattern:
-      /\b(best|#1|number one|top[- ]rated|leading|cheapest)\b|الأفضل|الأرخص/i,
+      /\b(best|#1|number one|top[- ]rated|leading|cheapest)\b|الافضل|الارخص|رقم 1|رقم واحد/i,
   },
   {
     rule: "pressure",
     label: "Uses pressure or false urgency",
     pattern:
-      /last chance|limited spots|only \d+ (spots|places) left|hurry|بسرعة قبل/i,
+      /last chance|limited spots|only \d+ (spots|places) left|hurry|act now|book now|بسرعة قبل|اخر فرصة|سجل الان|الاماكن محدودة|المقاعد محدودة|عرض محدود/i,
   },
 ];
 
+/**
+ * Fold what Arabic writers vary without changing the word: diacritics, the
+ * tatweel, hamza and alif-maqsura/ta-marbuta forms, so one pattern covers them.
+ */
+const foldArabic = (text: string): string =>
+  text
+    .normalize("NFKC")
+    .replace(/[ً-ٟـ]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي");
+
 /** Every rule the copy breaks. Empty means it may be approved. */
 export function checkCopy(...texts: string[]): CopyViolation[] {
-  const text = texts.join("\n");
+  const text = foldArabic(texts.join("\n"));
   return RULES.filter(({ pattern }) => pattern.test(text)).map(
     ({ rule, label }) => ({ rule, label }),
   );
@@ -126,9 +164,9 @@ export function announceSchool(
     return {
       title: `${facts.name} في ${facts.city}`.slice(0, MARKETING_LIMITS.title),
       body: [
-        `${facts.name} في ${facts.city}، ${facts.country}، لديها ${facts.publishedCourses} دورة مدرجة على بريدج نوليدج.`,
+        `${facts.name} في ${facts.city}، ${facts.country}: ${arabicCount(facts.publishedCourses, ARABIC_NOUNS.course)} مدرجة على بريدج نولدج.`,
         accreditations
-          ? `الاعتمادات التي أوردتها المدرسة: ${accreditations}.`
+          ? `الاعتمادات التي أوردها المعهد: ${accreditations}.`
           : null,
         "اطّلع على التفاصيل وقارن قبل أن تقرر.",
       ]

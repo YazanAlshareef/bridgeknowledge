@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Actor } from "@/server/auth/context";
 import {
   VISA_KEY_PREFIX,
-  VISA_NOTICE,
+  visaNotice,
   visaOutcome,
   visaReviewReasons,
   type VisaOutcome,
@@ -55,7 +55,8 @@ export class VisaGuidanceService {
   async answer(_actor: Actor, input: unknown): Promise<VisaAnswer> {
     const q = parseOrFail(inputSchema, input, "Invalid question.");
     const reasons = visaReviewReasons(q.question);
-    const notice = VISA_NOTICE[q.locale];
+    // Without a shown source the notice must not say "linked below".
+    const notice = visaNotice(q.locale, false);
 
     const taken = await beginTask({
       agentKey: AGENT_KEY,
@@ -110,6 +111,7 @@ export class VisaGuidanceService {
         executionId,
         outcome,
         unavailableReason: null,
+        notice: visaNotice(q.locale, articles.length > 0),
         articles: articles.map(({ ownerName: _owner, ...rest }) => rest),
       };
     } catch (error) {

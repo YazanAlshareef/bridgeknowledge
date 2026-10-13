@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { postJson } from "@/components/admin/agents/post-json";
 import { Button } from "@/components/ui/button";
@@ -22,11 +22,14 @@ type Action = "done" | "dismiss";
 export function CareTaskActions({
   id,
   label,
+  open,
   locale,
 }: {
   id: string;
   /** Names the task, so repeated buttons are different buttons. */
   label: string;
+  /** Once closed the buttons go, but the confirmation stays where it was announced. */
+  open: boolean;
   locale: Locale;
 }) {
   const copy = CARE_COPY[locale];
@@ -34,6 +37,11 @@ export function CareTaskActions({
   const [note, setNote] = useState("");
   const [pending, setPending] = useState<Action | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  // The button that was pressed disappears on close; move focus to the result.
+  useEffect(() => {
+    if (message) statusRef.current?.focus();
+  }, [message]);
 
   async function run(action: Action) {
     if (pending) return;
@@ -47,6 +55,13 @@ export function CareTaskActions({
     setMessage(result.ok ? copy.done[action] : copy.actionFailed);
     router.refresh();
   }
+
+  const status = (
+    <p role="status" tabIndex={-1} ref={statusRef} className="text-sm">
+      {message}
+    </p>
+  );
+  if (!open) return <div className="mt-3">{status}</div>;
 
   return (
     <div className="mt-3">
@@ -79,10 +94,8 @@ export function CareTaskActions({
         >
           {copy.dismiss}
         </Button>
-        <span role="status" className="text-sm">
-          {message}
-        </span>
       </div>
+      <div className="mt-2">{status}</div>
     </div>
   );
 }

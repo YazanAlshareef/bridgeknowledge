@@ -59,7 +59,7 @@ interface MarketingCopy {
 const en: MarketingCopy = {
   nav: "Marketing",
   title: "Marketing drafts",
-  lead: "The Marketing agent writes drafts from catalogue facts, and staff can write their own. A draft is not published. A person edits it, approves it, and posts it themselves; the platform never posts or sends anything. Copy that promises outcomes, visas or ratings, or makes claims we cannot prove, cannot be approved.",
+  lead: "The Marketing agent writes drafts from catalogue facts, and staff can write their own. A draft is not published. A person edits it, approves it, and posts it themselves; the platform never posts or sends anything. An automatic check blocks common risky wording (guarantees, visa promises, ratings, pressure) by keyword. It is not a review: it can miss a rewording, so read every draft yourself before approving.",
   prepareTitle: "Have the agent prepare a draft",
   school: "School",
   schoolPlaceholder: "Choose a school",
@@ -125,11 +125,11 @@ const en: MarketingCopy = {
 const ar: MarketingCopy = {
   nav: "التسويق",
   title: "مسودات التسويق",
-  lead: "يكتب وكيل التسويق مسودات من حقائق الكتالوج، ويمكن للموظفين كتابة مسوداتهم. المسودة ليست منشورة. يعدّلها شخص ويوافق عليها وينشرها بنفسه؛ لا تنشر المنصة ولا ترسل أي شيء. لا يمكن اعتماد نص يعد بنتائج أو تأشيرات أو تقييمات، أو يدّعي ما لا نستطيع إثباته.",
+  lead: "يكتب وكيل التسويق مسودات من حقائق الكتالوج، ويمكن للموظفين كتابة مسوداتهم. المسودة ليست منشورة. يعدّلها شخص ويوافق عليها وينشرها بنفسه؛ لا تنشر المنصة ولا ترسل أي شيء. يحجب فحص آلي الصياغات الخطرة الشائعة (الضمانات ووعود التأشيرة والتقييمات والاستعجال) بالكلمات المفتاحية. وهو ليس مراجعة وقد تفوته صياغة بديلة، فاقرأ كل مسودة بنفسك قبل اعتمادها.",
   prepareTitle: "اطلب من الوكيل تجهيز مسودة",
-  school: "المدرسة",
-  schoolPlaceholder: "اختر مدرسة",
-  noSchools: "لا توجد مدرسة منشورة لها دورة منشورة.",
+  school: "المعهد",
+  schoolPlaceholder: "اختر معهدًا",
+  noSchools: "لا يوجد معهد منشور له دورة منشورة.",
   channel: "أين سيُستخدم",
   channels: {
     website: "الموقع",
@@ -167,7 +167,7 @@ const ar: MarketingCopy = {
     guarantee: "يعد بنتيجة أو يضمنها",
     visa_promise: "يعد بنتيجة تأشيرة أو يبيعها",
     social_proof: "أعداد أو تقييمات أو شهادات لا نستطيع إثباتها",
-    verification_claim: "يدّعي توثيقًا أو اعتمادًا أو شراكة من بريدج نوليدج",
+    verification_claim: "يدّعي توثيقًا أو اعتمادًا أو شراكة من بريدج نولدج",
     superlative: "يستخدم صيغة تفضيل لا يمكن إثباتها",
     pressure: "يستخدم ضغطًا أو استعجالًا زائفًا",
   },
