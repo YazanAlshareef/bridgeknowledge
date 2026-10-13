@@ -8,14 +8,20 @@ work where it is claimed to.
 
 ## Where the work is
 
-| What                                                                                                             | Branch / PR                                                      | State                             |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------- |
-| Control Room, shared agent infrastructure, Advisor, Support, Complaints, Admissions, security, privacy, language | `claude/lucid-pascal-j9leqv`, PR #30 into `main`                 | Open. Needs an independent review |
-| Durable queue, worker tick, scheduled checks, findings, blocker register, model gateway, admin API               | `claude/agent-runtime`, PR #31 into the branch above             | Open. CI running                  |
-| `/admin/runtime` and `/admin/blockers` pages, decision D-0046, this plan                                         | `claude/agent-control-room-ui`, PR #32 into the branch above     | Open                              |
-| Price changes by proposal (`/admin/pricing`), decision D-0047, migration 0018                                    | `claude/pricing-data`, stacked on `claude/agent-control-room-ui` | Pushed with its own PR            |
+| What                                                                                                             | Branch / PR                                                  | State                                                     |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------- |
+| Control Room, shared agent infrastructure, Advisor, Support, Complaints, Admissions, security, privacy, language | `claude/lucid-pascal-j9leqv`, PR #30 into `main`             | Open. Needs an independent review                         |
+| Durable queue, worker tick, scheduled checks, findings, blocker register, model gateway, admin API               | `claude/agent-runtime`, PR #31 into the branch above         | Open. CI running                                          |
+| `/admin/runtime` and `/admin/blockers` pages, decision D-0046, this plan                                         | `claude/agent-control-room-ui`, PR #32 into the branch above | Open                                                      |
+| Price changes by proposal (`/admin/pricing`), decision D-0047, migration 0018                                    | `claude/pricing-data`, PR #33 into the branch above          | Open. Its Vercel preview failed (cause unread, see below) |
+| Student care tasks (`/admin/student-care`), decision D-0048, migration 0019                                      | `claude/student-care`, stacked on `claude/pricing-data`      | Local; not yet pushed                                     |
 
-`main` is `9892cba` and contains none of it. Merge order: #30, then #31, then #32, then the pricing PR.
+`main` is `9892cba` and contains none of it. Merge order: #30, then #31, then #32, then #33, then the student care PR.
+
+**PR #33's Vercel preview failed** on `cf1abe8` while its preview on #32 passed.
+GitHub checks on #33 are all green. The build log is on vercel.com, which this
+environment cannot reach, so the cause is unknown; `vercel-build` with no
+database exits 0 locally. Someone with Vercel access should read the log.
 
 ## The eight agents, stage by stage
 
@@ -30,7 +36,7 @@ work where it is claimed to.
 | Pricing and Database | Price changes by proposal, approval and a guarded apply; scheduled quality scan | Yes                      | Yes    | Scan needs the worker; proposals are human-driven | No       | No            |
 | Marketing            | Not built                                                                       | Registry row only        | No     | No                                                | No       | No            |
 | Visa Guidance        | Not built                                                                       | Registry row only        | No     | No                                                | No       | No            |
-| Student Care         | Not built                                                                       | Registry row only        | No     | No                                                | No       | No            |
+| Student Care         | Care tasks for stalled or blocked journey steps, with draft wording; no sending | Yes                      | Yes    | Scan needs the worker; closing tasks is human     | No       | No            |
 
 Price changes need an administrator at every step and no agent can reach them
 (D-0047). Bulk imports with duplicate detection, pricing rules and scheduled
@@ -54,8 +60,9 @@ happened in the last 15 minutes; until then do not say "24/7".
    `/admin/runtime` go healthy (BLK-002).
 3. Pricing and Database: validated bulk import, duplicate detection beyond the
    scan, pricing rules, effective dates (single price changes are done, D-0047).
-4. Student Care: onboarding milestones, reminders as drafts, escalation. No
-   sending until an email provider exists (BLK-008).
+4. Student Care: the care-task scan is built (D-0048). Not built: onboarding
+   milestones beyond the nine journey stages, travel arrangements, and any
+   sending (needs an email provider, BLK-008).
 5. Visa Guidance: knowledge-base workflow with verified official sources only
    (BLK-011); clear "general information, not legal advice" framing.
 6. Marketing: campaign plans and drafts, kept apart from published content;

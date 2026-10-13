@@ -18,6 +18,7 @@ import {
   vercelEnvironment,
 } from "@/lib/env";
 import { AgentFindingService } from "@/server/services/agent-finding.service";
+import { CareTaskService } from "@/server/services/care-task.service";
 import { executions, runtimeActor } from "@/server/services/ai-agent-inprocess";
 
 import type { JobContext, JobHandler, JobResult } from "./types";
@@ -426,6 +427,21 @@ export const scanCatalogueQuality: JobHandler = {
     const resolved = await findings.settle(actor, "catalogue-quality", active);
     return {
       summary: `${active.length} data-quality finding(s) open, ${resolved} cleared.`,
+    };
+  },
+};
+
+export const reviewJourneys: JobHandler = {
+  kind: "student-care.review-journeys",
+  agentKey: "student-care",
+  description:
+    "Open a care task when a journey step has stalled or stayed blocked.",
+  async run({ actor, now, signal }: JobContext): Promise<JobResult> {
+    stop(signal);
+    // Tasks only: it contacts nobody and changes no application (D-0048).
+    const result = await new CareTaskService().scan(actor, now);
+    return {
+      summary: `${result.opened} care task(s) opened, ${result.movedOn} closed because the stage moved on, ${result.open} open.`,
     };
   },
 };

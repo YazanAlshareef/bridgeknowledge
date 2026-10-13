@@ -10,6 +10,7 @@ import {
   pruneHistory,
   recoverStalledExecutions,
   reviewFailedExecutions,
+  reviewJourneys,
   reviewOverdueComplaints,
   reviewStaleSupportCases,
   scanCatalogueQuality,
@@ -31,6 +32,7 @@ export const JOB_HANDLERS: readonly JobHandler[] = [
   reviewOverdueComplaints,
   reviewStaleSupportCases,
   scanCatalogueQuality,
+  reviewJourneys,
 ];
 
 const MINUTE = 60;
@@ -81,6 +83,15 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDefinition[] = [
     description: "Scan published schools and courses for gaps and duplicates.",
     intervalSeconds: 24 * HOUR,
     timeoutSeconds: 60,
+  },
+  {
+    key: "student-care.review-journeys",
+    agentKey: "student-care",
+    kind: "student-care.review-journeys",
+    description:
+      "Open a care task when a journey step has stalled or stayed blocked.",
+    intervalSeconds: 2 * HOUR,
+    timeoutSeconds: 45,
   },
   {
     key: "system.prune-history",

@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/locale";
 
 import { PRICING_COPY } from "../pricing/pricing-copy";
 import { RUNTIME_COPY } from "../runtime/runtime-copy";
+import { CARE_COPY } from "../student-care/care-copy";
 
 import { AGENTS_COPY } from "./agents-copy";
 
@@ -26,7 +27,8 @@ export function AdminNav({
     | "admissions"
     | "runtime"
     | "blockers"
-    | "pricing";
+    | "pricing"
+    | "student-care";
   locale: Locale;
 }) {
   const copy = AGENTS_COPY[locale].nav;
@@ -45,6 +47,11 @@ export function AdminNav({
     { id: "runtime", href: "/admin/runtime", label: extra.runtime },
     { id: "blockers", href: "/admin/blockers", label: extra.blockers },
     { id: "pricing", href: "/admin/pricing", label: PRICING_COPY[locale].nav },
+    {
+      id: "student-care",
+      href: "/admin/student-care",
+      label: CARE_COPY[locale].nav,
+    },
   ] as const;
   return (
     <nav aria-label={copy.label} className="border-line mb-6 border-b">

@@ -14,3 +14,4 @@ export * from "./admissions";
 export * from "./privacy";
 export * from "./agent-runtime";
 export * from "./pricing";
+export * from "./student-care";

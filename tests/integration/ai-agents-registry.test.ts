@@ -30,7 +30,8 @@ let admin: Awaited<ReturnType<typeof createAdmin>>;
 /**
  * Agents with real code. All others are registry rows only.
  * `pricing-data` has one real job so far (the scheduled catalogue quality scan,
- * D-0046); it attaches itself when the worker first runs it.
+ * D-0046); it attaches itself when the worker first runs it. `student-care`
+ * is the same: one scheduled scan that opens care tasks (D-0048).
  */
 const BUILT_AGENTS = [
   "sales-advisor",
@@ -38,6 +39,7 @@ const BUILT_AGENTS = [
   "complaints",
   "admissions",
   "pricing-data",
+  "student-care",
 ];
 
 beforeAll(async () => {

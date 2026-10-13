@@ -8,6 +8,56 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0048 — Student Care: a scan that opens care tasks, and people who do the caring
+
+**Status:** Accepted. Extends D-0046 and the Student Care agent of D-0036.
+**Date:** 2026-10-13
+
+### Decision
+
+1. **The agent notices; a person acts.** A scheduled scan
+   (`student-care.review-journeys`, every 2 hours, through the D-0046 worker)
+   reads `application_journey_steps` and opens a **care task** when a step has
+   been `blocked` for 3 days or `in_progress` for 7, for applications from
+   `submitted` to `confirmed`. Nothing else triggers it.
+2. **It contacts nobody and changes no application.** The task carries a
+   suggested check-in message in the student's language (`users.preferred_locale`).
+   The message is fixed wording per stage and kind with no name and no
+   application detail, and promises no outcome. A test pins that the scan leaves
+   the application and its steps byte-for-byte as they were. There is no model
+   call and no sending path.
+3. **Staff close tasks.** An administrator marks a task done or dismisses it, with
+   an optional note. The scan also closes a task, as `done` by the system, when
+   the step has moved on. Closing is one guarded `UPDATE ... WHERE status =
+'open'`, so two people cannot both close it.
+4. **At most one open task per step and kind** (partial unique index), so a scan
+   every two hours adds nothing new. After a task is closed, a step that stalls
+   again opens a new one.
+5. **History is append-only** (`care_task_events`, trigger), except the foreign
+   key clearing a deleted staff account, as with complaints (D-0039) and price
+   changes (D-0047).
+6. **Bounded:** 100 new tasks per scan, so a bad day cannot flood staff.
+
+### Reason
+
+The brief asks Student Care to follow up at each stage and escalate urgent
+things to a person, and forbids messaging real customers outside approval
+controls. No email provider exists (BLK-008). A task queue with a draft gives
+staff the follow-up list today and a ready place to attach sending later,
+without a pretend integration.
+
+### Consequences
+
+- This is **not** the whole registry description. Travel arrangements and
+  check-ins on a schedule of the agent's own are not built; the registry row
+  still lists them as planned responsibilities.
+- "Stalled" is judged by the step's `updated_at`. A step nobody has ever opened
+  has no clock, so a student who never started is not noticed. That is a
+  deliberate limit, not an oversight.
+- The Arabic wording has had no native read (BLK-013).
+
+---
+
 ## D-0047 — Price changes by proposal: approved by a person, applied as one guarded update
 
 **Status:** Accepted. Extends D-0046 and the Pricing and Database agent of D-0036.

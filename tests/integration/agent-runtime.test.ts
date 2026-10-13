@@ -13,6 +13,7 @@ import {
   aiWorkerHeartbeats,
   projectBlockers,
 } from "@/server/db/schema";
+import { DEFAULT_SCHEDULES } from "@/server/jobs/registry";
 import { PermanentJobError, type JobHandler } from "@/server/jobs/types";
 import { AgentFindingService } from "@/server/services/agent-finding.service";
 import { AgentJobService } from "@/server/services/agent-jobs.service";
@@ -1156,8 +1157,8 @@ describe("the tick route", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     const body = await response.json();
     expect(body.data.error).toBeNull();
-    // Seven default schedules are all due on first sight.
-    expect(body.data.scheduled).toBe(7);
+    // Every default schedule is due on first sight.
+    expect(body.data.scheduled).toBe(DEFAULT_SCHEDULES.length);
     expect(body.data.ran).toBeGreaterThanOrEqual(1);
     expect(body.data.failed).toBe(0);
 
