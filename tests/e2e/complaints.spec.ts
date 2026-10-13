@@ -41,6 +41,9 @@ test.describe("complaints", () => {
     // Nothing the agent prepared is shown to the person who complained.
     await expect(customer.page.getByText("Draft reply")).toHaveCount(0);
     await expect(customer.page.getByText(/Waiting for a person/)).toBeVisible();
+    // The form refreshes the page in place and the title can be briefly absent
+    // while it does; scan only once it is back (axe: document-title).
+    await expect(customer.page).toHaveTitle(/\S/);
     expect(
       (
         await new AxeBuilder({ page: customer.page })
