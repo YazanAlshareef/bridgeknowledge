@@ -173,6 +173,11 @@ export const SENSITIVE_ACTIONS = [
   "data.upload_sensitive",
   "data.export_sensitive",
   "data.delete_sensitive",
+  // D-0051: publishing, spending, merging and deploying also wait for a person.
+  "content.publish",
+  "spend.money",
+  "git.merge",
+  "deploy.production",
 ] as const;
 export type SensitiveAction = (typeof SENSITIVE_ACTIONS)[number];
 
