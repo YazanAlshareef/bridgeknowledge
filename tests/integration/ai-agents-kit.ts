@@ -91,6 +91,48 @@ export async function createTestAgent(
   return row;
 }
 
+type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
+
+/**
+ * The organisation layer (D-0051) points at agents with RESTRICT, so its rows go
+ * first. Decisions are append-only, with no purge switch: the test, which owns
+ * the table, turns the trigger off for this one transaction and back on.
+ */
+async function purgeOrgRows(tx: Tx, agentIds: string[]): Promise<void> {
+  await tx.execute(
+    sql`alter table ai_agent_decisions disable trigger ai_agent_decisions_append_only`,
+  );
+  await tx.execute(
+    sql`delete from ai_agent_decisions where agent_id in ${agentIds}
+        or task_id in (select id from ai_agent_tasks
+                       where assignee_agent_id in ${agentIds}
+                          or created_by_agent_id in ${agentIds})`,
+  );
+  await tx.execute(
+    sql`alter table ai_agent_decisions enable trigger ai_agent_decisions_append_only`,
+  );
+  await tx.execute(
+    sql`delete from ai_agent_contacts where agent_id in ${agentIds}`,
+  );
+  await tx.execute(
+    sql`delete from ai_agent_code_changes where agent_id in ${agentIds}`,
+  );
+  // Events about a task must go before the task (events are purged by the caller).
+  await tx.execute(
+    sql`delete from ai_agent_events where org_task_id in (
+          select id from ai_agent_tasks
+          where assignee_agent_id in ${agentIds} or created_by_agent_id in ${agentIds})`,
+  );
+  // Subtasks before their parent: delete the leaves, repeatedly.
+  for (let pass = 0; pass < 5; pass++) {
+    await tx.execute(
+      sql`delete from ai_agent_tasks t
+          where (t.assignee_agent_id in ${agentIds} or t.created_by_agent_id in ${agentIds})
+            and not exists (select 1 from ai_agent_tasks c where c.parent_task_id = t.id)`,
+    );
+  }
+}
+
 /**
  * Remove everything the tests made. The activity log is append-only, so this
  * has to say so out loud (`bk.allow_event_purge`), which is exactly the
@@ -106,6 +148,7 @@ export async function purgeTestData(): Promise<void> {
       await tx
         .delete(aiAgentEvents)
         .where(inArray(aiAgentEvents.agentId, createdAgents));
+      await purgeOrgRows(tx, createdAgents);
       await tx
         .delete(aiAgentApprovals)
         .where(inArray(aiAgentApprovals.agentId, createdAgents));
@@ -121,7 +164,16 @@ export async function purgeTestData(): Promise<void> {
       await tx
         .delete(aiAgentExecutions)
         .where(inArray(aiAgentExecutions.agentId, createdAgents));
-      await tx.delete(aiAgents).where(inArray(aiAgents.id, createdAgents));
+      // A sub-agent points at its lead (RESTRICT), so delete from the leaves up.
+      for (let pass = 0; pass < 5; pass++) {
+        await tx.execute(
+          sql`delete from ai_agents a
+              where a.id in ${createdAgents}
+                and not exists (
+                  select 1 from ai_agents c
+                  where c.parent_agent_id = a.id and c.id in ${createdAgents})`,
+        );
+      }
     }
     if (createdUsers.length > 0) {
       await tx.delete(users).where(inArray(users.id, createdUsers));

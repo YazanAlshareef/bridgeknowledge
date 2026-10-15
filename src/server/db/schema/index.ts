@@ -16,3 +16,4 @@ export * from "./agent-runtime";
 export * from "./pricing";
 export * from "./student-care";
 export * from "./marketing";
+export * from "./agent-org";

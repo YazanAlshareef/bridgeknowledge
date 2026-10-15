@@ -123,6 +123,14 @@ export const AI_AGENT_EVENT_TYPES = [
   "agent.resumed",
   "agent.disabled",
   "agent.enabled",
+  // D-0051: the organisation layer reports into the same log.
+  "org.task_created",
+  "org.task_assigned",
+  "org.task_status",
+  "org.decision_recorded",
+  "org.contact_drafted",
+  "org.contact_status",
+  "org.code_change_recorded",
 ] as const;
 export type AiAgentEventType = (typeof AI_AGENT_EVENT_TYPES)[number];
 

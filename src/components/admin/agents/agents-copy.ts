@@ -410,6 +410,13 @@ const en = {
     "agent.resumed": "Agent resumed",
     "agent.disabled": "Agent disabled",
     "agent.enabled": "Agent enabled",
+    "org.task_created": "Task created",
+    "org.task_assigned": "Task assigned",
+    "org.task_status": "Task status changed",
+    "org.decision_recorded": "Decision recorded",
+    "org.contact_drafted": "Message drafted (not sent)",
+    "org.contact_status": "Message status changed",
+    "org.code_change_recorded": "Code change recorded",
   } satisfies Record<AiAgentEventType, string>,
 };
 
@@ -797,6 +804,13 @@ const ar: AgentsCopy = {
     "agent.resumed": "تم الاستئناف",
     "agent.disabled": "تم التعطيل",
     "agent.enabled": "تم التفعيل",
+    "org.task_created": "تم إنشاء مهمة",
+    "org.task_assigned": "تم إسناد المهمة",
+    "org.task_status": "تغيرت حالة المهمة",
+    "org.decision_recorded": "تم تسجيل قرار",
+    "org.contact_drafted": "مسودة رسالة (لم تُرسل)",
+    "org.contact_status": "تغيرت حالة الرسالة",
+    "org.code_change_recorded": "تم تسجيل تغيير في الكود",
   },
 };
 
