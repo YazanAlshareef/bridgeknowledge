@@ -4,6 +4,8 @@ import {
   AGENT_DEPARTMENTS,
   LEAD_DEPARTMENTS,
   ORG_LIMITS,
+  assignmentProblem,
+  buildOrgChart,
   canTransitionContact,
   canTransitionTask,
   contactDisplay,
@@ -97,6 +99,100 @@ describe("the department shape", () => {
       ["y", "x"],
     ]);
     expect(wouldCreateCycle("z", "x", looped)).toBe(false);
+  });
+});
+
+describe("the org chart", () => {
+  const a = (
+    key: string,
+    tier: AgentPlacement["tier"],
+    department: AgentPlacement["department"],
+  ) => ({ id: key, key, tier, department, parentId: null });
+
+  it("groups agents by department and lists leads, members and the unplaced", () => {
+    const chart = buildOrgChart([
+      a("visa", "task", "operations"),
+      a("sales-lead", "lead", "sales"),
+      a("ceo", "executive", "ceo"),
+      a("advisor", "task", "sales"),
+      a("complaints", "task", "operations"),
+      a("loose", "task", null),
+    ]);
+    expect(chart.executive).toBe("ceo");
+    expect(chart.departments.map((d) => d.department)).toEqual([
+      "marketing",
+      "sales",
+      "rnd",
+      "finance",
+      "operations",
+      "engineering",
+    ]);
+    const sales = chart.departments.find((d) => d.department === "sales")!;
+    expect(sales).toEqual({
+      department: "sales",
+      lead: "sales-lead",
+      members: ["advisor"],
+    });
+    const ops = chart.departments.find((d) => d.department === "operations")!;
+    // No lead registered yet: shown as missing, never invented.
+    expect(ops.lead).toBeNull();
+    expect(ops.members).toEqual(["complaints", "visa"]);
+    expect(chart.unplaced).toEqual(["loose"]);
+  });
+
+  it("is empty and honest when nothing is registered", () => {
+    const chart = buildOrgChart([]);
+    expect(chart.executive).toBeNull();
+    expect(chart.unplaced).toEqual([]);
+    expect(chart.departments.every((d) => d.lead === null)).toBe(true);
+  });
+});
+
+describe("who may give work to whom", () => {
+  const ceo = {
+    id: "c",
+    tier: "executive" as const,
+    department: "ceo" as const,
+  };
+  const salesLead = {
+    id: "s",
+    tier: "lead" as const,
+    department: "sales" as const,
+  };
+  const worker = {
+    id: "w",
+    tier: "task" as const,
+    department: "sales" as const,
+  };
+  const target = (
+    id: string,
+    department: AgentPlacement["department"],
+    ancestorIds: string[] = [],
+  ) => ({ id, department, ancestorIds });
+
+  it("lets the executive delegate to anyone", () => {
+    expect(assignmentProblem(ceo, target("x", "finance"))).toBeNull();
+    expect(assignmentProblem(ceo, target("y", null))).toBeNull();
+  });
+
+  it("keeps a lead inside its own department", () => {
+    expect(assignmentProblem(salesLead, target("x", "sales"))).toBeNull();
+    expect(assignmentProblem(salesLead, target("x", "marketing"))).toMatch(
+      /own department/,
+    );
+    expect(assignmentProblem(salesLead, target("x", null))).toMatch(
+      /own department/,
+    );
+  });
+
+  it("lets a task agent give work only to itself or its sub-agents", () => {
+    expect(assignmentProblem(worker, target("w", "sales"))).toBeNull();
+    expect(
+      assignmentProblem(worker, target("sub", "sales", ["w", "s"])),
+    ).toBeNull();
+    expect(assignmentProblem(worker, target("peer", "sales", ["s"]))).toMatch(
+      /sub-agents/,
+    );
   });
 });
 

@@ -183,6 +183,7 @@ export const SENSITIVE_ACTIONS = [
   "data.delete_sensitive",
   // D-0051: publishing, spending, merging and deploying also wait for a person.
   "content.publish",
+  "contact.send",
   "spend.money",
   "git.merge",
   "deploy.production",

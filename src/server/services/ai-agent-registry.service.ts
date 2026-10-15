@@ -24,6 +24,7 @@ import {
   aiAgentExecutions,
   aiAgents,
 } from "@/server/db/schema";
+import { toolListClashes } from "@/server/domain/agent-org";
 import {
   AI_EXECUTION_IN_FLIGHT,
   PLANNED_AI_AGENTS,
@@ -562,6 +563,17 @@ export class AiAgentRegistryService {
 
     await db().transaction(async (tx) => {
       const agent = await findAgentByKey(tx, key);
+      // A tool cannot be both permitted and prohibited (D-0051); say so plainly
+      // rather than let the database constraint surface as a server error.
+      const clashes = toolListClashes(
+        input.permittedTools ?? agent.permittedTools,
+        agent.prohibitedActions,
+      );
+      if (clashes.length > 0) {
+        throw conflict(
+          `These are prohibited for this agent, so they cannot be permitted: ${clashes.join(", ")}.`,
+        );
+      }
       await tx
         .update(aiAgents)
         .set({ ...input, updatedAt: sql`now()` })

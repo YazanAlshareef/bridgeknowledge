@@ -96,6 +96,79 @@ export function wouldCreateCycle(
   return false;
 }
 
+export interface OrgAgent {
+  id: string;
+  key: string;
+  tier: AgentTier;
+  department: AgentDepartment | null;
+  parentId: string | null;
+}
+
+export interface OrgChart {
+  /** Key of the executive, if one is registered. */
+  executive: string | null;
+  /** One entry per department that has a lead, in the fixed department order. */
+  departments: {
+    department: Exclude<AgentDepartment, "ceo">;
+    /** Key of the department lead, or null while the lead is not registered. */
+    lead: string | null;
+    /** Keys of the task agents in this department, by key. */
+    members: string[];
+  }[];
+  /** Task agents not placed in a department yet. */
+  unplaced: string[];
+}
+
+/** Group agents into the organisation. Pure: the same rows always give the same chart. */
+export function buildOrgChart(agents: readonly OrgAgent[]): OrgChart {
+  const byKey = [...agents].sort((a, b) => a.key.localeCompare(b.key));
+  return {
+    executive: byKey.find((a) => a.tier === "executive")?.key ?? null,
+    departments: LEAD_DEPARTMENTS.map((department) => ({
+      department,
+      lead:
+        byKey.find((a) => a.tier === "lead" && a.department === department)
+          ?.key ?? null,
+      members: byKey
+        .filter((a) => a.tier === "task" && a.department === department)
+        .map((a) => a.key),
+    })),
+    unplaced: byKey
+      .filter((a) => a.tier === "task" && a.department === null)
+      .map((a) => a.key),
+  };
+}
+
+/**
+ * Why `creator` (an agent) may not give work to `assignee`, or null when it may.
+ * A person (an administrator) is not bound by this: they may assign to anyone.
+ *
+ *  - the executive may assign to any agent (it plans and delegates);
+ *  - a lead may assign within its own department;
+ *  - a task agent may assign only to itself or to its own sub-agents.
+ *
+ * `ancestorIds` are the assignee's parents, nearest first.
+ */
+export function assignmentProblem(
+  creator: { id: string; tier: AgentTier; department: AgentDepartment | null },
+  assignee: {
+    id: string;
+    department: AgentDepartment | null;
+    ancestorIds: readonly string[];
+  },
+): string | null {
+  if (creator.tier === "executive") return null;
+  if (creator.tier === "lead") {
+    return creator.department !== null &&
+      assignee.department === creator.department
+      ? null
+      : "A department lead gives work only within its own department.";
+  }
+  return assignee.id === creator.id || assignee.ancestorIds.includes(creator.id)
+    ? null
+    : "A task agent gives work only to itself or its own sub-agents.";
+}
+
 /** An agent may use a tool unless it is prohibited; prohibited always wins. */
 export function toolAllowed(
   agent: {
@@ -338,6 +411,22 @@ export function isProtectedBranch(branch: string): boolean {
 export const COMMIT_SHA_PATTERN = /^[0-9a-f]{40}$/;
 export const isCommitSha = (value: string): boolean =>
   COMMIT_SHA_PATTERN.test(value);
+
+/** Tool keys the organisation layer asks an agent's permitted list for. */
+export const ORG_TOOLS = {
+  draftContact: "contact.draft",
+  sendContact: "contact.send",
+  reportCode: "code.report",
+} as const;
+
+/**
+ * The integration whose last check must be `ok` before a send of that channel is
+ * recorded. A channel with no entry has no integration built, so nothing can be
+ * recorded as sent through it.
+ */
+export const CONTACT_INTEGRATION: Partial<Record<ContactChannel, string>> = {
+  email: "email",
+};
 
 /** Actions an Engineering agent must never take, whatever else it is given. */
 export const ENGINEERING_PROHIBITED = [

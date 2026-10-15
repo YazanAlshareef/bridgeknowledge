@@ -21,6 +21,7 @@ import {
 } from "@/server/domain/ai-agents";
 import { conflict, forbidden, notFound } from "@/server/errors";
 import { redactSummary } from "@/server/security/redact";
+import { settleContactsForApproval } from "@/server/services/agent-contact-sync";
 import {
   LIMITS,
   assertUuid,
@@ -220,6 +221,17 @@ export class AiAgentApprovalService {
       if (!updated)
         throw conflict("This approval changed while you were deciding.");
 
+      // A message waiting on this approval follows the decision (D-0051).
+      await settleContactsForApproval(
+        tx,
+        approvalId,
+        decision === "approve"
+          ? "approved"
+          : decision === "reject"
+            ? "rejected"
+            : "cancelled",
+      );
+
       await recordEvent(tx, {
         agentId: current.agentId,
         executionId: current.executionId,
@@ -337,6 +349,9 @@ export class AiAgentApprovalService {
         ),
       )
       .returning({ id: aiAgentApprovals.id });
+    for (const approval of open) {
+      await settleContactsForApproval(executor, approval.id, "cancelled");
+    }
     return open.length;
   }
 }
