@@ -8,6 +8,61 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0051 — Agent organisation: departments, a task tree, and recorded decisions, contacts and code changes
+
+**Status:** Accepted. Extends D-0036 (registry), D-0037 (executions and approvals) and
+D-0046 (runtime). Design: `handoff/briefs/agent-org-control-plane.md`.
+**Date:** 2026-10-15
+
+### Decision
+
+1. **One registry, one event log.** Departments are columns on `ai_agents`
+   (`tier`, `department`, `parent_agent_id`, `prohibited_actions`), not a second
+   table. Activity stays in `ai_agent_events`; new event types are added to it.
+2. **Tiers.** One executive (CEO), six department leads (Marketing, Sales, R&D,
+   Finance, Operations, Engineering), and task agents under a lead. The eight
+   existing task agents become sub-agents; none is duplicated. The database
+   enforces the shape (executive has no parent; a lead's parent is the executive;
+   a task agent's parent is in the same department; no cycles).
+3. **Tasks form a tree** (`ai_agent_tasks`, `parent_task_id`, depth 0 to 3) with a
+   structured plan, an assignee agent, and exactly one creator (an agent or a
+   person). A parent cannot be `done` while a child is unfinished (a trigger).
+4. **"Thoughts" are structured, never raw reasoning.** A task has a bounded plan;
+   `ai_agent_decisions` (append-only) holds a kind, a short summary, the options
+   considered, the choice and a bounded rationale; tool calls are the existing
+   redacted `tool.*` events. Raw chain-of-thought is not stored or shown.
+5. **Contacts are real or not shown as sent.** `ai_agent_contacts` has a `sent`
+   status only with a consumed approval, a provider, a provider message id and a
+   time (database CHECK). With no provider configured every contact reads
+   "drafted, not sent". Recipients are opaque references, never addresses.
+6. **Code changes are reported or verified.** `ai_agent_code_changes` records a
+   commit or pull request from an Engineering agent, marked `reported` until read
+   from GitHub (`verified`). The database refuses an agent-recorded change on
+   `main` or `master`. Engineering agents never merge or deploy.
+7. **Authority.** Approvals are decided only by a signed-in administrator. An
+   agent, the runtime and the CEO agent are refused. The CEO plans and assigns; it
+   approves nothing.
+8. **Runtime is D-0046's.** A task runs as a job. No 24/7 claim: the worker has
+   never run in production (BLK-004).
+
+### Reason
+
+The owner needs one place that shows every agent's work, plans, decisions and
+contacts from persisted data. Reusing the registry, events, approvals and queue
+keeps one source of truth, and putting invariants in the database means a service
+that forgets a rule cannot record a send that did not happen.
+
+### Consequences
+
+- It is a ninth stacked PR: it depends on #30 to #37 and cannot merge before them.
+- Nothing is real until agents report: with no activity the room is empty, and
+  any demo rows will be labelled and removable (never shown as real).
+- Verifying code changes needs a read-only GitHub token (a new blocker).
+- The department mapping (Admissions, Pricing, R&D) is a proposal for the owner.
+- Arabic strings for the new screens join the native-read list.
+
+---
+
 ## D-0050 — Marketing: drafts a person approves and posts, never published by the platform
 
 **Status:** Accepted. Extends the Marketing agent of D-0036 and the copy rules of
