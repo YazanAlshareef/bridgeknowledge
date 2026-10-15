@@ -61,9 +61,14 @@ test.describe("Sales Advisor page", () => {
       .filter({ has: page.getByRole("link") });
     await expect(cards.first()).toBeVisible();
     // Each recommendation is a real school page.
-    await expect(
-      result.getByRole("link", { name: /^View this school$/ }).first(),
-    ).toHaveAttribute("href", /^\/schools\//);
+    const viewLinks = result.getByRole("link", { name: /^View this school/ });
+    await expect(viewLinks.first()).toHaveAttribute("href", /^\/schools\//);
+    // Cards repeat the visible words; each link's name must say which school.
+    const names = await viewLinks.evaluateAll((links) =>
+      links.map((l) => l.getAttribute("aria-label")),
+    );
+    expect(names.every((n) => n && /^View this school: .+/.test(n))).toBe(true);
+    expect(new Set(names).size).toBe(names.length);
     await expect(result).toContainText("Not known");
     await expect(result).toContainText("not verified by us");
     await expect(result).toContainText(

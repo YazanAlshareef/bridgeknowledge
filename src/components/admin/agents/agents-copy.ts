@@ -50,6 +50,9 @@ const en = {
       "Disconnected. These figures are from the last successful update. Retrying.",
     retryNow: "Retry now",
     region: "Live update status",
+    pause: "Pause updates",
+    resume: "Resume updates",
+    paused: "Paused. These figures are from the last update.",
   },
   overview: {
     heading: "Overview",
@@ -440,6 +443,9 @@ const ar: AgentsCopy = {
     disconnected: "الاتصال منقطع. الأرقام من آخر تحديث ناجح. نعيد المحاولة.",
     retryNow: "أعد المحاولة الحين",
     region: "حالة التحديث المباشر",
+    pause: "أوقف التحديث",
+    resume: "استأنف التحديث",
+    paused: "متوقف. الأرقام من آخر تحديث.",
   },
   overview: {
     heading: "نظرة عامة",

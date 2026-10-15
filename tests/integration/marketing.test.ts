@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { db } from "@/server/db/client";
@@ -388,7 +388,20 @@ describe("the scheduled check", () => {
       kind: "marketing-waiting",
       status: "open",
     });
-    expect(JSON.stringify((await finding()).evidence)).toContain(d.reference);
+    // At now + 100 h every undecided draft in the database has waited. The
+    // evidence only samples the oldest references, so assert the COUNT against
+    // the table: it must hold however many drafts other tests or runs left.
+    const undecided = async () =>
+      (
+        await db()
+          .select({ n: count() })
+          .from(marketingDrafts)
+          .where(inArray(marketingDrafts.status, ["draft", "approved"]))
+      )[0]!.n;
+    const evidenceCount = async () =>
+      ((await finding()).evidence as { count: number }).count;
+    expect(await evidenceCount()).toBe(await undecided());
+    expect(await undecided()).toBeGreaterThanOrEqual(1);
     expect((await reload(d.id)).status).toBe("draft");
 
     // Decide everything this suite made, then nothing of ours waits.
@@ -402,9 +415,14 @@ describe("the scheduled check", () => {
         ),
       );
     await run(new Date(Date.now() + 100 * 3_600_000));
+    // What waits now is only what this suite did not make (e.g. left by other
+    // runs): the finding counts exactly those, and clears when there are none.
     const open = await finding();
     if (open.status === "open") {
+      expect(await evidenceCount()).toBe(await undecided());
       expect(JSON.stringify(open.evidence)).not.toContain(d.reference);
+    } else {
+      expect(await undecided()).toBe(0);
     }
   });
 });

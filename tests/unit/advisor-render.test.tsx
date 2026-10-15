@@ -70,6 +70,23 @@ describe("AdvisorResultView", () => {
     expect(out).toContain("per week");
   });
 
+  it("names each school in its 'view' link so repeated links are told apart", () => {
+    const two = {
+      ...base,
+      schools: [
+        school(),
+        school({ id: "s2", slug: "elm-school", name: "Elm School" }),
+      ],
+    };
+    for (const locale of ["en", "ar"] as const) {
+      const out = html(two, locale);
+      const view = ADVISOR_COPY[locale].results.view;
+      // The visible words stay first ("label in name"), then the school.
+      expect(out).toContain(`aria-label="${view}: Oak School"`);
+      expect(out).toContain(`aria-label="${view}: Elm School"`);
+    }
+  });
+
   it("says plainly that no model is connected and that start dates are unknown", () => {
     const out = html(base);
     expect(out).toContain(ADVISOR_COPY.en.notices.no_model_connected);

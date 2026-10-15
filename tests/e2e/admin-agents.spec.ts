@@ -390,4 +390,43 @@ test.describe("AI Agent Control Room", () => {
     );
     await context.close();
   });
+
+  test("a person can pause the automatic updates, and resume them", async ({
+    browser,
+    baseURL,
+  }) => {
+    const { page, context } = await account(browser, baseURL, {
+      admin: true,
+      width: 1280,
+      height: 800,
+      locale: "en",
+    });
+    // A fake clock that still runs: the poll interval is 15 s, so jump ahead.
+    await page.clock.install();
+    await page.goto("/admin/agents");
+    const live = page.getByTestId("live-refresh");
+    await expect(live).toHaveAttribute("data-state", "live");
+
+    await live.getByRole("button", { name: "Pause updates" }).click();
+    await expect(live).toHaveAttribute("data-state", "paused");
+    await expect(live).toContainText("Paused");
+
+    let polled = 0;
+    page.on("request", (r) => {
+      if (r.url().includes("/api/v1/admin/agent-overview")) polled += 1;
+    });
+    // Four poll intervals pass. Paused means no request at all.
+    await page.clock.fastForward(60_000);
+    await page.waitForTimeout(300);
+    expect(polled).toBe(0);
+
+    // Control: resuming asks at once, so the counter above can see a request.
+    await live.getByRole("button", { name: "Resume updates" }).click();
+    await expect.poll(() => polled).toBeGreaterThan(0);
+    await expect(live).toHaveAttribute("data-state", /live|updating/);
+    await expect(
+      live.getByRole("button", { name: "Pause updates" }),
+    ).toBeVisible();
+    await context.close();
+  });
 });

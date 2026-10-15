@@ -892,12 +892,17 @@ numbers are the reviewer's.
 
 **Not fixed, on purpose or not yet**
 
-- **#14**: several "View this school" links share one accessible name. Needs a
-  per-school label in the catalogue cards, outside this change.
+- **#14 (fixed, 2026-10-15)**: the advisor's repeated "View this school" links
+  now carry the school's name in their accessible name ("View this school: Oak
+  School", visible words first). Unit test in both languages and an e2e check
+  that every name is distinct.
 - **#16**: "pause all" has no confirmation. Not changed: pausing is reversible
   and stops work rather than starting it, but a confirmation is a reasonable
   ask for an owner to decide.
-- **#17**: the agents page refreshes itself with no way to pause it.
+- **#17 (fixed, 2026-10-15)**: the agents page now has a Pause updates / Resume
+  updates button (WCAG 2.2.2). While paused it makes no request and says so.
+  The e2e test jumps a fake clock past four poll intervals and checks no request
+  was made; it fails if pausing is made a no-op.
 - **#18**: the admin tab row wraps at some widths.
 - **Arabic register and native read.** The Arabic is not read by a native
   speaker (BLK-013). Wording consistency between pages is unreviewed.

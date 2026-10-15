@@ -108,6 +108,9 @@ function SchoolCard({
         )}
         <Link
           href={`/schools/${school.slug}`}
+          // Several cards repeat this text; the school's name tells them apart.
+          // The visible words come first, so "label in name" still holds.
+          aria-label={`${r.view}: ${school.name}`}
           className={buttonClassName("secondary", "mt-3")}
         >
           {r.view}
