@@ -2176,37 +2176,9 @@ test.describe("without JavaScript", () => {
   });
 });
 
-test.describe("viewers who cannot apply", () => {
-  test("an agent with nobody to apply for gets the reason, no price promise and no bar, on both pages", async ({
-    page,
-  }) => {
-    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    await page.goto("/register");
-    await page.getByLabel(/counsellor or agency/i).check();
-    await page.getByLabel("First name").fill("Agent");
-    await page.getByLabel("Last name").fill("Nobody");
-    await page.getByLabel("Email").fill(`e2e-agentnone-${stamp}@example.test`);
-    await page.getByLabel("Password").fill("a long enough password");
-    await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Create account" }).click();
-    await page.waitForURL(/\/dashboard/);
-
-    await visit(page, SEED);
-    await expect(page.locator('input[type="radio"]')).toHaveCount(0);
-
-    await visitCourse(page, SEED, "general-english");
-    await expect(applyCard(page)).toContainText(
-      "To apply for a student, ask them to let you represent them",
-    );
-    await expect(applyCard(page)).not.toContainText(
-      "locked in at the moment you submit",
-    );
-    await expect(
-      applyCard(page).locator("button, input, select, a"),
-    ).toHaveCount(0);
-    await expect(page.locator("[data-action-bar]")).toHaveCount(0);
-  });
-});
+// The agent viewer's apply card ("ask a student to let you represent them") is
+// dormant: agency accounts cannot sign up or in (D-0052), so no browser journey
+// reaches it. It stays covered by tests/unit/course-apply-render.test.tsx.
 
 test.describe("Arabic wording", () => {
   test("the school page's bar names the currencies in Arabic", async ({

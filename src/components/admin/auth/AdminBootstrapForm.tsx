@@ -1,30 +1,41 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/lib/locale";
 
 import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
 import { AdminEnrolment } from "./AdminEnrolment";
 import { postJson } from "./post-json";
+import { ServerError } from "./ServerError";
+
+const ERROR_ID = "admin-bootstrap-error";
 
 /**
  * Create the first administrator from an account already registered on the
- * site (D-0052). On success the person goes straight into enrolment; the
- * account is an administrator in name only until it has an authenticator and
- * has signed in at /admin/login.
+ * site (D-0052). On success the person goes straight into enrolment (the setup
+ * token was the proof, so no enrolment code is asked); the account is an
+ * administrator in name only until it has an authenticator and has signed in at
+ * /admin/login.
  */
 export function AdminBootstrapForm({ locale }: { locale: Locale }) {
   const copy = ADMIN_AUTH_COPY[locale];
   const router = useRouter();
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<string | null>(null);
+  const [focusTick, setFocusTick] = useState(0);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (focusTick > 0 && errorField) {
+      document.getElementById(errorField)?.focus();
+    }
+  }, [focusTick, errorField]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,85 +71,81 @@ export function AdminBootstrapForm({ locale }: { locale: Locale }) {
             copy.errors[result.code] ||
             copy.genericError,
     );
+    setErrorField("admin-bootstrap-token");
+    setFocusTick((n) => n + 1);
   }
 
-  if (challengeToken) {
-    return (
-      <div className="space-y-5">
-        <p
-          role="status"
-          className="border-line bg-surface-sunken text-ink rounded-control border px-3 py-2.5 text-sm"
-        >
-          {copy.bootstrapNext}
-        </p>
+  // One wrapper for both screens, so the status line below is the same
+  // element before and after: filling it in is what a screen reader announces.
+  return (
+    <div className="space-y-5">
+      <p
+        role="status"
+        className={
+          challengeToken
+            ? "border-line bg-surface-sunken text-ink rounded-control border px-3 py-2.5 text-sm"
+            : "sr-only"
+        }
+      >
+        {challengeToken ? copy.bootstrapNext : ""}
+      </p>
+      {challengeToken ? (
         <AdminEnrolment
           challengeToken={challengeToken}
           locale={locale}
-          onDone={() => {
-            router.push("/admin/login");
-          }}
-          onExpired={() => {
-            router.push("/admin/login");
-          }}
+          needsCode={false}
+          focusHeading
+          onDone={() => router.push("/admin/login?setup=1")}
+          onExpired={() => router.push("/admin/login")}
         />
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
-      {error && (
-        <p
-          role="alert"
-          className="border-danger bg-danger-subtle text-ink rounded-control flex items-start gap-2 border px-3 py-2.5 text-sm"
-        >
-          <Icon
-            name="alert-triangle"
-            size={18}
-            className="text-danger mt-0.5 shrink-0"
+      ) : (
+        <form onSubmit={onSubmit} noValidate className="space-y-5">
+          <Input
+            id="admin-bootstrap-email"
+            name="email"
+            type="email"
+            label={copy.bootstrapEmail}
+            required
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            dir="ltr"
+            error={fieldErrors.email}
           />
-          <span>{error}</span>
-        </p>
+          <Input
+            id="admin-bootstrap-password"
+            name="password"
+            type="password"
+            label={copy.bootstrapPassword}
+            required
+            autoComplete="current-password"
+            error={fieldErrors.password}
+          />
+          <Input
+            id="admin-bootstrap-token"
+            name="token"
+            type="password"
+            label={copy.bootstrapToken}
+            hint={copy.bootstrapTokenHint}
+            required
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            dir="ltr"
+            error={fieldErrors.token}
+            invalid={Boolean(error && errorField === "admin-bootstrap-token")}
+            aria-describedby={
+              error && errorField === "admin-bootstrap-token"
+                ? ERROR_ID
+                : undefined
+            }
+          />
+          <ServerError id={ERROR_ID} message={error} />
+          <Button type="submit" size="lg" className="w-full" loading={pending}>
+            {pending ? copy.working : copy.bootstrapSubmit}
+          </Button>
+        </form>
       )}
-      <Input
-        id="admin-bootstrap-email"
-        name="email"
-        type="email"
-        label={copy.bootstrapEmail}
-        required
-        autoComplete="username"
-        autoCapitalize="none"
-        spellCheck={false}
-        dir="ltr"
-        className="rtl:text-end"
-        error={fieldErrors.email}
-      />
-      <Input
-        id="admin-bootstrap-password"
-        name="password"
-        type="password"
-        label={copy.bootstrapPassword}
-        required
-        autoComplete="current-password"
-        error={fieldErrors.password}
-      />
-      <Input
-        id="admin-bootstrap-token"
-        name="token"
-        type="password"
-        label={copy.bootstrapToken}
-        hint={copy.bootstrapTokenHint}
-        required
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        dir="ltr"
-        className="rtl:text-end"
-        error={fieldErrors.token}
-      />
-      <Button type="submit" size="lg" className="w-full" loading={pending}>
-        {pending ? copy.working : copy.bootstrapSubmit}
-      </Button>
-    </form>
+    </div>
   );
 }

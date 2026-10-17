@@ -13,6 +13,7 @@ export function Input({
   label,
   hint,
   error,
+  invalid,
   id: idProp,
   className,
   wrapperClassName,
@@ -22,6 +23,11 @@ export function Input({
   label: string;
   hint?: string;
   error?: string;
+  /**
+   * The field is wrong but its message is shown elsewhere (an alert beside it,
+   * named in `aria-describedby`), so there is no `error` text to attach.
+   */
+  invalid?: boolean;
   wrapperClassName?: string;
 }) {
   const generated = useId();
@@ -38,6 +44,7 @@ export function Input({
         id={id}
         className={cn(FIELD_BASE_CLASS, "h-11 w-full px-3", className)}
         {...fieldAria(id, hint, error, describedByProp)}
+        {...(invalid && !error ? { "aria-invalid": true } : {})}
         {...rest}
       />
     </FormField>

@@ -1,26 +1,29 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/lib/locale";
 
 import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
 import { AdminEnrolment } from "./AdminEnrolment";
 import { postJson } from "./post-json";
+import { ServerError, messageFor } from "./ServerError";
 
 type Step =
   | { name: "password" }
   | { name: "code"; challengeToken: string }
-  | { name: "enrol"; challengeToken: string };
+  | { name: "enrol"; challengeToken: string; needsCode: boolean };
 
 interface Challenge {
   challengeToken: string;
   next: "totp" | "enrol";
+  enrolCodeRequired: boolean;
 }
+
+const ERROR_ID = "admin-signin-error";
 
 /**
  * Administrator sign-in (D-0052): password, then a code. No session exists
@@ -43,40 +46,45 @@ export function AdminSignIn({
   const router = useRouter();
   const [step, setStep] = useState<Step>({ name: "password" });
   const [error, setError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<string | null>(null);
+  const [focusTick, setFocusTick] = useState(0);
   const [notice, setNotice] = useState<string | null>(initialNotice ?? null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
+  const fallback = { generic: copy.genericError, network: copy.networkError };
 
-  // After a step changes, put focus on the first thing to do, so a keyboard or
-  // screen-reader user is not left on a button that has just gone.
+  // After a step CHANGES, put focus on the first thing to do, so a keyboard or
+  // screen-reader user is not left on a button that has just gone. Not on the
+  // first paint: arriving here must not jump into the form.
+  const firstRender = useRef(true);
   useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (step.name === "enrol") return; // the enrolment screen places its own focus
     document
-      .getElementById(
-        step.name === "password"
-          ? "admin-email"
-          : step.name === "code"
-            ? "admin-code"
-            : "admin-enrol-code",
-      )
+      .getElementById(step.name === "password" ? "admin-email" : "admin-code")
       ?.focus();
   }, [step.name]);
 
-  function messageFor(result: {
-    code: string;
-    reason: string | null;
-    network: boolean;
-  }) {
-    if (result.network) return copy.networkError;
-    return (
-      (result.reason && copy.errors[result.reason]) ||
-      copy.errors[result.code] ||
-      copy.genericError
-    );
+  // After a refusal: focus the field it is about, once its message exists.
+  useEffect(() => {
+    if (focusTick > 0 && errorField) {
+      document.getElementById(errorField)?.focus();
+    }
+  }, [focusTick, errorField]);
+
+  function fail(message: string, field: string) {
+    setError(message);
+    setErrorField(field);
+    setFocusTick((n) => n + 1);
   }
 
   function backToPassword(message?: string) {
     setStep({ name: "password" });
     setError(null);
+    setErrorField(null);
     setNotice(message ?? null);
   }
 
@@ -105,10 +113,16 @@ export function AdminSignIn({
       password,
     });
     setPending(false);
-    if (!result.ok) return setError(messageFor(result));
+    if (!result.ok) {
+      return fail(messageFor(copy.errors, fallback, result), "admin-password");
+    }
     setStep(
       result.data.next === "enrol"
-        ? { name: "enrol", challengeToken: result.data.challengeToken }
+        ? {
+            name: "enrol",
+            challengeToken: result.data.challengeToken,
+            needsCode: result.data.enrolCodeRequired,
+          }
         : { name: "code", challengeToken: result.data.challengeToken },
     );
   }
@@ -138,22 +152,11 @@ export function AdminSignIn({
     if (result.reason === "challenge_expired") {
       return backToPassword(copy.errors.challenge_expired);
     }
-    setError(messageFor(result));
+    fail(messageFor(copy.errors, fallback, result), "admin-code");
   }
 
-  const errorBox = error && (
-    <p
-      role="alert"
-      className="border-danger bg-danger-subtle text-ink rounded-control flex items-start gap-2 border px-3 py-2.5 text-sm"
-    >
-      <Icon
-        name="alert-triangle"
-        size={18}
-        className="text-danger mt-0.5 shrink-0"
-      />
-      <span>{error}</span>
-    </p>
-  );
+  const describe = (field: string) =>
+    error && errorField === field ? ERROR_ID : undefined;
   const noticeBox = notice && (
     <p
       role="status"
@@ -168,6 +171,8 @@ export function AdminSignIn({
       <AdminEnrolment
         challengeToken={step.challengeToken}
         locale={locale}
+        needsCode={step.needsCode}
+        focusHeading
         onDone={() => backToPassword(copy.afterEnrol)}
         onExpired={() => backToPassword(copy.errors.challenge_expired)}
       />
@@ -181,7 +186,6 @@ export function AdminSignIn({
         <p className="text-ink-muted text-base leading-relaxed">
           {copy.codeLead}
         </p>
-        {errorBox}
         <Input
           id="admin-code"
           name="code"
@@ -191,9 +195,11 @@ export function AdminSignIn({
           autoCapitalize="none"
           spellCheck={false}
           dir="ltr"
-          className="rtl:text-end"
           error={fieldErrors.code}
+          invalid={Boolean(describe("admin-code"))}
+          aria-describedby={describe("admin-code")}
         />
+        <ServerError id={ERROR_ID} message={error} />
         <Button type="submit" size="lg" className="w-full" loading={pending}>
           {pending ? copy.working : copy.signIn}
         </Button>
@@ -207,7 +213,6 @@ export function AdminSignIn({
   return (
     <form onSubmit={onPassword} noValidate className="space-y-5">
       {noticeBox}
-      {errorBox}
       <Input
         id="admin-email"
         name="email"
@@ -218,7 +223,6 @@ export function AdminSignIn({
         autoCapitalize="none"
         spellCheck={false}
         dir="ltr"
-        className="rtl:text-end"
         error={fieldErrors.email}
       />
       <Input
@@ -229,7 +233,10 @@ export function AdminSignIn({
         required
         autoComplete="current-password"
         error={fieldErrors.password}
+        invalid={Boolean(describe("admin-password"))}
+        aria-describedby={describe("admin-password")}
       />
+      <ServerError id={ERROR_ID} message={error} />
       <Button type="submit" size="lg" className="w-full" loading={pending}>
         {pending ? copy.working : copy.continue}
       </Button>

@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 const HOME = "/admin/claims";
 
-type Props = { searchParams: Promise<{ next?: string }> };
+type Props = { searchParams: Promise<{ next?: string; setup?: string }> };
 
 /** Only a page under /admin: this door leads to the admin area and nowhere else. */
 function adminNext(next: string | undefined): string {
@@ -53,7 +53,11 @@ export default async function AdminLoginPage({ searchParams }: Props) {
         withPanel={false}
         below={<AuthSwitch prompt="" href="/login" label={copy.backToMain} />}
       >
-        <AdminSignIn locale={locale} redirectTo={next} />
+        <AdminSignIn
+          locale={locale}
+          redirectTo={next}
+          initialNotice={params.setup === "1" ? copy.afterEnrol : undefined}
+        />
       </AuthShell>
     </main>
   );

@@ -28,6 +28,13 @@ export const ADMIN_AUTH_COPY = {
     codeHint: "A 6-digit code, or a recovery code like abcd-efgh-2345.",
     startAgain: "Start again",
 
+    enrolmentCodeTitle: "Enter your enrolment code",
+    enrolmentCodeLead:
+      "To set up an authenticator, enter the one-time enrolment code you were given when this account was made an administrator. It works once and expires after 24 hours.",
+    enrolmentCodeLabel: "Enrolment code",
+    enrolmentCodeHint: "Looks like abcde-fghjk-mnpqr-stuvw.",
+    enrolmentCodeSubmit: "Continue",
+
     enrolTitle: "Set up your authenticator",
     enrolLead:
       "Administrator accounts need a second step at every sign-in. Set up an authenticator app on your phone now. It takes about two minutes.",
@@ -56,7 +63,8 @@ export const ADMIN_AUTH_COPY = {
     savedCheck: "I have saved my recovery codes",
     goToSignIn: "Go to sign-in",
     afterEnrol:
-      "Authenticator set up. Sign in now with your password and a code from the app.",
+      "Authenticator set up. Wait for the app to show a new code (the one you just used will not work again), then sign in with your password and that code.",
+    copyFailed: "Could not copy. Select the codes and copy them by hand.",
 
     bootstrapTitle: "Create the first administrator",
     bootstrapLead:
@@ -64,8 +72,7 @@ export const ADMIN_AUTH_COPY = {
     bootstrapEmail: "Email of your account",
     bootstrapPassword: "Password of that account",
     bootstrapToken: "Setup token",
-    bootstrapTokenHint:
-      "The ADMIN_BOOTSTRAP_TOKEN value from the site's settings.",
+    bootstrapTokenHint: "The setup token the site owner gave you.",
     bootstrapSubmit: "Create administrator",
     bootstrapNext:
       "Your account is now an administrator. Next, set up your authenticator. You will sign in again afterwards.",
@@ -83,12 +90,19 @@ export const ADMIN_AUTH_COPY = {
       forbidden: "This was not allowed.",
       not_found: "This page is not available.",
       validation_failed: "Check what you entered and try again.",
-      admin_2fa_not_configured:
-        "Administrator sign-in is not set up on this server yet. The site owner needs to set ADMIN_2FA_KEY.",
-      admin_2fa_unreadable:
-        "This account's authenticator cannot be read. The site owner can reset it with the reset command.",
+      unavailable:
+        "Administrator sign-in is unavailable. Contact the site owner.",
+      too_many_passwords:
+        "Too many sign-in attempts. Wait about 15 minutes and try again.",
+      too_many_codes:
+        "Too many wrong codes. Wait about 10 minutes and try again.",
+      too_many_attempts: "Too many attempts. Wait a while and try again.",
       challenge_expired: "This sign-in has expired. Start again.",
       code_invalid: "That code is not valid. Check the app and try again.",
+      code_replayed:
+        "That code was just used. Wait for the app to show a new one.",
+      enrolment_code_invalid:
+        "That enrolment code is not valid, or it has expired. Ask the site owner for a new one.",
       already_enrolled:
         "An authenticator is already set up for this account. Sign in with a code from it.",
     } as Partial<Record<string, string>>,
@@ -116,6 +130,13 @@ export const ADMIN_AUTH_COPY = {
     codeHint: "رمز من 6 أرقام، أو رمز استرداد مثل abcd-efgh-2345.",
     startAgain: "ابدأ من جديد",
 
+    enrolmentCodeTitle: "اكتب رمز التسجيل",
+    enrolmentCodeLead:
+      "عشان تجهّز تطبيق المصادقة، اكتب رمز التسجيل اللي انعطاك لما صار حسابك مشرف. يشتغل مرة وحدة وينتهي بعد 24 ساعة.",
+    enrolmentCodeLabel: "رمز التسجيل",
+    enrolmentCodeHint: "شكله مثل abcde-fghjk-mnpqr-stuvw.",
+    enrolmentCodeSubmit: "تابع",
+
     enrolTitle: "جهّز تطبيق المصادقة",
     enrolLead:
       "حسابات المشرفين تحتاج خطوة ثانية عند كل دخول. جهّز تطبيق مصادقة على جوالك الحين. ياخذ دقيقتين تقريباً.",
@@ -136,7 +157,7 @@ export const ADMIN_AUTH_COPY = {
     recoveryLead:
       "إذا ضاع جوالك، كل رمز من هذي الرموز يخليك تدخل مرة وحدة بدل رمز المصادقة. تظهر لك الحين فقط.",
     recoveryWarn:
-      "اطبعها أو احفظها في مدير كلمات مرور. أي أحد عنده رمز وكلمة مرورك يقدر يدخل باسمك.",
+      "اطبعها أو احفظها في تطبيق لإدارة كلمات المرور. أي أحد عنده رمز وكلمة مرورك يقدر يدخل باسمك.",
     recoveryList: "رموز الاسترداد العشرة",
     copyAll: "انسخ الكل",
     copied: "تم النسخ.",
@@ -144,7 +165,8 @@ export const ADMIN_AUTH_COPY = {
     savedCheck: "حفظت رموز الاسترداد",
     goToSignIn: "اذهب إلى تسجيل الدخول",
     afterEnrol:
-      "تم تجهيز المصادقة. سجّل دخولك الحين بكلمة المرور ورمز من التطبيق.",
+      "تم تجهيز المصادقة. انتظر لين يظهر التطبيق رمز جديد (الرمز اللي استخدمته للتو ما يشتغل مرة ثانية)، وبعدين سجّل دخولك بكلمة المرور وهذا الرمز.",
+    copyFailed: "ما قدرنا ننسخ. حدّد الرموز وانسخها بيدك.",
 
     bootstrapTitle: "إنشاء أول مشرف",
     bootstrapLead:
@@ -152,7 +174,7 @@ export const ADMIN_AUTH_COPY = {
     bootstrapEmail: "بريد حسابك",
     bootstrapPassword: "كلمة مرور الحساب",
     bootstrapToken: "رمز الإعداد",
-    bootstrapTokenHint: "قيمة ADMIN_BOOTSTRAP_TOKEN من إعدادات الموقع.",
+    bootstrapTokenHint: "رمز الإعداد اللي عطاك إياه صاحب الموقع.",
     bootstrapSubmit: "أنشئ المشرف",
     bootstrapNext:
       "حسابك الحين مشرف. الخطوة الجاية تجهيز تطبيق المصادقة، وبعدها تسجّل دخولك من جديد.",
@@ -170,12 +192,16 @@ export const ADMIN_AUTH_COPY = {
       forbidden: "هذا الإجراء غير مسموح.",
       not_found: "هذي الصفحة غير متاحة.",
       validation_failed: "راجع اللي كتبته وحاول مرة ثانية.",
-      admin_2fa_not_configured:
-        "دخول المشرفين غير مفعّل على هذا الخادم بعد. صاحب الموقع لازم يضبط ADMIN_2FA_KEY.",
-      admin_2fa_unreadable:
-        "ما نقدر نقرأ مصادقة هذا الحساب. صاحب الموقع يقدر يعيد ضبطها بأمر إعادة الضبط.",
+      unavailable: "دخول المشرفين غير متاح حالياً. تواصل مع صاحب الموقع.",
+      too_many_passwords:
+        "محاولات دخول كثيرة. انتظر قرابة 15 دقيقة وحاول مرة ثانية.",
+      too_many_codes: "رموز خاطئة كثيرة. انتظر قرابة 10 دقائق وحاول مرة ثانية.",
+      too_many_attempts: "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
       challenge_expired: "انتهت صلاحية هذا الدخول. ابدأ من جديد.",
       code_invalid: "الرمز غير صحيح. تأكد من التطبيق وحاول مرة ثانية.",
+      code_replayed: "هذا الرمز انستخدم للتو. انتظر لين يظهر التطبيق رمز جديد.",
+      enrolment_code_invalid:
+        "رمز التسجيل غير صحيح أو انتهت صلاحيته. اطلب من صاحب الموقع رمز جديد.",
       already_enrolled: "فيه تطبيق مصادقة مجهّز لهذا الحساب. ادخل برمز منه.",
     } as Partial<Record<string, string>>,
     bootstrapErrors: {
@@ -198,7 +224,7 @@ export const PUBLIC_SIGN_IN_REFUSALS = {
   },
   ar: {
     agency_paused: {
-      text: "حسابات الوكالات متوقفة حالياً. تواصل مع الدعم لمعرفة المزيد.",
+      text: "حسابات الوكالات موقوفة مؤقتاً. تواصل مع الدعم لمعرفة المزيد.",
       linkText: "تواصل مع الدعم",
       href: "/support",
     },

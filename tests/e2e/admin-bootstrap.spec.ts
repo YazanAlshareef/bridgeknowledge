@@ -64,11 +64,22 @@ test("a registered account becomes the first administrator, then sets up and sig
   await expect(
     page.getByRole("alert").filter({ hasText: "setup token is incorrect" }),
   ).toBeVisible();
+  // Focus is on the field, which is marked wrong and names the alert (R5).
+  await expect(page.getByLabel("Setup token")).toBeFocused();
+  await expect(page.getByLabel("Setup token")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
 
   await page.getByLabel("Setup token").fill(TOKEN);
   await page.getByRole("button", { name: "Create administrator" }).click();
+  // The setup token was the proof: no enrolment code, straight to the key,
+  // with the heading focused and the "now an administrator" line announced.
   await expect(
     page.getByRole("heading", { name: "Set up your authenticator" }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole("status").filter({ hasText: "now an administrator" }),
   ).toBeVisible();
 
   const key = (await page.getByTestId("admin-enrol-key").innerText()).replace(
@@ -84,7 +95,10 @@ test("a registered account becomes the first administrator, then sets up and sig
   ).toBeFocused();
   await page.getByLabel("I have saved my recovery codes").check();
   await page.getByRole("button", { name: "Go to sign-in" }).click();
-  await page.waitForURL(/\/admin\/login$/);
+  await page.waitForURL(/\/admin\/login\?setup=1$/);
+  await expect(
+    page.getByText(/Wait for the app to show a new code/),
+  ).toBeVisible();
 
   // The account is an administrator but has no session yet.
   const response = await page.goto("/admin/claims");

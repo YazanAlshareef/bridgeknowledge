@@ -69,6 +69,7 @@ describe("administrator sign-in page", () => {
         <AdminEnrolment
           challengeToken="x"
           locale={locale}
+          needsCode={false}
           onDone={() => {}}
           onExpired={() => {}}
         />,
@@ -86,6 +87,52 @@ describe("administrator sign-in page", () => {
 });
 
 describe("administrator copy", () => {
+  it("never shows a visitor a setting name, a command or the server's state", () => {
+    for (const locale of ["en", "ar"] as const) {
+      for (const [path, text] of leaves(ADMIN_AUTH_COPY[locale])) {
+        expect(text, `${locale} ${path}`).not.toMatch(
+          /ADMIN_2FA|ADMIN_BOOTSTRAP|SECURITY_LOG|admin:reset|admin:promote|reset command|environment|\.env/i,
+        );
+      }
+    }
+  });
+
+  it("asks for the enrolment code before showing a key, when one is needed", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const copy = ADMIN_AUTH_COPY[locale];
+      const html = render(
+        <AdminEnrolment
+          challengeToken="x"
+          locale={locale}
+          needsCode
+          onDone={() => {}}
+          onExpired={() => {}}
+        />,
+      );
+      expect(html).toContain(copy.enrolmentCodeTitle);
+      expect(html).toMatch(
+        new RegExp(
+          `<label for="admin-enrolment-code"[^>]*>${copy.enrolmentCodeLabel}</label>`,
+        ),
+      );
+      expect(html).not.toContain("admin-enrol-key");
+    }
+  });
+
+  it("aligns nothing with an rtl: variant (the fields are left to right on purpose)", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html =
+        render(<AdminSignIn locale={locale} redirectTo="/admin/claims" />) +
+        render(<AdminBootstrapForm locale={locale} />);
+      expect(html).not.toContain("rtl:text-end");
+    }
+  });
+
+  it("does not put focus anywhere on first paint", () => {
+    const html = render(<AdminSignIn locale="en" redirectTo="/admin/claims" />);
+    expect(html).not.toMatch(/autofocus/i);
+  });
+
   it("has the same keys in English and Arabic", () => {
     const keys = (locale: "en" | "ar") =>
       leaves(ADMIN_AUTH_COPY[locale])

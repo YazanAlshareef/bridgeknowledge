@@ -48,7 +48,7 @@ export function SiteFooter({
   const account = role ? accountLink(role, copy) : null;
 
   return (
-    <footer className="bg-band text-band-ink">
+    <footer className="bg-band text-band-ink print:hidden">
       <Container className="flex flex-col gap-10 py-12 lg:flex-row lg:justify-between">
         <div className="lg:max-w-sm">
           <p className="text-lg font-semibold tracking-tight rtl:tracking-normal">

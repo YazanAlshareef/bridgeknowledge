@@ -180,7 +180,7 @@ const EN: SchoolCopy = {
     priceLocked:
       "The price shown is locked in at the moment you submit. A later catalogue change never alters it.",
     otherRole:
-      "Only a student, a parent, or a counsellor or agency can start an application. School accounts can't apply from here.",
+      "Only a student or a parent can start an application. School accounts can't apply from here.",
     agentNoStudents:
       "To apply for a student, ask them to let you represent them from your dashboard. Once they accept, come back here.",
   },
@@ -306,7 +306,7 @@ const AR: SchoolCopy = {
     priceLocked:
       "السعر اللي تشوفه ينحفظ وقت تقديم طلبك، وأي تغيير بعدها في الأسعار ما يأثر عليه.",
     otherRole:
-      "بدء الطلب متاح لحسابات الطلاب وأولياء الأمور والمستشارين والوكالات. حسابات المعاهد ما تقدر تقدّم من هنا.",
+      "بدء الطلب متاح لحسابات الطلاب وأولياء الأمور. حسابات المعاهد ما تقدر تقدّم من هنا.",
     agentNoStudents:
       "عشان تقدّم عن طالب، اطلب منه من لوحتك يسمح لك تمثّله، وبعد ما يوافق ارجع هنا.",
   },

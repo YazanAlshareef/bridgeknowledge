@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 
 import { expect } from "@playwright/test";
 
@@ -24,6 +24,21 @@ export type AdminCall = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a response body is whatever the API sent; the specs read it by path
 ) => Promise<{ status: number; body: any }>;
 
+/**
+ * `pnpm admin:promote`, as a person runs it. Returns the one-time enrolment
+ * code it prints (to stderr), which first-time setup needs.
+ */
+export function promote(email: string): string {
+  const run = spawnSync("pnpm", ["admin:promote", email], { encoding: "utf8" });
+  const output = `${run.stdout}\n${run.stderr}`;
+  expect(run.status, output).toBe(0);
+  const code = /Enrolment code[^:]*:\s*([a-z2-9]{5}(?:-[a-z2-9]{5}){3})/.exec(
+    output,
+  )?.[1];
+  expect(code, "an enrolment code from admin:promote").toBeTruthy();
+  return code!;
+}
+
 export interface AdminLogin {
   /** One-time recovery codes the setup produced; each signs in once. */
   recoveryCodes: string[];
@@ -38,8 +53,8 @@ export async function promoteAndSignInAsAdmin(
   email: string,
   password: string,
 ): Promise<AdminLogin> {
-  execFileSync("pnpm", ["admin:promote", email], { stdio: "pipe" });
-  return signInAsAdmin(call, email, password);
+  const enrolmentCode = promote(email);
+  return signInAsAdmin(call, email, password, undefined, enrolmentCode);
 }
 
 /** Sign in as an existing administrator, enrolling first if they have no authenticator. */
@@ -48,6 +63,7 @@ export async function signInAsAdmin(
   email: string,
   password: string,
   recoveryCode?: string,
+  enrolmentCode?: string,
 ): Promise<AdminLogin> {
   let recoveryCodes: string[] = [];
   let step = await call("POST", "/api/v1/admin-auth/login", {
@@ -58,8 +74,10 @@ export async function signInAsAdmin(
 
   if (step.body.data.next === "enrol") {
     const challengeToken = step.body.data.challengeToken as string;
+    expect(step.body.data.enrolCodeRequired).toBe(true);
     const started = await call("POST", "/api/v1/admin-auth/enrol/start", {
       challengeToken,
+      enrolmentCode,
     });
     expect(started.status, JSON.stringify(started.body)).toBe(200);
     const secret = base32Decode(started.body.data.secret as string)!;

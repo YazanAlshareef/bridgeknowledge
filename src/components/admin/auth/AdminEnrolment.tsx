@@ -1,41 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { CHOICE_ROW_CLASS } from "@/components/ui/field";
 import type { Locale } from "@/lib/locale";
 
 import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
 import { postJson } from "./post-json";
+import { ServerError, messageFor } from "./ServerError";
 
 interface Started {
   secret: string;
   otpauthUri: string;
 }
 
-/** The key in groups of four, which is how an authenticator app shows it. */
-const grouped = (secret: string) =>
-  secret.match(/.{1,4}/g)?.join(" ") ?? secret;
+const ERROR_ID = "admin-enrol-error";
 
 /**
  * First-time setup of the authenticator, then the recovery codes (shown once).
  * It issues no session: when the person confirms they saved the codes,
  * `onDone` sends them back to the password step.
  *
- * Used by the sign-in (an administrator with no authenticator) and by the
- * bootstrap (the first administrator), with the challenge each of them made.
+ * Used by the sign-in (an administrator with no authenticator, who must first
+ * enter the one-time enrolment code) and by the bootstrap (the first
+ * administrator, whose setup token already was the proof).
  */
 export function AdminEnrolment({
   challengeToken,
   locale,
+  needsCode,
+  focusHeading = false,
   onDone,
   onExpired,
 }: {
   challengeToken: string;
   locale: Locale;
+  /** True when the one-time enrolment code must be entered before the key is shown. */
+  needsCode: boolean;
+  /** Move focus to the heading when this appears (after the bootstrap form). */
+  focusHeading?: boolean;
   onDone: () => void;
   /** The challenge is gone (expired or used up): start again from the password. */
   onExpired: () => void;
@@ -44,52 +49,98 @@ export function AdminEnrolment({
   const [started, setStarted] = useState<Started | null>(null);
   const [recovery, setRecovery] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [codeError, setCodeError] = useState<string | undefined>();
+  const [errorField, setErrorField] = useState<string | null>(null);
+  const [focusTick, setFocusTick] = useState(0);
+  const [fieldError, setFieldError] = useState<string | undefined>();
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
+    "idle",
+  );
   const asked = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const fallback = { generic: copy.genericError, network: copy.networkError };
 
-  function messageFor(result: {
-    code: string;
-    reason: string | null;
-    network: boolean;
-  }) {
-    if (result.network) return copy.networkError;
-    return (
-      (result.reason && copy.errors[result.reason]) ||
-      copy.errors[result.code] ||
-      copy.genericError
-    );
-  }
+  const fail = (message: string, field: string) => {
+    setError(message);
+    setErrorField(field);
+    setFocusTick((n) => n + 1);
+  };
 
-  // Ask for the key once. The server returns the same key if it is asked again
-  // (a reload, a second tab), so this is safe to repeat.
+  // Focus the field a refusal is about, once its message has rendered.
   useEffect(() => {
-    if (asked.current) return;
+    if (focusTick > 0 && errorField) {
+      document.getElementById(errorField)?.focus();
+    }
+  }, [focusTick, errorField]);
+
+  // Without a code to enter, ask for the key once. The server returns the same
+  // key if it is asked again, so this is safe to repeat.
+  useEffect(() => {
+    if (needsCode || asked.current) return;
     asked.current = true;
     void postJson<Started>("/api/v1/admin-auth/enrol/start", {
       challengeToken,
     }).then((result) => {
       if (result.ok) return setStarted(result.data);
       if (result.reason === "challenge_expired") return onExpired();
-      setError(messageFor(result));
+      fail(messageFor(copy.errors, fallback, result), "admin-enrol-code");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [challengeToken]);
+  }, [challengeToken, needsCode]);
+
+  useEffect(() => {
+    if (focusHeading) headingRef.current?.focus();
+  }, [focusHeading]);
 
   useEffect(() => {
     if (recovery) headingRef.current?.focus();
   }, [recovery]);
+
+  // The enrolment-code form has just given way to the key: the button that had
+  // focus is gone, so put focus on the heading of what replaced it.
+  useEffect(() => {
+    if (started && needsCode) headingRef.current?.focus();
+  }, [started, needsCode]);
+
+  async function onEnrolmentCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const enrolmentCode = String(
+      new FormData(event.currentTarget).get("enrolmentCode") ?? "",
+    );
+    setError(null);
+    if (enrolmentCode.trim() === "") {
+      setFieldError(copy.codeRequired);
+      document.getElementById("admin-enrolment-code")?.focus();
+      return;
+    }
+    setFieldError(undefined);
+    setPending(true);
+    const result = await postJson<Started>("/api/v1/admin-auth/enrol/start", {
+      challengeToken,
+      enrolmentCode,
+    });
+    setPending(false);
+    if (result.ok) {
+      setStarted(result.data);
+      return;
+    }
+    if (result.reason === "challenge_expired") return onExpired();
+    fail(messageFor(copy.errors, fallback, result), "admin-enrolment-code");
+  }
 
   async function onConfirm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     const code = String(new FormData(event.currentTarget).get("code") ?? "");
     setError(null);
-    if (code.trim() === "") return setCodeError(copy.codeRequired);
-    setCodeError(undefined);
+    if (code.trim() === "") {
+      setFieldError(copy.codeRequired);
+      document.getElementById("admin-enrol-code")?.focus();
+      return;
+    }
+    setFieldError(undefined);
     setPending(true);
     const result = await postJson<{ recoveryCodes: string[] }>(
       "/api/v1/admin-auth/enrol/complete",
@@ -98,31 +149,20 @@ export function AdminEnrolment({
     setPending(false);
     if (result.ok) return setRecovery(result.data.recoveryCodes);
     if (result.reason === "challenge_expired") return onExpired();
-    setError(messageFor(result));
+    fail(messageFor(copy.errors, fallback, result), "admin-enrol-code");
   }
 
   async function copyAll() {
     try {
       await navigator.clipboard.writeText((recovery ?? []).join("\n"));
-      setCopied(true);
+      setCopyState("copied");
     } catch {
-      setCopied(false);
+      setCopyState("failed");
     }
   }
 
-  const errorBox = error && (
-    <p
-      role="alert"
-      className="border-danger bg-danger-subtle text-ink rounded-control flex items-start gap-2 border px-3 py-2.5 text-sm"
-    >
-      <Icon
-        name="alert-triangle"
-        size={18}
-        className="text-danger mt-0.5 shrink-0"
-      />
-      <span>{error}</span>
-    </p>
-  );
+  const describe = (field: string) =>
+    error && errorField === field ? ERROR_ID : undefined;
 
   if (recovery) {
     return (
@@ -134,10 +174,10 @@ export function AdminEnrolment({
         >
           {copy.recoveryTitle}
         </h2>
-        <p className="text-ink-muted text-base leading-relaxed">
+        <p className="text-ink-muted text-base leading-relaxed print:hidden">
           {copy.recoveryLead}
         </p>
-        <p className="border-warning bg-warning-subtle text-ink rounded-control border px-3 py-2.5 text-sm">
+        <p className="border-warning bg-warning-subtle text-ink rounded-control border px-3 py-2.5 text-sm print:hidden">
           {copy.recoveryWarn}
         </p>
         <ul
@@ -151,7 +191,7 @@ export function AdminEnrolment({
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 print:hidden">
           <Button type="button" variant="secondary" onClick={copyAll}>
             {copy.copyAll}
           </Button>
@@ -163,10 +203,21 @@ export function AdminEnrolment({
             {copy.print}
           </Button>
         </div>
-        <p role="status" className="text-ink-muted min-h-5 text-sm">
-          {copied ? copy.copied : ""}
+        <p
+          role="status"
+          className={
+            copyState === "failed"
+              ? "text-danger min-h-5 text-sm print:hidden"
+              : "text-ink-muted min-h-5 text-sm print:hidden"
+          }
+        >
+          {copyState === "copied"
+            ? copy.copied
+            : copyState === "failed"
+              ? copy.copyFailed
+              : ""}
         </p>
-        <label className={CHOICE_ROW_CLASS}>
+        <label className={`${CHOICE_ROW_CLASS} print:hidden`}>
           <input
             type="checkbox"
             className="accent-accent size-5 shrink-0"
@@ -178,7 +229,7 @@ export function AdminEnrolment({
         <Button
           type="button"
           size="lg"
-          className="w-full"
+          className="w-full print:hidden"
           disabled={!saved}
           onClick={onDone}
         >
@@ -188,13 +239,54 @@ export function AdminEnrolment({
     );
   }
 
+  if (needsCode && !started) {
+    return (
+      <form onSubmit={onEnrolmentCode} noValidate className="space-y-5">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-h3 text-ink font-semibold"
+        >
+          {copy.enrolmentCodeTitle}
+        </h2>
+        <p className="text-ink-muted text-base leading-relaxed">
+          {copy.enrolmentCodeLead}
+        </p>
+        <Input
+          id="admin-enrolment-code"
+          name="enrolmentCode"
+          label={copy.enrolmentCodeLabel}
+          hint={copy.enrolmentCodeHint}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          dir="ltr"
+          error={fieldError}
+          invalid={Boolean(describe("admin-enrolment-code"))}
+          aria-describedby={describe("admin-enrolment-code")}
+        />
+        <ServerError id={ERROR_ID} message={error} />
+        <Button type="submit" size="lg" className="w-full" loading={pending}>
+          {pending ? copy.working : copy.enrolmentCodeSubmit}
+        </Button>
+      </form>
+    );
+  }
+
+  const groups = started ? (started.secret.match(/.{1,4}/g) ?? []) : [];
+
   return (
     <form onSubmit={onConfirm} noValidate className="space-y-5">
-      <h2 className="text-h3 text-ink font-semibold">{copy.enrolTitle}</h2>
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-h3 text-ink font-semibold"
+      >
+        {copy.enrolTitle}
+      </h2>
       <p className="text-ink-muted text-base leading-relaxed">
         {copy.enrolLead}
       </p>
-      {errorBox}
       <ol className="text-ink list-decimal space-y-2 ps-5 text-base leading-relaxed">
         {copy.enrolSteps.map((step) => (
           <li key={step}>{step}</li>
@@ -208,9 +300,17 @@ export function AdminEnrolment({
             <p
               dir="ltr"
               data-testid="admin-enrol-key"
-              className="bg-surface-sunken text-ink rounded-control px-3 py-3 font-mono text-lg tracking-wide break-all select-all"
+              className="bg-surface-sunken text-ink rounded-control px-3 py-3 font-mono text-lg tracking-wide select-all"
             >
-              {grouped(started.secret)}
+              {/* A wrap may fall between groups of four, never inside one. */}
+              {groups.map((group, index) => (
+                <Fragment key={index}>
+                  {index > 0 && " "}
+                  <span className="inline-block whitespace-nowrap">
+                    {group}
+                  </span>
+                </Fragment>
+              ))}
             </p>
             <p className="text-ink-muted mt-2 text-sm">{copy.keyNote}</p>
             <p className="mt-2 text-sm">
@@ -238,9 +338,11 @@ export function AdminEnrolment({
         autoCapitalize="none"
         spellCheck={false}
         dir="ltr"
-        className="rtl:text-end"
-        error={codeError}
+        error={fieldError}
+        invalid={Boolean(describe("admin-enrol-code"))}
+        aria-describedby={describe("admin-enrol-code")}
       />
+      <ServerError id={ERROR_ID} message={error} />
       <Button
         type="submit"
         size="lg"

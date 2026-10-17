@@ -58,14 +58,15 @@ test.describe("how it works", () => {
     await expect(does).toContainText("do not verify accreditations");
 
     const people = page.getByRole("region", {
-      name: "Parents and agents: the student decides",
+      name: "Parents: the student decides",
     });
     await expect(
       people.getByRole("heading", { name: "For parents" }),
     ).toBeVisible();
+    // Agency accounts are paused (D-0052): no agents section.
     await expect(
       people.getByRole("heading", { name: "For agents" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(people).toContainText("only once the student accepts");
 
     // Closing call to action.

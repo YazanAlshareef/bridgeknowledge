@@ -1,5 +1,3 @@
-import { execFileSync } from "node:child_process";
-
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -10,7 +8,7 @@ import {
 } from "../../src/server/auth/admin-2fa";
 
 import { caller, newPage } from "./a11y-helpers";
-import { promoteAndSignInAsAdmin } from "./admin-helpers";
+import { promote, promoteAndSignInAsAdmin } from "./admin-helpers";
 
 /**
  * The administrator's own sign-in (D-0052): a page of its own, a second step
@@ -111,20 +109,56 @@ test("an administrator sets up an authenticator, saves the codes, and signs in w
   });
   expect(registered.status).toBe(201);
   await call("POST", "/api/v1/auth/logout");
-  execFileSync("pnpm", ["admin:promote", email], { stdio: "pipe" });
+  const enrolmentCode = promote(email);
 
   // Anonymous at an admin page: sent to the administrator door, not the public one.
   await page.goto("/admin/claims");
   await expect(page).toHaveURL(/\/admin\/login\?next=%2Fadmin%2Fclaims/);
+  // Arriving does not drop the cursor into the form (R7).
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe(
+    "BODY",
+  );
 
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Continue" }).click();
 
+  // A password alone does not get an authenticator: the enrolment code first.
+  await expect(
+    page.getByRole("heading", { name: "Enter your enrolment code" }),
+  ).toBeVisible();
+  await page.getByLabel("Enrolment code").fill("aaaaa-aaaaa-aaaaa-aaaaa");
+  await page.getByRole("button", { name: "Continue" }).click();
+  // The refusal sits beside the field, names it, and focus is on the field (R5).
+  const refusal = page.getByRole("alert").filter({ hasText: "enrolment code" });
+  await expect(refusal).toBeVisible();
+  const refusalId = await refusal.getAttribute("id");
+  await expect(page.getByLabel("Enrolment code")).toBeFocused();
+  await expect(page.getByLabel("Enrolment code")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.getByLabel("Enrolment code")).toHaveAttribute(
+    "aria-describedby",
+    new RegExp(refusalId!),
+  );
+  const near = await page.evaluate(
+    ([a, b]) => {
+      const field = document.getElementById(a!)!.getBoundingClientRect();
+      const box = document.getElementById(b!)!.getBoundingClientRect();
+      return Math.abs(box.top - field.bottom);
+    },
+    ["admin-enrolment-code", refusalId] as const,
+  );
+  expect(near, "the alert is next to the field").toBeLessThan(200);
+
+  await page.getByLabel("Enrolment code").fill(enrolmentCode);
+  await page.getByRole("button", { name: "Continue" }).click();
+
   // First time: set up the authenticator before any session exists.
   await expect(
     page.getByRole("heading", { name: "Set up your authenticator" }),
-  ).toBeVisible();
+  ).toBeFocused();
   const key = (await page.getByTestId("admin-enrol-key").innerText()).replace(
     /\s+/g,
     "",
@@ -154,9 +188,10 @@ test("an administrator sets up an authenticator, saves the codes, and signs in w
   await page.getByLabel("I have saved my recovery codes").check();
   await done.click();
 
-  // Back at the password step, with a note. The code of the step just used
-  // cannot be used again, so the next one is typed: still inside the window.
-  await expect(page.getByText(/Authenticator set up/)).toBeVisible();
+  // Back at the password step, with a note that says to wait for a new code.
+  await expect(
+    page.getByText(/Wait for the app to show a new code/),
+  ).toBeVisible();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -164,8 +199,18 @@ test("an administrator sets up an authenticator, saves the codes, and signs in w
     page.getByRole("heading", { name: "Enter your code" }),
   ).toBeVisible();
 
+  // The code that just confirmed setup is a replay: said so, not "not valid" (R2).
+  const codeField = page.getByLabel("Authenticator code or recovery code");
+  await codeField.fill(hotp(secret, totpStepAt(Date.now())));
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "just used" }),
+  ).toBeVisible();
+  await expect(codeField).toBeFocused();
+  await expect(codeField).toHaveAttribute("aria-invalid", "true");
+
   // A wrong code is refused in words.
-  await page.getByLabel("Authenticator code or recovery code").fill("000000");
+  await codeField.fill("000000");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "not valid" }),
@@ -221,7 +266,7 @@ test("the public sign-in treats an administrator like a wrong password, and poin
     acceptTerms: true,
   });
   await call("POST", "/api/v1/auth/logout");
-  execFileSync("pnpm", ["admin:promote", email], { stdio: "pipe" });
+  promote(email);
 
   await page.goto("/login");
   // The pointer is there for everyone, before anyone types anything.
@@ -314,5 +359,83 @@ test("an administrator who lost the app signs in with a recovery code", async ({
     .fill(recoveryCodes[0]!.toUpperCase());
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(/\/admin\/claims$/);
+  await page.context().close();
+});
+
+test("the setup key wraps between groups of four, never inside one, at 320px in English and Arabic", async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  for (const locale of ["en", "ar"] as const) {
+    const page = await newPage(browser, VIEWPORTS[0]);
+    await setLocale(page, locale);
+    const call = caller(page);
+    const email = `e2e-adminkey-${locale}-${stamp()}@example.test`;
+    await call("POST", "/api/v1/auth/register", {
+      email,
+      password: PASSWORD,
+      role: "student",
+      firstName: "Key",
+      lastName: "Wrap",
+      acceptTerms: true,
+    });
+    await call("POST", "/api/v1/auth/logout");
+    const code = promote(email);
+    await page.goto("/admin/login");
+    const copyEn = locale === "en";
+    await page.getByLabel(copyEn ? "Email" : "البريد الإلكتروني").fill(email);
+    await page.getByLabel(copyEn ? "Password" : "كلمة المرور").fill(PASSWORD);
+    await page
+      .getByRole("button", { name: copyEn ? "Continue" : "تابع" })
+      .click();
+    await page.getByLabel(copyEn ? "Enrolment code" : "رمز التسجيل").fill(code);
+    await page
+      .getByRole("button", { name: copyEn ? "Continue" : "تابع" })
+      .click();
+    await page.getByTestId("admin-enrol-key").waitFor();
+    const lines = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll('[data-testid="admin-enrol-key"] span'),
+      ].map((group) => group.getClientRects().length),
+    );
+    expect(lines.length).toBe(8);
+    expect(
+      lines.every((n) => n === 1),
+      `${locale}: a group was split`,
+    ).toBe(true);
+    await noSidewaysScroll(page);
+    await axeClean(page);
+    await page.context().close();
+  }
+});
+
+test("a locked password step says how long to wait", async ({ browser }) => {
+  const page = await newPage(browser, VIEWPORTS[1]);
+  const call = caller(page);
+  const email = `e2e-adminlock-${stamp()}@example.test`;
+  await call("POST", "/api/v1/auth/register", {
+    email,
+    password: PASSWORD,
+    role: "student",
+    firstName: "Lock",
+    lastName: "Out",
+    acceptTerms: true,
+  });
+  await call("POST", "/api/v1/auth/logout");
+  promote(email);
+  for (let i = 0; i < 5; i++) {
+    await call("POST", "/api/v1/admin-auth/login", {
+      email,
+      password: "not the password",
+    });
+  }
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "15 minutes" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Password")).toBeFocused();
   await page.context().close();
 });
