@@ -196,6 +196,19 @@ export function vercelEnvironment(): string | undefined {
   return blankToUndefined(process.env.VERCEL_ENV);
 }
 
+/**
+ * Whether search engines may index this site. The site is PRIVATE until launch:
+ * only the exact value `on` opens it, so an unset, blank or mistyped variable
+ * (`ON`, `true`, `1`) keeps it closed. Read by `robots.ts`; `next.config.ts`
+ * applies the same rule to the `X-Robots-Tag` header (a unit test keeps the two
+ * in step). Flip it on in Production only once the launch gate is cleared.
+ */
+export function indexingAllowed(
+  value: string | undefined = process.env.SITE_INDEXING,
+): boolean {
+  return value === "on";
+}
+
 export const publicEnv: PublicEnv = publicEnvSchema.parse({
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
 });

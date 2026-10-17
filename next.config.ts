@@ -26,7 +26,22 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // The site is PRIVATE until launch: every response says "do not index"
+    // unless SITE_INDEXING is exactly `on`. The same rule as `indexingAllowed()`
+    // in src/lib/env.ts (a unit test keeps the two in step); this file is
+    // outside src/, so it may read the variable directly.
+    const open = process.env.SITE_INDEXING === "on";
+    return [
+      {
+        source: "/:path*",
+        headers: open
+          ? securityHeaders
+          : [
+              ...securityHeaders,
+              { key: "X-Robots-Tag", value: "noindex, nofollow" },
+            ],
+      },
+    ];
   },
 };
 
