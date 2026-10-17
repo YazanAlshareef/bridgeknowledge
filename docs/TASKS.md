@@ -15,6 +15,25 @@ Arabic string still waiting for a native reader.
 
 ---
 
+## Agent organisation control plane (D-0051)
+
+Wave A (backend) is built on `claude/agent-org-control-plane`. Left, in order:
+
+- [ ] **Wave B: the control room screens** (roster and chart, activity feed,
+      task board, per-agent page, approvals, contact log, commits, blockers,
+      usage, global pause). EN and AR, phone and desktop, polled.
+- [ ] **Wave C: register the CEO and six department leads** with allowed and
+      prohibited actions, map the eight existing agents under them, Engineering
+      agents never merge or deploy. Not enabled until the owner enables them.
+- [ ] **Wave D: demo data**, labelled and removable.
+- [ ] **A GitHub read token** so a code change can be marked verified; until
+      then every one is "reported by the agent".
+- [ ] **Owner decisions:** Admissions under Sales or Operations; Pricing under
+      Finance, Sales or R&D; what R&D owns first.
+- [ ] **Arabic native read** of the seven `org.*` event labels in
+      `agents-copy.ts` (e.g. "مسودة رسالة (لم تُرسل)").
+- [ ] **Test migrations 0009 to 0022 on a Neon branch** before any merge to main.
+
 ## Needs the human developer
 
 Only a person can do these, and several block launch.

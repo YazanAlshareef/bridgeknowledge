@@ -37,6 +37,20 @@ there was never a competing architecture.
 | Agent        | Register, save and compare; ask to represent a student, and once the student accepts (D-0026) apply for them from the course page ("Applying for") and follow the application. An agent with nobody linked is told how to get linked.                                                                                                                                                                         |
 | Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                                                                                                                                                                                                                                                        |
 
+## Agent organisation layer (D-0051, 2026-10-17, branch `claude/agent-org-control-plane`)
+
+**Backend only; no screen yet.** Agents have a tier (executive, lead, task), a
+department and a parent; tasks nest four levels deep and are assigned to agents;
+what an agent decided, whom it drafted a message to and what code it reported
+are stored as history. It is all reachable by administrators at
+`/api/v1/admin/agent-org`, `agent-tasks`, `agent-decisions`, `agent-contacts`
+and `agent-code-changes`. **Nothing here runs an agent**: no department agent
+is registered, enabled or connected, and there is no demo data. A contact is
+shown as sent only with a person's approval, a working integration check and
+the provider's message id (email is not configured, so none can be); a commit
+or pull request is the agent's report, never GitHub-verified. Migration 0022 is
+not applied to any shared database.
+
 ## AI Agent Control Room (D-0036, 2026-10-09)
 
 Administrators only. `/admin/agents` (overview, approval queue, directory,

@@ -10,6 +10,45 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-17 — Claude Code — Agent organisation control plane, Wave A (backend)
+
+**Branch:** `claude/agent-org-control-plane`, branched from `claude/hardening-links`
+(PR #37 head `3260b8a`), **not** from PR #30: the brief named #30 as the tip, but
+the live stack is #30 → #37. Decision: D-0051. Design:
+`handoff/briefs/agent-org-control-plane.md`.
+
+**Request (user):** extend the AI Agent Control Room into a control plane with
+a department layer (CEO, Marketing, Sales, R&D, Finance, Operations,
+Engineering) so the owner can see, from persisted data, what each agent is
+doing, planning, deciding, committing and whom it contacted. Waves A to D.
+
+- **Done (Wave A, implemented and tested locally):**
+  - Pure rules in `src/server/domain/agent-org.ts`; migration `0022` (tiers,
+    departments, parent, prohibited actions, tasks and subtasks, decisions,
+    contacts, code changes), with the shape rules as named CHECKs and triggers.
+  - Services `AgentTaskService`, `AgentRecordsService`, `AgentOrgService`
+    (all take an `Actor`), and the admin REST routes under `/api/v1/admin/`.
+  - `scripts/sql/app-role.sql` also revokes UPDATE/DELETE on
+    `ai_agent_decisions` (verified on a scratch database with a throwaway role).
+- **Rules that matter:** a contact is `sent` only with a person's approval, a
+  working integration check and the provider's message id; until email is
+  configured every contact is "drafted, not sent". A code change is `reported`,
+  never `verified`, and a change on `main`/`master` is refused. The CEO agent
+  coordinates but cannot decide an approval. "Thoughts" are bounded, redacted
+  summaries, options and rationale, never raw reasoning.
+- **Tests (local, scratch DB):** 24 domain unit tests; 26 schema, 51 service
+  and 11 route integration tests. Two service rules were mutation-checked.
+  `pnpm verify:all` and e2e are recorded in the pull request, not here.
+- **Not done:** Wave B (control room UI), Wave C (the seven department
+  agents), Wave D (labelled demo data). Nothing runs an agent yet; no agent in
+  this layer is enabled, deployed or verified live.
+- **CI:** PR #37's four checks failed in 3 seconds with no steps and no log, a
+  runner/billing problem, not code (commented on the PR).
+- **Open owner questions:** is Admissions under Sales or Operations; is
+  Pricing under Finance, Sales or R&D; what R&D owns first.
+
+---
+
 ## 2026-10-10 — Claude Code — Security, launch and compliance pass
 
 **Branch:** `claude/lucid-pascal-j9leqv` (from `main` at `e0005ad`), pushed; no pull
