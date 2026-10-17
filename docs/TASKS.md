@@ -23,14 +23,16 @@ Only a person can do these, and several block launch.
       connect it to the project for Production, then redeploy. The build
       migrates and seeds it (D-0025). Delete any `DATABASE_URL` that still
       holds the `db.example.com` example.
-- [ ] **Set `ADMIN_2FA_KEY` on Vercel (D-0052), then create the first
+- [ ] **Set `ADMIN_2FA_KEY` on Vercel (Preview, not Production; D-0052), then create the first
       administrator.** Make the key with
       `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
       and store it only in Vercel's environment settings. Without it nobody can
       sign in as an administrator. Then register a normal account on the site, set
       `ADMIN_BOOTSTRAP_TOKEN` (32+ random characters), redeploy, open
       `/admin/bootstrap`, finish the authenticator setup, save the recovery codes,
-      and remove the token. Create a second administrator the same careful way
+      and remove the token (exact formats, a Windows PowerShell generator and the
+      Vercel steps: `docs/PRODUCTION_READINESS.md` C1; the token is single-use).
+      Create a second administrator the same careful way
       (`pnpm admin:promote`, then its first `/admin/login`): it is what makes
       `pnpm admin:reset-2fa` (which needs your approval on production) rarely
       necessary. Keep the key: changing it makes every stored authenticator

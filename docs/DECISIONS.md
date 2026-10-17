@@ -65,8 +65,14 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
    of an existing account plus the token (constant-time compare; 5 attempts per address per hour; the shared
    allowance of 20 an hour is spent only by attempts that had the right token, so a
    stranger cannot use it up; a refused attempt is audited as `bootstrap_failed`,
-   unattributed). Remove the token after first use: it is worthless once an
-   administrator exists, but a standing secret is still a secret. The account becomes an administrator, its sessions end,
+   unattributed). **The token is single-use:** a successful bootstrap writes a keyed
+   fingerprint of it (twelve hex characters of an HMAC under a key HKDF-derived from
+   `ADMIN_2FA_KEY`, never the token) on the `bootstrap_used` audit row, and any later
+   bootstrap with the same token is refused as 'closed', even if every administrator
+   has since been erased; a different token works again. Changing `ADMIN_2FA_KEY`
+   forgets spent tokens. Remove the token from the host after first use anyway. The
+   owner's steps and the exact value formats are in `docs/PRODUCTION_READINESS.md`
+   C1. The account becomes an administrator, its sessions end,
    and it goes straight to enrolment; it can use admin pages only after finishing
    enrolment and signing in at `/admin/login`. `pnpm admin:promote` stays as the
    documented fallback and its behaviour is unchanged: a promoted account enrols at

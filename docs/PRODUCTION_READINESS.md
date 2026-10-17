@@ -56,6 +56,44 @@ The first administrator, no database command: register that account on the site,
 
 Make a second administrator the same way. If one loses both the authenticator and the codes, `pnpm admin:reset-2fa <email>` clears them and prints a new one-time enrolment code (database access; do this on production only with the owner's explicit approval). With a second administrator you will rarely need it.
 
+#### C1. The two administrator settings: exact formats, and where to put them
+
+Never paste a real value into a chat, an issue, a commit or a document. In this file `<paste-here>` stands for a value you made yourself.
+
+**Formats (both are secrets).**
+
+| Setting                 | What it must be                                                                                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ADMIN_2FA_KEY`         | 32 random bytes, written as base64: exactly **44 characters, ending in `=`**. Anything shorter, longer or patterned is refused, and sign-in is unavailable. |
+| `ADMIN_BOOTSTRAP_TOKEN` | **32 or more random characters.** Letters, digits and symbols such as `-` and `_` are fine; no spaces. Only needed once, for `/admin/bootstrap`.            |
+
+**Making them with Node** (if you have it): `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` for the key, and `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` for the token.
+
+**Making them on Windows PowerShell, without Node. UNTESTED** (this was written in a sandbox with no PowerShell; run it, check the length, and tell us if it fails). It uses the operating system's cryptographically secure generator. Do **not** use `Get-Random`: it is not secure.
+
+```powershell
+# ADMIN_2FA_KEY: 44 characters, ends with =
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+
+# ADMIN_BOOTSTRAP_TOKEN: 43 characters, letters, digits, - and _
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','-').Replace('/','_')
+```
+
+Each run prints one value: copy it straight into Vercel (next step), then close the window. Do not save it in a file.
+
+**Putting them in Vercel.**
+
+1. Vercel > your project > **Settings** > **Environment Variables**.
+2. **Key**: `ADMIN_2FA_KEY`. **Value**: `<paste-here>`. Under **Environments** tick **Preview** (and **Development** if you want it), and **not Production**. Turn on **Sensitive** if Vercel offers it. **Save**.
+3. Add `ADMIN_BOOTSTRAP_TOKEN` the same way, with its own `<paste-here>`.
+4. Variables apply only to **new** deployments: **Deployments** > the latest one > the **...** menu > **Redeploy**.
+
+**After the first administrator exists.** As soon as you have seen the "You are now an administrator" screen and signed in once at `/admin/login`, delete `ADMIN_BOOTSTRAP_TOKEN` in Vercel (Settings > Environment Variables > the **...** menu > Remove) and redeploy. The token is single-use anyway: using it records a keyed fingerprint (never the token), and the same token is refused afterwards even if every administrator were later deleted. A new token is a new decision and works again. Keep `ADMIN_2FA_KEY`: changing it makes every stored authenticator unreadable (run `pnpm admin:reset-2fa` for each administrator) and also forgets which setup tokens were spent.
+
 ### D. Write the first support articles
 
 Open `/admin/knowledge`, press **New article**, fill the fields, set **Public**, save, then press **Verify**. Only verified public articles are ever shown to customers.
