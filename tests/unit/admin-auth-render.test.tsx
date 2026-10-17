@@ -6,6 +6,7 @@ import {
   ADMIN_AUTH_COPY,
   PUBLIC_SIGN_IN_REFUSALS,
 } from "@/components/admin/auth/admin-auth-copy";
+import { AuthForm } from "@/components/auth/AuthForm";
 import { AdminBootstrapForm } from "@/components/admin/auth/AdminBootstrapForm";
 import { AdminEnrolment } from "@/components/admin/auth/AdminEnrolment";
 import { AdminSignIn } from "@/components/admin/auth/AdminSignIn";
@@ -115,11 +116,26 @@ describe("administrator copy", () => {
     }
   });
 
-  it("has the two public refusals in both languages, pointing at real pages", () => {
+  it("has the paused-agency refusal in both languages, pointing at a real page", () => {
     for (const locale of ["en", "ar"] as const) {
-      const refusals = PUBLIC_SIGN_IN_REFUSALS[locale];
-      expect(refusals.use_admin_sign_in.href).toBe("/admin/login");
-      expect(refusals.agency_paused.href).toBe("/support");
+      expect(PUBLIC_SIGN_IN_REFUSALS[locale].agency_paused.href).toBe(
+        "/support",
+      );
+    }
+  });
+
+  it("puts the administrator pointer in the sign-in form's static copy, and only there", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const login = render(<AuthForm mode="login" locale={locale} />);
+      expect(login).toContain('href="/admin/login"');
+      expect(login).toContain(
+        locale === "en"
+          ? "Sign in on the administrator page"
+          : "سجّل دخولك من صفحة المشرفين",
+      );
+      expect(
+        render(<AuthForm mode="register" locale={locale} />),
+      ).not.toContain("/admin/login");
     }
   });
 });

@@ -206,7 +206,7 @@ test("an administrator sets up an authenticator, saves the codes, and signs in w
   await page.context().close();
 });
 
-test("the public sign-in does not let an administrator in, and says where to go", async ({
+test("the public sign-in treats an administrator like a wrong password, and points at the admin page in plain copy", async ({
   browser,
 }) => {
   const page = await newPage(browser);
@@ -224,21 +224,23 @@ test("the public sign-in does not let an administrator in, and says where to go"
   execFileSync("pnpm", ["admin:promote", email], { stdio: "pipe" });
 
   await page.goto("/login");
+  // The pointer is there for everyone, before anyone types anything.
+  await expect(
+    page.getByRole("link", { name: "Sign in on the administrator page" }),
+  ).toHaveAttribute("href", "/admin/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  const notice = page.getByRole("alert").filter({ hasText: "separate page" });
-  await expect(notice).toBeVisible();
   await expect(
-    notice.getByRole("link", { name: "Go to administrator sign-in" }),
-  ).toHaveAttribute("href", "/admin/login");
+    page.getByRole("alert").filter({ hasText: "incorrect" }),
+  ).toBeVisible();
 
   // No session was made, by the form or by the app's token door.
   const token = await call("POST", "/api/v1/auth/token", {
     email,
     password: PASSWORD,
   });
-  expect(token.status).toBe(403);
+  expect(token.status).toBe(401);
   expect(JSON.stringify(token.body)).not.toContain("Bearer");
   const me = await call("GET", "/api/v1/auth/me");
   expect(me.body.data.actor.kind).toBe("anonymous");

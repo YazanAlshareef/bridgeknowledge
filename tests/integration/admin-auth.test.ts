@@ -710,23 +710,19 @@ describe("step two: the code", () => {
 // ---- the public doors never issue an administrator session ----------------
 
 describe("the public sign-in and an administrator's password", () => {
-  it("refuses with a pointer to /admin/login and issues nothing", async () => {
+  it("is refused like a wrong password (no hint, no session); see sign-in-hardening.test.ts", async () => {
     const admin = await enrolledAdmin();
-    const error = await expectAppError(
-      () => auth.signIn({ email: admin.email, password: admin.password }),
-      "forbidden",
-      "use_admin_sign_in",
-    );
-    expect(error.message).toContain("/admin/login");
-    expect(await sessionCount(admin.userId)).toBe(0);
-  });
-
-  it("still gives a wrong password the ordinary failure, not the pointer", async () => {
-    const admin = await adminAccount();
-    await expectAppError(
+    const wrong = await expectAppError(
       () => auth.signIn({ email: admin.email, password: "wrong wrong wrong" }),
       "unauthenticated",
     );
+    const right = await expectAppError(
+      () => auth.signIn({ email: admin.email, password: admin.password }),
+      "unauthenticated",
+    );
+    expect(right.message).toBe(wrong.message);
+    expect(right.details).toBeUndefined();
+    expect(await sessionCount(admin.userId)).toBe(0);
   });
 });
 

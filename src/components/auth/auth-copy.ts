@@ -45,6 +45,10 @@ export const AUTH_COPY = {
     working: "Working…",
     createAccount: "Create account",
     signIn: "Sign in",
+    // Static, so it is the same for everyone: the sign-in never says whether
+    // an account is an administrator's (D-0052).
+    adminHint: "Bridge Knowledge administrator?",
+    adminLink: "Sign in on the administrator page",
     genericError: "Something went wrong. Please try again.",
     networkError: "Could not reach the server. Check your connection.",
     errorByCode: {} as Partial<Record<string, string>>,
@@ -114,6 +118,8 @@ export const AUTH_COPY = {
     working: "لحظات…",
     createAccount: "أنشئ الحساب",
     signIn: "سجّل الدخول",
+    adminHint: "مشرف في بريدج نولدج؟",
+    adminLink: "سجّل دخولك من صفحة المشرفين",
     genericError: "صار خطأ، حاول مرة ثانية.",
     networkError: "ما قدرنا نوصل للخادم. تأكد من اتصالك.",
     // Field-level messages, shown beside the field they are about.

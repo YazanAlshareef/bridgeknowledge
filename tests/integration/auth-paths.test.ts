@@ -143,44 +143,41 @@ describe("registration", () => {
 });
 
 describe("an administrator's correct password at the public doors", () => {
-  it("is refused by the cookie sign-in route: 403, a pointer, no cookie, no session", async () => {
+  it("is the ordinary 401 at the cookie sign-in route: no hint, no cookie, no session", async () => {
     const admin = await accountWithRole("admin");
     const { POST } = await import("@/app/api/v1/auth/login/route");
-    const response = await POST(
+    const wrong = await POST(
+      post("/api/v1/auth/login", {
+        email: admin.email,
+        password: "not it at all",
+      }),
+    );
+    const right = await POST(
       post("/api/v1/auth/login", { email: admin.email, password: PASSWORD }),
     );
-    const body = await bodyOf(response);
-    expect(response.status).toBe(403);
-    expect(body.error?.details?.reason).toBe("use_admin_sign_in");
-    expect(body.error?.message).toContain("/admin/login");
+    expect(right.status).toBe(401);
+    expect(await bodyOf(right)).toEqual(await bodyOf(wrong));
     expect(cookieStore.set).not.toHaveBeenCalled();
     expect(await liveSessions(admin.id)).toBe(0);
   });
 
-  it("is refused by the bearer-token route: 403, no token in the body, no session", async () => {
+  it("is the ordinary 401 at the bearer-token route: no token in the body, no session", async () => {
     const admin = await accountWithRole("admin");
     const { POST } = await import("@/app/api/v1/auth/token/route");
-    const response = await POST(
-      post("/api/v1/auth/token", { email: admin.email, password: PASSWORD }),
-    );
-    const body = await bodyOf(response);
-    expect(response.status).toBe(403);
-    expect(body.error?.details?.reason).toBe("use_admin_sign_in");
-    expect(JSON.stringify(body)).not.toMatch(/"token"|Bearer/);
-    expect(await liveSessions(admin.id)).toBe(0);
-  });
-
-  it("is the ordinary failure for a wrong password", async () => {
-    const admin = await accountWithRole("admin");
-    const { POST } = await import("@/app/api/v1/auth/token/route");
-    const response = await POST(
+    const wrong = await POST(
       post("/api/v1/auth/token", {
         email: admin.email,
-        password: "definitely not it",
+        password: "not it at all",
       }),
     );
-    expect(response.status).toBe(401);
-    expect((await bodyOf(response)).error?.code).toBe("unauthenticated");
+    const right = await POST(
+      post("/api/v1/auth/token", { email: admin.email, password: PASSWORD }),
+    );
+    expect(right.status).toBe(401);
+    const rightBody = await bodyOf(right);
+    expect(rightBody).toEqual(await bodyOf(wrong));
+    expect(JSON.stringify(rightBody)).not.toMatch(/"token"|Bearer/);
+    expect(await liveSessions(admin.id)).toBe(0);
   });
 
   it("still signs a student in at the token route", async () => {

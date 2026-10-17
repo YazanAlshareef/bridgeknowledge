@@ -18,7 +18,11 @@ import {
   verifyTotp,
 } from "@/server/auth/admin-2fa";
 import { requireRole, type Actor } from "@/server/auth/context";
-import { hashPassword, verifyPassword } from "@/server/auth/password";
+import {
+  dummyPasswordHash,
+  hashPassword,
+  verifyPassword,
+} from "@/server/auth/password";
 import { insertSession } from "@/server/auth/session-store";
 import {
   createSessionToken,
@@ -184,10 +188,6 @@ function sameSecret(given: string, expected: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-/** Never matches anything: a real stored format, so a missing account costs a real check. */
-const DUMMY_HASH =
-  "scrypt$32768$8$1$AAAAAAAAAAAAAAAAAAAAAA==$" + "A".repeat(88);
-
 export class AdminAuthService {
   private readonly clock: () => number;
 
@@ -237,7 +237,7 @@ export class AdminAuthService {
     // so the three failures below cost the same and read the same.
     const passwordOk = await verifyPassword(
       parsed.password,
-      account?.passwordHash ?? DUMMY_HASH,
+      account?.passwordHash ?? (await dummyPasswordHash()),
     );
 
     if (
@@ -605,7 +605,7 @@ export class AdminAuthService {
     const tokenOk = sameSecret(parsed.token, configured);
     const passwordOk = await verifyPassword(
       parsed.password,
-      account?.passwordHash ?? DUMMY_HASH,
+      account?.passwordHash ?? (await dummyPasswordHash()),
     );
     if (
       !tokenOk ||
@@ -708,7 +708,7 @@ export class AdminAuthService {
 
     const passwordOk = await verifyPassword(
       parsed.currentPassword,
-      row?.passwordHash ?? DUMMY_HASH,
+      row?.passwordHash ?? (await dummyPasswordHash()),
     );
     const step =
       row?.secretEnc && row.enrolledAt

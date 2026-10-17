@@ -187,14 +187,9 @@ export const ADMIN_AUTH_COPY = {
 
 export type AdminAuthCopy = (typeof ADMIN_AUTH_COPY)[Locale];
 
-/** The public sign-in's words for the two refusals an administrator or agency meets there. */
+/** The public sign-in's answer to a correct password for a paused agency account. */
 export const PUBLIC_SIGN_IN_REFUSALS = {
   en: {
-    use_admin_sign_in: {
-      text: "Administrators sign in on a separate page.",
-      linkText: "Go to administrator sign-in",
-      href: "/admin/login",
-    },
     agency_paused: {
       text: "Agency accounts are paused for now. Contact support to find out more.",
       linkText: "Contact support",
@@ -202,11 +197,6 @@ export const PUBLIC_SIGN_IN_REFUSALS = {
     },
   },
   ar: {
-    use_admin_sign_in: {
-      text: "المشرفون يسجّلون دخولهم من صفحة مستقلة.",
-      linkText: "اذهب إلى دخول المشرفين",
-      href: "/admin/login",
-    },
     agency_paused: {
       text: "حسابات الوكالات متوقفة حالياً. تواصل مع الدعم لمعرفة المزيد.",
       linkText: "تواصل مع الدعم",

@@ -5,6 +5,7 @@ import type { Actor } from "@/server/auth/context";
 import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
+  dummyPasswordHash,
   hashPassword,
   needsRehash,
   verifyPassword,
@@ -285,12 +286,10 @@ export class AuthService {
      *
      * Returning early would make "no such user" measurably faster than "wrong
      * password", turning the login form into an account-enumeration oracle.
-     * The dummy hash below is a real scrypt verification against a real
-     * stored format, so the two paths cost the same.
+     * The dummy is a real scrypt hash (`dummyPasswordHash`), so the two paths
+     * cost the same.
      */
-    const storedHash =
-      account?.passwordHash ??
-      "scrypt$32768$8$1$AAAAAAAAAAAAAAAAAAAAAA==$" + "A".repeat(88);
+    const storedHash = account?.passwordHash ?? (await dummyPasswordHash());
 
     const passwordOk = await verifyPassword(parsed.password, storedHash);
 
@@ -299,7 +298,13 @@ export class AuthService {
       !account.passwordHash ||
       !passwordOk ||
       account.deletedAt !== null ||
-      account.status === "suspended"
+      account.status === "suspended" ||
+      // An administrator's account is answered EXACTLY like a wrong password,
+      // down to the throttle: the public form must not be a way to test an
+      // administrator's password without the administrator limits (D-0052).
+      // Administrators sign in at /admin/login; the form says so in static
+      // copy rather than in a response that depends on the password.
+      account.role === "admin"
     ) {
       // Nothing about which of the checks failed is logged either.
       logSecurityEvent("sign_in_failed", { clientIp });
@@ -308,19 +313,6 @@ export class AuthService {
       throw unauthenticated("Email or password is incorrect.");
     }
 
-    /*
-     * A correct password for an account that does not sign in HERE. Said
-     * plainly, because the person has the right password and is simply at the
-     * wrong door; it is only reachable with the password, so it tells a
-     * stranger nothing they did not already have. No session either way.
-     */
-    if (account.role === "admin") {
-      throw new AppError(
-        "forbidden",
-        "Administrators sign in at /admin/login, not here.",
-        { details: { reason: "use_admin_sign_in" } },
-      );
-    }
     if (account.role === "agent" && !AGENCY_SIGN_IN_ENABLED) {
       throw agencyPaused();
     }

@@ -379,6 +379,15 @@ export function AuthForm({
       <Button type="submit" loading={pending} className="w-full" size="lg">
         {pending ? copy.working : isRegister ? copy.createAccount : copy.signIn}
       </Button>
+
+      {!isRegister && (
+        <p className="text-ink-muted text-sm">
+          {copy.adminHint}{" "}
+          <TextLink href="/admin/login" className="font-medium">
+            {copy.adminLink}
+          </TextLink>
+        </p>
+      )}
     </form>
   );
 }

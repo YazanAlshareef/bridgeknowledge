@@ -162,3 +162,19 @@ export function needsRehash(stored: string): boolean {
     Number(parts[3]) < PARALLELISATION
   );
 }
+
+let dummy: Promise<string> | undefined;
+
+/**
+ * A REAL scrypt hash of a random value, made once per process on first use.
+ *
+ * A sign-in for an address nobody holds verifies against this, so "no such
+ * account" costs the same as "wrong password". (A fake string in the stored
+ * format is not enough: `verifyPassword` rejects a wrong-length hash before it
+ * runs scrypt, which made an unknown address about 40 times faster and let the
+ * form tell the two apart.)
+ */
+export function dummyPasswordHash(): Promise<string> {
+  dummy ??= hashPassword(randomBytes(24).toString("base64"));
+  return dummy;
+}
