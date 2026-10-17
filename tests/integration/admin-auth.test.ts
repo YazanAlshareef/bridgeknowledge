@@ -1154,6 +1154,56 @@ describe("first-administrator bootstrap", () => {
     expect(row!.role).toBe("student");
   });
 
+  it("is single-use: once spent, the same token stays refused even with no administrator left", async () => {
+    const first = await normalAccount();
+    const challenge = await admins.bootstrap(boot(first, TOKEN), {
+      clientIp: "203.0.113.71",
+    });
+    expect(challenge.next).toBe("enrol");
+
+    // Every administrator disappears (the account is erased).
+    await db().delete(users).where(eq(users.id, first.userId));
+    const none = await db().select().from(users).where(eq(users.role, "admin"));
+    expect(none).toHaveLength(0);
+
+    // The setup token is still configured, and there is nobody: the page and the
+    // endpoint are still "closed", exactly as when an administrator exists.
+    expect(await admins.bootstrapAvailable()).toBe(false);
+    const second = await normalAccount();
+    await expectAppError(
+      () => admins.bootstrap(boot(second, TOKEN), {}),
+      "not_found",
+    );
+    const [row] = await db()
+      .select()
+      .from(users)
+      .where(eq(users.id, second.userId));
+    expect(row!.role).toBe("student");
+
+    // A NEW token is a new decision by the owner: it works again.
+    process.env.ADMIN_BOOTSTRAP_TOKEN = "n".repeat(40);
+    expect(await admins.bootstrapAvailable()).toBe(true);
+    const again = await admins.bootstrap(boot(second, "n".repeat(40)), {});
+    expect(again.next).toBe("enrol");
+  });
+
+  it("records only a keyed fingerprint of the token, never the token", async () => {
+    const account = await normalAccount();
+    await admins.bootstrap(boot(account, TOKEN), { clientIp: "203.0.113.72" });
+    const used = (await auditFor(account.userId)).find(
+      (r) => r.eventType === "bootstrap_used",
+    )!;
+    expect(used.fingerprint).toMatch(/^[0-9a-f]{12}$/);
+    expect(JSON.stringify(used)).not.toContain(TOKEN);
+    expect(JSON.stringify(used)).not.toContain("203.0.113.72");
+    // Keyed: another key gives another fingerprint for the same token.
+    const before = used.fingerprint;
+    process.env.ADMIN_2FA_KEY = randomBytes(32).toString("base64");
+    const { tokenFingerprint } = await import("@/server/auth/admin-2fa");
+    const { adminTwoFactorKey } = await import("@/lib/env");
+    expect(tokenFingerprint(TOKEN, adminTwoFactorKey()!)).not.toBe(before);
+  });
+
   it("writes 'bootstrap_failed', unattributed, for a refused attempt - never 'bootstrap_used'", async () => {
     const account = await normalAccount();
     const before = await db()

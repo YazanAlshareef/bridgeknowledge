@@ -149,7 +149,10 @@ function checkKey(key: Uint8Array): void {
  * keying the recovery-code hashes, so a weakness in one use cannot be turned
  * on the other.
  */
-function derive(root: Uint8Array, purpose: "aes" | "recovery"): Buffer {
+function derive(
+  root: Uint8Array,
+  purpose: "aes" | "recovery" | "bootstrap-token",
+): Buffer {
   checkKey(root);
   return Buffer.from(
     hkdfSync(
@@ -349,4 +352,18 @@ export function checkTotp(
     return { status: "replayed" };
   }
   return { status: "wrong" };
+}
+
+/**
+ * A keyed fingerprint of the first-administrator setup token (twelve hex
+ * characters of an HMAC under a key derived for this purpose). It is written to
+ * the audit trail when the token is used, so the same token can never be used
+ * again, without the token itself ever being stored. A different key gives a
+ * different fingerprint, so changing `ADMIN_2FA_KEY` forgets spent tokens.
+ */
+export function tokenFingerprint(token: string, root: Uint8Array): string {
+  return createHmac("sha256", derive(root, "bootstrap-token"))
+    .update(token)
+    .digest("hex")
+    .slice(0, 12);
 }

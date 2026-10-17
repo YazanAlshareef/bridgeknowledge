@@ -27,6 +27,12 @@ export async function recordAdminAudit(
     clientIp?: string | null;
     /** `unattributed` for a stranger's attempt; it can have no `userId`. */
     attribution?: "account" | "unattributed";
+    /**
+     * Replaces the client-address fingerprint. Used by `bootstrap_used` to hold
+     * the keyed fingerprint of the SETUP TOKEN instead (twelve hex characters,
+     * never the token), which is how a spent token is recognised later.
+     */
+    fingerprint?: string;
   },
   executor: Executor = db(),
 ): Promise<void> {
@@ -35,7 +41,8 @@ export async function recordAdminAudit(
     outcome: entry.outcome,
     userId: entry.userId ?? null,
     attribution: entry.attribution ?? "account",
-    fingerprint: entry.clientIp ? digest(entry.clientIp) : null,
+    fingerprint:
+      entry.fingerprint ?? (entry.clientIp ? digest(entry.clientIp) : null),
   });
 }
 

@@ -16,6 +16,7 @@ import {
   normaliseEnrolmentCode,
   normaliseRecoveryCode,
   sameHash,
+  tokenFingerprint,
   TwoFactorKeyChangedError,
   normaliseTotpCode,
   otpauthUri,
@@ -33,6 +34,7 @@ import {
 } from "@/server/auth/session-token";
 import { db } from "@/server/db/client";
 import {
+  adminAuditEvents,
   adminCredentials,
   adminEnrolmentCodes,
   adminLoginChallenges,
@@ -631,7 +633,36 @@ export class AdminAuthService {
 
   /** Whether `/admin/bootstrap` exists: a token is configured and no administrator does. */
   async bootstrapAvailable(): Promise<boolean> {
-    return adminBootstrapToken() !== undefined && !(await this.adminExists());
+    const configured = adminBootstrapToken();
+    if (configured === undefined || (await this.adminExists())) return false;
+    return !(await this.tokenSpent(configured));
+  }
+
+  /**
+   * Whether this setup token has already made an administrator. The token is
+   * single-use: its keyed fingerprint is on the `bootstrap_used` audit row, so
+   * it stays spent even if every administrator is later erased while the token
+   * is still configured. Without the key the fingerprint cannot be made; the
+   * attempt then fails closed at the key check, after the password.
+   */
+  private async tokenSpent(
+    token: string,
+    executor: Pick<ReturnType<typeof db>, "select"> = db(),
+  ): Promise<boolean> {
+    const key = adminTwoFactorKey();
+    if (!key) return false;
+    const [row] = await executor
+      .select({ id: adminAuditEvents.id })
+      .from(adminAuditEvents)
+      .where(
+        and(
+          eq(adminAuditEvents.eventType, "bootstrap_used"),
+          eq(adminAuditEvents.outcome, "success"),
+          eq(adminAuditEvents.fingerprint, tokenFingerprint(token, key)),
+        ),
+      )
+      .limit(1);
+    return row !== undefined;
   }
 
   /**
@@ -648,7 +679,13 @@ export class AdminAuthService {
   ): Promise<AdminChallenge> {
     const configured = adminBootstrapToken();
     // Both "off" and "already used" are a plain 404: nothing to learn here.
-    if (!configured || (await this.adminExists())) throw notFound();
+    if (
+      !configured ||
+      (await this.adminExists()) ||
+      (await this.tokenSpent(configured))
+    ) {
+      throw notFound();
+    }
     const parsed = parse(bootstrapSchema, params);
     const { clientIp } = context;
 
@@ -715,7 +752,7 @@ export class AdminAuthService {
       throw badBootstrap();
     }
     // Only now, with the token and the account both right.
-    this.requireKey();
+    const key = this.requireKey();
 
     const challenge = await db().transaction(async (tx) => {
       await tx.execute(BOOTSTRAP_LOCK);
@@ -724,7 +761,7 @@ export class AdminAuthService {
         .from(users)
         .where(eq(users.role, "admin"))
         .limit(1);
-      if (other) throw notFound();
+      if (other || (await this.tokenSpent(configured, tx))) throw notFound();
 
       await tx
         .update(users)
@@ -741,7 +778,9 @@ export class AdminAuthService {
           eventType: "bootstrap_used",
           outcome: "success",
           userId: account.id,
-          clientIp: context.clientIp,
+          // The setup token's keyed fingerprint, not the client address: this
+          // row is what makes the token single-use.
+          fingerprint: tokenFingerprint(configured, key),
         },
         tx,
       );

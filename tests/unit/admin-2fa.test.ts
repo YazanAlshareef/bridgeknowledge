@@ -9,6 +9,7 @@ import {
   hashEnrolmentCode,
   normaliseEnrolmentCode,
   sameHash,
+  tokenFingerprint,
   base32Decode,
   base32Encode,
   decryptSecret,
@@ -294,5 +295,18 @@ describe("checkTotp", () => {
     ).toEqual({
       status: "wrong",
     });
+  });
+});
+
+describe("tokenFingerprint", () => {
+  const key = randomBytes(32);
+  it("is twelve hex characters, stable, keyed, and does not contain the token", () => {
+    const token = "a-setup-token-of-at-least-thirty-two-characters";
+    const fp = tokenFingerprint(token, key);
+    expect(fp).toMatch(/^[0-9a-f]{12}$/);
+    expect(tokenFingerprint(token, key)).toBe(fp);
+    expect(tokenFingerprint(token + "x", key)).not.toBe(fp);
+    expect(tokenFingerprint(token, randomBytes(32))).not.toBe(fp);
+    expect(fp).not.toContain(token.slice(0, 6));
   });
 });
