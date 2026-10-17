@@ -1,0 +1,227 @@
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
+
+/**
+ * The second factor for administrators (D-0052): TOTP (RFC 6238, SHA-1, six
+ * digits, thirty seconds) and one-time recovery codes. Pure and built on
+ * `node:crypto` alone, so there is no dependency to audit and nothing here
+ * touches the database or the environment: the key is always passed in.
+ */
+
+export const TOTP_STEP_SECONDS = 30;
+export const TOTP_DIGITS = 6;
+/** Steps either side of "now" that are still accepted (clock drift). */
+export const TOTP_WINDOW = 1;
+export const RECOVERY_CODE_COUNT = 10;
+
+const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+export function base32Encode(bytes: Uint8Array): string {
+  let bits = 0;
+  let value = 0;
+  let out = "";
+  for (const byte of bytes) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      out += BASE32[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += BASE32[(value << (5 - bits)) & 31];
+  return out;
+}
+
+/** Null for anything that is not base32 (case and `=` padding are ignored). */
+export function base32Decode(text: string): Buffer | null {
+  const clean = text.replace(/=+$/, "").toUpperCase();
+  if (!/^[A-Z2-7]+$/.test(clean)) return null;
+  let bits = 0;
+  let value = 0;
+  const out: number[] = [];
+  for (const char of clean) {
+    value = (value << 5) | BASE32.indexOf(char);
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(out);
+}
+
+/** 160 bits, the size RFC 4226 recommends for an HMAC-SHA-1 secret. */
+export function generateTotpSecret(): Buffer {
+  return randomBytes(20);
+}
+
+export function totpStepAt(nowMs: number): number {
+  return Math.floor(nowMs / 1000 / TOTP_STEP_SECONDS);
+}
+
+/** RFC 4226 HOTP. `counter` is a non-negative safe integer. */
+export function hotp(secret: Uint8Array, counter: number): string {
+  const message = Buffer.alloc(8);
+  message.writeBigUInt64BE(BigInt(counter));
+  const digest = createHmac("sha1", secret).update(message).digest();
+  const offset = digest[digest.length - 1]! & 0x0f;
+  const binary =
+    ((digest[offset]! & 0x7f) << 24) |
+    (digest[offset + 1]! << 16) |
+    (digest[offset + 2]! << 8) |
+    digest[offset + 3]!;
+  return String(binary % 10 ** TOTP_DIGITS).padStart(TOTP_DIGITS, "0");
+}
+
+/** Six ASCII digits, spaces ignored; null otherwise. */
+export function normaliseTotpCode(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const code = input.replace(/\s+/g, "");
+  return /^[0-9]{6}$/.test(code) ? code : null;
+}
+
+/**
+ * The time step `code` is valid for, or null.
+ *
+ * `lastAcceptedStep` is the replay guard: a code for that step, or any earlier
+ * one, is refused even though it is inside the window, so one observed code
+ * cannot be used twice. Every step in the window is compared, without an early
+ * exit, so the time taken does not say which one matched.
+ */
+export function verifyTotp(
+  secret: Uint8Array,
+  code: unknown,
+  nowMs: number,
+  lastAcceptedStep: number | null,
+): number | null {
+  const given = normaliseTotpCode(code);
+  if (given === null) return null;
+  const current = totpStepAt(nowMs);
+  const givenBytes = Buffer.from(given);
+  let matched: number | null = null;
+  for (
+    let step = current - TOTP_WINDOW;
+    step <= current + TOTP_WINDOW;
+    step++
+  ) {
+    const expected = Buffer.from(hotp(secret, step));
+    if (
+      timingSafeEqual(expected, givenBytes) &&
+      (lastAcceptedStep === null || step > lastAcceptedStep)
+    ) {
+      matched = step;
+    }
+  }
+  return matched;
+}
+
+/** The `otpauth://` link an authenticator app reads (the key-value form of the QR code). */
+export function otpauthUri(params: {
+  issuer: string;
+  account: string;
+  /** base32 */
+  secret: string;
+}): string {
+  const issuer = encodeURIComponent(params.issuer);
+  return (
+    `otpauth://totp/${issuer}:${encodeURIComponent(params.account)}` +
+    `?secret=${params.secret}&issuer=${issuer}&algorithm=SHA1` +
+    `&digits=${TOTP_DIGITS}&period=${TOTP_STEP_SECONDS}`
+  );
+}
+
+// ---- encryption at rest ---------------------------------------------------
+
+function checkKey(key: Uint8Array): void {
+  if (key.length !== 32) throw new Error("The 2FA key must be 32 bytes.");
+}
+
+/**
+ * AES-256-GCM, `v1.<nonce>.<tag>.<ciphertext>` (base64url). `owner` is bound in
+ * as additional authenticated data, so a blob copied onto another user's row
+ * does not decrypt.
+ */
+export function encryptSecret(
+  plain: Uint8Array,
+  key: Uint8Array,
+  owner: string,
+): string {
+  checkKey(key);
+  const nonce = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, nonce);
+  cipher.setAAD(Buffer.from(owner));
+  const body = Buffer.concat([cipher.update(plain), cipher.final()]);
+  return [
+    "v1",
+    nonce.toString("base64url"),
+    cipher.getAuthTag().toString("base64url"),
+    body.toString("base64url"),
+  ].join(".");
+}
+
+/** Throws on a wrong key, a different owner, a tampered or malformed blob. */
+export function decryptSecret(
+  blob: string,
+  key: Uint8Array,
+  owner: string,
+): Buffer {
+  checkKey(key);
+  const [version, nonce, tag, body, ...rest] = blob.split(".");
+  if (version !== "v1" || !nonce || !tag || !body || rest.length > 0) {
+    throw new Error("Unreadable 2FA secret.");
+  }
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    key,
+    Buffer.from(nonce, "base64url"),
+  );
+  decipher.setAAD(Buffer.from(owner));
+  decipher.setAuthTag(Buffer.from(tag, "base64url"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(body, "base64url")),
+    decipher.final(),
+  ]);
+}
+
+// ---- recovery codes -------------------------------------------------------
+
+/** 32 characters, no 0/1/l/o, so a code read off paper is not misread. */
+const RECOVERY_ALPHABET = "23456789abcdefghijkmnpqrstuvwxyz";
+const RECOVERY_LENGTH = 12;
+
+export function generateRecoveryCodes(count = RECOVERY_CODE_COUNT): string[] {
+  const codes = new Set<string>();
+  while (codes.size < count) {
+    const bytes = randomBytes(RECOVERY_LENGTH);
+    let raw = "";
+    for (const byte of bytes) raw += RECOVERY_ALPHABET[byte & 31];
+    codes.add(`${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}`);
+  }
+  return [...codes];
+}
+
+/** The 12 characters of a typed code (dashes and spaces dropped), or null. */
+export function normaliseRecoveryCode(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const code = input.replace(/[\s-]+/g, "").toLowerCase();
+  if (code.length !== RECOVERY_LENGTH) return null;
+  for (const char of code) if (!RECOVERY_ALPHABET.includes(char)) return null;
+  return code;
+}
+
+/**
+ * Keyed hash (HMAC-SHA-256) of a recovery code. A code has 60 bits, which an
+ * unkeyed hash would let someone with a copy of the table search; the key lives
+ * outside the database. Throws on a malformed code; callers validate first.
+ */
+export function hashRecoveryCode(code: string, key: Uint8Array): string {
+  checkKey(key);
+  const normal = normaliseRecoveryCode(code);
+  if (normal === null) throw new Error("Not a recovery code.");
+  return createHmac("sha256", key).update(`recovery:${normal}`).digest("hex");
+}

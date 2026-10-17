@@ -90,6 +90,11 @@ BEGIN
     EXECUTE format('REVOKE UPDATE, DELETE ON public.marketing_draft_events FROM %I', app_role);
   END IF;
 
+  -- The administrator sign-in audit trail (D-0052), for the same reason.
+  IF to_regclass('public.admin_audit_events') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.admin_audit_events FROM %I', app_role);
+  END IF;
+
   -- Tables a later migration creates are covered too, provided the same owner
   -- creates them (the deploy build step does).
   EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', app_role);

@@ -264,6 +264,31 @@ export function workerSecret(): string | undefined {
 }
 
 /**
+ * The key that encrypts administrators' authenticator secrets and keys their
+ * recovery-code hashes (`ADMIN_2FA_KEY`): 32 random bytes, base64. Undefined
+ * when it is missing OR malformed, and administrator sign-in then FAILS CLOSED
+ * (D-0052): it never falls back to a password alone. Read on every call, not
+ * cached, so a fixed deploy takes effect and tests can swap it.
+ */
+export function adminTwoFactorKey(): Buffer | undefined {
+  const value = blankToUndefined(process.env.ADMIN_2FA_KEY)?.trim();
+  if (!value || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(value)) return undefined;
+  const key = Buffer.from(value, "base64");
+  return key.length === 32 ? key : undefined;
+}
+
+/**
+ * The one-time token that lets the first administrator be created from the
+ * site (`ADMIN_BOOTSTRAP_TOKEN`, at least 32 characters). Undefined when unset
+ * or too short, and the bootstrap page then does not exist. It is worthless
+ * once any administrator exists; remove it afterwards.
+ */
+export function adminBootstrapToken(): string | undefined {
+  const value = blankToUndefined(process.env.ADMIN_BOOTSTRAP_TOKEN);
+  return value && value.length >= 32 ? value : undefined;
+}
+
+/**
  * Whether this is `next dev`. Separate from `serverEnv()` because the proxy
  * runs on every request and must not need database credentials to decide it.
  */

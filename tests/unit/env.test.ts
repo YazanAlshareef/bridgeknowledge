@@ -183,3 +183,37 @@ describe("serverEnv", () => {
     }
   });
 });
+
+describe("admin sign-in secrets", () => {
+  it("accepts a 32-byte base64 ADMIN_2FA_KEY and nothing else", async () => {
+    const { adminTwoFactorKey } = await import("@/lib/env");
+    const good = Buffer.alloc(32, 7);
+    process.env.ADMIN_2FA_KEY = good.toString("base64");
+    expect(adminTwoFactorKey()?.equals(good)).toBe(true);
+
+    // Missing, blank, too short, too long, and not base64 all read as "not
+    // configured", so admin sign-in fails closed rather than skipping 2FA.
+    for (const bad of [
+      undefined,
+      "",
+      "   ",
+      Buffer.alloc(16, 1).toString("base64"),
+      Buffer.alloc(33, 1).toString("base64"),
+      "not base64 at all!!",
+    ]) {
+      if (bad === undefined) delete process.env.ADMIN_2FA_KEY;
+      else process.env.ADMIN_2FA_KEY = bad;
+      expect(adminTwoFactorKey()).toBeUndefined();
+    }
+  });
+
+  it("needs ADMIN_BOOTSTRAP_TOKEN to be at least 32 characters", async () => {
+    const { adminBootstrapToken } = await import("@/lib/env");
+    delete process.env.ADMIN_BOOTSTRAP_TOKEN;
+    expect(adminBootstrapToken()).toBeUndefined();
+    process.env.ADMIN_BOOTSTRAP_TOKEN = "x".repeat(31);
+    expect(adminBootstrapToken()).toBeUndefined();
+    process.env.ADMIN_BOOTSTRAP_TOKEN = "y".repeat(32);
+    expect(adminBootstrapToken()).toBe("y".repeat(32));
+  });
+});

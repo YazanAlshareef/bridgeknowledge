@@ -2,6 +2,7 @@
 export * from "./enums";
 export * from "./identity";
 export * from "./auth";
+export * from "./admin-auth";
 export * from "./catalog";
 export * from "./promotions";
 export * from "./applications";
