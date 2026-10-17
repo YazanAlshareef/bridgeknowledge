@@ -1,5 +1,3 @@
-import { execFileSync } from "node:child_process";
-
 import {
   expect,
   test,
@@ -7,6 +5,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
+import { promoteAndSignInAsAdmin } from "./admin-helpers";
 
 /**
  * The administrator's claims queue (W7a): a decision is confirmed in a dialog
@@ -84,12 +83,7 @@ async function adminWithClaims(
     firstName: "Claims",
     lastName: "Admin",
   });
-  execFileSync("pnpm", ["admin:promote", adminEmail], { stdio: "pipe" });
-  const signedIn = await call("POST", "/api/v1/auth/login", {
-    email: adminEmail,
-    password: PASSWORD,
-  });
-  expect(signedIn.status).toBe(200);
+  await promoteAndSignInAsAdmin(call, adminEmail, PASSWORD);
   // Signing in sets the account's language; put the one under test back.
   await context.addCookies([
     { name: "bk_locale", value: options.locale, url: baseURL! },

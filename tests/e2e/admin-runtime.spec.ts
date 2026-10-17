@@ -1,5 +1,3 @@
-import { execFileSync } from "node:child_process";
-
 import AxeBuilder from "@axe-core/playwright";
 import {
   expect,
@@ -8,6 +6,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
+import { promoteAndSignInAsAdmin } from "./admin-helpers";
 
 /**
  * Background work and the blocker register (D-0046): who may open them, what
@@ -63,12 +62,11 @@ async function account(
   expect(registered.status).toBe(201);
   if (options.admin) {
     await api(page, "POST", "/api/v1/auth/logout");
-    execFileSync("pnpm", ["admin:promote", email], { stdio: "pipe" });
-    const signedIn = await api(page, "POST", "/api/v1/auth/login", {
+    await promoteAndSignInAsAdmin(
+      (m, p, b) => api(page, m, p, b),
       email,
-      password: PASSWORD,
-    });
-    expect(signedIn.status).toBe(200);
+      PASSWORD,
+    );
   }
   await context.addCookies([
     { name: "bk_locale", value: options.locale, url: baseURL! },

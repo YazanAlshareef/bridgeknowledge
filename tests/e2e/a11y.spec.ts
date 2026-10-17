@@ -15,6 +15,7 @@ import {
   stamp,
   type Viewport,
 } from "./a11y-helpers";
+import { promoteAndSignInAsAdmin, signInAsAdmin } from "./admin-helpers";
 import { courseReady, schoolReady } from "./helpers";
 
 // The measuring code in this spec injects a <style> and fetches a data: image
@@ -459,12 +460,13 @@ function localised(
 interface Account {
   email: string;
   id: string;
+  /** An administrator's spare recovery codes; each signs in once (D-0052). */
+  recoveryCodes?: string[];
 }
 
 interface World {
   student: Account;
   parent: Account;
-  agent: Account;
   admin: Account;
   schoolUser: Account;
   pendingSchoolUser: Account;
@@ -477,6 +479,16 @@ let world: World;
 /** Sign in as an account in a fresh context. */
 async function signedIn(browser: Browser, account: Account): Promise<Page> {
   const page = await newPage(browser);
+  if (account.recoveryCodes) {
+    // An administrator signs in through the two-step flow.
+    await signInAsAdmin(
+      caller(page),
+      account.email,
+      PASSWORD,
+      account.recoveryCodes.shift(),
+    );
+    return page;
+  }
   const response = await caller(page)("POST", "/api/v1/auth/login", {
     email: account.email,
     password: PASSWORD,
@@ -521,7 +533,6 @@ test.beforeAll(async ({ browser }) => {
 
   const student = await register("student", "Student");
   const parent = await register("parent", "Parent");
-  const agent = await register("agent", "Agent");
   const schoolUser = await register("school", "School", {
     schoolId: schools[0].id,
   });
@@ -529,13 +540,15 @@ test.beforeAll(async ({ browser }) => {
     schoolId: schools[1].id,
   });
   const adminAccount = await register("student", "Admin");
-  execFileSync("pnpm", ["admin:promote", adminAccount.email], {
-    stdio: "pipe",
-  });
 
   // The administrator approves the first school's claim (the second stays
   // pending, so both states of /school and a queue for /admin/claims exist).
-  await login(adminAccount);
+  const adminSession = await promoteAndSignInAsAdmin(
+    call,
+    adminAccount.email,
+    PASSWORD,
+  );
+  adminAccount.recoveryCodes = adminSession.recoveryCodes;
   const claims = await call("GET", "/api/v1/admin/school-claims");
   const claimList =
     (claims.body.data as Array<{ id: string; claimant: { email: string } }>) ??
@@ -581,10 +594,10 @@ test.beforeAll(async ({ browser }) => {
   expect(submitted.status, JSON.stringify(submitted.body)).toBe(200);
   await call("POST", "/api/v1/auth/logout");
 
-  // A parent and an agent each ask to act for the student; the student accepts.
+  // A parent asks to act for the student; the student accepts. (Agency links
+  // are dormant: agency sign-up is closed, D-0052.)
   for (const [who, route, key] of [
     [parent, "guardianships", "guardianships"],
-    [agent, "agent-links", "agent-links"],
   ] as const) {
     await login(who);
     const asked = await call("POST", `/api/v1/${route}`, {
@@ -608,7 +621,6 @@ test.beforeAll(async ({ browser }) => {
   world = {
     student,
     parent,
-    agent,
     admin: adminAccount,
     schoolUser,
     pendingSchoolUser,
@@ -952,7 +964,7 @@ test.describe("accessibility: signed in", () => {
   test.setTimeout(120_000);
   test.describe.configure({ mode: "parallel" });
 
-  for (const who of ["student", "parent", "agent"] as const) {
+  for (const who of ["student", "parent"] as const) {
     localised(`dashboard, ${who}`, async ({ browser, baseURL }) => {
       const page = await signedIn(browser, world[who]);
       await sweep(

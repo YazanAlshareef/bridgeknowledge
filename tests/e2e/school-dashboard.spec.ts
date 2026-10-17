@@ -1,7 +1,7 @@
-import { execFileSync } from "node:child_process";
-
 import { expect, test } from "@playwright/test";
 
+import { caller } from "./a11y-helpers";
+import { promoteAndSignInAsAdmin } from "./admin-helpers";
 import { signOut, openSchool, chooseFirstCourse } from "./helpers";
 
 /**
@@ -123,14 +123,14 @@ test("a school sees a submitted application and moves it into review", async ({
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL(/\/dashboard/);
-  execFileSync("pnpm", ["admin:promote", adminEmail], { stdio: "pipe" });
-
-  // Promotion revokes the old session: sign in again as the administrator.
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(adminEmail);
-  await page.getByLabel("Password").fill("a long enough password");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/admin\/claims$/);
+  // Promotion revokes the old session; an administrator signs in through the
+  // two-step flow (D-0052), here by its API from inside the page.
+  await promoteAndSignInAsAdmin(
+    caller(page),
+    adminEmail,
+    "a long enough password",
+  );
+  await page.goto("/admin/claims");
   const claim = page
     .getByRole("listitem")
     .filter({ hasText: schoolAdminEmail });

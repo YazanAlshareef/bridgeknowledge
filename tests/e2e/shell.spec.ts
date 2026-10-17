@@ -1,13 +1,7 @@
-import { execFileSync } from "node:child_process";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import {
-  expect,
-  test,
-  type Browser,
-  type Page,
-  type APIRequestContext,
-} from "@playwright/test";
-
+import { caller } from "./a11y-helpers";
+import { promoteAndSignInAsAdmin } from "./admin-helpers";
 import { openSchool, settled, chooseFirstCourse } from "./helpers";
 
 /**
@@ -51,46 +45,39 @@ async function registerStudent(page: Page): Promise<void> {
 }
 
 /**
- * An administrator writes into an application's thread, over the API with a
- * bearer token (no browser). The account is made the only way one can be:
- * registered, then promoted by the script, which revokes its old sessions.
+ * An administrator writes into an application's thread, over the API from a
+ * browser context of its own (the session cookie is Secure, so the call is made
+ * from inside the page). The account is made the only way one can be:
+ * registered, promoted by the script, then signed in through the two-step flow
+ * (D-0052). There is no bearer token for an administrator.
  */
 async function writeAsAdmin(
-  playwright: {
-    request: { newContext(options: object): Promise<APIRequestContext> };
-  },
-  baseURL: string | undefined,
+  browser: Browser,
   applicationId: string,
   body: string,
 ): Promise<void> {
   const email = `e2e-shell-admin-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
   const password = "a long enough password";
-  const api = await playwright.request.newContext({ baseURL });
-  const registered = await api.post("/api/v1/auth/register", {
-    data: {
-      email,
-      password,
-      role: "student",
-      firstName: "Shell",
-      lastName: "Admin",
-    },
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto("/");
+  const call = caller(page);
+  const registered = await call("POST", "/api/v1/auth/register", {
+    email,
+    password,
+    role: "student",
+    firstName: "Shell",
+    lastName: "Admin",
   });
-  expect(registered.status()).toBe(201);
-  execFileSync("pnpm", ["admin:promote", email], { stdio: "pipe" });
-  const issued = await api.post("/api/v1/auth/token", {
-    data: { email, password },
-  });
-  expect(issued.status()).toBe(200);
-  const { data } = await issued.json();
-  const sent = await api.post(
+  expect(registered.status).toBe(201);
+  await promoteAndSignInAsAdmin(call, email, password);
+  const sent = await call(
+    "POST",
     `/api/v1/applications/${applicationId}/messages`,
-    {
-      headers: { authorization: `Bearer ${data.token}` },
-      data: { body },
-    },
+    { body },
   );
-  expect(sent.status()).toBe(201);
-  await api.dispose();
+  expect(sent.status).toBe(201);
+  await context.close();
 }
 
 test.describe("skip link", () => {
@@ -354,8 +341,7 @@ test.describe("header", () => {
 
   test("the New messages dot clears once the thread is read, without a reload", async ({
     page,
-    playwright,
-    baseURL,
+    browser,
   }) => {
     // Register, promote and sign in an administrator: the "platform" side of
     // a thread, which the student sees as the other side. Long: two
@@ -372,7 +358,7 @@ test.describe("header", () => {
       .split("/applications/")[1]!
       .split(/[/?#]/)[0]!;
 
-    await writeAsAdmin(playwright, baseURL, applicationId, "Welcome aboard");
+    await writeAsAdmin(browser, applicationId, "Welcome aboard");
 
     // A full load: the server renders the dot.
     await page.goto("/dashboard");
