@@ -9,6 +9,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from "vitest";
 
 import {
@@ -21,6 +22,7 @@ import { db } from "@/server/db/client";
 import {
   adminAuditEvents,
   adminCredentials,
+  adminEnrolmentCodes,
   adminLoginChallenges,
   adminRecoveryCodes,
   sessions,
@@ -32,6 +34,7 @@ import {
   AdminAuthService,
   resetAdminThrottle,
 } from "@/server/services/admin-auth.service";
+import { issueEnrolmentCode } from "@/server/services/admin-reset";
 import {
   AuthService,
   resetSignInThrottle,
@@ -148,8 +151,10 @@ async function enrolledAdmin(label = "enrolled"): Promise<Enrolled> {
   const account = await adminAccount(label);
   const challenge = await admins.signInPassword(creds(account), {});
   expect(challenge.next).toBe("enrol");
+  expect(challenge.enrolCodeRequired).toBe(true);
   const started = await admins.startEnrolment({
     challengeToken: challenge.challengeToken,
+    enrolmentCode: await issueEnrolmentCode(account.userId),
   });
   const secret = base32Decode(started.secret)!;
   const done = await admins.completeEnrolment({
@@ -269,8 +274,9 @@ describe("step one: the password", () => {
     expect(challenges).toHaveLength(0);
   });
 
-  it("fails closed when ADMIN_2FA_KEY is missing or malformed", async () => {
+  it("fails closed when the key is missing or malformed, and says so only after the right password", async () => {
     const admin = await adminAccount();
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
     for (const bad of [
       undefined,
       "",
@@ -279,12 +285,27 @@ describe("step one: the password", () => {
     ]) {
       if (bad === undefined) delete process.env.ADMIN_2FA_KEY;
       else process.env.ADMIN_2FA_KEY = bad;
+      // A wrong password is still the ordinary 401: no state is revealed.
       await expectAppError(
+        () =>
+          admins.signInPassword(
+            { ...creds(admin), password: "wrong wrong" },
+            {},
+          ),
+        "unauthenticated",
+      );
+      const error = await expectAppError(
         () => admins.signInPassword(creds(admin), {}),
-        "internal",
-        "admin_2fa_not_configured",
+        "unavailable",
+      );
+      // Neutral for a visitor: no setting name, no remedy.
+      expect(JSON.stringify([error.message, error.details])).not.toMatch(
+        /ADMIN_2FA|BOOTSTRAP|reset|2fa|key/i,
       );
     }
+    // The cause is in the server log.
+    expect(spy.mock.calls.flat().join(" ")).toContain("ADMIN_2FA_KEY");
+    spy.mockRestore();
     expect(await sessionCount(admin.userId)).toBe(0);
     const challenges = await db()
       .select()
@@ -370,7 +391,9 @@ describe("enrolment", () => {
     const challenge = await admins.signInPassword(creds(admin), {});
     const first = await admins.startEnrolment({
       challengeToken: challenge.challengeToken,
+      enrolmentCode: await issueEnrolmentCode(admin.userId),
     });
+    // Once this sign-in is authorised, asking again (a reload) needs no code.
     const again = await admins.startEnrolment({
       challengeToken: challenge.challengeToken,
     });
@@ -395,6 +418,7 @@ describe("enrolment", () => {
     const challenge = await admins.signInPassword(creds(admin), {});
     const started = await admins.startEnrolment({
       challengeToken: challenge.challengeToken,
+      enrolmentCode: await issueEnrolmentCode(admin.userId),
     });
     const secret = base32Decode(started.secret)!;
     const wrong = codeAt(secret) === "000000" ? "000001" : "000000";
@@ -478,7 +502,7 @@ describe("step two: the code", () => {
     expect(actor.kind === "user" && actor.role).toBe("admin");
   });
 
-  it("refuses a code that was already used, even inside the window", async () => {
+  it("refuses a code that was already used, even inside the window, and says it was used", async () => {
     const admin = await enrolledAdmin();
     nextStep();
     const code = codeAt(admin.secret);
@@ -495,7 +519,7 @@ describe("step two: the code", () => {
           code,
         }),
       "unauthenticated",
-      "code_invalid",
+      "code_replayed",
     );
   });
 
@@ -614,8 +638,8 @@ describe("step two: the code", () => {
           challengeToken: challenge.challengeToken,
           code: codeAt(admin.secret),
         }),
-      "unauthenticated",
-      "challenge_expired",
+      "rate_limited",
+      "too_many_codes",
     );
     expect(await sessionCount(admin.userId)).toBe(0);
   });
@@ -1032,6 +1056,8 @@ describe("first-administrator bootstrap", () => {
     const challenge = await admins.bootstrap(boot(account, TOKEN), {});
 
     expect(challenge.next).toBe("enrol");
+    // The setup token was the proof: no enrolment code is asked of this one.
+    expect(challenge.enrolCodeRequired).toBe(false);
     const [row] = await db()
       .select()
       .from(users)
@@ -1119,8 +1145,7 @@ describe("first-administrator bootstrap", () => {
     const account = await normalAccount();
     await expectAppError(
       () => admins.bootstrap(boot(account, TOKEN), {}),
-      "internal",
-      "admin_2fa_not_configured",
+      "unavailable",
     );
     const [row] = await db()
       .select()
@@ -1128,6 +1153,74 @@ describe("first-administrator bootstrap", () => {
       .where(eq(users.id, account.userId));
     expect(row!.role).toBe("student");
   });
+
+  it("writes 'bootstrap_failed', unattributed, for a refused attempt - never 'bootstrap_used'", async () => {
+    const account = await normalAccount();
+    const before = await db()
+      .select()
+      .from(adminAuditEvents)
+      .where(eq(adminAuditEvents.eventType, "bootstrap_failed"));
+    await expectAppError(
+      () =>
+        admins.bootstrap(boot(account, "w".repeat(40)), {
+          clientIp: "203.0.113.61",
+        }),
+      "unauthenticated",
+    );
+    const after = await db()
+      .select()
+      .from(adminAuditEvents)
+      .where(eq(adminAuditEvents.eventType, "bootstrap_failed"));
+    expect(after.length).toBe(before.length + 1);
+    const newest = after.find(
+      (row) => !before.some((old) => old.id === row.id),
+    )!;
+    expect(newest).toMatchObject({
+      attribution: "unattributed",
+      userId: null,
+      outcome: "failure",
+    });
+    const used = await db()
+      .select()
+      .from(adminAuditEvents)
+      .where(eq(adminAuditEvents.userId, account.userId));
+    expect(used.map((r) => r.eventType)).not.toContain("bootstrap_used");
+  });
+
+  it("wrong tokens from many addresses cannot use up the shared allowance", async () => {
+    const account = await normalAccount();
+    for (let i = 0; i < 24; i++) {
+      await expectAppError(
+        () =>
+          admins.bootstrap(boot(account, "w".repeat(40)), {
+            clientIp: `10.2.0.${i + 1}`,
+          }),
+        "unauthenticated",
+      );
+    }
+    const challenge = await admins.bootstrap(boot(account, TOKEN), {
+      clientIp: "10.2.1.1",
+    });
+    expect(challenge.next).toBe("enrol");
+  }, 60_000);
+
+  it("attempts that had the right token do use it up: twenty an hour across everyone", async () => {
+    const account = await normalAccount();
+    for (let i = 0; i < 20; i++) {
+      await expectAppError(
+        () =>
+          admins.bootstrap(
+            { ...boot(account, TOKEN), password: "wrong wrong wrong" },
+            { clientIp: `10.3.0.${i + 1}` },
+          ),
+        "unauthenticated",
+      );
+    }
+    await expectAppError(
+      () => admins.bootstrap(boot(account, TOKEN), { clientIp: "10.3.1.1" }),
+      "rate_limited",
+    );
+  }, 60_000);
 
   it("is strictly rate-limited per client address", async () => {
     const account = await normalAccount();
@@ -1142,5 +1235,396 @@ describe("first-administrator bootstrap", () => {
       () => admins.bootstrap(boot(account, TOKEN), { clientIp }),
       "rate_limited",
     );
+  });
+});
+
+// ---- review fixes: lockouts, enrolment code, bootstrap, replay -------------
+
+describe("a stranger cannot lock the real administrator out", () => {
+  it("one address guessing does not touch another address's allowance", async () => {
+    const admin = await adminAccount();
+    const attacker = { clientIp: "203.0.113.10" };
+    for (let i = 0; i < 5; i++) {
+      await expectAppError(
+        () =>
+          admins.signInPassword(
+            { ...creds(admin), password: "nope nope nope" },
+            attacker,
+          ),
+        "unauthenticated",
+      );
+    }
+    await expectAppError(
+      () => admins.signInPassword(creds(admin), attacker),
+      "rate_limited",
+      "too_many_passwords",
+    );
+    // The real administrator, from their own address, is not affected.
+    const challenge = await admins.signInPassword(creds(admin), {
+      clientIp: "198.51.100.77",
+    });
+    expect(challenge.next).toBe("enrol");
+  });
+
+  it("a guesser rotating addresses past the email ceiling still cannot stop the right password", async () => {
+    const admin = await adminAccount();
+    for (let i = 0; i < 32; i++) {
+      await expectAppError(
+        () =>
+          admins.signInPassword(
+            { ...creds(admin), password: `wrong guess ${i}` },
+            { clientIp: `10.1.${Math.floor(i / 200)}.${(i % 200) + 1}` },
+          ),
+        // The first 30 are the ordinary failure; past the ceiling a wrong
+        // password is refused as throttled.
+        i < 30 ? "unauthenticated" : "rate_limited",
+      );
+    }
+    // The right password is still checked, and still let through.
+    const challenge = await admins.signInPassword(creds(admin), {
+      clientIp: "198.51.100.78",
+    });
+    expect(challenge.challengeToken).toBeTruthy();
+  }, 30_000);
+
+  it("counts failures only: successful password steps do not use up the allowance", async () => {
+    const admin = await adminAccount();
+    for (let i = 0; i < 8; i++) {
+      await admins.signInPassword(creds(admin), { clientIp: "203.0.113.20" });
+    }
+  });
+
+  it("leaves ONE audit row for a throttled administrator, and none for a stranger's email", async () => {
+    const admin = await adminAccount();
+    const ctx = { clientIp: "203.0.113.30" };
+    for (let i = 0; i < 5; i++) {
+      await expectAppError(
+        () =>
+          admins.signInPassword(
+            { ...creds(admin), password: "nope nope nope" },
+            ctx,
+          ),
+        "unauthenticated",
+      );
+    }
+    for (let i = 0; i < 3; i++) {
+      await expectAppError(
+        () => admins.signInPassword(creds(admin), ctx),
+        "rate_limited",
+      );
+    }
+    const throttled = (await auditFor(admin.userId)).filter(
+      (r) => r.eventType === "throttled",
+    );
+    expect(throttled).toHaveLength(1);
+    expect(throttled[0]).toMatchObject({
+      outcome: "failure",
+      attribution: "account",
+    });
+
+    const stranger = `nobody-${randomUUID()}@example.test`;
+    for (let i = 0; i < 7; i++) {
+      await admins
+        .signInPassword(
+          { email: stranger, password: "nope nope nope" },
+          { clientIp: "203.0.113.31" },
+        )
+        .catch(() => undefined);
+    }
+    const all = await db()
+      .select()
+      .from(adminAuditEvents)
+      .where(eq(adminAuditEvents.eventType, "throttled"));
+    expect(JSON.stringify(all)).not.toContain(stranger);
+  });
+
+  it("someone who only knows the password cannot burn the administrator's code allowance", async () => {
+    const admin = await enrolledAdmin();
+    nextStep();
+    const attacker = { clientIp: "203.0.113.40" };
+    const wrong = "000000" === codeAt(admin.secret) ? "000001" : "000000";
+    let blocked = false;
+    for (let i = 0; i < 3 && !blocked; i++) {
+      const challenge = await admins.signInPassword(creds(admin), attacker);
+      for (let j = 0; j < 3; j++) {
+        try {
+          await admins.verifySecondStep(
+            { challengeToken: challenge.challengeToken, code: wrong },
+            attacker,
+          );
+        } catch (error) {
+          if (error instanceof AppError && error.code === "rate_limited")
+            blocked = true;
+        }
+      }
+    }
+    expect(blocked).toBe(true);
+    // The real administrator, from their own address, signs in with the right code.
+    const own = { clientIp: "198.51.100.90" };
+    const challenge = await admins.signInPassword(creds(admin), own);
+    const signedIn = await admins.verifySecondStep(
+      { challengeToken: challenge.challengeToken, code: codeAt(admin.secret) },
+      own,
+    );
+    expect(signedIn.userId).toBe(admin.userId);
+  });
+});
+
+describe("first-time setup needs the one-time enrolment code", () => {
+  async function fresh() {
+    const admin = await adminAccount("needscode");
+    const challenge = await admins.signInPassword(creds(admin), {});
+    return { admin, challenge };
+  }
+
+  it("a password alone cannot enrol", async () => {
+    const { admin, challenge } = await fresh();
+    expect(challenge.enrolCodeRequired).toBe(true);
+    await expectAppError(
+      () => admins.startEnrolment({ challengeToken: challenge.challengeToken }),
+      "unauthenticated",
+      "enrolment_code_invalid",
+    );
+    // And finishing without ever starting is refused too.
+    await expectAppError(
+      () =>
+        admins.completeEnrolment({
+          challengeToken: challenge.challengeToken,
+          code: "123456",
+        }),
+      "unauthenticated",
+    );
+    expect(
+      await db()
+        .select()
+        .from(adminCredentials)
+        .where(eq(adminCredentials.userId, admin.userId)),
+    ).toHaveLength(0);
+  });
+
+  it("a wrong code is refused and audited, and counts against the challenge", async () => {
+    const { admin, challenge } = await fresh();
+    await issueEnrolmentCode(admin.userId);
+    for (const bad of ["aaaaa-aaaaa-aaaaa-aaaaa", "short", ""]) {
+      await expectAppError(
+        () =>
+          admins.startEnrolment({
+            challengeToken: challenge.challengeToken,
+            enrolmentCode: bad,
+          }),
+        "unauthenticated",
+        "enrolment_code_invalid",
+      );
+    }
+    const events = (await auditFor(admin.userId)).map((r) => r.eventType);
+    expect(events).toContain("enrolment_code_failed");
+    expect(events).toContain("enrolment_code_issued");
+  });
+
+  it("is stored as a hash, never the code", async () => {
+    const admin = await adminAccount("hashed");
+    const code = await issueEnrolmentCode(admin.userId);
+    const [row] = await db()
+      .select()
+      .from(adminEnrolmentCodes)
+      .where(eq(adminEnrolmentCodes.userId, admin.userId));
+    expect(row!.codeHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(row)).not.toContain(code.replace(/-/g, ""));
+    const life = row!.expiresAt.getTime() - row!.createdAt.getTime();
+    expect(life).toBeLessThanOrEqual(24 * 3600_000 + 1000);
+    const text = JSON.stringify(await auditFor(admin.userId));
+    expect(text).not.toContain(code);
+  });
+
+  it("works once: the same code cannot start a second enrolment", async () => {
+    const { admin, challenge } = await fresh();
+    const code = await issueEnrolmentCode(admin.userId);
+    await admins.startEnrolment({
+      challengeToken: challenge.challengeToken,
+      enrolmentCode: code,
+    });
+    // Another sign-in, same code: spent.
+    const second = await admins.signInPassword(creds(admin), {});
+    await expectAppError(
+      () =>
+        admins.startEnrolment({
+          challengeToken: second.challengeToken,
+          enrolmentCode: code,
+        }),
+      "unauthenticated",
+      "enrolment_code_invalid",
+    );
+  });
+
+  it("an expired code is refused", async () => {
+    const { admin, challenge } = await fresh();
+    const code = await issueEnrolmentCode(admin.userId);
+    await db()
+      .update(adminEnrolmentCodes)
+      .set({
+        createdAt: new Date(Date.now() - 2 * 3600_000),
+        expiresAt: new Date(Date.now() - 3600_000),
+      })
+      .where(eq(adminEnrolmentCodes.userId, admin.userId));
+    await expectAppError(
+      () =>
+        admins.startEnrolment({
+          challengeToken: challenge.challengeToken,
+          enrolmentCode: code,
+        }),
+      "unauthenticated",
+      "enrolment_code_invalid",
+    );
+  });
+
+  it("a newer code replaces the older one", async () => {
+    const { admin, challenge } = await fresh();
+    const older = await issueEnrolmentCode(admin.userId);
+    const newer = await issueEnrolmentCode(admin.userId);
+    await expectAppError(
+      () =>
+        admins.startEnrolment({
+          challengeToken: challenge.challengeToken,
+          enrolmentCode: older,
+        }),
+      "unauthenticated",
+      "enrolment_code_invalid",
+    );
+    const started = await admins.startEnrolment({
+      challengeToken: challenge.challengeToken,
+      enrolmentCode: newer,
+    });
+    expect(started.secret).toMatch(/^[A-Z2-7]{32}$/);
+  });
+
+  it("is rate-limited per account and address", async () => {
+    const { admin } = await fresh();
+    await issueEnrolmentCode(admin.userId);
+    const ctx = { clientIp: "203.0.113.55" };
+    let limited = false;
+    for (let i = 0; i < 4 && !limited; i++) {
+      const challenge = await admins.signInPassword(creds(admin), ctx);
+      for (let j = 0; j < 3; j++) {
+        try {
+          await admins.startEnrolment(
+            {
+              challengeToken: challenge.challengeToken,
+              enrolmentCode: "aaaaa-aaaaa-aaaaa-aaaaa",
+            },
+            ctx,
+          );
+        } catch (error) {
+          if (error instanceof AppError && error.code === "rate_limited")
+            limited = true;
+        }
+      }
+    }
+    expect(limited).toBe(true);
+  });
+});
+
+describe("a challenge does not outlive a password change", () => {
+  it("one made before the change cannot complete after it", async () => {
+    const admin = await enrolledAdmin();
+    const { actor } = await (async () => {
+      const signedIn = await signInWithTotp(admin);
+      return { actor: await auth.actorFromToken(signedIn.token) };
+    })();
+    // A challenge minted with the OLD password, not yet completed.
+    const stale = await admins.signInPassword(creds(admin), {});
+    nextStep();
+    await admins.changePassword(
+      actor,
+      {
+        currentPassword: admin.password,
+        newPassword: NEW_PASSWORD,
+        code: codeAt(admin.secret),
+      },
+      {},
+    );
+    nextStep();
+    await expectAppError(
+      () =>
+        admins.verifySecondStep({
+          challengeToken: stale.challengeToken,
+          code: codeAt(admin.secret),
+        }),
+      "unauthenticated",
+      "challenge_expired",
+    );
+    expect(await sessionCount(admin.userId)).toBe(0);
+  });
+});
+
+describe("a replayed code is named, not called invalid", () => {
+  it("the code that confirmed enrolment, used again at once, is 'used', not 'wrong'", async () => {
+    const admin = await enrolledAdmin();
+    // enrolledAdmin confirmed with the current step's code; signing in with
+    // it again is a replay.
+    const challenge = await admins.signInPassword(creds(admin), {});
+    const error = await expectAppError(
+      () =>
+        admins.verifySecondStep({
+          challengeToken: challenge.challengeToken,
+          code: codeAt(admin.secret),
+        }),
+      "unauthenticated",
+      "code_replayed",
+    );
+    expect(error.message).toMatch(/just used/i);
+  });
+});
+
+describe("the failure messages say the right thing", () => {
+  it("password lockout names itself, and a locked second step is not 'expired'", async () => {
+    const admin = await adminAccount();
+    for (let i = 0; i < 5; i++) {
+      await admins
+        .signInPassword({ ...creds(admin), password: "nope nope nope" }, {})
+        .catch(() => undefined);
+    }
+    const locked = await expectAppError(
+      () => admins.signInPassword(creds(admin), {}),
+      "rate_limited",
+      "too_many_passwords",
+    );
+    expect(locked.message).toMatch(/15 minutes/);
+  });
+
+  it("a key that changed is a 503 with a neutral message, and the cause is in the log", async () => {
+    const admin = await enrolledAdmin();
+    const challenge = await admins.signInPassword(creds(admin), {});
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    process.env.ADMIN_2FA_KEY = randomBytes(32).toString("base64");
+    const error = await expectAppError(
+      () =>
+        admins.verifySecondStep({
+          challengeToken: challenge.challengeToken,
+          code: "123456",
+        }),
+      "unavailable",
+    );
+    expect(JSON.stringify([error.message, error.details])).not.toMatch(
+      /ADMIN_2FA|reset|2fa|key/i,
+    );
+    expect(spy.mock.calls.flat().join(" ")).toContain("admin:reset-2fa");
+    spy.mockRestore();
+  });
+});
+
+describe("a role change ends an old session", () => {
+  it("a demoted-then-re-promoted administrator does not revive a session from before", async () => {
+    const admin = await enrolledAdmin();
+    const signedIn = await signInWithTotp(admin);
+    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("user");
+    await db()
+      .update(users)
+      .set({ role: "student" })
+      .where(eq(users.id, admin.userId));
+    await db()
+      .update(users)
+      .set({ role: "admin" })
+      .where(eq(users.id, admin.userId));
+    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("anonymous");
   });
 });

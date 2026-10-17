@@ -76,7 +76,9 @@ describe("resetAdminTwoFactor", () => {
   it("clears the authenticator and codes, ends every session, and leaves an audit row", async () => {
     const admin = await enrolledAdmin();
     const result = await resetAdminTwoFactor(admin.email.toUpperCase());
-    expect(result).toEqual({ status: "reset", userId: admin.id });
+    expect(result).toMatchObject({ status: "reset", userId: admin.id });
+    const code = (result as { enrolmentCode: string }).enrolmentCode;
+    expect(code).toMatch(/^[a-z2-9]{5}(-[a-z2-9]{5}){3}$/);
 
     for (const table of [
       adminCredentials,
@@ -97,7 +99,12 @@ describe("resetAdminTwoFactor", () => {
       .select()
       .from(adminAuditEvents)
       .where(eq(adminAuditEvents.userId, admin.id));
-    expect(events.map((e) => e.eventType)).toEqual(["two_factor_reset"]);
+    expect(events.map((e) => e.eventType).sort()).toEqual([
+      "enrolment_code_issued",
+      "two_factor_reset",
+    ]);
+    // The code is shown once and never stored or audited in the clear.
+    expect(JSON.stringify(events)).not.toContain(code.replace(/-/g, ""));
 
     // They are now an unenrolled administrator: the password step sends them
     // to enrolment, and the password itself is untouched.
@@ -106,6 +113,13 @@ describe("resetAdminTwoFactor", () => {
       password: PASSWORD,
     });
     expect(challenge.next).toBe("enrol");
+    // And a password alone cannot enrol: the code that was printed can.
+    expect(challenge.enrolCodeRequired).toBe(true);
+    const started = await new AdminAuthService().startEnrolment({
+      challengeToken: challenge.challengeToken,
+      enrolmentCode: code,
+    });
+    expect(started.secret).toMatch(/^[A-Z2-7]{32}$/);
   });
 
   it("refuses an account that is not an administrator, and changes nothing", async () => {

@@ -10,12 +10,15 @@ import {
   encryptSecret,
   generateRecoveryCodes,
   generateTotpSecret,
+  checkTotp,
+  hashEnrolmentCode,
   hashRecoveryCode,
+  normaliseEnrolmentCode,
   normaliseRecoveryCode,
+  sameHash,
   TwoFactorKeyChangedError,
   normaliseTotpCode,
   otpauthUri,
-  verifyTotp,
 } from "@/server/auth/admin-2fa";
 import { requireRole, type Actor } from "@/server/auth/context";
 import {
@@ -31,6 +34,7 @@ import {
 import { db } from "@/server/db/client";
 import {
   adminCredentials,
+  adminEnrolmentCodes,
   adminLoginChallenges,
   adminRecoveryCodes,
   sessions,
@@ -47,6 +51,7 @@ import {
   AppError,
   notFound,
   unauthenticated,
+  unavailable,
   validationFailed,
 } from "@/server/errors";
 import type { ProductLocale } from "@/server/domain/locale";
@@ -54,14 +59,21 @@ import {
   ADMIN_BOOTSTRAP_ADDRESS_LIMIT,
   ADMIN_BOOTSTRAP_GLOBAL_LIMIT,
   ADMIN_PASSWORD_ADDRESS_LIMIT,
-  ADMIN_PASSWORD_EMAIL_LIMIT,
+  ADMIN_PASSWORD_EMAIL_CEILING,
+  ADMIN_PASSWORD_PAIR_LIMIT,
+  ADMIN_SECOND_STEP_CEILING,
   ADMIN_SECOND_STEP_LIMIT,
   clearAttempts,
   clearAttemptsWithPrefix,
   consumeAttempt,
+  isLimited,
+  releaseAttempt,
 } from "@/server/security/rate-limit";
 import { logSecurityEvent } from "@/server/security/security-log";
-import { recordAdminAudit } from "@/server/services/admin-audit";
+import {
+  recordAdminAudit,
+  recordThrottledOnce,
+} from "@/server/services/admin-audit";
 import { emailSchema, passwordSchema } from "@/server/services/auth.service";
 
 /**
@@ -76,11 +88,14 @@ import { emailSchema, passwordSchema } from "@/server/services/auth.service";
  * makes an administrator session.
  *
  * It FAILS CLOSED: with `ADMIN_2FA_KEY` missing or malformed every method that
- * would need the second factor refuses, naming the cause, and never falls back
- * to a password alone.
+ * would need the second factor refuses (a neutral 503 to the visitor, the cause
+ * in the server log), and never falls back to a password alone.
  */
 
 const ISSUER = "Bridge Knowledge";
+/** What a visitor is told when the server cannot do administrator sign-in. */
+const UNAVAILABLE =
+  "Administrator sign-in is unavailable. Contact the site owner.";
 const THROTTLE_PREFIX = "admin-auth:";
 const BOOTSTRAP_LOCK = sql`select pg_advisory_xact_lock(hashtext('bridgeknowledge:admin-bootstrap'))`;
 
@@ -101,6 +116,12 @@ export interface AdminChallenge {
   expiresAt: Date;
   /** What the second step is: a code (`totp`) or first-time setup (`enrol`). */
   next: "totp" | "enrol";
+  /**
+   * True when `next` is `enrol` and the person must type the one-time
+   * enrolment code `pnpm admin:promote` printed. False for the bootstrap, where
+   * the setup token was the proof.
+   */
+  enrolCodeRequired: boolean;
 }
 
 export interface AdminSignedIn {
@@ -123,12 +144,24 @@ const codeInvalid = () =>
   new AppError("unauthenticated", "That code is not valid.", {
     details: { reason: "code_invalid" },
   });
-const notConfigured = () =>
+const codeReplayed = () =>
   new AppError(
-    "internal",
-    "Administrator sign-in is not set up on this server.",
-    { details: { reason: "admin_2fa_not_configured" } },
+    "unauthenticated",
+    "That code was just used. Wait for the app to show a new one.",
+    { details: { reason: "code_replayed" } },
   );
+const enrolmentCodeInvalid = () =>
+  new AppError("unauthenticated", "That enrolment code is not valid.", {
+    details: { reason: "enrolment_code_invalid" },
+  });
+const TOO_MANY = {
+  too_many_passwords:
+    "Too many sign-in attempts. Wait about 15 minutes and try again.",
+  too_many_codes: "Too many wrong codes. Wait about 10 minutes and try again.",
+  too_many_attempts: "Too many attempts. Wait a while and try again.",
+} as const;
+const tooMany = (reason: keyof typeof TOO_MANY) =>
+  new AppError("rate_limited", TOO_MANY[reason], { details: { reason } });
 
 /** Thrown inside a transaction to roll it back; never leaves this file. */
 class Rejected extends Error {}
@@ -145,8 +178,11 @@ const passwordStepSchema = z
 // Any string: a malformed token is just an unknown one, and answers the same.
 const challengeTokenSchema = z.string().min(1).max(200);
 
-const challengeOnlySchema = z
-  .object({ challengeToken: challengeTokenSchema })
+const startEnrolmentSchema = z
+  .object({
+    challengeToken: challengeTokenSchema,
+    enrolmentCode: z.string().max(64).optional(),
+  })
   .strict();
 
 const codeSchema = z
@@ -205,20 +241,37 @@ export class AdminAuthService {
     const parsed = parse(passwordStepSchema, params);
     const email = parsed.email.toLowerCase();
     const { clientIp } = context;
-    this.requireKey();
 
-    await this.throttle(
-      [
-        clientIp
-          ? [
-              `${THROTTLE_PREFIX}pw:ip:${clientIp}`,
-              ADMIN_PASSWORD_ADDRESS_LIMIT,
-            ]
-          : null,
-        [`${THROTTLE_PREFIX}pw:email:${email}`, ADMIN_PASSWORD_EMAIL_LIMIT],
-      ],
-      clientIp,
-    );
+    /*
+     * Counted on FAILURES, and per email AND address together, so a stranger
+     * guessing from their own address cannot lock the real administrator out
+     * (D-0052). The three buckets are taken up front (one atomic statement
+     * each, so parallel guesses are bounded) and given back if the password
+     * turns out right:
+     *  - email + address, and the address alone, refuse outright;
+     *  - the email ceiling (all addresses) does NOT refuse the right password:
+     *    the password is still checked, and only a wrong one is turned away.
+     */
+    const pair = `${THROTTLE_PREFIX}pw:pair:${email}|${clientIp ?? ""}`;
+    const address = clientIp ? `${THROTTLE_PREFIX}pw:ip:${clientIp}` : null;
+    const ceiling = `${THROTTLE_PREFIX}pw:email:${email}`;
+    let refused = false;
+    try {
+      await consumeAttempt(pair, ADMIN_PASSWORD_PAIR_LIMIT);
+      if (address) await consumeAttempt(address, ADMIN_PASSWORD_ADDRESS_LIMIT);
+    } catch {
+      refused = true;
+    }
+    if (refused) {
+      await this.passwordThrottled(email, clientIp);
+      throw tooMany("too_many_passwords");
+    }
+    let ceilingHit = false;
+    try {
+      await consumeAttempt(ceiling, ADMIN_PASSWORD_EMAIL_CEILING);
+    } catch {
+      ceilingHit = true;
+    }
 
     const [account] = await db()
       .select({
@@ -252,6 +305,10 @@ export class AdminAuthService {
         clientIp,
         reason: "password",
       });
+      if (ceilingHit) {
+        await this.passwordThrottled(email, clientIp);
+        throw tooMany("too_many_passwords");
+      }
       // Only an existing administrator gets a row: the table is not a place
       // to write whatever a stranger types, and the throttle bounds the rest.
       if (account?.role === "admin") {
@@ -265,33 +322,36 @@ export class AdminAuthService {
       throw badLogin();
     }
 
-    return this.createChallenge(account.id, clientIp);
+    // Right password: not a failure, so give the attempts back.
+    await releaseAttempt(pair);
+    if (address) await releaseAttempt(address);
+    if (!ceilingHit) await releaseAttempt(ceiling);
+
+    // After the password, so a visitor learns nothing about the server's
+    // state without already holding an administrator's password.
+    this.requireKey();
+    return this.createChallenge(account.id, clientIp, db(), false);
   }
 
   // ---- enrolment ----------------------------------------------------------
 
   /**
-   * The secret to put in an authenticator app. Idempotent while enrolment is
-   * unfinished (a reload shows the same secret), and refused once finished.
+   * The secret to put in an authenticator app. Needs the one-time enrolment
+   * code (or a challenge the bootstrap authorised); idempotent after that (a
+   * reload shows the same secret), and refused once enrolment is finished.
    */
   async startEnrolment(
     params: unknown,
     context: AdminRequestContext = {},
   ): Promise<{ secret: string; otpauthUri: string }> {
-    const { challengeToken } = parse(challengeOnlySchema, params);
-    const key = this.requireKey();
+    const { challengeToken, enrolmentCode } = parse(
+      startEnrolmentSchema,
+      params,
+    );
     const challenge = await this.liveChallenge(challengeToken);
     const user = await this.adminUser(challenge.userId);
     if (!user) throw challengeGone();
-    await consumeAttempt(
-      `${THROTTLE_PREFIX}enrol:${user.id}`,
-      ADMIN_SECOND_STEP_LIMIT,
-    ).catch((caught) => {
-      logSecurityEvent("admin_sign_in_rate_limited", {
-        clientIp: context.clientIp,
-      });
-      throw caught;
-    });
+    const key = this.requireKey();
 
     const [existing] = await db()
       .select()
@@ -303,6 +363,15 @@ export class AdminAuthService {
         "forbidden",
         "An authenticator is already set up for this account.",
         { details: { reason: "already_enrolled" } },
+      );
+    }
+
+    if (!challenge.enrolAuthorised) {
+      await this.spendEnrolmentCode(
+        challengeToken,
+        user.id,
+        enrolmentCode,
+        context,
       );
     }
 
@@ -348,30 +417,34 @@ export class AdminAuthService {
     context: AdminRequestContext = {},
   ): Promise<{ recoveryCodes: string[] }> {
     const { challengeToken, code } = parse(codeSchema, params);
-    const key = this.requireKey();
     const challenge = await this.reserveAttempt(challengeToken);
     const user = await this.adminUser(challenge.userId);
     if (!user) throw challengeGone();
-    await this.throttleSecondStep(user.id, context.clientIp);
+    const key = this.requireKey();
+    // Setup is only for a sign-in that showed the enrolment code (or the
+    // bootstrap's token): a password alone never reaches this point.
+    if (!challenge.enrolAuthorised) throw enrolmentCodeInvalid();
+    await this.guardCodes("code", user.id, context.clientIp);
 
     const [credential] = await db()
       .select()
       .from(adminCredentials)
       .where(eq(adminCredentials.userId, user.id))
       .limit(1);
-    const step =
+    const checked =
       credential && !credential.enrolledAt
-        ? verifyTotp(
+        ? checkTotp(
             this.decrypt(credential.totpSecretEnc, key, user.id),
             code,
             this.clock(),
             null,
           )
-        : null;
-    if (step === null) {
+        : { status: "wrong" as const };
+    if (checked.status !== "ok") {
       await this.failSecondStep(user.id, context.clientIp);
       throw codeInvalid();
     }
+    const step = checked.step;
 
     const recoveryCodes = generateRecoveryCodes();
     try {
@@ -416,7 +489,7 @@ export class AdminAuthService {
       if (caught instanceof Rejected) throw challengeGone();
       throw caught;
     }
-    await clearAttempts(`${THROTTLE_PREFIX}2fa:user:${user.id}`);
+    await this.codesPassed("code", user.id, context.clientIp);
     return { recoveryCodes };
   }
 
@@ -427,13 +500,13 @@ export class AdminAuthService {
     context: AdminRequestContext = {},
   ): Promise<AdminSignedIn> {
     const { challengeToken, code } = parse(codeSchema, params);
-    const key = this.requireKey();
     // The attempt is counted BEFORE the code is looked at, atomically, so
     // twelve parallel guesses still get five tries between them.
     const challenge = await this.reserveAttempt(challengeToken);
     const user = await this.adminUser(challenge.userId);
     if (!user) throw challengeGone();
-    await this.throttleSecondStep(user.id, context.clientIp);
+    const key = this.requireKey();
+    await this.guardCodes("code", user.id, context.clientIp);
 
     const [credential] = await db()
       .select()
@@ -446,13 +519,18 @@ export class AdminAuthService {
     let recovery = false;
     if (credential?.enrolledAt) {
       if (normaliseTotpCode(code) !== null) {
-        const step = verifyTotp(
+        const checked = checkTotp(
           this.decrypt(credential.totpSecretEnc, key, user.id),
           code,
           this.clock(),
           credential.lastTotpStep,
         );
-        if (step !== null) {
+        if (checked.status === "replayed") {
+          await this.failSecondStep(user.id, context.clientIp);
+          throw codeReplayed();
+        }
+        if (checked.status === "ok") {
+          const step = checked.step;
           spend = async (tx) =>
             (
               await tx
@@ -531,7 +609,7 @@ export class AdminAuthService {
         return issued;
       });
 
-      await clearAttempts(`${THROTTLE_PREFIX}2fa:user:${user.id}`);
+      await this.codesPassed("code", user.id, context.clientIp);
       await clearAttempts(
         `${THROTTLE_PREFIX}pw:email:${user.email.toLowerCase()}`,
       );
@@ -572,20 +650,34 @@ export class AdminAuthService {
     // Both "off" and "already used" are a plain 404: nothing to learn here.
     if (!configured || (await this.adminExists())) throw notFound();
     const parsed = parse(bootstrapSchema, params);
-    this.requireKey();
+    const { clientIp } = context;
 
-    await this.throttle(
-      [
-        [`${THROTTLE_PREFIX}bootstrap:all`, ADMIN_BOOTSTRAP_GLOBAL_LIMIT],
-        context.clientIp
-          ? [
-              `${THROTTLE_PREFIX}bootstrap:ip:${context.clientIp}`,
-              ADMIN_BOOTSTRAP_ADDRESS_LIMIT,
-            ]
-          : null,
-      ],
-      context.clientIp,
-    );
+    // Per address first, on every attempt. The shared allowance below is only
+    // spent by attempts that already had the right token, so a stranger who
+    // does not know it cannot use it up for the real owner.
+    try {
+      await consumeAttempt(
+        `${THROTTLE_PREFIX}bootstrap:ip:${clientIp ?? "unknown"}`,
+        ADMIN_BOOTSTRAP_ADDRESS_LIMIT,
+      );
+    } catch {
+      logSecurityEvent("admin_sign_in_rate_limited", { clientIp });
+      await recordThrottledOnce("bootstrap", { clientIp });
+      throw tooMany("too_many_attempts");
+    }
+    const tokenOk = sameSecret(parsed.token, configured);
+    if (tokenOk) {
+      try {
+        await consumeAttempt(
+          `${THROTTLE_PREFIX}bootstrap:all`,
+          ADMIN_BOOTSTRAP_GLOBAL_LIMIT,
+        );
+      } catch {
+        logSecurityEvent("admin_sign_in_rate_limited", { clientIp });
+        await recordThrottledOnce("bootstrap", { clientIp });
+        throw tooMany("too_many_attempts");
+      }
+    }
 
     const email = parsed.email.toLowerCase();
     const [account] = await db()
@@ -601,8 +693,7 @@ export class AdminAuthService {
       .where(eq(sql`lower(${users.email})`, email))
       .limit(1);
 
-    // All three are always checked, so which one was wrong is not visible.
-    const tokenOk = sameSecret(parsed.token, configured);
+    // The password is always checked, so which input was wrong is not visible.
     const passwordOk = await verifyPassword(
       parsed.password,
       account?.passwordHash ?? (await dummyPasswordHash()),
@@ -617,16 +708,14 @@ export class AdminAuthService {
       account.status !== "active"
     ) {
       logSecurityEvent("admin_sign_in_failed", {
-        clientIp: context.clientIp,
+        clientIp,
         reason: "bootstrap",
       });
-      await recordAdminAudit({
-        eventType: "bootstrap_used",
-        outcome: "failure",
-        clientIp: context.clientIp,
-      });
+      await this.bootstrapFailed(clientIp);
       throw badBootstrap();
     }
+    // Only now, with the token and the account both right.
+    this.requireKey();
 
     const challenge = await db().transaction(async (tx) => {
       await tx.execute(BOOTSTRAP_LOCK);
@@ -656,7 +745,7 @@ export class AdminAuthService {
         },
         tx,
       );
-      return this.createChallenge(account.id, context.clientIp, tx);
+      return this.createChallenge(account.id, context.clientIp, tx, true);
     });
 
     logSecurityEvent("admin_bootstrap_used", {
@@ -686,10 +775,7 @@ export class AdminAuthService {
       );
     }
     const key = this.requireKey();
-    await consumeAttempt(
-      `${THROTTLE_PREFIX}2fa:user:${admin.userId}`,
-      ADMIN_SECOND_STEP_LIMIT,
-    );
+    await this.guardCodes("code", admin.userId, context.clientIp);
 
     const [row] = await db()
       .select({
@@ -710,22 +796,24 @@ export class AdminAuthService {
       parsed.currentPassword,
       row?.passwordHash ?? (await dummyPasswordHash()),
     );
-    const step =
+    const checked =
       row?.secretEnc && row.enrolledAt
-        ? verifyTotp(
+        ? checkTotp(
             this.decrypt(row.secretEnc, key, admin.userId),
             parsed.code,
             this.clock(),
             row.lastTotpStep,
           )
-        : null;
-    if (!row || !passwordOk || step === null) {
+        : { status: "wrong" as const };
+    if (!row || !passwordOk || checked.status !== "ok") {
+      await this.codesFailed("code", admin.userId, context.clientIp);
       await recordAdminAudit({
         eventType: "password_changed",
         outcome: "failure",
         userId: admin.userId,
         clientIp: context.clientIp,
       });
+      if (passwordOk && checked.status === "replayed") throw codeReplayed();
       throw new AppError(
         "unauthenticated",
         "The current password or the code is incorrect.",
@@ -733,6 +821,7 @@ export class AdminAuthService {
       );
     }
 
+    const step = checked.step;
     const newHash = await hashPassword(parsed.newPassword);
     try {
       await db().transaction(async (tx) => {
@@ -761,6 +850,10 @@ export class AdminAuthService {
           .where(
             and(eq(sessions.userId, admin.userId), isNull(sessions.revokedAt)),
           );
+        // A challenge made with the old password must not finish afterwards.
+        await tx
+          .delete(adminLoginChallenges)
+          .where(eq(adminLoginChallenges.userId, admin.userId));
         await recordAdminAudit(
           {
             eventType: "password_changed",
@@ -779,14 +872,21 @@ export class AdminAuthService {
       }
       throw caught;
     }
-    await clearAttempts(`${THROTTLE_PREFIX}2fa:user:${admin.userId}`);
+    await this.codesPassed("code", admin.userId, context.clientIp);
   }
 
   // ---- internals ----------------------------------------------------------
 
   private requireKey(): Buffer {
     const key = adminTwoFactorKey();
-    if (!key) throw notConfigured();
+    if (!key) {
+      // The cause is for the operator. The visitor is told only that sign-in
+      // is unavailable: no setting name, no remedy (D-0052).
+      console.error(
+        "[admin-auth] ADMIN_2FA_KEY is missing, malformed or too weak: administrator sign-in is refused until it is set.",
+      );
+      throw unavailable(UNAVAILABLE);
+    }
     return key;
   }
 
@@ -794,20 +894,14 @@ export class AdminAuthService {
     try {
       return decryptSecret(blob, key, owner);
     } catch (caught) {
-      // The key was changed, or the row was edited. Said so, because the way
-      // out is `pnpm admin:reset-2fa`, which a bare 500 would not suggest.
-      if (caught instanceof TwoFactorKeyChangedError) {
-        throw new AppError(
-          "internal",
-          "The administrator key has changed. Run pnpm admin:reset-2fa for each administrator.",
-          { details: { reason: "admin_2fa_key_changed" }, cause: caught },
-        );
-      }
-      throw new AppError(
-        "internal",
-        "This account's authenticator cannot be read with the current key.",
-        { details: { reason: "admin_2fa_unreadable" }, cause: caught },
+      // The key was changed, or the row was edited. The way out is
+      // `pnpm admin:reset-2fa`; that goes to the log, not to the visitor.
+      console.error(
+        caught instanceof TwoFactorKeyChangedError
+          ? "[admin-auth] ADMIN_2FA_KEY has changed since authenticators were stored. Run pnpm admin:reset-2fa for each administrator."
+          : "[admin-auth] An administrator's stored authenticator cannot be read. Run pnpm admin:reset-2fa for that account.",
       );
+      throw unavailable(UNAVAILABLE, { cause: caught });
     }
   }
 
@@ -848,7 +942,8 @@ export class AdminAuthService {
   private async createChallenge(
     userId: string,
     clientIp: string | null | undefined,
-    executor: Pick<ReturnType<typeof db>, "insert" | "select"> = db(),
+    executor: Pick<ReturnType<typeof db>, "insert" | "select">,
+    authorised: boolean,
   ): Promise<AdminChallenge> {
     const token = createSessionToken();
     const expiresAt = new Date(this.clock() + ADMIN_CHALLENGE_TTL_MS);
@@ -856,6 +951,7 @@ export class AdminAuthService {
       userId,
       tokenHash: hashSessionToken(token),
       expiresAt,
+      enrolAuthorised: authorised,
     });
     await recordAdminAudit(
       {
@@ -871,10 +967,12 @@ export class AdminAuthService {
       .from(adminCredentials)
       .where(eq(adminCredentials.userId, userId))
       .limit(1);
+    const next = credential?.enrolledAt ? "totp" : "enrol";
     return {
       challengeToken: token,
       expiresAt,
-      next: credential?.enrolledAt ? "totp" : "enrol",
+      next,
+      enrolCodeRequired: next === "enrol" && !authorised,
     };
   }
 
@@ -884,6 +982,7 @@ export class AdminAuthService {
       .select({
         id: adminLoginChallenges.id,
         userId: adminLoginChallenges.userId,
+        enrolAuthorised: adminLoginChallenges.enrolAuthorised,
       })
       .from(adminLoginChallenges)
       .where(
@@ -895,7 +994,7 @@ export class AdminAuthService {
         ),
       )
       .limit(1);
-    if (!row) throw challengeGone();
+    if (!row) throw await this.whyGone(token);
     return row;
   }
 
@@ -918,9 +1017,31 @@ export class AdminAuthService {
       .returning({
         id: adminLoginChallenges.id,
         userId: adminLoginChallenges.userId,
+        enrolAuthorised: adminLoginChallenges.enrolAuthorised,
       });
-    if (!row) throw challengeGone();
+    if (!row) throw await this.whyGone(token);
     return row;
+  }
+
+  /**
+   * Why a challenge cannot be used: used up by wrong codes (said as such, with
+   * the wait, not "expired"), or gone/expired/unknown.
+   */
+  private async whyGone(token: string): Promise<AppError> {
+    const [row] = await db()
+      .select({ attempts: adminLoginChallenges.attempts })
+      .from(adminLoginChallenges)
+      .where(
+        and(
+          eq(adminLoginChallenges.tokenHash, hashSessionToken(token)),
+          isNull(adminLoginChallenges.usedAt),
+          gt(adminLoginChallenges.expiresAt, new Date(this.clock())),
+        ),
+      )
+      .limit(1);
+    return row && row.attempts >= ADMIN_CHALLENGE_MAX_ATTEMPTS
+      ? tooMany("too_many_codes")
+      : challengeGone();
   }
 
   private async spendChallenge(tx: Tx, challengeId: string): Promise<void> {
@@ -937,28 +1058,75 @@ export class AdminAuthService {
     if (!spent) throw new Rejected();
   }
 
-  private async throttle(
-    buckets: ([string, Parameters<typeof consumeAttempt>[1]] | null)[],
+  /** A refused password step: logged, and audited once if the email is an administrator's. */
+  private async passwordThrottled(
+    email: string,
     clientIp: string | null | undefined,
   ): Promise<void> {
-    for (const bucket of buckets) {
-      if (!bucket) continue;
-      try {
-        await consumeAttempt(bucket[0], bucket[1]);
-      } catch (caught) {
-        logSecurityEvent("admin_sign_in_rate_limited", { clientIp });
-        throw caught;
-      }
+    logSecurityEvent("admin_sign_in_rate_limited", { clientIp });
+    const [account] = await db()
+      .select({ id: users.id, role: users.role })
+      .from(users)
+      .where(eq(sql`lower(${users.email})`, email))
+      .limit(1);
+    if (account?.role === "admin") {
+      await recordThrottledOnce(`user:${account.id}`, {
+        userId: account.id,
+        clientIp,
+      });
     }
   }
 
-  private async throttleSecondStep(
+  /**
+   * Wrong codes are limited per account AND address (so someone who only knows
+   * the password cannot lock the real administrator out from elsewhere), with a
+   * higher ceiling across all addresses. Counted on failures only; `scope`
+   * separates sign-in codes from enrolment codes.
+   */
+  private async guardCodes(
+    scope: "code" | "enrolcode",
     userId: string,
     clientIp: string | null | undefined,
   ): Promise<void> {
-    await this.throttle(
-      [[`${THROTTLE_PREFIX}2fa:user:${userId}`, ADMIN_SECOND_STEP_LIMIT]],
-      clientIp,
+    if (
+      (await isLimited(
+        `${THROTTLE_PREFIX}${scope}:user:${userId}|${clientIp ?? ""}`,
+        ADMIN_SECOND_STEP_LIMIT,
+      )) ||
+      (await isLimited(
+        `${THROTTLE_PREFIX}${scope}:all:${userId}`,
+        ADMIN_SECOND_STEP_CEILING,
+      ))
+    ) {
+      logSecurityEvent("admin_sign_in_rate_limited", { clientIp, userId });
+      await recordThrottledOnce(`${scope}:${userId}`, { userId, clientIp });
+      throw tooMany(scope === "code" ? "too_many_codes" : "too_many_attempts");
+    }
+  }
+
+  private async codesFailed(
+    scope: "code" | "enrolcode",
+    userId: string,
+    clientIp: string | null | undefined,
+  ): Promise<void> {
+    // Counting past the limit throws; the count is recorded either way.
+    await consumeAttempt(
+      `${THROTTLE_PREFIX}${scope}:user:${userId}|${clientIp ?? ""}`,
+      ADMIN_SECOND_STEP_LIMIT,
+    ).catch(() => undefined);
+    await consumeAttempt(
+      `${THROTTLE_PREFIX}${scope}:all:${userId}`,
+      ADMIN_SECOND_STEP_CEILING,
+    ).catch(() => undefined);
+  }
+
+  private async codesPassed(
+    scope: "code" | "enrolcode",
+    userId: string,
+    clientIp: string | null | undefined,
+  ): Promise<void> {
+    await clearAttempts(
+      `${THROTTLE_PREFIX}${scope}:user:${userId}|${clientIp ?? ""}`,
     );
   }
 
@@ -971,11 +1139,112 @@ export class AdminAuthService {
       userId,
       reason: "code",
     });
+    await this.codesFailed("code", userId, clientIp);
     await recordAdminAudit({
       eventType: "totp_failed",
       outcome: "failure",
       userId,
       clientIp,
+    });
+  }
+
+  /**
+   * Check and spend the one-time enrolment code, and mark the challenge as
+   * allowed to set up an authenticator. The attempt counts against the
+   * challenge and the account/address allowance; a wrong, expired or already
+   * spent code is the same refusal and is audited.
+   */
+  private async spendEnrolmentCode(
+    challengeToken: string,
+    userId: string,
+    given: string | undefined,
+    context: AdminRequestContext,
+  ): Promise<void> {
+    const challenge = await this.reserveAttempt(challengeToken);
+    await this.guardCodes("enrolcode", userId, context.clientIp);
+
+    const normal = normaliseEnrolmentCode(given);
+    const [row] = await db()
+      .select()
+      .from(adminEnrolmentCodes)
+      .where(eq(adminEnrolmentCodes.userId, userId))
+      .limit(1);
+    // Compared in constant time, and against a stand-in when there is nothing
+    // to compare, so a missing code costs the same as a wrong one.
+    const givenHash = hashEnrolmentCode(normal ?? "aaaaa-aaaaa-aaaaa-aaaaa");
+    const sameCode = sameHash(givenHash, row?.codeHash ?? "0".repeat(64));
+    const usable =
+      normal !== null &&
+      sameCode &&
+      row !== undefined &&
+      row.usedAt === null &&
+      row.expiresAt.getTime() > Date.now();
+
+    if (usable) {
+      try {
+        await db().transaction(async (tx) => {
+          const [spent] = await tx
+            .update(adminEnrolmentCodes)
+            .set({ usedAt: new Date() })
+            .where(
+              and(
+                eq(adminEnrolmentCodes.userId, userId),
+                eq(adminEnrolmentCodes.codeHash, givenHash),
+                isNull(adminEnrolmentCodes.usedAt),
+                gt(adminEnrolmentCodes.expiresAt, new Date()),
+              ),
+            )
+            .returning({ userId: adminEnrolmentCodes.userId });
+          if (!spent) throw new Rejected();
+          await tx
+            .update(adminLoginChallenges)
+            .set({ enrolAuthorised: true })
+            .where(eq(adminLoginChallenges.id, challenge.id));
+        });
+        await this.codesPassed("enrolcode", userId, context.clientIp);
+        return;
+      } catch (caught) {
+        if (!(caught instanceof Rejected)) throw caught;
+      }
+    }
+
+    logSecurityEvent("admin_sign_in_failed", {
+      clientIp: context.clientIp,
+      userId,
+      reason: "enrolment_code",
+    });
+    await this.codesFailed("enrolcode", userId, context.clientIp);
+    await recordAdminAudit({
+      eventType: "enrolment_code_failed",
+      outcome: "failure",
+      userId,
+      clientIp: context.clientIp,
+    });
+    throw enrolmentCodeInvalid();
+  }
+
+  /**
+   * A refused bootstrap attempt: logged, and written to the audit trail as
+   * UNATTRIBUTED (it is a stranger's, never the account's). At most 60 an hour
+   * are written, so a flood cannot fill the table; the log has the rest.
+   */
+  private async bootstrapFailed(
+    clientIp: string | null | undefined,
+  ): Promise<void> {
+    try {
+      await consumeAttempt(`${THROTTLE_PREFIX}bootstrap:fail-audit`, {
+        limit: 60,
+        windowMs: 60 * 60 * 1000,
+        message: "enough recorded",
+      });
+    } catch {
+      return;
+    }
+    await recordAdminAudit({
+      eventType: "bootstrap_failed",
+      outcome: "failure",
+      clientIp,
+      attribution: "unattributed",
     });
   }
 }

@@ -14,6 +14,7 @@ export type AppErrorCode =
   | "conflict"
   | "rate_limited"
   | "payload_too_large"
+  | "unavailable"
   | "internal";
 
 export class AppError extends Error {
@@ -66,3 +67,13 @@ export const rateLimited = (message = "Too many requests. Please slow down.") =>
 /** A request body larger than the API accepts. Mapped to 413. */
 export const payloadTooLarge = (message = "The request body is too large.") =>
   new AppError("payload_too_large", message);
+
+/**
+ * The service cannot do this right now through no fault of the caller (a
+ * missing or changed server secret). Mapped to 503. `message` is shown to
+ * visitors, so it names no setting and no cause: the cause goes to the log.
+ */
+export const unavailable = (
+  message = "This is unavailable right now. Contact the site owner.",
+  options?: { cause?: unknown },
+) => new AppError("unavailable", message, options);

@@ -4,6 +4,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   RECOVERY_CODE_COUNT,
+  checkTotp,
+  generateEnrolmentCode,
+  hashEnrolmentCode,
+  normaliseEnrolmentCode,
+  sameHash,
   base32Decode,
   base32Encode,
   decryptSecret,
@@ -240,5 +245,54 @@ describe("normaliseTotpCode", () => {
     expect(normaliseTotpCode("12345")).toBeNull();
     expect(normaliseTotpCode("12345a")).toBeNull();
     expect(normaliseTotpCode(123456)).toBeNull();
+  });
+});
+
+describe("enrolment codes", () => {
+  it("are 100 bits, readable, and not the shape of a recovery code", () => {
+    const code = generateEnrolmentCode();
+    expect(code).toMatch(/^[a-z2-9]{5}-[a-z2-9]{5}-[a-z2-9]{5}-[a-z2-9]{5}$/);
+    expect(generateEnrolmentCode()).not.toBe(code);
+    expect(normaliseRecoveryCode(code)).toBeNull();
+  });
+
+  it("normalise what a person types, and hash the same however it was typed", () => {
+    const code = generateEnrolmentCode();
+    expect(normaliseEnrolmentCode(code.toUpperCase())).toBe(
+      code.replace(/-/g, ""),
+    );
+    expect(normaliseEnrolmentCode(code.replace(/-/g, " "))).toBe(
+      code.replace(/-/g, ""),
+    );
+    expect(normaliseEnrolmentCode("abcd-efgh")).toBeNull();
+    expect(hashEnrolmentCode(code)).toBe(hashEnrolmentCode(code.toUpperCase()));
+    expect(hashEnrolmentCode(code)).toMatch(/^[0-9a-f]{64}$/);
+    expect(hashEnrolmentCode(code)).not.toBe(
+      hashEnrolmentCode(generateEnrolmentCode()),
+    );
+    expect(sameHash(hashEnrolmentCode(code), hashEnrolmentCode(code))).toBe(
+      true,
+    );
+    expect(sameHash("a", "ab")).toBe(false);
+  });
+});
+
+describe("checkTotp", () => {
+  const now = 1_700_000_000_000;
+  const step = totpStepAt(now);
+  it("tells a replayed code from a wrong one", () => {
+    const code = hotp(RFC_SECRET, step);
+    expect(checkTotp(RFC_SECRET, code, now, null)).toEqual({
+      status: "ok",
+      step,
+    });
+    expect(checkTotp(RFC_SECRET, code, now, step)).toEqual({
+      status: "replayed",
+    });
+    expect(
+      checkTotp(RFC_SECRET, "000000" === code ? "000001" : "000000", now, step),
+    ).toEqual({
+      status: "wrong",
+    });
   });
 });

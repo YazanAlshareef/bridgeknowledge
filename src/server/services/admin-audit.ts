@@ -1,6 +1,7 @@
 import type { db as dbFactory } from "@/server/db/client";
 import { db } from "@/server/db/client";
 import { adminAuditEvents } from "@/server/db/schema";
+import { consumeAttempt } from "@/server/security/rate-limit";
 import type {
   AdminAuditEventType,
   AdminAuditOutcome,
@@ -21,8 +22,11 @@ export async function recordAdminAudit(
   entry: {
     eventType: AdminAuditEventType;
     outcome: AdminAuditOutcome;
+    /** The account. Leave out for an event about someone we cannot name. */
     userId?: string | null;
     clientIp?: string | null;
+    /** `unattributed` for a stranger's attempt; it can have no `userId`. */
+    attribution?: "account" | "unattributed";
   },
   executor: Executor = db(),
 ): Promise<void> {
@@ -30,6 +34,34 @@ export async function recordAdminAudit(
     eventType: entry.eventType,
     outcome: entry.outcome,
     userId: entry.userId ?? null,
+    attribution: entry.attribution ?? "account",
     fingerprint: entry.clientIp ? digest(entry.clientIp) : null,
+  });
+}
+
+/**
+ * Write a `throttled` event at most once per window per `scope`, so a stranger
+ * hammering a locked sign-in cannot fill the table: the first refusal is the
+ * evidence, the security log has the rest.
+ */
+export async function recordThrottledOnce(
+  scope: string,
+  entry: { userId?: string | null; clientIp?: string | null },
+): Promise<void> {
+  try {
+    await consumeAttempt(`admin-auth:audit-throttled:${scope}`, {
+      limit: 1,
+      windowMs: 15 * 60 * 1000,
+      message: "already recorded",
+    });
+  } catch {
+    return;
+  }
+  await recordAdminAudit({
+    eventType: "throttled",
+    outcome: "failure",
+    userId: entry.userId ?? null,
+    clientIp: entry.clientIp,
+    attribution: entry.userId ? "account" : "unattributed",
   });
 }

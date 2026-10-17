@@ -280,3 +280,73 @@ export function hashRecoveryCode(code: string, root: Uint8Array): string {
     .update(`recovery:${normal}`)
     .digest("hex");
 }
+
+// ---- enrolment codes ------------------------------------------------------
+
+/** 20 characters of the recovery alphabet: 100 bits, shown as 5-5-5-5. */
+const ENROLMENT_CODE_LENGTH = 20;
+
+/**
+ * The one-time code `pnpm admin:promote` and `pnpm admin:reset-2fa` print so a
+ * promoted account can set up its first authenticator. Whoever knows only the
+ * password cannot.
+ */
+export function generateEnrolmentCode(): string {
+  let raw = "";
+  for (const byte of randomBytes(ENROLMENT_CODE_LENGTH)) {
+    raw += RECOVERY_ALPHABET[byte & 31];
+  }
+  return raw.match(/.{5}/g)!.join("-");
+}
+
+/** The 20 characters of a typed code (dashes and spaces dropped), or null. */
+export function normaliseEnrolmentCode(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const code = input.replace(/[\s-]+/g, "").toLowerCase();
+  if (code.length !== ENROLMENT_CODE_LENGTH) return null;
+  for (const char of code) if (!RECOVERY_ALPHABET.includes(char)) return null;
+  return code;
+}
+
+/**
+ * SHA-256 of the normalised code. Unkeyed on purpose: it has 100 bits, so a
+ * copy of the table cannot be searched, and `pnpm admin:promote` can make one
+ * without `ADMIN_2FA_KEY`. Throws on a malformed code; callers validate first.
+ */
+export function hashEnrolmentCode(code: string): string {
+  const normal = normaliseEnrolmentCode(code);
+  if (normal === null) throw new Error("Not an enrolment code.");
+  return createHash("sha256").update(`enrolment:${normal}`).digest("hex");
+}
+
+/** Equal hashes, compared in constant time. */
+export function sameHash(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+/**
+ * Like `verifyTotp`, but also says when the code is right for a step that was
+ * already used (`replayed`), so the sign-in can say "wait for a new code"
+ * instead of "not valid".
+ */
+export function checkTotp(
+  secret: Uint8Array,
+  code: unknown,
+  nowMs: number,
+  lastAcceptedStep: number | null,
+):
+  | { status: "ok"; step: number }
+  | { status: "replayed" }
+  | { status: "wrong" } {
+  const step = verifyTotp(secret, code, nowMs, lastAcceptedStep);
+  if (step !== null) return { status: "ok", step };
+  if (
+    lastAcceptedStep !== null &&
+    verifyTotp(secret, code, nowMs, null) !== null
+  ) {
+    return { status: "replayed" };
+  }
+  return { status: "wrong" };
+}
