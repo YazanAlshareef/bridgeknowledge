@@ -148,7 +148,17 @@ Still not built (also in `docs/TASKS.md`): a privilege-escalation pass over ever
 
 ## CI
 
-`.github/workflows/ci.yml` runs four jobs on every push and pull request:
+`.github/workflows/ci.yml` runs four jobs. To keep Actions minutes down, not
+every job runs on every event:
+
+- **Every push and every pull request:** format, lint, types, unit tests, and
+  the secret check.
+- **Pull requests (and `main`):** also migrations and integration tests.
+- **Only a pull request into `main`, or a manual run:** end-to-end. A stacked
+  pull request whose base is another branch does not run it, so run
+  `pnpm test:e2e` locally before relying on one.
+- A newer push cancels the older run on the same ref, every job has a timeout,
+  and the Playwright browsers and Next.js build cache are cached.
 
 | Job                              | Does                                                                                                             |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
