@@ -1,5 +1,5 @@
 {
-  "id": "845813f3-619f-47df-9885-7c81154a37d4",
+  "id": "a7376dd8-23b3-4ed4-8cbd-3ca526efc7d6",
   "prevId": "d86438ae-c668-4678-b78e-b4c9721ea8ed",
   "version": "7",
   "dialect": "postgresql",
@@ -908,6 +908,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "attribution": {
+          "name": "attribution",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'account'"
+        },
         "fingerprint": {
           "name": "fingerprint",
           "type": "text",
@@ -981,11 +988,19 @@
       "checkConstraints": {
         "admin_audit_events_type_known": {
           "name": "admin_audit_events_type_known",
-          "value": "\"admin_audit_events\".\"event_type\" IN ('challenge_created', 'password_failed', 'totp_failed', 'recovery_code_used', 'sign_in_succeeded', 'sign_out', 'enrolment_completed', 'bootstrap_used', 'password_changed', 'two_factor_reset')"
+          "value": "\"admin_audit_events\".\"event_type\" IN ('challenge_created', 'password_failed', 'totp_failed', 'recovery_code_used', 'sign_in_succeeded', 'sign_out', 'enrolment_completed', 'bootstrap_used', 'password_changed', 'two_factor_reset', 'throttled', 'bootstrap_failed', 'enrolment_code_issued', 'enrolment_code_failed')"
         },
         "admin_audit_events_outcome_known": {
           "name": "admin_audit_events_outcome_known",
           "value": "\"admin_audit_events\".\"outcome\" IN ('success', 'failure')"
+        },
+        "admin_audit_events_attribution_known": {
+          "name": "admin_audit_events_attribution_known",
+          "value": "\"admin_audit_events\".\"attribution\" IN ('account', 'unattributed')"
+        },
+        "admin_audit_events_unattributed_has_no_user": {
+          "name": "admin_audit_events_unattributed_has_no_user",
+          "value": "\"admin_audit_events\".\"attribution\" <> 'unattributed' OR \"admin_audit_events\".\"user_id\" IS NULL"
         },
         "admin_audit_events_fingerprint_shape": {
           "name": "admin_audit_events_fingerprint_shape",
@@ -1068,6 +1083,73 @@
       },
       "isRLSEnabled": false
     },
+    "public.admin_enrolment_codes": {
+      "name": "admin_enrolment_codes",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "code_hash": {
+          "name": "code_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "admin_enrolment_codes_user_id_users_id_fk": {
+          "name": "admin_enrolment_codes_user_id_users_id_fk",
+          "tableFrom": "admin_enrolment_codes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "admin_enrolment_codes_hash_shape": {
+          "name": "admin_enrolment_codes_hash_shape",
+          "value": "\"admin_enrolment_codes\".\"code_hash\" ~ '^[0-9a-f]{64}$'"
+        },
+        "admin_enrolment_codes_short_lived": {
+          "name": "admin_enrolment_codes_short_lived",
+          "value": "\"admin_enrolment_codes\".\"expires_at\" > \"admin_enrolment_codes\".\"created_at\" AND \"admin_enrolment_codes\".\"expires_at\" <= \"admin_enrolment_codes\".\"created_at\" + interval '48 hours'"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.admin_login_challenges": {
       "name": "admin_login_challenges",
       "schema": "",
@@ -1103,6 +1185,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
+        },
+        "enrol_authorised": {
+          "name": "enrol_authorised",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "used_at": {
           "name": "used_at",

@@ -114,6 +114,120 @@ describe("admin_audit_events", () => {
   });
 });
 
+describe("admin_audit_events: the review additions", () => {
+  it("refuses TRUNCATE", async () => {
+    await expectRejected(
+      () => database.execute(sql`truncate admin_audit_events`),
+      "admin_audit_events_append_only",
+    );
+  });
+
+  it("marks who an event is about, and an unattributed one names no account", async () => {
+    await database.execute(
+      sql`insert into admin_audit_events (event_type, outcome, attribution) values ('bootstrap_failed', 'failure', 'unattributed')`,
+    );
+    await expectRejected(
+      () =>
+        database.execute(
+          sql`insert into admin_audit_events (event_type, outcome, attribution, user_id) values ('throttled', 'failure', 'unattributed', ${userId})`,
+        ),
+      "admin_audit_events_unattributed_has_no_user",
+    );
+    await expectRejected(
+      () =>
+        database.execute(
+          sql`insert into admin_audit_events (event_type, outcome, attribution) values ('throttled', 'failure', 'sort of')`,
+        ),
+      "admin_audit_events_attribution_known",
+    );
+  });
+
+  it("will not let the attribution be rewritten when an account is erased", async () => {
+    const other = randomUUID();
+    await database.execute(
+      sql`insert into users (id, email, role) values (${other}, ${`bk-adminschema-${other}@example.test`}, 'admin')`,
+    );
+    const event = randomUUID();
+    await database.execute(
+      sql`insert into admin_audit_events (id, event_type, outcome, user_id) values (${event}, 'throttled', 'failure', ${other})`,
+    );
+    await expectRejected(
+      () =>
+        database.execute(
+          sql`update admin_audit_events set user_id = null, attribution = 'unattributed' where id = ${event}`,
+        ),
+      "admin_audit_events_append_only",
+    );
+    await database.execute(sql`delete from users where id = ${other}`);
+    const [row] = await database.execute(
+      sql`select user_id, attribution from admin_audit_events where id = ${event}`,
+    );
+    expect(row).toMatchObject({ user_id: null, attribution: "account" });
+  });
+});
+
+describe("admin_enrolment_codes", () => {
+  it("is one short-lived, hash-shaped code per user", async () => {
+    const other = randomUUID();
+    await database.execute(
+      sql`insert into users (id, email, role) values (${other}, ${`bk-adminschema-${other}@example.test`}, 'admin')`,
+    );
+    const insert = (
+      hashValue: string,
+      expires = sql`now() + interval '24 hours'`,
+    ) =>
+      database.execute(
+        sql`insert into admin_enrolment_codes (user_id, code_hash, expires_at) values (${other}, ${hashValue}, ${expires})`,
+      );
+    await expectRejected(
+      () => insert("not-a-hash"),
+      "admin_enrolment_codes_hash_shape",
+    );
+    await expectRejected(
+      () => insert(hash("e1"), sql`now() + interval '30 days'`),
+      "admin_enrolment_codes_short_lived",
+    );
+    await insert(hash("e1"));
+    await expectRejected(
+      () => insert(hash("e2")),
+      "admin_enrolment_codes_pkey",
+    );
+    await database.execute(sql`delete from users where id = ${other}`);
+  });
+});
+
+describe("a change of role", () => {
+  it("ends the account's sessions, whoever changed it", async () => {
+    const person = randomUUID();
+    await database.execute(
+      sql`insert into users (id, email, role) values (${person}, ${`bk-adminschema-${person}@example.test`}, 'student')`,
+    );
+    await database.execute(
+      sql`insert into sessions (user_id, token_hash, expires_at) values (${person}, ${hash(`s1${person}`)}, now() + interval '1 hour')`,
+    );
+    await database.execute(
+      sql`update users set role = 'admin' where id = ${person}`,
+    );
+    const [row] = await database.execute(
+      sql`select revoked_at from sessions where user_id = ${person}`,
+    );
+    expect(row?.revoked_at).not.toBeNull();
+
+    // Changing something else does not.
+    await database.execute(
+      sql`insert into sessions (user_id, token_hash, expires_at) values (${person}, ${hash(`s2${person}`)}, now() + interval '1 hour')`,
+    );
+    await database.execute(
+      sql`update users set preferred_locale = 'ar' where id = ${person}`,
+    );
+    const rows = await database.execute(
+      sql`select revoked_at from sessions where user_id = ${person} and token_hash = ${hash(`s2${person}`)}`,
+    );
+    expect(rows[0]?.revoked_at).toBeNull();
+    await database.execute(sql`delete from users where id = ${person}`);
+  });
+});
+
 describe("admin_login_challenges", () => {
   const insert = (
     token: string,

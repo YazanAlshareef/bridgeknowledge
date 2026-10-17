@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   index,
   integer,
@@ -12,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import {
+  ADMIN_AUDIT_ATTRIBUTIONS,
   ADMIN_AUDIT_EVENT_TYPES,
   ADMIN_AUDIT_OUTCOMES,
   ADMIN_CHALLENGE_MAX_ATTEMPTS,
@@ -107,6 +109,12 @@ export const adminLoginChallenges = pgTable(
     tokenHash: text("token_hash").notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     attempts: integer("attempts").notNull().default(0),
+    /**
+     * True once this challenge may set up an authenticator: the bootstrap
+     * makes it true outright (the setup token was the proof), and otherwise a
+     * valid one-time enrolment code makes it true. A password alone never does.
+     */
+    enrolAuthorised: boolean("enrol_authorised").notNull().default(false),
     usedAt: timestamp("used_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -127,9 +135,51 @@ export const adminLoginChallenges = pgTable(
 );
 
 /**
- * Append-only record of administrator sign-in events. UPDATE and DELETE are
- * refused by triggers (`admin_audit_events_append_only`), and the application
- * role has both privileges revoked (`scripts/sql/app-role.sql`).
+ * The one-time code that lets a promoted account set up its first
+ * authenticator. `pnpm admin:promote` and `pnpm admin:reset-2fa` print it once;
+ * only its SHA-256 is kept (it has 100 bits, so an unkeyed hash is enough). It
+ * expires within 48 hours (CHECK; the service uses 24) and is spent by setting
+ * `used_at`. One row per user: asking for a new code replaces the old one.
+ * Without it, knowing an unenrolled administrator's password would be enough to
+ * enrol an authenticator first.
+ */
+export const adminEnrolmentCodes = pgTable(
+  "admin_enrolment_codes",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "admin_enrolment_codes_hash_shape",
+      sql`${table.codeHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check(
+      "admin_enrolment_codes_short_lived",
+      sql`${table.expiresAt} > ${table.createdAt} AND ${table.expiresAt} <= ${table.createdAt} + interval '48 hours'`,
+    ),
+  ],
+);
+
+/**
+ * Append-only record of administrator sign-in events. UPDATE, DELETE and
+ * TRUNCATE are refused by triggers (`admin_audit_events_append_only`), and the
+ * application role has UPDATE and DELETE revoked (`scripts/sql/app-role.sql`).
+ *
+ * `user_id` is ON DELETE SET NULL, on purpose: erasing an account (PDPL) must
+ * stay possible, and RESTRICT would make an administrator's account
+ * undeletable for good. The cost is that deleting a user unlinks their audit
+ * rows (the one UPDATE the trigger allows), so the REVOKE in `app-role.sql`
+ * is MANDATORY in production, not a nicety: it is what stops the application
+ * deleting a user to launder its trail. Anonymising rows on erasure by design
+ * (rather than by that side effect) is out of scope.
  *
  * `fingerprint` is a keyed hash prefix of the client address (the same digest
  * the security log uses), so two events from one client can be matched
@@ -144,6 +194,8 @@ export const adminAuditEvents = pgTable(
     userId: uuid("user_id").references(() => users.id, {
       onDelete: "set null",
     }),
+    /** `account` or `unattributed`; see ADMIN_AUDIT_ATTRIBUTIONS. */
+    attribution: text("attribution").notNull().default("account"),
     fingerprint: text("fingerprint"),
     occurredAt: timestamp("occurred_at", { withTimezone: true })
       .notNull()
@@ -159,6 +211,14 @@ export const adminAuditEvents = pgTable(
     check(
       "admin_audit_events_outcome_known",
       sql`${table.outcome} IN (${quoted(ADMIN_AUDIT_OUTCOMES)})`,
+    ),
+    check(
+      "admin_audit_events_attribution_known",
+      sql`${table.attribution} IN (${quoted(ADMIN_AUDIT_ATTRIBUTIONS)})`,
+    ),
+    check(
+      "admin_audit_events_unattributed_has_no_user",
+      sql`${table.attribution} <> 'unattributed' OR ${table.userId} IS NULL`,
     ),
     check(
       "admin_audit_events_fingerprint_shape",

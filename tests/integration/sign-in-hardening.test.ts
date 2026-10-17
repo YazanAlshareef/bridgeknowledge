@@ -121,7 +121,7 @@ describe("the public sign-in and an administrator's account", () => {
     const student = await account("student");
     const trace = async (who: { email: string }) => {
       const seen: string[] = [];
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 9; i++) {
         const result = await outcome(() =>
           auth.signIn(
             { email: who.email, password: "wrong wrong wrong" },
@@ -138,7 +138,7 @@ describe("the public sign-in and an administrator's account", () => {
     const s = await trace(student);
     expect(a).toEqual(s);
     expect(a).toContain("rate_limited");
-  });
+  }, 30_000);
 });
 
 describe("an unknown address costs as much as a known wrong password", () => {

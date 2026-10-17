@@ -29,8 +29,27 @@ export const ADMIN_AUDIT_EVENT_TYPES = [
   "bootstrap_used",
   "password_changed",
   "two_factor_reset",
+  // Added with the review fixes: attempts that were refused, and the one-time
+  // enrolment code that gates first-time authenticator setup.
+  "throttled",
+  "bootstrap_failed",
+  "enrolment_code_issued",
+  "enrolment_code_failed",
 ] as const;
 export type AdminAuditEventType = (typeof ADMIN_AUDIT_EVENT_TYPES)[number];
 
 export const ADMIN_AUDIT_OUTCOMES = ["success", "failure"] as const;
 export type AdminAuditOutcome = (typeof ADMIN_AUDIT_OUTCOMES)[number];
+
+/**
+ * Whose event it is. `account` rows name a user (or did: the link is nulled
+ * when the account is erased). `unattributed` rows are about someone we could
+ * not or would not identify (a refused bootstrap, a throttled stranger), and
+ * the database requires their `user_id` to be empty, so an empty `user_id` on an
+ * `account` row can only mean the account was erased.
+ */
+export const ADMIN_AUDIT_ATTRIBUTIONS = ["account", "unattributed"] as const;
+export type AdminAuditAttribution = (typeof ADMIN_AUDIT_ATTRIBUTIONS)[number];
+
+/** How long a promote / reset enrolment code lives. Also a database CHECK (48 h). */
+export const ADMIN_ENROLMENT_CODE_TTL_MS = 24 * 60 * 60 * 1000;
