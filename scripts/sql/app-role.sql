@@ -89,6 +89,10 @@ BEGIN
   IF to_regclass('public.marketing_draft_events') IS NOT NULL THEN
     EXECUTE format('REVOKE UPDATE, DELETE ON public.marketing_draft_events FROM %I', app_role);
   END IF;
+  -- What agents decided and why (D-0051): history, never rewritten.
+  IF to_regclass('public.ai_agent_decisions') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.ai_agent_decisions FROM %I', app_role);
+  END IF;
 
   -- Tables a later migration creates are covered too, provided the same owner
   -- creates them (the deploy build step does).

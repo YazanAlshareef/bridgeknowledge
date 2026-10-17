@@ -10,8 +10,14 @@ import {
 } from "@/server/auth/ai-agent-access";
 import type { Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
-import { aiAgentExecutions, aiAgentTasks, aiAgents } from "@/server/db/schema";
 import {
+  aiAgentEvents,
+  aiAgentExecutions,
+  aiAgentTasks,
+  aiAgents,
+} from "@/server/db/schema";
+import {
+  AGENT_DEPARTMENTS,
   ORG_LIMITS,
   TASK_STATUSES,
   assignmentProblem,
@@ -125,6 +131,27 @@ const transitionSchema = z
     plan: z.array(z.unknown()).max(ORG_LIMITS.planSteps).optional(),
   })
   .strict();
+
+const listQuerySchema = z
+  .object({
+    assignee: zText(LIMITS.key).optional(),
+    department: z.enum(AGENT_DEPARTMENTS).optional(),
+    status: z.enum(TASK_STATUSES).optional(),
+    parent: z.uuid().optional(),
+    roots: z.enum(["true", "false"]).optional(),
+    limit: z.coerce.number().int().min(1).max(300).optional(),
+  })
+  .strict();
+
+export interface TaskEventRow {
+  seq: number;
+  occurredAt: Date;
+  type: string;
+  outcome: "success" | "failure" | null;
+  summary: string | null;
+  executionId: string | null;
+  agentKey: string;
+}
 
 type Writer = { kind: "admin"; userId: string } | { kind: "runtime" };
 
@@ -475,6 +502,45 @@ export class AgentTaskService {
       });
     });
     return this.get(actor, id);
+  }
+
+  /** `list` for an HTTP query string: strict, so an unknown parameter is refused. */
+  async listFromQuery(
+    actor: Actor,
+    query: Record<string, string>,
+  ): Promise<TaskView[]> {
+    requireAgentMonitoringReader(actor);
+    const q = parseOrFail(listQuerySchema, query, "Invalid filter.");
+    return this.list(actor, {
+      assigneeKey: q.assignee,
+      department: q.department,
+      status: q.status,
+      parentTaskId: q.parent,
+      rootsOnly: q.roots === "true",
+      limit: q.limit,
+    });
+  }
+
+  /** What happened on one task, oldest first. */
+  async events(actor: Actor, id: string, limit = 200): Promise<TaskEventRow[]> {
+    requireAgentMonitoringReader(actor);
+    assertUuid(id, "Task");
+    const rows = await db()
+      .select({
+        seq: aiAgentEvents.seq,
+        occurredAt: aiAgentEvents.occurredAt,
+        type: aiAgentEvents.type,
+        outcome: aiAgentEvents.outcome,
+        summary: aiAgentEvents.summary,
+        executionId: aiAgentEvents.executionId,
+        agentKey: aiAgents.key,
+      })
+      .from(aiAgentEvents)
+      .innerJoin(aiAgents, eq(aiAgents.id, aiAgentEvents.agentId))
+      .where(eq(aiAgentEvents.orgTaskId, id))
+      .orderBy(asc(aiAgentEvents.seq))
+      .limit(Math.min(Math.max(limit, 1), 500));
+    return rows;
   }
 
   // --- reads ---------------------------------------------------------------

@@ -151,6 +151,24 @@ const codeSchema = z
   })
   .strict();
 
+const limitParam = z.coerce.number().int().min(1).max(300).optional();
+const decisionQuery = z
+  .object({
+    task: z.uuid().optional(),
+    agent: agentKey.optional(),
+    limit: limitParam,
+  })
+  .strict();
+const codeQuery = decisionQuery;
+const contactQuery = z
+  .object({
+    task: z.uuid().optional(),
+    agent: agentKey.optional(),
+    status: z.enum(CONTACT_STATUSES).optional(),
+    limit: limitParam,
+  })
+  .strict();
+
 export interface DecisionRow {
   id: string;
   taskId: string;
@@ -726,6 +744,38 @@ export class AgentRecordsService {
       failureReason: r.c.failureReason,
       createdAt: r.c.createdAt,
     }));
+  }
+
+  /** The three lists for an HTTP query string: strict, an unknown parameter is refused. */
+  async listDecisionsFromQuery(actor: Actor, query: Record<string, string>) {
+    requireAgentMonitoringReader(actor);
+    const q = parseOrFail(decisionQuery, query, "Invalid filter.");
+    return this.listDecisions(actor, {
+      taskId: q.task,
+      agentKey: q.agent,
+      limit: q.limit,
+    });
+  }
+
+  async listContactsFromQuery(actor: Actor, query: Record<string, string>) {
+    requireAgentMonitoringReader(actor);
+    const q = parseOrFail(contactQuery, query, "Invalid filter.");
+    return this.listContacts(actor, {
+      taskId: q.task,
+      agentKey: q.agent,
+      status: q.status,
+      limit: q.limit,
+    });
+  }
+
+  async listCodeChangesFromQuery(actor: Actor, query: Record<string, string>) {
+    requireAgentMonitoringReader(actor);
+    const q = parseOrFail(codeQuery, query, "Invalid filter.");
+    return this.listCodeChanges(actor, {
+      taskId: q.task,
+      agentKey: q.agent,
+      limit: q.limit,
+    });
   }
 
   private async contact(actor: Actor, id: string): Promise<ContactRow> {
