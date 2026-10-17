@@ -21,6 +21,24 @@ const rel = (file: string) =>
   relative(process.cwd(), file).split(sep).join("/");
 const read = (file: string) => readFileSync(file, "utf8");
 
+/**
+ * The source with comments and string literals blanked, so a mention of a
+ * function in a comment or a string is not mistaken for a call.
+ */
+export function code(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/(^|[^:])\/\/.*$/gm, "$1 ")
+    .replace(
+      /`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,
+      '""',
+    );
+}
+
+/** A real call: the identifier followed by "(" in code, not in a comment. */
+export const callsFunction = (source: string, name: string) =>
+  new RegExp(`(?<![\\w.])${name}\\s*\\(`).test(code(source));
+
 describe("administrator pages", () => {
   /** The only two that an anonymous visitor may open. Each checks for itself. */
   const OPEN = new Set([
@@ -39,9 +57,28 @@ describe("administrator pages", () => {
 
   for (const page of pages.filter((file) => !OPEN.has(file))) {
     it(`${page} calls requireAdminPage`, () => {
-      expect(read(join(process.cwd(), page))).toMatch(/requireAdminPage\(/);
+      expect(
+        callsFunction(read(join(process.cwd(), page)), "requireAdminPage"),
+      ).toBe(true);
     });
   }
+});
+
+describe("the page check really looks for a call", () => {
+  it("is not fooled by a comment, a string or an import", () => {
+    const real = `import { requireAdminPage } from "x";\nexport default async function P() { await requireAdminPage("/a"); }`;
+    expect(callsFunction(real, "requireAdminPage")).toBe(true);
+    for (const fake of [
+      `// requireAdminPage("/a") is called by the layout\nexport default function P() {}`,
+      `/* requireAdminPage( */ export default function P() {}`,
+      `/**\n * Calls requireAdminPage(returnTo).\n */\nexport default function P() {}`,
+      `import { requireAdminPage } from "x";\nexport default function P() {}`,
+      `export default function P() { return "requireAdminPage(x)"; }`,
+      `export default function P() { return \`requireAdminPage(\${x})\`; }`,
+    ]) {
+      expect(callsFunction(fake, "requireAdminPage"), fake).toBe(false);
+    }
+  });
 });
 
 describe("the only code that makes a session", () => {
@@ -49,7 +86,7 @@ describe("the only code that makes a session", () => {
 
   it("writes the sessions table in one place", () => {
     const writers = files.filter((file) =>
-      /\.insert\(\s*sessions\s*\)/.test(read(join(process.cwd(), file))),
+      /\.insert\(\s*sessions\s*\)/.test(code(read(join(process.cwd(), file)))),
     );
     expect(writers).toEqual(["src/server/auth/session-store.ts"]);
   });
@@ -58,7 +95,7 @@ describe("the only code that makes a session", () => {
     const callers = files.filter(
       (file) =>
         file !== "src/server/auth/session-store.ts" &&
-        /\binsertSession\(/.test(read(join(process.cwd(), file))),
+        /\binsertSession\(/.test(code(read(join(process.cwd(), file)))),
     );
     expect(callers.sort()).toEqual([
       "src/server/services/admin-auth.service.ts",
