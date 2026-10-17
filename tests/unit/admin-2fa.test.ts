@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
@@ -12,6 +12,8 @@ import {
   generateTotpSecret,
   hashRecoveryCode,
   hotp,
+  keyId,
+  TwoFactorKeyChangedError,
   normaliseRecoveryCode,
   normaliseTotpCode,
   otpauthUri,
@@ -132,7 +134,7 @@ describe("encryption at rest", () => {
   it("round-trips and never contains the plaintext", () => {
     const secret = generateTotpSecret();
     const blob = encryptSecret(secret, key, "user-1");
-    expect(blob.startsWith("v1.")).toBe(true);
+    expect(blob.startsWith(`v1.${keyId(key)}.`)).toBe(true);
     expect(blob).not.toContain(secret.toString("base64"));
     expect(decryptSecret(blob, key, "user-1").equals(secret)).toBe(true);
   });
@@ -149,9 +151,45 @@ describe("encryption at rest", () => {
     expect(() => decryptSecret(blob, randomBytes(32), "user-1")).toThrow();
     expect(() => decryptSecret(blob, key, "user-2")).toThrow();
     const parts = blob.split(".");
-    parts[3] = Buffer.from("tampered").toString("base64url");
+    parts[4] = Buffer.from("tampered").toString("base64url");
     expect(() => decryptSecret(parts.join("."), key, "user-1")).toThrow();
     expect(() => decryptSecret("garbage", key, "user-1")).toThrow();
+  });
+
+  it("says the key CHANGED, rather than failing opaquely, when another key made the blob", () => {
+    const blob = encryptSecret(generateTotpSecret(), key, "user-1");
+    expect(() => decryptSecret(blob, randomBytes(32), "user-1")).toThrow(
+      TwoFactorKeyChangedError,
+    );
+    // A tampered blob under the right key is NOT reported as a key change.
+    const parts = blob.split(".");
+    parts[4] = Buffer.from("tampered").toString("base64url");
+    let thrown: unknown;
+    try {
+      decryptSecret(parts.join("."), key, "user-1");
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(Error);
+    expect(thrown).not.toBeInstanceOf(TwoFactorKeyChangedError);
+  });
+
+  it("refuses a shortened authentication tag", () => {
+    const parts = encryptSecret(generateTotpSecret(), key, "u").split(".");
+    // Keep a valid-looking blob, but cut the 16-byte tag to 4 bytes.
+    parts[3] = Buffer.from(parts[3]!, "base64url")
+      .subarray(0, 4)
+      .toString("base64url");
+    expect(() => decryptSecret(parts.join("."), key, "u")).toThrow();
+  });
+
+  it("keeps the encryption and recovery-code keys apart from the root key and from each other", () => {
+    const [code] = generateRecoveryCodes();
+    const normal = code!.replace(/-/g, "");
+    // Not a plain HMAC under the root key: a separate key is derived for it.
+    expect(hashRecoveryCode(code!, key)).not.toBe(
+      createHmac("sha256", key).update(`recovery:${normal}`).digest("hex"),
+    );
   });
 
   it("refuses a key of the wrong length", () => {

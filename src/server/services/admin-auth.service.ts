@@ -12,6 +12,7 @@ import {
   generateTotpSecret,
   hashRecoveryCode,
   normaliseRecoveryCode,
+  TwoFactorKeyChangedError,
   normaliseTotpCode,
   otpauthUri,
   verifyTotp,
@@ -795,6 +796,13 @@ export class AdminAuthService {
     } catch (caught) {
       // The key was changed, or the row was edited. Said so, because the way
       // out is `pnpm admin:reset-2fa`, which a bare 500 would not suggest.
+      if (caught instanceof TwoFactorKeyChangedError) {
+        throw new AppError(
+          "internal",
+          "The administrator key has changed. Run pnpm admin:reset-2fa for each administrator.",
+          { details: { reason: "admin_2fa_key_changed" }, cause: caught },
+        );
+      }
       throw new AppError(
         "internal",
         "This account's authenticator cannot be read with the current key.",

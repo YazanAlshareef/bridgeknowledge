@@ -1,7 +1,9 @@
 import {
   createCipheriv,
   createDecipheriv,
+  createHash,
   createHmac,
+  hkdfSync,
   randomBytes,
   timingSafeEqual,
 } from "node:crypto";
@@ -142,46 +144,98 @@ function checkKey(key: Uint8Array): void {
 }
 
 /**
- * AES-256-GCM, `v1.<nonce>.<tag>.<ciphertext>` (base64url). `owner` is bound in
- * as additional authenticated data, so a blob copied onto another user's row
- * does not decrypt.
+ * One purpose, one key: the root `ADMIN_2FA_KEY` is never used directly. HKDF
+ * (SHA-256) makes a separate key for encrypting authenticator secrets and for
+ * keying the recovery-code hashes, so a weakness in one use cannot be turned
+ * on the other.
+ */
+function derive(root: Uint8Array, purpose: "aes" | "recovery"): Buffer {
+  checkKey(root);
+  return Buffer.from(
+    hkdfSync(
+      "sha256",
+      root,
+      Buffer.alloc(0),
+      `bridgeknowledge:admin-2fa:${purpose}:v1`,
+      32,
+    ),
+  );
+}
+
+/**
+ * One byte (two hex characters) naming the root key, stored in every blob. It
+ * is not secret and says nothing useful about the key; it exists so that after
+ * a key change the failure is "the key changed" and not an opaque error.
+ */
+export function keyId(root: Uint8Array): string {
+  checkKey(root);
+  return createHash("sha256")
+    .update("bridgeknowledge:admin-2fa:key-id")
+    .update(root)
+    .digest("hex")
+    .slice(0, 2);
+}
+
+/** The blob was made under a different `ADMIN_2FA_KEY` than the one in use. */
+export class TwoFactorKeyChangedError extends Error {
+  constructor() {
+    super("The 2FA key has changed since this secret was stored.");
+    this.name = "TwoFactorKeyChangedError";
+  }
+}
+
+const TAG_BYTES = 16;
+
+/**
+ * AES-256-GCM, `v1.<key id>.<nonce>.<tag>.<ciphertext>` (base64url). `owner` is
+ * bound in as additional authenticated data, so a blob copied onto another
+ * user's row does not decrypt.
  */
 export function encryptSecret(
   plain: Uint8Array,
-  key: Uint8Array,
+  root: Uint8Array,
   owner: string,
 ): string {
-  checkKey(key);
   const nonce = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", key, nonce);
+  const cipher = createCipheriv("aes-256-gcm", derive(root, "aes"), nonce, {
+    authTagLength: TAG_BYTES,
+  });
   cipher.setAAD(Buffer.from(owner));
   const body = Buffer.concat([cipher.update(plain), cipher.final()]);
   return [
     "v1",
+    keyId(root),
     nonce.toString("base64url"),
     cipher.getAuthTag().toString("base64url"),
     body.toString("base64url"),
   ].join(".");
 }
 
-/** Throws on a wrong key, a different owner, a tampered or malformed blob. */
+/**
+ * Throws `TwoFactorKeyChangedError` when another key made the blob, and an
+ * ordinary error for a wrong owner, a tampered, shortened or malformed blob.
+ */
 export function decryptSecret(
   blob: string,
-  key: Uint8Array,
+  root: Uint8Array,
   owner: string,
 ): Buffer {
-  checkKey(key);
-  const [version, nonce, tag, body, ...rest] = blob.split(".");
-  if (version !== "v1" || !nonce || !tag || !body || rest.length > 0) {
+  const [version, kid, nonce, tag, body, ...rest] = blob.split(".");
+  if (version !== "v1" || !kid || !nonce || !tag || !body || rest.length > 0) {
     throw new Error("Unreadable 2FA secret.");
   }
+  if (kid !== keyId(root)) throw new TwoFactorKeyChangedError();
+  const tagBytes = Buffer.from(tag, "base64url");
+  // GCM would accept a truncated tag unless told the length; refuse it.
+  if (tagBytes.length !== TAG_BYTES) throw new Error("Unreadable 2FA secret.");
   const decipher = createDecipheriv(
     "aes-256-gcm",
-    key,
+    derive(root, "aes"),
     Buffer.from(nonce, "base64url"),
+    { authTagLength: TAG_BYTES },
   );
   decipher.setAAD(Buffer.from(owner));
-  decipher.setAuthTag(Buffer.from(tag, "base64url"));
+  decipher.setAuthTag(tagBytes);
   return Buffer.concat([
     decipher.update(Buffer.from(body, "base64url")),
     decipher.final(),
@@ -219,9 +273,10 @@ export function normaliseRecoveryCode(input: unknown): string | null {
  * unkeyed hash would let someone with a copy of the table search; the key lives
  * outside the database. Throws on a malformed code; callers validate first.
  */
-export function hashRecoveryCode(code: string, key: Uint8Array): string {
-  checkKey(key);
+export function hashRecoveryCode(code: string, root: Uint8Array): string {
   const normal = normaliseRecoveryCode(code);
   if (normal === null) throw new Error("Not a recovery code.");
-  return createHmac("sha256", key).update(`recovery:${normal}`).digest("hex");
+  return createHmac("sha256", derive(root, "recovery"))
+    .update(`recovery:${normal}`)
+    .digest("hex");
 }

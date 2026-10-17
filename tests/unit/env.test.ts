@@ -187,7 +187,9 @@ describe("serverEnv", () => {
 describe("admin sign-in secrets", () => {
   it("accepts a 32-byte base64 ADMIN_2FA_KEY and nothing else", async () => {
     const { adminTwoFactorKey } = await import("@/lib/env");
-    const good = Buffer.alloc(32, 7);
+    const good = Buffer.from(
+      Array.from({ length: 32 }, (_, i) => (i * 37 + 11) % 256),
+    );
     process.env.ADMIN_2FA_KEY = good.toString("base64");
     expect(adminTwoFactorKey()?.equals(good)).toBe(true);
 
@@ -200,6 +202,10 @@ describe("admin sign-in secrets", () => {
       Buffer.alloc(16, 1).toString("base64"),
       Buffer.alloc(33, 1).toString("base64"),
       "not base64 at all!!",
+      // Low entropy: all zeros, one repeated byte, a short repeating pattern.
+      Buffer.alloc(32, 0).toString("base64"),
+      Buffer.alloc(32, 7).toString("base64"),
+      Buffer.from("abcdabcdabcdabcdabcdabcdabcdabcd").toString("base64"),
     ]) {
       if (bad === undefined) delete process.env.ADMIN_2FA_KEY;
       else process.env.ADMIN_2FA_KEY = bad;

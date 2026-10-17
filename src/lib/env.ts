@@ -266,7 +266,7 @@ export function workerSecret(): string | undefined {
 /**
  * The key that encrypts administrators' authenticator secrets and keys their
  * recovery-code hashes (`ADMIN_2FA_KEY`): 32 random bytes, base64. Undefined
- * when it is missing OR malformed, and administrator sign-in then FAILS CLOSED
+ * when it is missing, malformed OR obviously not random, and administrator sign-in then FAILS CLOSED
  * (D-0052): it never falls back to a password alone. Read on every call, not
  * cached, so a fixed deploy takes effect and tests can swap it.
  */
@@ -274,7 +274,11 @@ export function adminTwoFactorKey(): Buffer | undefined {
   const value = blankToUndefined(process.env.ADMIN_2FA_KEY)?.trim();
   if (!value || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(value)) return undefined;
   const key = Buffer.from(value, "base64");
-  return key.length === 32 ? key : undefined;
+  if (key.length !== 32) return undefined;
+  // Not random: all one byte, or a short pattern repeated. A real key from a
+  // random source has about 28 distinct byte values in 32; under 16 is not one.
+  if (new Set(key).size < 16) return undefined;
+  return key;
 }
 
 /**
