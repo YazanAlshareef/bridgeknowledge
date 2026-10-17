@@ -18,6 +18,8 @@ import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
 
+import { PUBLIC_SIGN_IN_REFUSALS } from "@/components/admin/auth/admin-auth-copy";
+
 import { AUTH_COPY } from "./auth-copy";
 import {
   AUTH_FIELD_ORDER,
@@ -69,6 +71,13 @@ export function AuthForm({
   const copy = AUTH_COPY[locale];
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  // A correct password that is not welcome HERE (an administrator, a paused
+  // agency): said plainly, with where to go, instead of "incorrect".
+  const [refusal, setRefusal] = useState<{
+    text: string;
+    href: string;
+    linkText: string;
+  } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<AuthErrors>({});
   const [focusRequest, setFocusRequest] = useState<{
     field: AuthField;
@@ -99,6 +108,7 @@ export function AuthForm({
     event.preventDefault();
     if (pending) return;
     setError(null);
+    setRefusal(null);
 
     const form = new FormData(event.currentTarget);
     const values = {
@@ -146,6 +156,16 @@ export function AuthForm({
 
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
+        const refused =
+          PUBLIC_SIGN_IN_REFUSALS[locale][
+            payload?.error?.details
+              ?.reason as keyof (typeof PUBLIC_SIGN_IN_REFUSALS)["en"]
+          ];
+        if (!isRegister && refused) {
+          setRefusal(refused);
+          setPending(false);
+          return;
+        }
         // The server's messages are English. The common ones are translated
         // by code; anything else falls back to the server's own wording.
         setError(
@@ -195,6 +215,20 @@ export function AuthForm({
           />
           <span>{error}</span>
         </p>
+      )}
+
+      {refusal && (
+        <div
+          role="alert"
+          className="border-line-strong bg-surface-sunken text-ink rounded-control border px-3 py-2.5 text-sm"
+        >
+          <p>{refusal.text}</p>
+          <p className="mt-2">
+            <TextLink href={refusal.href} className="font-medium">
+              {refusal.linkText}
+            </TextLink>
+          </p>
+        </div>
       )}
 
       {isRegister && (
