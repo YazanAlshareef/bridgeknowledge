@@ -29,8 +29,10 @@
     "e2e:agent": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/agent-fixture.ts",
     "e2e:school-page": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/school-page-fixture.ts",
     "e2e:price": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/price-fixture.ts",
+    "e2e:agency": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/agency-fixture.ts",
     "e2e:care": "tsx --env-file-if-exists=.env.local tests/e2e/fixtures/care-fixture.ts",
     "admin:promote": "tsx --env-file-if-exists=.env.local scripts/promote-admin.ts",
+    "admin:reset-2fa": "tsx --env-file-if-exists=.env.local scripts/admin-reset-2fa.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "verify:all": "pnpm verify && pnpm test:integration"
