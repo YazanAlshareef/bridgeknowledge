@@ -50,14 +50,15 @@ against production.
   `/login`, `/api/v1/auth/login` and `/api/v1/auth/token` refuse an administrator
   with a pointer here. API: `/api/v1/admin-auth/{login,enrol/start,enrol/complete,verify,bootstrap}`
   and `POST /api/v1/admin/auth/password`.
-- **Needs** `ADMIN_2FA_KEY` (32 bytes, base64). Without it admin sign-in refuses and says
-  so. `ADMIN_BOOTSTRAP_TOKEN` (32+ characters) is only for creating the first
+- **Needs** `ADMIN_2FA_KEY` (32 bytes, base64, not obviously patterned). Without it admin
+  sign-in answers a neutral 503 (cause in the server log). `ADMIN_BOOTSTRAP_TOKEN` (32+ characters) is only for creating the first
   administrator at `/admin/bootstrap`, which is a 404 otherwise.
 - **First administrator:** register a normal account, set the token, open
-  `/admin/bootstrap`. Or `pnpm admin:promote <email>`; the account then sets up its
-  authenticator at its first `/admin/login`.
+  `/admin/bootstrap`. Or `pnpm admin:promote <email>`, which prints a one-time enrolment
+  code (once); the account enters it at its first `/admin/login` to set up its
+  authenticator.
 - **Recovery:** ten recovery codes shown once at setup. Both lost: `pnpm admin:reset-2fa <email>`
-  (database access; production needs the owner's approval). Keep a second administrator.
+  (database access; prints a new enrolment code; production needs the owner's approval). Keep a second administrator.
 - **Audit:** `admin_audit_events`, append-only (trigger, and `REVOKE` in `scripts/sql/app-role.sql`).
 - **Agency (human education agents) is paused**, not removed: `AGENCY_SIGN_IN_ENABLED = false`.
 

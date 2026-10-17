@@ -87,7 +87,7 @@ test("an existing agency account is told, plainly, that agency accounts are paus
       })
       .click();
     const notice = page.getByRole("alert").filter({
-      hasText: locale === "en" ? /paused/i : "متوقفة",
+      hasText: locale === "en" ? /paused/i : "موقوفة",
     });
     await expect(notice).toBeVisible();
     await expect(

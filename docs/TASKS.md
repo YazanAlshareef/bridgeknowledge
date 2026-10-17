@@ -200,11 +200,18 @@ Only a person can do these, and several block launch.
       `canAccessApplication` and `visibleApplicationsScope` (change both or neither),
       the dashboard and school-page agent copy, `AGENCY_SIGN_IN_ENABLED`, and the
       agent tests. Do not touch the AI agents (`ai_agent*`), which are unrelated.
-- [ ] Other pages still describe agencies as if they could join: `/how-it-works`
-      ("For counsellors and agencies", the parents-and-agents section), the legal
-      pages' list of roles, the school page's "a counsellor or agency can start an
-      application", the dashboard's agency labels. Reword them (English and Arabic,
-      then a native read) or delete them with the code above.
+- [ ] Agency wording that is left (the rest was reworded or hidden behind
+      `AGENCY_SIGN_IN_ENABLED` on 2026-10-17): the dashboard's agency labels and
+      `src/components/agents/`, the dormant agent apply-card text, and the
+      how-it-works FAQ answer about linking. If the switch is turned back on, the
+      privacy notice, terms, how-it-works intro and apply-card need the agency
+      wording put back (`tests/unit/agency-paused-copy.test.tsx` stops applying then).
+- [ ] **Owner / deploy:** the client address for rate limits comes from `x-real-ip`
+      and `x-forwarded-for`; this is only trustworthy behind a proxy that overwrites
+      them (Vercel does). Do not serve the site from anywhere else without that.
+      Set `SECURITY_LOG_KEY` so audit fingerprints correlate across instances.
+- [ ] A print-only view of the recovery codes (today the header and footer are
+      hidden when printing, and the explanatory text, but it is still the whole page).
 - [ ] WebAuthn / passkeys for administrators (a better second factor than TOTP; needs
       a library and device testing).
 - [ ] A QR code on the authenticator setup page (today: the base32 key and an
@@ -869,6 +876,24 @@ lived only in the wave reports, so they are copied here.
   الدعم لمعرفة المزيد."), and the changed `auth-copy.ts` line "ولي الأمر ما يتربط
   بحساب الطالب إلا إذا وافق الطالب." (the agency was removed from it). Terms to
   check: "مصادقة" for authenticator/two-step, "رمز الاسترداد", "مشرف".
+- **Administrator sign-in, review batch (2026-10-17).** New in `admin-auth-copy.ts`
+  (`ar`): the enrolment-code screen ("اكتب رمز التسجيل", "رمز التسجيل"), the wait
+  messages ("رموز خاطئة كثيرة. انتظر قرابة 10 دقائق", "محاولات دخول كثيرة. انتظر
+  قرابة 15 دقيقة"), "هذا الرمز انستخدم للتو. انتظر لين يظهر التطبيق رمز جديد.",
+  the post-setup notice, "ما قدرنا ننسخ. حدّد الرموز وانسخها بيدك.", the neutral
+  "دخول المشرفين غير متاح حالياً. تواصل مع صاحب الموقع." and the bootstrap token
+  hint. Also reworded for the agency pause: `how-it-works-copy.ts`,
+  `school-copy.ts` (`otherRole`) and the privacy notice and terms in
+  `legal-copy.ts` (**the privacy-notice and terms wording needs the owner's legal
+  confirmation, and perhaps a `LEGAL_VERSION` bump**). Changed now:
+  "حسابات الوكالات موقوفة مؤقتاً" (was "متوقفة") and "تطبيق لإدارة كلمات المرور"
+  (was "مدير كلمات مرور"). **Reviewer's notes, still to decide with a native
+  reader:** Gulf-dialect and Modern Standard mixing in the register copy;
+  "ما نقدر نقرأ مصادقة هذا الحساب" (a literal rendering, now removed from visitor
+  copy but check any like it); "تابع", "نزّل تطبيق" and "نجهّز مفتاحك…" (register);
+  terminology drift between "دخول المشرفين", "سجّل الدخول" and "تسجيل الدخول"; and
+  the setup-key wording ("أدخل المفتاح يدوياً", "النوع المرتبط بالوقت") must match
+  what Arabic-locale authenticator apps actually show.
 - **Seed data, never reviewed:** the Arabic names of the seed's countries and
   cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
   common spelling may be "سليما"). These are development data and will be

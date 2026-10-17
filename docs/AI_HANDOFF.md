@@ -71,6 +71,34 @@ audit trail and server-side enforcement everywhere (Part A); and remove human-ag
   (1 failed), any code accepted (6 failed), the public sign-in allowed to issue an
   administrator session (3 integration and 1 static failed), bootstrap with an
   administrator present (2 failed).
+- **Review fixes (same day, two batches; local, not CI).** Authz review: the public
+  sign-in answers an administrator exactly like a wrong password and a real scrypt
+  dummy hash is used in both services (#1, #5); password limits count failures per
+  email AND address with an email-wide 30/h ceiling that never refuses the right
+  password, code limits per account AND address, throttled administrators leave one
+  audit row (#2); first-time authenticator setup needs a one-time enrolment code that
+  `admin:promote` / `admin:reset-2fa` print once (#3); a password change deletes open
+  challenges (#4); 24 admin handlers authorise before reading the body, and the guard
+  test sends malformed bodies/queries/ids and checks an administrator gets in (#6);
+  audit: SET NULL kept (REVOKE mandatory), TRUNCATE trigger, `unattributed` marker,
+  `throttled` / `bootstrap_failed` events (#9); HKDF keys, pinned GCM tag, key id,
+  low-entropy keys refused (#10); bootstrap allowance spent only by right-token
+  attempts (#11); a role change ends sessions via a trigger (#12); static test strips
+  comments (#13); trusted-proxy note (#7). RTL/a11y review R1-R11: agency copy removed
+  or hidden behind the flag, replayed code named, lockout wording, neutral 503 with no
+  setting names, focus and `aria-describedby` on server errors, key wraps between
+  groups, no autofocus on first paint, notice after bootstrap, copy-failure message,
+  `print:hidden` header/footer, no `rtl:` variant, two safe Arabic wording fixes. Migration 0022
+  was regenerated (unpushed); my `bk_admin` was rolled back to 0021 and re-migrated, not
+  dropped. **Verified:** `pnpm format && pnpm verify:all` exit 0, **2039 unit (74 files), 928
+  integration (50 files)**; targeted Playwright 69 tests (68 passed, then the one failure, a
+  test still expecting the old Arabic word, fixed and rerun 3/3); the guarded bootstrap spec
+  passed against a token-enabled server. Mutation checks (made wrong, failed, restored): enrolment
+  code skipped (6 failed), pair key ignoring the address (2), challenges kept on password change
+  (1), bootstrap allowance spent by every attempt (1), admin handler without its guard (1), public
+  sign-in allowed to say "admin" (4), short dummy hash (2). **Declined:** #8 (not trivial), a
+  print-only view of the recovery codes (noted in TASKS), the `LEGAL_VERSION` bump (owner decides
+  with the legal wording).
 - **Not done / not verified.** The whole e2e suite was not run (the lead does). No QR code,
   no passkeys, no email. Native Arabic read of the new strings (listed in `docs/TASKS.md`).
   Other pages still mention agencies. Nothing ran against production.

@@ -52,9 +52,9 @@ item done only after you have seen it work.
 
 Administrators sign in at `/admin/login` with a password and an authenticator app (D-0052). Before anyone can, set `ADMIN_2FA_KEY` in Vercel (32 random bytes, base64; see `.env.example`). Without it administrator sign-in refuses on purpose.
 
-The first administrator, no database command: register that account on the site, set `ADMIN_BOOTSTRAP_TOKEN` (32 or more random characters) in Vercel, redeploy, open `/admin/bootstrap`, enter the account's email and password and the token, set up the authenticator, save the ten recovery codes, then sign in at `/admin/login`. Delete `ADMIN_BOOTSTRAP_TOKEN` afterwards. (Or run `pnpm admin:promote you@example.com` against the production database URL from your own computer; the account then sets up its authenticator at its first `/admin/login`. Keep the connection string secret.)
+The first administrator, no database command: register that account on the site, set `ADMIN_BOOTSTRAP_TOKEN` (32 or more random characters) in Vercel, redeploy, open `/admin/bootstrap`, enter the account's email and password and the token, set up the authenticator, save the ten recovery codes, then sign in at `/admin/login` (wait for the app to show a new code first). Delete `ADMIN_BOOTSTRAP_TOKEN` afterwards. (Or run `pnpm admin:promote you@example.com` against the production database URL from your own computer: it prints a one-time enrolment code, once. Open `/admin/login`, enter the password, then that code, then set up the authenticator. Keep the connection string secret.)
 
-Make a second administrator the same way. If one loses both the authenticator and the codes, `pnpm admin:reset-2fa <email>` clears them (database access; do this on production only with the owner's explicit approval). With a second administrator you will rarely need it.
+Make a second administrator the same way. If one loses both the authenticator and the codes, `pnpm admin:reset-2fa <email>` clears them and prints a new one-time enrolment code (database access; do this on production only with the owner's explicit approval). With a second administrator you will rarely need it.
 
 ### D. Write the first support articles
 

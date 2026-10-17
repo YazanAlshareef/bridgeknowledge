@@ -72,33 +72,44 @@ supersedes the Better Auth choice in D-0011).
   `Actor` (the cookie is tried first, then the bearer token, D-0029; it calls
   `actorFromToken` for each).
 - `admin` cannot be registered publicly, and **cannot sign in at the public form
-  or get a bearer token** (D-0052): a correct administrator password at
-  `/api/v1/auth/login` or `/api/v1/auth/token` is a 403 pointing at `/admin/login`.
+  or get a bearer token** (D-0052): an administrator's account is answered at
+  `/api/v1/auth/login` and `/api/v1/auth/token` exactly like a wrong password (same
+  401, throttle and timing), so the public form is no way to test an administrator's
+  password; the form carries a static pointer to `/admin/login`.
   `AuthService.issueSession` refuses the role, and a static test lists every writer
   of the `sessions` table.
 - **Administrator sign-in (D-0052)** is its own flow at `/admin/login`: password,
   then an authenticator code (TOTP, RFC 6238, `node:crypto`) or a one-time recovery
   code. The password step makes a 5-minute single-use challenge (hash stored,
   at most 5 wrong codes, a database CHECK) and no session; enrolment is forced
-  before the first session. Secrets are AES-256-GCM under `ADMIN_2FA_KEY` and bound
-  to the user id; recovery codes are HMAC-SHA-256 under the same key, single use;
+  before the first session, and setup needs the one-time enrolment code that
+  `pnpm admin:promote` / `admin:reset-2fa` print once (hashed, 24 hours, single use).
+  Secrets are AES-256-GCM under a key HKDF-derived from `ADMIN_2FA_KEY` and bound
+  to the user id; recovery codes are HMAC-SHA-256 under a second derived key, single use;
   the last accepted TOTP step is stored (no replay). **With `ADMIN_2FA_KEY`
   missing or malformed administrator sign-in refuses; it never skips the second
-  step.** Limits: 5 password attempts per email per 15 minutes, 20 per address per
-  hour, 5 codes per account per 10 minutes. Sessions: 8 hours absolute, 30 minutes
+  step.** Limits, counted on failures: 5 password attempts per email and address per 15
+  minutes, 20 per address per hour, an email-wide ceiling of 30 an hour that does not
+  refuse the right password; 5 wrong codes per account and address per 10 minutes. Sessions: 8 hours absolute, 30 minutes
   idle, cookie only, and they must carry `sessions.two_factor_at` (a role changed
   in the database by hand does not make a password session an administrator's).
   `POST /api/v1/admin/auth/password` needs the current password and a current
   code and ends every session. `admin_audit_events` is append-only (trigger, and
   `REVOKE` in `scripts/sql/app-role.sql`) and holds no address, email, password
-  or code. Known limits: whoever knows an administrator's password before that
-  administrator has enrolled can enrol first (enrol immediately after promotion);
-  5 wrong passwords lock that email out for 15 minutes; no email means no
-  password reset; the audit table has no viewer yet.
+  or code. `user_id` is ON DELETE SET NULL, so the `REVOKE UPDATE, DELETE` in
+  `scripts/sql/app-role.sql` is mandatory in production. Known limits: a wide
+  guesser can lock sign-in codes for the owner for an hour (a deliberate trade);
+  no email means no password reset; the audit table has no viewer yet; with
+  `SECURITY_LOG_KEY` unset, audit fingerprints do not correlate across restarts.
+- **Trusted proxy (owner/deploy item).** `clientIp()` reads `x-real-ip` and
+  `x-forwarded-for`, trustworthy only behind a proxy that overwrites them (Vercel
+  does). Anywhere else a client can forge them and rotate its rate-limit keys,
+  including the administrator limits above.
 - The first administrator can be made from `/admin/bootstrap` while
   `ADMIN_BOOTSTRAP_TOKEN` is set and no administrator exists (advisory lock,
-  constant-time token compare, 5 tries per address and 20 in all per hour,
-  otherwise a plain 404); or with `pnpm admin:promote <email>`. If both the
+  constant-time token compare, 5 tries per address per hour and 20 in all per
+  hour for attempts with the right token, otherwise a plain 404; remove the token
+  after first use); or with `pnpm admin:promote <email>`. If both the
   authenticator and the recovery codes are lost: `pnpm admin:reset-2fa <email>`
   (database access; on production only with the owner's explicit approval).
 - A native app gets the same session token from `POST /api/v1/auth/token`

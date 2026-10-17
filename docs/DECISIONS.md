@@ -21,9 +21,13 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
 
 1. **A separate door.** Administrators sign in at `/admin/login`
    (`/api/v1/admin-auth/*`). The public `/login`, `/api/v1/auth/login` and
-   `/api/v1/auth/token` never sign an administrator in: a correct password gets a
-   403 `use_admin_sign_in` pointing at `/admin/login`, a wrong one the ordinary
-   failure. Public registration cannot create one (`admin` is not in
+   `/api/v1/auth/token` never sign an administrator in, and **answer an
+   administrator's account exactly as they answer a wrong password** (the same
+   401, throttle and timing; a distinct answer would make the public form a way to
+   test an administrator's password without the administrator limits, found in
+   review). The pointer to `/admin/login` is static copy on the form, shown to
+   everyone. A correct password for a _paused agency_ account is the one case that
+   still gets its own plain refusal (`agency_paused`). Public registration cannot create one (`admin` is not in
    `PUBLIC_REGISTRATION_ROLES`), and `AuthService.issueSession` itself refuses the
    role. Only `AdminAuthService` makes an administrator session, through
    `session-store.ts`; a static test lists every writer of `sessions`.
@@ -31,27 +35,38 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
    challenge: 5 minutes, single use, at most 5 wrong codes (a database CHECK and an
    atomic reserve-first UPDATE, so parallel guesses cannot exceed it), stored as a
    SHA-256 hash only. The second step is a TOTP code or a one-time recovery code and
-   issues the session. A role changed by hand in the database cannot help: an
+   issues the session. A password change deletes the account's open challenges. A
+   code that was just used is named as such (`code_replayed`), not "not valid". A role changed by hand in the database cannot help: an
    administrator's session must carry `sessions.two_factor_at`, which only that
    flow sets.
 3. **TOTP is required, not optional.** RFC 6238 (SHA-1, 6 digits, 30 s, +-1 step) on
    `node:crypto`, no dependency. The last accepted step is stored and refused again
    (replay). The secret is 20 random bytes, shown as base32 and an `otpauth://` link
-   (no QR library), stored AES-256-GCM under `ADMIN_2FA_KEY` (32 bytes, base64,
-   read only in `src/lib/env.ts`), bound to the user id. **Without a valid key every
+   (no QR library), stored AES-256-GCM (16-byte tag pinned) under a key HKDF-derived
+   from `ADMIN_2FA_KEY` (32 bytes, base64, read only in `src/lib/env.ts`, refused if
+   it is obviously not random), bound to the user id, with a one-byte key id in
+   every blob so a changed key is reported as such. **Without a valid key every
    administrator sign-in refuses, saying so; it never falls back to a password.**
    Ten recovery codes are made at enrolment, shown once, stored as HMAC-SHA-256
-   under the same key, each spendable once. Optional 2FA was rejected because an
+   under a second derived key, each spendable once. Optional 2FA was rejected because an
    administrator bypasses every ownership check (D-0022): a stolen or reused
    password must not be enough, and "optional" means the one account that matters
    is the one that skipped it. An administrator with no authenticator is forced
-   through enrolment before any session exists.
+   through enrolment before any session exists, **and enrolment needs a one-time
+   enrolment code** that `pnpm admin:promote` and `pnpm admin:reset-2fa` print once
+   (100 bits, SHA-256 stored, 24 hours, single use, rate-limited and audited). A
+   password alone cannot enrol; without this whoever knew an unenrolled
+   administrator's password could enrol an authenticator first. The bootstrap's
+   challenge is authorised by the setup token and needs no code.
 4. **First administrator without a database command.** `/admin/bootstrap` works
    only while `ADMIN_BOOTSTRAP_TOKEN` (32+ characters) is set AND no `admin` user
    exists (checked, and the promotion made, in one transaction under
    `pg_advisory_xact_lock`); otherwise a plain 404. It takes the email and password
-   of an existing account plus the token (constant-time compare, 5 per address and
-   20 in total per hour). The account becomes an administrator, its sessions end,
+   of an existing account plus the token (constant-time compare; 5 attempts per address per hour; the shared
+   allowance of 20 an hour is spent only by attempts that had the right token, so a
+   stranger cannot use it up; a refused attempt is audited as `bootstrap_failed`,
+   unattributed). Remove the token after first use: it is worthless once an
+   administrator exists, but a standing secret is still a secret. The account becomes an administrator, its sessions end,
    and it goes straight to enrolment; it can use admin pages only after finishing
    enrolment and signing in at `/admin/login`. `pnpm admin:promote` stays as the
    documented fallback and its behaviour is unchanged: a promoted account enrols at
@@ -61,8 +76,13 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
    and codes, ends sessions and writes an audit row; the password is untouched.
    Against production it needs the owner's explicit approval, and the way to make it
    unnecessary is a second administrator.
-6. **Hardening.** Password step: 5 per email per 15 minutes and 20 per address per
-   hour; second step: 5 per 10 minutes per account (and per challenge). A missing
+6. **Hardening.** Counted on FAILURES. Password step: 5 per email _and address_ per
+   15 minutes, 20 per address per hour, and an email-wide ceiling of 30 an hour that
+   never refuses the right password (so a stranger rotating addresses cannot lock the
+   owner out); second step: 5 wrong codes per account _and address_ per 10 minutes, a
+   30 an hour all-address ceiling, and 5 per challenge (so someone who only knows the
+   password cannot burn the owner's allowance from another address). A throttled
+   administrator leaves one audit row per 15 minutes. A missing
    account, a wrong password and a non-administrator's correct password are one
    message and cost one scrypt. Administrator sessions end 8 hours after they began
    and after 30 minutes unused, enforced in `actorFromToken` (idle needs
@@ -73,9 +93,16 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
 7. **Audit.** `admin_audit_events` is append-only: a trigger refuses UPDATE and
    DELETE (constraint `admin_audit_events_append_only`; the one allowed change is
    the foreign key nulling `user_id` when an account is deleted) and
-   `scripts/sql/app-role.sql` revokes both from the application role. It holds the
+   `scripts/sql/app-role.sql` revokes both from the application role; a statement
+   trigger refuses TRUNCATE. `user_id` stays ON DELETE SET NULL (erasing an account
+   must remain possible; RESTRICT would make an administrator undeletable), so the
+   REVOKE is **mandatory** in production, and anonymising rows on erasure by design is
+   out of scope. Rows about someone we cannot name carry `attribution =
+'unattributed'` and the database requires them to have no user. It holds the
    event, the outcome, the account and a keyed hash prefix of the client address;
-   never an address, email, password or code.
+   never an address, email, password or code. A role change ends the account's
+   sessions (a trigger on `users`), so a demoted-then-promoted account cannot revive
+   an old one.
 8. **Agency sign-in is paused, reversibly.** `AGENCY_SIGN_IN_ENABLED = false`
    (`src/server/domain/agency-access.ts`) removes `agent` from
    `PUBLIC_REGISTRATION_ROLES`, makes both sign-ins answer a correct agency password
@@ -108,6 +135,8 @@ password becomes control of the platform, using only what the project already ha
   opposite of an 8-hour, idle-limited session; administration is a web task.
 - **One shared bootstrap secret that never expires:** it would be a standing
   backdoor. This one is worthless once any administrator exists.
+- **Telling the public form that an account is an administrator's (a distinct 403):**
+  it made the form a password oracle outside the administrator limits.
 - **Putting the sign-in endpoints under `/api/v1/admin/`:** every route there must
   refuse non-administrators (and a test now proves it), and these are how one
   becomes one.
@@ -119,15 +148,24 @@ password becomes control of the platform, using only what the project already ha
 - Deploying needs `ADMIN_2FA_KEY` (see `.env.example`); until it is set nobody can
   sign in as an administrator. Losing or changing the key makes every stored
   authenticator unreadable (the error says so) and needs `admin:reset-2fa` for each.
-- Anyone who knows an administrator's password before that administrator has
-  enrolled can enrol their own authenticator first. Enrol straight after
-  promotion, which `/admin/bootstrap` does for the first administrator.
-- Five wrong passwords lock an administrator's email out for 15 minutes for
-  everyone, the owner included: a deliberate trade for admin accounts only.
+- The enrolment code printed by `admin:promote` / `admin:reset-2fa` is a secret for
+  24 hours: whoever has it AND the password can enrol an authenticator. Pass it on
+  carefully (not in chat history that outlives the day).
+- A guesser who spreads wrong codes over many addresses can still stop the
+  administrator's code step for an hour (the all-address ceiling): a deliberate
+  trade, because per-address limits alone would let it guess freely.
 - An administrator's session is cookie-only and lasts at most 8 hours or 30 idle
   minutes. The old `/api/v1/auth/token` route for an administrator is gone.
-- The audit fingerprint uses the security log's key: set `SECURITY_LOG_KEY` to
-  match events across instances.
+- The audit fingerprint uses the security log's key: **with `SECURITY_LOG_KEY` unset
+  the key is random per process, so fingerprints do not correlate across restarts or
+  instances**. Set it.
+- The client address comes from `x-real-ip` / `x-forwarded-for`, which are only
+  trustworthy behind a proxy that sets them itself (Vercel does). Deployed anywhere
+  else, a client can forge them and rotate its own rate-limit keys. A deploy item for
+  the owner.
+- Missing or changed `ADMIN_2FA_KEY` is a neutral 503 for visitors ("unavailable",
+  shown only after the right password); the cause and the remedy
+  (`pnpm admin:reset-2fa`) are in the server log.
 - Migration number `0022` and this record number `D-0052` may collide with another
   branch's at merge; renumber on merge.
 - Agency users with a live session stop resolving to an actor immediately (their

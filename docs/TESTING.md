@@ -160,8 +160,10 @@ Administrator sign-in (D-0052): `tests/unit/admin-2fa.test.ts` (RFC 4226 and
 6238 vectors, encryption, recovery codes), `tests/integration/admin-auth.test.ts`
 (both steps, enrolment, bootstrap incl. a race, password change, session
 lifetimes, rate limits), `admin-schema.test.ts` (the database refuses; names the
-constraint), `auth-paths.test.ts` (every public door refuses an administrator and
-a paused agency), `admin-route-guards.test.ts` (finds every
+constraint), `auth-paths.test.ts` (every public door refuses an administrator like a wrong
+password, and a paused agency plainly), `sign-in-hardening.test.ts` (no password
+oracle, real dummy hash and timing), `admin-auth-routes.test.ts` (neutral 503, no
+setting names), `admin-reset.test.ts`, `admin-route-guards.test.ts` (finds every
 `src/app/api/v1/admin/**/route.ts` on disk: 401 anonymous, 403 for each other
 role) and `tests/unit/admin-surface-static.test.ts` (every admin page calls
 `requireAdminPage`; only `AuthService` and `AdminAuthService` write sessions).

@@ -41,7 +41,8 @@ application, send the school a message; sign out, register again choosing
 an administrator: register a third account, run
 `pnpm admin:promote <that email>`, sign in as it at `/admin/login` (an
 administrator signs in there, with a second step: on first sign-in it sets up
-an authenticator app, so set `ADMIN_2FA_KEY` first, see `.env.example`), approve
+an authenticator app using the one-time code `pnpm admin:promote` printed, so set
+`ADMIN_2FA_KEY` first, see `.env.example`), approve
 the claim at `/admin/claims`, then sign back in as the school and open the application
 from `/school`. Switch to Arabic with the عربي button in the
 header.
