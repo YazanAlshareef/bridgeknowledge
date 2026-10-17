@@ -1,4 +1,5 @@
 import { currentActor } from "@/lib/current-actor";
+import { requireAgentAdmin } from "@/server/auth/ai-agent-access";
 import { MARKETING_STATUSES } from "@/server/domain/marketing";
 import { validationFailed } from "@/server/errors";
 import {
@@ -32,6 +33,9 @@ export const GET = withErrorHandling(async (request: Request) => {
  */
 export const POST = withErrorHandling(async (request: Request) => {
   const actor = await currentActor();
+  // Before the body is read: both branches below authorise again, but the
+  // "which mode?" answer must not go to someone who is not an administrator.
+  requireAgentAdmin(actor);
   const { mode, ...rest } = (await readJsonBody(request)) as {
     mode?: unknown;
   } & Record<string, unknown>;

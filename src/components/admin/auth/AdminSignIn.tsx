@@ -1,0 +1,238 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { Input } from "@/components/ui/input";
+import type { Locale } from "@/lib/locale";
+
+import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
+import { AdminEnrolment } from "./AdminEnrolment";
+import { postJson } from "./post-json";
+
+type Step =
+  | { name: "password" }
+  | { name: "code"; challengeToken: string }
+  | { name: "enrol"; challengeToken: string };
+
+interface Challenge {
+  challengeToken: string;
+  next: "totp" | "enrol";
+}
+
+/**
+ * Administrator sign-in (D-0052): password, then a code. No session exists
+ * between the two steps; the challenge token lives in this component's memory
+ * only (never in the URL or storage), so a reload starts again.
+ *
+ * The session itself is an httpOnly cookie set by the server; nothing here
+ * ever sees it.
+ */
+export function AdminSignIn({
+  locale,
+  redirectTo,
+  initialNotice,
+}: {
+  locale: Locale;
+  redirectTo: string;
+  initialNotice?: string;
+}) {
+  const copy = ADMIN_AUTH_COPY[locale];
+  const router = useRouter();
+  const [step, setStep] = useState<Step>({ name: "password" });
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(initialNotice ?? null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [pending, setPending] = useState(false);
+
+  // After a step changes, put focus on the first thing to do, so a keyboard or
+  // screen-reader user is not left on a button that has just gone.
+  useEffect(() => {
+    document
+      .getElementById(
+        step.name === "password"
+          ? "admin-email"
+          : step.name === "code"
+            ? "admin-code"
+            : "admin-enrol-code",
+      )
+      ?.focus();
+  }, [step.name]);
+
+  function messageFor(result: {
+    code: string;
+    reason: string | null;
+    network: boolean;
+  }) {
+    if (result.network) return copy.networkError;
+    return (
+      (result.reason && copy.errors[result.reason]) ||
+      copy.errors[result.code] ||
+      copy.genericError
+    );
+  }
+
+  function backToPassword(message?: string) {
+    setStep({ name: "password" });
+    setError(null);
+    setNotice(message ?? null);
+  }
+
+  async function onPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email") ?? "").trim();
+    const password = String(form.get("password") ?? "");
+    const problems: Record<string, string> = {};
+    if (email === "") problems.email = copy.emailRequired;
+    if (password === "") problems.password = copy.passwordRequired;
+    setFieldErrors(problems);
+    setError(null);
+    setNotice(null);
+    if (Object.keys(problems).length > 0) {
+      document
+        .getElementById(problems.email ? "admin-email" : "admin-password")
+        ?.focus();
+      return;
+    }
+
+    setPending(true);
+    const result = await postJson<Challenge>("/api/v1/admin-auth/login", {
+      email,
+      password,
+    });
+    setPending(false);
+    if (!result.ok) return setError(messageFor(result));
+    setStep(
+      result.data.next === "enrol"
+        ? { name: "enrol", challengeToken: result.data.challengeToken }
+        : { name: "code", challengeToken: result.data.challengeToken },
+    );
+  }
+
+  async function onCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending || step.name !== "code") return;
+    const code = String(new FormData(event.currentTarget).get("code") ?? "");
+    setError(null);
+    if (code.trim() === "") {
+      setFieldErrors({ code: copy.codeRequired });
+      document.getElementById("admin-code")?.focus();
+      return;
+    }
+    setFieldErrors({});
+    setPending(true);
+    const result = await postJson<{ userId: string }>(
+      "/api/v1/admin-auth/verify",
+      { challengeToken: step.challengeToken, code },
+    );
+    if (result.ok) {
+      router.push(redirectTo);
+      router.refresh();
+      return;
+    }
+    setPending(false);
+    if (result.reason === "challenge_expired") {
+      return backToPassword(copy.errors.challenge_expired);
+    }
+    setError(messageFor(result));
+  }
+
+  const errorBox = error && (
+    <p
+      role="alert"
+      className="border-danger bg-danger-subtle text-ink rounded-control flex items-start gap-2 border px-3 py-2.5 text-sm"
+    >
+      <Icon
+        name="alert-triangle"
+        size={18}
+        className="text-danger mt-0.5 shrink-0"
+      />
+      <span>{error}</span>
+    </p>
+  );
+  const noticeBox = notice && (
+    <p
+      role="status"
+      className="border-line bg-surface-sunken text-ink rounded-control border px-3 py-2.5 text-sm"
+    >
+      {notice}
+    </p>
+  );
+
+  if (step.name === "enrol") {
+    return (
+      <AdminEnrolment
+        challengeToken={step.challengeToken}
+        locale={locale}
+        onDone={() => backToPassword(copy.afterEnrol)}
+        onExpired={() => backToPassword(copy.errors.challenge_expired)}
+      />
+    );
+  }
+
+  if (step.name === "code") {
+    return (
+      <form onSubmit={onCode} noValidate className="space-y-5">
+        <h2 className="text-h3 text-ink font-semibold">{copy.codeTitle}</h2>
+        <p className="text-ink-muted text-base leading-relaxed">
+          {copy.codeLead}
+        </p>
+        {errorBox}
+        <Input
+          id="admin-code"
+          name="code"
+          label={copy.codeLabel}
+          hint={copy.codeHint}
+          autoComplete="one-time-code"
+          autoCapitalize="none"
+          spellCheck={false}
+          dir="ltr"
+          className="rtl:text-end"
+          error={fieldErrors.code}
+        />
+        <Button type="submit" size="lg" className="w-full" loading={pending}>
+          {pending ? copy.working : copy.signIn}
+        </Button>
+        <Button type="button" variant="link" onClick={() => backToPassword()}>
+          {copy.startAgain}
+        </Button>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={onPassword} noValidate className="space-y-5">
+      {noticeBox}
+      {errorBox}
+      <Input
+        id="admin-email"
+        name="email"
+        type="email"
+        label={copy.email}
+        required
+        autoComplete="username"
+        autoCapitalize="none"
+        spellCheck={false}
+        dir="ltr"
+        className="rtl:text-end"
+        error={fieldErrors.email}
+      />
+      <Input
+        id="admin-password"
+        name="password"
+        type="password"
+        label={copy.password}
+        required
+        autoComplete="current-password"
+        error={fieldErrors.password}
+      />
+      <Button type="submit" size="lg" className="w-full" loading={pending}>
+        {pending ? copy.working : copy.continue}
+      </Button>
+    </form>
+  );
+}

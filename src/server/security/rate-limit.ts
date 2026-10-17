@@ -45,6 +45,43 @@ export const MESSAGE_LIMIT: RateLimit = {
 };
 
 /**
+ * Administrator sign-in (D-0052) is limited harder than the public form, and
+ * on purpose by email ALONE as well: an administrator's account is worth a
+ * brief lock-out to its owner (fifteen minutes) more than it is worth leaving
+ * it open to a guesser who rotates addresses.
+ */
+export const ADMIN_PASSWORD_EMAIL_LIMIT: RateLimit = {
+  limit: 5,
+  windowMs: 15 * 60 * 1000,
+  message: "Too many sign-in attempts. Try again later.",
+};
+
+export const ADMIN_PASSWORD_ADDRESS_LIMIT: RateLimit = {
+  limit: 20,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many sign-in attempts. Try again later.",
+};
+
+/** Second-step codes (and password-change codes) per account. */
+export const ADMIN_SECOND_STEP_LIMIT: RateLimit = {
+  limit: 5,
+  windowMs: 10 * 60 * 1000,
+  message: "Too many attempts. Try again later.",
+};
+
+/** The first-administrator bootstrap: per address, and across everyone. */
+export const ADMIN_BOOTSTRAP_ADDRESS_LIMIT: RateLimit = {
+  limit: 5,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many attempts. Try again later.",
+};
+export const ADMIN_BOOTSTRAP_GLOBAL_LIMIT: RateLimit = {
+  limit: 20,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many attempts. Try again later.",
+};
+
+/**
  * Count one attempt against `key`, and refuse it if the window is full.
  *
  * One statement, so it is atomic across every instance of the app: the

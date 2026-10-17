@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 
+import type { Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import { dataRequests, users } from "@/server/db/schema";
 import { LEGAL_VERSION } from "@/server/domain/legal";
@@ -42,9 +43,18 @@ async function admin() {
     .update(users)
     .set({ role: "admin" })
     .where(eq(users.id, person.id));
-  // The actor is built from the database on every request, so the same
-  // session is an administrator's from now on.
-  return { id: person.id, actor: await auth.actorFromToken(person.token) };
+  // An administrator's SESSION is only ever made by the two-step sign-in
+  // (D-0052), and a role changed by hand does not turn a password session
+  // into one, so the actor is built directly. This suite tests the data
+  // requests service, not how an administrator signs in.
+  const actor: Actor = {
+    kind: "user",
+    userId: person.id,
+    role: "admin",
+    schoolIds: [],
+    guardedStudentIds: [],
+  };
+  return { id: person.id, actor };
 }
 
 afterEach(async () => {

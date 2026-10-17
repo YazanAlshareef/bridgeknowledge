@@ -5,7 +5,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
-import { agentLinks, applications, courses, users } from "@/server/db/schema";
+import {
+  agentLinks,
+  agentProfiles,
+  applications,
+  courses,
+  users,
+} from "@/server/db/schema";
 import { clearAttemptsWithPrefix } from "@/server/security/rate-limit";
 import { AgentLinksService } from "@/server/services/agent-links.service";
 import { ApplicationService } from "@/server/services/application.service";
@@ -42,6 +48,27 @@ async function account(
   first: string,
 ): Promise<{ token: string; userId: string; email: string }> {
   const email = `agentlink-${first.toLowerCase()}-${randomUUID()}@example.test`;
+  if (role === "agent") {
+    // Agency sign-up is closed (D-0052), so an agency account is made as a
+    // row; this suite tests the dormant agent-link code, not how one signs up.
+    const userId = randomUUID();
+    await db()
+      .insert(users)
+      .values({ id: userId, email, role: "agent", status: "active" });
+    await db()
+      .insert(agentProfiles)
+      .values({ userId, fullName: `${first} Test` });
+    created.push(userId);
+    const actor: Actor = {
+      kind: "user",
+      userId,
+      role: "agent",
+      schoolIds: [],
+      guardedStudentIds: [],
+    };
+    agentActors.set(`agent:${userId}`, actor);
+    return { token: `agent:${userId}`, userId, email };
+  }
   const session = await auth.register({
     email,
     password: "a long enough password",
@@ -53,8 +80,11 @@ async function account(
   return { token: session.token, userId: session.userId, email };
 }
 
-const as = (who: keyof typeof tokens): Promise<Actor> =>
-  auth.actorFromToken(tokens[who]);
+/** Agency actors, built directly: a paused agency has no session to resolve. */
+const agentActors = new Map<string, Actor>();
+
+const as = async (who: keyof typeof tokens): Promise<Actor> =>
+  agentActors.get(tokens[who]) ?? auth.actorFromToken(tokens[who]);
 
 beforeAll(async () => {
   const agent = await account("agent", "Omar");

@@ -6,6 +6,8 @@
  * a value here is a schema change and needs a migration.
  */
 
+import { AGENCY_SIGN_IN_ENABLED } from "./agency-access";
+
 /** Public account types plus the private internal `admin` role. */
 export const USER_ROLES = [
   "student",
@@ -16,13 +18,13 @@ export const USER_ROLES = [
 ] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-/** Roles a member of the public may self-register as. `admin` is excluded. */
-export const PUBLIC_REGISTRATION_ROLES = [
-  "student",
-  "parent",
-  "school",
-  "agent",
-] as const satisfies readonly UserRole[];
+/**
+ * Roles a member of the public may self-register as. `admin` is never one, and
+ * `agent` is only while `AGENCY_SIGN_IN_ENABLED` (it is not: D-0052).
+ */
+export const PUBLIC_REGISTRATION_ROLES = AGENCY_SIGN_IN_ENABLED
+  ? (["student", "parent", "school", "agent"] as const)
+  : (["student", "parent", "school"] as const);
 export type PublicRegistrationRole = (typeof PUBLIC_REGISTRATION_ROLES)[number];
 
 export const USER_STATUSES = [

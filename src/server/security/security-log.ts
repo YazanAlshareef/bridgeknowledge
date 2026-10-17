@@ -22,6 +22,9 @@ export type SecurityEvent =
   | "sign_in_rate_limited"
   | "registration_rate_limited"
   | "registration_bot_rejected"
+  | "admin_sign_in_failed"
+  | "admin_sign_in_rate_limited"
+  | "admin_bootstrap_used"
   | "sign_out_everywhere"
   | "claim_decided"
   | "data_request_created";

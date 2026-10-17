@@ -381,6 +381,9 @@ export class PriceProposalService {
     id: string,
     params: unknown,
   ): Promise<PriceProposalRow> {
+    // Before the body is read: an anonymous caller is told who they are, not
+    // what shape their request should have (found by the route-guard test).
+    requireAgentAdmin(actor);
     const input = parseOrFail(
       z
         .object({

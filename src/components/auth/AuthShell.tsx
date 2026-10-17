@@ -29,6 +29,7 @@ export function AuthShell({
   lead,
   children,
   below,
+  withPanel = true,
 }: {
   locale: Locale;
   mode: "login" | "register";
@@ -36,6 +37,8 @@ export function AuthShell({
   lead?: string;
   children: ReactNode;
   below: ReactNode;
+  /** False for the administrator pages, which have nothing to say about "your account". */
+  withPanel?: boolean;
 }) {
   const copy = AUTH_COPY[locale];
   const bullets = mode === "login" ? copy.loginPanel : copy.registerPanel;
@@ -44,7 +47,13 @@ export function AuthShell({
 
   return (
     <Container className="py-10 sm:py-14 lg:py-20">
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-16">
+      <div
+        className={
+          withPanel
+            ? "grid items-start gap-8 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-16"
+            : "grid items-start gap-8"
+        }
+      >
         <div className="min-w-0">
           <Heading level={1} size="h1">
             {title}
@@ -60,36 +69,38 @@ export function AuthShell({
           <div className="mt-5 space-y-4 text-sm">{below}</div>
         </div>
 
-        <aside
-          aria-label={copy.panelLabel}
-          className="bg-band text-band-ink border-band-line rounded-panel border p-6 sm:p-8 lg:mt-12"
-        >
-          <Heading level={2} size="h3" className="text-band-ink">
-            {panelTitle}
-          </Heading>
-          <ul className="mt-5 space-y-4">
-            {bullets.map((bullet) => (
-              <li key={bullet} className="flex gap-3">
-                <Icon
-                  name="check"
-                  size={18}
-                  className="text-band-accent mt-1 shrink-0"
-                />
-                <span className="text-band-ink text-base leading-relaxed">
-                  {bullet}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="border-band-line mt-6 border-t pt-4 text-sm">
-            <TextLink
-              href="/how-it-works"
-              className="text-band-ink hover:text-band-accent inline-flex min-h-6 items-center pointer-coarse:min-h-11"
-            >
-              {copy.howItWorksLink}
-            </TextLink>
-          </p>
-        </aside>
+        {withPanel && (
+          <aside
+            aria-label={copy.panelLabel}
+            className="bg-band text-band-ink border-band-line rounded-panel border p-6 sm:p-8 lg:mt-12"
+          >
+            <Heading level={2} size="h3" className="text-band-ink">
+              {panelTitle}
+            </Heading>
+            <ul className="mt-5 space-y-4">
+              {bullets.map((bullet) => (
+                <li key={bullet} className="flex gap-3">
+                  <Icon
+                    name="check"
+                    size={18}
+                    className="text-band-accent mt-1 shrink-0"
+                  />
+                  <span className="text-band-ink text-base leading-relaxed">
+                    {bullet}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="border-band-line mt-6 border-t pt-4 text-sm">
+              <TextLink
+                href="/how-it-works"
+                className="text-band-ink hover:text-band-accent inline-flex min-h-6 items-center pointer-coarse:min-h-11"
+              >
+                {copy.howItWorksLink}
+              </TextLink>
+            </p>
+          </aside>
+        )}
       </div>
     </Container>
   );

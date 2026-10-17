@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
 
 import { AdminNav } from "@/components/admin/agents/admin-nav";
+import { requireAdminPage } from "@/components/admin/agents/guard";
 import { ClaimDecision } from "@/components/admin/ClaimDecision";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Heading } from "@/components/ui/heading";
-import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { SchoolClaimsService } from "@/server/services/school-claims.service";
@@ -85,9 +84,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * rule on its own, so this check is presentation, not the boundary.
  */
 export default async function SchoolClaimsPage() {
-  const [actor, locale] = await Promise.all([currentActor(), currentLocale()]);
-  if (actor.kind !== "user") redirect("/login?next=/admin/claims");
-  if (actor.role !== "admin") notFound();
+  const { actor, locale } = await requireAdminPage("/admin/claims");
 
   const copy = COPY[locale];
   const pending = await claims.listPending(actor);

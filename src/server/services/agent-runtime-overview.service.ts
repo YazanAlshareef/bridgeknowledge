@@ -174,6 +174,8 @@ export class AgentRuntimeOverviewService {
    * service it calls; this method adds none of its own authority.
    */
   async act(actor: Actor, params: unknown): Promise<{ ok: true }> {
+    // Before the body is read (found by the route-guard test).
+    requireAgentMonitoringReader(actor);
     const input = parseOrFail(
       actionSchema,
       params,
