@@ -1,8 +1,8 @@
 # Project state
 
-**Updated:** 2026-10-10 by Claude Code, on `claude/lucid-pascal-j9leqv` (from
-`main` at `e0005ad`): the security, launch and compliance pass (D-0041 to
-D-0044).
+**Updated:** 2026-10-17 by Claude Code, on `claude/admin-sign-in` (from
+`claude/hardening-links`): administrator sign-in and the agency pause (D-0052).
+Earlier: 2026-10-10, the security, launch and compliance pass (D-0041 to D-0044).
 **Stage:** Working product for the core loop: find a school, save and
 compare, apply with a live quote, message the school, track the journey. The
 redesign ("Ink & Paper", D-0030 to D-0035, waves W0 to W10) is complete. Not yet
@@ -10,7 +10,8 @@ in production use: it runs on invented demo schools, and nothing in it has been
 read by a native Arabic speaker.
 **Architecture:** D-0010 (Next.js App Router, Postgres 15+, Drizzle, logic in
 `src/server/`, REST at `/api/v1/`, `Actor`-based authorisation).
-**Authentication:** first-party sessions (D-0017, superseding D-0011).
+**Authentication:** first-party sessions (D-0017, superseding D-0011); administrators
+sign in separately with a second step (D-0052).
 **Design:** "Ink & Paper": IBM Plex Sans and Plex Sans Arabic, one cobalt
 accent, ink bands, generated city cards in place of photographs (D-0030),
 motion by rule (D-0034), accessibility tested by axe (D-0035). The reference is
@@ -34,8 +35,38 @@ there was never a competing architecture.
 | Student      | Register (signing in or registering from a course page returns to it with the weeks kept), save schools, compare saved schools, choose weeks on a course page, see the quote, start and submit an application, message the school, withdraw, record journey steps. The dashboard names one next step.                                                                                                         |
 | Parent       | Everything a student can, plus: link to a child's student account (the child must accept, D-0023), then see and start applications for them.                                                                                                                                                                                                                                                                  |
 | School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants.                                                                                                                                                                                                                          |
-| Agent        | Register, save and compare; ask to represent a student, and once the student accepts (D-0026) apply for them from the course page ("Applying for") and follow the application. An agent with nobody linked is told how to get linked.                                                                                                                                                                         |
-| Admin        | Approve or reject school claims at `/admin/claims`. Made with `pnpm admin:promote`, never through the site. Bypasses ownership checks.                                                                                                                                                                                                                                                                        |
+| Agent        | **Paused (D-0052).** Cannot register; an existing agency account is refused at sign-in with a plain message. The code, `agent_links` and routes remain, dormant, behind `AGENCY_SIGN_IN_ENABLED`.                                                                                                                                                                                                             |
+| Admin        | Signs in at `/admin/login` with a password and a second step (D-0052), then approves school claims, runs the control room, and so on. Made with `/admin/bootstrap` (first one) or `pnpm admin:promote`. Bypasses ownership checks.                                                                                                                                                                            |
+
+## Administrator sign-in (D-0052, 2026-10-17)
+
+Local, not CI: the integration, unit and targeted end-to-end suites passed on
+`claude/admin-sign-in` (counts in `docs/AI_HANDOFF.md`). Nothing here has run
+against production.
+
+- **Door:** `/admin/login` (English and Arabic). Email and password create a
+  5-minute single-use challenge; an authenticator code (TOTP) or a one-time
+  recovery code then issues an 8-hour session (30 minutes idle). The public
+  `/login`, `/api/v1/auth/login` and `/api/v1/auth/token` refuse an administrator
+  with a pointer here. API: `/api/v1/admin-auth/{login,enrol/start,enrol/complete,verify,bootstrap}`
+  and `POST /api/v1/admin/auth/password`.
+- **Needs** `ADMIN_2FA_KEY` (32 bytes, base64). Without it admin sign-in refuses and says
+  so. `ADMIN_BOOTSTRAP_TOKEN` (32+ characters) is only for creating the first
+  administrator at `/admin/bootstrap`, which is a 404 otherwise.
+- **First administrator:** register a normal account, set the token, open
+  `/admin/bootstrap`. Or `pnpm admin:promote <email>`; the account then sets up its
+  authenticator at its first `/admin/login`.
+- **Recovery:** ten recovery codes shown once at setup. Both lost: `pnpm admin:reset-2fa <email>`
+  (database access; production needs the owner's approval). Keep a second administrator.
+- **Audit:** `admin_audit_events`, append-only (trigger, and `REVOKE` in `scripts/sql/app-role.sql`).
+- **Agency (human education agents) is paused**, not removed: `AGENCY_SIGN_IN_ENABLED = false`.
+
+**Not done / known limits:** no QR code (manual key and `otpauth://` link); no
+passkeys; no email, so no password reset for anyone, administrators included
+(change is by `POST /api/v1/admin/auth/password`, which needs the current
+password); the bootstrap UI was exercised in a browser by hand only (the shared
+end-to-end database always has administrators); other pages still mention
+counsellors and agencies (`docs/TASKS.md`).
 
 ## AI Agent Control Room (D-0036, 2026-10-09)
 
@@ -100,6 +131,7 @@ Admissions); four are planned.
 | `/dashboard`                           | One next step, applications, saved schools, family and agency links. A school account is redirected to `/school`.                                                                                               |
 | `/school`                              | School's applications grouped by status; claim state for a pending account.                                                                                                                                     |
 | `/applications/[id]`                   | Stored quote, nine-stage journey rail, status actions behind a confirm dialog, message thread.                                                                                                                  |
+| `/admin/login`, `/admin/bootstrap`     | Administrator sign-in (two steps, authenticator setup, recovery codes) and the one-time first-administrator page (404 unless a setup token is set and no administrator exists). `noindex`.                      |
 | `/login`, `/register`                  | Field errors beside their fields; `?next=` returns the visitor to where they were, with their choices. Registration needs the agree-to-terms box and carries a honeypot field.                                  |
 | `/privacy`, `/terms`, `/cookies`       | The privacy notice, terms of use and cookie notice, English and Arabic (D-0044). Written from the code; no business details yet.                                                                                |
 | `/account/privacy`                     | Signed-in: ask for a copy of your data or its deletion, and read the answer. `noindex`.                                                                                                                         |

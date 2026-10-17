@@ -8,6 +8,134 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0052 — Administrators sign in separately, with a second step; agency sign-in is paused
+
+**Status:** Accepted. Supersedes the sentence in D-0022 that "no page or route can
+make an administrator" (there is now one, for the first administrator only, see 4)
+and the unstated rule that administrators use the public `/login`. Builds on
+D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
+`claude/admin-sign-in`; migration `0022_admin_sign_in`.
+**Date:** 2026-10-17
+
+### Decision
+
+1. **A separate door.** Administrators sign in at `/admin/login`
+   (`/api/v1/admin-auth/*`). The public `/login`, `/api/v1/auth/login` and
+   `/api/v1/auth/token` never sign an administrator in: a correct password gets a
+   403 `use_admin_sign_in` pointing at `/admin/login`, a wrong one the ordinary
+   failure. Public registration cannot create one (`admin` is not in
+   `PUBLIC_REGISTRATION_ROLES`), and `AuthService.issueSession` itself refuses the
+   role. Only `AdminAuthService` makes an administrator session, through
+   `session-store.ts`; a static test lists every writer of `sessions`.
+2. **Two steps; no session between them.** Email and password create a login
+   challenge: 5 minutes, single use, at most 5 wrong codes (a database CHECK and an
+   atomic reserve-first UPDATE, so parallel guesses cannot exceed it), stored as a
+   SHA-256 hash only. The second step is a TOTP code or a one-time recovery code and
+   issues the session. A role changed by hand in the database cannot help: an
+   administrator's session must carry `sessions.two_factor_at`, which only that
+   flow sets.
+3. **TOTP is required, not optional.** RFC 6238 (SHA-1, 6 digits, 30 s, +-1 step) on
+   `node:crypto`, no dependency. The last accepted step is stored and refused again
+   (replay). The secret is 20 random bytes, shown as base32 and an `otpauth://` link
+   (no QR library), stored AES-256-GCM under `ADMIN_2FA_KEY` (32 bytes, base64,
+   read only in `src/lib/env.ts`), bound to the user id. **Without a valid key every
+   administrator sign-in refuses, saying so; it never falls back to a password.**
+   Ten recovery codes are made at enrolment, shown once, stored as HMAC-SHA-256
+   under the same key, each spendable once. Optional 2FA was rejected because an
+   administrator bypasses every ownership check (D-0022): a stolen or reused
+   password must not be enough, and "optional" means the one account that matters
+   is the one that skipped it. An administrator with no authenticator is forced
+   through enrolment before any session exists.
+4. **First administrator without a database command.** `/admin/bootstrap` works
+   only while `ADMIN_BOOTSTRAP_TOKEN` (32+ characters) is set AND no `admin` user
+   exists (checked, and the promotion made, in one transaction under
+   `pg_advisory_xact_lock`); otherwise a plain 404. It takes the email and password
+   of an existing account plus the token (constant-time compare, 5 per address and
+   20 in total per hour). The account becomes an administrator, its sessions end,
+   and it goes straight to enrolment; it can use admin pages only after finishing
+   enrolment and signing in at `/admin/login`. `pnpm admin:promote` stays as the
+   documented fallback and its behaviour is unchanged: a promoted account enrols at
+   its first `/admin/login`.
+5. **Recovery without email.** Recovery codes. If the phone and the codes are both
+   lost, `pnpm admin:reset-2fa <email>` (database access) clears the authenticator
+   and codes, ends sessions and writes an audit row; the password is untouched.
+   Against production it needs the owner's explicit approval, and the way to make it
+   unnecessary is a second administrator.
+6. **Hardening.** Password step: 5 per email per 15 minutes and 20 per address per
+   hour; second step: 5 per 10 minutes per account (and per challenge). A missing
+   account, a wrong password and a non-administrator's correct password are one
+   message and cost one scrypt. Administrator sessions end 8 hours after they began
+   and after 30 minutes unused, enforced in `actorFromToken` (idle needs
+   `last_seen_at` written about once a minute for administrators instead of daily);
+   the cookie's `maxAge` is the same 8 hours. `POST /api/v1/admin/auth/password`
+   needs the current password and a current authenticator code and ends every
+   session. There is deliberately no bearer-token sign-in for administrators.
+7. **Audit.** `admin_audit_events` is append-only: a trigger refuses UPDATE and
+   DELETE (constraint `admin_audit_events_append_only`; the one allowed change is
+   the foreign key nulling `user_id` when an account is deleted) and
+   `scripts/sql/app-role.sql` revokes both from the application role. It holds the
+   event, the outcome, the account and a keyed hash prefix of the client address;
+   never an address, email, password or code.
+8. **Agency sign-in is paused, reversibly.** `AGENCY_SIGN_IN_ENABLED = false`
+   (`src/server/domain/agency-access.ts`) removes `agent` from
+   `PUBLIC_REGISTRATION_ROLES`, makes both sign-ins answer a correct agency password
+   with 403 `agency_paused` (plain, bilingual), and stops an agency session
+   resolving to an actor. Nothing is deleted or revoked: the accounts, profiles,
+   `agent_links` and routes stay, and setting the constant to `true` restores all of
+   it. Deleting the dormant human-agent code is proposed in `docs/TASKS.md`, not done.
+
+### Reason
+
+Administrators were the only accounts that could do anything to anyone else's
+data, and they signed in with a password alone, at the same form as everyone,
+with a 30-day session. Each part above removes one way a single leaked or guessed
+password becomes control of the platform, using only what the project already has
+(Postgres, `node:crypto`), and without email, which does not exist yet.
+
+### Rejected
+
+- **Optional 2FA, or "trusted device" skipping it:** the weakest account decides
+  the strength; no.
+- **A TOTP or QR library:** the algorithm is thirty lines with published test
+  vectors, which the unit tests run; a dependency is a supply-chain surface for an
+  admin-only feature. A QR code was left out; the base32 key and `otpauth://` link
+  cover manual entry and a phone tapping the link.
+- **Email or SMS codes, or magic links:** there is no email provider (BLK-008) and
+  SMS is weaker than an authenticator.
+- **WebAuthn / passkeys:** better, and a good later addition; not buildable
+  without a library and device testing this change cannot do.
+- **A bearer token for administrators:** a long-lived token in an app is the
+  opposite of an 8-hour, idle-limited session; administration is a web task.
+- **One shared bootstrap secret that never expires:** it would be a standing
+  backdoor. This one is worthless once any administrator exists.
+- **Putting the sign-in endpoints under `/api/v1/admin/`:** every route there must
+  refuse non-administrators (and a test now proves it), and these are how one
+  becomes one.
+- **Deleting the human-agent code now:** irreversible, and the owner has not
+  approved it.
+
+### Consequences
+
+- Deploying needs `ADMIN_2FA_KEY` (see `.env.example`); until it is set nobody can
+  sign in as an administrator. Losing or changing the key makes every stored
+  authenticator unreadable (the error says so) and needs `admin:reset-2fa` for each.
+- Anyone who knows an administrator's password before that administrator has
+  enrolled can enrol their own authenticator first. Enrol straight after
+  promotion, which `/admin/bootstrap` does for the first administrator.
+- Five wrong passwords lock an administrator's email out for 15 minutes for
+  everyone, the owner included: a deliberate trade for admin accounts only.
+- An administrator's session is cookie-only and lasts at most 8 hours or 30 idle
+  minutes. The old `/api/v1/auth/token` route for an administrator is gone.
+- The audit fingerprint uses the security log's key: set `SECURITY_LOG_KEY` to
+  match events across instances.
+- Migration number `0022` and this record number `D-0052` may collide with another
+  branch's at merge; renumber on merge.
+- Agency users with a live session stop resolving to an actor immediately (their
+  rows and sessions are kept); other pages still contain agency wording
+  (`docs/TASKS.md`).
+
+---
+
 ## D-0050 — Marketing: drafts a person approves and posts, never published by the platform
 
 **Status:** Accepted. Extends the Marketing agent of D-0036 and the copy rules of

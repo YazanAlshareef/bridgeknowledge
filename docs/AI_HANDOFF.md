@@ -10,6 +10,73 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-17 — Claude Code — Administrator sign-in, and the agency pause
+
+**Branch:** `claude/admin-sign-in` (from `claude/hardening-links` at `3260b8a`), local
+commits only, not pushed, no pull request. Decision: **D-0052**. Migration:
+`0022_admin_sign_in` (another branch also uses `0022` for the org layer, so one of
+them needs renumbering at merge; likewise the `D-0052` number).
+
+**Request (lead):** a separate, two-step administrator sign-in with TOTP, a first-admin
+bootstrap that needs no database command, recovery without email, session limits, an
+audit trail and server-side enforcement everywhere (Part A); and remove human-agent
+("agency") sign-up and sign-in reversibly (Part B). Local results, not CI.
+
+- **Part A.** `/admin/login` (EN/AR) over `/api/v1/admin-auth/*`:
+  password -> 5-minute single-use challenge (hash only, 5 wrong codes, DB CHECKs) ->
+  authenticator or recovery code -> 8-hour session stamped `sessions.two_factor_at`
+  (30 minutes idle, enforced in `actorFromToken`). Enrolment is forced before any
+  session. `AuthService.signIn`, `/api/v1/auth/token` and `issueSession` refuse an
+  administrator. TOTP and recovery codes are in `src/server/auth/admin-2fa.ts`
+  (`node:crypto` only, RFC vectors in tests). Fails closed without `ADMIN_2FA_KEY`.
+  `/admin/bootstrap` (advisory lock, `ADMIN_BOOTSTRAP_TOKEN`, 404 otherwise),
+  `POST /api/v1/admin/auth/password`, `pnpm admin:reset-2fa`, append-only
+  `admin_audit_events` (trigger + `REVOKE` in `scripts/sql/app-role.sql`).
+- **Part B.** `AGENCY_SIGN_IN_ENABLED = false` removes `agent` from
+  `PUBLIC_REGISTRATION_ROLES`, answers a correct agency password with a 403
+  `agency_paused` (both sign-ins, bilingual message and a link to `/support`), and stops
+  an agency session resolving to an actor. Nothing is deleted or revoked. Proposed
+  deletion of the dormant code: `docs/TASKS.md`, not done.
+- **Decisions I made that the brief did not specify.** (1) `sessions.two_factor_at`: a
+  new column, so a role flipped by hand cannot make a password session an administrator's.
+  (2) The sign-in endpoints are under `/api/v1/admin-auth/`, not `/api/v1/admin/`, because
+  everything under the latter must refuse non-administrators (enumerated by a test).
+  (3) Enrolment and recovery-code sign-in issue sessions only through the normal second
+  step: finishing enrolment issues none (matches the bootstrap brief). (4) One input
+  takes either code type; 6 digits is TOTP, 12 characters is a recovery code. (5) Only an
+  existing administrator's failed password is written to the audit table, so a stranger
+  cannot fill it. (6) An agency session stops resolving rather than carrying on until
+  it expires. (7) Admin password rules are the public ones.
+- **Bugs found in existing code (fixed).** Three admin POST routes read and validated the
+  body before checking who was asking, so an anonymous caller got a 422 instead of a 401:
+  `POST /api/v1/admin/marketing`, `POST .../price-proposals/[id]` and `POST .../runtime`.
+  Found by `tests/integration/admin-route-guards.test.ts`. `/admin/claims` did its own
+  inline check; it now uses `requireAdminPage`.
+- **Tests changed deliberately.** `data-requests.test.ts` builds its admin `Actor` directly
+  (a role flip no longer yields an admin session); `agent-links.test.ts` and
+  `application-scope.test.ts` make agency users as rows; `agents.spec.ts` is now the pause
+  journey; `a11y.spec.ts` dropped the agency account; every e2e spec that made an
+  administrator now uses `tests/e2e/admin-helpers.ts` (promote, then the real two-step
+  sign-in); `shell.spec.ts` no longer uses a bearer token for an administrator (there is
+  none); `playwright.config.ts` gives the test server an `ADMIN_2FA_KEY`.
+- **Verified (local, not CI).** `pnpm format && pnpm verify:all`: exit 0; **2022 unit
+  (73 files), 855 integration (48 files)**; lint 0 errors (2 old warnings). Targeted
+  Playwright on port 3108: 13/13 on the first two specs after one fix to my own locator,
+  then **51 passed** over admin-sign-in, agents, admin-claims, admin-runtime,
+  school-dashboard, workspace, visa and the shell "New messages" test; admin sign-in at
+  320/390/1440 px in English and Arabic with axe. The bootstrap page was run once by hand
+  against a token-enabled server with the administrators set aside (1 passed, then a 404),
+  using `tests/e2e/admin-bootstrap.spec.ts`, which only runs with `E2E_BOOTSTRAP_TOKEN`.
+  Mutation checks (rule made wrong, tests failed, restored): the second-step stamp removed
+  (1 failed), any code accepted (6 failed), the public sign-in allowed to issue an
+  administrator session (3 integration and 1 static failed), bootstrap with an
+  administrator present (2 failed).
+- **Not done / not verified.** The whole e2e suite was not run (the lead does). No QR code,
+  no passkeys, no email. Native Arabic read of the new strings (listed in `docs/TASKS.md`).
+  Other pages still mention agencies. Nothing ran against production.
+
+---
+
 ## 2026-10-10 — Claude Code — Security, launch and compliance pass
 
 **Branch:** `claude/lucid-pascal-j9leqv` (from `main` at `e0005ad`), pushed; no pull

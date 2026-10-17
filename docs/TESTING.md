@@ -115,7 +115,10 @@ server, so it exercises what actually ships. Specs by area: `homepage`,
 course pages, the quote, the apply card, bar and sheet, the tab strip),
 `compare`, `how-it-works`, `auth`, `account-and-applications` (the whole loop),
 `messaging`, `workspace` and `school-dashboard` (dashboard, queue, journey),
-`family`, `agents`, `admin-claims`, `native-api` (bearer tokens),
+`family`, `agents` (agency sign-up closed, the pause message), `admin-claims`,
+`admin-sign-in` (the administrator's two-step sign-in, EN/AR, 320/390/1440, axe),
+`admin-bootstrap` (only with `E2E_BOOTSTRAP_TOKEN`, see the file), `native-api`
+(bearer tokens),
 `legal-and-discovery` (legal pages, the consent box, privacy requests, robots,
 sitemap, noindex, preview image, canonical, HSTS and CSP headers, the health
 response, a cross-site write), `shell`
@@ -129,6 +132,12 @@ focus return, toast announcer, forced colours).
 pnpm test:e2e:install   # once
 pnpm test:e2e           # default port 3100; set E2E_PORT to use another
 ```
+
+Specs that need an administrator make one the way a person does: register,
+`pnpm admin:promote`, then the real two-step sign-in (`tests/e2e/admin-helpers.ts`).
+The server the suite starts is given an `ADMIN_2FA_KEY` of its own
+(`playwright.config.ts`); a server you start yourself needs one too, or
+administrator sign-in refuses by design.
 
 Gotchas that cost time before: the session cookie is `Secure`, which
 Playwright's `request` fixture does not send over `http`, so a spec that needs a
@@ -146,6 +155,16 @@ add|remove` (22 schools, for pagination) and `pnpm e2e:school-page add|remove`
 and remove them themselves.
 
 ## Security tests
+
+Administrator sign-in (D-0052): `tests/unit/admin-2fa.test.ts` (RFC 4226 and
+6238 vectors, encryption, recovery codes), `tests/integration/admin-auth.test.ts`
+(both steps, enrolment, bootstrap incl. a race, password change, session
+lifetimes, rate limits), `admin-schema.test.ts` (the database refuses; names the
+constraint), `auth-paths.test.ts` (every public door refuses an administrator and
+a paused agency), `admin-route-guards.test.ts` (finds every
+`src/app/api/v1/admin/**/route.ts` on disk: 401 anonymous, 403 for each other
+role) and `tests/unit/admin-surface-static.test.ts` (every admin page calls
+`requireAdminPage`; only `AuthService` and `AdminAuthService` write sessions).
 
 Covered today: the authorisation predicates and their refusals (unit), the SQL
 visibility scope against the predicate (integration), rate limits (sign-in

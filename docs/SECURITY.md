@@ -13,7 +13,7 @@ description.
 | Secret handling                | Implemented and enforced                                                                                                              |
 | Environment validation         | Implemented                                                                                                                           |
 | Authentication                 | Implemented, first-party (D-0017)                                                                                                     |
-| Session management             | Implemented: hashed tokens in Postgres, revocable, 30-day expiry                                                                      |
+| Session management             | Implemented: hashed tokens in Postgres, revocable, 30-day expiry (administrators: 8 hours, 30 minutes idle, second step, D-0052)      |
 | Authorisation                  | Implemented on every route, against the `Actor`                                                                                       |
 | Database integrity constraints | Implemented                                                                                                                           |
 | Error leakage protection       | Implemented; malformed input is a 4xx, never a 500                                                                                    |
@@ -65,12 +65,42 @@ supersedes the Better Auth choice in D-0011).
   never in `users`.
 - Sessions are opaque random tokens. Only a SHA-256 hash is stored, so a
   database leak does not yield usable sessions. Each session can be revoked
-  (`signOut`, `signOutEverywhere`) and expires after 30 days.
+  (`signOut`, `signOutEverywhere`) and expires after 30 days (8 hours for an
+  administrator, see below).
 - The cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
 - `AuthService.actorFromTokens()` is the only place a request becomes an
   `Actor` (the cookie is tried first, then the bearer token, D-0029; it calls
   `actorFromToken` for each).
-- `admin` cannot be registered publicly.
+- `admin` cannot be registered publicly, and **cannot sign in at the public form
+  or get a bearer token** (D-0052): a correct administrator password at
+  `/api/v1/auth/login` or `/api/v1/auth/token` is a 403 pointing at `/admin/login`.
+  `AuthService.issueSession` refuses the role, and a static test lists every writer
+  of the `sessions` table.
+- **Administrator sign-in (D-0052)** is its own flow at `/admin/login`: password,
+  then an authenticator code (TOTP, RFC 6238, `node:crypto`) or a one-time recovery
+  code. The password step makes a 5-minute single-use challenge (hash stored,
+  at most 5 wrong codes, a database CHECK) and no session; enrolment is forced
+  before the first session. Secrets are AES-256-GCM under `ADMIN_2FA_KEY` and bound
+  to the user id; recovery codes are HMAC-SHA-256 under the same key, single use;
+  the last accepted TOTP step is stored (no replay). **With `ADMIN_2FA_KEY`
+  missing or malformed administrator sign-in refuses; it never skips the second
+  step.** Limits: 5 password attempts per email per 15 minutes, 20 per address per
+  hour, 5 codes per account per 10 minutes. Sessions: 8 hours absolute, 30 minutes
+  idle, cookie only, and they must carry `sessions.two_factor_at` (a role changed
+  in the database by hand does not make a password session an administrator's).
+  `POST /api/v1/admin/auth/password` needs the current password and a current
+  code and ends every session. `admin_audit_events` is append-only (trigger, and
+  `REVOKE` in `scripts/sql/app-role.sql`) and holds no address, email, password
+  or code. Known limits: whoever knows an administrator's password before that
+  administrator has enrolled can enrol first (enrol immediately after promotion);
+  5 wrong passwords lock that email out for 15 minutes; no email means no
+  password reset; the audit table has no viewer yet.
+- The first administrator can be made from `/admin/bootstrap` while
+  `ADMIN_BOOTSTRAP_TOKEN` is set and no administrator exists (advisory lock,
+  constant-time token compare, 5 tries per address and 20 in all per hour,
+  otherwise a plain 404); or with `pnpm admin:promote <email>`. If both the
+  authenticator and the recovery codes are lost: `pnpm admin:reset-2fa <email>`
+  (database access; on production only with the owner's explicit approval).
 - A native app gets the same session token from `POST /api/v1/auth/token`
   (sent with `Cache-Control: no-store`) and sends it as
   `Authorization: Bearer` (D-0024). When both are present the cookie is
@@ -277,11 +307,13 @@ Implemented:
 
 - Postgres notices are suppressed in the driver, since they can echo statement
   text.
-- Audit tables exist: `application_status_events`, `document_access_log`.
+- Audit tables exist: `application_status_events`, `document_access_log`,
+  `admin_audit_events` (administrator sign-in, append-only, D-0052).
 
 - `src/server/security/security-log.ts` writes one JSON line per security
   event (failed and rate-limited sign-in, rate-limited registration, a bot
-  caught by the honeypot, sign-out everywhere, a school claim decision, a
+  caught by the honeypot, failed and rate-limited administrator sign-in, the
+  bootstrap being used, sign-out everywhere, a school claim decision, a
   privacy request). Users and addresses appear only as 12-character keyed
   digests (HMAC-SHA-256, key `SECURITY_LOG_KEY` or a random per-process key),
   so a digest cannot be reversed by trying every IPv4 address; there is no

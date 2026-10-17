@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-07 by Claude Code (W10, the end of the redesign).
+**Updated:** 2026-10-17 by Claude Code (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -23,6 +23,18 @@ Only a person can do these, and several block launch.
       connect it to the project for Production, then redeploy. The build
       migrates and seeds it (D-0025). Delete any `DATABASE_URL` that still
       holds the `db.example.com` example.
+- [ ] **Set `ADMIN_2FA_KEY` on Vercel (D-0052), then create the first
+      administrator.** Make the key with
+      `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
+      and store it only in Vercel's environment settings. Without it nobody can
+      sign in as an administrator. Then register a normal account on the site, set
+      `ADMIN_BOOTSTRAP_TOKEN` (32+ random characters), redeploy, open
+      `/admin/bootstrap`, finish the authenticator setup, save the recovery codes,
+      and remove the token. Create a second administrator the same careful way
+      (`pnpm admin:promote`, then its first `/admin/login`): it is what makes
+      `pnpm admin:reset-2fa` (which needs your approval on production) rarely
+      necessary. Keep the key: changing it makes every stored authenticator
+      unreadable.
 - [ ] **Replace the demo catalogue before launch.** Production is seeded
       with the invented development schools so the site can be viewed
       (D-0025). They must be gone before real visitors arrive.
@@ -145,7 +157,8 @@ Only a person can do these, and several block launch.
 
 0. **Work the school-claims queue, and consider email-domain checks.**
    Claims wait for an administrator at `/admin/claims` (D-0022). Make the
-   first administrator with `pnpm admin:promote <email>`. Once an email
+   first administrator at `/admin/bootstrap`, or with `pnpm admin:promote <email>`
+   (D-0052). Once an email
    provider exists, confirming a claim by mail to the school's own domain
    would take most of the manual work out.
 1. **Notifications (email).** Messages and status changes are only seen
@@ -172,6 +185,37 @@ Only a person can do these, and several block launch.
 9. **Admin moderation** of listings and accounts. School claims are done
    (D-0022).
 10. **School self-service**: editing their own courses and prices.
+
+---
+
+## Administrator sign-in and the agency pause (D-0052)
+
+- [ ] **PROPOSED, NOT DONE, needs the owner's approval: delete the dormant
+      human-agent ("agency") code.** Agency sign-up and sign-in are paused behind
+      `AGENCY_SIGN_IN_ENABLED` (`src/server/domain/agency-access.ts`), nothing was
+      deleted. If the owner decides agencies are not coming back: remove
+      `agent_links`, `agent_profiles` and the `agent` role value (a migration, after
+      deciding what happens to existing rows), `agent-links.service.ts`,
+      `src/app/api/v1/agent-links`, `src/components/agents/`, the agent branches of
+      `canAccessApplication` and `visibleApplicationsScope` (change both or neither),
+      the dashboard and school-page agent copy, `AGENCY_SIGN_IN_ENABLED`, and the
+      agent tests. Do not touch the AI agents (`ai_agent*`), which are unrelated.
+- [ ] Other pages still describe agencies as if they could join: `/how-it-works`
+      ("For counsellors and agencies", the parents-and-agents section), the legal
+      pages' list of roles, the school page's "a counsellor or agency can start an
+      application", the dashboard's agency labels. Reword them (English and Arabic,
+      then a native read) or delete them with the code above.
+- [ ] WebAuthn / passkeys for administrators (a better second factor than TOTP; needs
+      a library and device testing).
+- [ ] A QR code on the authenticator setup page (today: the base32 key and an
+      `otpauth://` link). Needs a QR library or a small encoder.
+- [ ] A way to list and review `admin_audit_events` (there is no page; read it in SQL).
+- [ ] Email on administrator sign-in events and a real password reset, once an email
+      provider exists.
+- [ ] The bootstrap page was checked in a browser by hand only; the end-to-end
+      database always has administrators. A spec guarded by `E2E_BOOTSTRAP_TOKEN`
+      (`tests/e2e/admin-bootstrap.spec.ts`) runs it against a server started with
+      the token and an empty set of administrators.
 
 ---
 
@@ -814,6 +858,17 @@ lived only in the wave reports, so they are copied here.
   compare, how it works, auth and consent, **W7b** dashboard and application,
   **W8** "شوف المعهد" and the three toasts, **W9** the dev page's landmark
   names: the lists are under their headings above.
+- **Administrator sign-in (D-0052, 2026-10-17)**, every Arabic string in
+  `src/components/admin/auth/admin-auth-copy.ts` (`ar`): the sign-in page and its
+  lead ("دخول المشرفين"), the code step, the authenticator setup steps and key
+  note ("نزّل تطبيق مصادقة ... واختر النوع المرتبط بالوقت"), the recovery-code
+  page and warning ("رموز الاسترداد", "اطبعها أو احفظها في مدير كلمات مرور"), the
+  bootstrap page ("إنشاء أول مشرف", "رمز الإعداد"), and every error. Also in
+  `PUBLIC_SIGN_IN_REFUSALS` (the two messages the public form shows: "المشرفون
+  يسجّلون دخولهم من صفحة مستقلة." and "حسابات الوكالات متوقفة حالياً. تواصل مع
+  الدعم لمعرفة المزيد."), and the changed `auth-copy.ts` line "ولي الأمر ما يتربط
+  بحساب الطالب إلا إذا وافق الطالب." (the agency was removed from it). Terms to
+  check: "مصادقة" for authenticator/two-step, "رمز الاسترداد", "مشرف".
 - **Seed data, never reviewed:** the Arabic names of the seed's countries and
   cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
   common spelling may be "سليما"). These are development data and will be
