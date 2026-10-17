@@ -1,4 +1,5 @@
 import { currentActor } from "@/lib/current-actor";
+import { requireAgentAdmin } from "@/server/auth/ai-agent-access";
 import {
   jsonCreated,
   jsonOk,
@@ -18,6 +19,8 @@ const blockers = new ProjectBlockerService();
  * added on first read; an existing row is never touched.
  */
 export const GET = withErrorHandling(async (request: Request) => {
+  requireAgentAdmin(await currentActor());
+
   const actor = await currentActor();
   await blockers.ensureKnown(actor);
   const params = new URL(request.url).searchParams;
@@ -34,8 +37,9 @@ export const GET = withErrorHandling(async (request: Request) => {
 });
 
 /** Add a blocker found later. Administrators only. */
-export const POST = withErrorHandling(async (request: Request) =>
-  jsonCreated(
+export const POST = withErrorHandling(async (request: Request) => {
+  requireAgentAdmin(await currentActor());
+  return jsonCreated(
     await blockers.create(await currentActor(), await readJsonBody(request)),
-  ),
-);
+  );
+});

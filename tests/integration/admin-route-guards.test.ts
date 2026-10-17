@@ -57,19 +57,73 @@ function userActor(role: UserRole): Actor {
   };
 }
 
-function requestFor(method: string): Request {
-  return new Request("http://localhost/api/v1/admin/x", {
+/** What a hostile or careless caller might send; none may change who is told what. */
+const VARIANTS: {
+  name: string;
+  url: string;
+  body: string | undefined;
+  id: string;
+}[] = [
+  {
+    name: "valid",
+    url: "http://localhost/api/v1/admin/x",
+    body: "{}",
+    id: randomUUID(),
+  },
+  {
+    name: "malformed JSON",
+    url: "http://localhost/api/v1/admin/x",
+    body: "{not json",
+    id: randomUUID(),
+  },
+  {
+    name: "empty body",
+    url: "http://localhost/api/v1/admin/x",
+    body: "",
+    id: randomUUID(),
+  },
+  {
+    name: "a JSON array",
+    url: "http://localhost/api/v1/admin/x",
+    body: "[1,2]",
+    id: randomUUID(),
+  },
+  {
+    name: "a bad query string",
+    url: "http://localhost/api/v1/admin/x?status=%00&pageSize=-1&limit=abc&page=-5&q=%27%22&open=zzz&id=nope",
+    body: "{}",
+    id: randomUUID(),
+  },
+  {
+    name: "a non-UUID id",
+    url: "http://localhost/api/v1/admin/x",
+    body: "{}",
+    id: "not-a-uuid",
+  },
+  {
+    name: "an injection-shaped id",
+    url: "http://localhost/api/v1/admin/x",
+    body: "{}",
+    id: "1' OR '1'='1",
+  },
+];
+
+function requestFor(
+  method: string,
+  variant: (typeof VARIANTS)[number],
+): Request {
+  return new Request(variant.url, {
     method,
     headers: { "content-type": "application/json" },
-    // Valid JSON, so an unauthorised caller is refused for who they are and
-    // not for the shape of what they sent.
-    body: method === "GET" ? undefined : "{}",
+    body: method === "GET" ? undefined : variant.body,
   });
 }
 
-const context = {
-  params: Promise.resolve({ id: randomUUID(), key: "some-agent-key" }),
-};
+const contextFor = (variant: (typeof VARIANTS)[number]) => ({
+  params: Promise.resolve({ id: variant.id, key: "some-agent-key" }),
+});
+
+const adminActor = (): Actor => userActor("admin");
 
 describe("administrator API routes", () => {
   const files = routeFiles(ROOT).map(
@@ -103,19 +157,43 @@ describe("administrator API routes", () => {
 
       for (const method of handlers) {
         const handler = loaded[method] as Handler;
-        for (const [label, actor, status] of denied) {
-          state.actor = actor;
-          const response = await handler(requestFor(method), context);
-          const text = await response.text();
-          expect(
-            response.status,
-            `${method} ${file} as ${label} answered ${response.status}: ${text.slice(0, 120)}`,
-          ).toBe(status);
-          const body = JSON.parse(text) as Record<string, unknown>;
-          expect(Object.keys(body), `${method} ${file} as ${label}`).toEqual([
-            "error",
-          ]);
+        for (const variant of VARIANTS) {
+          for (const [label, actor, status] of denied) {
+            state.actor = actor;
+            const response = await handler(
+              requestFor(method, variant),
+              contextFor(variant),
+            );
+            const text = await response.text();
+            expect(
+              response.status,
+              `${method} ${file} as ${label} with ${variant.name} answered ${response.status}: ${text.slice(0, 120)}`,
+            ).toBe(status);
+            const body = JSON.parse(text) as Record<string, unknown>;
+            expect(
+              Object.keys(body),
+              `${method} ${file} as ${label} with ${variant.name}`,
+            ).toEqual(["error"]);
+          }
         }
+      }
+    });
+
+    it(`${file.replace("/src/app/api/v1/admin/", "")} lets an administrator in (a route that refuses everyone cannot pass)`, async () => {
+      const loaded = (await modules[file]!()) as Record<string, unknown>;
+      for (const method of METHODS.filter(
+        (m) => typeof loaded[m] === "function",
+      )) {
+        state.actor = adminActor();
+        const response = await (loaded[method] as Handler)(
+          requestFor(method, VARIANTS[0]!),
+          contextFor(VARIANTS[0]!),
+        );
+        const text = await response.text();
+        expect(
+          [401, 403],
+          `${method} ${file} as an administrator answered ${response.status}: ${text.slice(0, 120)}`,
+        ).not.toContain(response.status);
       }
     });
   }

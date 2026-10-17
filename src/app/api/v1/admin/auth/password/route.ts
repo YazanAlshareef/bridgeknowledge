@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { currentActor } from "@/lib/current-actor";
+import { requireAgentAdmin } from "@/server/auth/ai-agent-access";
 import { SESSION_COOKIE } from "@/server/auth/session-token";
 import { clientIp } from "@/server/http/client-ip";
 import {
@@ -20,6 +21,8 @@ const admins = new AdminAuthService();
  * authenticator code. Every session of the account ends, this one included.
  */
 export const POST = withErrorHandling(async (request: Request) => {
+  requireAgentAdmin(await currentActor());
+
   const actor = await currentActor();
   await admins.changePassword(actor, await readJsonBody(request), {
     clientIp: clientIp(request),
