@@ -70,6 +70,8 @@ export function parseOrFail<T>(
 export interface NewEvent {
   agentId: string;
   executionId?: string | null;
+  /** The organisation task this is about (D-0051); `org.*` events need one. */
+  orgTaskId?: string | null;
   type: AiAgentEventType;
   actorUserId?: string | null;
   toolKey?: string | null;
@@ -95,6 +97,7 @@ export async function recordEvent(
     .values({
       agentId: event.agentId,
       executionId: event.executionId ?? null,
+      orgTaskId: event.orgTaskId ?? null,
       type: event.type,
       actorUserId: event.actorUserId ?? null,
       toolKey: event.toolKey ?? null,

@@ -7,6 +7,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -15,12 +16,15 @@ import {
 
 import {
   aiAgentControlStateEnum,
+  aiAgentDepartmentEnum,
   aiAgentEventTypeEnum,
   aiAgentImplementationStatusEnum,
+  aiAgentTierEnum,
   aiApprovalStatusEnum,
   aiEventOutcomeEnum,
   aiExecutionStatusEnum,
   aiIntegrationCheckOutcomeEnum,
+  aiTaskStatusEnum,
   aiTriggerKindEnum,
   aiWaitingOnEnum,
 } from "./enums";
@@ -81,6 +85,20 @@ export const aiAgents = pgTable(
       .notNull()
       .default(sql`'{}'::text[]`),
     /**
+     * Actions this agent must never take, even if one is also in
+     * `permitted_tools` (the database refuses an overlap). D-0051.
+     */
+    prohibitedActions: text("prohibited_actions")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** Where the agent sits in the organisation (D-0051): executive, lead, or task agent. */
+    tier: aiAgentTierEnum("tier").notNull().default("task"),
+    /** Null for a task agent not yet placed in a department. */
+    department: aiAgentDepartmentEnum("department"),
+    /** The lead (or, for a sub-agent, the task agent) this agent reports to. */
+    parentAgentId: uuid("parent_agent_id"),
+    /**
      * Which version of the built-in definition (`PLANNED_AI_AGENTS`) this row's
      * lists were last set from. When code ships a newer definition, the lists are
      * brought up to date and an event records the change.
@@ -131,7 +149,143 @@ export const aiAgents = pgTable(
       "ai_agents_lists_bounded",
       sql`cardinality(${table.permittedTools}) <= 100
         AND cardinality(${table.integrations}) <= 100
-        AND cardinality(${table.approvalActions}) <= 100`,
+        AND cardinality(${table.approvalActions}) <= 100
+        AND cardinality(${table.prohibitedActions}) <= 100`,
+    ),
+    // A prohibited action can never also be permitted.
+    check(
+      "ai_agents_tools_not_prohibited",
+      sql`NOT (${table.permittedTools} && ${table.prohibitedActions})`,
+    ),
+    // The shape of the organisation. A trigger (see the migration) also checks
+    // that the parent is the right kind and in the same department, and that
+    // re-parenting cannot make a loop.
+    foreignKey({
+      name: "ai_agents_parent_fk",
+      columns: [table.parentAgentId],
+      foreignColumns: [table.id],
+    }).onDelete("restrict"),
+    index("ai_agents_parent_idx").on(table.parentAgentId),
+    index("ai_agents_department_idx").on(table.department, table.tier),
+    check(
+      "ai_agents_org_shape",
+      sql`(${table.tier} <> 'executive'
+          OR (${table.department} = 'ceo' AND ${table.parentAgentId} IS NULL))
+        AND (${table.tier} <> 'lead'
+          OR (${table.department} IS NOT NULL AND ${table.department} <> 'ceo'
+              AND ${table.parentAgentId} IS NOT NULL))
+        AND (${table.tier} <> 'task' OR ${table.department} IS DISTINCT FROM 'ceo')
+        AND ${table.parentAgentId} IS DISTINCT FROM ${table.id}`,
+    ),
+  ],
+);
+
+/**
+ * One piece of work in the organisation's task tree (D-0051).
+ *
+ * A task is assigned to an agent, may have subtasks (`parent_task_id`, depth 0
+ * to 3), and carries a short structured plan. It is NOT an execution: an
+ * execution is one run, and a task's latest run is `execution_id`. A task is
+ * created by exactly one of an agent or a person.
+ */
+export const aiAgentTasks = pgTable(
+  "ai_agent_tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** `TSK-` plus eight characters, shown to people. */
+    reference: text("reference").notNull().unique(),
+    parentTaskId: uuid("parent_task_id"),
+    /** Set by a trigger from the parent, so a caller cannot get it wrong. */
+    depth: smallint("depth").notNull().default(0),
+    title: text("title").notNull(),
+    goal: text("goal"),
+    /** A bounded JSON array of `{ step, state }` (never prose reasoning). */
+    plan: jsonb("plan")
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    assigneeAgentId: uuid("assignee_agent_id")
+      .notNull()
+      .references(() => aiAgents.id, { onDelete: "restrict" }),
+    createdByAgentId: uuid("created_by_agent_id").references(
+      () => aiAgents.id,
+      {
+        onDelete: "restrict",
+      },
+    ),
+    createdByUserId: uuid("created_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    status: aiTaskStatusEnum("status").notNull().default("queued"),
+    priority: smallint("priority").notNull().default(3),
+    dueAt: timestamp("due_at", { withTimezone: true }),
+    /** The latest run of this task, when one has started. */
+    executionId: uuid("execution_id").references(() => aiAgentExecutions.id, {
+      onDelete: "restrict",
+    }),
+    resultSummary: text("result_summary"),
+    failureReason: text("failure_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "ai_agent_tasks_parent_fk",
+      columns: [table.parentTaskId],
+      foreignColumns: [table.id],
+    }).onDelete("restrict"),
+    index("ai_agent_tasks_parent_idx").on(table.parentTaskId),
+    index("ai_agent_tasks_assignee_idx").on(
+      table.assigneeAgentId,
+      table.status,
+    ),
+    index("ai_agent_tasks_status_idx").on(table.status, table.createdAt),
+    check(
+      "ai_agent_tasks_reference_format",
+      sql`${table.reference} ~ '^TSK-[A-Z0-9]{8}$'`,
+    ),
+    check(
+      "ai_agent_tasks_text_bounded",
+      sql`length(${table.title}) BETWEEN 1 AND 160
+        AND (${table.goal} IS NULL OR length(${table.goal}) <= 1000)
+        AND (${table.resultSummary} IS NULL OR length(${table.resultSummary}) <= 1000)
+        AND (${table.failureReason} IS NULL OR length(${table.failureReason}) <= 500)`,
+    ),
+    check(
+      "ai_agent_tasks_plan_bounded",
+      sql`jsonb_typeof(${table.plan}) = 'array' AND jsonb_array_length(${table.plan}) <= 20`,
+    ),
+    check(
+      "ai_agent_tasks_priority_range",
+      sql`${table.priority} BETWEEN 1 AND 5`,
+    ),
+    check(
+      "ai_agent_tasks_depth_matches_parent",
+      sql`${table.depth} BETWEEN 0 AND 3 AND (${table.parentTaskId} IS NULL) = (${table.depth} = 0)`,
+    ),
+    // Never both an agent and a person. The service names exactly one when a
+    // task is made; the person's reference may later be cleared (account
+    // deletion sets it to null), so "neither" has to be allowed here.
+    check(
+      "ai_agent_tasks_creator_exclusive",
+      sql`NOT (${table.createdByAgentId} IS NOT NULL AND ${table.createdByUserId} IS NOT NULL)`,
+    ),
+    check(
+      "ai_agent_tasks_finished_iff_terminal",
+      sql`(${table.finishedAt} IS NOT NULL) = (${table.status} IN ('done','failed','cancelled'))`,
+    ),
+    check(
+      "ai_agent_tasks_started_when_working",
+      sql`${table.status} IN ('queued','failed','cancelled') OR ${table.startedAt} IS NOT NULL`,
+    ),
+    check(
+      "ai_agent_tasks_failed_has_reason",
+      sql`${table.status} <> 'failed' OR ${table.failureReason} IS NOT NULL`,
     ),
   ],
 );
@@ -276,6 +430,10 @@ export const aiAgentEvents = pgTable(
     executionId: uuid("execution_id").references(() => aiAgentExecutions.id, {
       onDelete: "restrict",
     }),
+    /** The organisation task this event is about (D-0051), when there is one. */
+    orgTaskId: uuid("org_task_id").references(() => aiAgentTasks.id, {
+      onDelete: "restrict",
+    }),
     type: aiAgentEventTypeEnum("type").notNull(),
     occurredAt: timestamp("occurred_at", { withTimezone: true })
       .notNull()
@@ -304,11 +462,12 @@ export const aiAgentEvents = pgTable(
       "ai_agent_events_executed_has_outcome",
       sql`${table.type} <> 'tool.executed' OR ${table.outcome} IS NOT NULL`,
     ),
-    // Only events about the agent itself may have no execution.
+    // Only events about the agent itself may have neither an execution nor a task.
     check(
       "ai_agent_events_task_has_execution",
-      sql`${table.type}::text LIKE 'agent.%' OR ${table.executionId} IS NOT NULL`,
+      sql`${table.type}::text LIKE 'agent.%' OR ${table.executionId} IS NOT NULL OR ${table.orgTaskId} IS NOT NULL`,
     ),
+    index("ai_agent_events_org_task_idx").on(table.orgTaskId, table.seq),
   ],
 );
 

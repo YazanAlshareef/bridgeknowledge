@@ -162,6 +162,13 @@
       "when": 1792212722714,
       "tag": "0022_admin_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1792312442596,
+      "tag": "0023_agent_org_control_plane",
+      "breakpoints": true
     }
   ]
 }

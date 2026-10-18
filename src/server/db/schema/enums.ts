@@ -11,6 +11,18 @@ import {
   AI_TRIGGER_KINDS,
   AI_WAITING_ON,
 } from "@/server/domain/ai-agents";
+import {
+  AGENT_DEPARTMENTS,
+  AGENT_TIERS,
+  CI_STATUSES,
+  CODE_CHANGE_KINDS,
+  CODE_CHANGE_SOURCES,
+  CONTACT_CHANNELS,
+  CONTACT_RECIPIENT_KINDS,
+  CONTACT_STATUSES,
+  DECISION_KINDS,
+  TASK_STATUSES,
+} from "@/server/domain/agent-org";
 import { ENQUIRY_STATUSES } from "@/server/domain/admissions";
 import {
   COMPLAINT_CATEGORIES,
@@ -121,6 +133,36 @@ export const aiApprovalStatusEnum = pgEnum(
 export const aiIntegrationCheckOutcomeEnum = pgEnum(
   "ai_integration_check_outcome",
   AI_INTEGRATION_CHECK_OUTCOMES,
+);
+
+/** The agent organisation (D-0051). */
+export const aiAgentTierEnum = pgEnum("ai_agent_tier", AGENT_TIERS);
+export const aiAgentDepartmentEnum = pgEnum(
+  "ai_agent_department",
+  AGENT_DEPARTMENTS,
+);
+export const aiTaskStatusEnum = pgEnum("ai_task_status", TASK_STATUSES);
+export const aiDecisionKindEnum = pgEnum("ai_decision_kind", DECISION_KINDS);
+export const aiContactChannelEnum = pgEnum(
+  "ai_contact_channel",
+  CONTACT_CHANNELS,
+);
+export const aiContactRecipientKindEnum = pgEnum(
+  "ai_contact_recipient_kind",
+  CONTACT_RECIPIENT_KINDS,
+);
+export const aiContactStatusEnum = pgEnum(
+  "ai_contact_status",
+  CONTACT_STATUSES,
+);
+export const aiCodeChangeKindEnum = pgEnum(
+  "ai_code_change_kind",
+  CODE_CHANGE_KINDS,
+);
+export const aiCiStatusEnum = pgEnum("ai_ci_status", CI_STATUSES);
+export const aiCodeChangeSourceEnum = pgEnum(
+  "ai_code_change_source",
+  CODE_CHANGE_SOURCES,
 );
 
 /** Knowledge base and support cases (D-0038). */
