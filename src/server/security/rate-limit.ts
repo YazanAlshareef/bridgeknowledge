@@ -94,16 +94,21 @@ export const ADMIN_SECOND_STEP_LIMIT: RateLimit = {
 };
 
 /**
- * The same, across every address. 300 an hour, and enforced only on WRONG codes
- * (never in front of a correct one), so a password-holder guessing from many
- * addresses cannot lock the owner out. It is not a guessing cap on its own: the
- * guessing defences are the per-account-and-address and per-challenge limits,
- * the cost of reaching the code step at all, and replay protection.
+ * Wrong authenticator codes per ACCOUNT, across every address, per day. This is
+ * the real defence against a password-holder guessing codes from many
+ * addresses (the per-address and per-challenge limits only slow one of them).
+ * Past it the authenticator path is refused for the account, even a correct
+ * code, until the window ends; a one-time recovery code (high entropy) and
+ * `pnpm admin:reset-2fa` still work, so the owner is never locked out. Twenty a
+ * day keeps a sustained guesser under about 2% a year of landing one of the
+ * three codes valid at any moment. A stranger without the password cannot
+ * spend it: the code step needs a live challenge. Fixed window, so a burst at a
+ * boundary can use up to twice the limit.
  */
-export const ADMIN_SECOND_STEP_CEILING: RateLimit = {
-  limit: 300,
-  windowMs: 60 * 60 * 1000,
-  message: "Too many attempts. Try again later.",
+export const ADMIN_TOTP_ACCOUNT_CAP: RateLimit = {
+  limit: 20,
+  windowMs: 24 * 60 * 60 * 1000,
+  message: "Too many wrong codes on this account.",
 };
 
 /** The first-administrator bootstrap: per address, and across everyone. */
@@ -179,24 +184,6 @@ export async function clearAttemptsWithPrefix(prefix: string): Promise<void> {
   await db()
     .delete(rateLimitBuckets)
     .where(like(rateLimitBuckets.key, `${escaped}%`));
-}
-
-/** Whether `key` is at its limit now, without counting an attempt. */
-export async function isLimited(
-  key: string,
-  { limit }: RateLimit,
-): Promise<boolean> {
-  const [row] = await db()
-    .select({ count: rateLimitBuckets.count })
-    .from(rateLimitBuckets)
-    .where(
-      and(
-        eq(rateLimitBuckets.key, key),
-        sql`${rateLimitBuckets.resetAt} > now()`,
-      ),
-    )
-    .limit(1);
-  return row !== undefined && row.count >= limit;
 }
 
 /**

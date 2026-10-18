@@ -98,6 +98,8 @@ export const ADMIN_AUTH_COPY = {
       too_many_codes:
         "Too many wrong codes. Wait 10 minutes to an hour and try again.",
       too_many_attempts: "Too many attempts. Wait a while and try again.",
+      totp_locked:
+        "Too many wrong codes on this account. Use a recovery code instead, or wait up to 24 hours.",
       challenge_expired: "This sign-in has expired. Start again.",
       code_invalid: "That code is not valid. Check the app and try again.",
       code_replayed:
@@ -199,6 +201,8 @@ export const ADMIN_AUTH_COPY = {
       too_many_codes:
         "رموز خاطئة كثيرة. انتظر من 10 دقائق إلى ساعة وحاول مرة ثانية.",
       too_many_attempts: "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
+      totp_locked:
+        "رموز خاطئة كثيرة على هذا الحساب. استخدم رمز استرداد، أو انتظر حتى 24 ساعة.",
       challenge_expired: "انتهت صلاحية هذا الدخول. ابدأ من جديد.",
       code_invalid: "الرمز غير صحيح. تأكد من التطبيق وحاول مرة ثانية.",
       code_replayed: "هذا الرمز انستخدم للتو. انتظر لين يظهر التطبيق رمز جديد.",

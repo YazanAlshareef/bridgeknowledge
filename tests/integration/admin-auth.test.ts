@@ -35,7 +35,14 @@ import {
   AdminAuthService,
   resetAdminThrottle,
 } from "@/server/services/admin-auth.service";
-import { issueEnrolmentCode } from "@/server/services/admin-reset";
+import {
+  issueEnrolmentCode,
+  resetAdminTwoFactor,
+} from "@/server/services/admin-reset";
+import {
+  ADMIN_SECOND_STEP_LIMIT,
+  ADMIN_TOTP_ACCOUNT_CAP,
+} from "@/server/security/rate-limit";
 import {
   AuthService,
   resetSignInThrottle,
@@ -1239,6 +1246,27 @@ describe("first-administrator bootstrap", () => {
     );
   });
 
+  it("an admin:reset-2fa after the setup closes the token path: the enrolment code is needed instead", async () => {
+    const account = await normalAccount();
+    await admins.bootstrap(boot(account, TOKEN), {});
+    expect(await admins.bootstrapAvailable()).toBe(true);
+    const reset = await resetAdminTwoFactor(account.email);
+    expect(reset.status).toBe("reset");
+    expect(await admins.bootstrapAvailable()).toBe(false);
+    await expectAppError(
+      () => admins.bootstrap(boot(account, TOKEN), {}),
+      "not_found",
+    );
+    // The way in is the code the reset printed, and nothing else.
+    const viaLogin = await admins.signInPassword(creds(account), {});
+    expect(viaLogin.enrolCodeRequired).toBe(true);
+    await expectAppError(
+      () => admins.startEnrolment({ challengeToken: viaLogin.challengeToken }),
+      "unauthenticated",
+      "enrolment_code_invalid",
+    );
+  });
+
   it("rotating the admin key does not reopen a spent token", async () => {
     const first = await normalAccount();
     await admins.bootstrap(boot(first, TOKEN), {});
@@ -1519,62 +1547,208 @@ describe("a stranger cannot lock the real administrator out", () => {
     );
     expect(signedIn.userId).toBe(admin.userId);
   });
+});
 
-  it("seven addresses of wrong guesses cannot stop the owner's correct code", async () => {
-    const admin = await enrolledAdmin();
-    nextStep();
-    const wrong = "000000" === codeAt(admin.secret) ? "000001" : "000000";
-    for (let a = 0; a < 7; a++) {
-      const attacker = { clientIp: `203.0.113.${100 + a}` };
-      const challenge = await admins.signInPassword(creds(admin), attacker);
-      for (let j = 0; j < 5; j++) {
-        await admins
-          .verifySecondStep(
-            { challengeToken: challenge.challengeToken, code: wrong },
-            attacker,
-          )
-          .catch(() => undefined);
-      }
-    }
-    const own = { clientIp: "198.51.100.91" };
-    const challenge = await admins.signInPassword(creds(admin), own);
-    const signedIn = await admins.verifySecondStep(
-      { challengeToken: challenge.challengeToken, code: codeAt(admin.secret) },
-      own,
-    );
-    expect(signedIn.userId).toBe(admin.userId);
-  }, 60_000);
+type Challenge = Awaited<ReturnType<AdminAuthService["signInPassword"]>>;
 
-  it("even past the all-address ceiling the CORRECT code is let through; only wrong ones are turned away", async () => {
-    const admin = await enrolledAdmin();
-    nextStep();
-    // Pretend a flood of wrong codes already used up the whole hour's ceiling.
-    await db()
-      .insert(rateLimitBuckets)
-      .values({
-        key: `admin-auth:code:all:${admin.userId}`,
-        count: 100_000,
-        resetAt: new Date(Date.now() + 3600_000),
-      });
-    const own = { clientIp: "198.51.100.92" };
-    const wrongOne = await admins.signInPassword(creds(admin), own);
-    const wrong = "000000" === codeAt(admin.secret) ? "000001" : "000000";
+/** A six-digit code that is not valid at any step the service accepts. */
+const wrongFor = (secret: Buffer) => {
+  const valid = [-2, -1, 0, 1, 2].map((offset) => codeAt(secret, offset));
+  return ["000000", "000001", "000002", "000003"].find(
+    (candidate) => !valid.includes(candidate),
+  )!;
+};
+
+/** `n` wrong authenticator codes, five per address, so no address limit is hit. */
+async function guessFromManyAddresses(admin: Enrolled, n: number) {
+  const wrong = wrongFor(admin.secret);
+  let challenge: Challenge | undefined;
+  for (let i = 0; i < n; i++) {
+    const ctx = { clientIp: `198.18.${Math.floor(i / 5)}.7` };
+    if (i % 5 === 0) challenge = await admins.signInPassword(creds(admin), ctx);
     await expectAppError(
       () =>
         admins.verifySecondStep(
-          { challengeToken: wrongOne.challengeToken, code: wrong },
-          own,
+          { challengeToken: challenge!.challengeToken, code: wrong },
+          ctx,
         ),
+      "unauthenticated",
+      "code_invalid",
+    );
+  }
+}
+
+const capKey = (userId: string) => `admin-auth:totpcap:${userId}`;
+const capCount = async (userId: string) =>
+  (
+    await db()
+      .select()
+      .from(rateLimitBuckets)
+      .where(eq(rateLimitBuckets.key, capKey(userId)))
+  )[0]?.count ?? 0;
+
+describe("an account-wide cap on wrong authenticator codes", () => {
+  const CAP = ADMIN_TOTP_ACCOUNT_CAP.limit;
+
+  async function signInFresh(admin: Enrolled, code: string) {
+    const ctx = { clientIp: "192.0.2.200" };
+    const challenge = await admins.signInPassword(creds(admin), ctx);
+    return admins.verifySecondStep(
+      { challengeToken: challenge.challengeToken, code },
+      ctx,
+    );
+  }
+
+  it("trips after the cap, from whichever addresses the guesses came, and is audited", async () => {
+    const admin = await enrolledAdmin("cap-trip");
+    nextStep();
+    await guessFromManyAddresses(admin, CAP);
+    expect(await capCount(admin.userId)).toBe(CAP);
+    await expectAppError(
+      () => signInFresh(admin, wrongFor(admin.secret)),
       "rate_limited",
-      "too_many_codes",
+      "totp_locked",
     );
-    const rightOne = await admins.signInPassword(creds(admin), own);
-    const signedIn = await admins.verifySecondStep(
-      { challengeToken: rightOne.challengeToken, code: codeAt(admin.secret) },
-      own,
+    const throttled = (await auditFor(admin.userId)).filter(
+      (row) => row.eventType === "throttled",
     );
+    expect(throttled.length).toBeGreaterThanOrEqual(1);
+  }, 60_000);
+
+  it("refuses even the CORRECT authenticator code while it is tripped", async () => {
+    const admin = await enrolledAdmin("cap-right");
+    nextStep();
+    await guessFromManyAddresses(admin, CAP);
+    await expectAppError(
+      () => signInFresh(admin, codeAt(admin.secret)),
+      "rate_limited",
+      "totp_locked",
+    );
+    expect(await sessionCount(admin.userId)).toBe(0);
+  }, 60_000);
+
+  it("still lets a one-time recovery code in, so the owner is never locked out", async () => {
+    const admin = await enrolledAdmin("cap-recovery");
+    nextStep();
+    await guessFromManyAddresses(admin, CAP);
+    const signedIn = await signInFresh(admin, admin.recoveryCodes[0]!);
+    expect(signedIn.userId).toBe(admin.userId);
+    expect(await sessionCount(admin.userId)).toBe(1);
+    // The recovery code was spent; the TOTP path is still shut.
+    await expectAppError(
+      () => signInFresh(admin, codeAt(admin.secret)),
+      "rate_limited",
+      "totp_locked",
+    );
+  }, 60_000);
+
+  it("ends with its window", async () => {
+    const admin = await enrolledAdmin("cap-window");
+    nextStep();
+    await guessFromManyAddresses(admin, CAP);
+    await expectAppError(
+      () => signInFresh(admin, codeAt(admin.secret)),
+      "rate_limited",
+      "totp_locked",
+    );
+    await db()
+      .update(rateLimitBuckets)
+      .set({ resetAt: new Date(Date.now() - 1000) })
+      .where(eq(rateLimitBuckets.key, capKey(admin.userId)));
+    const signedIn = await signInFresh(admin, codeAt(admin.secret));
+    expect(signedIn.userId).toBe(admin.userId);
+  }, 60_000);
+
+  it("cannot be tripped by someone without the password", async () => {
+    const admin = await enrolledAdmin("cap-stranger");
+    nextStep();
+    // Wrong passwords never reach the code step; a made-up challenge token is
+    // refused before any code is looked at. Neither touches the cap.
+    for (let i = 0; i < 12; i++) {
+      const ctx = { clientIp: `198.19.${i}.9` };
+      await admins
+        .signInPassword({ email: admin.email, password: "nope nope nope" }, ctx)
+        .catch(() => undefined);
+      await admins
+        .verifySecondStep(
+          {
+            challengeToken: randomBytes(32).toString("base64url"),
+            code: wrongFor(admin.secret),
+          },
+          ctx,
+        )
+        .catch(() => undefined);
+    }
+    expect(await capCount(admin.userId)).toBe(0);
+    const signedIn = await signInFresh(admin, codeAt(admin.secret));
     expect(signedIn.userId).toBe(admin.userId);
   });
+
+  it("is not spent by a right code or a replayed one, only by wrong ones", async () => {
+    const admin = await enrolledAdmin("cap-spend");
+    nextStep();
+    const code = codeAt(admin.secret);
+    const wrong = wrongFor(admin.secret);
+    const ctx = { clientIp: "192.0.2.201" };
+    const first = await admins.signInPassword(creds(admin), ctx);
+    await expectAppError(
+      () =>
+        admins.verifySecondStep(
+          { challengeToken: first.challengeToken, code: wrong },
+          ctx,
+        ),
+      "unauthenticated",
+      "code_invalid",
+    );
+    expect(await capCount(admin.userId)).toBe(1);
+    await admins.verifySecondStep(
+      { challengeToken: first.challengeToken, code },
+      ctx,
+    );
+    expect(await capCount(admin.userId)).toBe(1);
+    const again = await admins.signInPassword(creds(admin), ctx);
+    await expectAppError(
+      () =>
+        admins.verifySecondStep(
+          { challengeToken: again.challengeToken, code },
+          ctx,
+        ),
+      "unauthenticated",
+      "code_replayed",
+    );
+    expect(await capCount(admin.userId)).toBe(1);
+  });
+
+  it("a parallel burst from one address is bounded: only five wrong codes are ever evaluated", async () => {
+    const admin = await enrolledAdmin("cap-burst");
+    nextStep();
+    const ctx = { clientIp: "203.0.113.140" };
+    const challenges: Challenge[] = [];
+    for (let i = 0; i < 20; i++) {
+      challenges.push(await admins.signInPassword(creds(admin), ctx));
+    }
+    const wrong = wrongFor(admin.secret);
+    const results = await Promise.allSettled(
+      challenges.flatMap((challenge) =>
+        Array.from({ length: 5 }, () =>
+          admins.verifySecondStep(
+            { challengeToken: challenge.challengeToken, code: wrong },
+            ctx,
+          ),
+        ),
+      ),
+    );
+    const evaluated = results.filter(
+      (result) =>
+        result.status === "rejected" &&
+        (result.reason as AppError).details &&
+        (result.reason as { details: { reason?: string } }).details.reason ===
+          "code_invalid",
+    ).length;
+    expect(results).toHaveLength(100);
+    expect(evaluated).toBeLessThanOrEqual(ADMIN_SECOND_STEP_LIMIT.limit);
+    expect(evaluated).toBeGreaterThan(0);
+  }, 60_000);
 });
 
 describe("first-time setup needs the one-time enrolment code", () => {
@@ -1607,6 +1781,25 @@ describe("first-time setup needs the one-time enrolment code", () => {
         .from(adminCredentials)
         .where(eq(adminCredentials.userId, admin.userId)),
     ).toHaveLength(0);
+  });
+
+  it("the enrolment code's 24 hours are read from the service's clock", async () => {
+    const { admin, challenge } = await fresh();
+    const code = await issueEnrolmentCode(admin.userId);
+    await db()
+      .update(adminEnrolmentCodes)
+      .set({ expiresAt: new Date(Date.now() + 60_000) })
+      .where(eq(adminEnrolmentCodes.userId, admin.userId));
+    clock.skew += 2 * 60_000;
+    await expectAppError(
+      () =>
+        admins.startEnrolment({
+          challengeToken: challenge.challengeToken,
+          enrolmentCode: code,
+        }),
+      "unauthenticated",
+      "enrolment_code_invalid",
+    );
   });
 
   it("a wrong code is refused and audited, and counts against the challenge", async () => {

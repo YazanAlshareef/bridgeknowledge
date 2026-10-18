@@ -96,10 +96,11 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
    15 minutes, 20 per address per hour, and an email-wide ceiling of 30 an hour that
    never refuses the right password (so a stranger rotating addresses cannot lock the
    owner out); second step: 5 wrong codes per account _and address_ per 10 minutes, a
-   300 an hour all-address ceiling that turns away only WRONG codes (checked after
-   the code is looked at, so a password-holder cannot lock the owner out of the code
-   step), and 5 per challenge (so someone who only knows the password cannot burn the
-   owner's allowance from another address). A right password is also bounded (20 an
+   **an account-wide cap of 20 wrong authenticator codes a day across all
+   addresses** (see below), and 5 per challenge (so someone who only knows the
+   password cannot burn the owner's allowance from another address). Both the
+   per-address limit and the cap are reserved atomically BEFORE the code is looked at
+   and given back for a right code, so a parallel burst cannot exceed them. A right password is also bounded (20 an
    hour per account and address) and expired challenges are swept on each login. A throttled
    administrator leaves one audit row per 15 minutes. A missing
    account, a wrong password and a non-administrator's correct password are one
@@ -170,10 +171,25 @@ password becomes control of the platform, using only what the project already ha
 - The enrolment code printed by `admin:promote` / `admin:reset-2fa` is a secret for
   24 hours: whoever has it AND the password can enrol an authenticator. Pass it on
   carefully (not in chat history that outlives the day).
-- A guesser who spreads wrong codes over many addresses reaches the 300 an hour
-  ceiling and is then refused, but the owner's RIGHT code is still accepted: the
-  ceiling never stands in front of a correct code. Per-address limits alone would let
-  a distributed guesser go on guessing, which is why the ceiling exists.
+- **The account-wide cap is a real block, and a deliberate lock-out trade.** (An
+  earlier 300 an hour "ceiling" only changed the error message and is gone.) After 20
+  wrong authenticator codes in a day, from any addresses, the authenticator path
+  refuses the account, even a correct code, until the fixed 24-hour window (counted
+  from the first wrong code) ends. A one-time recovery code still signs in, and
+  `pnpm admin:reset-2fa` is the last resort, so the owner is never locked out, but a
+  holder of the password can make the owner spend a recovery code a day. Recovery
+  codes do not use the cap; a stranger without the password cannot spend it, because
+  the code step needs a live challenge. The first refusal is audited as a `throttled`
+  row (a new event type would need a migration). Why 20: a sustained guesser at the
+  cap gets about 7,300 guesses a year against three valid codes in a million, roughly
+  2% a year; the window is fixed, so a burst at a boundary can use up to twice that.
+  A successful recovery-code sign-in does not reset the cap.
+- **Interrupted first setup and `admin:reset-2fa`:** once an enrolment code has been
+  issued for the account after the bootstrap, the token path no longer resumes it;
+  the enrolment code (rate-limited, audited) is the only way in.
+- **Timing:** an unknown or non-admin address does a comparable one-row write where an
+  administrator gets the `password_failed` audit insert. That reduces the difference
+  in response time; it is not proven to be zero.
 - An administrator's session is cookie-only and lasts at most 8 hours or 30 idle
   minutes. The old `/api/v1/auth/token` route for an administrator is gone.
 - The audit fingerprint uses the security log's key: **with `SECURITY_LOG_KEY` unset
