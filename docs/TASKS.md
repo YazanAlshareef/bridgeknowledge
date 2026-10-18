@@ -34,6 +34,35 @@ Wave A (backend) is built on `claude/agent-org-control-plane`. Left, in order:
       `agents-copy.ts` (e.g. "مسودة رسالة (لم تُرسل)").
 - [ ] **Test migrations 0009 to 0022 on a Neon branch** before any merge to main.
 
+## Org layer — known limits (review of 626d9b8)
+
+Found by the independent authorisation review and left as they are. The five
+holes it confirmed are fixed (D-0051, "Review fixes").
+
+- [ ] **ENGINEERING_PROHIBITED is dead code; nothing is seeded.** No executive or
+      department leads exist, and the eight existing agents are unplaced, so the
+      chart is empty until Wave C.
+- [ ] **Org-shape invariants are checked only on the row being updated.**
+      Executive and lead uniqueness (one CEO, one lead per department) is not
+      enforced, and changing a parent's tier or department does not re-check its
+      children.
+- [ ] **A lost race can leave an orphan pending approval** (an approval opened for
+      a contact that then moved on), and the approvals screen can show a stale
+      "approved" for a contact that was withdrawn.
+- [ ] **A concurrent grandchild insert during a cancel cascade** can be missed by
+      the recursive cancel. Cosmetic: the trigger refuses subtasks under a
+      finished task, and the new contact withdrawal runs for the tasks it saw.
+- [ ] **Not redacted: a code change's `url` and `branch`, and a send's `provider`
+      and `providerMessageId`.** The redactor would mask a real 40-character
+      commit sha in a URL and parts of provider message ids, which could collide
+      on the unique index. They are supplied by the trusted runtime, not by a
+      model. Revisit with an allow-list (https GitHub URL pattern) instead.
+- [ ] **A draft can still be written on a finished task** (`draftContact` does not
+      check the task state). It can never be sent: `recordSend` refuses it.
+- [ ] **Agent state is read, not locked,** at send time: a pause that commits
+      between the re-read and the commit of a send is not seen. `consume` has the
+      same window.
+
 ## Needs the human developer
 
 Only a person can do these, and several block launch.

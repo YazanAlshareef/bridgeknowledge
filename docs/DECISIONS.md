@@ -278,6 +278,48 @@ that forgets a rule cannot record a send that did not happen.
 - The department mapping (Admissions, Pricing, R&D) is a proposal for the owner.
 - Arabic strings for the new screens join the native-read list.
 
+### Review fixes (authorisation review of 626d9b8)
+
+An independent review of the services found five holes; each is closed and tested
+(`tests/integration/agent-org-authz.test.ts`). **Nothing calls the runtime methods
+yet** (no worker reports into them), so 1 to 4 are invariants for the runtime to
+come, not live exposure.
+
+1. **A finished task sends nothing.** `recordSend` locks the task (shared) before
+   the contact and refuses a terminal one. A task that is cancelled (subtasks
+   included) or failed withdraws its drafted, awaiting and approved contacts and
+   their approvals through `withdrawContact`, the same code `cancelContact` uses.
+2. **"Prohibited wins" and the kill switch hold at send time.** `recordSend`
+   re-reads the agent inside its transaction and requires `contact.send`
+   (permitted and not prohibited) and a running agent, so removing or prohibiting
+   the tool, or pausing the agent, after approval blocks the send and leaves the
+   approval unspent.
+3. **A paused or disabled agent writes no new records.** Chosen rule: it is
+   refused `recordDecision`, `draftContact`, `requestContactApproval`,
+   `reportCodeChange` and any task move other than failing or cancelling (so
+   `running`, `waiting_approval` and `done` are refused). It **can** still move a
+   task to `failed` or `cancelled`, withdraw its own draft, and report
+   `recordSendFailure`: work must be stoppable and a failure reportable. This
+   changes the earlier behaviour in which a paused agent could finish a task as
+   `done`. Not-yet-built agents are let through, as `consume` already does.
+4. **A subtask goes under a task the creator owns, made or oversees**: the
+   parent's assignee, the parent's creator, or an ancestor (by `parent_agent_id`)
+   of the assignee. The executive and administrators are exempt.
+5. **Placements are serialised.** `place()` and the `ai_agents_parent_placement`
+   trigger take one advisory lock (`hashtext('bridgeknowledge:agent-hierarchy')`),
+   so two concurrent moves (A under B, B under A) cannot both pass. The trigger
+   was edited in migration 0023, which had never been applied anywhere shared.
+6. **Contacts and approvals (hardening).** The contacts guard requires the named
+   approval to be a `contact.send` approval, and a partial unique index on
+   `approval_id` (hand-written beside the triggers, not in the Drizzle schema)
+   stops one approval authorising two contacts.
+
+Not done on purpose: redacting a code change's `url`/`branch` or a send's
+`provider`/`providerMessageId`. The redactor masks a 40-character commit sha, so
+it would corrupt a real commit URL, and it masks parts of provider message ids
+(for example `<id@mg.example.com>`), which can make two different ids collide on
+the unique index. See `docs/TASKS.md`, "Org layer — known limits".
+
 ---
 
 ## D-0050 — Marketing: drafts a person approves and posts, never published by the platform
