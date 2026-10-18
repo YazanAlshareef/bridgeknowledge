@@ -407,7 +407,7 @@ describe("a contact is sent only with the evidence", () => {
     await db().execute(
       sql`insert into ai_agent_approvals
             (id, agent_id, execution_id, action_key, description, expires_at)
-          values (${id}, ${salesTask.id}, ${execution}, 'message.send_customer',
+          values (${id}, ${salesTask.id}, ${execution}, 'contact.send',
                   'x', now() + interval '1 hour')`,
     );
     if (status === "approved" || status === "consumed") {

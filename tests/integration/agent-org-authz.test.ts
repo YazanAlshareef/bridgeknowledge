@@ -499,3 +499,41 @@ describe("5. two placements cannot build a loop", () => {
     expect(rowB.parentAgentId).toBe(salesLead.id);
   });
 });
+
+describe("8. a contact's approval is a contact.send approval, used once", () => {
+  it("refuses a contact tied to an approval for another action, or to one approval twice", async () => {
+    const worker = await makeWorker({
+      permittedTools: [...TOOLS, "content.publish"],
+    });
+    const task = await adminTask(worker);
+    const first = await contactAt(worker, task.id, "awaiting_approval");
+    const second = await draft(worker, task.id);
+    // Another contact cannot borrow the same approval.
+    await expectDbRefusal(
+      () =>
+        db().execute(
+          sql`update ai_agent_contacts set status = 'awaiting_approval',
+              approval_id = ${first.approvalId} where id = ${second.id}`,
+        ),
+      "ai_agent_contacts_approval_uidx",
+    );
+    // An approval for a different action does not authorise a send.
+    const executionId = await execution(worker);
+    const { approvalId } = await executions.requestApproval(
+      runtime,
+      executionId,
+      {
+        actionKey: "content.publish",
+        description: "Publish a page.",
+      },
+    );
+    await expectDbRefusal(
+      () =>
+        db().execute(
+          sql`update ai_agent_contacts set status = 'awaiting_approval',
+              approval_id = ${approvalId} where id = ${second.id}`,
+        ),
+      "ai_agent_contacts_approval_action",
+    );
+  });
+});

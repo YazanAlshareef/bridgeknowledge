@@ -306,7 +306,18 @@ CREATE FUNCTION "ai_agent_contacts_guard"() RETURNS trigger AS $$
 DECLARE
   approval_status "ai_approval_status";
   approval_agent uuid;
+  approval_action text;
 BEGIN
+  -- Whatever approval a contact names must be an approval to SEND a contact.
+  IF NEW."approval_id" IS NOT NULL
+     AND (TG_OP = 'INSERT' OR NEW."approval_id" IS DISTINCT FROM OLD."approval_id") THEN
+    SELECT "action_key" INTO approval_action
+      FROM "ai_agent_approvals" WHERE "id" = NEW."approval_id";
+    IF approval_action IS DISTINCT FROM 'contact.send' THEN
+      RAISE EXCEPTION 'a contact can only rest on a contact.send approval'
+        USING ERRCODE = 'check_violation', CONSTRAINT = 'ai_agent_contacts_approval_action';
+    END IF;
+  END IF;
   IF TG_OP = 'INSERT' THEN
     IF NEW."status" <> 'drafted' THEN
       RAISE EXCEPTION 'a contact starts as a draft'
@@ -349,6 +360,9 @@ $$ LANGUAGE plpgsql;--> statement-breakpoint
 CREATE TRIGGER "ai_agent_contacts_guard"
   BEFORE INSERT OR UPDATE ON "ai_agent_contacts"
   FOR EACH ROW EXECUTE FUNCTION "ai_agent_contacts_guard"();--> statement-breakpoint
+-- One approval authorises one message. (Not in the Drizzle schema, like the
+-- triggers above: drizzle-kit reads the schema, and this is a hand-written rule.)
+CREATE UNIQUE INDEX "ai_agent_contacts_approval_uidx" ON "ai_agent_contacts" USING btree ("approval_id") WHERE "approval_id" IS NOT NULL;--> statement-breakpoint
 
 -- A code change keeps its identity; verification only goes forward.
 CREATE FUNCTION "ai_agent_code_changes_guard"() RETURNS trigger AS $$
