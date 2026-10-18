@@ -322,10 +322,16 @@ come, not live exposure.
    `approval_id` (hand-written beside the triggers, not in the Drizzle schema)
    stops one approval authorising two contacts.
 
-**For the worker to come:** `recordSend` records a send AFTER the provider
-delivered it, and spends the approval in the same step. A worker must therefore
-`consume` the approval BEFORE it calls the provider, never after, or a message can
-be delivered on an approval that was withdrawn in between.
+**For the worker to come (open design point, found in the second review):**
+`recordSend` records a send AFTER the provider delivered it, and spends the
+approval in that same step (it calls `consume` itself). So a worker that consumed
+the approval first, as the first round of fixes advised, would make `recordSend`
+fail (`forbidden`) and leave the contact `approved` with a consumed approval. Do
+not follow that advice. Before the worker is built, one of two things has to
+change: `recordSend` must accept an approval already consumed for that contact
+and execution, or the worker must claim the send in a step that does not spend the
+approval. Until then, a cancel that lands between delivery and `recordSend` shows
+the contact `cancelled` although the message went out.
 
 Not done on purpose: redacting a code change's `url`/`branch` or a send's
 `provider`/`providerMessageId`. The redactor masks a 40-character commit sha, so

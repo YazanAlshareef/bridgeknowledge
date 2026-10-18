@@ -36,6 +36,19 @@ Wave A (backend) is built on `claude/agent-org-control-plane`. Left, in order:
 
 ## Org layer — known limits (review of 626d9b8)
 
+Second review of a3abcfc (nothing calls these methods yet, so none is reachable):
+
+- A task that ends `failed` or `done` does not withdraw contacts of its still-open
+  descendants: an approved contact under a failed parent stays `approved` with a live
+  approval, it can never be sent, and `requestContactApproval` and `draftContact` do
+  not check ancestors, so a person can be asked to approve a message that cannot go.
+- `recordSendFailure` locks contact then approval, while approval decide/cancel locks
+  approval then contact: a rare deadlock is possible. Postgres aborts one transaction
+  (40P01, fails closed), but the caller sees a 500 instead of a mapped `conflict`.
+- `requestContactApproval` creates the approval before updating the contact; if the
+  contact was withdrawn in between, a pending approval is left in the admin queue.
+- The worker/`recordSend` ordering is an open design point (see D-0051).
+
 Found by the independent authorisation review and left as they are. The five
 holes it confirmed are fixed (D-0051, "Review fixes").
 
