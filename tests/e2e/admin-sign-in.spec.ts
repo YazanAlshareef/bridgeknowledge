@@ -439,3 +439,51 @@ test("a locked password step says how long to wait", async ({ browser }) => {
   await expect(page.getByLabel("Password")).toBeFocused();
   await page.context().close();
 });
+
+test("the password never carries over into the code field, nor the code into the password field", async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  const page = await newPage(browser, VIEWPORTS[2]);
+  const call = caller(page);
+  const email = `e2e-admincarry-${stamp()}@example.test`;
+  await call("POST", "/api/v1/auth/register", {
+    email,
+    password: PASSWORD,
+    role: "student",
+    firstName: "Carry",
+    lastName: "Over",
+    acceptTerms: true,
+  });
+  await call("POST", "/api/v1/auth/logout");
+  // An administrator who already has an authenticator, so the next step is the code.
+  const { recoveryCodes } = await promoteAndSignInAsAdmin(
+    call,
+    email,
+    PASSWORD,
+  );
+  await call("POST", "/api/v1/auth/logout");
+
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  const code = page.getByLabel("Authenticator code or recovery code");
+  await expect(code).toBeVisible();
+  // Not pre-filled with the password, in clear text or at all.
+  await expect(code).toHaveValue("");
+  expect(await code.getAttribute("value")).not.toBe(PASSWORD);
+  expect(await page.locator("#admin-code").inputValue()).not.toContain(
+    PASSWORD,
+  );
+
+  // Typed into the code field, then "Start again": the password field is empty
+  // (and the code does not sit in it), but the email is kept.
+  await code.fill(recoveryCodes[0]!);
+  await page.getByRole("button", { name: "Start again" }).click();
+  await expect(page.getByLabel("Password")).toHaveValue("");
+  await expect(page.getByLabel("Email")).toHaveValue(email);
+  await expect(page.getByLabel("Password")).toHaveAttribute("type", "password");
+  await page.context().close();
+});

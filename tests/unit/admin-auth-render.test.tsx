@@ -186,3 +186,17 @@ describe("administrator copy", () => {
     }
   });
 });
+
+describe("step forms keep their own fields", () => {
+  it("every <form> in the administrator screens has a key (otherwise React reuses a previous step's form and carries its typed values over)", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const dir = join(process.cwd(), "src", "components", "admin", "auth");
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".tsx"))) {
+      const source = readFileSync(join(dir, file), "utf8");
+      for (const match of source.matchAll(/<form\b([^>]*)>/g)) {
+        expect(match[1], `${file}: a <form> without a key`).toMatch(/\bkey=/);
+      }
+    }
+  });
+});

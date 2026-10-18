@@ -99,7 +99,12 @@ export function AdminBootstrapForm({ locale }: { locale: Locale }) {
           onExpired={() => router.push("/admin/login")}
         />
       ) : (
-        <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <form
+          key="bootstrap"
+          onSubmit={onSubmit}
+          noValidate
+          className="space-y-5"
+        >
           <Input
             id="admin-bootstrap-email"
             name="email"

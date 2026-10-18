@@ -45,6 +45,8 @@ export function AdminSignIn({
   const copy = ADMIN_AUTH_COPY[locale];
   const router = useRouter();
   const [step, setStep] = useState<Step>({ name: "password" });
+  // Kept across "Start again" so the person does not retype it. Never the password.
+  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<string | null>(null);
   const [focusTick, setFocusTick] = useState(0);
@@ -92,10 +94,10 @@ export function AdminSignIn({
     event.preventDefault();
     if (pending) return;
     const form = new FormData(event.currentTarget);
-    const email = String(form.get("email") ?? "").trim();
+    const typedEmail = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
     const problems: Record<string, string> = {};
-    if (email === "") problems.email = copy.emailRequired;
+    if (typedEmail === "") problems.email = copy.emailRequired;
     if (password === "") problems.password = copy.passwordRequired;
     setFieldErrors(problems);
     setError(null);
@@ -107,9 +109,10 @@ export function AdminSignIn({
       return;
     }
 
+    setEmail(typedEmail);
     setPending(true);
     const result = await postJson<Challenge>("/api/v1/admin-auth/login", {
-      email,
+      email: typedEmail,
       password,
     });
     setPending(false);
@@ -181,7 +184,14 @@ export function AdminSignIn({
 
   if (step.name === "code") {
     return (
-      <form onSubmit={onCode} noValidate className="space-y-5">
+      <form
+        // A key per step: without it React reuses the previous step's form and
+        // its uncontrolled fields, and the password shows up in the code box.
+        key="code"
+        onSubmit={onCode}
+        noValidate
+        className="space-y-5"
+      >
         <h2 className="text-h3 text-ink font-semibold">{copy.codeTitle}</h2>
         <p className="text-ink-muted text-base leading-relaxed">
           {copy.codeLead}
@@ -211,7 +221,7 @@ export function AdminSignIn({
   }
 
   return (
-    <form onSubmit={onPassword} noValidate className="space-y-5">
+    <form key="password" onSubmit={onPassword} noValidate className="space-y-5">
       {noticeBox}
       <Input
         id="admin-email"
@@ -223,6 +233,7 @@ export function AdminSignIn({
         autoCapitalize="none"
         spellCheck={false}
         dir="ltr"
+        defaultValue={email}
         error={fieldErrors.email}
       />
       <Input

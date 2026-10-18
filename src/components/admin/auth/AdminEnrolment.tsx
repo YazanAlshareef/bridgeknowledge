@@ -241,7 +241,12 @@ export function AdminEnrolment({
 
   if (needsCode && !started) {
     return (
-      <form onSubmit={onEnrolmentCode} noValidate className="space-y-5">
+      <form
+        key="enrolment-code"
+        onSubmit={onEnrolmentCode}
+        noValidate
+        className="space-y-5"
+      >
         <h2
           ref={headingRef}
           tabIndex={-1}
@@ -276,7 +281,7 @@ export function AdminEnrolment({
   const groups = started ? (started.secret.match(/.{1,4}/g) ?? []) : [];
 
   return (
-    <form onSubmit={onConfirm} noValidate className="space-y-5">
+    <form key="confirm" onSubmit={onConfirm} noValidate className="space-y-5">
       <h2
         ref={headingRef}
         tabIndex={-1}
