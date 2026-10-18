@@ -169,6 +169,27 @@ export function assignmentProblem(
     : "A task agent gives work only to itself or its own sub-agents.";
 }
 
+/**
+ * Whether an agent may hang a subtask under a parent task: it must be the
+ * parent's assignee, the parent's creator, or above the assignee in the chart.
+ * The executive is exempt. (An administrator is not an agent, so never asks.)
+ */
+export function subtaskProblem(
+  creator: { id: string; tier: AgentTier },
+  parent: {
+    assigneeId: string;
+    createdByAgentId: string | null;
+    assigneeAncestorIds: readonly string[];
+  },
+): string | null {
+  if (creator.tier === "executive") return null;
+  return creator.id === parent.assigneeId ||
+    creator.id === parent.createdByAgentId ||
+    parent.assigneeAncestorIds.includes(creator.id)
+    ? null
+    : "A subtask goes under a task the agent owns, made, or oversees.";
+}
+
 /** An agent may use a tool unless it is prohibited; prohibited always wins. */
 export function toolAllowed(
   agent: {

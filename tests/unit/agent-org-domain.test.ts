@@ -17,6 +17,7 @@ import {
   isTerminalTask,
   parsePlan,
   placementProblem,
+  subtaskProblem,
   toolAllowed,
   toolListClashes,
   wouldCreateCycle,
@@ -193,6 +194,45 @@ describe("who may give work to whom", () => {
     expect(assignmentProblem(worker, target("peer", "sales", ["s"]))).toMatch(
       /sub-agents/,
     );
+  });
+});
+
+describe("who may hang a subtask under a task", () => {
+  const parent = (
+    assigneeId: string,
+    createdByAgentId: string | null,
+    assigneeAncestorIds: string[] = [],
+  ) => ({ assigneeId, createdByAgentId, assigneeAncestorIds });
+  const agent = (id: string, tier: "executive" | "lead" | "task" = "task") => ({
+    id,
+    tier,
+  });
+
+  it("lets the assignee, the creator and anyone above the assignee", () => {
+    expect(subtaskProblem(agent("w"), parent("w", null))).toBeNull();
+    expect(subtaskProblem(agent("m"), parent("w", "m"))).toBeNull();
+    expect(
+      subtaskProblem(agent("s", "lead"), parent("w", null, ["s", "c"])),
+    ).toBeNull();
+  });
+
+  it("lets the executive in whatever the chart says", () => {
+    expect(
+      subtaskProblem(agent("c", "executive"), parent("w", null)),
+    ).toBeNull();
+  });
+
+  it("refuses everyone else, a lead of another department included", () => {
+    expect(
+      subtaskProblem(agent("m", "lead"), parent("w", null, ["s"])),
+    ).toMatch(/owns, made, or oversees/);
+    expect(
+      subtaskProblem(agent("peer"), parent("w", null, ["s"])),
+    ).not.toBeNull();
+    // Below the assignee is not above it.
+    expect(
+      subtaskProblem(agent("sub"), parent("w", null, ["s"])),
+    ).not.toBeNull();
   });
 });
 

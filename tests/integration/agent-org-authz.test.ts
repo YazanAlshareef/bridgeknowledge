@@ -396,3 +396,43 @@ describe("3. a paused or disabled agent writes no new records", () => {
     });
   }
 });
+
+describe("4. a subtask goes under a task the creator is part of", () => {
+  const sub = (creator: TestAgent, assignee: TestAgent, parentTaskId: string) =>
+    tasks.create(runtime, {
+      title: "A subtask",
+      assigneeKey: assignee.key,
+      createdByAgentKey: creator.key,
+      parentTaskId,
+    });
+
+  it("refuses a lead hanging a subtask under another department's task", async () => {
+    const root = await adminTask(salesTask);
+    await expectAppError(() => sub(mktLead, mktTask, root.id), "forbidden");
+    await expectAppError(() => sub(mktTask, mktTask, root.id), "forbidden");
+    // Same department, but a sibling that is neither its owner nor above it.
+    const sibling = await makeWorker();
+    await expectAppError(() => sub(sibling, sibling, root.id), "forbidden");
+  });
+
+  it("allows the assignee, its ancestors, the executive and an administrator", async () => {
+    const root = await adminTask(salesTask);
+    await sub(salesTask, salesTask, root.id);
+    await sub(salesTask, salesSub, root.id);
+    await sub(salesLead, salesTask, root.id);
+    await sub(exec, mktTask, root.id);
+    await adminTask(mktTask, { parentTaskId: root.id });
+  });
+
+  it("allows the agent that created the parent, even after it was reassigned", async () => {
+    const parent = await tasks.create(runtime, {
+      title: "Delegated",
+      assigneeKey: salesSub.key,
+      createdByAgentKey: salesTask.key,
+    });
+    await tasks.reassign(admin.actor, parent.id, { assigneeKey: mktTask.key });
+    // salesTask made the parent; it is not mktTask nor above it.
+    await sub(salesTask, salesTask, parent.id);
+    await expectAppError(() => sub(salesSub, salesSub, parent.id), "forbidden");
+  });
+});

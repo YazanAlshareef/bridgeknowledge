@@ -22,6 +22,7 @@ import {
   TASK_STATUSES,
   assignmentProblem,
   canTransitionTask,
+  subtaskProblem,
   doneBlockedBy,
   isTerminalTask,
   parsePlan,
@@ -231,11 +232,29 @@ export class AgentTaskService {
       }
       if (input.parentTaskId) {
         const [parent] = await tx
-          .select({ status: aiAgentTasks.status, depth: aiAgentTasks.depth })
+          .select({
+            status: aiAgentTasks.status,
+            depth: aiAgentTasks.depth,
+            assigneeId: aiAgentTasks.assigneeAgentId,
+            createdByAgentId: aiAgentTasks.createdByAgentId,
+          })
           .from(aiAgentTasks)
           .where(eq(aiAgentTasks.id, input.parentTaskId))
           .for("share");
         if (!parent) throw notFound("Parent task not found.");
+        // An agent hangs work only under a task it owns, made or oversees.
+        if (creator) {
+          const owner = await findAgentById(tx, parent.assigneeId);
+          const problem = subtaskProblem(
+            { id: creator.id, tier: creator.tier },
+            {
+              assigneeId: parent.assigneeId,
+              createdByAgentId: parent.createdByAgentId,
+              assigneeAncestorIds: await ancestorsOf(tx, owner.parentAgentId),
+            },
+          );
+          if (problem) throw forbidden(problem);
+        }
         if (isTerminalTask(parent.status)) {
           throw conflict("A finished task cannot get a subtask.");
         }
