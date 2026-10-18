@@ -563,9 +563,14 @@ export class AdminAuthService {
     let spend: ((tx: Tx) => Promise<boolean>) | null = null;
     let recovery = false;
     if (credential?.enrolledAt) {
+      // Read the secret first whatever kind of code this is, so a changed key
+      // is the same neutral "unavailable" for a recovery code as for a TOTP code
+      // (a recovery code never touches the secret, and would otherwise just
+      // look wrong).
+      const secret = this.decrypt(credential.totpSecretEnc, key, user.id);
       if (normaliseTotpCode(code) !== null) {
         const checked = checkTotp(
-          this.decrypt(credential.totpSecretEnc, key, user.id),
+          secret,
           code,
           this.clock(),
           credential.lastTotpStep,

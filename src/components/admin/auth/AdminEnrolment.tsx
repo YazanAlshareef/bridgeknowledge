@@ -34,6 +34,8 @@ export function AdminEnrolment({
   focusHeading = false,
   onDone,
   onExpired,
+  onAlreadyEnrolled,
+  onRecoveryShown,
 }: {
   challengeToken: string;
   locale: Locale;
@@ -44,6 +46,10 @@ export function AdminEnrolment({
   onDone: () => void;
   /** The challenge is gone (expired or used up): start again from the password. */
   onExpired: () => void;
+  /** This account already has an authenticator: there is nothing to set up. */
+  onAlreadyEnrolled: () => void;
+  /** The recovery codes are on screen (so a caller can clear stale status text). */
+  onRecoveryShown?: () => void;
 }) {
   const copy = ADMIN_AUTH_COPY[locale];
   const [started, setStarted] = useState<Started | null>(null);
@@ -84,6 +90,7 @@ export function AdminEnrolment({
     }).then((result) => {
       if (result.ok) return setStarted(result.data);
       if (result.reason === "challenge_expired") return onExpired();
+      if (result.reason === "already_enrolled") return onAlreadyEnrolled();
       fail(messageFor(copy.errors, fallback, result), "admin-enrol-code");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,7 +101,11 @@ export function AdminEnrolment({
   }, [focusHeading]);
 
   useEffect(() => {
-    if (recovery) headingRef.current?.focus();
+    if (recovery) {
+      headingRef.current?.focus();
+      onRecoveryShown?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recovery]);
 
   // The enrolment-code form has just given way to the key: the button that had
@@ -127,6 +138,7 @@ export function AdminEnrolment({
       return;
     }
     if (result.reason === "challenge_expired") return onExpired();
+    if (result.reason === "already_enrolled") return onAlreadyEnrolled();
     fail(messageFor(copy.errors, fallback, result), "admin-enrolment-code");
   }
 
@@ -206,9 +218,11 @@ export function AdminEnrolment({
         <p
           role="status"
           className={
-            copyState === "failed"
-              ? "text-danger min-h-5 text-sm print:hidden"
-              : "text-ink-muted min-h-5 text-sm print:hidden"
+            copyState === "idle"
+              ? "sr-only"
+              : copyState === "failed"
+                ? "text-danger text-sm print:hidden"
+                : "text-ink-muted text-sm print:hidden"
           }
         >
           {copyState === "copied"

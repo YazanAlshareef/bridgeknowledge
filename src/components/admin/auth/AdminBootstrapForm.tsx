@@ -25,6 +25,9 @@ export function AdminBootstrapForm({ locale }: { locale: Locale }) {
   const copy = ADMIN_AUTH_COPY[locale];
   const router = useRouter();
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
+  // The "now an administrator" line is for the moment of the swap; once the
+  // recovery codes are showing it is stale.
+  const [recoveryShown, setRecoveryShown] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<string | null>(null);
   const [focusTick, setFocusTick] = useState(0);
@@ -82,12 +85,12 @@ export function AdminBootstrapForm({ locale }: { locale: Locale }) {
       <p
         role="status"
         className={
-          challengeToken
-            ? "border-line bg-surface-sunken text-ink rounded-control border px-3 py-2.5 text-sm"
+          challengeToken && !recoveryShown
+            ? "border-line bg-surface-sunken text-ink rounded-control border px-3 py-2.5 text-sm print:hidden"
             : "sr-only"
         }
       >
-        {challengeToken ? copy.bootstrapNext : ""}
+        {challengeToken && !recoveryShown ? copy.bootstrapNext : ""}
       </p>
       {challengeToken ? (
         <AdminEnrolment
@@ -97,6 +100,8 @@ export function AdminBootstrapForm({ locale }: { locale: Locale }) {
           focusHeading
           onDone={() => router.push("/admin/login?setup=1")}
           onExpired={() => router.push("/admin/login")}
+          onAlreadyEnrolled={() => router.push("/admin/login?setup=1")}
+          onRecoveryShown={() => setRecoveryShown(true)}
         />
       ) : (
         <form

@@ -1819,6 +1819,25 @@ describe("the failure messages say the right thing", () => {
     expect(locked.message).toMatch(/15 minutes to an hour/);
   });
 
+  it("with a changed key a RECOVERY code gets the same neutral 503, not 'not valid'", async () => {
+    const admin = await enrolledAdmin();
+    const challenge = await admins.signInPassword(creds(admin), {});
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    process.env.ADMIN_2FA_KEY = randomBytes(32).toString("base64");
+    const error = await expectAppError(
+      () =>
+        admins.verifySecondStep({
+          challengeToken: challenge.challengeToken,
+          code: admin.recoveryCodes[0]!,
+        }),
+      "unavailable",
+    );
+    expect(JSON.stringify([error.message, error.details])).not.toMatch(
+      /ADMIN_2FA|reset|2fa|key/i,
+    );
+    spy.mockRestore();
+  });
+
   it("a key that changed is a 503 with a neutral message, and the cause is in the log", async () => {
     const admin = await enrolledAdmin();
     const challenge = await admins.signInPassword(creds(admin), {});

@@ -59,7 +59,7 @@ export function AuthShell({
             {title}
           </Heading>
           {lead && (
-            <p className="text-ink-muted mt-3 text-base leading-relaxed">
+            <p className="text-ink-muted mt-3 text-base leading-relaxed print:hidden">
               {lead}
             </p>
           )}
@@ -119,7 +119,10 @@ export function AuthSwitch({
   return (
     <p className="text-ink-muted">
       {prompt}{" "}
-      <TextLink href={href} className="font-medium">
+      <TextLink
+        href={href}
+        className="inline-flex min-h-6 items-center font-medium pointer-coarse:min-h-11"
+      >
         {label}
       </TextLink>
     </p>

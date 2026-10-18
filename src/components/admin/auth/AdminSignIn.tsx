@@ -77,10 +77,12 @@ export function AdminSignIn({
     }
   }, [focusTick, errorField]);
 
-  function fail(message: string, field: string) {
+  function fail(message: string, field: string | null) {
     setError(message);
     setErrorField(field);
-    setFocusTick((n) => n + 1);
+    // A refusal that is not about what the person typed (the server is not set
+    // up) must not mark the field wrong or pull focus to it.
+    if (field) setFocusTick((n) => n + 1);
   }
 
   function backToPassword(message?: string) {
@@ -117,7 +119,10 @@ export function AdminSignIn({
     });
     setPending(false);
     if (!result.ok) {
-      return fail(messageFor(copy.errors, fallback, result), "admin-password");
+      return fail(
+        messageFor(copy.errors, fallback, result),
+        result.code === "unavailable" ? null : "admin-password",
+      );
     }
     setStep(
       result.data.next === "enrol"
@@ -155,7 +160,10 @@ export function AdminSignIn({
     if (result.reason === "challenge_expired") {
       return backToPassword(copy.errors.challenge_expired);
     }
-    fail(messageFor(copy.errors, fallback, result), "admin-code");
+    fail(
+      messageFor(copy.errors, fallback, result),
+      result.code === "unavailable" ? null : "admin-code",
+    );
   }
 
   const describe = (field: string) =>
@@ -178,6 +186,7 @@ export function AdminSignIn({
         focusHeading
         onDone={() => backToPassword(copy.afterEnrol)}
         onExpired={() => backToPassword(copy.errors.challenge_expired)}
+        onAlreadyEnrolled={() => backToPassword(copy.errors.already_enrolled)}
       />
     );
   }

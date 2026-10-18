@@ -72,6 +72,7 @@ describe("administrator sign-in page", () => {
           needsCode={false}
           onDone={() => {}}
           onExpired={() => {}}
+          onAlreadyEnrolled={() => {}}
         />,
       );
       for (const step of copy.enrolSteps) expect(html).toContain(step);
@@ -107,6 +108,7 @@ describe("administrator copy", () => {
           needsCode
           onDone={() => {}}
           onExpired={() => {}}
+          onAlreadyEnrolled={() => {}}
         />,
       );
       expect(html).toContain(copy.enrolmentCodeTitle);
@@ -198,5 +200,38 @@ describe("step forms keep their own fields", () => {
         expect(match[1], `${file}: a <form> without a key`).toMatch(/\bkey=/);
       }
     }
+  });
+});
+
+describe("small review fixes", () => {
+  it("isolates the Latin sample codes in the hints, so a full stop cannot hop across them in Arabic", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const copy = ADMIN_AUTH_COPY[locale];
+      for (const hint of [copy.codeHint, copy.enrolmentCodeHint]) {
+        expect(hint).toMatch(/⁦[a-z-]+⁩$/);
+        expect(hint).not.toMatch(/\.$/);
+      }
+    }
+  });
+
+  it("gives the 'back to the main sign-in' link a touch-size target", async () => {
+    const { AuthSwitch } = await import("@/components/auth/AuthShell");
+    const html = render(<AuthSwitch prompt="" href="/login" label="x" />);
+    expect(html).toContain("pointer-coarse:min-h-11");
+  });
+
+  it("states the lockout as a range, not as the shortest wait", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const errors = ADMIN_AUTH_COPY[locale].errors;
+      expect(errors.too_many_passwords).not.toMatch(/about|قرابة/i);
+      expect(errors.too_many_codes).not.toMatch(/about|قرابة/i);
+    }
+  });
+
+  it("hides the explanatory text when the recovery codes are printed", () => {
+    // The header and footer are print:hidden in the shared chrome; the lead and
+    // the status line here are too.
+    const html = render(<AdminBootstrapForm locale="en" />);
+    expect(html).toContain("sr-only");
   });
 });

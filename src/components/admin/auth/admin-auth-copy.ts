@@ -25,14 +25,15 @@ export const ADMIN_AUTH_COPY = {
     codeLead:
       "Open your authenticator app and enter the 6-digit code for Bridge Knowledge. If you lost the app, enter one of your recovery codes instead.",
     codeLabel: "Authenticator code or recovery code",
-    codeHint: "A 6-digit code, or a recovery code like abcd-efgh-2345.",
+    codeHint:
+      "A 6-digit code, or a recovery code like \u2066abcd-efgh-2345\u2069",
     startAgain: "Start again",
 
     enrolmentCodeTitle: "Enter your enrolment code",
     enrolmentCodeLead:
       "To set up an authenticator, enter the one-time enrolment code you were given when this account was made an administrator. It expires after 24 hours and stops working once setup is finished. If you were interrupted, the same code works again until then.",
     enrolmentCodeLabel: "Enrolment code",
-    enrolmentCodeHint: "Looks like abcde-fghjk-mnpqr-stuvw.",
+    enrolmentCodeHint: "Looks like \u2066abcde-fghjk-mnpqr-stuvw\u2069",
     enrolmentCodeSubmit: "Continue",
 
     enrolTitle: "Set up your authenticator",
@@ -102,7 +103,7 @@ export const ADMIN_AUTH_COPY = {
       code_replayed:
         "That code was just used. Wait for the app to show a new one.",
       enrolment_code_invalid:
-        "That enrolment code is not valid, or it has expired. Ask the site owner for a new one.",
+        "That enrolment code is not valid: it may be mistyped, already used to finish setup, or expired (they last 24 hours). Ask the site owner for a new one.",
       already_enrolled:
         "An authenticator is already set up for this account. Sign in with a code from it.",
     } as Partial<Record<string, string>>,
@@ -127,14 +128,14 @@ export const ADMIN_AUTH_COPY = {
     codeLead:
       "افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام الخاص ببريدج نولدج. إذا ضاع منك التطبيق، اكتب واحد من رموز الاسترداد بدله.",
     codeLabel: "رمز المصادقة أو رمز الاسترداد",
-    codeHint: "رمز من 6 أرقام، أو رمز استرداد مثل abcd-efgh-2345.",
+    codeHint: "رمز من 6 أرقام، أو رمز استرداد مثل \u2066abcd-efgh-2345\u2069",
     startAgain: "ابدأ من جديد",
 
     enrolmentCodeTitle: "اكتب رمز التسجيل",
     enrolmentCodeLead:
       "عشان تجهّز تطبيق المصادقة، اكتب رمز التسجيل اللي انعطاك لما صار حسابك مشرف. ينتهي بعد 24 ساعة ويتوقف أول ما يكتمل الإعداد. إذا انقطعت، نفس الرمز يشتغل مرة ثانية لين ذاك الوقت.",
     enrolmentCodeLabel: "رمز التسجيل",
-    enrolmentCodeHint: "شكله مثل abcde-fghjk-mnpqr-stuvw.",
+    enrolmentCodeHint: "شكله مثل \u2066abcde-fghjk-mnpqr-stuvw\u2069",
     enrolmentCodeSubmit: "تابع",
 
     enrolTitle: "جهّز تطبيق المصادقة",
@@ -202,7 +203,7 @@ export const ADMIN_AUTH_COPY = {
       code_invalid: "الرمز غير صحيح. تأكد من التطبيق وحاول مرة ثانية.",
       code_replayed: "هذا الرمز انستخدم للتو. انتظر لين يظهر التطبيق رمز جديد.",
       enrolment_code_invalid:
-        "رمز التسجيل غير صحيح أو انتهت صلاحيته. اطلب من صاحب الموقع رمز جديد.",
+        "رمز التسجيل غير صحيح، أو انتهت صلاحيته، أو سبق استخدامه لإكمال الإعداد. اطلب من صاحب الموقع رمز جديد.",
       already_enrolled: "فيه تطبيق مصادقة مجهّز لهذا الحساب. ادخل برمز منه.",
     } as Partial<Record<string, string>>,
     bootstrapErrors: {
