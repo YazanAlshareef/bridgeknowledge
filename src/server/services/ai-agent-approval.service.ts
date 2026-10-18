@@ -15,7 +15,7 @@ import {
   users,
 } from "@/server/db/schema";
 import {
-  agentAcceptsTasks,
+  agentStoppedReason,
   canTransitionApproval,
   type AiApprovalStatus,
 } from "@/server/domain/ai-agents";
@@ -305,11 +305,9 @@ export class AiAgentApprovalService {
       .innerJoin(aiAgents, eq(aiAgents.id, aiAgentExecutions.agentId))
       .where(eq(aiAgentExecutions.id, input.executionId));
     if (!agent) throw notFound("Execution not found.");
-    const acceptance = agentAcceptsTasks(agent);
-    if (!acceptance.ok && acceptance.reason !== "not_implemented") {
-      throw forbidden(
-        `Approval cannot be used: the agent is ${acceptance.reason}.`,
-      );
+    const stopped = agentStoppedReason(agent);
+    if (stopped) {
+      throw forbidden(`Approval cannot be used: the agent is ${stopped}.`);
     }
 
     const [spent] = await executor

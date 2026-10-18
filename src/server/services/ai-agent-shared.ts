@@ -7,7 +7,7 @@ import type {
   AiAgentEventType,
   AiEventOutcome,
 } from "@/server/domain/ai-agents";
-import { agentAcceptsTasks } from "@/server/domain/ai-agents";
+import { agentStoppedReason } from "@/server/domain/ai-agents";
 import { forbidden, notFound, validationFailed } from "@/server/errors";
 import { redactSummary, redactValue } from "@/server/security/redact";
 
@@ -155,12 +155,25 @@ export function escapeLike(value: string): string {
 
 /**
  * A paused or disabled agent writes no new records (D-0051, "Review fixes").
- * Not-yet-built agents are let through, as `consume` does: they cannot run, so
- * the question is moot, and a test agent need not be "connected" to be checked.
+ * Asked whatever the implementation status: the kill switch also holds for an
+ * agent that is planned or in development (all of the seeded ones are).
  */
 export function requireNotStopped(agent: AgentRow): void {
-  const acceptance = agentAcceptsTasks(agent);
-  if (!acceptance.ok && acceptance.reason !== "not_implemented") {
-    throw forbidden(`This agent is ${acceptance.reason}.`);
-  }
+  const stopped = agentStoppedReason(agent);
+  if (stopped) throw forbidden(`This agent is ${stopped}.`);
+}
+
+/** The agent's row with a share lock, so a pause that is mid-commit is waited for. */
+export async function findAgentByKeyShared(
+  executor: DbLike,
+  key: string,
+): Promise<AgentRow> {
+  const [agent] = await executor
+    .select()
+    .from(aiAgents)
+    .where(eq(aiAgents.key, key))
+    .limit(1)
+    .for("share");
+  if (!agent) throw notFound("Agent not found.");
+  return agent;
 }

@@ -482,6 +482,9 @@ describe("5. two placements cannot build a loop", () => {
         .set({ parentAgentId: a.id })
         .where(eq(aiAgents.id, b.id));
     });
+    // Observed from now on, so its rejection is never "unhandled" while the
+    // first transaction is still being awaited.
+    second.catch(() => undefined);
     // Give the second a real chance to run before the first commits.
     await new Promise((resolve) => setTimeout(resolve, 400));
     release();
@@ -535,5 +538,124 @@ describe("8. a contact's approval is a contact.send approval, used once", () => 
         ),
       "ai_agent_contacts_approval_action",
     );
+  });
+});
+
+/** Second review: the kill switch and the task tree, harder cases. */
+
+type Implementation = "planned" | "in_development";
+type Stop = "paused" | "pause_requested" | "disabled";
+
+/** What to write on an agent row to make it `implementation` AND stopped. */
+function stoppedPatch(
+  implementation: Implementation,
+  stop: Stop,
+): Partial<typeof aiAgents.$inferInsert> {
+  const base = { implementationStatus: implementation, connectedAt: null };
+  if (stop === "paused") {
+    return { ...base, controlState: "paused", pausedAt: new Date() };
+  }
+  if (stop === "pause_requested") {
+    return {
+      ...base,
+      controlState: "pause_requested",
+      pauseRequestedAt: new Date(),
+    };
+  }
+  return {
+    ...base,
+    implementationStatus: "disabled",
+    previousImplementationStatus: implementation,
+    disabledAt: new Date(),
+  };
+}
+
+describe("6. the kill switch holds for agents that are not built yet", () => {
+  const cases: [Implementation, Stop][] = [];
+  for (const implementation of ["planned", "in_development"] as const) {
+    for (const stop of ["paused", "pause_requested", "disabled"] as const) {
+      cases.push([implementation, stop]);
+    }
+  }
+
+  for (const [implementation, stop] of cases) {
+    it(`refuses a ${implementation} agent that is ${stop}: every write, and spending an approval`, async () => {
+      const worker = await makeWorker();
+      const task = await adminTask(worker);
+      const running = await adminTask(worker);
+      await tasks.transition(runtime, running.id, {
+        agentKey: worker.key,
+        to: "running",
+      });
+      const queued = await adminTask(worker);
+      const approved = await contactAt(worker, task.id, "approved");
+      const drafted = await draft(worker, task.id);
+      const executionId = await execution(worker);
+      const [{ executionId: approvedExecution }] = await db()
+        .select({ executionId: aiAgentApprovals.executionId })
+        .from(aiAgentApprovals)
+        .where(eq(aiAgentApprovals.id, approved.approvalId!));
+      await markEmailChecked();
+
+      await setAgent(worker, stoppedPatch(implementation, stop));
+
+      const as = (id: string, params: object) =>
+        tasks.transition(runtime, id, { agentKey: worker.key, ...params });
+      const calls: (() => Promise<unknown>)[] = [
+        () => send(worker, approved.row.id),
+        () => draft(worker, task.id),
+        () =>
+          records.recordDecision(runtime, {
+            agentKey: worker.key,
+            taskId: task.id,
+            kind: "plan",
+            summary: "x",
+          }),
+        () =>
+          records.requestContactApproval(runtime, drafted.id, {
+            agentKey: worker.key,
+            executionId,
+          }),
+        () =>
+          records.reportCodeChange(runtime, {
+            agentKey: worker.key,
+            kind: "pull_request",
+            repo: "a/b",
+            branch: "feature/x",
+            prNumber: 1 + Math.floor(Math.random() * 1_000_000),
+            title: "x",
+          }),
+        () => as(queued.id, { to: "running" }),
+        () => as(running.id, { to: "done", resultSummary: "Done." }),
+        () =>
+          approvals.consume(runtime, {
+            executionId: approvedExecution,
+            actionKey: "contact.send",
+            approvalId: approved.approvalId!,
+          }),
+      ];
+      for (const call of calls) await expectAppError(call, "forbidden");
+      expect(await approvalStatus(approved.approvalId!)).toBe("approved");
+    });
+  }
+
+  it("still lets an active agent that is not built yet be checked (the old behaviour)", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const approved = await contactAt(worker, task.id, "approved");
+    const [{ executionId }] = await db()
+      .select({ executionId: aiAgentApprovals.executionId })
+      .from(aiAgentApprovals)
+      .where(eq(aiAgentApprovals.id, approved.approvalId!));
+    await setAgent(worker, {
+      implementationStatus: "planned",
+      connectedAt: null,
+    });
+    await approvals.consume(runtime, {
+      executionId,
+      actionKey: "contact.send",
+      approvalId: approved.approvalId!,
+    });
+    expect(await approvalStatus(approved.approvalId!)).toBe("consumed");
   });
 });

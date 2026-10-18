@@ -258,6 +258,20 @@ export function agentAcceptsTasks(
   return { ok: true };
 }
 
+/**
+ * Whether an agent has been stopped: disabled, or anything but `active`
+ * (paused, or a pause requested), WHATEVER its implementation status. A planned
+ * agent that is paused is paused; `agentAcceptsTasks` would call it "not
+ * implemented" first and so hide the switch.
+ */
+export function agentStoppedReason(
+  input: Pick<RuntimeInput, "implementationStatus" | "controlState">,
+): "disabled" | "paused" | null {
+  if (input.implementationStatus === "disabled") return "disabled";
+  if (input.controlState !== "active") return "paused";
+  return null;
+}
+
 export interface PlannedAiAgent {
   key: string;
   /**
