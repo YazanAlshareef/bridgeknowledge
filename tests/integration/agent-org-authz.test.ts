@@ -436,3 +436,66 @@ describe("4. a subtask goes under a task the creator is part of", () => {
     await expectAppError(() => sub(salesSub, salesSub, parent.id), "forbidden");
   });
 });
+
+describe("5. two placements cannot build a loop", () => {
+  const place = (a: TestAgent, parent: TestAgent) =>
+    org.place(admin.actor, a.key, {
+      tier: "task",
+      department: "sales",
+      parentKey: parent.key,
+    });
+
+  it("lets exactly one of A under B and B under A through", async () => {
+    for (let round = 0; round < 8; round += 1) {
+      const a = await makeWorker();
+      const b = await makeWorker();
+      const results = await Promise.allSettled([place(a, b), place(b, a)]);
+      const ok = results.filter((r) => r.status === "fulfilled");
+      const refused = results.filter((r) => r.status === "rejected");
+      expect(ok).toHaveLength(1);
+      expect(refused).toHaveLength(1);
+      expect((refused[0] as PromiseRejectedResult).reason).toMatchObject({
+        code: "conflict",
+      });
+    }
+  });
+
+  it("holds in the database too: the trigger serialises concurrent placements", async () => {
+    const a = await makeWorker();
+    const b = await makeWorker();
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let firstUpdated!: () => void;
+    const updated = new Promise<void>((resolve) => (firstUpdated = resolve));
+    const first = db().transaction(async (tx) => {
+      await tx
+        .update(aiAgents)
+        .set({ parentAgentId: b.id })
+        .where(eq(aiAgents.id, a.id));
+      firstUpdated();
+      await held;
+    });
+    await updated;
+    const second = db().transaction(async (tx) => {
+      await tx
+        .update(aiAgents)
+        .set({ parentAgentId: a.id })
+        .where(eq(aiAgents.id, b.id));
+    });
+    // Give the second a real chance to run before the first commits.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    release();
+    await first;
+    await expectDbRefusal(() => second, "ai_agents_no_cycle");
+    const [rowA] = await db()
+      .select()
+      .from(aiAgents)
+      .where(eq(aiAgents.id, a.id));
+    const [rowB] = await db()
+      .select()
+      .from(aiAgents)
+      .where(eq(aiAgents.id, b.id));
+    expect(rowA.parentAgentId).toBe(b.id);
+    expect(rowB.parentAgentId).toBe(salesLead.id);
+  });
+});

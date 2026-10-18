@@ -195,6 +195,10 @@ BEGIN
   IF NEW.parent_agent_id IS NULL THEN
     RETURN NEW;
   END IF;
+  -- One placement at a time (the service takes the same lock): two moves that
+  -- are each fine against the committed chart could loop together. The lock is
+  -- held to the end of the transaction, so the next walk sees this one's row.
+  PERFORM pg_advisory_xact_lock(hashtext('bridgeknowledge:agent-hierarchy'));
   SELECT "tier", "department" INTO parent_tier, parent_dept
     FROM "ai_agents" WHERE "id" = NEW.parent_agent_id;
   IF NEW."tier" = 'lead' AND parent_tier <> 'executive' THEN

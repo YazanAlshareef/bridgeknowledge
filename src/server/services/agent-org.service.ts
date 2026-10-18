@@ -68,6 +68,8 @@ const prohibitSchema = z
   .object({ prohibitedActions: z.array(zToolKey).max(100) })
   .strict();
 
+const HIERARCHY_LOCK = "bridgeknowledge:agent-hierarchy";
+
 export class AgentOrgService {
   async roster(actor: Actor): Promise<OrgRoster> {
     requireAgentMonitoringReader(actor);
@@ -125,6 +127,11 @@ export class AgentOrgService {
       'Send { "tier", "department", "parentKey" }.',
     );
     await db().transaction(async (tx) => {
+      // One placement at a time: two moves checked against the same chart could
+      // each be fine alone and loop together. The trigger takes the same lock.
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext(${HIERARCHY_LOCK}))`,
+      );
       const agent = await findAgentByKey(tx, key);
       const parent = input.parentKey
         ? await findAgentByKey(tx, input.parentKey)
