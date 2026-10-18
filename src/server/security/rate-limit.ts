@@ -63,6 +63,23 @@ export const ADMIN_PASSWORD_ADDRESS_LIMIT: RateLimit = {
   message: "Too many sign-in attempts. Try again later.",
 };
 
+/**
+ * Right passwords per account AND address: each one mints a challenge and an
+ * audit row, so a password-holder is bounded from any one address.
+ */
+export const ADMIN_PASSWORD_SUCCESS_LIMIT: RateLimit = {
+  limit: 20,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many sign-in attempts. Try again later.",
+};
+
+/*
+ * The email-wide ceiling below NEVER refuses a right password, so it is not a
+ * guessing defence and must not be mistaken for one: it only turns away a wrong
+ * password once a wide guesser has used up the hour. The real defences are the
+ * per-email-and-address limit above, the cost of every scrypt check, and the
+ * second factor (D-0052).
+ */
 export const ADMIN_PASSWORD_EMAIL_CEILING: RateLimit = {
   limit: 30,
   windowMs: 60 * 60 * 1000,
@@ -76,9 +93,15 @@ export const ADMIN_SECOND_STEP_LIMIT: RateLimit = {
   message: "Too many attempts. Try again later.",
 };
 
-/** The same, across every address: a wide guesser stops everyone for an hour. */
+/**
+ * The same, across every address. 300 an hour, and enforced only on WRONG codes
+ * (never in front of a correct one), so a password-holder guessing from many
+ * addresses cannot lock the owner out. It is not a guessing cap on its own: the
+ * guessing defences are the per-account-and-address and per-challenge limits,
+ * the cost of reaching the code step at all, and replay protection.
+ */
 export const ADMIN_SECOND_STEP_CEILING: RateLimit = {
-  limit: 30,
+  limit: 300,
   windowMs: 60 * 60 * 1000,
   message: "Too many attempts. Try again later.",
 };

@@ -54,6 +54,7 @@ export async function recordAdminAudit(
 export async function recordThrottledOnce(
   scope: string,
   entry: { userId?: string | null; clientIp?: string | null },
+  options: { write?: boolean } = {},
 ): Promise<void> {
   try {
     await consumeAttempt(`admin-auth:audit-throttled:${scope}`, {
@@ -64,6 +65,9 @@ export async function recordThrottledOnce(
   } catch {
     return;
   }
+  // `write: false` still takes the bucket above, so callers that must not
+  // reveal whether an email is an administrator's do the same work either way.
+  if (options.write === false) return;
   await recordAdminAudit({
     eventType: "throttled",
     outcome: "failure",

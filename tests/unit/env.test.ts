@@ -213,13 +213,33 @@ describe("admin sign-in secrets", () => {
     }
   });
 
-  it("needs ADMIN_BOOTSTRAP_TOKEN to be at least 32 characters", async () => {
+  it("needs ADMIN_BOOTSTRAP_TOKEN to be 32+ characters, not patterned, and trims it", async () => {
     const { adminBootstrapToken } = await import("@/lib/env");
+    const good = "q7Zk-P2x_M9vRt4LbN8cYw3HdS6fGj1Ae5UoXiV";
     delete process.env.ADMIN_BOOTSTRAP_TOKEN;
     expect(adminBootstrapToken()).toBeUndefined();
-    process.env.ADMIN_BOOTSTRAP_TOKEN = "x".repeat(31);
+    process.env.ADMIN_BOOTSTRAP_TOKEN = good.slice(0, 31);
     expect(adminBootstrapToken()).toBeUndefined();
-    process.env.ADMIN_BOOTSTRAP_TOKEN = "y".repeat(32);
-    expect(adminBootstrapToken()).toBe("y".repeat(32));
+    // One repeated character, or a short repeated pattern: refused.
+    process.env.ADMIN_BOOTSTRAP_TOKEN = "y".repeat(40);
+    expect(adminBootstrapToken()).toBeUndefined();
+    process.env.ADMIN_BOOTSTRAP_TOKEN = "abcabcabcabcabcabcabcabcabcabcabcabc";
+    expect(adminBootstrapToken()).toBeUndefined();
+    process.env.ADMIN_BOOTSTRAP_TOKEN = good;
+    expect(adminBootstrapToken()).toBe(good);
+    // A pasted trailing newline or space does not break it.
+    process.env.ADMIN_BOOTSTRAP_TOKEN = `${good}\n`;
+    expect(adminBootstrapToken()).toBe(good);
+    process.env.ADMIN_BOOTSTRAP_TOKEN = `  ${good} `;
+    expect(adminBootstrapToken()).toBe(good);
+  });
+
+  it("trims ADMIN_2FA_KEY too", async () => {
+    const { adminTwoFactorKey } = await import("@/lib/env");
+    const good = Buffer.from(
+      Array.from({ length: 32 }, (_, i) => (i * 37 + 11) % 256),
+    );
+    process.env.ADMIN_2FA_KEY = `${good.toString("base64")}\n`;
+    expect(adminTwoFactorKey()?.equals(good)).toBe(true);
   });
 });

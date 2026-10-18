@@ -283,13 +283,19 @@ export function adminTwoFactorKey(): Buffer | undefined {
 
 /**
  * The one-time token that lets the first administrator be created from the
- * site (`ADMIN_BOOTSTRAP_TOKEN`, at least 32 characters). Undefined when unset
+ * site (`ADMIN_BOOTSTRAP_TOKEN`, at least 32 characters, not obviously patterned,
+ * surrounding whitespace ignored). Undefined when unset
  * or too short, and the bootstrap page then does not exist. It is worthless
  * once any administrator exists; remove it afterwards.
  */
 export function adminBootstrapToken(): string | undefined {
-  const value = blankToUndefined(process.env.ADMIN_BOOTSTRAP_TOKEN);
-  return value && value.length >= 32 ? value : undefined;
+  // Trimmed: a pasted trailing newline or space must not silently break it.
+  const value = blankToUndefined(process.env.ADMIN_BOOTSTRAP_TOKEN)?.trim();
+  if (!value || value.length < 32) return undefined;
+  // Not random: one character repeated, or a short pattern. A real token of
+  // this length has well over 8 distinct characters.
+  if (new Set(value).size < 8) return undefined;
+  return value;
 }
 
 /**

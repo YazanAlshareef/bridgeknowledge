@@ -367,3 +367,17 @@ export function tokenFingerprint(token: string, root: Uint8Array): string {
     .digest("hex")
     .slice(0, 12);
 }
+
+/**
+ * A key-independent digest of the setup token: twelve hex characters of
+ * SHA-256 over a domain string and the token. Written beside the keyed
+ * fingerprint so a spent token is still recognised after `ADMIN_2FA_KEY` is
+ * rotated or while it is missing. 48 bits of a 32+ character secret's hash
+ * reveal nothing usable.
+ */
+export function tokenDigest(token: string): string {
+  return createHash("sha256")
+    .update(`bridgeknowledge:bootstrap-token:${token}`)
+    .digest("hex")
+    .slice(0, 12);
+}

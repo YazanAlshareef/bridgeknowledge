@@ -166,15 +166,27 @@ export function needsRehash(stored: string): boolean {
 let dummy: Promise<string> | undefined;
 
 /**
- * A REAL scrypt hash of a random value, made once per process on first use.
+ * A REAL scrypt hash of a random value, made once per process.
  *
  * A sign-in for an address nobody holds verifies against this, so "no such
  * account" costs the same as "wrong password". (A fake string in the stored
  * format is not enough: `verifyPassword` rejects a wrong-length hash before it
  * runs scrypt, which made an unknown address about 40 times faster and let the
  * form tell the two apart.)
+ *
+ * It is started when this module loads, so the first request after a cold start
+ * does not pay for it (and so differ), and a failure is forgotten so the next
+ * call tries again rather than caching a rejection.
  */
 export function dummyPasswordHash(): Promise<string> {
-  dummy ??= hashPassword(randomBytes(24).toString("base64"));
+  if (!dummy) {
+    const made = hashPassword(randomBytes(24).toString("base64"));
+    dummy = made;
+    made.catch(() => {
+      if (dummy === made) dummy = undefined;
+    });
+  }
   return dummy;
 }
+
+void dummyPasswordHash().catch(() => undefined);

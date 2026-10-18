@@ -30,7 +30,7 @@ export const ADMIN_AUTH_COPY = {
 
     enrolmentCodeTitle: "Enter your enrolment code",
     enrolmentCodeLead:
-      "To set up an authenticator, enter the one-time enrolment code you were given when this account was made an administrator. It works once and expires after 24 hours.",
+      "To set up an authenticator, enter the one-time enrolment code you were given when this account was made an administrator. It expires after 24 hours and stops working once setup is finished. If you were interrupted, the same code works again until then.",
     enrolmentCodeLabel: "Enrolment code",
     enrolmentCodeHint: "Looks like abcde-fghjk-mnpqr-stuvw.",
     enrolmentCodeSubmit: "Continue",
@@ -68,7 +68,7 @@ export const ADMIN_AUTH_COPY = {
 
     bootstrapTitle: "Create the first administrator",
     bootstrapLead:
-      "Use this once, to turn an account you have already registered on this site into the first administrator. It stops working as soon as an administrator exists.",
+      "Use this once, to turn an account you have already registered on this site into the first administrator. It stops working once that administrator has set up an authenticator. If setup was interrupted, enter the same details again within 24 hours to carry on.",
     bootstrapEmail: "Email of your account",
     bootstrapPassword: "Password of that account",
     bootstrapToken: "Setup token",
@@ -93,9 +93,9 @@ export const ADMIN_AUTH_COPY = {
       unavailable:
         "Administrator sign-in is unavailable. Contact the site owner.",
       too_many_passwords:
-        "Too many sign-in attempts. Wait about 15 minutes and try again.",
+        "Too many sign-in attempts. Wait 15 minutes to an hour and try again.",
       too_many_codes:
-        "Too many wrong codes. Wait about 10 minutes and try again.",
+        "Too many wrong codes. Wait 10 minutes to an hour and try again.",
       too_many_attempts: "Too many attempts. Wait a while and try again.",
       challenge_expired: "This sign-in has expired. Start again.",
       code_invalid: "That code is not valid. Check the app and try again.",
@@ -132,7 +132,7 @@ export const ADMIN_AUTH_COPY = {
 
     enrolmentCodeTitle: "اكتب رمز التسجيل",
     enrolmentCodeLead:
-      "عشان تجهّز تطبيق المصادقة، اكتب رمز التسجيل اللي انعطاك لما صار حسابك مشرف. يشتغل مرة وحدة وينتهي بعد 24 ساعة.",
+      "عشان تجهّز تطبيق المصادقة، اكتب رمز التسجيل اللي انعطاك لما صار حسابك مشرف. ينتهي بعد 24 ساعة ويتوقف أول ما يكتمل الإعداد. إذا انقطعت، نفس الرمز يشتغل مرة ثانية لين ذاك الوقت.",
     enrolmentCodeLabel: "رمز التسجيل",
     enrolmentCodeHint: "شكله مثل abcde-fghjk-mnpqr-stuvw.",
     enrolmentCodeSubmit: "تابع",
@@ -170,7 +170,7 @@ export const ADMIN_AUTH_COPY = {
 
     bootstrapTitle: "إنشاء أول مشرف",
     bootstrapLead:
-      "استخدم هذي الصفحة مرة وحدة، عشان تحوّل حساب سجّلته في الموقع إلى أول مشرف. تتوقف عن العمل أول ما يصير فيه مشرف.",
+      "استخدم هذي الصفحة مرة وحدة، عشان تحوّل حساب سجّلته في الموقع إلى أول مشرف. تتوقف عن العمل أول ما يجهّز هذا المشرف تطبيق المصادقة. إذا انقطع الإعداد، اكتب نفس البيانات مرة ثانية خلال 24 ساعة وكمّل.",
     bootstrapEmail: "بريد حسابك",
     bootstrapPassword: "كلمة مرور الحساب",
     bootstrapToken: "رمز الإعداد",
@@ -194,8 +194,9 @@ export const ADMIN_AUTH_COPY = {
       validation_failed: "راجع اللي كتبته وحاول مرة ثانية.",
       unavailable: "دخول المشرفين غير متاح حالياً. تواصل مع صاحب الموقع.",
       too_many_passwords:
-        "محاولات دخول كثيرة. انتظر قرابة 15 دقيقة وحاول مرة ثانية.",
-      too_many_codes: "رموز خاطئة كثيرة. انتظر قرابة 10 دقائق وحاول مرة ثانية.",
+        "محاولات دخول كثيرة. انتظر من 15 دقيقة إلى ساعة وحاول مرة ثانية.",
+      too_many_codes:
+        "رموز خاطئة كثيرة. انتظر من 10 دقائق إلى ساعة وحاول مرة ثانية.",
       too_many_attempts: "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
       challenge_expired: "انتهت صلاحية هذا الدخول. ابدأ من جديد.",
       code_invalid: "الرمز غير صحيح. تأكد من التطبيق وحاول مرة ثانية.",
