@@ -59,8 +59,17 @@ audit trail and server-side enforcement everywhere (Part A); and remove human-ag
   administrator now uses `tests/e2e/admin-helpers.ts` (promote, then the real two-step
   sign-in); `shell.spec.ts` no longer uses a bearer token for an administrator (there is
   none); `playwright.config.ts` gives the test server an `ADMIN_2FA_KEY`.
-- **Verified (local, not CI).** `pnpm format && pnpm verify:all`: exit 0; **2022 unit
-  (73 files), 855 integration (48 files)**; lint 0 errors (2 old warnings). Targeted
+- **Review batches 4 and 5 (2026-10-18).** The password no longer carries into the code
+  field (keyed step forms; U1); an interrupted first setup resumes with the same token
+  and password for 24 h, and the enrolment code is spent on completion (I1); the
+  all-address code ceiling (300/h) turns away only wrong codes (I2); owner docs (I3);
+  M1-M5, M7-M9; UI items U2-U6, U8, U10; the stale `auth.spec.ts` role-card test now
+  expects three radios and no agency option (changed on purpose, since agency sign-up
+  is paused). Skipped and recorded in D-0052 "Known limits": M6, U7, U9, the footer-link
+  axe artifact. Targeted Playwright on 3108: 37 passed (all of `auth.spec.ts` and
+  `admin-sign-in.spec.ts`), `admin-bootstrap.spec.ts` 1 passed (incl. reload recovery).
+- **Verified (local, not CI).** `pnpm format && pnpm verify:all`: exit 0; **2046 unit
+  (74 files), 938 integration (50 files)** after the fifth review batch; lint 0 errors (2 old warnings). Targeted
   Playwright on port 3108: 13/13 on the first two specs after one fix to my own locator,
   then **51 passed** over admin-sign-in, agents, admin-claims, admin-runtime,
   school-dashboard, workspace, visa and the shell "New messages" test; admin sign-in at

@@ -224,7 +224,11 @@ Only a person can do these, and several block launch.
 - [ ] The bootstrap page was checked in a browser by hand only; the end-to-end
       database always has administrators. A spec guarded by `E2E_BOOTSTRAP_TOKEN`
       (`tests/e2e/admin-bootstrap.spec.ts`) runs it against a server started with
-      the token and an empty set of administrators.
+      the token and an empty set of administrators. It covers the interrupted-setup
+      recovery (reload mid-enrolment, open `/admin/bootstrap` again, same key).
+- [ ] Reviewed and deliberately not done (D-0052 "Known limits"): a second page-level
+      admin guard (M6), the minor UI items U7 and U9, a 30-minute first-setup
+      challenge (needs a migration; the 24-hour resume window covers it).
 
 ---
 
@@ -896,6 +900,32 @@ lived only in the wave reports, so they are copied here.
   terminology drift between "دخول المشرفين", "سجّل الدخول" and "تسجيل الدخول"; and
   the setup-key wording ("أدخل المفتاح يدوياً", "النوع المرتبط بالوقت") must match
   what Arabic-locale authenticator apps actually show.
+- **Administrator sign-in, second UI review: terms a reviewer judged unnatural or
+  risky for a Gulf audience (notes only; no native read has been done and nothing
+  below was changed on a guess).**
+  1. "رمز التسجيل" (enrolment code): "تسجيل" reads as sign-up or sign-in and collides
+     with "تسجيل الدخول". Suggested: "رمز التفعيل".
+  2. Three near-identical terms for three different codes: "رمز الإعداد" (setup
+     token), "رمز التسجيل" (enrolment code), "رمز المصادقة" (authenticator code).
+     They should be distinct and not overlap.
+  3. "صاحب الموقع" (site owner) in two error messages and the bootstrap token hint
+     reads as a person, not an organisation. Suggested: "مسؤول الموقع" or the support
+     team.
+  4. "الخاص ببريدج نولدج" is a calque of "specific to"; more natural: "الرمز اللي
+     لبريدج نولدج".
+  5. "اللي انعطاك" and "هذا الرمز انستخدم للتو" are strongly colloquial and mixed with
+     Modern Standard elsewhere ("موقوفة مؤقتاً"). Suggested: "استُخدم للتو" or
+     "مستخدم قبل شوي".
+  6. "انتظر لين يظهر..." ("لين" = until) is regional (Najdi/Kuwaiti).
+  7. "قرابة 15 دقيقة" / "قرابة 10 دقائق": "قرابة" is formal; "حوالي" is more natural.
+  8. "مفتاحك" for "your key" could be read as a physical key. Suggested: "المفتاح
+     السري".
+  9. "لحظات..." for "Working..." is fine as a button label (no change proposed).
+  10. "ياخذ دقيقتين تقريباً" mixes colloquial spelling with "تقريباً".
+  11. Three phrasings for one action: "دخول المشرفين" (title), "سجّل الدخول"
+      (button), "تسجيل الدخول" (public flows).
+  12. The legal copy is formal Modern Standard while the product copy is Gulf
+      dialect, so a visitor moves between registers.
 - **Seed data, never reviewed:** the Arabic names of the seed's countries and
   cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
   common spelling may be "سليما"). These are development data and will be

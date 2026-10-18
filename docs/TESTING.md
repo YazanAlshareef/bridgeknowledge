@@ -167,6 +167,11 @@ setting names), `admin-reset.test.ts`, `admin-route-guards.test.ts` (finds every
 `src/app/api/v1/admin/**/route.ts` on disk: 401 anonymous, 403 for each other
 role) and `tests/unit/admin-surface-static.test.ts` (every admin page calls
 `requireAdminPage`; only `AuthService` and `AdminAuthService` write sessions).
+`tests/unit/admin-auth-render.test.tsx` requires a `key` on every `<form>` in the
+administrator screens (without it React reuses the DOM and the password lands in the
+code field); `tests/e2e/admin-sign-in.spec.ts` checks that in a browser. The bootstrap
+integration tests demote ALL administrators while they run: only run them on a
+throwaway database.
 
 Covered today: the authorisation predicates and their refusals (unit), the SQL
 visibility scope against the predicate (integration), rate limits (sign-in

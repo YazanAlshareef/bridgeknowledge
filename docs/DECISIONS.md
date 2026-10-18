@@ -54,7 +54,9 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
    is the one that skipped it. An administrator with no authenticator is forced
    through enrolment before any session exists, **and enrolment needs a one-time
    enrolment code** that `pnpm admin:promote` and `pnpm admin:reset-2fa` print once
-   (100 bits, SHA-256 stored, 24 hours, single use, rate-limited and audited). A
+   (100 bits, SHA-256 stored, 24 hours, rate-limited and audited; it is spent when
+   enrolment COMPLETES, not when it starts, so an interrupted setup can be retried
+   with the same code). A
    password alone cannot enrol; without this whoever knew an unenrolled
    administrator's password could enrol an authenticator first. The bootstrap's
    challenge is authorised by the setup token and needs no code.
@@ -69,8 +71,16 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
    fingerprint of it (twelve hex characters of an HMAC under a key HKDF-derived from
    `ADMIN_2FA_KEY`, never the token) on the `bootstrap_used` audit row, and any later
    bootstrap with the same token is refused as 'closed', even if every administrator
-   has since been erased; a different token works again. Changing `ADMIN_2FA_KEY`
-   forgets spent tokens. Remove the token from the host after first use anyway. The
+   has since been erased; a different token works again. A second, key-independent
+   SHA-256 digest of the token is recorded too, so changing `ADMIN_2FA_KEY` does not
+   reopen a spent token. **An interrupted first setup resumes without a database
+   command:** while the account the bootstrap made has not finished enrolling, the
+   same token plus that account's password work again for 24 hours and show the same
+   enrolment screen (a new key and new codes if none were saved); once enrolment
+   completes, after 24 hours, or if the account was erased, the token is dead. A
+   30-minute challenge lifetime for this path was considered and not done: the
+   challenge table's CHECK caps a challenge at 10 minutes and changing it needs a
+   migration. Remove the token from the host after first use anyway. The
    owner's steps and the exact value formats are in `docs/PRODUCTION_READINESS.md`
    C1. The account becomes an administrator, its sessions end,
    and it goes straight to enrolment; it can use admin pages only after finishing
@@ -86,8 +96,11 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
    15 minutes, 20 per address per hour, and an email-wide ceiling of 30 an hour that
    never refuses the right password (so a stranger rotating addresses cannot lock the
    owner out); second step: 5 wrong codes per account _and address_ per 10 minutes, a
-   30 an hour all-address ceiling, and 5 per challenge (so someone who only knows the
-   password cannot burn the owner's allowance from another address). A throttled
+   300 an hour all-address ceiling that turns away only WRONG codes (checked after
+   the code is looked at, so a password-holder cannot lock the owner out of the code
+   step), and 5 per challenge (so someone who only knows the password cannot burn the
+   owner's allowance from another address). A right password is also bounded (20 an
+   hour per account and address) and expired challenges are swept on each login. A throttled
    administrator leaves one audit row per 15 minutes. A missing
    account, a wrong password and a non-administrator's correct password are one
    message and cost one scrypt. Administrator sessions end 8 hours after they began
@@ -157,9 +170,10 @@ password becomes control of the platform, using only what the project already ha
 - The enrolment code printed by `admin:promote` / `admin:reset-2fa` is a secret for
   24 hours: whoever has it AND the password can enrol an authenticator. Pass it on
   carefully (not in chat history that outlives the day).
-- A guesser who spreads wrong codes over many addresses can still stop the
-  administrator's code step for an hour (the all-address ceiling): a deliberate
-  trade, because per-address limits alone would let it guess freely.
+- A guesser who spreads wrong codes over many addresses reaches the 300 an hour
+  ceiling and is then refused, but the owner's RIGHT code is still accepted: the
+  ceiling never stands in front of a correct code. Per-address limits alone would let
+  a distributed guesser go on guessing, which is why the ceiling exists.
 - An administrator's session is cookie-only and lasts at most 8 hours or 30 idle
   minutes. The old `/api/v1/auth/token` route for an administrator is gone.
 - The audit fingerprint uses the security log's key: **with `SECURITY_LOG_KEY` unset
@@ -177,6 +191,23 @@ password becomes control of the platform, using only what the project already ha
 - Agency users with a live session stop resolving to an actor immediately (their
   rows and sessions are kept); other pages still contain agency wording
   (`docs/TASKS.md`).
+
+### Known limits (reviewed, deliberately not done)
+
+- **M6, a page-level guard on the admin pages beyond `requireAdminPage`:** the API and
+  every admin page already refuse server-side; a second layer was skipped. The static
+  test lists every admin page.
+- **U7 and U9 (UI review, minor), and the footer-link contrast that axe reports only
+  while the sticky header overlaps it:** skipped, not security-relevant; the footer
+  link is fine when the page is scrolled.
+- **Challenge lifetime for first setup:** see decision 4. The 24-hour resume window
+  replaces it.
+- **Arabic:** no native read has happened; the reviewer's doubtful terms are listed in
+  `docs/TASKS.md` and no wording was changed on a guess beyond the two applied earlier.
+- **Rate limits by address** rely on a trustworthy `x-forwarded-for` (a deploy item,
+  above); locally there may be no address to key on.
+- **Preview and Production sharing one database:** an authenticator stored under one
+  `ADMIN_2FA_KEY` is unreadable under another; see `docs/PRODUCTION_READINESS.md` C1.
 
 ---
 

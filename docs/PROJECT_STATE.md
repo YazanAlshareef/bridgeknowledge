@@ -57,6 +57,8 @@ against production.
   `/admin/bootstrap`. Or `pnpm admin:promote <email>`, which prints a one-time enrolment
   code (once); the account enters it at its first `/admin/login` to set up its
   authenticator.
+- **Interrupted setup:** the enrolment code is spent when enrolment completes, and a
+  bootstrap-made administrator can resume with the same token and password for 24 hours.
 - **Recovery:** ten recovery codes shown once at setup. Both lost: `pnpm admin:reset-2fa <email>`
   (database access; prints a new enrolment code; production needs the owner's approval). Keep a second administrator.
 - **Audit:** `admin_audit_events`, append-only (trigger, and `REVOKE` in `scripts/sql/app-role.sql`).
