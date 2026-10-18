@@ -286,11 +286,16 @@ yet** (no worker reports into them), so 1 to 4 are invariants for the runtime to
 come, not live exposure.
 
 1. **A finished task sends nothing.** `recordSend` locks the task (shared) before
-   the contact and refuses a terminal one. A task that is cancelled (subtasks
-   included) or failed withdraws its drafted, awaiting and approved contacts and
-   their approvals through `withdrawContact`, the same code `cancelContact` uses.
+   the contact and refuses a terminal one, **and refuses when any ancestor task has
+   ended** (the chain is share-locked root first, the order a cancel takes its
+   locks), so a grandchild the cancel cascade missed still cannot send. A task that
+   ends (cancelled with its subtasks, failed, or done) withdraws its drafted,
+   awaiting and approved contacts and their approvals through `withdrawContact`,
+   the same code `cancelContact` uses. A contact that fails to send also cancels
+   its approval, so a failed contact leaves no live `contact.send` approval.
 2. **"Prohibited wins" and the kill switch hold at send time.** `recordSend`
-   re-reads the agent inside its transaction and requires `contact.send`
+   re-reads the agent inside its transaction (share-locked, so a pause that is
+   mid-commit is waited for) and requires `contact.send`
    (permitted and not prohibited) and a running agent, so removing or prohibiting
    the tool, or pausing the agent, after approval blocks the send and leaves the
    approval unspent.
@@ -301,7 +306,10 @@ come, not live exposure.
    task to `failed` or `cancelled`, withdraw its own draft, and report
    `recordSendFailure`: work must be stoppable and a failure reportable. This
    changes the earlier behaviour in which a paused agent could finish a task as
-   `done`. Not-yet-built agents are let through, as `consume` already does.
+   `done`. The switch holds **whatever the implementation status**: a planned or
+   in-development agent (all the seeded ones are) that is paused, has a pause
+   requested, or is disabled is refused too, and so is `consume`. An active agent
+   that is not built yet is still let through, as before.
 4. **A subtask goes under a task the creator owns, made or oversees**: the
    parent's assignee, the parent's creator, or an ancestor (by `parent_agent_id`)
    of the assignee. The executive and administrators are exempt.
@@ -313,6 +321,11 @@ come, not live exposure.
    approval to be a `contact.send` approval, and a partial unique index on
    `approval_id` (hand-written beside the triggers, not in the Drizzle schema)
    stops one approval authorising two contacts.
+
+**For the worker to come:** `recordSend` records a send AFTER the provider
+delivered it, and spends the approval in the same step. A worker must therefore
+`consume` the approval BEFORE it calls the provider, never after, or a message can
+be delivered on an approval that was withdrawn in between.
 
 Not done on purpose: redacting a code change's `url`/`branch` or a send's
 `provider`/`providerMessageId`. The redactor masks a 40-character commit sha, so

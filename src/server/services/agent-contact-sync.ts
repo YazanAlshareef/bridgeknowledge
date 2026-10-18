@@ -46,6 +46,24 @@ export async function settleContactsForApproval(
   }
 }
 
+/** A contact that will not be sent leaves no live approval behind. */
+export async function cancelContactApproval(
+  executor: DbLike,
+  approvalId: string | null,
+  note: string,
+): Promise<void> {
+  if (!approvalId) return;
+  await executor
+    .update(aiAgentApprovals)
+    .set({ status: "cancelled", decisionNote: note })
+    .where(
+      and(
+        eq(aiAgentApprovals.id, approvalId),
+        inArray(aiAgentApprovals.status, ["pending", "approved"]),
+      ),
+    );
+}
+
 /**
  * Withdraw one contact that has not been sent: its approval (if any) is
  * cancelled, the contact becomes `cancelled`, and the event says so. The ONE
@@ -64,17 +82,11 @@ export async function withdrawContact(
   actorUserId: string | null,
   why = "Withdrawn. Not sent.",
 ): Promise<void> {
-  if (contact.approvalId) {
-    await executor
-      .update(aiAgentApprovals)
-      .set({ status: "cancelled", decisionNote: "Message withdrawn." })
-      .where(
-        and(
-          eq(aiAgentApprovals.id, contact.approvalId),
-          inArray(aiAgentApprovals.status, ["pending", "approved"]),
-        ),
-      );
-  }
+  await cancelContactApproval(
+    executor,
+    contact.approvalId,
+    "Message withdrawn.",
+  );
   await executor
     .update(aiAgentContacts)
     .set({ status: "cancelled" })

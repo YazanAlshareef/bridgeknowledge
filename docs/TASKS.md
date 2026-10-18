@@ -50,8 +50,10 @@ holes it confirmed are fixed (D-0051, "Review fixes").
       a contact that then moved on), and the approvals screen can show a stale
       "approved" for a contact that was withdrawn.
 - [ ] **A concurrent grandchild insert during a cancel cascade** can be missed by
-      the recursive cancel. Cosmetic: the trigger refuses subtasks under a
-      finished task, and the new contact withdrawal runs for the tasks it saw.
+      the recursive cancel, leaving an open task (and its unsent contacts) under
+      a cancelled ancestor. Not cosmetic on its own, but it cannot send:
+      `recordSend` refuses when any ancestor task has ended. Its contact stays
+      `approved` until someone withdraws it.
 - [ ] **Not redacted: a code change's `url` and `branch`, and a send's `provider`
       and `providerMessageId`.** The redactor would mask a real 40-character
       commit sha in a URL and parts of provider message ids, which could collide
@@ -59,9 +61,16 @@ holes it confirmed are fixed (D-0051, "Review fixes").
       model. Revisit with an allow-list (https GitHub URL pattern) instead.
 - [ ] **A draft can still be written on a finished task** (`draftContact` does not
       check the task state). It can never be sent: `recordSend` refuses it.
-- [ ] **Agent state is read, not locked,** at send time: a pause that commits
-      between the re-read and the commit of a send is not seen. `consume` has the
-      same window.
+- [ ] **`consume` reads the agent without a lock.** `recordSend` share-locks the
+      agent row, so a pause that is mid-commit is waited for; `consume` called on
+      its own has the old window.
+- [ ] **Lock order differs between the send and the approval paths** (a send
+      locks agent, tasks, contact, approval; deciding or cancelling an approval
+      locks approval first). It fails closed: Postgres aborts one of the two
+      transactions with a deadlock error, and nothing is sent or half-written.
+      Left as it is.
+- [ ] **The worker must `consume` the approval before it calls the provider.**
+      `recordSend` records after delivery (D-0051, "Review fixes").
 
 ## Needs the human developer
 

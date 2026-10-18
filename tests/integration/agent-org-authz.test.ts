@@ -659,3 +659,106 @@ describe("6. the kill switch holds for agents that are not built yet", () => {
     expect(await approvalStatus(approved.approvalId!)).toBe("consumed");
   });
 });
+
+describe("7. an ended ancestor stops a send, whatever the cancel cascade saw", () => {
+  it("refuses a send whose parent or grandparent task has ended", async () => {
+    const worker = await makeWorker();
+    const root = await adminTask(worker);
+    const child = await adminTask(worker, { parentTaskId: root.id });
+    const grandchild = await adminTask(worker, { parentTaskId: child.id });
+    const approved = await contactAt(worker, grandchild.id, "approved");
+    await markEmailChecked();
+    // End the root behind the cascade's back, as a grandchild the snapshot missed
+    // would stay: open itself, under an ended ancestor.
+    await db()
+      .update(aiAgentTasks)
+      .set({ status: "cancelled", finishedAt: new Date() })
+      .where(eq(aiAgentTasks.id, root.id));
+    await expectAppError(() => send(worker, approved.row.id), "conflict");
+    expect(await approvalStatus(approved.approvalId!)).toBe("approved");
+    expect(await contactStatus(approved.row.id)).toBe("approved");
+  });
+
+  it("refuses when only the middle task has ended", async () => {
+    const worker = await makeWorker();
+    const root = await adminTask(worker);
+    const child = await adminTask(worker, { parentTaskId: root.id });
+    const grandchild = await adminTask(worker, { parentTaskId: child.id });
+    const approved = await contactAt(worker, grandchild.id, "approved");
+    await markEmailChecked();
+    await db()
+      .update(aiAgentTasks)
+      .set({ status: "cancelled", finishedAt: new Date() })
+      .where(eq(aiAgentTasks.id, child.id));
+    await expectAppError(() => send(worker, approved.row.id), "conflict");
+  });
+
+  it("still sends when every ancestor is open", async () => {
+    const worker = await makeWorker();
+    const root = await adminTask(worker);
+    const child = await adminTask(worker, { parentTaskId: root.id });
+    const approved = await contactAt(worker, child.id, "approved");
+    await markEmailChecked();
+    expect((await send(worker, approved.row.id)).status).toBe("sent");
+  });
+});
+
+describe("9. loose ends", () => {
+  it("L1: a pause that is mid-commit is not missed by a send", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const approved = await contactAt(worker, task.id, "approved");
+    await markEmailChecked();
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let paused!: () => void;
+    const pausedSignal = new Promise<void>((resolve) => (paused = resolve));
+    const pauser = db().transaction(async (tx) => {
+      await tx
+        .update(aiAgents)
+        .set({ controlState: "paused", pausedAt: new Date() })
+        .where(eq(aiAgents.id, worker.id));
+      paused();
+      await held;
+    });
+    await pausedSignal;
+    const sending = send(worker, approved.row.id).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    release();
+    await pauser;
+    expect(await sending).toMatchObject({ code: "forbidden" });
+    expect(await approvalStatus(approved.approvalId!)).toBe("approved");
+  });
+
+  it("L2: a failed send leaves no live approval behind", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const approved = await contactAt(worker, task.id, "approved");
+    await records.recordSendFailure(runtime, approved.row.id, {
+      agentKey: worker.key,
+      reason: "Mailbox full.",
+    });
+    expect(await contactStatus(approved.row.id)).toBe("failed");
+    expect(await approvalStatus(approved.approvalId!)).toBe("cancelled");
+  });
+
+  it("L3: a task that is done withdraws a contact that was approved but never sent", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const approved = await contactAt(worker, task.id, "approved");
+    await tasks.transition(runtime, task.id, {
+      agentKey: worker.key,
+      to: "running",
+    });
+    await tasks.transition(runtime, task.id, {
+      agentKey: worker.key,
+      to: "done",
+      resultSummary: "Finished.",
+    });
+    expect(await contactStatus(approved.row.id)).toBe("cancelled");
+    expect(await approvalStatus(approved.approvalId!)).toBe("cancelled");
+  });
+});

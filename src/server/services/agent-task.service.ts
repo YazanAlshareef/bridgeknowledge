@@ -511,12 +511,12 @@ export class AgentTaskService {
         cancelledSubtasks = cancelled.length;
         ended.push(...cancelled.map((r) => r.id));
       }
-      if (input.to === "cancelled" || input.to === "failed") {
+      if (terminal) {
         await withdrawOpenContactsForTasks(
           tx,
           ended,
           who.kind === "admin" ? who.userId : null,
-          `Withdrawn: its task was ${input.to}. Not sent.`,
+          `Withdrawn: its task ended (${input.to}). Not sent.`,
         );
       }
 

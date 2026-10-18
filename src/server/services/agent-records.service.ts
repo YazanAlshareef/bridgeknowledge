@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -43,13 +43,17 @@ import {
   validationFailed,
 } from "@/server/errors";
 import { redactSummary } from "@/server/security/redact";
-import { withdrawContact } from "@/server/services/agent-contact-sync";
+import {
+  cancelContactApproval,
+  withdrawContact,
+} from "@/server/services/agent-contact-sync";
 import { AiAgentApprovalService } from "@/server/services/ai-agent-approval.service";
 import { AiAgentExecutionService } from "@/server/services/ai-agent-execution.service";
 import {
   LIMITS,
   assertUuid,
   findAgentByKey,
+  findAgentByKeyShared,
   parseOrFail,
   recordEvent,
   requireNotStopped,
@@ -535,16 +539,24 @@ export class AgentRecordsService {
         // The permission and the kill switch are asked again NOW, not at the
         // time of the approval: removing contact.send, prohibiting it or
         // pausing the agent stops a send that was already approved.
-        const now = await findAgentByKey(tx, input.agentKey);
+        // Share-locked: a pause that is still committing is waited for.
+        const now = await findAgentByKeyShared(tx, input.agentKey);
         requireNotStopped(now);
         requireTool(now, ORG_TOOLS.sendContact);
-        // Task before contact: the same order a task that ends takes its locks.
-        const [task] = await tx
+        // The task and every task above it must still be open. Locked root
+        // first, the order a cancel takes them (a parent, then its subtasks),
+        // so the two cannot deadlock; the contact comes last.
+        const chain = await ancestorTaskIds(tx, preview.taskId);
+        const tree = await tx
           .select({ status: aiAgentTasks.status })
           .from(aiAgentTasks)
-          .where(eq(aiAgentTasks.id, preview.taskId))
+          .where(inArray(aiAgentTasks.id, chain))
+          .orderBy(asc(aiAgentTasks.depth))
           .for("share");
-        if (!task || isTerminalTask(task.status)) {
+        if (
+          tree.length !== chain.length ||
+          tree.some((t) => isTerminalTask(t.status))
+        ) {
           throw conflict(
             "Its task has ended, so this message cannot be recorded as sent.",
           );
@@ -632,6 +644,7 @@ export class AgentRecordsService {
         )
         .returning({ id: aiAgentContacts.id });
       if (!moved) throw conflict("This contact changed while you updated it.");
+      await cancelContactApproval(tx, current.approvalId, "The send failed.");
       await recordEvent(tx, {
         agentId: agent.id,
         executionId: current.executionId,
@@ -918,6 +931,27 @@ export class AgentRecordsService {
       recordedAt: r.c.recordedAt,
     }));
   }
+}
+
+/**
+ * A task and its ancestors, as ids. Task depth is at most 3, so the walk is
+ * bounded; `parent_task_id` never changes, so reading it unlocked is safe.
+ */
+async function ancestorTaskIds(
+  executor: DbLike,
+  taskId: string,
+): Promise<string[]> {
+  const chain = [taskId];
+  let current: string | null = taskId;
+  for (let hops = 0; current && hops < 5; hops += 1) {
+    const [row]: { parent: string | null }[] = await executor
+      .select({ parent: aiAgentTasks.parentTaskId })
+      .from(aiAgentTasks)
+      .where(eq(aiAgentTasks.id, current));
+    current = row?.parent ?? null;
+    if (current) chain.push(current);
+  }
+  return chain;
 }
 
 /** Drizzle wraps the driver error; the constraint name is on the cause chain. */
