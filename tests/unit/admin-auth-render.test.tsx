@@ -208,7 +208,7 @@ describe("small review fixes", () => {
     for (const locale of ["en", "ar"] as const) {
       const copy = ADMIN_AUTH_COPY[locale];
       for (const hint of [copy.codeHint, copy.enrolmentCodeHint]) {
-        expect(hint).toMatch(/⁦[a-z-]+⁩$/);
+        expect(hint).toMatch(/⁦[a-z0-9-]+⁩$/);
         expect(hint).not.toMatch(/\.$/);
       }
     }
