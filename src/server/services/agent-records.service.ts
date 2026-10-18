@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -9,7 +9,6 @@ import {
 import type { Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import {
-  aiAgentApprovals,
   aiAgentCodeChanges,
   aiAgentContacts,
   aiAgentDecisions,
