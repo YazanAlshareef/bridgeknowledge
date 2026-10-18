@@ -8,6 +8,60 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0054 — Production never loads the demo schools
+
+**Status:** Accepted. Amends D-0025 (the production build step), which loaded the demo
+catalogue on a brand-new production database.
+
+**The problem.** `scripts/prepare-database.ts` migrated a new production database and then
+loaded the 20 invented demo schools into it. Connecting a Production database for the first
+time would have put invented schools and prices in front of real families.
+
+**Decision.** The demo catalogue is for development, test and preview only.
+`demoCatalogueAllowed()` (`src/lib/env.ts`) is false when `VERCEL_ENV=production`, or when
+`NODE_ENV=production` and Vercel does not say it is a preview. Two places enforce it:
+`seedCatalogue()` throws before touching the database (so `pnpm db:seed` cannot do it
+either), and `prepareDatabase()` does not call it in production. A new production database is
+migrated and left with an **empty catalogue**, which the site shows as its honest empty state
+("No schools are listed yet"). Real schools come from the real-catalogue work, not from a seed.
+
+**Costs.** A first production deploy shows no schools until some are added. Previews and local
+databases are unchanged. Tests: `tests/unit/access-gate.test.ts` (the rule) and
+`tests/integration/prepare-database.test.ts` (production database stays empty, preview still
+seeds, `seedCatalogue` refuses), each mutation-checked.
+
+---
+
+## D-0053 — A shared-code access gate in front of the whole site in Production until launch
+
+**Status:** Accepted. Complements the noindex switch (`SITE_INDEXING`), which only hides the
+site from search engines; it does not stop anyone who has the address.
+
+**Decision.** `src/proxy.ts` runs `checkAccess()` (`src/server/http/access-gate.ts`) before
+everything else, the API included. HTTP Basic auth: any username, the password is
+`SITE_ACCESS_CODE` (16 or more characters, compared in constant time). `siteAccessGate()`
+(`src/lib/env.ts`) decides the mode from the environment:
+
+- **Off** in local development, tests and previews, unless a code is set.
+- **On by default when `VERCEL_ENV=production`.** With no usable code it fails **closed**: every
+  request gets 503 and nothing says why. It never opens for want of a variable.
+- A code of 16+ characters turns the gate on in any environment (a preview can be locked too).
+- **Opening it is a deliberate act at launch:** `SITE_ACCESS_GATE=off` (the exact value), together
+  with `SITE_INDEXING=on`. Any other value of either variable leaves the site closed.
+- Only `/api/v1/internal/worker/tick` is exempt, because the scheduler cannot answer a prompt and
+  that route checks its own `CRON_SECRET`.
+
+**Costs and limits.** One shared code for the few people who know it, not per-person accounts. It
+does not replace sign-in: the administrator sign-in (D-0052) still applies behind it. A native app
+that authenticates with a bearer token is also stopped by it until launch (a Bearer header is not
+a Basic header, and accepting one would open the gate to anyone). Static build files under
+`/_next/static` are not behind it (they contain no data). Brute force of a 16+ character random
+code is not practical; there is no per-address limit on code attempts. Verified on a real
+production build (curl): no credentials 401, wrong code 401, right code 200, production with no
+code 503, the tick route reaches its own check, outside production open.
+
+---
+
 ## D-0052 — Administrators sign in separately, with a second step; agency sign-in is paused
 
 **Status:** Accepted. Supersedes the sentence in D-0022 that "no page or route can

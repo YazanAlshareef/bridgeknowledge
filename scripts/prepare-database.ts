@@ -9,8 +9,9 @@
  *   not configured. A failed build keeps the last working site live; a
  *   successful build against no database shipped a site that failed on
  *   every page.
- * - Otherwise it applies migrations and, on a brand-new database only, loads
- *   the demo schools (scripts/database-setup.ts).
+ * - Otherwise it applies migrations. It never loads the demo schools in
+ *   production (D-0054): a new production database starts with an empty
+ *   catalogue, not 20 invented schools (scripts/database-setup.ts).
  */
 import { migrationDatabaseUrl, vercelEnvironment } from "@/lib/env";
 
@@ -51,7 +52,7 @@ async function main(): Promise<void> {
     `[prepare-database] ${result.migrationsApplied} migrations applied; ` +
       (result.seeded
         ? "empty catalogue, demo schools loaded."
-        : "catalogue already has schools, left as it is."),
+        : "no demo schools loaded (production never loads them); the catalogue is left as it is."),
   );
 }
 

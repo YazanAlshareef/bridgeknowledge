@@ -319,6 +319,55 @@ export function indexingAllowed(
   return value === "on";
 }
 
+/**
+ * What the production access gate does (D-0053).
+ *
+ * The site is closed to everyone but the owner until launch. A hidden site
+ * (`SITE_INDEXING`) is only hidden from search; this is the lock.
+ *
+ * - `off`: no gate. Local development, tests, previews, and a deliberate
+ *   `SITE_ACCESS_GATE=off` (the exact value) at launch.
+ * - `code`: HTTP Basic auth; the password is `SITE_ACCESS_CODE`, any username.
+ *   A code of at least 16 characters turns the gate on in ANY environment, so a
+ *   preview can be locked too.
+ * - `closed`: the gate is required (Vercel production) but no usable code is set.
+ *   Every request is refused with 503. It never falls open for want of a variable.
+ *
+ * Read on every call, not cached, so the proxy sees the live environment.
+ */
+export type AccessGate =
+  { mode: "off" } | { mode: "closed" } | { mode: "code"; code: string };
+
+const MIN_ACCESS_CODE_LENGTH = 16;
+
+export function siteAccessGate(
+  env: Record<string, string | undefined> = process.env,
+): AccessGate {
+  if (env.SITE_ACCESS_GATE === "off") return { mode: "off" };
+  const code = blankToUndefined(env.SITE_ACCESS_CODE)?.trim();
+  const required =
+    blankToUndefined(env.VERCEL_ENV) === "production" || code !== undefined;
+  if (!required) return { mode: "off" };
+  if (code && code.length >= MIN_ACCESS_CODE_LENGTH) {
+    return { mode: "code", code };
+  }
+  return { mode: "closed" };
+}
+
+/**
+ * Whether the demo catalogue (the invented schools) may be loaded here (D-0054).
+ * Never in production: Vercel production, or any process whose NODE_ENV is
+ * `production` when Vercel does not say it is a preview. Connecting a production
+ * database must not put 20 invented schools in front of families.
+ */
+export function demoCatalogueAllowed(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const vercel = blankToUndefined(env.VERCEL_ENV);
+  if (vercel) return vercel !== "production";
+  return env.NODE_ENV !== "production";
+}
+
 export const publicEnv: PublicEnv = publicEnvSchema.parse({
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
 });

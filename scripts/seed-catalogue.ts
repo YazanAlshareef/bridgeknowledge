@@ -21,6 +21,8 @@
  */
 import { sql } from "drizzle-orm";
 
+import { demoCatalogueAllowed } from "@/lib/env";
+
 import {
   accommodations,
   cities,
@@ -365,6 +367,15 @@ const SCHOOLS = [
  * (scripts/prepare-database.ts), which calls it only on an empty catalogue.
  */
 export async function seedCatalogue(database: Database): Promise<void> {
+  // D-0054: the schools below are invented. This is the one door every caller
+  // goes through (`pnpm db:seed`, the build step, tests), so the rule lives here.
+  if (!demoCatalogueAllowed()) {
+    throw new Error(
+      "Refusing to load the demo catalogue: this is a production environment " +
+        "(VERCEL_ENV=production or NODE_ENV=production). Production never " +
+        "holds the invented demo schools.",
+    );
+  }
   console.warn("Seeding catalogue data...");
 
   await database

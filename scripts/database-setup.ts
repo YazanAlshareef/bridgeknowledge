@@ -5,6 +5,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 
+import { demoCatalogueAllowed } from "@/lib/env";
 import * as schema from "@/server/db/schema";
 
 import { seedCatalogue } from "./seed-catalogue";
@@ -12,7 +13,7 @@ import { seedCatalogue } from "./seed-catalogue";
 export interface PreparedDatabase {
   /** Migrations recorded as applied once this finished. */
   migrationsApplied: number;
-  /** Whether the demo catalogue was loaded, which happens only when empty. */
+  /** Whether the demo catalogue was loaded: only on an empty, brand-new database, and never in production. */
   seeded: boolean;
 }
 
@@ -60,7 +61,11 @@ export async function prepareDatabase(
     const [{ schools }] = await database.execute<{ schools: number }>(
       sql`select count(*)::int as schools from schools`,
     );
-    const seeded = appliedBefore === 0 && Number(schools) === 0;
+    // D-0054: only a non-production environment may load the invented demo
+    // schools. A production database, however new, stays empty until real
+    // schools are added.
+    const seeded =
+      appliedBefore === 0 && Number(schools) === 0 && demoCatalogueAllowed();
     if (seeded) await seedCatalogue(database);
 
     return { migrationsApplied: await appliedMigrations(database), seeded };

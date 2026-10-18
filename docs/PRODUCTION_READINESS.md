@@ -102,6 +102,45 @@ Each run prints one value: copy it straight into Vercel (next step), then close 
 
 **After the first administrator exists.** As soon as you have seen the "You are now an administrator" screen and signed in once at `/admin/login`, delete `ADMIN_BOOTSTRAP_TOKEN` in Vercel (Settings > Environment Variables > the **...** menu > Remove) and redeploy. The token is single-use anyway: using it records a keyed fingerprint (never the token), and the same token is refused afterwards even if every administrator were later deleted. A new token is a new decision and works again. Keep `ADMIN_2FA_KEY`: changing it makes every stored authenticator unreadable (run `pnpm admin:reset-2fa` for each administrator) (spent setup tokens stay spent, because a key-independent record of them is kept).
 
+### C2. The first Production deploy: the lock on the door, step by step
+
+Do this **only when you decide Production should exist**. Nothing here is needed for Preview.
+
+**Settings to put in Vercel for Production** (Settings > Environment Variables, tick **Production**
+only; make each one with the recipes in C1, never paste a value in a chat):
+
+| Setting                             | Needed? | What it is                                                                                            |
+| ----------------------------------- | ------- | ----------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                      | yes     | The Production database (Storage > Neon, connected with **Production** ticked).                       |
+| `SITE_ACCESS_CODE`                  | yes     | 16 or more random characters. The password for the lock on the door. Without it the site answers 503. |
+| `ADMIN_2FA_KEY`                     | yes     | 44 characters ending in `=`. The same value as Preview if both use one database.                      |
+| `CRON_SECRET`                       | yes     | 32 or more random characters, for the scheduler.                                                      |
+| `ADMIN_BOOTSTRAP_TOKEN`             | once    | Only to create the first administrator in Production; remove it afterwards.                           |
+| `SITE_INDEXING`, `SITE_ACCESS_GATE` | **no**  | Leave both unset. They are the two launch switches.                                                   |
+
+**What happens when you deploy, in order.**
+
+1. **No Production database yet (the build fails, on purpose).** The build stops in the first
+   step, `prepare-database`, before `next build`. In Vercel the deployment shows **Error / Build
+   Failed** and the log ends with: `The production database is not set up, so this deploy was
+stopped.` followed by three numbered steps and `Invalid or missing environment variables:
+DATABASE_URL (...)`. Nothing is deployed: the Production address shows Vercel's own "not
+   found" page (there is no earlier Production deployment to keep live). Previews are not
+   affected. Fix: create the database (section B), then **Redeploy**.
+2. **Database connected.** The build applies the 24 migrations and loads **no schools** (D-0054).
+   The log says: `24 migrations applied; no demo schools loaded (production never loads them)`.
+3. **Open the Production address.** Your browser asks for a username and password. Type anything
+   as the username and `SITE_ACCESS_CODE` as the password. If you see a plain "This site is
+   private and not open yet" page instead (status 503), `SITE_ACCESS_CODE` is missing or shorter
+   than 16 characters: fix it and redeploy.
+4. **You are in an empty catalogue**: "No schools are listed yet". That is correct until real
+   schools are added.
+5. **First administrator**: add `ADMIN_BOOTSTRAP_TOKEN`, redeploy, register a normal account,
+   open `/admin/bootstrap` (section C), then delete the token and redeploy.
+
+**At launch only** (a decision for you and the lawyer, not a routine step): set
+`SITE_ACCESS_GATE=off` and `SITE_INDEXING=on` in Production and redeploy.
+
 ### D. Write the first support articles
 
 Open `/admin/knowledge`, press **New article**, fill the fields, set **Public**, save, then press **Verify**. Only verified public articles are ever shown to customers.
