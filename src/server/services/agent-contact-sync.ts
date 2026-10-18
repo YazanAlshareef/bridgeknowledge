@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { aiAgentContacts } from "@/server/db/schema";
+import { aiAgentApprovals, aiAgentContacts } from "@/server/db/schema";
 import { recordEvent, type DbLike } from "@/server/services/ai-agent-shared";
 
 /**
@@ -44,4 +44,76 @@ export async function settleContactsForApproval(
       data: { contactId: contact.id, status: next, approvalId },
     });
   }
+}
+
+/**
+ * Withdraw one contact that has not been sent: its approval (if any) is
+ * cancelled, the contact becomes `cancelled`, and the event says so. The ONE
+ * path for `cancelContact` and for a task that ends, so a withdrawn message and
+ * a message whose task ended cannot differ. The caller holds the contact's lock.
+ */
+export async function withdrawContact(
+  executor: DbLike,
+  contact: {
+    id: string;
+    agentId: string;
+    taskId: string;
+    executionId: string | null;
+    approvalId: string | null;
+  },
+  actorUserId: string | null,
+  why = "Withdrawn. Not sent.",
+): Promise<void> {
+  if (contact.approvalId) {
+    await executor
+      .update(aiAgentApprovals)
+      .set({ status: "cancelled", decisionNote: "Message withdrawn." })
+      .where(
+        and(
+          eq(aiAgentApprovals.id, contact.approvalId),
+          inArray(aiAgentApprovals.status, ["pending", "approved"]),
+        ),
+      );
+  }
+  await executor
+    .update(aiAgentContacts)
+    .set({ status: "cancelled" })
+    .where(eq(aiAgentContacts.id, contact.id));
+  await recordEvent(executor, {
+    agentId: contact.agentId,
+    executionId: contact.executionId,
+    orgTaskId: contact.taskId,
+    actorUserId,
+    type: "org.contact_status",
+    summary: why,
+    data: { contactId: contact.id, status: "cancelled" },
+  });
+}
+
+/** A task ended: withdraw every contact of these tasks that was not yet sent. */
+export async function withdrawOpenContactsForTasks(
+  executor: DbLike,
+  taskIds: string[],
+  actorUserId: string | null,
+  why: string,
+): Promise<number> {
+  if (taskIds.length === 0) return 0;
+  const open = await executor
+    .select()
+    .from(aiAgentContacts)
+    .where(
+      and(
+        inArray(aiAgentContacts.taskId, taskIds),
+        inArray(aiAgentContacts.status, [
+          "drafted",
+          "awaiting_approval",
+          "approved",
+        ]),
+      ),
+    )
+    .for("update");
+  for (const contact of open) {
+    await withdrawContact(executor, contact, actorUserId, why);
+  }
+  return open.length;
 }

@@ -38,6 +38,7 @@ import {
   validationFailed,
 } from "@/server/errors";
 import { redactSummary } from "@/server/security/redact";
+import { withdrawOpenContactsForTasks } from "@/server/services/agent-contact-sync";
 import {
   LIMITS,
   assertUuid,
@@ -45,6 +46,7 @@ import {
   findAgentByKey,
   parseOrFail,
   recordEvent,
+  requireNotStopped,
   zOptionalText,
   zText,
   type DbLike,
@@ -405,6 +407,11 @@ export class AgentTaskService {
         if (assignee.key !== input.agentKey) {
           throw forbidden("An agent moves only its own tasks.");
         }
+        // A paused or disabled agent can still STOP work (fail or cancel it) but
+        // not move it along or finish it as done.
+        if (input.to !== "failed" && input.to !== "cancelled") {
+          requireNotStopped(assignee);
+        }
         // Starting work needs an agent that may take work; finishing does not.
         if (input.to === "running" && task.status === "queued") {
           const acceptance = agentAcceptsTasks(assignee);
@@ -467,6 +474,9 @@ export class AgentTaskService {
       }
 
       let cancelledSubtasks = 0;
+      // Whatever this ends cannot send anything afterwards: its unsent contacts
+      // (and the subtasks' too, below) are withdrawn the way `cancelContact` does.
+      const ended = [id];
       if (input.to === "cancelled") {
         const rows = await tx.execute(sql`
           WITH RECURSIVE d AS (
@@ -478,7 +488,17 @@ export class AgentTaskService {
           WHERE id IN (SELECT id FROM d)
             AND status NOT IN ('done', 'failed', 'cancelled')
           RETURNING id`);
-        cancelledSubtasks = (rows as unknown as unknown[]).length;
+        const cancelled = rows as unknown as { id: string }[];
+        cancelledSubtasks = cancelled.length;
+        ended.push(...cancelled.map((r) => r.id));
+      }
+      if (input.to === "cancelled" || input.to === "failed") {
+        await withdrawOpenContactsForTasks(
+          tx,
+          ended,
+          who.kind === "admin" ? who.userId : null,
+          `Withdrawn: its task was ${input.to}. Not sent.`,
+        );
       }
 
       await recordEvent(tx, {

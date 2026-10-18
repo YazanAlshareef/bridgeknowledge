@@ -7,7 +7,8 @@ import type {
   AiAgentEventType,
   AiEventOutcome,
 } from "@/server/domain/ai-agents";
-import { notFound, validationFailed } from "@/server/errors";
+import { agentAcceptsTasks } from "@/server/domain/ai-agents";
+import { forbidden, notFound, validationFailed } from "@/server/errors";
 import { redactSummary, redactValue } from "@/server/security/redact";
 
 /**
@@ -150,4 +151,16 @@ export function assertUuid(value: string, what: string): void {
 /** A literal for ILIKE with `%`, `_` and `\` neutralised. */
 export function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (character) => `\\${character}`);
+}
+
+/**
+ * A paused or disabled agent writes no new records (D-0051, "Review fixes").
+ * Not-yet-built agents are let through, as `consume` does: they cannot run, so
+ * the question is moot, and a test agent need not be "connected" to be checked.
+ */
+export function requireNotStopped(agent: AgentRow): void {
+  const acceptance = agentAcceptsTasks(agent);
+  if (!acceptance.ok && acceptance.reason !== "not_implemented") {
+    throw forbidden(`This agent is ${acceptance.reason}.`);
+  }
 }

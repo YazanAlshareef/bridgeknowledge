@@ -468,7 +468,7 @@ describe("moving a task along", () => {
     });
   });
 
-  it("will not let a paused or not-yet-built agent start work, but lets it finish", async () => {
+  it("will not let a paused or not-yet-built agent start work or finish it as done, but lets it stop it", async () => {
     const worker = await createTestAgent({
       tier: "task",
       department: "sales",
@@ -485,14 +485,24 @@ describe("moving a task along", () => {
       () => as(worker, waiting.id, { to: "running" }),
       "forbidden",
     );
+    // D-0051 "Review fixes": a paused agent does not finish work as done...
+    await expectAppError(
+      () =>
+        as(worker, started.id, {
+          to: "done",
+          resultSummary: "Finished while paused.",
+        }),
+      "forbidden",
+    );
+    // ...but it can report that the work was stopped.
     expect(
       (
         await as(worker, started.id, {
-          to: "done",
-          resultSummary: "Finished while paused.",
+          to: "failed",
+          failureReason: "Paused by an administrator.",
         })
       ).status,
-    ).toBe("done");
+    ).toBe("failed");
 
     const planned = await createTestAgent({
       implementationStatus: "planned",

@@ -1,0 +1,398 @@
+import { randomUUID } from "node:crypto";
+
+import { eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { db } from "@/server/db/client";
+import {
+  aiAgentApprovals,
+  aiAgentTasks,
+  aiAgents,
+  aiIntegrationChecks,
+} from "@/server/db/schema";
+import { AgentOrgService } from "@/server/services/agent-org.service";
+import { AgentRecordsService } from "@/server/services/agent-records.service";
+import { AgentTaskService } from "@/server/services/agent-task.service";
+import { AiAgentApprovalService } from "@/server/services/ai-agent-approval.service";
+import { AiAgentExecutionService } from "@/server/services/ai-agent-execution.service";
+
+import {
+  createAdmin,
+  createTestAgent,
+  expectAppError,
+  expectDbRefusal,
+  purgeTestData,
+  runtime,
+  type TestAgent,
+} from "./ai-agents-kit";
+
+/**
+ * Fixes from the independent authorisation review of the organisation layer
+ * (D-0051, "Review fixes"). Each test names the hole it closes. Nothing calls
+ * the runtime methods yet, so these are invariants for the runtime to come.
+ */
+
+const tasks = new AgentTaskService();
+const records = new AgentRecordsService();
+const org = new AgentOrgService();
+const approvals = new AiAgentApprovalService();
+const executions = new AiAgentExecutionService();
+
+const TOOLS = [
+  "catalogue.read",
+  "contact.draft",
+  "contact.send",
+  "code.report",
+];
+
+let admin: Awaited<ReturnType<typeof createAdmin>>;
+let exec: TestAgent;
+let salesLead: TestAgent;
+let mktLead: TestAgent;
+let salesTask: TestAgent;
+let salesSub: TestAgent;
+let mktTask: TestAgent;
+const emailChecks: string[] = [];
+
+const setAgent = (
+  agent: TestAgent,
+  set: Partial<typeof aiAgents.$inferInsert>,
+) => db().update(aiAgents).set(set).where(eq(aiAgents.id, agent.id));
+
+beforeAll(async () => {
+  admin = await createAdmin();
+  exec = await createTestAgent({ tier: "executive", department: "ceo" });
+  salesLead = await createTestAgent({
+    tier: "lead",
+    department: "sales",
+    parentAgentId: exec.id,
+  });
+  mktLead = await createTestAgent({
+    tier: "lead",
+    department: "marketing",
+    parentAgentId: exec.id,
+  });
+  salesTask = await createTestAgent({
+    tier: "task",
+    department: "sales",
+    parentAgentId: salesLead.id,
+    permittedTools: TOOLS,
+  });
+  salesSub = await createTestAgent({
+    tier: "task",
+    department: "sales",
+    parentAgentId: salesTask.id,
+    permittedTools: TOOLS,
+  });
+  mktTask = await createTestAgent({
+    tier: "task",
+    department: "marketing",
+    parentAgentId: mktLead.id,
+    permittedTools: TOOLS,
+  });
+});
+
+afterAll(async () => {
+  for (const id of emailChecks) {
+    await db()
+      .delete(aiIntegrationChecks)
+      .where(eq(aiIntegrationChecks.id, id));
+  }
+  await purgeTestData();
+});
+
+const adminTask = (assignee: TestAgent, extra: object = {}) =>
+  tasks.create(admin.actor, {
+    title: "Follow up the open enquiries",
+    assigneeKey: assignee.key,
+    ...extra,
+  });
+
+async function markEmailChecked(outcome: "ok" | "failed" = "ok") {
+  const [row] = await db()
+    .insert(aiIntegrationChecks)
+    .values({ integrationKey: "email", outcome, detail: "Test check." })
+    .returning({ id: aiIntegrationChecks.id });
+  emailChecks.push(row.id);
+}
+
+/** A fresh agent in Sales with its own running execution. */
+async function makeWorker(extra: Partial<typeof aiAgents.$inferInsert> = {}) {
+  return createTestAgent({
+    tier: "task",
+    department: "sales",
+    parentAgentId: salesLead.id,
+    permittedTools: TOOLS,
+    ...extra,
+  });
+}
+
+async function execution(agent: TestAgent) {
+  const { executionId } = await executions.createTask(runtime, {
+    agentKey: agent.key,
+    description: "Follow up",
+  });
+  await executions.start(runtime, executionId);
+  return executionId;
+}
+
+const draft = (agent: TestAgent, taskId: string, extra: object = {}) =>
+  records.draftContact(runtime, {
+    agentKey: agent.key,
+    taskId,
+    channel: "email",
+    recipientKind: "parent",
+    recipientRef: `user:${randomUUID()}`,
+    bodySummary: "Asks the parent for the intake month.",
+    ...extra,
+  });
+
+/** A contact for the task, taken as far as `upTo`. */
+async function contactAt(
+  agent: TestAgent,
+  taskId: string,
+  upTo: "drafted" | "awaiting_approval" | "approved",
+) {
+  const row = await draft(agent, taskId);
+  if (upTo === "drafted") return { row, approvalId: null as string | null };
+  const executionId = await execution(agent);
+  const waiting = await records.requestContactApproval(runtime, row.id, {
+    agentKey: agent.key,
+    executionId,
+  });
+  if (upTo === "approved") {
+    await approvals.decide(admin.actor, waiting.approvalId!, {
+      decision: "approve",
+    });
+  }
+  return { row, approvalId: waiting.approvalId };
+}
+
+const send = (agent: TestAgent, contactId: string) =>
+  records.recordSend(runtime, contactId, {
+    agentKey: agent.key,
+    provider: "test-mail",
+    providerMessageId: `m-${randomUUID()}`,
+  });
+
+const contactStatus = async (id: string) =>
+  (await records.listContacts(admin.actor, { id }))[0].status;
+
+const approvalStatus = async (id: string) =>
+  (
+    await db()
+      .select({ status: aiAgentApprovals.status })
+      .from(aiAgentApprovals)
+      .where(eq(aiAgentApprovals.id, id))
+  )[0].status;
+
+describe("1. a finished task cannot send what was approved for it", () => {
+  it("cancelling a task withdraws its unsent contacts and their approvals", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const drafted = await contactAt(worker, task.id, "drafted");
+    const waiting = await contactAt(worker, task.id, "awaiting_approval");
+    const approved = await contactAt(worker, task.id, "approved");
+
+    await tasks.transition(admin.actor, task.id, { to: "cancelled" });
+
+    for (const c of [drafted, waiting, approved]) {
+      expect(await contactStatus(c.row.id)).toBe("cancelled");
+    }
+    expect(await approvalStatus(waiting.approvalId!)).toBe("cancelled");
+    expect(await approvalStatus(approved.approvalId!)).toBe("cancelled");
+
+    await markEmailChecked();
+    await expectAppError(() => send(worker, approved.row.id), "conflict");
+  });
+
+  it("failing a task does the same", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const approved = await contactAt(worker, task.id, "approved");
+    await tasks.transition(runtime, task.id, {
+      agentKey: worker.key,
+      to: "failed",
+      failureReason: "The school asked us to stop.",
+    });
+    expect(await contactStatus(approved.row.id)).toBe("cancelled");
+    expect(await approvalStatus(approved.approvalId!)).toBe("cancelled");
+  });
+
+  it("cancelling a parent reaches the contacts of its subtasks, however deep", async () => {
+    const worker = await makeWorker();
+    const parent = await adminTask(worker);
+    const child = await adminTask(worker, { parentTaskId: parent.id });
+    const grandchild = await adminTask(worker, { parentTaskId: child.id });
+    const deep = await contactAt(worker, grandchild.id, "approved");
+    await tasks.transition(admin.actor, parent.id, { to: "cancelled" });
+    expect(await contactStatus(deep.row.id)).toBe("cancelled");
+    expect(await approvalStatus(deep.approvalId!)).toBe("cancelled");
+  });
+
+  it("leaves a contact that was already sent, and another task's contacts, alone", async () => {
+    const worker = await makeWorker();
+    const mine = await adminTask(worker);
+    const other = await adminTask(worker);
+    await markEmailChecked();
+    const sentContact = await contactAt(worker, mine.id, "approved");
+    await send(worker, sentContact.row.id);
+    const untouched = await contactAt(worker, other.id, "approved");
+    await tasks.transition(admin.actor, mine.id, { to: "cancelled" });
+    expect(await contactStatus(sentContact.row.id)).toBe("sent");
+    expect(await contactStatus(untouched.row.id)).toBe("approved");
+  });
+
+  it("recordSend itself refuses a finished task, and does not spend the approval", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const approved = await contactAt(worker, task.id, "approved");
+    await markEmailChecked();
+    // Finish the task behind the service's back: only recordSend's own check
+    // stands between the approval and a recorded send.
+    await db()
+      .update(aiAgentTasks)
+      .set({ status: "cancelled", finishedAt: new Date() })
+      .where(eq(aiAgentTasks.id, task.id));
+    await expectAppError(() => send(worker, approved.row.id), "conflict");
+    expect(await approvalStatus(approved.approvalId!)).toBe("approved");
+    expect(await contactStatus(approved.row.id)).toBe("approved");
+  });
+});
+
+describe("2. prohibition and the kill switch hold at send time", () => {
+  it("refuses a send once contact.send is taken away after approval", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const approved = await contactAt(worker, task.id, "approved");
+    await markEmailChecked();
+    await setAgent(worker, { permittedTools: ["contact.draft"] });
+    await expectAppError(() => send(worker, approved.row.id), "forbidden");
+    expect(await approvalStatus(approved.approvalId!)).toBe("approved");
+  });
+
+  it("refuses a send once the action is prohibited after approval", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const approved = await contactAt(worker, task.id, "approved");
+    await markEmailChecked();
+    await setAgent(worker, { permittedTools: ["contact.draft"] });
+    await org.setProhibitedActions(admin.actor, worker.key, {
+      prohibitedActions: ["contact.send"],
+    });
+    await expectAppError(() => send(worker, approved.row.id), "forbidden");
+  });
+
+  it("refuses a send from a paused or disabled agent", async () => {
+    const worker = await makeWorker();
+    const task = await adminTask(worker);
+    const approved = await contactAt(worker, task.id, "approved");
+    await markEmailChecked();
+    await setAgent(worker, { controlState: "paused", pausedAt: new Date() });
+    await expectAppError(() => send(worker, approved.row.id), "forbidden");
+    await setAgent(worker, {
+      controlState: "active",
+      pausedAt: null,
+      implementationStatus: "disabled",
+      previousImplementationStatus: "connected",
+      disabledAt: new Date(),
+    });
+    await expectAppError(() => send(worker, approved.row.id), "forbidden");
+  });
+});
+
+describe("3. a paused or disabled agent writes no new records", () => {
+  const stopped: [string, Partial<typeof aiAgents.$inferInsert>][] = [
+    ["paused", { controlState: "paused", pausedAt: new Date() }],
+    [
+      "disabled",
+      {
+        implementationStatus: "disabled",
+        previousImplementationStatus: "connected",
+        disabledAt: new Date(),
+      },
+    ],
+  ];
+
+  for (const [name, state] of stopped) {
+    it(`refuses a ${name} agent a decision, a draft, an approval request and a code report`, async () => {
+      const worker = await makeWorker();
+      const task = await adminTask(worker);
+      const drafted = await draft(worker, task.id);
+      const executionId = await execution(worker);
+      await setAgent(worker, state);
+
+      const calls: (() => Promise<unknown>)[] = [
+        () =>
+          records.recordDecision(runtime, {
+            agentKey: worker.key,
+            taskId: task.id,
+            kind: "plan",
+            summary: "x",
+          }),
+        () => draft(worker, task.id),
+        () =>
+          records.requestContactApproval(runtime, drafted.id, {
+            agentKey: worker.key,
+            executionId,
+          }),
+        () =>
+          records.reportCodeChange(runtime, {
+            agentKey: worker.key,
+            kind: "pull_request",
+            repo: "a/b",
+            branch: "feature/x",
+            prNumber: 1 + Math.floor(Math.random() * 1_000_000),
+            title: "x",
+          }),
+      ];
+      for (const call of calls) await expectAppError(call, "forbidden");
+    });
+
+    it(`refuses a ${name} agent 'running', 'waiting_approval' and 'done', but lets it fail or cancel the work`, async () => {
+      const worker = await makeWorker();
+      const running = await adminTask(worker);
+      await tasks.transition(runtime, running.id, {
+        agentKey: worker.key,
+        to: "running",
+      });
+      const stoppable = await adminTask(worker);
+      const queued = await adminTask(worker);
+      await setAgent(worker, state);
+
+      const as = (id: string, params: object) =>
+        tasks.transition(runtime, id, { agentKey: worker.key, ...params });
+      await expectAppError(
+        () => as(running.id, { to: "done", resultSummary: "Finished." }),
+        "forbidden",
+      );
+      await expectAppError(
+        () => as(running.id, { to: "waiting_approval" }),
+        "forbidden",
+      );
+      expect(
+        (await as(running.id, { to: "failed", failureReason: "Stopped." }))
+          .status,
+      ).toBe("failed");
+      expect((await as(stoppable.id, { to: "cancelled" })).status).toBe(
+        "cancelled",
+      );
+      expect(
+        (await as(queued.id, { to: "failed", failureReason: "Stopped." }))
+          .status,
+      ).toBe("failed");
+    });
+
+    it(`still lets a ${name} agent report that a send failed`, async () => {
+      const worker = await makeWorker();
+      const task = await adminTask(worker);
+      const approved = await contactAt(worker, task.id, "approved");
+      await setAgent(worker, state);
+      const failed = await records.recordSendFailure(runtime, approved.row.id, {
+        agentKey: worker.key,
+        reason: "Mailbox full.",
+      });
+      expect(failed.status).toBe("failed");
+    });
+  }
+});

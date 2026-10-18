@@ -29,6 +29,7 @@ import {
   ORG_LIMITS,
   ORG_TOOLS,
   canTransitionContact,
+  isTerminalTask,
   contactDisplay,
   isCommitSha,
   isProtectedBranch,
@@ -43,6 +44,7 @@ import {
   validationFailed,
 } from "@/server/errors";
 import { redactSummary } from "@/server/security/redact";
+import { withdrawContact } from "@/server/services/agent-contact-sync";
 import { AiAgentApprovalService } from "@/server/services/ai-agent-approval.service";
 import { AiAgentExecutionService } from "@/server/services/ai-agent-execution.service";
 import {
@@ -51,6 +53,7 @@ import {
   findAgentByKey,
   parseOrFail,
   recordEvent,
+  requireNotStopped,
   zOptionalText,
   zText,
   type AgentRow,
@@ -285,6 +288,7 @@ export class AgentRecordsService {
     );
     const id = await db().transaction(async (tx) => {
       const agent = await findAgentByKey(tx, input.agentKey);
+      requireNotStopped(agent);
       const task = await taskOfAgent(tx, agent, input.taskId);
       if (input.executionId) {
         await executionOfAgent(tx, agent, input.executionId);
@@ -392,6 +396,7 @@ export class AgentRecordsService {
     }
     const id = await db().transaction(async (tx) => {
       const agent = await findAgentByKey(tx, input.agentKey);
+      requireNotStopped(agent);
       requireTool(agent, ORG_TOOLS.draftContact);
       const task = await taskOfAgent(tx, agent, input.taskId);
       if (input.executionId) {
@@ -442,6 +447,7 @@ export class AgentRecordsService {
       "Send { agentKey, executionId, ttlMinutes? }.",
     );
     const agent = await findAgentByKey(db(), input.agentKey);
+    requireNotStopped(agent);
     requireTool(agent, ORG_TOOLS.sendContact);
     await executionOfAgent(db(), agent, input.executionId);
     const current = await this.ownContact(agent, contactId);
@@ -527,6 +533,23 @@ export class AgentRecordsService {
 
     try {
       await db().transaction(async (tx) => {
+        // The permission and the kill switch are asked again NOW, not at the
+        // time of the approval: removing contact.send, prohibiting it or
+        // pausing the agent stops a send that was already approved.
+        const now = await findAgentByKey(tx, input.agentKey);
+        requireNotStopped(now);
+        requireTool(now, ORG_TOOLS.sendContact);
+        // Task before contact: the same order a task that ends takes its locks.
+        const [task] = await tx
+          .select({ status: aiAgentTasks.status })
+          .from(aiAgentTasks)
+          .where(eq(aiAgentTasks.id, preview.taskId))
+          .for("share");
+        if (!task || isTerminalTask(task.status)) {
+          throw conflict(
+            "Its task has ended, so this message cannot be recorded as sent.",
+          );
+        }
         const [contact] = await tx
           .select()
           .from(aiAgentContacts)
@@ -654,30 +677,7 @@ export class AgentRecordsService {
       if (!canTransitionContact(contact.status, "cancelled")) {
         throw conflict(`A ${contact.status} contact cannot be cancelled.`);
       }
-      if (contact.approvalId) {
-        await tx
-          .update(aiAgentApprovals)
-          .set({ status: "cancelled", decisionNote: "Message withdrawn." })
-          .where(
-            and(
-              eq(aiAgentApprovals.id, contact.approvalId),
-              inArray(aiAgentApprovals.status, ["pending", "approved"]),
-            ),
-          );
-      }
-      await tx
-        .update(aiAgentContacts)
-        .set({ status: "cancelled" })
-        .where(eq(aiAgentContacts.id, contactId));
-      await recordEvent(tx, {
-        agentId: contact.agentId,
-        executionId: contact.executionId,
-        orgTaskId: contact.taskId,
-        actorUserId: admin?.userId ?? null,
-        type: "org.contact_status",
-        summary: "Withdrawn. Not sent.",
-        data: { contactId, status: "cancelled" },
-      });
+      await withdrawContact(tx, contact, admin?.userId ?? null);
     });
     return this.contact(actor, contactId);
   }
@@ -830,6 +830,7 @@ export class AgentRecordsService {
 
     const id = await db().transaction(async (tx) => {
       const agent = await findAgentByKey(tx, input.agentKey);
+      requireNotStopped(agent);
       requireTool(agent, ORG_TOOLS.reportCode);
       const task = input.taskId
         ? await taskOfAgent(tx, agent, input.taskId)
