@@ -237,7 +237,12 @@ test.describe("roles", () => {
     await page.goto("/register");
     const group = page.getByRole("group", { name: "Who is signing up?" });
     const radios = group.getByRole("radio");
-    await expect(radios).toHaveCount(4);
+    // Three cards: agency sign-up is closed (D-0052), so no fourth one.
+    await expect(radios).toHaveCount(3);
+    await expect(radios.locator("xpath=self::*[@value='agent']")).toHaveCount(
+      0,
+    );
+    await expect(group.getByText(/counsellor or agency/i)).toHaveCount(0);
     await expect(group.getByLabel("I am the student")).toBeChecked();
 
     // Pressing the card's words, not the small dot, chooses it.

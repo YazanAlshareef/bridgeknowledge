@@ -82,10 +82,29 @@ test("a registered account becomes the first administrator, then sets up and sig
     page.getByRole("status").filter({ hasText: "now an administrator" }),
   ).toBeVisible();
 
+  const firstKey = (
+    await page.getByTestId("admin-enrol-key").innerText()
+  ).replace(/\s+/g, "");
+
+  // The page is reloaded before the code was confirmed (or the authenticator
+  // took longer than the 5-minute challenge): the setup page still works with
+  // the same token and password, shows the SAME key, and no database command
+  // is needed.
+  await page.reload();
+  const again = await page.goto("/admin/bootstrap");
+  expect(again?.status()).toBe(200);
+  await page.getByLabel("Email of your account").fill(email);
+  await page.getByLabel("Password of that account").fill(PASSWORD);
+  await page.getByLabel("Setup token").fill(TOKEN);
+  await page.getByRole("button", { name: "Create administrator" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Set up your authenticator" }),
+  ).toBeFocused();
   const key = (await page.getByTestId("admin-enrol-key").innerText()).replace(
     /\s+/g,
     "",
   );
+  expect(key).toBe(firstKey);
   await page
     .getByLabel("Code from the app")
     .fill(hotp(base32Decode(key)!, totpStepAt(Date.now())));
