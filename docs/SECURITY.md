@@ -83,14 +83,20 @@ supersedes the Better Auth choice in D-0011).
   code. The password step makes a 5-minute single-use challenge (hash stored,
   at most 5 wrong codes, a database CHECK) and no session; enrolment is forced
   before the first session, and setup needs the one-time enrolment code that
-  `pnpm admin:promote` / `admin:reset-2fa` print once (hashed, 24 hours, single use).
+  `pnpm admin:promote` / `admin:reset-2fa` print once (hashed, 24 hours; it is spent
+  when enrolment COMPLETES, so an interrupted setup retries with the same code).
   Secrets are AES-256-GCM under a key HKDF-derived from `ADMIN_2FA_KEY` and bound
   to the user id; recovery codes are HMAC-SHA-256 under a second derived key, single use;
   the last accepted TOTP step is stored (no replay). **With `ADMIN_2FA_KEY`
   missing or malformed administrator sign-in refuses; it never skips the second
   step.** Limits, counted on failures: 5 password attempts per email and address per 15
   minutes, 20 per address per hour, an email-wide ceiling of 30 an hour that does not
-  refuse the right password; 5 wrong codes per account and address per 10 minutes. Sessions: 8 hours absolute, 30 minutes
+  refuse the right password; 5 wrong codes per account and address per 10 minutes
+  (reserved atomically before the code is looked at, so a parallel burst cannot
+  exceed it), and **an account-wide cap of 20 wrong authenticator codes a day across
+  all addresses**: past it the authenticator path refuses even a correct code until
+  the window ends, while a one-time recovery code still signs in and
+  `admin:reset-2fa` remains the last resort; the first refusal is audited. Sessions: 8 hours absolute, 30 minutes
   idle, cookie only, and they must carry `sessions.two_factor_at` (a role changed
   in the database by hand does not make a password session an administrator's).
   `POST /api/v1/admin/auth/password` needs the current password and a current
@@ -98,7 +104,10 @@ supersedes the Better Auth choice in D-0011).
   `REVOKE` in `scripts/sql/app-role.sql`) and holds no address, email, password
   or code. `user_id` is ON DELETE SET NULL, so the `REVOKE UPDATE, DELETE` in
   `scripts/sql/app-role.sql` is mandatory in production. Known limits: a wide
-  guesser can lock sign-in codes for the owner for an hour (a deliberate trade);
+  password-holder can, with 20 wrong guesses, shut the authenticator path for the owner
+  for up to a day and make them spend a recovery code (a deliberate trade, audited;
+  the alternative is unlimited guessing); a sustained guesser still has about 2% a
+  year of landing a valid code, which is why the password and the audit matter;
   no email means no password reset; the audit table has no viewer yet; with
   `SECURITY_LOG_KEY` unset, audit fingerprints do not correlate across restarts.
 - **Trusted proxy (owner/deploy item).** `clientIp()` reads `x-real-ip` and
@@ -108,8 +117,14 @@ supersedes the Better Auth choice in D-0011).
 - The first administrator can be made from `/admin/bootstrap` while
   `ADMIN_BOOTSTRAP_TOKEN` is set and no administrator exists (advisory lock,
   constant-time token compare, 5 tries per address per hour and 20 in all per
-  hour for attempts with the right token, otherwise a plain 404; remove the token
-  after first use); or with `pnpm admin:promote <email>`. If both the
+  hour for attempts with the right token, otherwise a plain 404). **The token is
+  single-use:** a keyed fingerprint and a key-independent digest of it are written
+  to the audit trail, and the same token is refused afterwards, even if every
+  administrator is erased or `ADMIN_2FA_KEY` is rotated. An interrupted setup can be
+  resumed with the same token and the account's password for 24 hours, until
+  enrolment completes; an enrolment code issued after the bootstrap
+  (`admin:reset-2fa`, `admin:promote`) closes that path, so the code is then the
+  only door. Remove the token after first use anyway; or with `pnpm admin:promote <email>`. If both the
   authenticator and the recovery codes are lost: `pnpm admin:reset-2fa <email>`
   (database access; on production only with the owner's explicit approval).
 - A native app gets the same session token from `POST /api/v1/auth/token`

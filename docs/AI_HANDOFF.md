@@ -62,7 +62,7 @@ audit trail and server-side enforcement everywhere (Part A); and remove human-ag
 - **Review batches 4 and 5 (2026-10-18).** The password no longer carries into the code
   field (keyed step forms; U1); an interrupted first setup resumes with the same token
   and password for 24 h, and the enrolment code is spent on completion (I1); the
-  all-address code ceiling (300/h) turns away only wrong codes (I2); owner docs (I3);
+  all-address code ceiling turns away only wrong codes (I2; replaced on 2026-10-18 by an account-wide cap of 20 wrong authenticator codes a day, see D-0052); owner docs (I3);
   M1-M5, M7-M9; UI items U2-U6, U8, U10; the stale `auth.spec.ts` role-card test now
   expects three radios and no agency option (changed on purpose, since agency sign-up
   is paused). Skipped and recorded in D-0052 "Known limits": M6, U7, U9, the footer-link

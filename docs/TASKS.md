@@ -226,6 +226,16 @@ Only a person can do these, and several block launch.
       (`tests/e2e/admin-bootstrap.spec.ts`) runs it against a server started with
       the token and an empty set of administrators. It covers the interrupted-setup
       recovery (reload mid-enrolment, open `/admin/bootstrap` again, same key).
+- [ ] Known limits from the third review (D-0052), left as they are:
+      `tokenDigest` is an unkeyed 48-bit SHA-256 prefix (fine for a 32+ character
+      random token; a weak token would be guessable from the audit table, which is why
+      patterned tokens are refused); challenges, throttle rows and audit rows grow
+      without a bound under address rotation (only some are swept); a bearer token is
+      still accepted for an administrator session where one exists; `agency_paused`
+      tells the holder of a right password that the account is an agency one;
+      clients behind one shared address (NAT) share the per-address allowances, so
+      one wrong guesser can briefly slow a colleague (the pair and account limits
+      keep it to that address).
 - [ ] Reviewed and deliberately not done (D-0052 "Known limits"): a second page-level
       admin guard (M6), the minor UI items U7 and U9, a 30-minute first-setup
       challenge (needs a migration; the 24-hour resume window covers it).
