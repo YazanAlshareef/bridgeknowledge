@@ -66,12 +66,11 @@ import {
   ADMIN_PASSWORD_EMAIL_CEILING,
   ADMIN_PASSWORD_PAIR_LIMIT,
   ADMIN_PASSWORD_SUCCESS_LIMIT,
-  ADMIN_SECOND_STEP_CEILING,
   ADMIN_SECOND_STEP_LIMIT,
+  ADMIN_TOTP_ACCOUNT_CAP,
   clearAttempts,
   clearAttemptsWithPrefix,
   consumeAttempt,
-  isLimited,
   releaseAttempt,
 } from "@/server/security/rate-limit";
 import { logSecurityEvent } from "@/server/security/security-log";
@@ -167,6 +166,8 @@ const TOO_MANY = {
   too_many_codes:
     "Too many wrong codes. Wait 10 minutes to an hour and try again.",
   too_many_attempts: "Too many attempts. Wait a while and try again.",
+  totp_locked:
+    "Too many wrong codes on this account. Use a recovery code instead, or wait up to 24 hours.",
 } as const;
 const tooMany = (reason: keyof typeof TOO_MANY) =>
   new AppError("rate_limited", TOO_MANY[reason], { details: { reason } });
@@ -326,6 +327,14 @@ export class AdminAuthService {
           userId: account.id,
           clientIp,
         });
+      } else {
+        // A comparable single-row write, so an unknown or non-admin address does
+        // not answer measurably faster than an administrator's (which pays for
+        // the audit insert). Reduces the difference; it cannot prove it is zero.
+        await consumeAttempt(
+          `${THROTTLE_PREFIX}pw:pad:${Math.floor(Math.random() * 8)}`,
+          { limit: Number.MAX_SAFE_INTEGER, windowMs: 3600_000, message: "" },
+        ).catch(() => undefined);
       }
       throw badLogin();
     }
@@ -446,11 +455,7 @@ export class AdminAuthService {
     // Setup is only for a sign-in that showed the enrolment code (or the
     // bootstrap's token): a password alone never reaches this point.
     if (!challenge.enrolAuthorised) throw enrolmentCodeInvalid();
-    const { ceilingHit } = await this.guardCodes(
-      "code",
-      user.id,
-      context.clientIp,
-    );
+    await this.reserveCode("code", user.id, context.clientIp);
 
     const [credential] = await db()
       .select()
@@ -468,12 +473,7 @@ export class AdminAuthService {
         : { status: "wrong" as const };
     if (checked.status !== "ok") {
       await this.failSecondStep(user.id, context.clientIp);
-      throw await this.refuseWrongCode(
-        user.id,
-        context.clientIp,
-        ceilingHit,
-        codeInvalid(),
-      );
+      throw codeInvalid();
     }
     const step = checked.step;
 
@@ -547,11 +547,7 @@ export class AdminAuthService {
     const user = await this.adminUser(challenge.userId);
     if (!user) throw challengeGone();
     const key = this.requireKey();
-    const { ceilingHit } = await this.guardCodes(
-      "code",
-      user.id,
-      context.clientIp,
-    );
+    await this.reserveCode("code", user.id, context.clientIp);
 
     const [credential] = await db()
       .select()
@@ -569,20 +565,20 @@ export class AdminAuthService {
       // look wrong).
       const secret = this.decrypt(credential.totpSecretEnc, key, user.id);
       if (normaliseTotpCode(code) !== null) {
+        // The account-wide cap is taken BEFORE the code is looked at (so a
+        // tripped account refuses a right code exactly like a wrong one) and
+        // given back if the code turns out to be right or a replay.
+        await this.reserveTotpCap(user.id, context.clientIp);
         const checked = checkTotp(
           secret,
           code,
           this.clock(),
           credential.lastTotpStep,
         );
+        if (checked.status !== "wrong") await this.releaseTotpCap(user.id);
         if (checked.status === "replayed") {
           await this.failSecondStep(user.id, context.clientIp);
-          throw await this.refuseWrongCode(
-            user.id,
-            context.clientIp,
-            ceilingHit,
-            codeReplayed(),
-          );
+          throw codeReplayed();
         }
         if (checked.status === "ok") {
           const step = checked.step;
@@ -625,12 +621,7 @@ export class AdminAuthService {
 
     if (!spend) {
       await this.failSecondStep(user.id, context.clientIp);
-      throw await this.refuseWrongCode(
-        user.id,
-        context.clientIp,
-        ceilingHit,
-        codeInvalid(),
-      );
+      throw codeInvalid();
     }
 
     try {
@@ -681,12 +672,7 @@ export class AdminAuthService {
     } catch (caught) {
       if (caught instanceof Rejected) {
         await this.failSecondStep(user.id, context.clientIp);
-        throw await this.refuseWrongCode(
-          user.id,
-          context.clientIp,
-          ceilingHit,
-          codeInvalid(),
-        );
+        throw codeInvalid();
       }
       throw caught;
     }
@@ -755,6 +741,22 @@ export class AdminAuthService {
     ) {
       return { spent: true, resumableFor: null };
     }
+    // An enrolment code issued after the bootstrap (`admin:reset-2fa`, or
+    // `admin:promote`) means someone with database access took over the way in:
+    // that code, with its rate limits and audit, is the only door from then on,
+    // so the token path must not skip it.
+    const [issued] = await executor
+      .select({ at: adminAuditEvents.occurredAt })
+      .from(adminAuditEvents)
+      .where(
+        and(
+          eq(adminAuditEvents.eventType, "enrolment_code_issued"),
+          eq(adminAuditEvents.userId, row.userId),
+          gt(adminAuditEvents.occurredAt, row.occurredAt),
+        ),
+      )
+      .limit(1);
+    if (issued) return { spent: true, resumableFor: null };
     const [account] = await executor
       .select({
         id: users.id,
@@ -952,11 +954,8 @@ export class AdminAuthService {
       );
     }
     const key = this.requireKey();
-    const { ceilingHit } = await this.guardCodes(
-      "code",
-      admin.userId,
-      context.clientIp,
-    );
+    await this.reserveCode("code", admin.userId, context.clientIp);
+    await this.reserveTotpCap(admin.userId, context.clientIp);
 
     const [row] = await db()
       .select({
@@ -986,30 +985,16 @@ export class AdminAuthService {
             row.lastTotpStep,
           )
         : { status: "wrong" as const };
+    // A right (or replayed) code is not a wrong guess, whatever the password was.
+    if (checked.status !== "wrong") await this.releaseTotpCap(admin.userId);
     if (!row || !passwordOk || checked.status !== "ok") {
-      await this.codesFailed("code", admin.userId, context.clientIp);
       await recordAdminAudit({
         eventType: "password_changed",
         outcome: "failure",
         userId: admin.userId,
         clientIp: context.clientIp,
       });
-      if (passwordOk && checked.status === "replayed") {
-        throw await this.refuseWrongCode(
-          admin.userId,
-          context.clientIp,
-          ceilingHit,
-          codeReplayed(),
-        );
-      }
-      if (ceilingHit) {
-        throw await this.refuseWrongCode(
-          admin.userId,
-          context.clientIp,
-          true,
-          tooMany("too_many_codes"),
-        );
-      }
+      if (passwordOk && checked.status === "replayed") throw codeReplayed();
       throw new AppError(
         "unauthenticated",
         "The current password or the code is incorrect.",
@@ -1281,50 +1266,53 @@ export class AdminAuthService {
 
   /**
    * Wrong codes are limited per account AND address (so someone who only knows
-   * the password cannot lock the real administrator out from elsewhere), with a
-   * higher ceiling across all addresses. Counted on failures only; `scope`
-   * separates sign-in codes from enrolment codes.
+   * the password cannot lock the real administrator out from elsewhere). The
+   * attempt is counted BEFORE the code is looked at, in one atomic statement,
+   * so a burst of parallel guesses is bounded; a right code gives it back
+   * (`codesPassed`). `scope` separates sign-in codes from enrolment codes.
    */
-  private async guardCodes(
+  private async reserveCode(
     scope: "code" | "enrolcode",
     userId: string,
     clientIp: string | null | undefined,
-  ): Promise<{ ceilingHit: boolean }> {
-    // The account-and-address limit refuses outright: it is the address that
-    // has been guessing, and only that address is stopped.
-    if (
-      await isLimited(
+  ): Promise<void> {
+    try {
+      await consumeAttempt(
         `${THROTTLE_PREFIX}${scope}:user:${userId}|${clientIp ?? ""}`,
         ADMIN_SECOND_STEP_LIMIT,
-      )
-    ) {
+      );
+    } catch {
       logSecurityEvent("admin_sign_in_rate_limited", { clientIp, userId });
       await recordThrottledOnce(`${scope}:${userId}`, { userId, clientIp });
       throw tooMany(scope === "code" ? "too_many_codes" : "too_many_attempts");
     }
-    // The all-address ceiling does NOT refuse before the code is looked at: it
-    // only turns away a WRONG code afterwards (`refuseWrongCode`), so someone
-    // who holds the password cannot lock the real owner out of the code step
-    // by guessing from many addresses.
-    return {
-      ceilingHit: await isLimited(
-        `${THROTTLE_PREFIX}${scope}:all:${userId}`,
-        ADMIN_SECOND_STEP_CEILING,
-      ),
-    };
   }
 
-  /** The error for a wrong code: "too many" once the all-address ceiling is hit. */
-  private async refuseWrongCode(
+  /**
+   * The account-wide cap on wrong authenticator codes (all addresses, a day;
+   * see `ADMIN_TOTP_ACCOUNT_CAP`). Taken before the code is checked and given
+   * back by `releaseTotpCap` if the code was right, so once it is spent the
+   * authenticator path refuses a right code too. Recovery codes do not use it.
+   * The first refusal is audited (a `throttled` row).
+   */
+  private async reserveTotpCap(
     userId: string,
     clientIp: string | null | undefined,
-    ceilingHit: boolean,
-    otherwise: AppError,
-  ): Promise<AppError> {
-    if (!ceilingHit) return otherwise;
-    logSecurityEvent("admin_sign_in_rate_limited", { clientIp, userId });
-    await recordThrottledOnce(`code:${userId}`, { userId, clientIp });
-    return tooMany("too_many_codes");
+  ): Promise<void> {
+    try {
+      await consumeAttempt(
+        `${THROTTLE_PREFIX}totpcap:${userId}`,
+        ADMIN_TOTP_ACCOUNT_CAP,
+      );
+    } catch {
+      logSecurityEvent("admin_sign_in_rate_limited", { clientIp, userId });
+      await recordThrottledOnce(`totpcap:${userId}`, { userId, clientIp });
+      throw tooMany("totp_locked");
+    }
+  }
+
+  private async releaseTotpCap(userId: string): Promise<void> {
+    await releaseAttempt(`${THROTTLE_PREFIX}totpcap:${userId}`);
   }
 
   /** Sweep expired challenges more than an hour old, a few at a time. */
@@ -1338,28 +1326,13 @@ export class AdminAuthService {
       )`);
   }
 
-  private async codesFailed(
-    scope: "code" | "enrolcode",
-    userId: string,
-    clientIp: string | null | undefined,
-  ): Promise<void> {
-    // Counting past the limit throws; the count is recorded either way.
-    await consumeAttempt(
-      `${THROTTLE_PREFIX}${scope}:user:${userId}|${clientIp ?? ""}`,
-      ADMIN_SECOND_STEP_LIMIT,
-    ).catch(() => undefined);
-    await consumeAttempt(
-      `${THROTTLE_PREFIX}${scope}:all:${userId}`,
-      ADMIN_SECOND_STEP_CEILING,
-    ).catch(() => undefined);
-  }
-
+  /** A right code gives back the attempt `reserveCode` took. */
   private async codesPassed(
     scope: "code" | "enrolcode",
     userId: string,
     clientIp: string | null | undefined,
   ): Promise<void> {
-    await clearAttempts(
+    await releaseAttempt(
       `${THROTTLE_PREFIX}${scope}:user:${userId}|${clientIp ?? ""}`,
     );
   }
@@ -1373,7 +1346,6 @@ export class AdminAuthService {
       userId,
       reason: "code",
     });
-    await this.codesFailed("code", userId, clientIp);
     await recordAdminAudit({
       eventType: "totp_failed",
       outcome: "failure",
@@ -1395,7 +1367,7 @@ export class AdminAuthService {
     context: AdminRequestContext,
   ): Promise<void> {
     const challenge = await this.reserveAttempt(challengeToken);
-    await this.guardCodes("enrolcode", userId, context.clientIp);
+    await this.reserveCode("enrolcode", userId, context.clientIp);
 
     const normal = normaliseEnrolmentCode(given);
     const [row] = await db()
@@ -1412,7 +1384,7 @@ export class AdminAuthService {
       sameCode &&
       row !== undefined &&
       row.usedAt === null &&
-      row.expiresAt.getTime() > Date.now();
+      row.expiresAt.getTime() > this.clock();
 
     if (usable) {
       // The code is NOT spent here. It is spent when enrolment COMPLETES, so
@@ -1431,7 +1403,6 @@ export class AdminAuthService {
       userId,
       reason: "enrolment_code",
     });
-    await this.codesFailed("enrolcode", userId, context.clientIp);
     await recordAdminAudit({
       eventType: "enrolment_code_failed",
       outcome: "failure",
