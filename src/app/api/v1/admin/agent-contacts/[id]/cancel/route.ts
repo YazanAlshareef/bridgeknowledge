@@ -1,4 +1,5 @@
 import { currentActor } from "@/lib/current-actor";
+import { requireAgentAdmin } from "@/server/auth/ai-agent-access";
 import { jsonOk, withErrorHandling } from "@/server/http/responses";
 import { AgentRecordsService } from "@/server/services/agent-records.service";
 
@@ -14,6 +15,7 @@ type Context = { params: Promise<{ id: string }> };
  */
 export const POST = withErrorHandling(
   async (_request: Request, { params }: Context) => {
+    requireAgentAdmin(await currentActor());
     const { id } = await params;
     return jsonOk(await records.cancelContact(await currentActor(), id));
   },

@@ -1,4 +1,5 @@
 import { currentActor } from "@/lib/current-actor";
+import { requireAgentAdmin } from "@/server/auth/ai-agent-access";
 import { queryObject } from "@/server/http/query";
 import {
   jsonCreated,
@@ -30,8 +31,9 @@ export const GET = withErrorHandling(async (request: Request) =>
  * `{ title, assigneeKey, goal?, plan?, parentTaskId?, priority?, dueAt? }`.
  * Administrators only: an agent creates work through the runtime, never here.
  */
-export const POST = withErrorHandling(async (request: Request) =>
-  jsonCreated(
+export const POST = withErrorHandling(async (request: Request) => {
+  requireAgentAdmin(await currentActor());
+  return jsonCreated(
     await tasks.create(await currentActor(), await readJsonBody(request)),
-  ),
-);
+  );
+});
