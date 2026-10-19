@@ -42,9 +42,12 @@ everything else, the API included. HTTP Basic auth: any username, the password i
 `SITE_ACCESS_CODE` (16 or more characters, compared in constant time). `siteAccessGate()`
 (`src/lib/env.ts`) decides the mode from the environment:
 
-- **Off** in local development, tests and previews, unless a code is set.
-- **On by default when `VERCEL_ENV=production`.** With no usable code it fails **closed**: every
-  request gets 503 and nothing says why. It never opens for want of a variable.
+- **Off** in local development, tests and previews, unless a code is set. The end-to-end server
+  (`next start`) opts out with `SITE_ACCESS_GATE=off`.
+- **On by default in production.** Production means `VERCEL_ENV=production`; when that variable is
+  missing (the project's system variables switched off, or not Vercel at all), a process with
+  `NODE_ENV=production` counts as production, so a missing marker closes the site instead of opening
+  it. With no usable code it fails **closed**: every request gets 503 and nothing says why.
 - A code of 16+ characters turns the gate on in any environment (a preview can be locked too).
 - **Opening it is a deliberate act at launch:** `SITE_ACCESS_GATE=off` (the exact value), together
   with `SITE_INDEXING=on`. Any other value of either variable leaves the site closed.
@@ -55,7 +58,8 @@ everything else, the API included. HTTP Basic auth: any username, the password i
 does not replace sign-in: the administrator sign-in (D-0052) still applies behind it. A native app
 that authenticates with a bearer token is also stopped by it until launch (a Bearer header is not
 a Basic header, and accepting one would open the gate to anyone). Static build files under
-`/_next/static` are not behind it (they contain no data). Brute force of a 16+ character random
+`/_next/static/` are not behind it (they contain no data; the matcher anchors each exclusion, so a
+lookalike path is still gated). Brute force of a 16+ character random
 code is not practical; there is no per-address limit on code attempts. Verified on a real
 production build (curl): no credentials 401, wrong code 401, right code 200, production with no
 code 503, the tick route reaches its own check, outside production open.

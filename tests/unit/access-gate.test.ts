@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { demoCatalogueAllowed, siteAccessGate } from "@/lib/env";
-import { proxy } from "@/proxy";
+import { config as proxyConfig, proxy } from "@/proxy";
 import { checkAccess } from "@/server/http/access-gate";
 
 /**
@@ -24,8 +24,23 @@ describe("siteAccessGate: when is the site closed?", () => {
     expect(siteAccessGate({ VERCEL_ENV: "development" })).toEqual({
       mode: "off",
     });
-    // `next start` in the end-to-end run has NODE_ENV=production but is not Vercel.
-    expect(siteAccessGate({ NODE_ENV: "production" })).toEqual({ mode: "off" });
+  });
+
+  it("a production process with no Vercel marker is production too (system variables switched off, or self-hosted): CLOSED, not open", () => {
+    expect(siteAccessGate({ NODE_ENV: "production" })).toEqual({
+      mode: "closed",
+    });
+    expect(siteAccessGate({ NODE_ENV: "production", VERCEL_ENV: "" })).toEqual({
+      mode: "closed",
+    });
+    // The end-to-end server is `next start` (NODE_ENV=production); it opts out on purpose.
+    expect(
+      siteAccessGate({ NODE_ENV: "production", SITE_ACCESS_GATE: "off" }),
+    ).toEqual({ mode: "off" });
+    // A preview build also runs with NODE_ENV=production; Vercel's own variable decides.
+    expect(
+      siteAccessGate({ NODE_ENV: "production", VERCEL_ENV: "preview" }),
+    ).toEqual({ mode: "off" });
   });
 
   it("is ON by default in Vercel production, and fails CLOSED without a usable code", () => {
@@ -189,6 +204,41 @@ describe("the proxy applies the gate before anything else", () => {
     vi.stubEnv("VERCEL_ENV", "");
     vi.stubEnv("SITE_ACCESS_CODE", "");
     expect(proxy(page()).status).toBe(200);
+  });
+});
+
+describe("the proxy matcher leaves out only the public build files", () => {
+  // Next compiles each matcher with path-to-regexp; the pattern here is one
+  // negative lookahead, so a RegExp over the same text answers the question.
+  const pattern = new RegExp(`^${proxyConfig.matcher[0].replace(/^\//, "/")}$`);
+  const covered = (path: string) => pattern.test(path);
+
+  it("skips exactly the static build files and the two icons", () => {
+    for (const path of [
+      "/_next/static/chunks/app.js",
+      "/_next/image",
+      "/favicon.ico",
+      "/icon.svg",
+    ]) {
+      expect(covered(path), path).toBe(false);
+    }
+  });
+
+  it("covers lookalikes and everything else, so a prefix cannot bypass the gate", () => {
+    for (const path of [
+      "/_next/staticx",
+      "/_next/static",
+      "/_next/imagex",
+      "/favicon.icox",
+      "/favicon.ico/x",
+      "/icon.svgx",
+      "/",
+      "/admin/login",
+      "/api/v1/health",
+      "/robots.txt",
+    ]) {
+      expect(covered(path), path).toBe(true);
+    }
   });
 });
 

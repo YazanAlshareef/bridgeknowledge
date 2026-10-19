@@ -326,11 +326,12 @@ export function indexingAllowed(
  * (`SITE_INDEXING`) is only hidden from search; this is the lock.
  *
  * - `off`: no gate. Local development, tests, previews, and a deliberate
- *   `SITE_ACCESS_GATE=off` (the exact value) at launch.
+ *   `SITE_ACCESS_GATE=off` (the exact value) at launch. The end-to-end server
+ *   (`next start`, so NODE_ENV=production) opts out the same way.
  * - `code`: HTTP Basic auth; the password is `SITE_ACCESS_CODE`, any username.
  *   A code of at least 16 characters turns the gate on in ANY environment, so a
  *   preview can be locked too.
- * - `closed`: the gate is required (Vercel production) but no usable code is set.
+ * - `closed`: the gate is required (production, see `isProductionEnvironment`) but no usable code is set.
  *   Every request is refused with 503. It never falls open for want of a variable.
  *
  * Read on every call, not cached, so the proxy sees the live environment.
@@ -345,8 +346,7 @@ export function siteAccessGate(
 ): AccessGate {
   if (env.SITE_ACCESS_GATE === "off") return { mode: "off" };
   const code = blankToUndefined(env.SITE_ACCESS_CODE)?.trim();
-  const required =
-    blankToUndefined(env.VERCEL_ENV) === "production" || code !== undefined;
+  const required = isProductionEnvironment(env) || code !== undefined;
   if (!required) return { mode: "off" };
   if (code && code.length >= MIN_ACCESS_CODE_LENGTH) {
     return { mode: "code", code };
@@ -363,9 +363,23 @@ export function siteAccessGate(
 export function demoCatalogueAllowed(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
+  return !isProductionEnvironment(env);
+}
+
+/**
+ * Whether this process is production (D-0053, D-0054). Vercel's own variable
+ * decides when it is there (`production`, or `preview`/`development`, even
+ * though a preview build also runs with NODE_ENV=production). When it is
+ * missing (the project's system variables are switched off, or this is not
+ * Vercel at all), a process with NODE_ENV=production counts as production, so
+ * an absent variable closes the site instead of opening it.
+ */
+export function isProductionEnvironment(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
   const vercel = blankToUndefined(env.VERCEL_ENV);
-  if (vercel) return vercel !== "production";
-  return env.NODE_ENV !== "production";
+  if (vercel) return vercel === "production";
+  return env.NODE_ENV === "production";
 }
 
 export const publicEnv: PublicEnv = publicEnvSchema.parse({

@@ -109,7 +109,7 @@ collide with real data. The suite runs files serially: they share one database.
 
 ## End-to-end tests: `tests/e2e/`, Playwright
 
-Runs against the **production build** (`pnpm build && pnpm start`), not the dev
+Runs against the **production build** (`pnpm build && pnpm start`; the suite sets `SITE_ACCESS_GATE=off` for that server, because a production process is closed by default, D-0053), not the dev
 server, so it exercises what actually ships. Specs by area: `homepage`,
 `schools` (search, filters, URL state, pagination), `school-page` (school and
 course pages, the quote, the apply card, bar and sheet, the tab strip),

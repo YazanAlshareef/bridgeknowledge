@@ -138,6 +138,24 @@ DATABASE_URL (...)`. Nothing is deployed: the Production address shows Vercel's 
 5. **First administrator**: add `ADMIN_BOOTSTRAP_TOKEN`, redeploy, register a normal account,
    open `/admin/bootstrap` (section C), then delete the token and redeploy.
 
+**Check it yourself, every time (one minute).** After the first deploy, open the Production
+address in a private/incognito window. You must see the password prompt (or the plain "private"
+page). If you see the real site without being asked for anything, stop: say so before anything else.
+Also check the build log says `24 migrations applied`; if it says `Skipped: not a Vercel production
+build`, Vercel is not passing its system variables to the build (Settings > Environment Variables >
+tick "Automatically expose System Environment Variables").
+
+**Rules that keep the lock honest.**
+
+- A Preview must never use the Production database. If one ever has to, set `SITE_ACCESS_CODE` for
+  **Preview** as well (a code of 16+ characters locks any environment).
+- Make the code with a generator, never a word: `openssl rand -base64 24`, or the PowerShell recipe in C1.
+  The lock has no attempt limit, so its strength is the code's length and randomness.
+- While the lock is on, the future phone apps cannot reach Production (they sign in with a
+  different header). That is intended until launch.
+- `pnpm db:seed` from a computer refuses any database that is not on that computer; it needs
+  `ALLOW_REMOTE_DEMO_SEED=1` said out loud, and Production refuses regardless (D-0054).
+
 **At launch only** (a decision for you and the lawyer, not a routine step): set
 `SITE_ACCESS_GATE=off` and `SITE_INDEXING=on` in Production and redeploy.
 

@@ -16,7 +16,7 @@ import { caller, newPage } from "./a11y-helpers";
  * setup token. By hand:
  *
  *   ADMIN_2FA_KEY=<32 bytes base64> ADMIN_BOOTSTRAP_TOKEN=<32+ characters> \
- *     pnpm start --port 3108
+ *     SITE_ACCESS_GATE=off pnpm start --port 3108
  *   E2E_BOOTSTRAP_TOKEN=<the same token> pnpm test:e2e admin-bootstrap
  *
  * The integration tests cover the rules (one winner under a race, 404 once an

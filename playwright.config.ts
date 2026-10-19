@@ -55,7 +55,9 @@ export default defineConfig({
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    env: { ADMIN_2FA_KEY },
+    // `next start` is NODE_ENV=production, which the access gate treats as production
+    // (D-0053); the suite opts out on purpose, as the launch decision does.
+    env: { ADMIN_2FA_KEY, SITE_ACCESS_GATE: "off" },
     timeout: 180_000,
   },
 });

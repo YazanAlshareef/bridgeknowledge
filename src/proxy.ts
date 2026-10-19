@@ -121,7 +121,11 @@ function withContentSecurityPolicy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  // Everything except build output and the favicon. The API is included on
-  // purpose: its writes are checked here.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],
+  // Everything except the public build files and the two icons, each anchored
+  // so a lookalike (`/_next/staticx`, `/favicon.icox`) is still covered. The API
+  // is included on purpose: its writes are checked here, and the access gate
+  // (D-0053) must see it.
+  matcher: [
+    "/((?!_next/static/|_next/image(?:/|$)|favicon\\.ico$|icon\\.svg$).*)",
+  ],
 };
