@@ -1246,6 +1246,63 @@ describe("first-administrator bootstrap", () => {
     );
   });
 
+  it("re-entering an interrupted setup is not counted against the address allowance, but wrong details still are", async () => {
+    const account = await normalAccount();
+    const ctx = { clientIp: "203.0.113.150" };
+    await admins.bootstrap(boot(account, TOKEN), ctx);
+    // The recovery for an interrupted setup is "enter the same details again":
+    // more than five of those in an hour must work.
+    for (let i = 0; i < 7; i++) {
+      const again = await admins.bootstrap(boot(account, TOKEN), ctx);
+      expect(again.next).toBe("enrol");
+    }
+    // Wrong details are the failures: five are answered, then even the right
+    // details are refused from that address, with a wait that is said.
+    for (let i = 0; i < 5; i++) {
+      await expectAppError(
+        () =>
+          admins.bootstrap(
+            { ...boot(account, TOKEN), password: "wrong wrong wrong" },
+            ctx,
+          ),
+        "unauthenticated",
+      );
+    }
+    const refused = await expectAppError(
+      () => admins.bootstrap(boot(account, TOKEN), ctx),
+      "rate_limited",
+      "too_many_bootstrap",
+    );
+    expect(refused.message).toMatch(/hour/);
+  });
+
+  it("a parallel burst of wrong guesses from one address is bounded: at most five are evaluated", async () => {
+    const account = await normalAccount();
+    const ctx = { clientIp: "203.0.113.151" };
+    const results = await Promise.allSettled(
+      Array.from({ length: 30 }, () =>
+        admins.bootstrap(
+          { ...boot(account, TOKEN), password: "wrong wrong wrong" },
+          ctx,
+        ),
+      ),
+    );
+    const codes = results.map((result) =>
+      result.status === "rejected" ? (result.reason as AppError).code : "ok",
+    );
+    const evaluated = codes.filter((code) => code === "unauthenticated").length;
+    expect(evaluated).toBeGreaterThan(0);
+    expect(evaluated).toBeLessThanOrEqual(5);
+    expect(codes.filter((code) => code === "rate_limited")).toHaveLength(
+      30 - evaluated,
+    );
+    const [row] = await db()
+      .select()
+      .from(users)
+      .where(eq(users.id, account.userId));
+    expect(row!.role).toBe("student");
+  }, 60_000);
+
   it("an admin:reset-2fa after the setup closes the token path: the enrolment code is needed instead", async () => {
     const account = await normalAccount();
     await admins.bootstrap(boot(account, TOKEN), {});
