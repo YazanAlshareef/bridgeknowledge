@@ -10,6 +10,7 @@ import { AuthForm } from "@/components/auth/AuthForm";
 import { AdminBootstrapForm } from "@/components/admin/auth/AdminBootstrapForm";
 import { AdminEnrolment } from "@/components/admin/auth/AdminEnrolment";
 import { AdminSignIn } from "@/components/admin/auth/AdminSignIn";
+import { parityGap } from "./copy-parity";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
@@ -136,11 +137,7 @@ describe("administrator copy", () => {
   });
 
   it("has the same keys in English and Arabic", () => {
-    const keys = (locale: "en" | "ar") =>
-      leaves(ADMIN_AUTH_COPY[locale])
-        .map(([path]) => path)
-        .sort();
-    expect(keys("ar")).toEqual(keys("en"));
+    expect(parityGap(ADMIN_AUTH_COPY)).toEqual({ onlyEn: [], onlyAr: [] });
   });
 
   it("is written in Arabic where it is for Arabic readers", () => {
