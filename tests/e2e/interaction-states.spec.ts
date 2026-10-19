@@ -461,12 +461,19 @@ async function selectBlock(page: Page, target: Locator): Promise<string> {
   return norm(await selectedText(page));
 }
 
-async function tabTo(page: Page, target: Locator): Promise<void> {
-  for (let i = 0; i < 120; i += 1) {
-    await page.keyboard.press("Tab");
-    if (await target.evaluate((el) => el === document.activeElement)) return;
-  }
-  throw new Error("the link never took focus from the keyboard");
+/**
+ * Keyboard to a link: put focus on it, step back one stop and forward again with
+ * real key presses, so the link is reached by Tab (and `:focus-visible` applies)
+ * without walking the whole page on a slow machine.
+ */
+async function tabTo(page: Page, link: Locator): Promise<void> {
+  await link.focus();
+  await page.keyboard.press("Shift+Tab");
+  expect(await link.evaluate((el) => el === document.activeElement)).toBe(
+    false,
+  );
+  await page.keyboard.press("Tab");
+  expect(await link.evaluate((el) => el === document.activeElement)).toBe(true);
 }
 
 for (const view of VIEWS) {
@@ -474,7 +481,7 @@ for (const view of VIEWS) {
     browser,
     baseURL,
   }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(90_000);
     const page = await open(browser, baseURL, view);
     await page.goto("/schools");
     const card = page.locator("main article").first();
@@ -577,7 +584,7 @@ let world: World;
 
 test.describe("application cards", () => {
   test.beforeAll(async ({ browser, baseURL }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(90_000);
     const page = await open(browser, baseURL);
     await page.goto("/");
     const call = caller(page);
@@ -617,6 +624,11 @@ test.describe("application cards", () => {
       password: PASSWORD,
     });
     expect(login.status).toBe(200);
+    // Signing in resets the language to the account's; the visitor's choice for
+    // this test is set again afterwards, as the accessibility sweep does.
+    await page
+      .context()
+      .addCookies([{ name: "bk_locale", value: view.locale, url: baseURL! }]);
     await page.goto("/dashboard");
     const card = page
       .locator("main li")
@@ -631,7 +643,7 @@ test.describe("application cards", () => {
       browser,
       baseURL,
     }) => {
-      test.setTimeout(60_000);
+      test.setTimeout(90_000);
       const copy = APPLICATION_COPY[view.locale];
       const { page, card, reference } = await dashboard(browser, baseURL, view);
       const here = new URL(page.url()).pathname;

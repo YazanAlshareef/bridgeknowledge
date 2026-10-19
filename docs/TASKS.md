@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-17 by Claude Code (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
+**Updated:** 2026-10-19 by Claude Code (cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -14,6 +14,29 @@ severity and a page on every item, and the one place that collects every
 Arabic string still waiting for a native reader.
 
 ---
+
+## Cursors, selection and interaction states (D-0055) — left
+
+Built on `claude/fe-wave1-states`; local, not CI.
+
+- [ ] **Arabic native read** of the three new strings in
+      `src/components/application/application-copy.ts`: "انسخ الرقم المرجعي ..." (the copy
+      button's name), "تم نسخ الرقم المرجعي" (the toast) and "ما قدرنا ننسخه. حدّد الرقم
+      المرجعي وانسخه بنفسك." (the failure toast). "الرقم المرجعي" is the term the support and
+      admissions screens already use.
+- [ ] **Browsers and devices not tried:** Safari and Firefox (`::selection` inheritance,
+      `:autofill`, `:has()` in the cursor rule), a real phone (tap highlight, 36px/44px copy
+      button), a real screen reader on the application card (its name is now built by
+      `aria-labelledby`, not by being one link), and real browser autofill.
+- [ ] **Application card focus ring:** the card is no longer one link, so a keyboard user's ring
+      is round the title only (the same as a school card), not the whole card as before.
+      A card-level ring (`has-[a:focus-visible]`) would restore it; not done, owner's call.
+- [ ] **A copy button on the application page's header** (the reference is there as plain,
+      selectable text). Not asked for; not built.
+- [ ] **`cursor` over ordinary text is `auto`**, not the literal `text`. The browser draws a
+      caret over glyphs. Say so if a stylesheet audit asks for `text`.
+- [ ] **A `label[for]` whose input is disabled** still shows a pointer (CSS cannot see the
+      target). Every `Checkbox`, `Radio` and chip wraps its input, which is covered.
 
 ## Agent organisation control plane (D-0051)
 

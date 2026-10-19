@@ -10,6 +10,53 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-19 — Claude Code — Cursors, selection and interaction states (Wave 1)
+
+**Branch:** `claude/fe-wave1-states` (from `claude/integration-v1` at `16fdb5b`), local
+commits only, not pushed, no pull request. Decision: **D-0055**. No schema change
+(`pnpm db:generate`: "No schema changes"). Local results, not CI. RESULTS_PLACEHOLDER
+
+**Request (lead):** front-end polish Wave 1, no business feature: fix cursors, text
+selection and copy, and interaction states. Tests first.
+
+- **Cursors.** Tailwind v4's preflight sets no cursor, so every control showed the
+  arrow (claim true). One `@layer base` rule set in `globals.css` (pointer, `not-allowed`,
+  `progress`, all in `:where()`); 16 per-component cursor utilities removed (18 existed;
+  the 2 kept are the range field's wrapper label); a unit test fails if one returns.
+- **Loading Button.** `aria-busy:pointer-events-none` removed; `BusyGuard`
+  (`src/components/ui/busy-guard.tsx`, in the root layout) swallows the click, and the
+  Enter or Space that becomes one, on a busy button, `[role=button]` or link. The press
+  scale skips a busy button (`PRESS` now has `not-aria-busy`; two assertions in
+  `motion-render.test.tsx` were updated to the new string).
+- **Cards.** `CARD_TEXT_CLASS` (`relative z-10 w-fit max-w-full cursor-text select-text`)
+  raises the city, summary, facts (`FactList selectable`), accreditations and price above
+  `SchoolCard`'s stretched link. `ApplicationCard` is a `div` with the title as the
+  stretched link and `aria-labelledby` keeping the link's old name (`shell.spec.ts` finds
+  it by `/BK-/` and still does); the reference and the quoted figure (`QuotedTotalLine
+selectable`) are raised; `CopyReferenceButton` (new client island, `IconButton` with a
+  new `copy` icon) copies and toasts, EN and AR.
+- **Form chrome.** Tokens `selection`, `selection-ink`, `tap-highlight` (tokens.ts,
+  `:root`, dark block, contrast and sync tests); `--bk-sel` / `--bk-sel-ink` references
+  switched by `.bg-band` and reset by `[data-surface]` like `--bk-focus`; `caret-color`;
+  autofill rule; `FIELD_BASE_CLASS` dims a disabled field. Disabled input, textarea and
+  select added to `/dev/design-system` so the cursor and dimming are testable.
+- **Tests.** `tests/unit/interaction-states.test.ts`, `tests/unit/busy-guard.test.ts`,
+  additions to `design-tokens-contrast`, `school-card-render`, `application-render`;
+  `tests/e2e/interaction-states.spec.ts`.
+- **Existing tests I changed on purpose (they asserted the old behaviour):**
+  `ui-primitives-render` (a loading Button is no longer `pointer-events-none`),
+  `motion-render` (the press class), `discovery-render` (two `not.toContain("disabled")`
+  now look for the attribute, because a field's class list holds `disabled:` styles),
+  `application-render` ("is one link carrying..." rewritten for the title link).
+- **Found while testing.** Signing in resets the language cookie to the account's, so an
+  e2e that sets `bk_locale` before sign-in sees English: set it after (the a11y sweep
+  already does). The build compiles `:-webkit-autofill` to the standard `:autofill` and
+  drops the prefixed rule. `color-mix()` in the tap highlight got an opaque fallback from
+  the build, so a token with alpha is used instead. Tailwind's preflight sets the tap
+  highlight to transparent on `html`.
+- **Not verified:** real screen readers, Safari, Firefox, a real touch device, real
+  autofill. See `docs/TASKS.md` "Cursors, selection and interaction states (D-0055) — left".
+
 ## 2026-10-17 — Claude Code — Administrator sign-in, and the agency pause
 
 **Branch:** `claude/admin-sign-in` (from `claude/hardening-links` at `3260b8a`), local
