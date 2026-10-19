@@ -8,6 +8,66 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0056 — Arabic voice, glossary and checks
+
+**Status:** Proposed. Not accepted until the owner chooses the voice and a native Saudi reader
+signs off (blocker in `docs/TASKS.md`). Amends D-0019 on one point only, the register of the
+Arabic copy ("plain, warm Gulf register"); everything else in D-0019 (locale cookie, Western
+digits, Gregorian dates, `arabicCount`, `<bdi>` for school text) stands.
+
+**The problem.** An audit of the Arabic in `src/` (66 files, 2,192 strings) found: a Gulf and
+Najdi colloquial voice on the public pages and the administrator screens, with one Hijazi word in
+a Najdi sentence, three Levantine or Egyptian words, and spoken passives ("انرسل", "اللي
+انعطاك"); standard Arabic in the legal pages, so a reader moves between registers; one Arabic word
+for two things in seven places (a human education agent and an AI agent are both "الوكيل", and
+"المستشار" is both the AI helper and the counsellor; "الرحلة" is both the application path and
+the flight; a school claiming its page is "مطالبة", a demand; a school giving an offer uses
+"قدّم", the applicant's verb; "enrolled" is "منتظم"; the applicant "المتقدّم" reads as "advanced"
+beside level C1); counts written by hand next to a noun in 16 places; the brand in Latin inside
+Arabic sentences; and no check that an English string has its Arabic partner outside four sets.
+
+**Decision (proposed).**
+
+1. **Voice: "white Saudi"**: plain standard Arabic, warm second person, no word that belongs to one
+   region. Formality is set per surface (buttons, headings, body, errors, legal, visa, payment
+   safety, complaints, admin) in `docs/ARABIC_STYLE.md`. One future marker («سـ»), one "you"
+   (masculine singular, no gendered participle), one set of punctuation, Western digits,
+   Gregorian dates, counts only through `arabicCount()`, the brand always «بريدج نولدج» in Arabic
+   text, school names in `<bdi lang="en">`.
+2. **One term per concept**, with the rejected alternatives and a status of "proposed" or "needs
+   native read", in `docs/ARABIC_GLOSSARY.md`. The seven collisions are decided there. The
+   compliance-bound terms (verified, approved, official, guaranteed, partner, accreditation, visa)
+   have written rules: nothing the platform cannot back, and Bridge Knowledge is not a government
+   authority.
+3. **Checks that run on every commit**, all unit tests with no database:
+   `tests/unit/arabic-style.test.ts` reads every Arabic string in `src/` (with the TypeScript
+   parser) against a banned-word list, a Hijazi-with-Najdi rule, hand-written counts, spelling and
+   punctuation, and Latin letters outside an allow-list; `tests/unit/copy-parity.test.ts` holds
+   every English / Arabic copy set (35 exported sets, 77 `{ en, ar }` pairs including the ones inside
+   components) to identical keys, through one shared helper; `arabic-count.test.ts` covers 1, 2, 3,
+   10, 11, 99, 100 and 101. The banned list and allow-list live in `tests/unit/data/arabic-style.ts`
+   and are printed into the style guide; the test fails if the two disagree.
+4. **Known violations are a debt list that may only shrink.** 487 `[file, text]` pairs break a style
+   rule today (`tests/unit/data/arabic-known-violations.ts`) and one parity gap exists
+   (`tests/unit/data/copy-parity-known.ts`, `AUTH_COPY.errorByCode`, Arabic-only by design). Each
+   test fails when a listed entry no longer holds (delete it) and when a new one appears (fix the
+   string). The step that rewrites the Arabic deletes entries; when a list is empty, the list goes.
+5. **No string in `src/` was changed.** Rewriting follows a fresh translation review and the native
+   read. `docs/ARABIC_INVENTORY.md` lists every departure, with the glossary row that fixes it, and
+   lists the legal, privacy, terms, cookies, visa, payment and complaint strings apart for the
+   owner's lawyer (their meaning must not change).
+
+**Costs.** The voice moves away from what waves W0 to W10 shipped, so most public strings change
+in a later step (339 of the 487). The banned list is one non-native author's reading of dialect
+and will be wrong in places; the native reader is expected to move words between "banned" and
+"fine", and the data file is the one place that change is made. The matcher skips the search
+vocabulary in `complaints.ts`, `knowledge.ts` and `marketing.ts` on purpose. The checks cannot tell
+good Arabic from bad: a string with no banned word can still be wrong. `masiratna.com`, `edvoy.com`
+and `lsi.edu` could not be reached when this was written; nothing here comes from them, and
+`AGENTS.md` section 10 forbids copying their text or design.
+
+---
+
 ## D-0054 — Production never loads the demo schools
 
 **Status:** Accepted. Amends D-0025 (the production build step), which loaded the demo
