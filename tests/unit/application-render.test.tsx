@@ -6,6 +6,7 @@ import {
   QuoteBlock,
   QuotedTotalLine,
 } from "@/components/application/QuotedTotal";
+import { APPLICATION_COPY } from "@/components/application/application-copy";
 import { StatusBadge } from "@/components/application/StatusBadge";
 import { UnreadBadge } from "@/components/application/UnreadBadge";
 import { APPLICATION_STATUS_TONE } from "@/components/application/status-tone";
@@ -16,6 +17,7 @@ import type {
   NextStepApplication,
 } from "@/components/dashboard/next-step";
 import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
+import { ToastProvider } from "@/components/ui/toast";
 import { APPLICATION_STATUSES } from "@/server/domain/enums";
 
 const text = (html: string) =>
@@ -173,25 +175,42 @@ describe("ApplicationCard", () => {
   function card(
     overrides: Partial<Parameters<typeof ApplicationCard>[0]> = {},
   ) {
+    // The copy button raises a toast (`useToast`), which needs the provider the
+    // root layout supplies.
     return renderToStaticMarkup(
-      <ApplicationCard
-        href="/applications/app-1"
-        reference="BK-7F3K9Q"
-        title="Sliema English School"
-        subtitle="General English 20"
-        status="submitted"
-        statusLabel="Submitted"
-        unread={0}
-        quoted={{ amountMinor: 102000, currency: "GBP", weeks: 4 }}
-        locale="en"
-        {...overrides}
-      />,
+      <ToastProvider locale="en">
+        <ApplicationCard
+          href="/applications/app-1"
+          reference="BK-7F3K9Q"
+          title="Sliema English School"
+          subtitle="General English 20"
+          status="submitted"
+          statusLabel="Submitted"
+          unread={0}
+          quoted={{ amountMinor: 102000, currency: "GBP", weeks: 4 }}
+          locale="en"
+          {...overrides}
+        />
+      </ToastProvider>,
     );
   }
 
-  it("is one link carrying the reference, school, course, status and quote", () => {
+  it("is one link on the school's name, named by the reference, school, course, status and quote", () => {
     const html = card({ unread: 2 });
-    expect(html.match(/<a /g)).toHaveLength(1);
+    const links = html.match(/<a\b[^>]*>/g) ?? [];
+    expect(links).toHaveLength(1);
+    expect(links[0]).toContain('href="/applications/app-1"');
+    // The stretched title: the card is still one click target.
+    expect(links[0]).toContain("after:absolute");
+    expect(links[0]).toContain("after:inset-0");
+    // The link's own text is only the title; its accessible name is built from
+    // the whole card, as it was when the card was one link.
+    const labelledby = links[0].match(/aria-labelledby="([^"]+)"/)?.[1];
+    expect(labelledby, "the link needs aria-labelledby").toBeTruthy();
+    const ids = labelledby!.split(" ");
+    for (const id of ids) {
+      expect(html.match(new RegExp(`id="${id}"`, "g")), id).toHaveLength(1);
+    }
     const content = text(html);
     expect(content).toContain("BK-7F3K9Q");
     expect(content).toContain("Sliema English School");
@@ -200,6 +219,41 @@ describe("ApplicationCard", () => {
     expect(content).toContain("2 new messages");
     expect(content).toContain("Quoted total for 4 weeks");
     expect(content).toContain("£1,020.00");
+  });
+
+  it("keeps the reference and the quoted total outside the link, as selectable text", () => {
+    const html = card();
+    const link = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/)![0];
+    expect(link).not.toContain("BK-7F3K9Q");
+    expect(link).not.toContain("1,020.00");
+    for (const needle of ["BK-7F3K9Q", "1,020\\.00"]) {
+      expect(
+        new RegExp(
+          `class="[^"]*\\bselect-text\\b[^"]*z-10|class="[^"]*z-10[^"]*\\bselect-text\\b[^"]*"[^>]*>(?:(?!</(?:span|p)>)[\\s\\S])*${needle}`,
+        ).test(html),
+        needle,
+      ).toBe(true);
+    }
+  });
+
+  it("offers a copy button for the reference, named for it, above the link", () => {
+    const html = card();
+    const button = html.match(/<button\b[^>]*>/)?.[0] ?? "";
+    expect(button).toContain('aria-label="Copy reference BK-7F3K9Q"');
+    expect(button).toContain('type="button"');
+    expect(button).toContain("z-10");
+  });
+
+  it("has the copy words in both languages", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const copy = APPLICATION_COPY[locale];
+      expect(copy.copyReference("BK-1")).toContain("BK-1");
+      expect(copy.referenceCopied).toBeTruthy();
+      expect(copy.copyFailed).toBeTruthy();
+    }
+    expect(Object.keys(APPLICATION_COPY.en).sort()).toEqual(
+      Object.keys(APPLICATION_COPY.ar).sort(),
+    );
   });
 
   it("names whose application it is only when asked", () => {

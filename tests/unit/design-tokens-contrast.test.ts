@@ -91,6 +91,11 @@ const PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["--bk-band-ink", "--bk-band"],
   ["--bk-band-muted", "--bk-band"],
   ["--bk-band-accent", "--bk-band"],
+  // Selected text (::selection): the page's selection, and on an ink band the
+  // band's own (band text on the band accent). A selection sets both the fill
+  // and the text colour, so these are the pairs a person reads while selecting.
+  ["--bk-selection-ink", "--bk-selection"],
+  ["--bk-band", "--bk-band-accent"],
   // Status: as text on the page, and as text on its own tinted background.
   ["--bk-ink", "--bk-success-subtle"],
   ["--bk-ink", "--bk-warning-subtle"],
@@ -198,6 +203,32 @@ describe("design token contrast", () => {
         expect(
           contrast(tokens["--bk-band-line"], tokens["--bk-band"]),
         ).toBeGreaterThanOrEqual(1.2);
+      });
+    }
+  });
+
+  describe("a selection can be seen", () => {
+    // Selected text passes AA above; the highlight itself must also read as a
+    // highlight against the page and a card, or a selection is invisible while
+    // its text still passes. Decorative, so held to 1.3:1 like a band.
+    for (const mode of ["light", "dark"] as const) {
+      const tokens = mode === "light" ? light : dark;
+      it(`${mode}: the selection fill is at least 1.3:1 against paper, surface and sunken`, () => {
+        for (const surface of [
+          "--bk-paper",
+          "--bk-surface",
+          "--bk-surface-sunken",
+        ]) {
+          expect(
+            contrast(tokens["--bk-selection"], tokens[surface]),
+            surface,
+          ).toBeGreaterThanOrEqual(1.3);
+        }
+      });
+      it(`${mode}: the band selection (band-accent) is at least 1.3:1 against the band`, () => {
+        expect(
+          contrast(tokens["--bk-band-accent"], tokens["--bk-band"]),
+        ).toBeGreaterThanOrEqual(1.3);
       });
     }
   });
