@@ -122,8 +122,10 @@ D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
    only while `ADMIN_BOOTSTRAP_TOKEN` (32+ characters) is set AND no `admin` user
    exists (checked, and the promotion made, in one transaction under
    `pg_advisory_xact_lock`); otherwise a plain 404. It takes the email and password
-   of an existing account plus the token (constant-time compare; 5 attempts per address per hour; the shared
-   allowance of 20 an hour is spent only by attempts that had the right token, so a
+   of an existing account plus the token (constant-time compare; 5 failed attempts per address per hour,
+   reserved atomically before the check and given back on success, so "enter the same
+   details again" never counts; the shared allowance of 20 an hour is spent only by
+   attempts that had the right token, so a
    stranger cannot use it up; a refused attempt is audited as `bootstrap_failed`,
    unattributed). **The token is single-use:** a successful bootstrap writes a keyed
    fingerprint of it (twelve hex characters of an HMAC under a key HKDF-derived from
@@ -265,6 +267,19 @@ password becomes control of the platform, using only what the project already ha
 - Agency users with a live session stop resolving to an actor immediately (their
   rows and sessions are kept); other pages still contain agency wording
   (`docs/TASKS.md`).
+
+### Third UI review (2026-10-19)
+
+- An interrupted first administrator who goes to `/admin/login` (not `/admin/bootstrap`)
+  reaches the enrolment-code screen, but bootstrap never issued them a code. The
+  screen now says so and links back to `/admin/bootstrap` (shown after the right
+  password only); the enrolment code is described everywhere (screen, refusal, CLI
+  output, docs) as lasting 24 hours and working until setup is finished, which is
+  what `spendEnrolmentCode` does (spent on completion), not "works once".
+- The bootstrap allowances count failures only (see decision 4): re-entering the same
+  details is how an interrupted setup is resumed, and it must not lock the person out.
+- Layout and focus fixes only otherwise (column width, role cards, stage headings,
+  alert focus, notice focus, Start again, selecting a refused code). No schema change.
 
 ### Known limits (reviewed, deliberately not done)
 
