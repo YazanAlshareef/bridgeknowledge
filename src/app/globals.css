@@ -199,6 +199,18 @@
   --bk-accent-hover: #1e36c4;
   --bk-accent-ink: #ffffff;
   --bk-accent-subtle: #e8ecff;
+  --bk-selection: #bfcbff;
+  --bk-selection-ink: #0e1116;
+  /* The accent at 18%: what a tap on a phone flashes. Not text, not measured. */
+  --bk-tap-highlight: #2743e32e;
+
+  /*
+   * What ::selection paints, as a reference like --bk-focus below: the page
+   * selection by default, band-accent on an ink band (see the band and surface
+   * rules in @layer base), so selected text stays at 4.5:1 on either.
+   */
+  --bk-sel: var(--bk-selection);
+  --bk-sel-ink: var(--bk-selection-ink);
 
   /*
    * The focus ring. A reference, not a colour: accent by default, and
@@ -265,6 +277,9 @@
     --bk-accent-hover: #a9b6ff;
     --bk-accent-ink: #0b0d11;
     --bk-accent-subtle: #1a2150;
+    --bk-selection: #33428f;
+    --bk-selection-ink: #f1efea;
+    --bk-tap-highlight: #8fa0ff2e;
 
     /* Bands stay dark; declared anyway so every colour has a dark value. */
     --bk-band: #242b39;
@@ -436,6 +451,9 @@ body {
   .bk-band,
   [data-band] {
     --bk-focus: var(--bk-band-accent);
+    /* Selected text on a band: band text on band-accent (5.8:1 or better). */
+    --bk-sel: var(--bk-band-accent);
+    --bk-sel-ink: var(--bk-band);
   }
 
   /*
@@ -450,6 +468,107 @@ body {
   .bk-surface,
   [data-surface] {
     --bk-focus: var(--bk-accent);
+    --bk-sel: var(--bk-selection);
+    --bk-sel-ink: var(--bk-selection-ink);
+  }
+
+  /*
+   * Cursors (Wave 1, D-0055). Tailwind v4's preflight leaves every control on
+   * the browser's arrow, so the right cursor is decided once, here, and no
+   * component repeats it. Three rules, in this order so the later one wins on
+   * an element that matches two (a loading Button is aria-disabled AND
+   * aria-busy: it shows progress):
+   *
+   *   pointer      an enabled thing that does something on click
+   *   not-allowed  a disabled control, native or aria-disabled
+   *   progress     a control that is working (aria-busy)
+   *
+   * All inside :where(), so none adds specificity and a utility in a component
+   * (which sits in a later layer anyway) can still say something different.
+   * Ordinary text keeps `auto`, which the browser draws as the text caret over
+   * text and an arrow over empty space. `cursor` inherits, so the icon and the
+   * label inside a button follow it.
+   */
+  :where(
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    summary,
+    select,
+    a[href],
+    label[for],
+    input:is(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="submit"],
+      [type="button"]
+    ),
+    label:has(input:is([type="checkbox"], [type="radio"]))
+  ):where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+    cursor: pointer;
+  }
+
+  :where(:disabled, [aria-disabled="true"], label:has(> input:disabled)) {
+    cursor: not-allowed;
+  }
+
+  :where([aria-busy="true"]) {
+    cursor: progress;
+  }
+
+  /* The text caret is the accent, not the browser's default black or white. */
+  input,
+  textarea {
+    caret-color: var(--bk-accent);
+  }
+
+  /*
+   * Selected text: --bk-sel / --bk-sel-ink, which a band and a light surface
+   * inside a band switch exactly as they switch --bk-focus. `::selection` is
+   * matched per element, so each one reads the nearest band's value.
+   */
+  ::selection {
+    background-color: var(--bk-sel);
+    color: var(--bk-sel-ink);
+  }
+
+  /*
+   * Autofill. Chrome paints an autofilled field a pale blue with its own text
+   * colour, in dark mode as well, which is unreadable on a dark surface and off
+   * the palette on a light one. The browser's fill is an !important background
+   * that cannot be overridden, so the standard trick is a large inset shadow
+   * in the field's own surface colour; the text colour has its own property.
+   * (This is not a drop shadow: it paints inside the box and has no offset.)
+   * The standard :autofill and the prefixed form are separate rules, because a
+   * selector list the browser does not fully understand is dropped whole.
+   */
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--bk-ink);
+    box-shadow: inset 0 0 0 100rem var(--bk-surface);
+    caret-color: var(--bk-accent);
+  }
+
+  input:autofill,
+  textarea:autofill,
+  select:autofill {
+    -webkit-text-fill-color: var(--bk-ink);
+    box-shadow: inset 0 0 0 100rem var(--bk-surface);
+    caret-color: var(--bk-accent);
+  }
+
+  /*
+   * A tap on a phone flashes a tint of the accent. Tailwind's preflight sets
+   * this to transparent, which leaves a link with no response on a touch screen
+   * until the page navigates. A token with its own alpha, not `color-mix()`:
+   * the build adds an opaque fallback for a browser without color-mix.
+   */
+  html {
+    -webkit-tap-highlight-color: var(--bk-tap-highlight);
   }
 
   /*

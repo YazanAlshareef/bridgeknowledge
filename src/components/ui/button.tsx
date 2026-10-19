@@ -17,7 +17,7 @@ const DIM = "disabled:not-aria-busy:opacity-60";
 
 /** Shared with IconButton and the save heart: the press, in one place. */
 export const PRESS =
-  "active:not-disabled:scale-97 motion-reduce:active:not-disabled:scale-100";
+  "active:not-disabled:not-aria-busy:scale-97 motion-reduce:active:not-disabled:scale-100";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   // `forced-colors:border`: Windows high contrast removes the fill, and a
@@ -56,7 +56,7 @@ export function buttonClassName(
   size: ButtonSize = "md",
 ): string {
   return cn(
-    "rounded-control inline-flex items-center justify-center font-medium transition-[scale] duration-120 ease-standard disabled:cursor-not-allowed aria-busy:pointer-events-none",
+    "rounded-control inline-flex items-center justify-center font-medium transition-[scale] duration-120 ease-standard",
     // Press feedback: 97% for as long as it is held (the `fast` duration,
     // `standard` easing, `scale` only). A text-style link button does not
     // press; a disabled one does not either, and under reduced motion none do.
@@ -86,11 +86,11 @@ export function Button({
    * Shows a spinner and sets `aria-busy` and `aria-disabled`. It is NOT the
    * native `disabled`: a focused button that becomes disabled drops keyboard
    * focus to the document body, which strands a keyboard user at the top of
-   * the page after every submit. The mouse cannot press it (`pointer-events`),
-   * but a keyboard still can, and Button is a server component with no click
-   * handler of its own: a caller that must not run twice guards its own
-   * handler while busy (FilterPanel does). The label stays, so the width does
-   * not jump.
+   * the page after every submit. While busy the cursor is `progress` (the base
+   * rule in `globals.css`) and a click, or the Enter or Space that becomes one,
+   * is ignored by `BusyGuard` in the root layout. It is not
+   * `pointer-events: none`: that ignored the click but also lost the cursor.
+   * The label stays, so the width does not jump.
    */
   loading?: boolean;
   children: ReactNode;

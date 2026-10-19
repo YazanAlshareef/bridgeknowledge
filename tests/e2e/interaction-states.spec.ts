@@ -104,7 +104,10 @@ for (const locale of LOCALES) {
       ],
       [
         "an icon inside a button",
-        (p) => p.locator("#buttons button svg").first(),
+        (p) =>
+          p
+            .locator("#buttons button:not([aria-busy]):not([disabled]) svg")
+            .first(),
       ],
       ["a tab", (p) => p.getByRole("tab").first()],
       [
@@ -231,7 +234,9 @@ test("a click on a loading button is ignored, a click on another button is not",
       .querySelector("#buttons button:not([disabled]):not([aria-busy])")!
       .addEventListener("click", () => (counts.normal += 1));
   });
-  await loading.click();
+  // `force`: the button is aria-disabled, which Playwright treats as not
+  // enabled; the point is that a real click on it is swallowed.
+  await loading.click({ force: true });
   await loading.focus();
   await page.keyboard.press("Enter");
   await normal.click();
@@ -265,6 +270,8 @@ test("every interactive element on the main pages shows the right cursor", async
           'button, [role="button"], [role="tab"], summary, select, a[href], label[for], input[type="checkbox"], input[type="radio"]';
         const out: string[] = [];
         for (const el of document.querySelectorAll(SELECTOR)) {
+          // The range field draws its box on a label and says "text" on purpose.
+          if (el.matches(".cursor-text")) continue;
           const expected = el.matches('[aria-busy="true"]')
             ? "progress"
             : el.matches(':disabled, [aria-disabled="true"]')
@@ -324,16 +331,19 @@ for (const scheme of SCHEMES) {
     }) => {
       const page = await open(browser, baseURL, { scheme });
       await page.goto("/");
-      const selection = (selector: string) =>
-        page
-          .locator(selector)
-          .first()
-          .evaluate((el) => {
+      const selection = (selector: string, outsideBand = false) =>
+        page.evaluate(
+          ([sel, outside]) => {
+            const el = Array.from(
+              document.querySelectorAll(sel as string),
+            ).find((candidate) => !outside || !candidate.closest(".bg-band"))!;
             const s = getComputedStyle(el, "::selection");
             return { color: s.color, background: s.backgroundColor };
-          });
+          },
+          [selector, outsideBand] as const,
+        );
 
-      const onPaper = await selection("main p");
+      const onPaper = await selection("main p", true);
       expect(onPaper.background).toBe(
         await resolve(page, "var(--bk-selection)"),
       );
@@ -389,13 +399,18 @@ for (const scheme of SCHEMES) {
         .first()
         .evaluate((el) => getComputedStyle(el).caretColor);
       expect(caret).toBe(await resolve(page, "var(--bk-accent)"));
-      const tap = await page.evaluate(() =>
-        getComputedStyle(document.body).getPropertyValue(
+      const tap = await page.evaluate(() => ({
+        actual: getComputedStyle(document.documentElement).getPropertyValue(
           "-webkit-tap-highlight-color",
         ),
-      );
+      }));
+      expect(tap.actual).toBe(await resolve(page, "var(--bk-tap-highlight)"));
+      // ...which is the accent at 18%, so it is a tint and not an opaque flash.
       const [r, g, b] = channels(await resolve(page, "var(--bk-accent)"));
-      expect(tap.replace(/\s/g, "")).toContain(`rgba(${r},${g},${b},`);
+      expect(tap.actual.replace(/\s/g, "")).toMatch(
+        new RegExp(`^rgba\\(${r},${g},${b},0\\.18`),
+      );
+
       await page.context().close();
     });
 
@@ -421,7 +436,8 @@ for (const scheme of SCHEMES) {
         return out;
       });
       const text = rules.join("\n");
-      expect(text).toContain("-webkit-autofill");
+      // The build maps the prefixed name onto the standard one for its targets.
+      expect(text).toMatch(/:(-webkit-)?autofill/);
       expect(text).toMatch(/-webkit-text-fill-color:\s*var\(--bk-ink\)/);
       expect(text).toMatch(/var\(--bk-surface\)/);
       expect(text).not.toMatch(/#[0-9a-f]{3,8}\b/i);
@@ -532,11 +548,12 @@ for (const locale of LOCALES) {
       const card = page.locator("main article").first();
       const href = await card.locator("h3 a").getAttribute("href");
       const box = (await card.boundingBox())!;
-      // The padding on each edge of the card, and the middle of the picture.
+      // The padding on each edge of the card and along its foot (the save heart
+      // is above the link, in the top corner at the end).
       const spots = [
         { x: 8, y: box.height / 2 },
         { x: box.width - 8, y: box.height / 2 },
-        { x: 40, y: 40 },
+        { x: box.width / 2, y: box.height - 8 },
       ];
       for (const position of spots) {
         await page.goto("/schools");
@@ -627,7 +644,8 @@ test.describe("application cards", () => {
       expect(new URL(page.url()).pathname).toBe(here);
 
       // The quoted total.
-      const total = card.locator("p.tabular-nums").first();
+      // The figure itself: the line is full width and its gap opens the card.
+      const total = card.locator("p.tabular-nums > span").last();
       const wanted = norm(await total.innerText());
       expect(await selectBlock(page, total)).toContain(wanted.slice(-6));
       await page.waitForTimeout(300);

@@ -32,10 +32,21 @@ function baseLayer(): string {
 
 /** The selector list and body of the first rule whose body sets `declaration`. */
 function ruleSetting(css: string, declaration: RegExp): [string, string] {
-  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (declaration.test(body)) return [selector.trim(), body];
+  return rulesSetting(css, declaration)[0];
+}
+
+/** Every such rule, comments removed so a selector is only a selector. */
+function rulesSetting(
+  css: string,
+  declaration: RegExp,
+): Array<[string, string]> {
+  const found: Array<[string, string]> = [];
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const [, selector, body] of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (declaration.test(body)) found.push([selector.trim(), body]);
   }
-  throw new Error(`no rule sets ${declaration}`);
+  if (found.length === 0) throw new Error(`no rule sets ${declaration}`);
+  return found;
 }
 
 describe("the base cursor rule", () => {
@@ -105,6 +116,9 @@ describe("no per-component cursor for what the base rule covers", () => {
    */
   const ALLOWED: Record<string, RegExp[]> = {
     "src/components/ui/range-inputs.tsx": [/cursor-text/, /cursor-not-allowed/],
+    // Words raised above a card's stretched link: the caret over them, while
+    // the link under the rest of the card keeps its pointer.
+    "src/components/ui/card.tsx": [/cursor-text/],
   };
 
   it("uses cursor-pointer / cursor-not-allowed only where it is allowed", () => {
@@ -156,16 +170,29 @@ describe("selection, caret, autofill and tap highlight", () => {
   });
 
   it("keeps an autofilled field on tokens", () => {
-    const [selector, body] = ruleSetting(CSS, /-webkit-text-fill-color/);
-    expect(selector).toContain(":-webkit-autofill");
-    expect(selector).toContain(":autofill");
-    expect(body).toMatch(/-webkit-text-fill-color:\s*var\(--bk-ink\)/);
-    expect(body).toMatch(/var\(--bk-surface\)/);
+    const rules = rulesSetting(CSS, /-webkit-text-fill-color/);
+    // The prefixed and the standard form are separate rules: one selector list
+    // with a pseudo-class a browser does not know is dropped whole.
+    expect(rules.map(([selector]) => selector).join("\n")).toContain(
+      "input:-webkit-autofill",
+    );
+    expect(rules.map(([selector]) => selector).join("\n")).toContain(
+      "input:autofill",
+    );
+    for (const [selector, body] of rules) {
+      expect(
+        selector.includes(":-webkit-autofill") &&
+          selector.includes(":autofill"),
+        "one rule holds both forms",
+      ).toBe(false);
+      expect(body).toMatch(/-webkit-text-fill-color:\s*var\(--bk-ink\)/);
+      expect(body).toMatch(/var\(--bk-surface\)/);
+    }
   });
 
   it("sets a tap highlight from the accent token", () => {
     const [, body] = ruleSetting(CSS, /-webkit-tap-highlight-color/);
-    expect(body).toMatch(/var\(--bk-accent\)/);
+    expect(body).toMatch(/var\(--bk-tap-highlight\)/);
     expect(body).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 });

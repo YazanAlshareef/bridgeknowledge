@@ -205,7 +205,7 @@ describe("ApplicationCard", () => {
     expect(links[0]).toContain("after:inset-0");
     // The link's own text is only the title; its accessible name is built from
     // the whole card, as it was when the card was one link.
-    const labelledby = links[0].match(/aria-labelledby="([^"]+)"/)?.[1];
+    const labelledby = links[0]!.match(/aria-labelledby="([^"]+)"/)?.[1];
     expect(labelledby, "the link needs aria-labelledby").toBeTruthy();
     const ids = labelledby!.split(" ");
     for (const id of ids) {
@@ -223,13 +223,13 @@ describe("ApplicationCard", () => {
 
   it("keeps the reference and the quoted total outside the link, as selectable text", () => {
     const html = card();
-    const link = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/)![0];
-    expect(link).not.toContain("BK-7F3K9Q");
-    expect(link).not.toContain("1,020.00");
+    // The link's own text (its attributes name the reference by id, not by text).
+    const linkText = text(html.match(/<a\b[^>]*>([\s\S]*?)<\/a>/)![1]);
+    expect(linkText.trim()).toBe("Sliema English School");
     for (const needle of ["BK-7F3K9Q", "1,020\\.00"]) {
       expect(
         new RegExp(
-          `class="[^"]*\\bselect-text\\b[^"]*z-10|class="[^"]*z-10[^"]*\\bselect-text\\b[^"]*"[^>]*>(?:(?!</(?:span|p)>)[\\s\\S])*${needle}`,
+          `<(span|p)\\b[^>]*class="[^"]*\\bselect-text\\b[^"]*"[^>]*>(?:(?!</\\1>)[\\s\\S])*${needle}`,
         ).test(html),
         needle,
       ).toBe(true);

@@ -969,7 +969,7 @@ function ArrivalStage({
  * toss.)
  */
 const DANGER_BUTTON_CLASS =
-  "rounded-control inline-flex h-11 items-center justify-center border border-danger bg-surface px-5 text-sm font-medium text-danger hover:bg-danger-subtle disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-control inline-flex h-11 items-center justify-center border border-danger bg-surface px-5 text-sm font-medium text-danger hover:bg-danger-subtle disabled:opacity-60";
 
 /**
  * A destructive, final action behind a confirm dialog.

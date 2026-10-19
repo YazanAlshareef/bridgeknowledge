@@ -412,7 +412,7 @@ function RoleCard({
   return (
     <label
       className={cn(
-        "border-control-border bg-surface rounded-control flex min-h-12 cursor-pointer items-center gap-3 border px-3 py-2.5 text-base sm:text-sm",
+        "border-control-border bg-surface rounded-control flex min-h-12 items-center gap-3 border px-3 py-2.5 text-base sm:text-sm",
         "has-checked:border-accent has-checked:bg-accent-subtle has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
         "ease-standard transition-colors duration-120",
       )}

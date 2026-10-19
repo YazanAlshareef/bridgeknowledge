@@ -1,18 +1,26 @@
 import Link from "next/link";
 
+import { CARD_TEXT_CLASS } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 import type { ApplicationStatus } from "@/server/domain/enums";
 
+import { CopyReferenceButton } from "./CopyReferenceButton";
 import { QuotedTotalLine, type Quoted } from "./QuotedTotal";
 import { StatusBadge } from "./StatusBadge";
 import { UnreadBadge } from "./UnreadBadge";
 
 /**
- * One application in a list: the dashboard's and the school's queue. The whole
- * card is the link, so the link's name carries the reference, the title, the
- * status and the unread count. (A stretched title link would name only the
- * title and leave the status and the unread phrase outside it.)
+ * One application in a list: the dashboard's and the school's queue.
+ *
+ * The title is the link, stretched over the whole card (`Card`'s pattern), so
+ * the card is one click target. The reference and the quoted total sit above
+ * the stretched link (`CARD_TEXT_CLASS`) so they can be selected and copied,
+ * and a copy button sits beside the reference. The link's accessible name is
+ * still made of the whole card (`aria-labelledby`: reference, title, course,
+ * whose it is, status and unread count, quote), as it was when the card was one
+ * link, so a screen reader hears the same thing and the status is not lost
+ * to a title-only name.
  *
  * Presentational: the page decides the title (the school for an applicant, the
  * applicant for a school) and the status wording for its audience, and passes
@@ -44,42 +52,73 @@ export function ApplicationCard({
   locale: Locale;
   className?: string;
 }) {
+  // A reference is unique, so it makes the ids unique on a page of cards.
+  const id = `application-${reference.replace(/[^A-Za-z0-9_-]/g, "-")}`;
+  const parts = [
+    `${id}-reference`,
+    `${id}-title`,
+    `${id}-subtitle`,
+    forPerson && `${id}-for`,
+    `${id}-state`,
+    quoted && `${id}-quote`,
+  ].filter(Boolean);
+
   return (
-    <Link
-      href={href}
+    <div
       className={cn(
-        "border-line bg-surface hover:border-line-strong rounded-card flex h-full min-w-0 flex-col border p-5",
+        "border-line bg-surface hover:border-line-strong rounded-card relative flex h-full min-w-0 flex-col border p-5",
         className,
       )}
     >
-      <span className="text-ink-muted text-xs font-medium tracking-wide tabular-nums">
-        {reference}
-      </span>
-      <span className="text-ink mt-1 font-semibold text-balance wrap-anywhere">
+      <div className="-my-2 flex items-center gap-1">
+        <span
+          id={`${id}-reference`}
+          className={cn(
+            "text-ink-muted text-xs font-medium tracking-wide tabular-nums",
+            CARD_TEXT_CLASS,
+          )}
+        >
+          {reference}
+        </span>
+        <CopyReferenceButton reference={reference} locale={locale} />
+      </div>
+      <Link
+        id={`${id}-title`}
+        href={href}
+        aria-labelledby={parts.join(" ")}
+        className="text-ink after:rounded-card mt-3 w-fit max-w-full font-semibold text-balance wrap-anywhere after:absolute after:inset-0"
+      >
         <bdi>{title}</bdi>
-      </span>
-      <span className="text-ink-muted text-sm wrap-anywhere">
+      </Link>
+      <span
+        id={`${id}-subtitle`}
+        className="text-ink-muted text-sm wrap-anywhere"
+      >
         <bdi>{subtitle}</bdi>
       </span>
       {forPerson && (
-        <span className="text-ink-muted text-sm wrap-anywhere">
+        <span id={`${id}-for`} className="text-ink-muted text-sm wrap-anywhere">
           <bdi>{forPerson}</bdi>
         </span>
       )}
-      <span className="mt-3 flex flex-wrap items-center gap-2">
+      <span
+        id={`${id}-state`}
+        className="mt-3 flex flex-wrap items-center gap-2"
+      >
         <StatusBadge status={status} label={statusLabel} />
         <UnreadBadge count={unread} locale={locale} />
       </span>
       {quoted && (
-        <span className="mt-auto block pt-4">
+        <span id={`${id}-quote`} className="mt-auto block pt-4">
           <QuotedTotalLine
             quoted={quoted}
             draft={status === "draft"}
             locale={locale}
+            selectable
             className="border-line border-t pt-3"
           />
         </span>
       )}
-    </Link>
+    </div>
   );
 }

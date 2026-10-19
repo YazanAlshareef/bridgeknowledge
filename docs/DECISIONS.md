@@ -8,6 +8,76 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0055 — Cursors, selection and interaction states are decided once
+
+**Status:** Accepted
+**Date:** 2026-10-19
+Wave 1 of the front-end polish pass. Amends nothing; completes D-0035's target
+and state rules for the pointer.
+
+### Decision
+
+1. **One base-layer cursor rule** in `src/app/globals.css` (`@layer base`, all in
+   `:where()` so it adds no specificity). Pointer for an enabled button,
+   `[role=button]`, `[role=tab]`, `[role=menuitem]`, `summary`, `select`,
+   `a[href]`, `label[for]`, checkbox, radio, range, file and submit inputs, and a
+   label that wraps a checkbox or radio. `not-allowed` for `:disabled` and
+   `[aria-disabled=true]`. `progress` for `[aria-busy=true]`, last so it wins on
+   a loading Button (which is `aria-disabled` and `aria-busy`). Ordinary text keeps
+   `auto`, which the browser draws as the text caret over text. The per-component
+   `cursor-pointer` / `disabled:cursor-not-allowed` utilities it replaces were
+   removed (16 of the 18 in the source, in 14 files); a unit test fails if one comes back. Kept,
+   because they mean something else: `cursor-text` and `cursor-not-allowed` on the
+   range field's wrapper label (a label that is not the control), and
+   `cursor-text` in `CARD_TEXT_CLASS`.
+2. **A loading Button is no longer `pointer-events: none`.** That ignored the click
+   and also threw the cursor away. `BusyGuard` (root layout) is one capture-phase
+   click listener that swallows a click on a busy button, `[role=button]` or link,
+   which also stops the Enter or Space a keyboard turns into a click. The press
+   scale skips a busy button (`not-aria-busy`).
+3. **Cards keep the whole card clickable and the facts selectable.** The title is
+   the link with the stretched overlay; city, summary, facts, accreditations and
+   price are raised above it (`CARD_TEXT_CLASS`: `relative z-10 w-fit max-w-full
+cursor-text select-text`) and sized to their words, so the click target is the
+   rest of the card. `ApplicationCard` is no longer one wrapping link: the title
+   is the link, the reference and quoted figure are raised, and the link keeps the
+   accessible name it had (`aria-labelledby` over the reference, title, course,
+   whose it is, status and unread count, quote). A copy button beside the
+   reference copies it and toasts (`CopyReferenceButton`, EN and AR copy keys,
+   a failed copy is a `danger` toast).
+4. **Form chrome on tokens.** `::selection` is `--bk-sel` on `--bk-sel-ink`, new
+   tokens `selection` and `selection-ink` (light and dark, in `tokens.ts` and the
+   contrast test); on an ink band it is band text on `band-accent`, and a light
+   surface inside a band resets, exactly as `--bk-focus` does. `caret-color` is
+   the accent. An autofilled field is held on `--bk-surface` and `--bk-ink`
+   (inset fill plus `-webkit-text-fill-color`). `-webkit-tap-highlight-color` is a
+   new token `tap-highlight` (the accent at 18%); preflight had set it
+   transparent. A disabled input, select or textarea dims (`disabled:opacity-60`)
+   and takes the sunken fill (`FIELD_BASE_CLASS`).
+
+### Reason
+
+Tailwind v4's preflight leaves every control on the arrow, so the site gave no
+sign that a button, tab, chip or checkbox could be pressed, and a disabled or
+working one looked the same as an enabled one. Both cards put the whole card
+under a link, so a person could not select a price or copy an application
+reference, a common thing to do with an enrolment number. The browser's own
+autofill and selection colours were off the palette and, in dark mode, unreadable.
+
+### Cost and limits
+
+- Selecting card text means a click on a price, a city or a fact does not open
+  the card; the rest of the card does. That is the trade, and the raised text is
+  sized to its words so it is as small a part of the card as it can be.
+- The build maps `:-webkit-autofill` onto the standard `:autofill` for its
+  browser targets, so the compiled stylesheet has one rule.
+- `cursor` over ordinary text is `auto`, not the literal value `text`: the
+  computed style is `auto`, drawn as a caret over glyphs.
+- Not verified: real screen readers, Safari, Firefox, a real touch device, or
+  real browser autofill (a test cannot trigger it; the rule is read instead).
+
+---
+
 ## D-0054 — Production never loads the demo schools
 
 **Status:** Accepted. Amends D-0025 (the production build step), which loaded the demo
