@@ -1128,3 +1128,16 @@ analytics · native mobile apps.
 
 Use realistic simulated data where an external system does not exist yet,
 and label it as simulated where a user can see it (the flight stage does).
+
+## Known intermittent failures in the full browser run
+
+On the integration branch's final commit, 3 full `pnpm test:e2e` runs gave 2 runs with exactly one
+failing accessibility sweep each and 1 clean run. The two failures were different tests
+(`a11y.spec.ts` "a course page, and its apply sheet open [en]": a hidden breadcrumb separator measured
+at 1.00:1 contrast in dark mode; and "an application, as the student [en]": axe found no `<title>`),
+both in the first minutes of the run. Neither reproduced alone: 16/16 and 16/16 repeats, and the whole
+`a11y.spec.ts` file passed 3 cold-server runs (192 tests). Earlier full runs on the same branch
+before the access-gate commits were clean (2 of 2). Cause not found; the working guess is a
+page not finished streaming when the sweep reads it, under the load of the first minutes of a full
+run (unproven). If it recurs, wait for the page's main heading/title before the sweep rather than
+retrying.

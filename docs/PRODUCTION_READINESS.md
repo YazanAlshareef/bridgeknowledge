@@ -163,6 +163,43 @@ tick "Automatically expose System Environment Variables").
 
 Open `/admin/knowledge`, press **New article**, fill the fields, set **Public**, save, then press **Verify**. Only verified public articles are ever shown to customers.
 
+### E. Rehearse all 24 migrations on a blank Neon branch (not Production)
+
+Purpose: prove the migrations apply to a real, empty Neon database before Production exists. Nothing
+here touches Production, and no data is involved. The button names below are from memory of Neon's and
+Vercel's pages and may differ slightly; if one is missing, stop and send a screenshot.
+
+**1. A Neon database that is not Production** (skip if you already made it).
+Vercel > the project > **Storage** > **Create Database** > **Neon** > region **Europe (Frankfurt)** >
+plan **Free** > name it `bridgeknowledge-nonprod` > **Create**. When it asks which environments to
+connect, tick **Preview** and **Development**, and **leave Production unticked**. **Connect**.
+
+**2. A blank branch to rehearse on.**
+Storage > click that database > **Open in Neon**. In Neon: **Branches** > **New branch** > name
+`rehearsal-blank`, parent `main` (a new project's `main` is empty) > **Create**.
+
+**3. Copy the connection string, without pooling.**
+On that branch click **Connect**: branch `rehearsal-blank`, the default database and role, turn
+**Connection pooling OFF**, copy the string that starts with `postgresql://`. Do not paste it into a chat.
+
+**4. Give it to Claude through the environment, not the chat.**
+claude.ai/code > in this session's title bar open the cloud environment menu > **Edit**.
+
+- Add an environment variable named `NEON_REHEARSAL_URL` with that string as its value (under
+  "Network secrets" if your screen offers it). **Save**.
+- **Network access**: choose **Limited** and add the allowed domain `*.neon.tech`, with
+  "Allow package managers" left ticked. **Save**.
+- Variables are read only by a **new** session: start a new session on this repository and say
+  "Run the Neon rehearsal from docs/PRODUCTION_READINESS.md section E on claude/integration-v1".
+
+**5. What Claude then does** (it never prints the string): apply all 24 migrations to
+`rehearsal-blank`; check the migration table holds 24 rows and `pnpm db:generate` finds no drift; run the
+production build step against a second blank branch with production settings to show it loads no
+schools; run a few read queries. It reports the real output, including any failure.
+
+**6. Afterwards.** Neon > Branches > `rehearsal-blank` > **Delete**; then remove `NEON_REHEARSAL_URL`
+and the `*.neon.tech` entry from the environment.
+
 ## Before real users
 
 Seed data replaced; at least ten verified articles; monitoring; a tested backup restore; privacy notice and consent; retention rules; a person watching `/admin/support` daily; legal review done.
