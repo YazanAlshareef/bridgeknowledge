@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/locale";
 
 import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
 import { postJson } from "./post-json";
-import { ServerError, messageFor } from "./ServerError";
+import { ServerError, focusAndSelect, messageFor } from "./ServerError";
 
 interface Started {
   secret: string;
@@ -36,6 +36,7 @@ export function AdminEnrolment({
   onExpired,
   onAlreadyEnrolled,
   onRecoveryShown,
+  onStartAgain,
 }: {
   challengeToken: string;
   locale: Locale;
@@ -50,6 +51,8 @@ export function AdminEnrolment({
   onAlreadyEnrolled: () => void;
   /** The recovery codes are on screen (so a caller can clear stale status text). */
   onRecoveryShown?: () => void;
+  /** Back to the password step, keeping the email (offered on the enrolment-code screen). */
+  onStartAgain?: () => void;
 }) {
   const copy = ADMIN_AUTH_COPY[locale];
   const [started, setStarted] = useState<Started | null>(null);
@@ -75,9 +78,7 @@ export function AdminEnrolment({
 
   // Focus the field a refusal is about, once its message has rendered.
   useEffect(() => {
-    if (focusTick > 0 && errorField) {
-      document.getElementById(errorField)?.focus();
-    }
+    if (focusTick > 0 && errorField) focusAndSelect(errorField);
   }, [focusTick, errorField]);
 
   // Without a code to enter, ask for the key once. The server returns the same
@@ -193,7 +194,10 @@ export function AdminEnrolment({
           {copy.recoveryWarn}
         </p>
         <ul
-          aria-label={copy.recoveryList}
+          aria-label={copy.recoveryList.replace(
+            "{count}",
+            String(recovery.length),
+          )}
           dir="ltr"
           className="bg-surface-sunken rounded-control grid grid-cols-1 gap-2 p-4 font-mono text-base sm:grid-cols-2"
         >
@@ -271,6 +275,15 @@ export function AdminEnrolment({
         <p className="text-ink-muted text-base leading-relaxed">
           {copy.enrolmentCodeLead}
         </p>
+        <p className="text-ink-muted text-base leading-relaxed">
+          {copy.enrolmentCodeBootstrap}{" "}
+          <a
+            href="/admin/bootstrap"
+            className="text-accent hover:text-accent-hover inline-flex min-h-6 items-center underline underline-offset-4 pointer-coarse:min-h-11"
+          >
+            {copy.enrolmentCodeBootstrapLink}
+          </a>
+        </p>
         <Input
           id="admin-enrolment-code"
           name="enrolmentCode"
@@ -288,6 +301,11 @@ export function AdminEnrolment({
         <Button type="submit" size="lg" className="w-full" loading={pending}>
           {pending ? copy.working : copy.enrolmentCodeSubmit}
         </Button>
+        {onStartAgain && (
+          <Button type="button" variant="link" onClick={onStartAgain}>
+            {copy.startAgain}
+          </Button>
+        )}
       </form>
     );
   }

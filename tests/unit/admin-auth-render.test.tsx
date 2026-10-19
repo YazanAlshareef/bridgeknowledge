@@ -10,6 +10,7 @@ import { AuthForm } from "@/components/auth/AuthForm";
 import { AdminBootstrapForm } from "@/components/admin/auth/AdminBootstrapForm";
 import { AdminEnrolment } from "@/components/admin/auth/AdminEnrolment";
 import { AdminSignIn } from "@/components/admin/auth/AdminSignIn";
+import { ServerError } from "@/components/admin/auth/ServerError";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
@@ -233,5 +234,114 @@ describe("small review fixes", () => {
     // the status line here are too.
     const html = render(<AdminBootstrapForm locale="en" />);
     expect(html).toContain("sr-only");
+  });
+});
+
+describe("third UI review fixes", () => {
+  it("the enrolment-code screen points a first administrator back to the setup page, and offers Start again", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const copy = ADMIN_AUTH_COPY[locale];
+      const html = render(
+        <AdminEnrolment
+          challengeToken="x"
+          locale={locale}
+          needsCode
+          onDone={() => {}}
+          onExpired={() => {}}
+          onAlreadyEnrolled={() => {}}
+          onStartAgain={() => {}}
+        />,
+      );
+      expect(html).toContain('href="/admin/bootstrap"');
+      expect(html).toContain(copy.enrolmentCodeBootstrap);
+      expect(html).toContain(copy.enrolmentCodeBootstrapLink);
+      expect(html).toContain(copy.startAgain);
+    }
+  });
+
+  it("says the true thing about the enrolment code: it lasts 24 hours and works until setup is finished", () => {
+    const en = ADMIN_AUTH_COPY.en;
+    expect(en.enrolmentCodeLead).not.toMatch(/when this account was made/i);
+    expect(en.enrolmentCodeLead).toMatch(/24 hours/);
+    expect(en.enrolmentCodeLead).toMatch(/until you (finish|have finished)/i);
+    expect(en.errors.enrolment_code_invalid).toMatch(/setup page/i);
+    expect(ADMIN_AUTH_COPY.ar.enrolmentCodeLead).toMatch(/24/);
+  });
+
+  it("the command-line output does not say the enrolment code 'works once'", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const file of [
+      "scripts/promote-admin.ts",
+      "scripts/admin-reset-2fa.ts",
+    ]) {
+      const source = readFileSync(file, "utf8");
+      expect(source, file).not.toMatch(/works once/i);
+      expect(source, file).toMatch(/until (you finish|setup is finished)/i);
+    }
+  });
+
+  it("does not promise a duration or a number it cannot know", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const copy = ADMIN_AUTH_COPY[locale];
+      expect(copy.enrolLead).not.toMatch(/two minutes|دقيقتين/);
+      expect(copy.recoveryList).toContain("{count}");
+      expect(copy.recoveryList).not.toMatch(/\b10\b|العشرة/);
+    }
+  });
+
+  it("says how long to wait after too many bootstrap attempts", () => {
+    for (const locale of ["en", "ar"] as const) {
+      expect(ADMIN_AUTH_COPY[locale].errors.too_many_bootstrap).toMatch(
+        /hour|ساعة/,
+      );
+    }
+  });
+
+  it("changes the heading and drops the lead as the bootstrap moves on", async () => {
+    const { stageHeading } =
+      await import("@/components/admin/auth/AdminBootstrap");
+    for (const locale of ["en", "ar"] as const) {
+      const copy = ADMIN_AUTH_COPY[locale];
+      const details = stageHeading("details", copy);
+      const enrol = stageHeading("enrol", copy);
+      const recovery = stageHeading("recovery", copy);
+      expect(details).toEqual({
+        title: copy.bootstrapTitle,
+        lead: copy.bootstrapLead,
+      });
+      for (const later of [enrol, recovery]) {
+        expect(later.title).not.toBe(copy.bootstrapTitle);
+        // The 'use this once' lead is stale once the account has been made.
+        expect(later.lead).toBeUndefined();
+      }
+    }
+  });
+
+  it("limits the administrator column to the width of the public sign-in", async () => {
+    const { AuthShell } = await import("@/components/auth/AuthShell");
+    const html = render(
+      <AuthShell
+        locale="en"
+        mode="login"
+        title="t"
+        withPanel={false}
+        below={null}
+      >
+        x
+      </AuthShell>,
+    );
+    expect(html).toMatch(/max-w-(lg|xl|\[3[2-6]rem\])/);
+  });
+
+  it("lays three sign-up role cards out in one column, not two with one left over", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html = render(<AuthForm mode="register" locale={locale} />);
+      expect(html).not.toMatch(/grid gap-2 sm:grid-cols-2/);
+    }
+  });
+
+  it("makes the server error focusable, so a refusal that belongs to no field can take focus", () => {
+    const html = render(<ServerError id="e" message="m" />);
+    expect(html).toMatch(/tabindex="-1"/i);
   });
 });

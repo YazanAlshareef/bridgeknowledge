@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/locale";
 import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
 import { AdminEnrolment } from "./AdminEnrolment";
 import { postJson } from "./post-json";
-import { ServerError, messageFor } from "./ServerError";
+import { ServerError, focusAndSelect, messageFor } from "./ServerError";
 
 type Step =
   | { name: "password" }
@@ -54,6 +54,14 @@ export function AdminSignIn({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
   const fallback = { generic: copy.genericError, network: copy.networkError };
+  const noticeRef = useRef<HTMLParagraphElement>(null);
+
+  // Arriving from setup with a notice: a live region that is already in the
+  // page is not read out, so focus goes to the notice itself.
+  useEffect(() => {
+    if (initialNotice) noticeRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // After a step CHANGES, put focus on the first thing to do, so a keyboard or
   // screen-reader user is not left on a button that has just gone. Not on the
@@ -65,16 +73,18 @@ export function AdminSignIn({
       return;
     }
     if (step.name === "enrol") return; // the enrolment screen places its own focus
+    // Back at the password step with something to say (setup finished, the sign-in
+    // expired): focus the notice, so it is read out, rather than the email field.
+    if (step.name === "password" && notice) return noticeRef.current?.focus();
     document
       .getElementById(step.name === "password" ? "admin-email" : "admin-code")
       ?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step.name]);
 
   // After a refusal: focus the field it is about, once its message exists.
   useEffect(() => {
-    if (focusTick > 0 && errorField) {
-      document.getElementById(errorField)?.focus();
-    }
+    if (focusTick > 0 && errorField) focusAndSelect(errorField);
   }, [focusTick, errorField]);
 
   function fail(message: string, field: string | null) {
@@ -170,6 +180,8 @@ export function AdminSignIn({
     error && errorField === field ? ERROR_ID : undefined;
   const noticeBox = notice && (
     <p
+      ref={noticeRef}
+      tabIndex={-1}
       role="status"
       className="border-line bg-surface-sunken text-ink rounded-control border px-3 py-2.5 text-sm"
     >
@@ -187,6 +199,7 @@ export function AdminSignIn({
         onDone={() => backToPassword(copy.afterEnrol)}
         onExpired={() => backToPassword(copy.errors.challenge_expired)}
         onAlreadyEnrolled={() => backToPassword(copy.errors.already_enrolled)}
+        onStartAgain={() => backToPassword()}
       />
     );
   }

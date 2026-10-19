@@ -254,7 +254,15 @@ export function AuthForm({
             <legend id={rolesLegendId} className={LABEL_CLASS}>
               {copy.whoIsSigningUp}
             </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            {/* Two columns suit an even number of cards; with three (agency
+                sign-up is paused) the third would stand alone, so one column. */}
+            <div
+              className={
+                PUBLIC_REGISTRATION_ROLES.length % 2 === 0
+                  ? "grid gap-2 sm:grid-cols-2"
+                  : "grid gap-2"
+              }
+            >
               {PUBLIC_REGISTRATION_ROLES.map((option, index) => (
                 <RoleCard
                   key={option}

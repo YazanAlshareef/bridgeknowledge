@@ -15,7 +15,7 @@
  * An administrator signs in at /admin/login with a second step (D-0052), not at
  * the public sign-in. A promoted account has no authenticator yet, so its first
  * sign-in there goes through setup before any session is issued, and setup needs
- * the one-time enrolment code this script prints (once; a hash is stored). For the very
+ * the one-time enrolment code this script prints (shown once; a hash is stored; it works until setup is finished, for up to 24 hours). For the very
  * first administrator the site can do this itself: see /admin/bootstrap.
  */
 import { and, eq, isNull, sql } from "drizzle-orm";
@@ -67,7 +67,7 @@ async function main(): Promise<void> {
     `${email} is now an administrator. Sign in at /admin/login; you will set up an authenticator first.`,
   );
   console.warn(
-    `Enrolment code (shown once, valid 24 hours, works once): ${code}`,
+    `Enrolment code (shown once, valid 24 hours, usable until you finish setting up the authenticator): ${code}`,
   );
 }
 

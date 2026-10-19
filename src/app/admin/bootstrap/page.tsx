@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ADMIN_AUTH_COPY } from "@/components/admin/auth/admin-auth-copy";
-import { AdminBootstrapForm } from "@/components/admin/auth/AdminBootstrapForm";
-import { AuthShell } from "@/components/auth/AuthShell";
+import { AdminBootstrap } from "@/components/admin/auth/AdminBootstrap";
 import { currentLocale } from "@/lib/locale-server";
 import { NO_INDEX } from "@/lib/seo";
 import { AdminAuthService } from "@/server/services/admin-auth.service";
@@ -28,20 +27,10 @@ const admins = new AdminAuthService();
 export default async function AdminBootstrapPage() {
   if (!(await admins.bootstrapAvailable())) notFound();
   const locale = await currentLocale();
-  const copy = ADMIN_AUTH_COPY[locale];
 
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-      <AuthShell
-        locale={locale}
-        mode="login"
-        title={copy.bootstrapTitle}
-        lead={copy.bootstrapLead}
-        withPanel={false}
-        below={null}
-      >
-        <AdminBootstrapForm locale={locale} />
-      </AuthShell>
+      <AdminBootstrap locale={locale} />
     </main>
   );
 }
