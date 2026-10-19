@@ -37,10 +37,10 @@ export type BannedEntry = {
    * would catch a real word (`بس` inside `لبس`).
    */
   bare?: Record<string, string>;
-  /** Regular-expression source over normalised text, for phrases and shapes. */
-  pattern?: { source: string; shown: string; instead: string };
+  /** Regular-expression sources over normalised text, for phrases and shapes. */
+  patterns?: { source: string; shown: string; instead: string }[];
   /** Like `pattern`, but over the text as written (diacritics, punctuation kept). */
-  rawPattern?: { source: string; shown: string; instead: string };
+  rawPatterns?: { source: string; shown: string; instead: string }[];
   /** Diacritic-sensitive literals, for a word that is only wrong with its marks. */
   exact?: Record<string, string>;
   why: string;
@@ -115,21 +115,25 @@ export const BANNED: readonly BannedEntry[] = [
       عندنا: "لدينا",
     },
     bare: { وش: "ماذا", لين: "حتى", مو: "ليس / غير" },
-    pattern: {
-      source: String.raw`(?<![ء-ي])[وفب]?هال(?=[ء-ي]{3})`,
-      shown: "هالـ (هالصفحة، بهالشكل)",
-      instead: "هذه / بهذا الشكل",
-    },
+    patterns: [
+      {
+        source: String.raw`(?<![ء-ي])[وفب]?هال(?=[ء-ي]{3})`,
+        shown: "هالـ (هالصفحة، بهالشكل)",
+        instead: "هذه / بهذا الشكل",
+      },
+    ],
   },
   {
     id: "dialect-passive",
     kind: "foreign-odd",
     why: "The ان- passive (انحفظ, ينعرض) is spoken Gulf, not written Arabic, and reads as a typo to many Saudi readers. Use the real passive or an active sentence.",
-    pattern: {
-      source: String.raw`(?<![ء-ي])[وفب]?(?:ان(?:رسل|عرض|حفظ|قبل|رفض|فحص|اكد|طلب|ضاف|عطا|ستخدم|ربط|فتح|قفل)|[ينت]ن(?:حفظ|عرض|ربط|فتح|قفل|قبل|اكد|رسل|رفض|طلب|ضاف|فحص))[ء-ي]*`,
-      shown: "انرسل، انحفظ، ينعرض، تنربط، ينأكّد، انعطاك ...",
-      instead: "أُرسل، حُفظ، يُعرض، يُربط، يُؤكَّد، أُعطيت ...",
-    },
+    patterns: [
+      {
+        source: String.raw`(?<![ء-ي])[وفب]?(?:ان(?:رسل|عرض|حفظ|قبل|رفض|فحص|اكد|طلب|ضاف|عطا|ستخدم|ربط|فتح|قفل)|[ينت]ن(?:حفظ|عرض|ربط|فتح|قفل|قبل|اكد|رسل|رفض|طلب|ضاف|فحص))[ء-ي]*`,
+        shown: "انرسل، انحفظ، ينعرض، تنربط، ينأكّد، انعطاك ...",
+        instead: "أُرسل، حُفظ، يُعرض، يُربط، يُؤكَّد، أُعطيت ...",
+      },
+    ],
   },
   {
     id: "foreign-odd",
@@ -225,13 +229,43 @@ export const BANNED: readonly BannedEntry[] = [
       شكله: "صيغته",
     },
     bare: { بس: "فقط" },
-    pattern: {
-      source: String.raw`(?<![ء-ي])ما\s+فيه(?![ء-ي])|^فيه\s|(?<![ء-ي])ما\s+عاد(?![ء-ي])|جنب\s+بعض|صار\s+(?:خلل|خطا)|(?<!\d\s)(?<![ء-ي])ثاني(?:ه|ة)?(?![ء-ي])|(?:مره|موافقه|موافقة|مرة|موثقة|مقالة)\s+وحد[ةه]|(?:انتظر|لاول)\s+كم\s`,
-      shown:
-        "ما فيه، فيه (بمعنى يوجد)، ما عاد، جنب بعض، صار خطأ، مرة ثانية، مرة وحدة، انتظر كم دقيقة",
-      instead:
-        "لا يوجد / يوجد، لم يعد، جنبًا إلى جنب، حدث خطأ، مرة أخرى، مرة واحدة، انتظر بضع دقائق",
-    },
+    patterns: [
+      {
+        source: String.raw`(?<![ء-ي])ما\s+فيه(?![ء-ي])|^فيه\s`,
+        shown: "ما فيه، فيه (بمعنى يوجد)",
+        instead: "لا يوجد / يوجد",
+      },
+      {
+        source: String.raw`(?<![ء-ي])ما\s+عاد(?![ء-ي])`,
+        shown: "ما عاد",
+        instead: "لم يعد",
+      },
+      {
+        source: String.raw`جنب\s+بعض`,
+        shown: "جنب بعض",
+        instead: "جنبًا إلى جنب",
+      },
+      {
+        source: String.raw`صار\s+(?:خلل|خطا)`,
+        shown: "صار خلل، صار خطأ",
+        instead: "حدث خطأ",
+      },
+      {
+        source: String.raw`(?<!\d\s)(?<![ء-ي])ثاني(?:ه|ة)?(?![ء-ي])`,
+        shown: "مرة ثانية، دورات ثانية",
+        instead: "مرة أخرى، دورات أخرى",
+      },
+      {
+        source: String.raw`(?:مره|موافقه|موافقة|مرة|موثقة|مقالة)\s+وحد[ةه]`,
+        shown: "مرة وحدة، موافقة وحدة",
+        instead: "مرة واحدة، موافقة واحدة",
+      },
+      {
+        source: String.raw`(?:انتظر|لاول)\s+كم\s`,
+        shown: "انتظر كم دقيقة",
+        instead: "انتظر بضع دقائق",
+      },
+    ],
   },
   {
     id: "colloquial-modals",
@@ -253,11 +287,13 @@ export const BANNED: readonly BannedEntry[] = [
       متاكد: "هل تريد المتابعة؟ / تأكيد",
       مسافر: "السفر من",
     },
-    pattern: {
-      source: String.raw`(?<![ء-ي])جاهز\s+تبدا|مسجل\s+الدخول`,
-      shown: "جاهز تبدأ؟، مسجّل الدخول",
-      instead: "ابدأ الآن، تم تسجيل دخولك",
-    },
+    patterns: [
+      {
+        source: String.raw`(?<![ء-ي])جاهز\s+تبدا|مسجل\s+الدخول`,
+        shown: "جاهز تبدأ؟، مسجّل الدخول",
+        instead: "ابدأ الآن، تم تسجيل دخولك",
+      },
+    ],
   },
   {
     id: "term-collision",
@@ -272,51 +308,61 @@ export const BANNED: readonly BannedEntry[] = [
       يطالبون: "يطلبون إدارة الصفحة",
       رحلتك: "مسار طلبك",
     },
-    pattern: {
-      source: String.raw`(?:قدم|تقديم)\s+قبول|(?<![\u0621-\u064A])[وفبلك]{0,2}المتقدم(?![\u0621-\u064A])`,
-      shown: "المتقدّم، قدّم قبولًا مشروطًا، تم تقديم قبول مشروط",
-      instead: "مقدّم الطلب، أصدر عرض قبول مشروط، صدر عرض قبول مشروط",
-    },
+    patterns: [
+      {
+        source: String.raw`(?:قدم|تقديم)\s+قبول|(?<![\u0621-\u064A])[وفبلك]{0,2}المتقدم(?![\u0621-\u064A])`,
+        shown: "المتقدّم، قدّم قبولًا مشروطًا، تم تقديم قبول مشروط",
+        instead: "مقدّم الطلب، أصدر عرض قبول مشروط، صدر عرض قبول مشروط",
+      },
+    ],
   },
   {
     id: "tanween",
     kind: "spelling",
     why: "One spelling of the accusative ending: the mark goes on the letter before the alif (مؤقتًا), as arabicCount() already writes it (أسبوعًا). Not مؤقتاً.",
-    rawPattern: {
-      source: String.raw`[\u0621-\u064A]اً`,
-      shown: "مؤقتاً، حالياً، تقريباً",
-      instead: "مؤقتًا، حاليًا، تقريبًا",
-    },
+    rawPatterns: [
+      {
+        source: String.raw`[\u0621-\u064A]اً`,
+        shown: "مؤقتاً، حالياً، تقريباً",
+        instead: "مؤقتًا، حاليًا، تقريبًا",
+      },
+    ],
   },
   {
     id: "punctuation",
     kind: "punctuation",
     why: "Arabic punctuation: ، ؟ ؛ and «». No ASCII comma, question mark or semicolon after Arabic, no curly or straight double quotes, no three dots, no dash standing for a pause or a range.",
-    rawPattern: {
-      source: String.raw`[\u0621-\u064A][,;?]|[“”"]|\.\.\.|[—–]`,
-      shown: ', ; ? بعد حرف عربي، “ ” " ... — –',
-      instead: "، ؛ ؟ «» … ومن X إلى Y",
-    },
+    rawPatterns: [
+      {
+        source: String.raw`[\u0621-\u064A][,;?]|[“”"]|\.\.\.|[—–]`,
+        shown: ', ; ? بعد حرف عربي، “ ” " ... — –',
+        instead: "، ؛ ؟ «» … ومن X إلى Y",
+      },
+    ],
   },
   {
     id: "digits",
     kind: "punctuation",
     why: "Western digits 0-9 only, in every string (D-0019).",
-    rawPattern: {
-      source: String.raw`[٠-٩۰-۹٫٬]`,
-      shown: "٠١٢٣ ٫ ٬",
-      instead: "0123 . ,",
-    },
+    rawPatterns: [
+      {
+        source: String.raw`[٠-٩۰-۹٫٬]`,
+        shown: "٠١٢٣ ٫ ٬",
+        instead: "0123 . ,",
+      },
+    ],
   },
   {
     id: "raw-count",
     kind: "raw-count",
     why: "A number next to a counted noun, written by hand. Arabic nouns change with the number; counts go through arabicCount() in src/lib/arabic-count.ts.",
-    pattern: {
-      source: String.raw`\{\w*\}\s+(?:اسبوع|اسابيع|اسبوعا|يوم|ايام|يوما|ساعة|ساعات|دقيقة|دقائق|معهد|معاهد|طلب|طلبات|دورة|دورات|رسالة|رسائل|مرة|سنة|سنوات|حرف|احرف|خيار|خيارات|خيارا|وكيل|وكلاء|مسودة|مسودات|موافقات|تنفيذات|تنفيذ|اجراء)(?![ء-ي])`,
-      shown: "${n} أسبوع، ${n} معاهد، ${n} موافقات ...",
-      instead: "arabicCount(n, ARABIC_NOUNS.week)",
-    },
+    patterns: [
+      {
+        source: String.raw`\{\w*\}\s+(?:اسبوع|اسابيع|اسبوعا|يوم|ايام|يوما|ساعة|ساعات|دقيقة|دقائق|معهد|معاهد|طلب|طلبات|دورة|دورات|رسالة|رسائل|مرة|سنة|سنوات|حرف|احرف|خيار|خيارات|خيارا|وكيل|وكلاء|مسودة|مسودات|موافقات|تنفيذات|تنفيذ|اجراء)(?![ء-ي])`,
+        shown: "${n} أسبوع، ${n} معاهد، ${n} موافقات ...",
+        instead: "arabicCount(n, ARABIC_NOUNS.week)",
+      },
+    ],
   },
 ];
 

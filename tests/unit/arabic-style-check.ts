@@ -47,12 +47,12 @@ const COMPILED: Compiled[] = BANNED.map((entry) => {
     const re = wordRegex(Object.keys(entry.bare), false);
     tests.push((t) => re.test(t));
   }
-  if (entry.pattern) {
-    const re = new RegExp(entry.pattern.source, "u");
+  for (const { source } of entry.patterns ?? []) {
+    const re = new RegExp(source, "u");
     tests.push((t) => re.test(t));
   }
-  if (entry.rawPattern) {
-    const re = new RegExp(entry.rawPattern.source, "u");
+  for (const { source } of entry.rawPatterns ?? []) {
+    const re = new RegExp(source, "u");
     tests.push((_, raw) => re.test(raw));
   }
   if (entry.exact) {
@@ -114,10 +114,8 @@ export function renderBannedMarkdown(): string {
       ...Object.entries(entry.words ?? {}),
       ...Object.entries(entry.bare ?? {}),
       ...Object.entries(entry.exact ?? {}),
-      ...(entry.pattern ? [[entry.pattern.shown, entry.pattern.instead]] : []),
-      ...(entry.rawPattern
-        ? [[entry.rawPattern.shown, entry.rawPattern.instead]]
-        : []),
+      ...(entry.patterns ?? []).map((p) => [p.shown, p.instead]),
+      ...(entry.rawPatterns ?? []).map((p) => [p.shown, p.instead]),
     ].map(([from, to]) => `- \`${from}\` → ${to}`);
     return [
       `#### \`${entry.id}\` (${entry.kind})`,

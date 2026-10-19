@@ -116,8 +116,8 @@ describe("the Arabic style checks (what each rule catches, and what it must not)
         ...Object.values(entry.words ?? {}),
         ...Object.values(entry.bare ?? {}),
         ...Object.values(entry.exact ?? {}),
-        ...(entry.pattern ? [entry.pattern.instead] : []),
-        ...(entry.rawPattern ? [entry.rawPattern.instead] : []),
+        ...(entry.patterns ?? []).map((p) => p.instead),
+        ...(entry.rawPatterns ?? []).map((p) => p.instead),
       ];
       expect(hints.length, entry.id).toBeGreaterThan(0);
       for (const hint of hints) expect(hint.trim(), entry.id).not.toBe("");
