@@ -257,7 +257,7 @@ const EN: DiscoveryCopy = {
 
 const AR: DiscoveryCopy = {
   page: {
-    title: "دوّر على معهد",
+    title: "ابحث عن معهد",
     description:
       "ابحث عن معاهد اللغة الإنجليزية حسب الوجهة والمدينة ونوع الدورة والسعر.",
     lead: "كل معهد هنا معروض مع الاعتمادات والأسعار اللي ينشرها. الاعتمادات يذكرها المعهد نفسه، ونحن ما نتحقق منها.",
@@ -285,7 +285,7 @@ const AR: DiscoveryCopy = {
     priceHint: "بالعملة اللي فوق.",
     priceDisabledHint: "اختر عملة عشان تحدد السعر.",
     durationLegend: "مدة الدورة",
-    weeksSuffix: "أسبوع",
+    weeksSuffix: "أسابيع",
     apply: "طبّق الفلاتر",
     reset: "مسح الفلاتر",
     showResults: "اعرض النتائج",
@@ -301,14 +301,14 @@ const AR: DiscoveryCopy = {
     priceNeedsCurrency: "اختر عملة عشان تفلتر حسب السعر.",
     priceInvalid: (max, decimals) =>
       decimals === 0
-        ? `اكتب رقم صحيح من 1 إلى ${max}.`
-        : `اكتب مبلغ من 1 إلى ${max}، بحد أقصى ${decimals} ${decimals === 1 ? "خانة عشرية" : decimals === 2 ? "خانتان عشريتان" : "خانات عشرية"}.`,
+        ? `اكتب رقمًا صحيحًا من 1 إلى ${max}.`
+        : `اكتب مبلغًا من 1 إلى ${max}، بحد أقصى ${arabicCount(decimals, ARABIC_NOUNS.decimalPlace, { oblique: true })}.`,
     priceRange: "الحد الأدنى للسعر أكبر من الحد الأعلى.",
     durationInvalid: "اكتب عدد أسابيع صحيح، من 1 إلى 520.",
     durationRange: "أقصر مدة أكبر من أطول مدة.",
     sortNeedsCurrency: "اختر عملة عشان ترتّب حسب السعر.",
     sortInvalid:
-      "هذا الترتيب مو من الخيارات المتاحة. اختر ترتيب من فوق النتائج.",
+      "هذا الترتيب ليس من الخيارات المتاحة. اختر ترتيبًا من فوق النتائج.",
     levelInvalid: "هذا المستوى مو من الخيارات المتاحة. اختر من A1 إلى C2.",
     courseTypeInvalid:
       "نوع الدورة هذا مو من الخيارات المتاحة. اختر من القائمة.",
@@ -348,10 +348,10 @@ const AR: DiscoveryCopy = {
     illustration: "رسم توضيحي",
     ageRange: (min, max) =>
       min !== null && max !== null
-        ? `من ${min} إلى ${max} سنة`
+        ? `من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.year, { oblique: true })}`
         : min !== null
-          ? `من ${min} سنة`
-          : `حتى ${max} سنة`,
+          ? `من ${arabicCount(min, ARABIC_NOUNS.year, { oblique: true })}`
+          : `حتى ${arabicCount(max as number, ARABIC_NOUNS.year, { oblique: true })}`,
     weeks: (min, max) =>
       max === null
         ? `${arabicCount(min, ARABIC_NOUNS.week)} أو أكثر`
@@ -382,7 +382,7 @@ const AR: DiscoveryCopy = {
     ],
     noCatalogueTitle: "ما فيه معاهد معروضة للحين",
     noCatalogueDescription: "ارجع بعد شوي. ما فيه شي مخفي بسبب فلتر.",
-    advisor: "مو متأكد وش تغيّر؟ اسأل المستشار",
+    advisor: "هل تريد مساعدة في تعديل البحث؟ اسأل المساعد الذكي",
   },
   levelNames: {
     A1: "مبتدئ",

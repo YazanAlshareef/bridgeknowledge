@@ -21,8 +21,8 @@ const COPY: Record<
     from: "من",
     per: {
       week: "/ أسبوع",
-      course: "لكل دورة",
-      night: "لكل ليلة",
+      course: "/ دورة",
+      night: "/ ليلة",
       total: "إجمالي",
     },
   },

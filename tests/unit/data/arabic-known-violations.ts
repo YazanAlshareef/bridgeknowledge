@@ -415,10 +415,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/discovery/course-copy.ts",
     "يُدفع للمعهد، وما ينضاف على الإجمالي.",
   ],
-  ["src/components/discovery/school-copy.ts", "{} خيار سكن"],
-  ["src/components/discovery/school-copy.ts", "{} خيارًا"],
-  ["src/components/discovery/school-copy.ts", "{} خيارات"],
-  ["src/components/discovery/school-copy.ts", "{} خيارات سكن"],
   [
     "src/components/discovery/school-copy.ts",
     "السعر اللي تشوفه ينحفظ وقت تقديم طلبك، وأي تغيير بعدها في الأسعار ما يأثر عليه.",
@@ -427,7 +423,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/discovery/school-copy.ts",
     "تغيّر السعر من وقت ما فتحت الصفحة. الإجمالي الجديد ظاهر قدامك، راجعه وقدّم مرة ثانية.",
   ],
-  ["src/components/discovery/school-copy.ts", "جاري الإرسال…"],
   [
     "src/components/discovery/school-copy.ts",
     "ما فيه دورات معروضة لهذا المعهد للحين.",
@@ -460,33 +455,16 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/discovery/search-copy.ts",
     "ارجع بعد شوي. ما فيه شي مخفي بسبب فلتر.",
   ],
-  ["src/components/discovery/search-copy.ts", "اكتب رقم صحيح من 1 إلى {}."],
-  [
-    "src/components/discovery/search-copy.ts",
-    "اكتب مبلغ من 1 إلى {}، بحد أقصى {} {}.",
-  ],
   [
     "src/components/discovery/search-copy.ts",
     "جرّب تشيل فلتر، أو أعد ضبطها كلها عشان تشوف كل المعاهد.",
   ],
-  ["src/components/discovery/search-copy.ts", "حتى {} سنة"],
-  ["src/components/discovery/search-copy.ts", "دوّر على معهد"],
   ["src/components/discovery/search-copy.ts", "شيل «"],
   ["src/components/discovery/search-copy.ts", "ما فيه معاهد تطابق هذي الفلاتر"],
   ["src/components/discovery/search-copy.ts", "ما فيه معاهد معروضة للحين"],
-  ["src/components/discovery/search-copy.ts", "من {} إلى {} سنة"],
-  ["src/components/discovery/search-copy.ts", "من {} سنة"],
-  [
-    "src/components/discovery/search-copy.ts",
-    "مو متأكد وش تغيّر؟ اسأل المستشار",
-  ],
   [
     "src/components/discovery/search-copy.ts",
     "نوع الدورة هذا مو من الخيارات المتاحة. اختر من القائمة.",
-  ],
-  [
-    "src/components/discovery/search-copy.ts",
-    "هذا الترتيب مو من الخيارات المتاحة. اختر ترتيب من فوق النتائج.",
   ],
   [
     "src/components/discovery/search-copy.ts",

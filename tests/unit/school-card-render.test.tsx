@@ -122,7 +122,7 @@ describe("SchoolCard rendering", () => {
           locale="ar"
         />,
       );
-      expect(html).toContain("لكل دورة");
+      expect(html).toContain("/ دورة");
       expect(html).toContain("/ أسبوع");
     });
   });
