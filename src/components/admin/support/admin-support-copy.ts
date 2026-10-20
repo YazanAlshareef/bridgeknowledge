@@ -1,0 +1,136 @@
+import type { Locale } from "@/lib/locale";
+
+/** Words on the two staff pages for the knowledge base and support requests (D-0038). */
+const en = {
+  knowledge: {
+    title: "Knowledge base",
+    lead: "What Bridge Knowledge has decided is true. An article is shown to customers only when it is verified by a person, has a source, and is marked public. Changing the text of a verified article makes it a draft again.",
+    none: "No articles yet.",
+    new: "New article",
+    edit: "Edit",
+    save: "Save",
+    saving: "Saving…",
+    cancel: "Cancel",
+    verify: "Verify",
+    retire: "Retire",
+    failed:
+      "That could not be saved. Nothing was changed. Check the fields and try again.",
+    fields: {
+      key: "Key (lower-case, hyphens)",
+      kind: "Kind",
+      audience: "Who may be shown it",
+      titleEn: "Title (English)",
+      titleAr: "Title (Arabic)",
+      bodyEn: "Text (English)",
+      bodyAr: "Text (Arabic)",
+      sourceUrl: "Source web address",
+      sourceNote: "Or where it comes from",
+      ownerName: "Owner (team or person)",
+    },
+    kinds: { process: "Process", policy: "Policy", faq: "FAQ" } as Record<
+      string,
+      string
+    >,
+    audiences: {
+      public: "Public (customers may be shown it)",
+      internal: "Internal (staff only)",
+    } as Record<string, string>,
+    statuses: {
+      draft: "Draft",
+      verified: "Verified",
+      retired: "Retired",
+    } as Record<string, string>,
+    origin: {
+      human: "Written by a person",
+      ai_suggestion: "Suggested by an AI",
+    } as Record<string, string>,
+    verifiedOn: (date: string) => `Verified ${date}`,
+    notVerified: "Not verified",
+    version: (n: number) => `Version ${n}`,
+  },
+  support: {
+    title: "Support requests",
+    lead: "Questions customers chose to send to staff. Each is read only by its author and by administrators.",
+    none: "No support requests.",
+    from: "From",
+    application: "About an application",
+    status: "Status",
+    note: "Reply shown to the customer",
+    assign: "Take it",
+    update: "Update",
+    saving: "Saving…",
+    failed: "That could not be saved. Nothing was changed. Try again.",
+    saved: "Saved.",
+    statuses: {
+      open: "Open",
+      in_progress: "Being handled",
+      resolved: "Resolved",
+      closed: "Closed",
+    } as Record<string, string>,
+    filter: "Show",
+    all: "All",
+  },
+};
+export type AdminSupportCopy = typeof en;
+
+const ar: AdminSupportCopy = {
+  knowledge: {
+    title: "قاعدة المعرفة",
+    lead: "اللي قررت Bridge Knowledge إنه صحيح. المقالة تنعرض للعملاء بس إذا وثّقها شخص، ولها مصدر، وعليها «عام». تعديل نص مقالة موثّقة يرجعها مسودة.",
+    none: "ما فيه مقالات للحين.",
+    new: "مقالة جديدة",
+    edit: "تعديل",
+    save: "حفظ",
+    saving: "جاري الحفظ…",
+    cancel: "إلغاء",
+    verify: "توثيق",
+    retire: "سحب",
+    failed: "ما قدرنا نحفظ. ما تغيّر شي. راجع الحقول وجرّب مرة ثانية.",
+    fields: {
+      key: "المعرّف (أحرف صغيرة وشرطات)",
+      kind: "النوع",
+      audience: "لمن تنعرض",
+      titleEn: "العنوان (إنجليزي)",
+      titleAr: "العنوان (عربي)",
+      bodyEn: "النص (إنجليزي)",
+      bodyAr: "النص (عربي)",
+      sourceUrl: "رابط المصدر",
+      sourceNote: "أو من وين جات",
+      ownerName: "المسؤول (فريق أو شخص)",
+    },
+    kinds: { process: "إجراء", policy: "سياسة", faq: "سؤال شائع" },
+    audiences: {
+      public: "عام (ممكن ينعرض للعملاء)",
+      internal: "داخلي (للموظفين بس)",
+    },
+    statuses: { draft: "مسودة", verified: "موثّق", retired: "مسحوب" },
+    origin: { human: "كتبه شخص", ai_suggestion: "اقتراح من ذكاء اصطناعي" },
+    verifiedOn: (date: string) => `وُثّق ${date}`,
+    notVerified: "غير موثّق",
+    version: (n: number) => `الإصدار ${n}`,
+  },
+  support: {
+    title: "طلبات الدعم",
+    lead: "أسئلة اختار العملاء يرسلونها للموظفين. كل طلب يقرأه صاحبه والمشرفون بس.",
+    none: "ما فيه طلبات دعم.",
+    from: "من",
+    application: "عن طلب",
+    status: "الحالة",
+    note: "ردّ يظهر للعميل",
+    assign: "استلمه",
+    update: "تحديث",
+    saving: "جاري الحفظ…",
+    failed: "ما قدرنا نحفظ. ما تغيّر شي. جرّب مرة ثانية.",
+    saved: "تم الحفظ.",
+    statuses: {
+      open: "مفتوح",
+      in_progress: "قيد المعالجة",
+      resolved: "تم الحل",
+      closed: "مغلق",
+    },
+    filter: "عرض",
+    all: "الكل",
+  },
+};
+
+export const ADMIN_SUPPORT_COPY: Record<Locale, AdminSupportCopy> = { en, ar };

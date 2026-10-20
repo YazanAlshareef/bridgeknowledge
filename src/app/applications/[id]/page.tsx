@@ -21,9 +21,13 @@ import {
   MESSAGE_MAX_LENGTH,
   MessagingService,
 } from "@/server/services/messaging.service";
+import { NO_INDEX } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await currentLocale()) === "ar" ? "الطلب" : "Application" };
+  return {
+    title: (await currentLocale()) === "ar" ? "الطلب" : "Application",
+    robots: NO_INDEX,
+  };
 }
 export const dynamic = "force-dynamic";
 

@@ -7,7 +7,7 @@ import type { Locale } from "@/lib/locale";
 import { Icon } from "./icon";
 
 const CHIP_BASE =
-  "inline-flex items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors duration-120 ease-standard";
+  "inline-flex items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium";
 
 /** 36px under a mouse, 44px on touch; `md` is 44px for every pointer. */
 const CHIP_SIZE = {

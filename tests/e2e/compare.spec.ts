@@ -25,6 +25,7 @@ test("saves two schools and compares them side by side", async ({ page }) => {
       `e2e-compare-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`,
     );
   await page.getByLabel("Password").fill("a long enough password");
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL(/\/dashboard/);
 
@@ -340,6 +341,7 @@ test("the empty state offers the way to a search", async ({ page }) => {
       `e2e-compare-empty-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`,
     );
   await page.getByLabel("Password").fill("a long enough password");
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL(/\/dashboard/);
 

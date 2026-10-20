@@ -10,6 +10,210 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-10 — Claude Code — Security, launch and compliance pass
+
+**Branch:** `claude/lucid-pascal-j9leqv` (from `main` at `e0005ad`), pushed; no pull
+request yet. Decisions: D-0041 to D-0044.
+
+**Request (user):** a ~100-item security, launch and legal checklist, to be
+"tailored to our website and business, never add something we don't need or
+previously had", plus twenty "looks vibecoded" patterns not to introduce.
+Answers given: remove the scroll fade-in; no analytics; defer row-level
+security with a least-privilege role; business details skipped for now.
+
+- **What it became.** Most items were already done, do not apply (no payments,
+  AI, uploads, email, vendor keys), or wait on something (an email provider).
+  The per-item answer is the last section of `docs/SECURITY.md`. What was
+  built: patched `next` and two transitive packages and a CI audit step; HSTS;
+  a nonce CSP and a cross-site-write guard in `src/proxy.ts` (D-0042); a 64 KiB
+  body cap; sign-in limit keyed on email and address; a registration honeypot;
+  a redacted security log; a status-only public health response; the
+  `scripts/sql/app-role.sql` runtime role (D-0041); `/privacy`, `/terms`,
+  `/cookies`, the agree-to-terms box with stored time and version, and the
+  Privacy requests page, table, service and API (D-0044); `robots.txt`,
+  `sitemap.xml`, `noindex` on private pages, canonical and a preview image;
+  removal of `Reveal`, hover colour fades, the frosted header and five em
+  dashes (D-0043).
+- **Not built, on purpose.** A change-password endpoint (nothing in the product
+  changes a password, and no one asked for it; the requirement is written down
+  for the reset work). A cookie banner and a refund policy (nothing to consent
+  to, no payments). A CAPTCHA (third-party script).
+- **Found in self-review:** `Disallow: /school` in `robots.txt` would have
+  hidden `/schools`, the whole catalogue (rules match by prefix). Fixed as
+  `/school$` with a test that no sitemap URL is disallowed.
+- **Harness trap.** The CSP correctly refuses the injected `<style>` and
+  `data:` fetch of the two axe/spacing specs, so `a11y.spec.ts`, `a11y-helpers`
+  and one context in `a11y-behaviour.spec.ts` set `bypassCSP`. The policy itself
+  is exercised in `legal-and-discovery.spec.ts`, including a no-violations sweep
+  in both languages. Do not copy `bypassCSP` into other specs.
+- **Verified (at `240fa20`):** format, lint, typecheck, 1403 unit and 385
+  integration tests, and the production build (`pnpm verify:all`); a full
+  end-to-end run of 441 tests, 440 passed and one failed (a catalogue-count
+  heading in `schools.spec.ts`, passes alone and with its file; see
+  `docs/TESTING.md`). Run as the restricted database role, every integration file
+  passes except the one that creates a database. Two fresh-session reviews (access
+  control; Arabic, RTL and accessibility in a real browser) were read and their
+  findings fixed: the per-email sign-in ceiling was a lock-out tool and is gone,
+  the CSRF check could be skipped by two request headers, log digests of
+  addresses were reversible, the honeypot could dead-end a real user, and hover
+  fades remained outside buttons. The no-JavaScript filter panel broke under the
+  CSP (inline style) and now uses `@media (scripting: none)`.
+- **Waiting on the owner:** business details and a legal read of the notices;
+  applying the database role in production; a native Arabic read of the new
+  strings (listed in `docs/TASKS.md`); answering privacy requests by hand; an
+  email provider (reset, verification, unsubscribe); whether to keep the
+  headline word-rise (`MaskedHeading`), which was left in because it is not a
+  scroll fade.
+
+## 2026-10-11 — Claude Code — Complaints hardened, Admissions agent (v1)
+
+Branch `claude/zen-hopper-3sw36n` (built in the worktree `/home/user/bk-agents`). Decisions D-0039 (amended) and D-0040.
+Migrations 0014 and 0015. The branch is **11+ commits ahead of `main` and has never been merged; no pull request existed
+when this was written.** Nothing is deployed.
+
+### What exists now
+
+- **Admissions** `/admin/admissions` (administrators only); REST `/api/v1/admin/admissions[/id]` plus `recheck`, `approve`,
+  `sent`, `response`, `close`. Staff name an application; the agent reads it and the published catalogue, flags what is missing
+  or conflicting, and writes a plain English enquiry as a **draft**. A named staff member edits and approves the exact text;
+  staff then record that they sent it themselves and what the college said. **The platform sends nothing**: there is no email
+  provider and no verified college contact address in the database (a school has only `website_url`). The agent has no send
+  tool, and a unit test scans the source for sending code.
+- Approval is bound to a SHA-256 fingerprint of the text read; approve and "mark sent" re-read the application and catalogue;
+  a trigger (0015) freezes the text while an approval stands and forever once sent.
+- **Complaints** hardened after three independent reviews: staff can correct severity and category (and clear a wrong
+  escalation), unrecognised text is ranked medium, unopened complaints count as needing attention after two days, wider Arabic
+  and English triage, the draft no longer reveals the ranking, `/support` links to `/complaints`.
+- Control Room: `admissions` is "Connected" after first use; four agents have code (Sales Advisor, Support, Complaints,
+  Admissions), four are planned.
+
+### Verified (final code, this session)
+
+`pnpm verify:all` with `DATABASE_URL` set: exit 0, **unit 1657, integration 602**. Full `pnpm test:e2e`: **448 passed**, 0 failed.
+Independent reviews (access control and security) ran on Complaints three times and on Admissions once each; their findings
+were fixed and are in the commits. Not done: a browser-based accessibility/RTL review by a person or `rtl-a11y-reviewer`
+(automated axe scans in English and Arabic pass), a native Arabic read of the new strings, and a fresh review of the final
+Admissions diff after the fixes.
+
+### Not done (all in `docs/TASKS.md`)
+
+Sending to colleges (needs an email provider, verified college contacts with a named verifier, and a decision on which
+student details a college may be sent), reminders, paging beyond 200, a real alert for escalated complaints, a complaints
+policy article (staff must write and verify one), retention rules, legal review. No model is connected; Gemini has never
+been called. Pricing and Database, Student Care, Marketing and Visa are still planned.
+
+### Traps worth knowing
+
+- Apply migrations to test databases with `pnpm db:migrate`, never by hand with `psql`. Test databases: `bk_agents_c13`
+  (integration, freshly migrated) and `bk_agents` (e2e). `bk_agents_dev` is stale.
+- A killed e2e run can leave `next start --port 3217` running (ignores SIGTERM, spins a CPU). The next run then attaches to it
+  or hangs and times out. Check `ps` and kill that PID with `-9` before re-running. A "passed"/"exit 0" line in a log from an
+  interrupted run is not a result: read the pass and fail counts.
+- The Control Room e2e test lists the built agents by name (`BUILT`); add a new agent there and to `BUILT_AGENTS` in
+  `tests/integration/ai-agents-registry.test.ts`.
+- `domain/complaints.ts` `matches()` is start-of-word with Arabic one-letter prefixes; a trailing `$` means whole word.
+
+### Next step
+
+Open the pull request (the compare link is in the report), have a person who did not write the code review it, and merge
+it. Then Pricing and Database (`docs/AGENT_ROADMAP.md`).
+
+---
+
+## 2026-10-10 — Claude Code — Complaints Resolution agent (v1)
+
+Branch `claude/zen-hopper-3sw36n` (built in the worktree `/home/user/bk-agents`). The entry below
+this one still says "local, not pushed": that was true then; it was pushed at `90713b8` and this
+work sits on top of it. Decision D-0039. Migration `0013_complaints.sql`.
+
+### What exists now
+
+- **Complaints** `/complaints` (needs an account) and `/admin/complaints`; REST
+  `/api/v1/complaints[/id]` and `/api/v1/admin/complaints[/id]`. A person files a complaint about
+  themselves; the agent (`complaints`) classifies it with fixed keyword rules (English and Arabic),
+  escalates high and urgent ones, looks for a verified policy article and prepares a **staff-only
+  draft**. It sends nothing and has no refund tool. The author sees status and the reply a staff
+  member writes. Every complaint is filed as `new`, so the author cannot tell how it was ranked.
+- Control Room: `complaints` becomes "Connected" after its first real use; five agents remain planned.
+
+### Verified (final code, this session)
+
+`pnpm verify:all` with `DATABASE_URL` set: exit 0, **unit 1607, integration 565**. Full
+`pnpm test:e2e`: **444 passed**. Two independent reviews (access control, security) ran on the real
+diff. The first `verify:all` of this session exited 1 because `DATABASE_URL` was unset; that is an
+environment trap, not a code failure (`DATABASE_URL=...bk_agents_c13 pnpm verify:all`).
+
+### Review findings that were fixed
+
+The trigger on `complaint_events` blocked deleting any staff account that had handled a complaint
+(now only the foreign key clearing the staff member is allowed); triage matched letters inside
+ordinary words ("issue" as "sue", "feel" as "fee", "applied" as "lied") and missed Arabic
+inflections, spellings and safeguarding terms; the unfiltered staff list could push new complaints
+past its 200-row limit; an agent failure could leave a half-recorded complaint; a later staff
+update took over another's assignment; "Use draft" copied the "not sent" line; a status of
+"triaged" at filing revealed the ranking. Each fix has a test, and the first four were shown to
+fail before the fix.
+
+### Not done (all in `docs/TASKS.md`)
+
+Staff override of severity/category, an alert or age-based escalation, paging beyond 200, keeping
+note and draft text in the history, a header link to `/complaints`, a staff notification, a complaints
+policy article (staff must write and verify one), retention rules, legal review, and a native Arabic
+read of `src/components/complaints/complaints-copy.ts`. No model is connected and Gemini has never been
+called. Marketing, Admissions, Visa, Student Care and Pricing/Database are still planned.
+
+### Traps worth knowing
+
+- Apply a migration to a test database with `pnpm db:migrate`, never by hand with `psql`: the journal
+  then lacks it and `health.test.ts` fails. Test databases: `bk_agents_c13` (integration, fresh
+  migration), `bk_agents` (e2e). `bk_agents_dev` carries a hand-applied copy of 0013 and is stale.
+- The Control Room e2e test lists the built agents by name (`BUILT`); add a new agent there.
+- A bare-word `matches()` in `domain/complaints.ts` is start-of-word; a trailing `$` means whole word.
+
+### Next step
+
+Admissions drafts (`docs/AGENT_ROADMAP.md`): reuses applications and messaging; every message needs an
+approval row.
+
+---
+
+## 2026-10-10 — Claude Code — AI Agent Control Room, Sales Advisor, Support, knowledge base
+
+Branch `claude/agent-control-room` (worktree `/home/user/bk-agents`), **local, not pushed**,
+rebased onto `main` after PR #29 (tooling) merged as `9892cba`. Nothing here is on `main` yet. Decisions D-0036 to D-0038. Roadmap in
+`docs/AGENT_ROADMAP.md`; setup steps in `docs/PRODUCTION_READINESS.md`.
+
+### What exists
+
+- **Control Room** `/admin/agents` (+ `[key]`, `executions/[id]`, `history`): registry, executions,
+  append-only events, approvals spent once, redaction, integration health, polling live view, EN/AR.
+- **Sales Advisor** `/advisor`: catalogue retrieval, optional model that may only reword and is
+  discarded if it adds a school, a number or a promise. **No model is connected anywhere.**
+- **Support** `/support`: answers from verified public knowledge articles and the asker's own
+  application status; "send to our team" creates a support case; staff pages `/admin/knowledge`,
+  `/admin/support`. **The knowledge base is empty.**
+- Migrations 0009 to 0011 (hand-written trigger blocks at the end of 0009 and 0011).
+
+### What does not exist
+
+Seven agents have no code. Gemini has never been called. No email, no monitoring, no backups
+test, no privacy notice, no retention rule, no staff notification for new cases, no ingestion
+route for out-of-process agents (needs machine authentication and its own decision).
+
+### Traps worth knowing
+
+- `loading.tsx` makes `notFound()` answer **200**; the repo has none on purpose.
+- JSON turns `Date` into a string: a client component given an API result must wrap dates.
+- Tests that share the e2e database must use unique words: a generic word matched an earlier
+  run's verified article.
+- `drizzle-kit migrate` can swallow SQL errors; check state or run the SQL with `psql -1`.
+- Tests use own databases: `bk_agents` (e2e) and `bk_agents_dev` (integration). The role needs CREATEDB for `prepare-database.test.ts`.
+
+### Verification at the last commit
+
+`pnpm verify:all` exit 0 (unit 1572, integration 536 passed). Full e2e result and the reviewers'
+findings are in the final report of the session; see `docs/TASKS.md` for what is open.
+
 ## 2026-10-09 — Claude Code — Tooling: skills, plugins, MCP servers and agents
 
 **Branch:** `claude/zen-hopper-3sw36n`. Docs and configuration only; no application code.

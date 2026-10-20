@@ -340,7 +340,7 @@ aesthetic assumption. The values live in `src/design/tokens.ts`.
   easing or `transition-all` anywhere in `src/` (D-0034). Animate `transform`,
   `translate`, `scale` and `opacity` only. Content is visible with no script
   and under `prefers-reduced-motion`: a hidden state is added by script, never
-  by the server or by CSS alone (`Reveal`, `MaskedHeading`). Slide directions use
+  by the server or by CSS alone (`MaskedHeading`). Slide directions use
   `--bk-flip`, not `rtl:`. A `view-transition-name` is set from script for one
   transition and removed; never in a stylesheet or in markup.
 - **Icons.** The local SVG set traced from Lucide (ISC), `currentColor`,

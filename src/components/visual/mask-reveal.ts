@@ -2,8 +2,8 @@
  * The logic behind `MaskedHeading`: when to hide a headline's words and when
  * to let them rise. Plain DOM, no React, so it can be tested with fakes.
  *
- * It follows `Reveal`'s three rules (see Reveal.tsx), because the failure they
- * guard against is the same one:
+ * Three rules, because a headline hidden by a script that never arrives is a
+ * blank page:
  *
  * 1. JavaScript applies the hidden state, CSS never does on its own. The
  *    server-rendered headline has no `bk-mask-ready` class, so it is visible,

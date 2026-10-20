@@ -46,12 +46,24 @@ export const users = pgTable(
       .defaultNow(),
     /** Soft delete. Retained rows must be scrubbed by the erasure job. */
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    /**
+     * When this person ticked "I agree" to the terms and privacy notice, and
+     * which version of them (`LEGAL_VERSION`). Both null for an account made
+     * before the checkbox existed, or through the API without it.
+     */
+    termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+    termsVersion: text("terms_version"),
   },
   (table) => [
     // Case-insensitive uniqueness: Foo@x.com and foo@x.com are one account.
     uniqueIndex("users_email_unique").on(sql`lower(${table.email})`),
     uniqueIndex("users_auth_subject_unique").on(table.authSubject),
     index("users_role_idx").on(table.role),
+    // Acceptance is a time and a version together, or neither.
+    check(
+      "users_terms_acceptance_pair",
+      sql`(${table.termsAcceptedAt} is null) = (${table.termsVersion} is null)`,
+    ),
   ],
 );
 

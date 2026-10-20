@@ -3,6 +3,7 @@ import {
   readJsonBody,
   withErrorHandling,
 } from "@/server/http/responses";
+import { clientIp } from "@/server/http/client-ip";
 import { AuthService } from "@/server/services/auth.service";
 
 export const dynamic = "force-dynamic";
@@ -23,10 +24,10 @@ const auth = new AuthService();
  * any script on the page; the `httpOnly` cookie is not.
  */
 export const POST = withErrorHandling(async (request: Request) => {
-  const session = await auth.signIn(
-    await readJsonBody(request),
-    request.headers.get("user-agent") ?? undefined,
-  );
+  const session = await auth.signIn(await readJsonBody(request), {
+    userAgent: request.headers.get("user-agent") ?? undefined,
+    clientIp: clientIp(request),
+  });
 
   return jsonOk(
     {

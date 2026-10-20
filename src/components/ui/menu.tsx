@@ -124,7 +124,7 @@ export function Menu({
 
   return (
     <details ref={ref} className={cn("group relative inline-block", className)}>
-      <summary className="text-ink hover:bg-surface-sunken rounded-control ease-standard group-open:bg-surface-sunken inline-flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium transition-[color,background-color] duration-120 [&::-webkit-details-marker]:hidden">
+      <summary className="text-ink hover:bg-surface-sunken rounded-control group-open:bg-surface-sunken inline-flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
         {trigger}
         <Icon
           name="chevron-down"
@@ -149,7 +149,7 @@ export function Menu({
 
 /** The shape of a row in a Menu panel, without a text colour. */
 const MENU_ITEM_SHAPE =
-  "hover:bg-surface-sunken rounded-control ease-standard flex min-h-11 w-full items-center gap-2 px-3 text-start text-sm transition-[color,background-color] duration-120";
+  "hover:bg-surface-sunken rounded-control flex min-h-11 w-full items-center gap-2 px-3 text-start text-sm";
 
 /** The look of a row in a Menu panel; also worn by the sign-out button. */
 export const MENU_ITEM_CLASS = `text-ink ${MENU_ITEM_SHAPE}`;

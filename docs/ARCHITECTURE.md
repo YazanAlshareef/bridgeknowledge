@@ -147,7 +147,7 @@ a credential.
 - **Works without JavaScript**: every page's content and the search, finder,
   filter and language forms are plain HTML forms or links. Script adds the sheet,
   the apply card's live quote, the save heart, motion and the toast. A hidden
-  state (`Reveal`, `MaskedHeading`) is added by script only, never by the server
+  state (`MaskedHeading`) is added by script only, never by the server
   or CSS alone. There is deliberately **no `loading.tsx`**: a streamed boundary
   leaves a no-JavaScript visitor on a skeleton and turns a `notFound()` into a
   200 (`tests/e2e/shell.spec.ts` fails if a boundary appears on `/` or
@@ -350,6 +350,22 @@ Design principles:
   `document_access_log`).
 
 Full entity documentation: `docs/DATABASE.md`.
+
+### AI Agent Control Room (D-0036)
+
+`src/server/domain/ai-agents.ts` (vocabularies, state machines, derived
+status, the eight planned agents) → `src/server/services/ai-agent-*.service.ts`
+(registry, executions, approvals; `ai-agent-reporter.ts` is the typed facade an
+agent uses) → `src/app/api/v1/admin/agent*` (admin REST) → `src/app/admin/agents/`
+(overview, `[key]`, `executions/[id]`, `history`) built from
+`src/components/admin/agents/`. Not an agent framework: it records and
+enforces; it does not decide what an agent does.
+
+Model access goes through `src/server/ai/` (`ModelProvider`; Gemini, mock,
+unavailable). Integration health is `ai-integration.service.ts` plus the
+`ai_integration_checks` table. The first agent, `sales-advisor.service.ts`
+with its pure rules in `src/server/domain/sales-advisor.ts` (D-0037), reports
+through the same execution service, so every request is on the record.
 
 ## Authentication
 

@@ -15,6 +15,7 @@ import {
   consumeAttempt,
   REGISTRATION_LIMIT,
 } from "@/server/security/rate-limit";
+import { logSecurityEvent } from "@/server/security/security-log";
 import { AuthService } from "@/server/services/auth.service";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,14 @@ export const POST = withErrorHandling(async (request: Request) => {
   // (a local connection; see clientIp) there is nothing meaningful to count
   // by, and a shared "unknown" bucket would throttle every local run together.
   const ip = clientIp(request);
-  if (ip) await consumeAttempt(`register:${ip}`, REGISTRATION_LIMIT);
+  if (ip) {
+    try {
+      await consumeAttempt(`register:${ip}`, REGISTRATION_LIMIT);
+    } catch (caught) {
+      logSecurityEvent("registration_rate_limited", { clientIp: ip });
+      throw caught;
+    }
+  }
 
   // Record the language the visitor is using as the account's language,
   // unless the client chose one. Without this every account was stored as

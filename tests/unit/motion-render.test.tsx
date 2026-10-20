@@ -218,9 +218,10 @@ describe("press and hover feedback", () => {
     const classes = buttonClassName("primary");
     expect(classes).toContain("active:not-disabled:scale-97");
     expect(classes).toContain("motion-reduce:active:not-disabled:scale-100");
-    expect(classes).toContain(
-      "transition-[color,background-color,border-color,scale]",
-    );
+    // Only the press is animated. Hover changes colour at once: a button that
+    // fades between its two colours is one of the marks of a generated site.
+    expect(classes).toContain("transition-[scale]");
+    expect(classes).not.toMatch(/transition-\[[^\]]*(color|opacity)/);
     expect(classes).toContain(`duration-${motion.duration.fast}`);
     expect(classes).toContain("ease-standard");
     expect(classes).not.toContain("transition-all");

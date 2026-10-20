@@ -1,10 +1,11 @@
 import { currentActor } from "@/lib/current-actor";
 import { setLocaleCookie } from "@/lib/locale-server";
 import { safeReturnPath } from "@/lib/safe-return-path";
-import { forbidden, validationFailed } from "@/server/errors";
+import { forbidden } from "@/server/errors";
 import {
   isSameOriginRequest,
   jsonOk,
+  readCappedText,
   readJsonBody,
   withErrorHandling,
 } from "@/server/http/responses";
@@ -41,12 +42,9 @@ export const POST = withErrorHandling(async (request: Request) => {
   let body: unknown;
   let returnTo = "/";
   if (isForm) {
-    let form: FormData;
-    try {
-      form = await request.formData();
-    } catch {
-      throw validationFailed("The form body could not be read.");
-    }
+    // Read through the capped reader like every other body, then parsed as the
+    // form it is. (`request.formData()` has no size limit.)
+    const form = new URLSearchParams(await readCappedText(request));
     body = { locale: String(form.get("locale") ?? "") };
     returnTo = safeReturnPath(String(form.get("returnTo") ?? ""));
   } else {

@@ -11,6 +11,7 @@ import {
   users,
 } from "@/server/db/schema";
 import { notFound, validationFailed } from "@/server/errors";
+import { logSecurityEvent } from "@/server/security/security-log";
 
 export type ClaimStatus = "pending" | "active" | "rejected";
 
@@ -90,6 +91,10 @@ export class SchoolClaimsService {
       .where(eq(schoolMemberships.id, claimId))
       .returning({ id: schoolMemberships.id });
     if (!updated) throw notFound("Claim not found.");
+    logSecurityEvent("claim_decided", {
+      userId: admin.userId,
+      reason: parsed.data.decision,
+    });
 
     const [claim] = await this.select(eq(schoolMemberships.id, claimId), true);
     return claim;

@@ -548,33 +548,6 @@ body:has([data-action-bar]) [data-toast-region] {
   outline: none;
 }
 
-/**
- * Scroll-reveal animation.
- *
- * Defined in CSS rather than JavaScript so it costs no bundle and cannot
- * block paint. `.bk-reveal` is the resting (hidden) state; a small observer
- * adds `.bk-reveal-in` when the element scrolls into view.
- *
- * The `no-preference` guard is the whole mechanism, not a nicety: under
- * `prefers-reduced-motion: reduce` the rules below never apply at all, so the
- * content is simply visible. Content that only appears once an animation runs
- * is content a reduced-motion user never sees.
- */
-@media (prefers-reduced-motion: no-preference) {
-  .bk-reveal {
-    opacity: 0;
-    transform: translateY(12px);
-    transition:
-      opacity var(--bk-duration-slow) var(--bk-ease-emphasised),
-      transform var(--bk-duration-slow) var(--bk-ease-emphasised);
-  }
-
-  .bk-reveal-in {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* Belt and braces: anything else that animates or scrolls smoothly stops. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -727,5 +700,103 @@ html.bk-vt-results::view-transition-new(root) {
   .bk-cue-host:hover .bk-nudge,
   .bk-cue-host:has(:focus-visible) .bk-nudge {
     translate: calc(var(--bk-flip) * 3px) 0;
+  }
+}
+
+/*
+ * Without JavaScript the filters cannot open from their button, so the full
+ * panel is shown on the page instead. This was a <noscript><style> block, which
+ * the site's Content-Security-Policy (src/proxy.ts) refuses: an inline style
+ * needs a nonce. `scripting: none` is true exactly when scripts cannot run.
+ */
+@media (scripting: none) {
+  .bk-filters-desktop {
+    display: block !important;
+  }
+
+  .bk-filters-mobile {
+    display: none !important;
+  }
+}
+
+/*
+ * Scroll-linked movement (D-0045). Two effects, both driven by the scroll
+ * position itself (CSS scroll-driven animations): no script, no inline style,
+ * no timing of their own. Both are inside `prefers-reduced-motion:
+ * no-preference` and `@supports`, so a browser that cannot do them (or a person
+ * who asked for no motion) simply sees the finished, still page. Neither hides
+ * anything: content is there before, during and after, and each animates
+ * `transform` only.
+ *
+ * 1. `.bk-drift`: the contour drawing behind an ink hero slides slowly down as
+ *    the page scrolls away from the top, so the band feels like it has depth.
+ *    The drawing is made taller than its band by the distance it travels, so
+ *    its edge never shows.
+ * 2. `.bk-draw`: on each journey stage the accent line is drawn along the
+ *    stage's own rule as the stage scrolls into view (down the side on a phone,
+ *    along the top from the reading-start side on a wider screen, so it
+ *    follows the direction of the language).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes bk-contour-drift {
+      to {
+        transform: translateY(2.5rem);
+      }
+    }
+
+    .bk-drift {
+      top: -2.5rem;
+      height: calc(100% + 5rem);
+      animation: bk-contour-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 40rem;
+    }
+
+    @keyframes bk-draw-down {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    @keyframes bk-draw-across {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .bk-draw::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: -1px;
+      width: 1px;
+      background: var(--bk-band-accent);
+      transform-origin: top;
+      animation: bk-draw-down linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+
+    @media (min-width: 40rem) {
+      .bk-draw::after {
+        inset-block: -1px auto;
+        inset-inline: 0;
+        width: auto;
+        height: 1px;
+        transform-origin: left;
+        animation-name: bk-draw-across;
+      }
+
+      [dir="rtl"] .bk-draw::after {
+        transform-origin: right;
+      }
+    }
   }
 }

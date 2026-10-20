@@ -1,5 +1,4 @@
 import { Container } from "@/components/ui/container";
-import { Reveal } from "@/components/visual/Reveal";
 import type { Locale } from "@/lib/locale";
 
 import { HOME_COPY } from "./home-copy";
@@ -28,7 +27,7 @@ export function WhySection({ locale }: { locale: Locale }) {
         <ol className="border-line min-w-0 border-t">
           {copy.why.map((point, index) => (
             <li key={point.title} className="border-line border-b py-6">
-              <Reveal delay={Math.min(index, 5) * 0.05} className="flex gap-6">
+              <div className="flex gap-6">
                 <span
                   aria-hidden="true"
                   className="text-ink-muted w-8 shrink-0 text-sm font-medium tabular-nums"
@@ -43,7 +42,7 @@ export function WhySection({ locale }: { locale: Locale }) {
                     {point.body}
                   </span>
                 </span>
-              </Reveal>
+              </div>
             </li>
           ))}
         </ol>

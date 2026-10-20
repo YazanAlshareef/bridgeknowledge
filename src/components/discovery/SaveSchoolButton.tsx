@@ -35,7 +35,7 @@ export interface SaveSchoolButtonProps {
 }
 
 const ITEM_BASE =
-  "ease-standard inline-flex items-center justify-center border transition-[color,background-color,border-color,scale] duration-120";
+  "ease-standard inline-flex items-center justify-center border transition-[scale] duration-120";
 const ON_PAPER = "text-ink hover:bg-surface-sunken";
 // On an ink band: light text and a light edge on the band itself, so the
 // button does not become a white block that outshouts the page's one action.

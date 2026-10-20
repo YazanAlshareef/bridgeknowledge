@@ -13,7 +13,13 @@ export interface RateLimit {
   message: string;
 }
 
-/** Sign-in failures per email. Reset on a successful sign-in. */
+/**
+ * Sign-in attempts per email AND client address together. Reset on a
+ * successful sign-in.
+ *
+ * Keyed on the pair so that someone who only knows an email address cannot
+ * lock its owner out: their attempts fill their own bucket, not the owner's.
+ */
 export const SIGN_IN_LIMIT: RateLimit = {
   limit: 8,
   windowMs: 10 * 60 * 1000,

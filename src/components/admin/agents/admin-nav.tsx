@@ -1,0 +1,56 @@
+import Link from "next/link";
+
+import { cn } from "@/lib/cn";
+import type { Locale } from "@/lib/locale";
+
+import { AGENTS_COPY } from "./agents-copy";
+
+/**
+ * The two administration pages, one click apart. The global header is not
+ * changed for this (its links are audited at several widths); an administrator
+ * lands here from the address, and from the claims page.
+ */
+export function AdminNav({
+  current,
+  locale,
+}: {
+  current:
+    "claims" | "agents" | "knowledge" | "support" | "complaints" | "admissions";
+  locale: Locale;
+}) {
+  const copy = AGENTS_COPY[locale].nav;
+  const links = [
+    { id: "claims", href: "/admin/claims", label: copy.claims },
+    { id: "agents", href: "/admin/agents", label: copy.agents },
+    { id: "knowledge", href: "/admin/knowledge", label: copy.knowledge },
+    { id: "support", href: "/admin/support", label: copy.support },
+    {
+      id: "complaints",
+      href: "/admin/complaints",
+      label: copy.complaints,
+    },
+    { id: "admissions", href: "/admin/admissions", label: copy.admissions },
+  ] as const;
+  return (
+    <nav aria-label={copy.label} className="border-line mb-6 border-b">
+      <ul className="flex flex-wrap gap-x-6 gap-y-1">
+        {links.map((link) => (
+          <li key={link.id}>
+            <Link
+              href={link.href}
+              aria-current={current === link.id ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 items-center border-b-2 text-sm font-medium",
+                current === link.id
+                  ? "border-accent text-ink"
+                  : "text-ink-muted hover:text-ink border-transparent",
+              )}
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

@@ -60,7 +60,7 @@ export function pageWindow(
 }
 
 const ITEM =
-  "rounded-control inline-flex size-11 items-center justify-center text-sm tabular-nums transition-colors duration-120 ease-standard";
+  "rounded-control inline-flex size-11 items-center justify-center text-sm tabular-nums";
 
 /**
  * Numbered pagination made of plain links, so it works without JavaScript and

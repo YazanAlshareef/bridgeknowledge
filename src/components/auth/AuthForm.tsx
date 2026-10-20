@@ -12,7 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
-import { LABEL_CLASS } from "@/components/ui/field";
+import { CHOICE_ROW_CLASS, LABEL_CLASS } from "@/components/ui/field";
+import { TextLink } from "@/components/ui/text-link";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
@@ -41,6 +42,7 @@ const FIELD_ID: Record<AuthField, string> = {
   lastName: "auth-last-name",
   email: "auth-email",
   password: "auth-password",
+  terms: "auth-terms",
 };
 
 /**
@@ -106,6 +108,8 @@ export function AuthForm({
       password: String(form.get("password") ?? ""),
       role: String(form.get("role") ?? "student"),
       schoolId: String(form.get("schoolId") ?? ""),
+      bkTrap: String(form.get("bkTrap") ?? ""),
+      acceptTerms: form.get("acceptTerms") === "on",
     };
 
     const problems = validateAuth(mode, values, copy);
@@ -124,6 +128,9 @@ export function AuthForm({
           firstName: values.firstName,
           lastName: values.lastName,
           ...(role === "school" ? { schoolId: values.schoolId } : {}),
+          acceptTerms: true,
+          // Empty for a person; see the honeypot field below.
+          ...(values.bkTrap !== "" ? { bkTrap: values.bkTrap } : {}),
         }
       : { email: values.email, password: values.password };
 
@@ -142,9 +149,11 @@ export function AuthForm({
         // The server's messages are English. The common ones are translated
         // by code; anything else falls back to the server's own wording.
         setError(
-          copy.errorByCode[payload?.error?.code] ??
-            payload?.error?.message ??
-            copy.genericError,
+          payload?.error?.details?.reason === "bot_check"
+            ? copy.botCheck
+            : (copy.errorByCode[payload?.error?.code] ??
+                payload?.error?.message ??
+                copy.genericError),
         );
         // A duplicate email is about one field; say so there too.
         if (isRegister && payload?.error?.code === "conflict") {
@@ -186,6 +195,23 @@ export function AuthForm({
           />
           <span>{error}</span>
         </p>
+      )}
+
+      {isRegister && (
+        // Spam trap: off-screen, out of the tab order and hidden from screen
+        // readers, so only a script that fills every field puts anything in it.
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed -start-[9999px] top-0 h-px w-px overflow-hidden"
+        >
+          <input
+            type="text"
+            name="bkTrap"
+            tabIndex={-1}
+            autoComplete="off"
+            defaultValue=""
+          />
+        </div>
       )}
 
       {isRegister && (
@@ -270,6 +296,51 @@ export function AuthForm({
         hint={isRegister ? copy.passwordHint : undefined}
         error={fieldErrors.password}
       />
+
+      {isRegister && (
+        <div>
+          <label className={CHOICE_ROW_CLASS}>
+            <input
+              id={FIELD_ID.terms}
+              type="checkbox"
+              name="acceptTerms"
+              className="accent-accent size-5 shrink-0"
+              aria-invalid={fieldErrors.terms ? true : undefined}
+              aria-describedby={`${FIELD_ID.terms}-note${fieldErrors.terms ? ` ${FIELD_ID.terms}-error` : ""}`}
+            />
+            <span>
+              {copy.agreeBefore}
+              <TextLink href="/terms" external locale={locale}>
+                {copy.termsLink}
+              </TextLink>
+              {/* The conjunction stays with the link that follows it: the link is
+                  an inline-flex box, which the line may otherwise break before
+                  (in Arabic the "و" was left stranded at the end of a line). */}
+              <span className="whitespace-nowrap">
+                {copy.agreeBetween}
+                <TextLink href="/privacy" external locale={locale}>
+                  {copy.privacyLink}
+                </TextLink>
+                {copy.agreeAfter}
+              </span>
+            </span>
+          </label>
+          {fieldErrors.terms && (
+            <p
+              id={`${FIELD_ID.terms}-error`}
+              className="text-danger mt-2 text-sm"
+            >
+              {fieldErrors.terms}
+            </p>
+          )}
+          <p
+            id={`${FIELD_ID.terms}-note`}
+            className="text-ink-muted mt-2 text-sm"
+          >
+            {copy.childNote}
+          </p>
+        </div>
+      )}
 
       <Button type="submit" loading={pending} className="w-full" size="lg">
         {pending ? copy.working : isRegister ? copy.createAccount : copy.signIn}

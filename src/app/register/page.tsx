@@ -7,10 +7,15 @@ import { AUTH_COPY } from "@/components/auth/auth-copy";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
 import { safeReturnPath } from "@/lib/safe-return-path";
+import { NO_INDEX } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = AUTH_COPY[await currentLocale()];
-  return { title: copy.registerTitle, description: copy.registerDescription };
+  return {
+    title: copy.registerTitle,
+    description: copy.registerDescription,
+    robots: NO_INDEX,
+  };
 }
 
 export const dynamic = "force-dynamic";

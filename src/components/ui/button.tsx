@@ -56,7 +56,7 @@ export function buttonClassName(
   size: ButtonSize = "md",
 ): string {
   return cn(
-    "rounded-control inline-flex items-center justify-center font-medium transition-[color,background-color,border-color,scale] duration-120 ease-standard disabled:cursor-not-allowed aria-busy:pointer-events-none",
+    "rounded-control inline-flex items-center justify-center font-medium transition-[scale] duration-120 ease-standard disabled:cursor-not-allowed aria-busy:pointer-events-none",
     // Press feedback: 97% for as long as it is held (the `fast` duration,
     // `standard` easing, `scale` only). A text-style link button does not
     // press; a disabled one does not either, and under reduced motion none do.

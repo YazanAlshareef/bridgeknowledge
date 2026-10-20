@@ -51,7 +51,7 @@ export function AnchorTabs({
     <nav
       aria-label={label}
       className={cn(
-        "border-line bg-paper/90 sticky z-20 border-b backdrop-blur",
+        "border-line bg-paper sticky z-20 border-b",
         offset,
         className,
       )}
@@ -65,7 +65,7 @@ export function AnchorTabs({
             <li key={item.id} className="shrink-0">
               <a
                 href={`#${item.id}`}
-                className="text-ink-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink ease-standard inline-flex h-11 items-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-120"
+                className="text-ink-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink inline-flex h-11 items-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap"
               >
                 {item.label}
               </a>

@@ -36,7 +36,11 @@ export function Hero({
 
   return (
     <section className="bg-band text-band-ink relative isolate overflow-hidden">
-      <ContourPattern seed="bridge-knowledge-hero" variant="hero" />
+      <ContourPattern
+        seed="bridge-knowledge-hero"
+        variant="hero"
+        className="bk-drift"
+      />
       <Container className="py-14 sm:py-20 lg:py-24">
         <Eyebrow tone="band">{copy.eyebrow}</Eyebrow>
         <MaskedHeading

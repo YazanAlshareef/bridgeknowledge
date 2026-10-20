@@ -128,6 +128,7 @@ test.beforeAll(async ({ browser }) => {
   await staff.getByLabel("Last name").fill("Team");
   await staff.getByLabel("Email").fill(schoolEmail);
   await staff.getByLabel("Password").fill(PASSWORD);
+  await staff.getByRole("checkbox").check();
   await staff.getByRole("button", { name: "Create account" }).click();
   await staff.waitForURL(/\/school$/);
   await signOut(staff);
@@ -137,6 +138,7 @@ test.beforeAll(async ({ browser }) => {
   await staff.getByLabel("Last name").fill("Admin");
   await staff.getByLabel("Email").fill(adminEmail);
   await staff.getByLabel("Password").fill(PASSWORD);
+  await staff.getByRole("checkbox").check();
   await staff.getByRole("button", { name: "Create account" }).click();
   await staff.waitForURL(/\/dashboard/);
   execFileSync("pnpm", ["admin:promote", adminEmail], { stdio: "pipe" });
@@ -572,7 +574,7 @@ test.describe("the school's queue", () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText("Workspace Student");
     // The school's own wording, not the applicant's.
-    await expect(card).toContainText("New — awaiting review");
+    await expect(card).toContainText("New, awaiting review");
     await expect(card).toContainText(/Quoted total/);
     await context.close();
   });
@@ -608,6 +610,7 @@ test.describe("a 51-letter unbroken name", () => {
     await student.getByLabel("Last name").fill("Alsaud");
     await student.getByLabel("Email").fill(studentEmail);
     await student.getByLabel("Password").fill(PASSWORD);
+    await student.getByRole("checkbox").check();
     await student.getByRole("button", { name: "Create account" }).click();
     await student.waitForURL(/\/dashboard/);
 
@@ -620,6 +623,7 @@ test.describe("a 51-letter unbroken name", () => {
     await parent.getByLabel("Last name").fill("Parent");
     await parent.getByLabel("Email").fill(parentEmail);
     await parent.getByLabel("Password").fill(PASSWORD);
+    await parent.getByRole("checkbox").check();
     await parent.getByRole("button", { name: "Create account" }).click();
     await parent.waitForURL(/\/dashboard/);
     await parent.getByLabel("Your child's email address").fill(studentEmail);

@@ -37,6 +37,7 @@ test.describe("registration through to an application", () => {
     await page.getByLabel("Last name").fill("Student");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill("a long enough password");
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(/\/dashboard/);
 
@@ -52,6 +53,7 @@ test.describe("registration through to an application", () => {
     await page.getByLabel("Last name").fill("Student");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill("a long enough password");
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
     // Scoped by text: Next renders its own empty `role="alert"` route
     // announcer on every page, so a bare alert lookup is ambiguous.
@@ -101,6 +103,7 @@ test.describe("registration through to an application", () => {
     await page.getByLabel("Last name").fill("Traveller");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill("a long enough password");
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(/\/dashboard/);
 
@@ -140,6 +143,8 @@ test.describe("the account's language", () => {
     // Register while browsing in Arabic: that becomes the account's language.
     await page.goto("/");
     await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    // The switch saves the language in the background: wait for it before moving on.
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 
     // The registration page is in Arabic too, so the labels are Arabic.
@@ -148,6 +153,7 @@ test.describe("the account's language", () => {
     await page.getByLabel("اسم العائلة").fill("Test");
     await page.getByLabel("البريد الإلكتروني").fill(email);
     await page.getByLabel("كلمة المرور").fill("a long enough password");
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "أنشئ الحساب" }).click();
     await page.waitForURL(/\/dashboard/);
 

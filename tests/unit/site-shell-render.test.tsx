@@ -199,20 +199,21 @@ describe("SiteHeaderView", () => {
     expect(html).not.toContain("Sign out");
   });
 
-  it("is sticky on translucent paper, 64px tall, with a hairline", () => {
+  it("is sticky on solid paper (no frosted glass), 64px tall, with a hairline", () => {
     const html = header();
     expect(html).toContain("sticky");
-    expect(html).toContain("bg-paper/85");
-    expect(html).toContain("backdrop-blur");
+    expect(html).toContain("bg-paper");
+    expect(html).not.toContain("bg-paper/");
+    expect(html).not.toContain("backdrop-blur");
     expect(html).toContain("border-line");
     expect(html).toContain("h-16");
     expect(html).toContain("text-ink");
   });
 
-  it("does not put the blur on the header itself, which would trap the fixed mobile panel", () => {
+  it("puts no filter on the header itself, which would trap the fixed mobile panel", () => {
     const html = header();
     const opening = html.match(/<header[^>]*>/)![0];
-    expect(opening).not.toContain("backdrop-blur");
+    expect(opening).not.toContain("backdrop-");
   });
 
   it("links the catalogue's destinations and courses (no dead ends)", () => {
@@ -328,22 +329,23 @@ describe("SiteHeaderView", () => {
   });
 });
 
-describe("the header, menus and footer do not fade their focus ring in", () => {
-  // `transition-colors` includes `outline-color`, so on focus the ring
-  // animates from currentColor to its colour instead of appearing at once.
+describe("the header, menus and footer change colour at once", () => {
+  // No hover fades anywhere (D-0043). A colour transition also includes
+  // `outline-color`, so on focus the ring would animate from currentColor to
+  // its colour instead of appearing at once.
   for (const file of [
     "site-header-view.tsx",
     "mobile-nav.tsx",
     "menu.tsx",
     "site-footer.tsx",
   ]) {
-    it(`${file} transitions colour and background only`, () => {
+    it(`${file} has no colour transition`, () => {
       const source = readFileSync(
         join(process.cwd(), "src/components/ui", file),
         "utf8",
       );
       expect(source).not.toMatch(/\btransition-colors\b/);
-      expect(source).toContain("transition-[color,background-color]");
+      expect(source).not.toMatch(/transition-\[(color|background-color)/);
     });
   }
 });

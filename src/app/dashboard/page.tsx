@@ -22,9 +22,13 @@ import { ApplicationService } from "@/server/services/application.service";
 import { MessagingService } from "@/server/services/messaging.service";
 import { GuardianshipService } from "@/server/services/guardianship.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
+import { NO_INDEX } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: DASHBOARD_COPY[await currentLocale()].title };
+  return {
+    title: DASHBOARD_COPY[await currentLocale()].title,
+    robots: NO_INDEX,
+  };
 }
 export const dynamic = "force-dynamic";
 

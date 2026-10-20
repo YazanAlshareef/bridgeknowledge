@@ -190,6 +190,51 @@ results, decisions, errors, fixes, commit, next step.
   time from that command together; never assume the date.
 - **Next step:** none.
 
+## 2026-10-10 11:42 ACDT: security, launch and compliance pass
+
+- **Agent:** Claude Code (single session, branch `claude/lucid-pascal-j9leqv`).
+- **Requirement (user, summarised):** apply a ~100-item security, launch and
+  legal checklist only where it fits this product; avoid twenty generated-site
+  patterns. Decisions given: remove scroll fade-in, no analytics, defer RLS
+  with a least-privilege role, skip business details for now.
+- **Actions:** see the 2026-10-10 entry in `docs/AI_HANDOFF.md`. Commits
+  `c7aef3d`, `d8542bb`, `8601085` pushed; no PR opened.
+- **Tests:** unit 1395 passing; integration passing on a local database; the new
+  end-to-end spec passes; the full end-to-end run and two fresh-reviewer reads
+  (authz, RTL and accessibility) were in progress when this was written.
+- **Errors and fixes:** `robots.txt` prefix bug (found in self-review, fixed);
+  axe and spacing specs needed `bypassCSP` (harness, not product).
+- **Next step:** read the reviewers' findings, fix, re-run end-to-end, push; then
+  the owner's list in `docs/TASKS.md`. A script sandbox note: `pkill -f` and
+  `pgrep -f` match the shell running them and kill it (exit 144); use
+  `ps -eo pid,args | grep "[x]yz"`.
+
+## 2026-10-10: reviews acted on, full end-to-end run
+
+- **Agent:** Claude Code.
+- **Actions:** two fresh-session reviews read and fixed (commit `240fa20`); `pnpm verify:all`
+  green (1403 unit, 385 integration); full end-to-end 440 of 441, the one failure
+  (`schools.spec.ts` Arabic count heading) passes alone and with its whole file.
+- **Errors and fixes:** inline `<noscript><style>` blocked by the CSP (now
+  `@media (scripting: none)`); registration paths in specs needed the terms box ticked.
+- **Next step:** none; wait for the user (see `CHECKPOINT.md`).
+
+## 2026-10-11: language switch, scroll motion, deletion confirm
+
+- **Agent:** Claude Code.
+- **Requirement (user, summarised):** questions for the owner as chat text; fix the Arabic and
+  the language switch; scroll movement (chose hero drift and journey line draw only); confirm
+  step on the deletion button; email provider later; stay on Neon; steps for the user always in
+  chat. Business details stay out for now.
+- **Actions:** commits `225d387` (deletion confirm, paste-in role SQL) and `79d5fbb` (in-place
+  language switch with font preload, two scroll effects, Arabic fixes). D-0045.
+- **Tests:** `pnpm verify:all` green (1420 unit, 385 integration); full end-to-end 447 of 448,
+  the one failure (a screenshot contrast measurement) passed twice alone.
+- **Could not do:** compare with Masiratna and other Arabic sites. The sandbox cannot open them
+  (hosts do not resolve) and search returned only snippets. Arabic corrections from the user
+  are still awaited.
+- **Next step:** wait for the user (see `CHECKPOINT.md`).
+
 ## 2026-10-09 23:46 ACDT: tooling session (skills, plugins, MCP, agents)
 
 - **Agent:** Lead Agent (this session; branch `claude/zen-hopper-3sw36n`).

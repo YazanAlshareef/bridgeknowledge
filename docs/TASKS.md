@@ -32,10 +32,112 @@ Only a person can do these, and several block launch.
 - [ ] **Choose a transactional email provider.** Needed for notifications,
       password reset and email verification. It processes personal data, so
       it falls under the same transfer analysis.
+- [ ] **Business details for the legal pages** (skipped on request, 2026-10-10,
+      to be done later): the legal or trading name, registered address, a
+      contact email, and the governing law. The privacy notice, terms and
+      cookie notice (`/privacy`, `/terms`, `/cookies`) are written without them
+      and are incomplete until they are added to
+      `src/components/legal/legal-copy.ts`. **Launch blocker.**
+- [ ] **A legal read of the privacy notice and terms.** They were drafted from
+      what the code does, in plain language. They are not legal advice. Also
+      decide how long each kind of record is kept (there is no retention
+      schedule yet) and what an administrator may erase when a school already
+      holds an application.
+- [ ] **Apply the least-privilege database role to production**
+      (`scripts/sql/app-role.sql`, steps in `docs/DATABASE.md`), then point
+      `DATABASE_URL` at it and keep the owner in `DATABASE_URL_UNPOOLED`.
+- [ ] **Answer privacy requests.** Until a fulfilment tool exists, an
+      administrator reads `GET /api/v1/admin/data-requests`, does the work by
+      hand, and answers with `POST /api/v1/admin/data-requests/<id>`.
 - [x] **Write the visual direction** (`bridge-design` skill, section 7).
       Done: "Ink & Paper", D-0030 (2026-09-30).
 - [ ] **Real school content**: photographs with permission, verified
       listings. Everything in the seed is labelled development data.
+
+---
+
+## AI agents (D-0036)
+
+- [x] Registry, executions, events, approvals, redaction, Control Room (EN/AR).
+- [ ] Machine authentication, then an ingestion route, before any agent runs in
+      another process.
+- [x] Model-provider abstraction (Gemini unverified, mock, unavailable),
+      integration health with stored checks (D-0037).
+- [x] Sales Advisor v1 on the catalogue: `/advisor`, no sending, no booking.
+- [x] Knowledge base, support cases, Customer Support v1 (website text), staff
+      pages, hand-off button (also on the advisor): D-0038.
+- [ ] **Staff must write and verify the first public articles** (`/admin/knowledge`).
+      None exist; support answers nothing from articles until they do.
+- [ ] Staff notification when a support case arrives (none today); retention and
+      deletion rules for cases and agent events; legal review of consent wording.
+- [ ] Native Arabic read of `src/components/support/support-copy.ts` and
+      `src/components/admin/support/admin-support-copy.ts` (`ar`).
+- [ ] **Known gaps from the independent review (2026-10-10), not fixed:**
+      account deletion will hit CHECKs that require a named decider
+      (`ai_agent_approvals`, `knowledge_articles`) while their foreign keys say
+      `SET NULL` (decide how to pseudonymise before building deletion); the
+      event-log purge switch is a session setting any database role can use
+      (move purge behind a SECURITY DEFINER function and run the app as a role
+      without DELETE); IPv6 rate-limit keys are per address, not per /64;
+      a definition-version bump replaces an administrator's tool and approval
+      lists; `GET /api/v1/admin/agents` upserts the planned rows;
+      `readJsonBody` ignores Content-Type (CSRF rests on SameSite=Lax).
+- [ ] **Launch-readiness gaps from the review of the reconciled branch (2026-10-11), not fixed:**
+      agent event and execution rows grow without a purge job; `scripts/sql/app-role.sql`
+      now revokes UPDATE/DELETE on the agent, complaint, admissions, knowledge-version and
+      integration-check histories (fixed after this review), but still leaves DELETE open on
+      `ai_agent_approvals`, `ai_agent_executions` and `data_requests`, and the purge switch
+      (`bk.allow_event_purge`) works for any session: replace it with a role check;
+      `clientIp()` now keys one client to one canonical address (fixed after this review); the privacy and
+      terms pages promise deletion and anonymisation that no code performs (data
+      requests are only recorded) and predate the agents and any model provider;
+      `/auth/register` has no endpoint-wide cap (only per-address); client-address trust
+      assumes Vercel's forwarded headers; the `src/proxy.ts` WebView comment overpromises;
+      `/complaints` is not in the sitemap and is `noindex`; the in-place language switch
+      can lose the choice if the visitor navigates away mid-request.
+- [ ] Production database: run migrations 0009 to 0016 on a Neon branch first. A database
+      that applied the old security-branch `0009` (terms and data requests) must be
+      recreated, not migrated; only local throwaway databases did.
+- [x] Complaints Resolution v1 (D-0039): `/complaints`, `/admin/complaints`, rule-based
+      triage, staff-only draft, nothing sent.
+- [ ] Complaints, from the independent security reviews (2026-10-10/11), still open:
+      a real alert (needs an email provider; today there is only the attention count),
+      paging beyond 200, keeping the staff note and draft text in the history, a limit
+      on newlines in a complaint, no cap on the number of accounts that can file
+      (queue flooding with "lawyer"), the staff note being visible to the author as soon
+      as it is saved (before the status is resolved; intended, but say so in the UI),
+      and the English article title appearing inside the Arabic draft.
+- [ ] Complaints follow-ups: a link from the site header, a history view on the staff
+      page, a staff notification, a complaints policy article (staff must write and
+      verify it), retention rules, legal review, and a native Arabic read of
+      `src/components/complaints/complaints-copy.ts` (`ar`).
+- [x] Admissions v1 (D-0040): `/admin/admissions`, drafts for staff review, nothing sent.
+- [ ] Admissions follow-ups: sending (needs an email provider, verified college contact
+      addresses with a named verifier, and a decision on which student details a
+      college may be sent), reminders for unanswered enquiries, a recheck when the
+      application changes, paging beyond 200, a native Arabic read of
+      `src/components/admissions/admissions-copy.ts` (`ar`), legal review of sharing
+      student details with colleges.
+- [ ] Admissions, accepted by design or left open after the security review: the same
+      administrator can prepare, approve, mark sent and record the reply (no second
+      person); a wrongly typed "sent" or "response" note cannot be corrected (audit-friendly,
+      but unforgiving); deleting an application deletes its enquiries and history; no paging
+      past 200; the list payload carries full message bodies; flags such as
+      `age_out_of_range` are derived facts about a student visible to administrators.
+- [ ] Admissions: if "who approved it" must outlive the staff account, record the
+      approver's name or email on the enquiry (today deleting the account clears
+      `approved_by_user_id`, and the time and the history stay); decide whether a
+      sent enquiry should survive deleting its application (today it does not).
+- [ ] Plan for the other four agents: `docs/AGENT_ROADMAP.md` (next: Pricing and Database).
+- [ ] A real Gemini check: set `GEMINI_API_KEY` and `GEMINI_MODEL`, run the
+      check on the overview, read the result. Until then Gemini is unverified.
+- [ ] Native Arabic read of `src/components/advisor/advisor-copy.ts` (`ar`).
+- [ ] UI for agent configuration and implementation status (API exists).
+- [ ] Retention/purge job for `ai_agent_events`; rate limits on admin agent routes.
+- [ ] Native Arabic read of every string in
+      `src/components/admin/agents/agents-copy.ts` (`ar`).
+- [ ] Add a Control Room link to the site header (left out: header links are
+      audited at several widths).
 
 ---
 
@@ -269,31 +371,37 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
 
 ## Security hardening, before real users
 
-- [ ] Content-Security-Policy with a per-request nonce (baseline headers are
-      in `next.config.ts`; CSP is not)
-- [ ] HSTS at the edge
-- [ ] Row-level security (D-0008), or a documented decision not to
-- [ ] Least-privilege database role for the application
-- [ ] Structured logging with a redaction policy
-- [ ] Privacy notice, consent capture, retention schedule
-- [ ] Data export and erasure (PDPL)
+- [x] Content-Security-Policy with a per-request nonce (`src/proxy.ts`, D-0042)
+- [x] HSTS (`next.config.ts`; add `preload` only once the domain is final)
+- [x] Row-level security: a documented decision not to, for now (D-0041)
+- [x] Least-privilege database role: script and docs written; applying it to
+      production is on the owner's list above
+- [x] Structured logging with a redaction policy (`security-log.ts`); shipping
+      and alerting are not built
+- [x] Privacy notice, terms, cookie notice, consent capture. Retention
+      schedule: not written.
+- [ ] Data export and erasure (PDPL): requests are recorded and answered
+      (D-0044); a tool that does the erasing and the export is not built
+- [ ] A change-password form, and password reset once there is an email
+      provider. Both must end every other session (`signOutEverywhere`).
+- [ ] Native Arabic read of the legal pages, the Privacy requests page and the
+      registration consent strings (`legal-copy.ts`, `privacy-copy.ts`,
+      `auth-copy.ts`: `agree*`, `termsRequired`, `childNote`)
 - [ ] A security test pass: privilege escalation and direct object
       references across every `/api/v1` route
 
 Deferred from the fifth and sixth reviews (2026-09-29); every Critical and
 Important finding was fixed (D-0027 to D-0029):
 
-- [ ] Sign-in lockout: the limit is per email, so anyone who knows an
-      email can lock its owner out for 10 minutes at a time. Key it on
-      email and client address together.
+- [x] Sign-in lockout: now keyed on email and client address together, with a
+      looser per-email hourly ceiling (2026-10-10)
 - [ ] Self-hosting only: `X-Forwarded-For` is trusted as sent, which
       bypasses the per-address registration limit. On Vercel the platform
       sets it. Trust it only behind a known proxy.
 - [ ] Mark-as-read stamps "now", so a message arriving between render and
       mark is counted read unseen. Mark read up to the newest message
       shown.
-- [ ] `/api/v1/health` shows migration counts and latency publicly. Keep
-      only `status` public once the site is set up.
+- [x] `/api/v1/health` shows status words only in public (2026-10-10)
 - [ ] School search matches the English name only; typing a school's
       Arabic name finds nothing.
 - [ ] The school sees an agent's messages on the applicant side under the

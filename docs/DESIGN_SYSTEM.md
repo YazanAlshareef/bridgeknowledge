@@ -282,7 +282,7 @@ included); that is why the filter cross-fade is the `fast` 120 ms and why a
 script that clicks straight after a results change waits for the transition's
 `bk-vt-*` class to leave the root (`transitionsDone` in `tests/e2e/helpers.ts`).
 
-**Hidden state is applied by script.** `Reveal` and `MaskedHeading` add their
+**Hidden state is applied by script.** `MaskedHeading` adds its
 hidden class from an effect, and only when an `IntersectionObserver` exists to
 bring the content back. Hiding in CSS and revealing in JS was tried first and
 shipped a real bug: nine journey steps rendered as permanently blank space for
@@ -736,7 +736,7 @@ measured pairs), and the sender's name says who it is, so the tint is never the
 only cue. The composer is the W0 `Textarea` with the delivery note as its hint,
 and a polite `role="status"` line, always in the page, says "Message sent."
 
-`src/components/visual/` — `Reveal` only. The WebGL hero panel is gone (W3).
+`src/components/visual/` — `MaskedHeading` only (the scroll reveal was removed, D-0043). The WebGL hero panel is gone (W3).
 
 Still to build, when a real screen needs one: a data table.
 

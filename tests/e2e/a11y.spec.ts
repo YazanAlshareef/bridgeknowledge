@@ -17,6 +17,12 @@ import {
 } from "./a11y-helpers";
 import { courseReady, schoolReady } from "./helpers";
 
+// The measuring code in this spec injects a <style> and fetches a data: image
+// into the page, which the site's Content-Security-Policy (src/proxy.ts)
+// rightly refuses. That is the test harness, not the product, so the policy is
+// bypassed here; it is exercised in legal-and-discovery.spec.ts.
+test.use({ bypassCSP: true });
+
 /**
  * The accessibility audit (W9): axe-core on every public and signed-in page,
  * in English and Arabic, light and dark, at phone and desktop width (and 320px
@@ -729,6 +735,20 @@ test.describe("accessibility: public pages", () => {
     );
   });
 
+  localised("privacy, terms and cookie notices", async ({ page, baseURL }) => {
+    for (const path of ["/privacy", "/terms", "/cookies"]) {
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto(path);
+        },
+        path === "/privacy" ? KEY : STANDARD,
+        path,
+      );
+    }
+  });
+
   localised("login and register", async ({ page, baseURL }) => {
     for (const path of ["/login", "/register"]) {
       await sweep(
@@ -948,6 +968,46 @@ test.describe("accessibility: signed in", () => {
       await page.context().close();
     });
   }
+
+  localised(
+    "privacy requests, as the student",
+    async ({ browser, baseURL }) => {
+      const page = await signedIn(browser, world.student);
+      await sweep(
+        page,
+        baseURL,
+        async () => {
+          await page.goto("/account/privacy");
+        },
+        STANDARD,
+        "page",
+      );
+      await page.context().close();
+    },
+  );
+
+  localised(
+    "the deletion confirm, open, as the student",
+    async ({ browser, baseURL }) => {
+      const page = await signedIn(browser, world.student);
+      await sweep(
+        page,
+        baseURL,
+        async (locale) => {
+          await page.goto("/account/privacy");
+          await page
+            .getByRole("button", {
+              name: locale === "ar" ? "اطلب الحذف" : "Ask for deletion",
+            })
+            .click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+        },
+        [PHONE],
+        "dialog",
+      );
+      await page.context().close();
+    },
+  );
 
   localised("an application, as the student", async ({ browser, baseURL }) => {
     const page = await signedIn(browser, world.student);
@@ -1285,6 +1345,9 @@ test.describe("every route has a title", () => {
       `/schools/${world.schools[0].slug}`,
       course!,
       "/how-it-works",
+      "/privacy",
+      "/terms",
+      "/cookies",
       "/login",
       "/register",
       "/compare",

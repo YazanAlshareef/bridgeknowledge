@@ -37,7 +37,11 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
         aria-labelledby="hiw-title"
         className="bg-band text-band-ink border-band-line relative isolate overflow-hidden border-b"
       >
-        <ContourPattern seed="how-it-works" variant="hero" />
+        <ContourPattern
+          seed="how-it-works"
+          variant="hero"
+          className="bk-drift"
+        />
         <Container className="py-12 sm:py-16">
           <Eyebrow tone="band">{copy.eyebrow}</Eyebrow>
           <MaskedHeading

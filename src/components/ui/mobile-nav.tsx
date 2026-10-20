@@ -142,7 +142,7 @@ export function MobileNav({
       </Suspense>
       <summary
         aria-label={label}
-        className="text-ink hover:bg-surface-sunken rounded-control ease-standard group-open:bg-surface-sunken relative inline-flex size-11 cursor-pointer list-none items-center justify-center transition-[color,background-color] duration-120 [&::-webkit-details-marker]:hidden"
+        className="text-ink hover:bg-surface-sunken rounded-control group-open:bg-surface-sunken relative inline-flex size-11 cursor-pointer list-none items-center justify-center [&::-webkit-details-marker]:hidden"
       >
         <Icon name="menu" className="group-open:hidden" />
         <Icon name="x" className="hidden group-open:block" />

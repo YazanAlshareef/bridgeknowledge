@@ -57,6 +57,17 @@ export type GuardianshipStatus = (typeof GUARDIANSHIP_STATUSES)[number];
 export const AGENT_LINK_STATUSES = ["pending", "active", "revoked"] as const;
 export type AgentLinkStatus = (typeof AGENT_LINK_STATUSES)[number];
 
+/**
+ * What a person can ask of us about their own data (PDPL rights). Fulfilled by
+ * an administrator, not automatically: erasing an account has to weigh what a
+ * school has already received, which is a person's judgement.
+ */
+export const DATA_REQUEST_TYPES = ["export", "deletion"] as const;
+export type DataRequestType = (typeof DATA_REQUEST_TYPES)[number];
+
+export const DATA_REQUEST_STATUSES = ["open", "completed", "declined"] as const;
+export type DataRequestStatus = (typeof DATA_REQUEST_STATUSES)[number];
+
 /** CEFR levels, used for both learner ability and course entry requirements. */
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 export type CefrLevel = (typeof CEFR_LEVELS)[number];

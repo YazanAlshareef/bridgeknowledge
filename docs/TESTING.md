@@ -4,18 +4,26 @@ Last reviewed: 2026-10-07 (W10)
 
 ## Current results
 
-Produced by running the suites on the W10 branch (`claude/w10-qa-docs`), not
-estimated. The counts move with every change; the commands are the truth.
+Produced by running the suites on `claude/lucid-pascal-j9leqv` at `79d5fbb`
+(2026-10-11), not estimated. The counts move with every change; the commands are the truth.
 
-| Suite            | Command                 | Result                                              |
-| ---------------- | ----------------------- | --------------------------------------------------- |
-| Unit             | `pnpm test`             | **1331 passed** (48 files)                          |
-| Integration      | `pnpm test:integration` | **370 passed** (25 files), real Postgres 16         |
-| End-to-end       | `pnpm test:e2e`         | **419 passed**, real Chromium, the production build |
-| Typecheck        | `pnpm typecheck`        | clean                                               |
-| Lint             | `pnpm lint`             | clean                                               |
-| Format           | `pnpm format:check`     | clean                                               |
-| Production build | `pnpm build`            | succeeds                                            |
+| Suite            | Command                 | Result                                                                                 |
+| ---------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| Unit             | `pnpm test`             | **1420 passed** (53 files)                                                             |
+| Integration      | `pnpm test:integration` | **385 passed** (27 files), real Postgres 16                                            |
+| End-to-end       | `pnpm test:e2e`         | **447 of 448 passed** in one full run, real Chromium, the production build (see below) |
+| Typecheck        | `pnpm typecheck`        | clean                                                                                  |
+| Lint             | `pnpm lint`             | clean                                                                                  |
+| Format           | `pnpm format:check`     | clean                                                                                  |
+| Production build | `pnpm build`            | succeeds                                                                               |
+
+One end-to-end failure in the last full run: `a11y.spec.ts` "a course page, and its
+apply sheet open [en]". It measures the contrast of text by screenshot and flagged
+an `aria-hidden` middot separator at 1.00:1 (a measurement, not a real failure).
+It passed twice when run alone and passed in the run before. The run before that
+had a different one-off (`schools.spec.ts`, a catalogue-count heading read from
+the API a moment earlier, likely while another spec added fixture schools). If
+either fails again, rerun it alone before changing anything.
 
 `pnpm verify` is format, lint, typecheck, unit and build, with no database;
 `pnpm verify:all` adds the integration suite and is what to run before pushing.
@@ -47,7 +55,11 @@ Written test-first where a defect could be pinned down. By area:
   next step on the dashboard), `search-filters` (URL to filters and back, major
   and minor units), `finder-url`, `course-page`, `format-money`, `numerals`,
   `arabic-count`, `locale`, `env`, `password`, `request-token`, `client-ip`,
-  `http-responses`, `health-report`, `settle`.
+  `http-responses` (including the 64 KiB body cap), `health-report`, `settle`,
+  `proxy` (cross-site writes refused, a fresh CSP nonce per request),
+  `security-log` (what a log line can and cannot contain), `legal-render` (the
+  notices match the code: cookie names, no em dash, no claim the platform
+  cannot back).
 - **Render tests** (`*-render.test.tsx`, server markup with no browser): every
   primitive and overlay, the school card and page, the course apply card and
   header, compare, dashboard, application, journey, auth, consent, home, how it
@@ -103,7 +115,10 @@ server, so it exercises what actually ships. Specs by area: `homepage`,
 course pages, the quote, the apply card, bar and sheet, the tab strip),
 `compare`, `how-it-works`, `auth`, `account-and-applications` (the whole loop),
 `messaging`, `workspace` and `school-dashboard` (dashboard, queue, journey),
-`family`, `agents`, `admin-claims`, `native-api` (bearer tokens), `shell`
+`family`, `agents`, `admin-claims`, `native-api` (bearer tokens),
+`legal-and-discovery` (legal pages, the consent box, privacy requests, robots,
+sitemap, noindex, preview image, canonical, HSTS and CSP headers, the health
+response, a cross-site write), `shell`
 (header, footer, menus, 404), `design-system` (primitives by keyboard),
 `motion` (View Transitions, reduced motion, no JavaScript), `layout-shift` (a
 throttled sweep from 320 to 440px), `a11y` (axe on every page and open state, in
@@ -133,8 +148,12 @@ and remove them themselves.
 ## Security tests
 
 Covered today: the authorisation predicates and their refusals (unit), the SQL
-visibility scope against the predicate (integration), rate limits, session
-revocation, bearer-token handling and the open-redirect guard (`safeReturnPath`).
+visibility scope against the predicate (integration), rate limits (sign-in
+keyed on email and address, so a stranger cannot lock the owner out), session
+revocation, bearer-token handling, the open-redirect guard (`safeReturnPath`),
+the cross-site write guard and the CSP nonce (`proxy`), the registration
+honeypot, privacy-request scoping and uniqueness (`data-requests`), and the
+sitemap listing only searchable schools (`sitemap`).
 Still not built (also in `docs/TASKS.md`): a privilege-escalation pass over every
 `/api/v1` route and role pair, and document access (there are no documents yet).
 

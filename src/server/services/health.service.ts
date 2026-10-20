@@ -59,6 +59,31 @@ export function summariseHealth(
 }
 
 /**
+ * What the public endpoint says: the verdict and, per check, only whether it
+ * passed. The latency and the migration counts stay out of it. They describe
+ * the deployment and help nobody but someone probing it; the status words are
+ * enough to tell a deploy that is missing a database from one that is missing
+ * a migration.
+ */
+export interface PublicHealthReport {
+  status: HealthReport["status"];
+  checks: {
+    database: { status: DatabaseCheck["status"] };
+    migrations: { status: MigrationsCheck["status"] };
+  };
+}
+
+export function publicHealth(report: HealthReport): PublicHealthReport {
+  return {
+    status: report.status,
+    checks: {
+      database: { status: report.checks.database.status },
+      migrations: { status: report.checks.migrations.status },
+    },
+  };
+}
+
+/**
  * Liveness/readiness probe, and the first thing to open when a deploy shows
  * an error page (see README, "Deploying").
  *

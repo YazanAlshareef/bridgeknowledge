@@ -102,7 +102,7 @@ function ChoiceGroup({
               onChange={() => onChange(option.value)}
               className="peer sr-only"
             />
-            <span className="border-control-border bg-surface text-ink rounded-control ease-standard hover:border-ink peer-checked:border-accent peer-checked:bg-accent-subtle peer-focus-visible:outline-focus flex min-h-11 w-full items-center border py-2.5 ps-4 pe-11 text-base transition-colors duration-120 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
+            <span className="border-control-border bg-surface text-ink rounded-control hover:border-ink peer-checked:border-accent peer-checked:bg-accent-subtle peer-focus-visible:outline-focus flex min-h-11 w-full items-center border py-2.5 ps-4 pe-11 text-base peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
               {option.label}
             </span>
             <Icon

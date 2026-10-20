@@ -94,6 +94,25 @@ const serverEnvSchema = z.object({
   /** Max Postgres connections held by this process. */
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
 
+  /**
+   * Google Gemini API key for the AI agents' model provider (D-0037). Optional:
+   * without it no model is connected and the agents say so. A secret. Never
+   * logged, never sent to the client, never put in a NEXT_PUBLIC_ variable.
+   */
+  GEMINI_API_KEY: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z.string().min(10).optional(),
+  ),
+
+  /** Which Gemini model to call. Set it deliberately; there is no verified default. */
+  GEMINI_MODEL: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9.\-]{1,63}$/)
+      .optional(),
+  ),
+
   /** Enables verbose SQL logging. Must stay off in production. */
   DATABASE_LOG_QUERIES: z
     .enum(["true", "false"])
@@ -194,6 +213,26 @@ export function migrationDatabaseUrl(): string {
  */
 export function vercelEnvironment(): string | undefined {
   return blankToUndefined(process.env.VERCEL_ENV);
+}
+
+/**
+ * The secret that keys the security log's digests (`SECURITY_LOG_KEY`), or
+ * undefined when none is set. Separate from `serverEnv()` because a log line
+ * must never fail for want of database credentials. When it is not set the log
+ * uses a random key made per process, which is safe by default: digests then
+ * match only within one running instance. Set it to correlate across instances.
+ */
+export function securityLogKey(): string | undefined {
+  const value = blankToUndefined(process.env.SECURITY_LOG_KEY);
+  return value && value.length >= 16 ? value : undefined;
+}
+
+/**
+ * Whether this is `next dev`. Separate from `serverEnv()` because the proxy
+ * runs on every request and must not need database credentials to decide it.
+ */
+export function isDevelopment(): boolean {
+  return process.env.NODE_ENV === "development";
 }
 
 export const publicEnv: PublicEnv = publicEnvSchema.parse({

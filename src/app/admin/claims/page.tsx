@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { AdminNav } from "@/components/admin/agents/admin-nav";
 import { ClaimDecision } from "@/components/admin/ClaimDecision";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -10,6 +11,7 @@ import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { SchoolClaimsService } from "@/server/services/school-claims.service";
+import { NO_INDEX } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +74,7 @@ const COPY = {
 >;
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: COPY[await currentLocale()].title };
+  return { title: COPY[await currentLocale()].title, robots: NO_INDEX };
 }
 
 /**
@@ -97,6 +99,7 @@ export default async function SchoolClaimsPage() {
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Container className="max-w-3xl py-8 sm:py-12">
+        <AdminNav current="claims" locale={locale} />
         <h1
           id={HEADING_ID}
           tabIndex={-1}

@@ -1,9 +1,11 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useRef } from "react";
 
 import type { Locale } from "@/lib/locale";
 
+import { switchLocale, warmFonts } from "./locale-switch";
 import { SITE_COPY } from "./site-copy";
 
 /**
@@ -11,8 +13,10 @@ import { SITE_COPY } from "./site-copy";
  *
  * A plain form POST, so it works before JavaScript loads — the route answers
  * with a 303 back to this page, which re-renders in the new language and
- * direction. The only client-side part is reading the current path so the
- * visitor lands back where they were.
+ * direction. With JavaScript it does the same without a reload: the new
+ * language's fonts are loaded first, then the page is refreshed in place, so
+ * the scroll position is kept and the first view is already in the right face
+ * (`locale-switch.ts`). Any failure falls back to the form post.
  *
  * The label is written IN the language it switches to ("عربي" on an English
  * page), which is how a reader of that language recognises it — and it
@@ -29,8 +33,19 @@ export function LocaleToggle({
   onBand?: boolean;
 }) {
   const pathname = usePathname() ?? "/";
+  const router = useRouter();
   const target: Locale = locale === "ar" ? "en" : "ar";
   const copy = SITE_COPY[locale];
+  const switching = useRef(false);
+  const warmed = useRef(false);
+
+  // Ask for the other language's fonts as soon as the visitor shows interest,
+  // so by the click they are usually already here.
+  const warm = () => {
+    if (warmed.current) return;
+    warmed.current = true;
+    void warmFonts(target, document.fonts);
+  };
 
   return (
     <form
@@ -41,9 +56,36 @@ export function LocaleToggle({
       // filters and the chosen destination, which a switch of language must
       // not throw away. Without it, the path alone is still a safe fallback.
       onSubmit={(event) => {
+        const form = event.currentTarget;
         const { pathname: path, search, hash } = window.location;
-        event.currentTarget.returnTo.value = `${path}${search}${hash}`;
+        form.returnTo.value = `${path}${search}${hash}`;
+
+        // Take over only when there is something to do it with; otherwise let
+        // the browser post the form.
+        if (typeof fetch === "undefined") return;
+        event.preventDefault();
+        if (switching.current) return;
+        switching.current = true;
+        void switchLocale(target, {
+          fonts: document.fonts,
+          post: async (next) => {
+            const response = await fetch("/api/v1/preferences/locale", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ locale: next }),
+            });
+            return response.ok;
+          },
+          refresh: () => router.refresh(),
+          submitForm: () => form.submit(),
+          wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+        }).finally(() => {
+          switching.current = false;
+        });
       }}
+      onPointerEnter={warm}
+      onFocus={warm}
+      onTouchStart={warm}
     >
       <input type="hidden" name="locale" value={target} />
       <input type="hidden" name="returnTo" value={pathname} />
@@ -61,7 +103,7 @@ export function LocaleToggle({
           (onBand
             ? "border-band-line text-band-ink hover:bg-band-line"
             : "border-line-strong text-ink hover:bg-surface-sunken") +
-          " rounded-control ease-standard inline-flex min-h-11 items-center border px-3 text-sm font-medium transition-colors duration-120"
+          " rounded-control inline-flex min-h-11 items-center border px-3 text-sm font-medium"
         }
       >
         {copy.switchLanguage}

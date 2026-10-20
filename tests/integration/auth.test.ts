@@ -210,6 +210,37 @@ describe("sign-in", () => {
     expect(rateLimited).toBe(true);
   });
 
+  it("keys the limit on email and address, so a stranger cannot lock the owner out", async () => {
+    const email = emailFor("lockout");
+    await register(email);
+    const attacker = "203.0.113.50";
+    const owner = "198.51.100.7";
+
+    // The attacker uses up their own allowance...
+    let attackerBlocked = false;
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      try {
+        await auth.signIn(
+          { email, password: "wrong password here" },
+          { clientIp: attacker },
+        );
+      } catch (error) {
+        if ((error as AppError).code === "rate_limited") {
+          attackerBlocked = true;
+          break;
+        }
+      }
+    }
+    expect(attackerBlocked).toBe(true);
+
+    // ...and the owner, from their own address, still gets in.
+    const session = await auth.signIn(
+      { email, password: "a long enough password" },
+      { clientIp: owner },
+    );
+    expect(session.userId).toBeTruthy();
+  });
+
   it("refuses a suspended account", async () => {
     const email = emailFor("suspended");
     const session = await register(email);
@@ -222,6 +253,42 @@ describe("sign-in", () => {
     await expect(
       auth.signIn({ email, password: "a long enough password" }),
     ).rejects.toThrow(/incorrect/i);
+  });
+});
+
+describe("registration bot trap", () => {
+  it("refuses a request that filled the hidden field, and creates nothing", async () => {
+    const email = emailFor("honeypot");
+    await expect(
+      auth.register({
+        email,
+        password: "a long enough password",
+        role: "student",
+        firstName: "Test",
+        lastName: "Bot",
+        bkTrap: "https://spam.example",
+      }),
+    ).rejects.toMatchObject({ code: "validation_failed" });
+
+    const rows = await db()
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(sql`lower(${users.email})`, email));
+    expect(rows).toHaveLength(0);
+  });
+
+  it("accepts the same request with the field empty or absent", async () => {
+    await register(emailFor("honeypot-ok"));
+    const session = await auth.register({
+      email: emailFor("honeypot-empty"),
+      password: "a long enough password",
+      role: "student",
+      firstName: "Test",
+      lastName: "Person",
+      bkTrap: "",
+    });
+    created.push(session.userId);
+    expect(session.token).toBeTruthy();
   });
 });
 

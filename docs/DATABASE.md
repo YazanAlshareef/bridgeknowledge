@@ -197,6 +197,37 @@ flag marks intent; the rule is evaluated server-side.
 enforces **one promotion per application at the database level**, so a race
 between two concurrent requests cannot stack discounts.
 
+### AI agents (D-0036)
+
+`ai_agents` (registry; stored implementation status, control state, permitted
+tools, integrations), `ai_agent_executions` (one row per attempt; retries link
+by `retry_of_execution_id`, unique), `ai_agent_events` (append-only log, identity
+`seq`; trigger blocks UPDATE/DELETE/TRUNCATE), `ai_agent_approvals` (one open
+approval per execution and action; `consumed` iff `consumed_at`). Invariants are
+CHECK constraints, not only TypeScript. Runtime status is not a column.
+Migration `0009_ai_agent_control_room.sql` ends with the two hand-written
+trigger blocks; regenerate nothing over them.
+
+### Knowledge base and support (D-0038)
+
+`knowledge_articles` (CHECK: verified needs person, time and source; trigger: origin
+immutable), `knowledge_article_versions` (trigger: no update), `support_cases`
+(CHECK: resolved/closed iff `resolved_at`; reference `SUP-XXXXXXXX`). Migration
+`0011_knowledge_base_and_support_cases.sql` ends with the hand-written triggers.
+Migration `0015_admissions_hardening.sql` adds two CHECKs (`sent_has_approval`,
+`subject_one_line`) and replaces the freeze trigger so the text cannot change while an
+approval stands or after the enquiry was sent.
+Migration `0014_admissions.sql` adds `admissions_enquiries` (CHECKs: approved needs a time,
+unapproved has none, sent needs a time and a note, a response needs words; unique index:
+one open enquiry per application; trigger: the text of an approved enquiry is frozen) and
+`admissions_events` (trigger: no update except clearing a deleted staff member).
+Migration `0013_complaints.sql` adds `complaints` (CHECKs: resolved needs a reply,
+resolved/closed iff `resolved_at`, reference `CMP-XXXXXXXX`) and `complaint_events`
+(trigger: no update; delete left possible so account removal cascades).
+Migration `0012_ai_approvals_forward_only.sql` (hand-written) makes an approval move
+only forward (pending to decided, approved to spent or cancelled) and freezes its
+execution, action and expiry once decided.
+
 ## Roles and permissions
 
 Authorisation currently lives in the application layer
@@ -216,8 +247,41 @@ Authorisation currently lives in the application layer
 
 Currently the database enforces _integrity_ (constraints, foreign keys,
 uniqueness) and the application enforces _access_. RLS as a defence-in-depth
-second layer is planned but not written. Do not describe this system as having
-RLS.
+second layer is deferred on purpose (D-0041). Do not describe this system as
+having RLS.
+
+### The runtime database role
+
+The website connects as a role that can read and write rows and nothing else
+(D-0041). It cannot create, alter, drop or truncate a table, create a
+database, or create a role.
+
+Set it up once per environment, as the database owner, after the first
+migration:
+
+Open `scripts/sql/app-role.sql`, change the password on the line marked EDIT,
+paste the whole file into the database's SQL editor (Neon: SQL Editor) while
+signed in as the owner, and run it. It is safe to run twice, and it refuses to run
+until the password has been changed. (The steps are also given in the chat that
+asked for this; this file is the reference.)
+
+Then, in the host's environment variables:
+
+| Variable                | Value                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| `DATABASE_URL`          | the restricted role (pooled, if the host gives a pooled URL)                 |
+| `DATABASE_URL_UNPOOLED` | the owner's direct URL, used only by the build step that migrates (`env.ts`) |
+
+`src/lib/env.ts` already sends migrations to `DATABASE_URL_UNPOOLED` when it is
+set, so no code changes. Run the script as the same role that runs migrations:
+its `ALTER DEFAULT PRIVILEGES` covers tables that role creates later, so a new
+migration needs no new grant. Re-running it with a new password rotates the
+password.
+
+Verified against this repository's integration suite: run as the restricted
+role, every file passes except the one that creates a scratch database
+(`prepare-database.test.ts`), which is the owner's job and is refused as it
+should be.
 
 ## Migration strategy
 

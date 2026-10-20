@@ -4,10 +4,17 @@ import type { NextConfig } from "next";
  * Baseline response headers.
  *
  * Content-Security-Policy is deliberately NOT set here: Next.js needs a
- * per-request nonce for inline scripts, so a correct CSP belongs in middleware.
- * It is tracked in docs/TASKS.md rather than added as a broken directive.
+ * per-request nonce for inline scripts, so it is set per request in
+ * `src/proxy.ts`.
  */
 const securityHeaders = [
+  // Browsers that have loaded the site once refuse plain HTTP for two years.
+  // Ignored over http://localhost. No `preload`: that is a one-way listing the
+  // owner should choose once the domain is final.
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains",
+  },
   // Stop the browser MIME-sniffing a response into something executable.
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Never leak a full URL (which may carry identifiers) to a third-party site.

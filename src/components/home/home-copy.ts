@@ -76,7 +76,7 @@ export const HOME_COPY = {
   en: {
     eyebrow: "Bridge Knowledge",
     title: "Study English abroad, without guessing your way through it.",
-    lead: "Compare English language schools, apply in a few steps, and follow every stage afterwards — from your offer to your first day of class.",
+    lead: "Compare English language schools, apply in a few steps, and follow every stage afterwards, from your offer to your first day of class.",
     searchLegend: "Where do you want to study English?",
     searchLabel: "Search by school name",
     searchPlaceholder: "Part of a school's name",

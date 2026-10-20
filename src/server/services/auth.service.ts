@@ -28,6 +28,7 @@ import {
   users,
 } from "@/server/db/schema";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
+import { LEGAL_VERSION } from "@/server/domain/legal";
 import type { PublicationStatus, UserRole } from "@/server/domain/enums";
 import {
   conflict,
@@ -42,6 +43,7 @@ import {
   consumeAttempt,
   SIGN_IN_LIMIT,
 } from "@/server/security/rate-limit";
+import { logSecurityEvent } from "@/server/security/security-log";
 
 /**
  * Registration and sign-in.
@@ -83,6 +85,19 @@ const registerSchema = z
      * on a school by accident.
      */
     schoolId: z.uuid().optional(),
+    /**
+     * A honeypot. The form carries a field a person never sees and so never
+     * fills; a script that fills every field does. Any value at all means the
+     * request did not come from a person at the form, and it is refused.
+     */
+    bkTrap: z.string().max(500).optional(),
+    /**
+     * The person agreed to the terms and privacy notice. The web form
+     * requires it; the field is optional here so the API stays usable by a
+     * client that has its own consent screen (the native apps, later). When
+     * sent it must be `true`, and the time and version are recorded.
+     */
+    acceptTerms: z.literal(true).optional(),
   })
   .strict()
   .refine((p) => p.role !== "school" || p.schoolId !== undefined, {
@@ -118,11 +133,26 @@ export interface SignedInSession {
 }
 
 /**
- * Sign-in failures are limited per email address, in Postgres
- * (`src/server/security/rate-limit.ts`), so the limit holds across every
- * instance and survives a deploy. The key is the lowercased email.
+ * Sign-in attempts are limited in Postgres (`src/server/security/rate-limit.ts`),
+ * so the limit holds across every instance and survives a deploy. The bucket is
+ * the lowercased email plus the client address, so a stranger cannot lock an
+ * owner out of their own account; with no usable address (a local run) it is the
+ * email alone.
+ *
+ * There is deliberately NO limit per email across all addresses. Any such limit
+ * is a lock-out tool: a stranger who knows an email and a few addresses can keep
+ * its owner out for good (found in review). A guesser who rotates addresses is
+ * slowed by the cost of every scrypt check instead; the step beyond that is a
+ * notice to the owner, which needs email (`docs/TASKS.md`).
  */
-const signInKey = (email: string) => `signin:${email}`;
+const signInKey = (email: string, clientIp: string | null | undefined) =>
+  clientIp ? `signin:${email}|${clientIp}` : `signin:${email}`;
+
+export interface SignInContext {
+  userAgent?: string;
+  /** From `clientIp(request)`; null or absent when unknown. */
+  clientIp?: string | null;
+}
 
 /** Test-only: forget every sign-in attempt. */
 export async function resetSignInThrottle(): Promise<void> {
@@ -140,6 +170,17 @@ export class AuthService {
   async register(params: unknown): Promise<SignedInSession> {
     const parsed = this.parse(registerSchema, params);
     const email = parsed.email.toLowerCase();
+
+    if (parsed.bkTrap && parsed.bkTrap.trim() !== "") {
+      logSecurityEvent("registration_bot_rejected");
+      // Vague about the cause (it should not say which field gave it away) but
+      // actionable: a person whose browser filled the field for them needs to
+      // know a reload will fix it. `reason` lets the form say it in the page's
+      // language.
+      throw validationFailed("Reload the page and try again.", {
+        reason: "bot_check",
+      });
+    }
 
     const existing = await db()
       .select({ id: users.id })
@@ -168,6 +209,9 @@ export class AuthService {
           // `pending_verification` the day mail is wired up.
           status: "active",
           preferredLocale: parsed.preferredLocale,
+          ...(parsed.acceptTerms
+            ? { termsAcceptedAt: new Date(), termsVersion: LEGAL_VERSION }
+            : {}),
         })
         .returning({ id: users.id, role: users.role });
 
@@ -187,11 +231,20 @@ export class AuthService {
   }
 
   /** Verify a password and start a session. */
-  async signIn(params: unknown, userAgent?: string): Promise<SignedInSession> {
+  async signIn(
+    params: unknown,
+    context: SignInContext = {},
+  ): Promise<SignedInSession> {
     const parsed = this.parse(loginSchema, params);
     const email = parsed.email.toLowerCase();
+    const { userAgent, clientIp } = context;
 
-    await consumeAttempt(signInKey(email), SIGN_IN_LIMIT);
+    try {
+      await consumeAttempt(signInKey(email, clientIp), SIGN_IN_LIMIT);
+    } catch (caught) {
+      logSecurityEvent("sign_in_rate_limited", { clientIp });
+      throw caught;
+    }
 
     const rows = await db()
       .select({
@@ -230,12 +283,14 @@ export class AuthService {
       account.deletedAt !== null ||
       account.status === "suspended"
     ) {
+      // Nothing about which of the checks failed is logged either.
+      logSecurityEvent("sign_in_failed", { clientIp });
       // One message for every failure. Which of them it was is not the
       // caller's business, and saying would enumerate accounts.
       throw unauthenticated("Email or password is incorrect.");
     }
 
-    await clearAttempts(signInKey(email));
+    await clearAttempts(signInKey(email, clientIp));
 
     // The one moment the plaintext is available to upgrade an old hash.
     if (needsRehash(account.passwordHash)) {
@@ -345,6 +400,7 @@ export class AuthService {
 
   /** Revoke every session for a user — "sign out everywhere". */
   async signOutEverywhere(userId: string): Promise<void> {
+    logSecurityEvent("sign_out_everywhere", { userId });
     await db()
       .update(sessions)
       .set({ revokedAt: new Date() })
