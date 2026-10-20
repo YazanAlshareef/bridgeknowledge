@@ -240,40 +240,27 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ["src/components/advisor/advisor-copy.ts", "أي نوع دورة تبي؟"],
   [
     "src/components/advisor/advisor-copy.ts",
-    "اختياري. مواعيد البداية مو في الكتالوج، فما نقدر نطابقها.",
+    "اختياري. مواعيد البدء مو في الكتالوج، فما نقدر نطابقها.",
   ],
   [
     "src/components/advisor/advisor-copy.ts",
     "اختياري. نقرأه بس عشان نعرف إذا تحتاج شخص يساعدك. ما ينحفظ.",
   ],
-  ["src/components/advisor/advisor-copy.ts", "اكتب رقم صحيح واختر العملة."],
-  [
-    "src/components/advisor/advisor-copy.ts",
-    "المستشار مطفي حاليًا. تقدر تبحث في كل المعاهد.",
-  ],
-  ["src/components/advisor/advisor-copy.ts", "المستشار مو متاح للحين."],
-  [
-    "src/components/advisor/advisor-copy.ts",
-    "المستشار موقّف مؤقتًا. تقدر تبحث في كل المعاهد.",
-  ],
-  ["src/components/advisor/advisor-copy.ts", "بدون {} برضو ما فيه معهد."],
-  ["src/components/advisor/advisor-copy.ts", "بدون {}: {} معاهد."],
+  ["src/components/advisor/advisor-copy.ts", "المساعد الذكي مو متاح للحين."],
   [
     "src/components/advisor/advisor-copy.ts",
     "بعض الإجابات مو صحيحة. راجعها وجرّب مرة ثانية.",
   ],
-  ["src/components/advisor/advisor-copy.ts", "جاري البحث…"],
   [
     "src/components/advisor/advisor-copy.ts",
-    "جاوب على اللي تقدر عليه. المستشار يشوف بس المعاهد والدورات المنشورة في Bridge Knowledge ويوضح ليش كل واحد يناسبك. ما يقدّم عنك ولا يحجز ولا يوعدك بمقعد.",
+    "جاوب على اللي تقدر عليه. المساعد الذكي يشوف بس المعاهد والدورات المنشورة في بريدج نولدج ويوضح ليش كل واحد يناسبك. ما يقدّم عنك ولا يحجز ولا يوعدك بمقعد.",
   ],
   [
     "src/components/advisor/advisor-copy.ts",
-    "جزء مما كتبته يحتاج شخص مو المستشار: التأشيرات والدفع والاسترداد والشكاوى والضمانات وحالة الطلب. تواصل معنا عشان يساعدك شخص.",
+    "جزء مما كتبته يحتاج شخص مو المساعد الذكي: التأشيرات والدفع والاسترداد والشكاوى والضمانات وحالة الطلب. تواصل معنا عشان يساعدك شخص.",
   ],
   ["src/components/advisor/advisor-copy.ts", "دوّر على معهد مع المستشار"],
   ["src/components/advisor/advisor-copy.ts", "صياغة تجريبية، مو نموذج حقيقي."],
-  ["src/components/advisor/advisor-copy.ts", "عنده دورات تغطي {} أسبوع"],
   ["src/components/advisor/advisor-copy.ts", "في أي بلد تبي تدرس؟"],
   ["src/components/advisor/advisor-copy.ts", "قل لنا على الأقل وين تبي تدرس."],
   [
@@ -284,7 +271,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/advisor/advisor-copy.ts",
     "كم أعلى مبلغ تبي تدفعه، وبأي عملة؟",
   ],
-  ["src/components/advisor/advisor-copy.ts", "للحين مو متأكد"],
   ["src/components/advisor/advisor-copy.ts", "ليش ممكن يناسبك"],
   [
     "src/components/advisor/advisor-copy.ts",
@@ -294,12 +280,12 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ["src/components/advisor/advisor-copy.ts", "مستواك في الإنجليزي الحين"],
   [
     "src/components/advisor/advisor-copy.ts",
-    "مواعيد البداية والمقاعد المتبقية مو في الكتالوج. اسأل المعهد قبل ما تقرر.",
+    "مواعيد البدء والمقاعد المتبقية مو في الكتالوج. اسأل المعهد قبل ما تقرر.",
   ],
   ["src/components/advisor/advisor-copy.ts", "نحتاج شوي معلومات عشان نبدأ"],
   [
     "src/components/advisor/advisor-copy.ts",
-    "هذي معاهد معروضة في Bridge Knowledge. العرض مو توصية من جهة رسمية، وما نتحقق مما تذكره المعاهد عن نفسها.",
+    "هذي معاهد معروضة في بريدج نولدج. العرض مو توصية من جهة رسمية، وما نتحقق مما تذكره المعاهد عن نفسها.",
   ],
   ["src/components/advisor/advisor-copy.ts", "وش مستواك في الإنجليزي الحين؟"],
   ["src/components/advisor/advisor-copy.ts", "وش يغطي السعر"],
@@ -593,22 +579,17 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/privacy/privacy-copy.ts",
     "راح نراجع طلبك ونحذف بياناتك الشخصية أو نجعلها مجهولة. وقد يلزم أن تبقى بعض السجلات، مثل طلب وصل المعهد فعلًا، وسنوضح لك ما بقي ولماذا. ويبقى حسابك شغالًا إلى أن نرد عليك. وبعد تنفيذ الحذف ما نقدر نرجّع بياناتك.",
   ],
+  ["src/components/support/support-copy.ts", "إجابات الدعم مو متاحة للحين."],
+  ["src/components/support/support-copy.ts", "اكتب شوي أكثر عشان نقدر نساعدك."],
   [
     "src/components/support/support-copy.ts",
-    "Bridge Knowledge مو جهة حكومية، وما نقدر نعتمد تأشيرات ولا نضمن مقعد.",
+    "بريدج نولدج مو جهة حكومية، وما نقدر نعتمد تأشيرات ولا نضمن مقعدًا.",
   ],
-  ["src/components/support/support-copy.ts", "أنشئ حساب"],
-  ["src/components/support/support-copy.ts", "إجابات الدعم مطفية حاليًا."],
-  ["src/components/support/support-copy.ts", "إجابات الدعم مو متاحة للحين."],
-  ["src/components/support/support-copy.ts", "إجابات الدعم موقّفة مؤقتًا."],
-  ["src/components/support/support-copy.ts", "اكتب شوي أكثر عشان نقدر نساعدك."],
   ["src/components/support/support-copy.ts", "تبي تقدّم شكوى بدلًا من ذلك؟"],
   [
     "src/components/support/support-copy.ts",
     "تم الإرسال. رقمك المرجعي {}. بيطّلع عليه شخص.",
   ],
-  ["src/components/support/support-copy.ts", "جاري الإرسال…"],
-  ["src/components/support/support-copy.ts", "جاري البحث…"],
   [
     "src/components/support/support-copy.ts",
     "ما قدرنا نرسله. ما انحفظ شي. جرّب مرة ثانية.",
@@ -624,10 +605,5 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "ما قدرنا نفتح هالصفحة، والمشكلة من جهتنا مو منك. جرّب مرة ثانية بعد شوي.",
   ],
   ["src/components/ui/site-copy.ts", "ما لقينا هالصفحة"],
-  [
-    "src/server/services/sales-advisor.service.ts",
-    "{} معاهد في الكتالوج تناسب اللي قلته لنا.",
-  ],
-  ["src/server/services/sales-advisor.service.ts", "عنده دورات تغطي {} أسبوع"],
   ["src/server/services/sales-advisor.service.ts", "ليش ممكن يناسبك"],
 ];
