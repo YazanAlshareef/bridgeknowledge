@@ -495,18 +495,20 @@ for (const view of VIEWS) {
       if ((await piece.count()) === 0) continue;
       const wanted = norm(await piece.innerText());
       expect(wanted.length, label).toBeGreaterThan(0);
-      expect(await cursorOf(piece), `${label} cursor`).toBe("text");
-      expect(
-        await piece.evaluate((el) => getComputedStyle(el).userSelect),
-        `${label} user-select`,
-      ).toBe("text");
+      expect.soft(await cursorOf(piece), `${label} cursor`).toBe("text");
+      expect
+        .soft(
+          await piece.evaluate((el) => getComputedStyle(el).userSelect),
+          `${label} user-select`,
+        )
+        .toBe("text");
       const got = await selectBlock(page, piece);
-      expect(got, `${label} was selected`).toContain(wanted.slice(0, 12));
+      expect.soft(got, `${label} was selected`).toContain(wanted.slice(0, 12));
       // Selecting is not following the link.
       await page.waitForTimeout(300);
-      expect(new URL(page.url()).pathname, `${label} stayed on /schools`).toBe(
-        "/schools",
-      );
+      expect
+        .soft(new URL(page.url()).pathname, `${label} stayed on /schools`)
+        .toBe("/schools");
     }
 
     // The name is the link; the cards are keyboard-reachable with the same ring.
@@ -650,46 +652,46 @@ test.describe("application cards", () => {
 
       // The reference.
       const ref = card.getByText(reference, { exact: true });
-      expect(await cursorOf(ref)).toBe("text");
-      expect(await selectBlock(page, ref)).toBe(reference);
+      expect.soft(await cursorOf(ref)).toBe("text");
+      expect.soft(await selectBlock(page, ref)).toBe(reference);
       await page.waitForTimeout(300);
-      expect(new URL(page.url()).pathname).toBe(here);
+      expect.soft(new URL(page.url()).pathname).toBe(here);
 
       // The quoted total.
       // The figure itself: the line is full width and its gap opens the card.
       const total = card.locator("p.tabular-nums > span").last();
       const wanted = norm(await total.innerText());
-      expect(await selectBlock(page, total)).toContain(wanted.slice(-6));
+      expect.soft(await selectBlock(page, total)).toContain(wanted.slice(-6));
       await page.waitForTimeout(300);
-      expect(new URL(page.url()).pathname).toBe(here);
+      expect.soft(new URL(page.url()).pathname).toBe(here);
 
       // The link is the title, still named by the whole card.
       const link = card.locator('a[href^="/applications/"]');
-      await expect(link).toHaveCount(1);
-      await expect(
-        page.getByRole("link", { name: new RegExp(reference) }),
-      ).toHaveCount(1);
+      await expect.soft(link).toHaveCount(1);
+      await expect
+        .soft(page.getByRole("link", { name: new RegExp(reference) }))
+        .toHaveCount(1);
       await tabTo(page, link);
-      expect(
-        await link.evaluate((el) => getComputedStyle(el).outlineStyle),
-      ).toBe("solid");
+      expect
+        .soft(await link.evaluate((el) => getComputedStyle(el).outlineStyle))
+        .toBe("solid");
 
       // Copy.
       const button = card.getByRole("button", {
         name: copy.copyReference(reference),
       });
-      expect(await cursorOf(button)).toBe("pointer");
+      expect.soft(await cursorOf(button)).toBe("pointer");
       await button.click();
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-        reference,
-      );
-      await expect(page.locator("[data-toast-region]")).toContainText(
-        copy.referenceCopied,
-      );
-      await expect(page.locator("[data-toast-announcer]")).toContainText(
-        copy.referenceCopied,
-      );
-      expect(new URL(page.url()).pathname).toBe(here);
+      expect
+        .soft(await page.evaluate(() => navigator.clipboard.readText()))
+        .toBe(reference);
+      await expect
+        .soft(page.locator("[data-toast-region]"))
+        .toContainText(copy.referenceCopied);
+      await expect
+        .soft(page.locator("[data-toast-announcer]"))
+        .toContainText(copy.referenceCopied);
+      expect.soft(new URL(page.url()).pathname).toBe(here);
 
       const results = await new AxeBuilder({ page })
         .withTags(AXE_TAGS)

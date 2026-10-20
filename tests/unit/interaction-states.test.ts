@@ -164,9 +164,13 @@ describe("selection, caret, autofill and tap highlight", () => {
     expect(surface![2]).toMatch(/--bk-sel:\s*var\(--bk-selection\)/);
   });
 
-  it("colours the caret with the accent", () => {
-    const [selector] = ruleSetting(CSS, /caret-color:\s*var\(--bk-accent\)/);
-    expect(selector).toMatch(/input|textarea/);
+  it("colours the caret with the accent, on every input and textarea", () => {
+    // The rule for plain fields, not the autofill rules that also name the caret.
+    const plain = rulesSetting(CSS, /caret-color:\s*var\(--bk-accent\)/).find(
+      ([selector]) => !selector.includes("autofill"),
+    );
+    expect(plain, "no plain input/textarea caret rule").toBeDefined();
+    expect(plain![0].replace(/\s+/g, " ")).toBe("input, textarea");
   });
 
   it("keeps an autofilled field on tokens", () => {

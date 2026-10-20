@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { busyControl } from "@/components/ui/busy-guard";
@@ -33,5 +36,21 @@ describe("busyControl", () => {
 
   it("does not take over a busy select: choosing an option is not a click on a button", () => {
     expect(busyControl(target('select[aria-busy="true"]'))).toBeNull();
+  });
+});
+
+describe("BusyGuard", () => {
+  it("is mounted in the root layout, once, inside the toast provider", () => {
+    const layout = readFileSync(
+      join(process.cwd(), "src/app/layout.tsx"),
+      "utf-8",
+    );
+    expect(layout).toContain(
+      'import { BusyGuard } from "@/components/ui/busy-guard"',
+    );
+    expect(layout.match(/<BusyGuard \/>/g)).toHaveLength(1);
+    expect(layout.indexOf("<ToastProvider")).toBeLessThan(
+      layout.indexOf("<BusyGuard />"),
+    );
   });
 });
