@@ -47,7 +47,11 @@ selectable`) are raised; `CopyReferenceButton` (new client island, `IconButton` 
   `ui-primitives-render` (a loading Button is no longer `pointer-events-none`),
   `motion-render` (the press class), `discovery-render` (two `not.toContain("disabled")`
   now look for the attribute, because a field's class list holds `disabled:` styles),
-  `application-render` ("is one link carrying..." rewritten for the title link).
+  `application-render` ("is one link carrying..." rewritten for the title link), and two
+  e2e tests that read the card's text through the link (`school-dashboard.spec.ts`,
+  `workspace.spec.ts`: "the school's queue"): the link is now the title, so they read the
+  text from the list item around it and assert the link's accessible name still carries the
+  unread count and the status (found by the first full e2e run, 2 failures).
 - **Found while testing.** Signing in resets the language cookie to the account's, so an
   e2e that sets `bk_locale` before sign-in sees English: set it after (the a11y sweep
   already does). The build compiles `:-webkit-autofill` to the standard `:autofill` and
