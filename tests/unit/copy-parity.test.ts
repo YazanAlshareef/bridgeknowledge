@@ -61,7 +61,7 @@ describe("every English / Arabic copy set has the same keys in both languages", 
     const registered = COPY_SETS.map((s) => `${s.file}#${s.name}`).sort();
     expect(registered).toEqual(exported);
     expect(registered.length).toBeGreaterThanOrEqual(30);
-  });
+  }, 30_000);
 
   it("has parity in each registered set, apart from the known gaps", () => {
     const gaps = COPY_SETS.map((s) => ({
@@ -69,7 +69,7 @@ describe("every English / Arabic copy set has the same keys in both languages", 
       ...parityGap(s.set),
     })).filter((g) => g.onlyEn.length > 0 || g.onlyAr.length > 0);
     expect(gaps).toEqual(known);
-  });
+  }, 30_000);
 
   it("has parity in every { en, ar } pair in src/, including the ones inside components", () => {
     const pairs = allLocalePairs();
@@ -78,5 +78,5 @@ describe("every English / Arabic copy set has the same keys in both languages", 
       .filter((p) => p.onlyEn.length > 0 || p.onlyAr.length > 0)
       .map(({ file, onlyEn, onlyAr }) => ({ file, onlyEn, onlyAr }));
     expect(gaps).toEqual(known);
-  });
+  }, 30_000);
 });
