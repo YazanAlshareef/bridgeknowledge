@@ -66,6 +66,32 @@ good Arabic from bad: a string with no banned word can still be wrong. `masiratn
 and `lsi.edu` could not be reached when this was written; nothing here comes from them, and
 `AGENTS.md` section 10 forbids copying their text or design.
 
+**Update, Wave 3 step 4 (2026-10-20). Status unchanged: proposed, pending a native Saudi
+reader.** An independent reviewer (not a native reader either) compared every Arabic string with
+the English and checked the guide. Consequences, all recorded in the guide, the glossary and the
+checks:
+
+- The matcher is split. **ERROR** words (region-only words, spoken passives and futures, spelling
+  slips, English leftovers, hand-written counts, gendered participles, reserved-term collisions) are
+  enforced against a shrink-only list. **REVIEW** words (اللي، عشان، تقدر، ممكن، لازم، بس، شي،
+  مرة ثانية، ما فيه and the colloquial verbs) are Gulf-wide, not errors, are counted and reported, and
+  are neither enforced nor rewritten: the native reader may keep or relax them. Moving a word between
+  the lists is a one-line change in `tests/unit/data/arabic-style.ts`.
+- The guide is corrected (إيه is Najdi/Gulf "yes"; ياخذ is a hamza item; "ما" + a past verb is valid;
+  the missed spoken shapes; «لكل أسبوع» is correct; the brand's gender; the complete raw-count list)
+  and its section 16 lists what the owner and the lawyer still decide. The masculine default "you",
+  the future marker, «رمز التفعيل» against «رمز الإعداد», and «إشعار» against «سياسة» الخصوصية are
+  open questions, not decisions.
+- The unambiguous class-1 fixes were applied to 239 strings (proposed Arabic, none approved): the
+  wrong decimal-places output, counts through `arabicCount()`, the Latin brand, spelling, the glossary
+  collisions (claim, offer, enrolled, applicant, path against flight, person against AI agent, staff
+  approval against accreditation, the second set of stage names), gendered phrasing, and the
+  region-only words in the strings touched. The ERROR list went from 487 to 177 pairs. Legal,
+  privacy, visa, payment and complaint texts changed by four spelling edits only, listed with before
+  and after in `docs/ARABIC_LAWYER_REVIEW.md`, which also lists where the Arabic and the English say
+  different things, for the lawyer to decide. Page `<title>` and metadata strings are Wave 2's and
+  are listed there.
+
 ---
 
 ## D-0054 — Production never loads the demo schools

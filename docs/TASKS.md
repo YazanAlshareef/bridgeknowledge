@@ -102,6 +102,22 @@ Only a person can do these, and several block launch.
       of that, the string-level changes below are **proposed, not yet applied**,
       and the known-violation lists in `tests/unit/data/` stay as they are.
 
+- [ ] **Lawyer decisions on Arabic against English** (`docs/ARABIC_LAWYER_REVIEW.md`).
+      An independent reviewer found places where the Arabic legal and compliance text
+      says something the English does not, and **none was changed**: the terms say
+      prices are «تقريبية» (the English says "indicative"); the privacy notice says
+      «مشفّرة» (encrypted) where the English says "salted one-way hash"; the terms say
+      continued use «تعني قبولك» (means your acceptance) where the English says "the new
+      terms apply"; the visa copy says «تم التحقق في» (verified) where the English says
+      "Checked on" (the support copy says «تمت المراجعة»); the FAQ asks «هل الاعتمادات
+      موثّقة؟»; the support compliance line says «نعتمد تأشيرات». Also the English side:
+      the sales-advisor agent definition still says it "recommends", against the advisor
+      page. Four spelling-only edits in legal and support texts are listed there with
+      before and after, to accept or revert.
+- [ ] **Wave 2: Arabic page titles and metadata** (listed in the same file, section 4):
+      the `%s · Bridge Knowledge` title template, and the Arabic `metaTitle` and
+      `metaDescription` strings that still carry region words.
+
 - [ ] **Open the site to search engines only at launch.** Until then the site
       is private: `robots.txt` disallows everything and every response carries
       `X-Robots-Tag: noindex, nofollow`. At launch, once the owner and a
@@ -1077,6 +1093,29 @@ lived only in the wave reports, so they are copied here.
   17. **Legal, privacy, terms, cookies, visa, payment and complaint strings**
       (Table C): the lawyer reads them first; meaning must not change.
       Includes «عندنا», «تقدر», «مؤقتاً» and «شغالًا» in the legal text.
+- **Wave 3 step 4 (2026-10-20): strings changed, all proposed Arabic, not approved.**
+  239 strings in 35 files, from the independent review's unambiguous class-1 rows.
+  By kind (a string can be in two): glossary term, meaning or grammar 126; region-only word 74;
+  spelling, hamza or tanween 38; raw count 16 (now through `arabicCount()`); gendered 8;
+  English leftover 5. Native reader: read these first, by area.
+  1. Counts: ages («سنوات»), the decimal-places message («بحد أقصى خانتين عشريتين»), the
+     advisor's school and week counts, the agents page, accommodation counts, the runtime
+     screen, the complaints age in days.
+  2. Terms: «طلبات إدارة صفحات المعاهد», «عرض قبول مشروط» (given by the school), «ملتحق»,
+     «مقدّم الطلب», «مسار الطلب» and «الرحلة الجوية», «المستشار التعليمي», «المساعد الذكي»,
+     «موافقة» for a staff approval, «مشرف», «رمز التفعيل», «عرض القبول» as the stage name, and
+     one set of stage names in `student-care.ts`.
+  3. Gender: the role picker («حساب طالب», «حساب ولي أمر», «حساب مستشار تعليمي أو وكالة»,
+     «حساب معهد»), «تم تسجيل دخولك بحساب ...», «ابدأ الآن», «هل تريد سحب الطلب؟», «السفر من»,
+     «لم أحدد بعد», «أحد الوالدين أو ولي الأمر».
+  4. The sales-advisor agent: «يسأل الطلاب عن أهدافهم ويعرض عليهم معاهد ودورات من الكتالوج»
+     (it no longer says it recommends), and «وكيل إرشادات التأشيرة».
+  5. Region-only words replaced in the strings above, and «ولسه» and the other four named
+     words left alone in legal and privacy text (lawyer).
+  6. Spelling: «مؤقتًا», «جارٍ», «كافٍ», «ملغى», «لا شيء», «يأخذ», «أنشئ حسابًا»; «مرحبًا».
+     Still waiting, not changed: 177 strings with a Najdi or Gulf region word
+     (`tests/unit/data/arabic-known-violations.ts`), and 303 occurrences of a Gulf-white REVIEW
+     word (`docs/ARABIC_INVENTORY.md`, Table D), which the native reader may keep.
 - **Seed data, never reviewed:** the Arabic names of the seed's countries and
   cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
   common spelling may be "سليما"). These are development data and will be
