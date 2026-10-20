@@ -213,15 +213,13 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/agents/AgentLinks.tsx",
-    "المستشار أو الوكالة يقدر يطلب يمثّلك. إذا قبلت، يقدر يبدأ طلبات باسمك ويتابع الطلبات اللي بدأها. وتقدر تشيله متى ما تبي، وما يقدر يشوفها بعدها.",
+    "المستشار التعليمي أو الوكالة يمكنه أن يطلب تمثيلك. إذا قبلت، يقدر يبدأ طلبات باسمك ويتابع الطلبات اللي بدأها. وتقدر تشيله متى ما تبي، وما يقدر يشوفها بعدها.",
   ],
-  ["src/components/agents/AgentLinks.tsx", "جاري الإرسال…"],
   [
     "src/components/agents/AgentLinks.tsx",
     "حساب طالب، بيشوف طلبك أول ما يسجّل دخوله، ويظهر هنا أول ما يوافق.",
   ],
   ["src/components/agents/AgentLinks.tsx", "شيل الربط"],
-  ["src/components/agents/AgentLinks.tsx", "ما زبطت، حاول مرة ثانية."],
   ["src/components/agents/AgentLinks.tsx", "ما فيه ربط للحين."],
   ["src/components/agents/AgentLinks.tsx", "يبي يمثّلك"],
   [
@@ -238,8 +236,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/auth/auth-copy.ts",
     "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
   ],
-  ["src/components/auth/SchoolPicker.tsx", "جاري البحث…"],
-  ["src/components/auth/SchoolPicker.tsx", "ما زبط البحث، حاول مرة ثانية."],
   ["src/components/auth/SchoolPicker.tsx", "ما لقينا معهد معروض بهالاسم."],
   [
     "src/components/dashboard/dashboard-copy.ts",
@@ -337,18 +333,12 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/family/FamilyLinks.tsx",
     "اربط حسابك بحساب ولدك أو بنتك كطالب. أول ما يقبلون، تقدر تشوف طلباتهم وتقدّم عنهم.",
   ],
-  ["src/components/family/FamilyLinks.tsx", "جاري الإرسال…"],
   [
     "src/components/family/FamilyLinks.tsx",
     "حساب طالب، بيشوف طلبك أول ما يسجّل دخوله، ويظهر هنا أول ما يوافق.",
   ],
   ["src/components/family/FamilyLinks.tsx", "شيل الربط"],
-  ["src/components/family/FamilyLinks.tsx", "ما زبطت، حاول مرة ثانية."],
   ["src/components/family/FamilyLinks.tsx", "ما فيه ربط للحين."],
-  [
-    "src/components/family/FamilyLinks.tsx",
-    "ولي أمرك يقدر يطلب يربط حسابه بحسابك. إذا قبلت، يقدر يشوف طلباتك ويقدّم عنك. وتقدر تشيل الربط متى ما تبي.",
-  ],
   ["src/components/family/FamilyLinks.tsx", "يبي يربط حسابه بحسابك"],
   [
     "src/components/home/finder-copy.ts",
@@ -473,14 +463,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   [
     "src/components/journey/journey-stage-copy.ts",
     "أكّد وصولك، واكتب ملاحظة لأي شي تبي تتذكره.",
-  ],
-  [
-    "src/components/legal/legal-copy.ts",
-    "حسابات الوكالات موقوفة مؤقتاً، فلا يقدر الوكيل أن يسجّل الدخول ولا يرى أي طلب. والرابط الذي أُنشئ قبل الإيقاف يبقى مسجّلاً ولا يمنح أي وصول.",
-  ],
-  [
-    "src/components/legal/legal-copy.ts",
-    "صفتك في الموقع: طالب، أو والد أو ولي أمر، أو ممثل معهد (حسابات المستشارين والوكالات موقوفة مؤقتاً، والحساب الموجود يحتفظ بما عنده)",
   ],
   [
     "src/components/legal/legal-copy.ts",
