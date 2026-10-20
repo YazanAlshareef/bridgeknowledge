@@ -487,3 +487,139 @@ test("the password never carries over into the code field, nor the code into the
   await expect(page.getByLabel("Password")).toHaveAttribute("type", "password");
   await page.context().close();
 });
+
+/** Register a student and promote them, ready for the enrolment-code screen. */
+async function promotedAccount(page: Page, label: string) {
+  const call = caller(page);
+  const email = `e2e-adminfix-${label}-${stamp()}@example.test`;
+  const registered = await call("POST", "/api/v1/auth/register", {
+    email,
+    password: PASSWORD,
+    role: "student",
+    firstName: "Fix",
+    lastName: "Review",
+    acceptTerms: true,
+  });
+  expect(registered.status).toBe(201);
+  await call("POST", "/api/v1/auth/logout");
+  return { email, code: promote(email) };
+}
+
+const WORDS = {
+  en: {
+    email: "Email",
+    password: "Password",
+    next: "Continue",
+    startAgain: "Start again",
+    setupLink: "Open the setup page",
+    heading: "Enter your enrolment code",
+  },
+  ar: {
+    email: "البريد الإلكتروني",
+    password: "كلمة المرور",
+    next: "تابع",
+    startAgain: "ابدأ من جديد",
+    setupLink: "افتح صفحة الإعداد",
+    heading: "اكتب رمز التسجيل",
+  },
+} as const;
+
+for (const locale of ["en", "ar"] as const) {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`the changed administrator screens, ${locale}, ${scheme}: one narrow column, axe clean at 320, 390 and 1440, no sideways scroll`, async ({
+      browser,
+    }) => {
+      test.setTimeout(120_000);
+      const words = WORDS[locale];
+      const page = await newPage(browser, VIEWPORTS[2]);
+      await page.emulateMedia({ colorScheme: scheme });
+      await setLocale(page, locale);
+      const { email } = await promotedAccount(page, `${locale}-${scheme}`);
+      for (const viewport of VIEWPORTS) {
+        await page.setViewportSize(viewport);
+
+        // The sign-in itself: a column as narrow as the public sign-in's.
+        await page.goto("/admin/login");
+        const field = page.getByLabel(words.email);
+        await expect(field).toBeVisible();
+        const width = (await field.boundingBox())!.width;
+        expect(width, "input width").toBeLessThanOrEqual(36 * 16);
+        await noSidewaysScroll(page);
+        await axeClean(page);
+
+        // The post-setup notice.
+        await page.goto("/admin/login?setup=1");
+        await expect(page.getByRole("status").first()).toBeVisible();
+        await noSidewaysScroll(page);
+        await axeClean(page);
+
+        // The enrolment-code screen: the pointer back to the setup page, and
+        // a Start again that keeps the email and clears the password.
+        await page.goto("/admin/login");
+        await page.getByLabel(words.email).fill(email);
+        await page.getByLabel(words.password).fill(PASSWORD);
+        await page.getByRole("button", { name: words.next }).click();
+        await expect(
+          page.getByRole("heading", { name: words.heading }),
+        ).toBeVisible();
+        const pointer = page.getByRole("link", { name: words.setupLink });
+        await expect(pointer).toHaveAttribute("href", "/admin/bootstrap");
+        await noSidewaysScroll(page);
+        await axeClean(page);
+        await page.getByRole("button", { name: words.startAgain }).click();
+        await expect(page.getByLabel(words.email)).toHaveValue(email);
+        await expect(page.getByLabel(words.password)).toHaveValue("");
+      }
+      await page.context().close();
+    });
+  }
+}
+
+test("arriving after setup puts focus on the notice, so it is read out", async ({
+  browser,
+}) => {
+  const page = await newPage(browser, VIEWPORTS[1]);
+  await page.goto("/admin/login?setup=1");
+  const notice = page.getByRole("status").filter({ hasText: "new code" });
+  await expect(notice).toBeFocused();
+  await page.context().close();
+});
+
+test("a wrong code is selected on error, so typing a recovery code replaces it", async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  const page = await newPage(browser, VIEWPORTS[2]);
+  const call = caller(page);
+  const email = `e2e-adminselect-${stamp()}@example.test`;
+  await call("POST", "/api/v1/auth/register", {
+    email,
+    password: PASSWORD,
+    role: "student",
+    firstName: "Select",
+    lastName: "Text",
+    acceptTerms: true,
+  });
+  await call("POST", "/api/v1/auth/logout");
+  await promoteAndSignInAsAdmin(call, email, PASSWORD);
+  await call("POST", "/api/v1/auth/logout");
+
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Continue" }).click();
+  const code = page.getByLabel("Authenticator code or recovery code");
+  await code.fill("000000");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "not valid" }),
+  ).toBeVisible();
+  await expect(code).toBeFocused();
+  const selected = await code.evaluate((el: HTMLInputElement) => ({
+    start: el.selectionStart,
+    end: el.selectionEnd,
+    length: el.value.length,
+  }));
+  expect(selected).toEqual({ start: 0, end: 6, length: 6 });
+  await page.context().close();
+});

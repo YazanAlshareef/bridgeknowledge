@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import {
@@ -30,6 +31,74 @@ test.skip(
   TOKEN === "",
   "needs a server with ADMIN_BOOTSTRAP_TOKEN set and no administrators",
 );
+
+test("a refusal that belongs to no field puts focus on the alert, and says how long to wait", async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  // Its own (made-up) client address, so the five failures here do not spend
+  // the allowance of the main test below.
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    extraHTTPHeaders: { "x-forwarded-for": "198.51.100.77" },
+  });
+  const page = await context.newPage();
+  await page.goto("/admin/bootstrap");
+  for (let i = 0; i < 6; i++) {
+    await page
+      .getByLabel("Email of your account")
+      .fill(`nobody-${i}@example.test`);
+    await page.getByLabel("Password of that account").fill(PASSWORD);
+    await page.getByLabel("Setup token").fill("x".repeat(40));
+    await page.getByRole("button", { name: "Create administrator" }).click();
+    await expect(page.locator("#admin-bootstrap-error")).toBeVisible();
+  }
+  // (Next's own route announcer is a second role=alert, so go by id.)
+  const alert = page.locator("#admin-bootstrap-error");
+  await expect(alert).toContainText("hour");
+  await expect(alert).toBeFocused();
+  await expect(page.getByLabel("Setup token")).not.toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await context.close();
+});
+
+for (const locale of ["en", "ar"] as const) {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`the setup page, ${locale}, ${scheme}: one narrow column, axe clean at 320, 390 and 1440`, async ({
+      browser,
+    }) => {
+      const page = await newPage(browser, { width: 1440, height: 900 });
+      await page.emulateMedia({ colorScheme: scheme });
+      await page
+        .context()
+        .addCookies([{ name: "bk_locale", value: locale, url: page.url() }]);
+      for (const viewport of [
+        { width: 320, height: 700 },
+        { width: 390, height: 844 },
+        { width: 1440, height: 900 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await page.goto("/admin/bootstrap");
+        const email = page.locator("#admin-bootstrap-email");
+        await expect(email).toBeVisible();
+        expect((await email.boundingBox())!.width).toBeLessThanOrEqual(36 * 16);
+        const overflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+        const results = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+      await page.context().close();
+    });
+  }
+}
 
 test("a registered account becomes the first administrator, then sets up and signs in", async ({
   browser,
@@ -81,6 +150,12 @@ test("a registered account becomes the first administrator, then sets up and sig
   await expect(
     page.getByRole("status").filter({ hasText: "now an administrator" }),
   ).toBeVisible();
+  // The page's own heading moves on with it: the account has been made, so
+  // "Create the first administrator" and "Use this once..." are stale.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Finish setting up the first administrator",
+  );
+  await expect(page.getByText("Use this once")).toHaveCount(0);
 
   const firstKey = (
     await page.getByTestId("admin-enrol-key").innerText()
@@ -112,6 +187,10 @@ test("a registered account becomes the first administrator, then sets up and sig
   await expect(
     page.getByRole("heading", { name: "Save your recovery codes" }),
   ).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Finish setting up the first administrator",
+  );
+  await expect(page.getByText("Use this once")).toHaveCount(0);
   await page.getByLabel("I have saved my recovery codes").check();
   await page.getByRole("button", { name: "Go to sign-in" }).click();
   await page.waitForURL(/\/admin\/login\?setup=1$/);

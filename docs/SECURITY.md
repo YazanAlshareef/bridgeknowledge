@@ -116,8 +116,10 @@ supersedes the Better Auth choice in D-0011).
   including the administrator limits above.
 - The first administrator can be made from `/admin/bootstrap` while
   `ADMIN_BOOTSTRAP_TOKEN` is set and no administrator exists (advisory lock,
-  constant-time token compare, 5 tries per address per hour and 20 in all per
-  hour for attempts with the right token, otherwise a plain 404). **The token is
+  constant-time token compare, 5 FAILED tries per address per hour and 20 in all per
+  hour for failures that had the right token; both are reserved atomically before
+  anything is checked and given back when the details are right, so re-entering an
+  interrupted setup never locks the person out; otherwise a plain 404). **The token is
   single-use:** a keyed fingerprint and a key-independent digest of it are written
   to the audit trail, and the same token is refused afterwards, even if every
   administrator is erased or `ADMIN_2FA_KEY` is rotated. An interrupted setup can be

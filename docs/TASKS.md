@@ -337,6 +337,20 @@ Only a person can do these, and several block launch.
       clients behind one shared address (NAT) share the per-address allowances, so
       one wrong guesser can briefly slow a colleague (the pair and account limits
       keep it to that address).
+- [ ] Known limits of the bootstrap allowance, from the security review of the
+      failures-only change (accepted, not changed):
+      (1) `releaseAttempt` decrements the CURRENT window row, so a success that
+      straddles an hour boundary can hand back one guess (the caller needs the
+      32+ character token, so practically nil);
+      (2) a throttle reply reveals that the token was right only while the shared
+      right-token-failure allowance (20 an hour) is full, as before this change
+      apart from the reason name;
+      (3) the allowance is given back after the promotion committed, so a database
+      error at that moment answers 500 although the account is now an
+      administrator (recovery is the documented re-entry of the same details);
+      (4) a missing or unparseable client address maps to one shared `unknown`
+      bucket, and behind another proxy in front of Vercel everyone shares the
+      edge address.
 - [ ] Reviewed and deliberately not done (D-0052 "Known limits"): a second page-level
       admin guard (M6), the minor UI items U7 and U9, a 30-minute first-setup
       challenge (needs a migration; the 24-hour resume window covers it).
@@ -1011,6 +1025,23 @@ lived only in the wave reports, so they are copied here.
   terminology drift between "دخول المشرفين", "سجّل الدخول" and "تسجيل الدخول"; and
   the setup-key wording ("أدخل المفتاح يدوياً", "النوع المرتبط بالوقت") must match
   what Arabic-locale authenticator apps actually show.
+- **Administrator sign-in, third UI review (2026-10-19): new or changed Arabic,
+  PROPOSED, NOT APPROVED, for the native read** (plain Modern Standard, not dialect;
+  the other admin strings were left in their existing register on purpose, for the
+  separate Arabic-voice pass). New in `admin-auth-copy.ts` (`ar`):
+  `enrolmentCodeBootstrap` "تنشئ أول مشرف؟ لا تحتاج إلى رمز. ارجع إلى صفحة الإعداد واكتب
+  البيانات نفسها من جديد.", its link "افتح صفحة الإعداد", `bootstrapStepTitle` "أكمل إعداد
+  أول مشرف", `errors.too_many_bootstrap` "محاولات كثيرة لإنشاء أول مشرف. انتظر حتى ساعة
+  وحاول مرة أخرى.", and `recoveryList` "رموز الاسترداد، وعددها {count}". Changed:
+  `enrolmentCodeLead` (now says the code lasts 24 hours and works until setup is
+  finished: "... تستمر صلاحيته 24 ساعة ويبقى صالحاً حتى تنتهي من الإعداد ..."),
+  `errors.enrolment_code_invalid` (adds the pointer to the setup page), and
+  `enrolLead` (the invented "ياخذ دقيقتين تقريباً" was removed).
+- **Accepted, not changed (third UI review):** the left-to-right inputs (email, codes,
+  key) are left-aligned on Arabic pages, on purpose, so an address and a code read in
+  one direction (finding 9). The `rtl:text-end` on the public sign-in email field is
+  correct text alignment (finding 11). The public `claimNote` wording is recorded
+  separately by the coordinator.
 - **Administrator sign-in, second UI review: terms a reviewer judged unnatural or
   risky for a Gulf audience (notes only; no native read has been done and nothing
   below was changed on a guess).**

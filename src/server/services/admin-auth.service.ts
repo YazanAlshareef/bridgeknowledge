@@ -168,6 +168,8 @@ const TOO_MANY = {
   too_many_attempts: "Too many attempts. Wait a while and try again.",
   totp_locked:
     "Too many wrong codes on this account. Use a recovery code instead, or wait up to 24 hours.",
+  too_many_bootstrap:
+    "Too many attempts to create the first administrator. Wait up to an hour and try again.",
 } as const;
 const tooMany = (reason: keyof typeof TOO_MANY) =>
   new AppError("rate_limited", TOO_MANY[reason], { details: { reason } });
@@ -803,32 +805,37 @@ export class AdminAuthService {
     const parsed = parse(bootstrapSchema, params);
     const { clientIp } = context;
 
-    // Per address first, on every attempt. The shared allowance below is only
-    // spent by attempts that already had the right token, so a stranger who
-    // does not know it cannot use it up for the real owner.
+    // Counted on FAILURES, like the password step: the attempt is reserved
+    // here, atomically and before anything is checked (so a parallel burst
+    // cannot exceed it), and given back below if the token and the account both
+    // turn out right. "Enter the same details again" is how an interrupted
+    // setup is resumed, so a success must not use up the allowance.
+    // Per address first, on every attempt. The shared allowance is only spent
+    // by attempts that already had the right token, so a stranger who does not
+    // know it cannot use it up for the real owner.
+    const addressKey = `${THROTTLE_PREFIX}bootstrap:ip:${clientIp ?? "unknown"}`;
+    const sharedKey = `${THROTTLE_PREFIX}bootstrap:all`;
     try {
-      await consumeAttempt(
-        `${THROTTLE_PREFIX}bootstrap:ip:${clientIp ?? "unknown"}`,
-        ADMIN_BOOTSTRAP_ADDRESS_LIMIT,
-      );
+      await consumeAttempt(addressKey, ADMIN_BOOTSTRAP_ADDRESS_LIMIT);
     } catch {
       logSecurityEvent("admin_sign_in_rate_limited", { clientIp });
       await recordThrottledOnce("bootstrap", { clientIp });
-      throw tooMany("too_many_attempts");
+      throw tooMany("too_many_bootstrap");
     }
     const tokenOk = sameSecret(parsed.token, configured);
     if (tokenOk) {
       try {
-        await consumeAttempt(
-          `${THROTTLE_PREFIX}bootstrap:all`,
-          ADMIN_BOOTSTRAP_GLOBAL_LIMIT,
-        );
+        await consumeAttempt(sharedKey, ADMIN_BOOTSTRAP_GLOBAL_LIMIT);
       } catch {
         logSecurityEvent("admin_sign_in_rate_limited", { clientIp });
         await recordThrottledOnce("bootstrap", { clientIp });
-        throw tooMany("too_many_attempts");
+        throw tooMany("too_many_bootstrap");
       }
     }
+    const giveBack = async () => {
+      await releaseAttempt(addressKey);
+      await releaseAttempt(sharedKey);
+    };
 
     const email = parsed.email.toLowerCase();
     const [account] = await db()
@@ -884,6 +891,7 @@ export class AdminAuthService {
         true,
       );
       await this.purgeStaleChallenges();
+      await giveBack();
       return resumed;
     }
 
@@ -931,6 +939,7 @@ export class AdminAuthService {
       clientIp: context.clientIp,
       userId: account.id,
     });
+    await giveBack();
     return challenge;
   }
 

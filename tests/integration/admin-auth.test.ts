@@ -1246,6 +1246,132 @@ describe("first-administrator bootstrap", () => {
     );
   });
 
+  it("re-entering an interrupted setup is not counted against the address allowance, but wrong details still are", async () => {
+    const account = await normalAccount();
+    const ctx = { clientIp: "203.0.113.150" };
+    await admins.bootstrap(boot(account, TOKEN), ctx);
+    // The recovery for an interrupted setup is "enter the same details again":
+    // more than five of those in an hour must work.
+    for (let i = 0; i < 7; i++) {
+      const again = await admins.bootstrap(boot(account, TOKEN), ctx);
+      expect(again.next).toBe("enrol");
+    }
+    // Wrong details are the failures: five are answered, then even the right
+    // details are refused from that address, with a wait that is said.
+    for (let i = 0; i < 5; i++) {
+      await expectAppError(
+        () =>
+          admins.bootstrap(
+            { ...boot(account, TOKEN), password: "wrong wrong wrong" },
+            ctx,
+          ),
+        "unauthenticated",
+      );
+    }
+    const refused = await expectAppError(
+      () => admins.bootstrap(boot(account, TOKEN), ctx),
+      "rate_limited",
+      "too_many_bootstrap",
+    );
+    expect(refused.message).toMatch(/hour/);
+  });
+
+  it("a parallel burst of wrong guesses from one address is bounded: at most five are evaluated", async () => {
+    const account = await normalAccount();
+    const ctx = { clientIp: "203.0.113.151" };
+    const results = await Promise.allSettled(
+      Array.from({ length: 30 }, () =>
+        admins.bootstrap(
+          { ...boot(account, TOKEN), password: "wrong wrong wrong" },
+          ctx,
+        ),
+      ),
+    );
+    const codes = results.map((result) =>
+      result.status === "rejected" ? (result.reason as AppError).code : "ok",
+    );
+    const evaluated = codes.filter((code) => code === "unauthenticated").length;
+    expect(evaluated).toBeGreaterThan(0);
+    expect(evaluated).toBeLessThanOrEqual(5);
+    expect(codes.filter((code) => code === "rate_limited")).toHaveLength(
+      30 - evaluated,
+    );
+    const [row] = await db()
+      .select()
+      .from(users)
+      .where(eq(users.id, account.userId));
+    expect(row!.role).toBe("student");
+  }, 60_000);
+
+  it("a failure is never given back: a success releases only its own reservation", async () => {
+    const account = await normalAccount();
+    const ctx = { clientIp: "203.0.113.152" };
+    await admins.bootstrap(boot(account, TOKEN), ctx);
+    const wrongToken = { ...boot(account, TOKEN), token: "w".repeat(40) };
+    // Four wrong guesses, each followed by a right-token resume that succeeds.
+    for (let i = 0; i < 4; i++) {
+      await expectAppError(
+        () => admins.bootstrap(wrongToken, ctx),
+        "unauthenticated",
+      );
+      const resumed = await admins.bootstrap(boot(account, TOKEN), ctx);
+      expect(resumed.next).toBe("enrol");
+    }
+    // The fifth wrong one is still evaluated; the sixth is refused, however
+    // many successes came between.
+    await expectAppError(
+      () => admins.bootstrap(wrongToken, ctx),
+      "unauthenticated",
+    );
+    await expectAppError(
+      () => admins.bootstrap(wrongToken, ctx),
+      "rate_limited",
+      "too_many_bootstrap",
+    );
+  });
+
+  it("a mixed parallel burst of wrong tokens and right resumes evaluates at most five wrong ones", async () => {
+    const account = await normalAccount();
+    const ctx = { clientIp: "203.0.113.153" };
+    await admins.bootstrap(boot(account, TOKEN), ctx);
+    const wrongToken = { ...boot(account, TOKEN), token: "w".repeat(40) };
+    const results = await Promise.allSettled([
+      ...Array.from({ length: 15 }, () => admins.bootstrap(wrongToken, ctx)),
+      ...Array.from({ length: 15 }, () =>
+        admins.bootstrap(boot(account, TOKEN), ctx),
+      ),
+    ]);
+    const wrong = results
+      .slice(0, 15)
+      .filter(
+        (result) =>
+          result.status === "rejected" &&
+          (result.reason as AppError).code === "unauthenticated",
+      ).length;
+    expect(wrong).toBeLessThanOrEqual(5);
+  }, 60_000);
+
+  it("the shared allowance is spent only by right-token failures: a flood of wrong tokens from many addresses leaves it alone", async () => {
+    const account = await normalAccount();
+    const wrongToken = { ...boot(account, TOKEN), token: "w".repeat(40) };
+    for (let i = 0; i < 60; i++) {
+      await expectAppError(
+        () => admins.bootstrap(wrongToken, { clientIp: `198.51.100.${i + 1}` }),
+        "unauthenticated",
+      );
+    }
+    const shared = await db()
+      .select()
+      .from(rateLimitBuckets)
+      .where(eq(rateLimitBuckets.key, "admin-auth:bootstrap:all"));
+    expect(shared.every((row) => row.count === 0)).toBe(true);
+    // The owner, from yet another address, still gets through.
+    const challenge = await admins.bootstrap(boot(account, TOKEN), {
+      clientIp: "192.0.2.77",
+    });
+    expect(challenge.next).toBe("enrol");
+  }, 90_000);
+
   it("an admin:reset-2fa after the setup closes the token path: the enrolment code is needed instead", async () => {
     const account = await normalAccount();
     await admins.bootstrap(boot(account, TOKEN), {});

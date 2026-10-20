@@ -18,6 +18,8 @@ export function ServerError({
     <p
       id={id}
       role="alert"
+      // Focusable, so a refusal that belongs to no field can take focus.
+      tabIndex={-1}
       className="border-danger bg-danger-subtle text-ink rounded-control flex items-start gap-2 border px-3 py-2.5 text-sm"
     >
       <Icon
@@ -28,6 +30,17 @@ export function ServerError({
       <span>{message}</span>
     </p>
   );
+}
+
+/**
+ * Put focus on a field (or the alert) after a refusal, and select what is in a
+ * text field, so typing the right thing replaces the wrong one.
+ */
+export function focusAndSelect(id: string): void {
+  const element = document.getElementById(id);
+  if (!element) return;
+  element.focus();
+  if (element instanceof HTMLInputElement) element.select();
 }
 
 /** The copy for a failed call: the stable reason first, then the API code. */
