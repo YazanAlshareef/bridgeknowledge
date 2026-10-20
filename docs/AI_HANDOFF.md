@@ -14,7 +14,7 @@ worth far more than one that claims success.
 
 **Branch:** `claude/fe-wave1-states` (from `claude/integration-v1` at `16fdb5b`), local
 commits only, not pushed, no pull request. Decision: **D-0055**. No schema change
-(`pnpm db:generate`: "No schema changes"). Local results, not CI. RESULTS_PLACEHOLDER
+(`pnpm db:generate`: "No schema changes"). Local results, not CI. Results (local, not CI): `pnpm verify:all` exit 0 (2164 unit, 1090 integration); full `pnpm test:e2e` 607 passed, 3 skipped (as before), 0 failed, on `E2E_PORT=3460`; the new spec has 85 tests.
 
 **Request (lead):** front-end polish Wave 1, no business feature: fix cursors, text
 selection and copy, and interaction states. Tests first.

@@ -42,7 +42,7 @@ there was never a competing architecture.
 
 ## Cursors, selection and interaction states (D-0055, 2026-10-19, branch `claude/fe-wave1-states`)
 
-Local, not CI. Front-end polish Wave 1; no business feature and no schema change.
+Local, not CI: `verify:all` green (2164 unit, 1090 integration), full e2e 607 passed, 3 skipped. Front-end polish Wave 1; no business feature and no schema change.
 
 - **Cursors:** one base-layer rule in `src/app/globals.css` (pointer, `not-allowed`,
   `progress`); the 16 per-component cursor utilities it covers are gone and a unit
