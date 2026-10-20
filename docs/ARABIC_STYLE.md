@@ -3,8 +3,13 @@
 **Status: proposed. Not approved.** No native Saudi reader has read this guide
 or any Arabic string it mentions (`docs/TASKS.md`, blocker "native Saudi reader
 sign-off"). Everything below is a recommendation by an author who is not a
-native reader, to be accepted, changed or rejected by one. Nothing in the
-product has been changed to match it yet.
+native reader, to be accepted, changed or rejected by one. A second,
+independent reviewer (also not a native reader) checked it against every Arabic
+string and its corrections are folded in below; that is a second opinion, not a
+sign-off. Step 4 of Wave 3 applied the unambiguous class-1 fixes to the copy;
+the rest is listed in `docs/ARABIC_INVENTORY.md`, `docs/ARABIC_LAWYER_REVIEW.md`
+and `docs/TASKS.md`, and the **open questions for the owner and the lawyer are
+in section 16**.
 
 **What this guide is built from.** `AGENTS.md` (section 10), `CLAUDE.md`,
 `.claude/skills/bridge-design/SKILL.md` (section 4, "Arabic and RTL"),
@@ -89,10 +94,12 @@ after, and does so the same way in all three documents.
 
 ## 3. "You": one way
 
-- **Singular, masculine imperative as the default**: «اكتب»، «اختر»، «قارن». It
-  is the usual default in Arabic interfaces, and the one to confirm with the
-  native reader. No «(ي)» forms, no slashes, no pairs like
-  «الطالب/ة».
+- **Singular, masculine imperative as the default**: «اكتب»، «اختر»، «قارن».
+  **This default is an open question for the owner** (section 16): it is the
+  usual convention in Arabic interfaces, but the readers include mothers and
+  daughters. Until it is decided, the rule below keeps the gender out of
+  participles, adjectives and role labels, which is where it shows most. No
+  «(ي)» forms, no slashes, no pairs like «الطالب/ة».
 - **Prefer a noun or a verb to a gendered participle.** The participle names
   the reader's gender; a noun does not.
   - Buttons: the noun for the action ("تسجيل الدخول", "إرسال الطلب").
@@ -103,7 +110,10 @@ after, and does so the same way in all three documents.
   - Role pickers name the **account**, not the person: «حساب طالب», «حساب ولي
     أمر», «حساب معهد», not «أنا الطالب».
 - **A child and a guardian**: write «ابنك أو ابنتك» (both, always), never the
-  masculine alone.
+  masculine alone. «ولدك أو بنتك» names both and is everyday Saudi; the formal
+  pair is the safer choice in a trust text (native reader).
+- **Say what the English says.** A link request from "a parent or guardian" is
+  «أحد الوالدين أو ولي الأمر», not «ولي أمرك»: the second asserts who is asking.
 - **Plural «أنتم»** only where the page really speaks to several people at
   once. A family decision is still addressed to one reader: «عائلتك».
 - **Use the system's own person**: «نحن» for the platform, never «الموقع يقول»
@@ -117,9 +127,10 @@ Choose **«سـ»** (the attached prefix on the verb): «سنراجع طلبك»
 - It is shorter, it attaches to the verb, and it is what a short interface
   sentence needs. «سوف» adds a word and a formal ring that the warm setting
   does not want.
-- One marker means no drift. The corpus today uses at least five futures:
-  «بيشوف», «بيقدر», «راح نراجع», «بتلقاهم», and «سـ». All but the last are
-  banned (see the list below).
+- One marker means no drift. The corpus today uses four futures: «بيـ»
+  («بيشوف», «بيقدر»), «بتـ» («بتلقاهم»), «راح» («راح نراجع») and «سـ». All but
+  the last are errors in the list below. **The choice of «سـ» over «سوف» is an
+  open question for the owner** (section 16); the reviewer agreed with «سـ».
 - The negative future is «لن» («لن نرسل شيئًا»).
 - Prefer the **present** for what a system does: «يظهر ردّنا في هذه الصفحة»
   reads firmer than «سيظهر». Use «سـ» for something that really happens later.
@@ -129,9 +140,11 @@ Choose **«سـ»** (the attached prefix on the verb): «سنراجع طلبك»
 The test cannot see these; a native reader should.
 
 - **Negation.** «لا» + present, «لم» + jussive, «لن» + subjunctive, «ليس». The
-  spoken «ما» + verb («ما نقدر», «ما نتحقق», «ما قدرنا») is the most common
-  pattern in today's copy and is not Standard. «ما» stays as "what" and in
-  «ما دام»; there it is fine.
+  spoken «ما» + **present** verb («ما نقدر», «ما نتحقق», «ما يتغير») is the
+  common pattern in today's copy and is not Standard. «ما» + a **past** verb
+  («ما رأيتُ», «ما وجدنا») is valid Standard Arabic and is not a rule breach;
+  prefer «لم» + jussive for consistency, but it is a preference. «ما» stays as
+  "what" and in «ما دام».
 - **The dropped «أن».** «اطلب منه يسمح لك تمثّله» omits «أن» («يسمح لك بتمثيله»
   or «أن يسمح لك بتمثيله»). Always write the «أن» or restructure.
 - **Existence.** «يوجد» / «لا يوجد» for "there is", not «فيه» / «ما فيه».
@@ -139,7 +152,15 @@ The test cannot see these; a native reader should.
 - **One.** «واحدة» («مرة واحدة»), not «وحدة».
 - **«الذي / التي»**, not «اللي».
 - **Hamza and the tā' marbūṭa** are written, not dropped: «إلى», «الإنجليزية»,
-  «معهد», «دورة». No tatweel.
+  «معهد», «دورة», «يأخذ» (not «ياخذ»: a spelling slip, not dialect). No
+  tatweel.
+- **Spoken shapes that need a standard sibling**: «من» not «مين»; «ضع علامة»
+  not «علّم على»; «جاءت» not «جات»; «عندما / فور أن» not «لما / أول ما / وقت
+  ما»; «بضع دقائق» not «كم دقيقة» (a question «كم أسبوع؟» is fine);
+  «أي شخص» not «أي أحد»; «لا شيء» not «لا شي».
+- **The accusative tanween on an imperative's object**: «أنشئ حسابًا»,
+  «اكتب رقمًا صحيحًا», «ابدأ طلبًا جديدًا». Also «جارٍ» (not «جاري»), «كافٍ»
+  (not «كافي»), «ملغى» (not «ملغي»).
 - **The accusative tanween** goes on the letter before the alif: «مؤقتًا»,
   «حاليًا», «تقريبًا», as `arabicCount()` already writes «أسبوعًا». Not
   «مؤقتاً». (The product writes both today.)
@@ -193,16 +214,20 @@ copy never contains ٠-٩, ۰-۹, «٫» or «٬».
 - **Never convert** one currency into another, and say so in one sentence
   where prices from two schools sit side by side (the copy already does).
 - Thousands separator and decimals come from `Intl`: `1,250.50`.
-- **Per-unit labels** are one set: «في الأسبوع», «للدورة», «في الليلة» in a
-  sentence; «/ أسبوع», «/ دورة», «/ ليلة» in a price tag or a chip. Today the
-  product also has «لكل أسبوع» and «لكل دورة»; drop them.
+- **Per-unit labels**: «لكل أسبوع» is correct Arabic, and so are the others.
+  The preference is **one set per surface** for consistency: today
+  `price-tag.tsx` mixes «/ أسبوع» with «لكل دورة» in one object, and four
+  families coexist. Proposed: «في الأسبوع», «للدورة», «في الليلة» in a sentence;
+  «/ أسبوع», «/ دورة», «/ ليلة» in a price tag or a chip. Not an error, so it
+  is not checked.
 - **Ranges**: «من 4 إلى 12 أسبوعًا» (the helper supplies the noun). Never
   «4–12».
 - **Percentages**: «٪» is not used; write «30%» only if a percentage must be
   shown at all (the compliance rules mostly ban the claims that need one).
 - **CEFR levels** stay Latin («A1» to «C2») with the Arabic label beside them
   («B1 · متوسط»).
-- **Ages**: «من 16 سنة», «حتى 18 سنة» (and see plurals).
+- **Ages**: counted nouns like any other («من 6 إلى 10 سنوات», «حتى 18 سنة»):
+  through `arabicCount()` with the noun «سنة».
 
 ## 9. Counts and plurals: always through `arabicCount()`
 
@@ -231,19 +256,22 @@ Every counted noun the product needs is added to `ARABIC_NOUNS` with all its
 forms, once. A new noun without `twoOblique` is a bug when it can follow a
 preposition ("لمدة أسبوعين").
 
-**Where a count bypasses the helper today** (all in the inventory, category
-"raw count"): the weeks suffix next to the duration inputs
-(`search-copy.ts` `weeksSuffix`), the advisor reasons `duration`
+**Where a count bypassed the helper before Step 4** (all fixed in Step 4 unless
+the entry says otherwise): the decimal places in `search-copy.ts` ("بحد أقصى 2
+خانتان عشريتان": the digit before a dual, a wrong output); the weeks suffix next
+to the duration inputs (`weeksSuffix`: a bare singular beside a number); the
+age ranges ("من 6 إلى 10 سنة" needs «سنوات»); the advisor reasons
 (`advisor-copy.ts` and `sales-advisor.service.ts`: "عنده دورات تغطي ${weeks}
-أسبوع"), the age ranges ("من ${min} سنة" in `search-copy.ts`), the agents
-page counts ("${n} موافقات", "${n} وكلاء", "${total} تنفيذات"), the
-accommodation option counts in `school-copy.ts` (hand-written branches for one,
-two and many; correct up to 99 but not the helper), `runtime-copy.ts`
-"شوهدت {n} مرة", `advisor-copy.ts` "${count} معاهد", and hard-coded week
-literals in `finder-copy.ts` ("حتى 4 أسابيع", "من 5 إلى 12 أسبوعًا", and the
-custom `arQuestions` for "سؤال"). Nouns the helper does not have yet and the
-copy needs: «سنة» (age), «سؤال», «موافقة», «وكيل», «تنفيذ», «مرة», «خيار سكن»,
-«حرف», «دقيقة», «يوم».
+أسبوع" and "${n} معاهد"); `advisor-copy.ts` "بدون X: ${count} معاهد"; the agents
+page counts ("${n} موافقات", "${n} وكلاء", "${total} تنفيذات"); the
+accommodation option counts in `school-copy.ts` (hand-written branches);
+`runtime-copy.ts` "شوهدت {n} مرة" and "{jobs} مهام"; and the complaints age in
+days (`complaints-copy.ts` `days`, a staff screen). **Still hand-written, left
+as it is:** `finder-copy.ts` ("حتى 4 أسابيع", "من 5 إلى 12 أسبوعًا" and the
+custom `arQuestions` for «سؤال»): correct for the fixed values used, and the
+hard-coded strings are band labels, not counts. Nouns added to `ARABIC_NOUNS`
+for the fixes: «سنة», «خانة عشرية», «مرة», «موافقة», «وكيل», «تنفيذ», «مهمة»,
+«خيار سكن», «يوم».
 
 The test flags a hand-written count next to a counted noun
 (`raw-count` below).
@@ -263,6 +291,13 @@ The test flags a hand-written count next to a counted noun
 - The page `<title>` in Arabic: «... · بريدج نولدج».
 - Do not transliterate the name differently anywhere («بريدج نوليدج»,
   «بريدج نولج»): one spelling.
+- **Grammatical gender of the brand.** The copy uses both «يتابعها معك بريدج
+  نولدج» (masculine) and «بريدج نولدج تساعدك» (feminine), and the compliance
+  sentences call it «منصة» (feminine). **One consistent choice: feminine**
+  («تتابعها معك بريدج نولدج»), because the platform describes itself as «منصة».
+  Whether the brand should be treated as feminine (the platform) or masculine
+  (a name, like a company) is **an open question for the owner** (section 16);
+  the consistency is what matters, and it can flip in one pass.
 
 ## 11. English names inside Arabic sentences
 
@@ -325,9 +360,11 @@ not catch «لبس» and the preposition «في» is never caught.
 
 **Dialect classes and what they mean for the reader.**
 
-- **Levantine and Egyptian** (`ولسه`, `كده`, `ازاي`, `برضو`, `إيه`): foreign to
-  a Saudi reader. Only three strings in the product use one (`ولسه` in
-  `privacy-copy.ts`, `برضو` in `advisor-copy.ts`, `إيه` in `journey-copy.ts`).
+- **Levantine and Egyptian** (`ولسه`, `كده`, `ازاي`, `برضو`): foreign to a
+  Saudi reader. Only two strings in the product use one (`ولسه` in
+  `privacy-copy.ts`, `برضو` in `advisor-copy.ts`). «إيه» in `journey-copy.ts`
+  ("إيه، كمّل") is **not** Levantine or Egyptian "what": in Najdi and Gulf
+  speech it is "yes", and it sits with the Najdi and Gulf words.
 - **Hijazi-only** (`ايش`, `ليه`, `دحين`, `كدا`) and **Najdi or Gulf-only**
   (`وش`, `وين`, `ليش`, `تبي`, `للحين`, `لين`, `شوي`, `هذي`, `عندك`): a reader in
   the other region notices. **The two must never share a sentence.** The corpus
@@ -339,14 +376,24 @@ not catch «لبس» and the preposition «في» is never caught.
   side (`dialect-mix`).
 - **Odd to most readers** (`انعطاك`, `مطفي`, `مطفية`, `زبطت`, `انرسل`,
   `ينأكّد`, `موقّف`): the three the audit named are `ولسه`, `انعطاك` and
-  `مطفي`. The «ان-» passive ("انحفظ", "ينعرض", "تنربط") is a pattern, not a
-  list; the test matches the pattern.
-- **Colloquial register** (`اللي`, `عشان`, `بس`, `شي`, `ممكن`, `لازم`, `تقدر`,
-  `يقدر`, `يشتغل`, `شوف`, `مرة ثانية`, `ما فيه`): spoken forms common to the
-  whole Gulf. Not wrong in speech; in the white voice they are replaced by the
-  standard word, so that one page does not read as a letter and the next as a
-  chat. This is the largest group (339 of the 487 strings that break a rule today) and the one most likely to
-  be softened by the native reader; decide it first.
+  `مطفي` («مُطفأ» is Standard, so `مطفي` is a register point rather than a
+  foreign word). The «ان-» passive ("انحفظ", "ينعرض", "تنربط") is a pattern, not
+  a list; the test matches the pattern. **«ياخذ» is not dialect**: it is a
+  dropped hamza (`يأخذ`), a spelling item.
+- **Shapes the first list missed** (`مين`, `علّم على`, `جات`, `أول ما`,
+  `وقت ما`, `لما` as "when", `كم` as "a few", `أي أحد`, `لا شي`): now errors.
+- **Gulf-white words: REVIEW, not errors** (`اللي`, `عشان`, `تقدر`, `ممكن`,
+  `لازم`, `بس`, `شي`, `مرة ثانية`, `ما فيه`, and the colloquial verbs `يشتغل`,
+  `شوف`, `يسوي`): spoken forms common to the whole Gulf, not tied to one region.
+  The second reviewer's verdict was partly to disagree with calling them errors:
+  each has a costless standard equivalent that stays warm (the complaints and
+  visa copy prove it), but nobody has judged how Saudi parents read «اللي» in
+  print on an education site. So they are **counted and reported, never
+  enforced, and not rewritten**. The default replacement is the standard form;
+  the native reader may keep them in warm body copy, and never in legal,
+  privacy, visa, payment, complaint, error or admin text. The check lists them
+  as REVIEW in the data file; moving a word between the lists is a one-line
+  change there.
 
 <!-- banned:start -->
 
@@ -632,13 +679,15 @@ One approved Arabic term per concept, with rejected alternatives, is in
 
 - `tests/unit/arabic-style.test.ts` reads every Arabic string in `src/`
   (parsed with the TypeScript compiler, so comments are ignored and template
-  literals are read as text) and fails on a banned word, a mixed-region
-  sentence, a hand-written count, a spelling or punctuation breach, or a Latin
-  run outside the allow-list. It also fails if this page and the data file
+  literals are read as text) and fails on an **ERROR**: a region-only or odd
+  word, a mixed-region sentence, a spelling slip, a hand-written count, a
+  gendered participle, a reserved-term collision, a punctuation breach, or a
+  Latin run outside the allow-list. **REVIEW** words are counted and printed in
+  the test title, never failed on. It also fails if this page and the data file
   disagree.
-- The product has known violations today. They are listed, as
-  `[file, text]` pairs, in `tests/unit/data/arabic-known-violations.ts`. **The
-  list may only shrink**: the test fails when a listed string no longer breaks
+- The product has known ERROR violations today. They are listed, as
+  `[file, text]` pairs, in `tests/unit/data/arabic-known-violations.ts`. REVIEW
+  words are not on it. **The list may only shrink**: the test fails when a listed string no longer breaks
   a rule (delete the line) and when any other string starts to (fix the
   string). When the step that rewrites the Arabic copy has emptied the list,
   delete it.
@@ -657,3 +706,21 @@ One approved Arabic term per concept, with rejected alternatives, is in
   word choice; how the reference sites (`masiratna.com`, `edvoy.com`,
   `lsi.edu`) write their Arabic; that the Intl outputs quoted above are the
   same in every browser the audience uses (they were produced by Node's ICU).
+
+## 16. Open questions for the owner and the lawyer (not decided)
+
+These are choices this guide did not make. Each has a default in the copy and
+in the checks so that work can continue, and each can be changed in one pass.
+
+| #   | Question                                                                                                                                                   | Who decides           | Default in the copy today                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------- |
+| 1   | **The voice**: move from the Gulf-colloquial register of D-0019 to "white Saudi"?                                                                          | owner                 | The new copy follows the guide; the Gulf-white REVIEW words are left as they are |
+| 2   | **Masculine singular as the default "you"**, given mothers and daughters among the readers.                                                                | owner                 | Masculine imperative; gender kept out of participles and role labels             |
+| 3   | **The future marker**: «سـ» or «سوف».                                                                                                                      | owner (native reader) | «سـ»                                                                             |
+| 4   | **The brand's grammatical gender**: feminine (the platform, «منصة») or masculine (a name).                                                                 | owner                 | Feminine                                                                         |
+| 5   | **«رمز التفعيل» (activation) vs «رمز الإعداد» (setup)** for two different administrator codes: the two words are near-synonyms.                            | owner (native reader) | «رمز التفعيل» for the one-time enrolment code, «رمز الإعداد» for the setup token |
+| 6   | **«إشعار الخصوصية» or «سياسة الخصوصية»**, «إشعار الكوكيز» or «ملفات تعريف الارتباط», «شروط الاستخدام».                                                     | lawyer                | «إشعار» (the literal "notice" in the English)                                    |
+| 7   | **Whether the Gulf-white REVIEW words may stay** in warm body copy.                                                                                        | owner (native reader) | Kept as they are; default replacement is the standard word                       |
+| 8   | **UK£, AU$, US$** (CLDR symbols) or the Arabic currency name.                                                                                              | owner (native reader) | The symbols `Intl` gives                                                         |
+| 9   | **«بالتوقيت العالمي» or «بتوقيت غرينتش»** for UTC.                                                                                                         | native reader         | «بالتوقيت العالمي»                                                               |
+| 10  | **The English "advisor"** names both the human counsellor and the public AI helper; the Arabic now separates them («المستشار التعليمي» / «المساعد الذكي»). | owner                 | Arabic separated; English untouched                                              |
