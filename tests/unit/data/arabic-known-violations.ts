@@ -18,28 +18,7 @@ export type KnownViolation = readonly [file: string, text: string];
 export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   [
     "src/app/admin/claims/page.tsx",
-    "الحساب ما بيشوف طلبات هذا المعهد، والمطالبة تطلع من هذي القائمة.",
-  ],
-  ["src/app/admin/claims/page.tsx", "ترفض هذي المطالبة؟"],
-  ["src/app/admin/claims/page.tsx", "تم رفض مطالبة {}."],
-  ["src/app/admin/claims/page.tsx", "تمت الموافقة على مطالبة {}."],
-  ["src/app/admin/claims/page.tsx", "توافق على هذي المطالبة؟"],
-  ["src/app/admin/claims/page.tsx", "جاري الحفظ…"],
-  [
-    "src/app/admin/claims/page.tsx",
     "كل حساب هنا يقول إنه يمثّل المعهد المذكور. لا توافق إلا بعد ما تتأكد من المعهد نفسه، عن طريق موقعه أو مكتب القبول فيه، مو عن طريق الحساب. الموافقة تخلي الحساب يشوف طلبات المعهد ويرد عليها.",
-  ],
-  ["src/app/admin/claims/page.tsx", "ما فيه مطالبات بانتظار قرار."],
-  ["src/app/admin/claims/page.tsx", "مطالبات المعاهد"],
-  ["src/app/applications/[id]/page.tsx", "السعر المعروض على المتقدّم"],
-  ["src/app/applications/[id]/page.tsx", "رحلتك"],
-  [
-    "src/app/applications/[id]/page.tsx",
-    "هذا السعر اللي انعرض على المتقدّم وقت ما قدّم. أي تغيير بعدها في سعر الدورة ما يغيّر اللي انعرض عليه.",
-  ],
-  [
-    "src/app/applications/[id]/page.tsx",
-    "هذا السعر اللي انعرض عليك وقت ما قدّمت. أي تغيير بعدها في أسعار المعهد ما يغيّر اللي انعرض عليك.",
   ],
   [
     "src/app/dev/design-system/overlay-demos.tsx",
@@ -57,22 +36,8 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ["src/app/dev/design-system/page.tsx", "نعم، لما يكون للمجموعة اسم."],
   ["src/app/dev/design-system/page.tsx", "هل تنفتح لحالها؟"],
   ["src/app/dev/design-system/page.tsx", "هل ينفتح صف واحد بس؟"],
-  ["src/app/school/page.tsx", "انرسل العرض"],
-  [
-    "src/app/school/page.tsx",
-    "حسابات المعاهد تنربط بالمعهد وقت التسجيل. أنشئ حساب جديد، واختر “أنا أمثّل معهد”، وحدد معهدك.",
-  ],
-  [
-    "src/app/school/page.tsx",
-    "قبل ما يقدر حساب المعهد يشوف الطلبات أو يرد عليها، بريدج نولدج تتأكد إنه فعلًا تابع للمعهد. بتظهر لك الطلبات هنا أول ما تنقبل مطالبتك.",
-  ],
-  ["src/app/school/page.tsx", "ما انقبلت"],
   ["src/app/school/page.tsx", "ما فيه طلبات للحين."],
   ["src/app/school/page.tsx", "هذا الحساب مو مربوط بمعهد"],
-  ["src/components/admin/agents/agents-copy.ts", "{} تنفيذات"],
-  ["src/components/admin/agents/agents-copy.ts", "{} موافقات بانتظار شخص"],
-  ["src/components/admin/agents/agents-copy.ts", "{} وكلاء متوقفون مؤقتًا"],
-  ["src/components/admin/agents/agents-copy.ts", "آخر تشغيل فشل عند {} وكلاء"],
   ["src/components/admin/agents/agents-copy.ts", "أعد المحاولة الحين"],
   [
     "src/components/admin/agents/agents-copy.ts",
@@ -84,9 +49,8 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/admin/agents/agents-copy.ts",
-    "الأحداث تظهر هنا لما الوكيل يبلّغ عنها أو لما مسؤول يغيّر شي في وكيل.",
+    "الأحداث تظهر هنا لما الوكيل يبلّغ عنها أو لما مشرف يغيّر شي في وكيل.",
   ],
-  ["src/components/admin/agents/agents-copy.ts", "الإلغاء ما انأكّد"],
   [
     "src/components/admin/agents/agents-copy.ts",
     "التنفيذات تظهر هنا لما وكيل متصل يسجّل مهمة.",
@@ -114,9 +78,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/admin/agents/agents-copy.ts",
     "تم الرفض. الوكيل ما بينفذ الإجراء.",
   ],
-  ["src/components/admin/agents/agents-copy.ts", "جاري التحديث…"],
-  ["src/components/admin/agents/agents-copy.ts", "جاري الحفظ…"],
-  ["src/components/admin/agents/agents-copy.ts", "جاري الفحص…"],
   ["src/components/admin/agents/agents-copy.ts", "طلب الإلغاء انرسل من قبل."],
   [
     "src/components/admin/agents/agents-copy.ts",
@@ -130,11 +91,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/admin/agents/agents-copy.ts",
     "كل إجراء حساس يحتاج موافقة مهما كانت إعدادات الوكيل. هذي اللي يقدر يوصلها هذا الوكيل.",
   ],
-  [
-    "src/components/admin/agents/agents-copy.ts",
-    "كل وكيل ذكاء اصطناعي في المنصة، وش يسوي الحين، وايش يحتاج شخص. اللي تشوفه هنا هو اللي أبلغ عنه الوكلاء فعلًا. ما فيه شي تجريبي.",
-  ],
-  ["src/components/admin/agents/agents-copy.ts", "لا شي"],
   ["src/components/admin/agents/agents-copy.ts", "ما انرسل أي تقرير للحين."],
   ["src/components/admin/agents/agents-copy.ts", "ما انطلبت موافقات."],
   ["src/components/admin/agents/agents-copy.ts", "ما انفحص"],
@@ -157,9 +113,8 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/admin/agents/agents-copy.ts",
-    "ما قدرنا نقرأ البيانات، فنعرض لك لا شي بدل معلومات قديمة. ما تغيّر أي شي. جرّب بعد شوي.",
+    "ما قدرنا نقرأ البيانات، فلا نعرض لك شيئًا بدل معلومات قديمة. ما تغيّر أي شي. جرّب بعد شوي.",
   ],
-  ["src/components/admin/agents/agents-copy.ts", "مطالبات المعاهد"],
   ["src/components/admin/agents/agents-copy.ts", "موثّق، لكن مو حديثًا"],
   ["src/components/admin/agents/agents-copy.ts", "وش يسوي الحين"],
   ["src/components/admin/agents/agents-copy.ts", "يرجّع حالته السابقة."],
@@ -182,51 +137,13 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/admin/auth/admin-auth-copy.ts",
-    "تم تجهيز المصادقة. انتظر لين يظهر التطبيق رمز جديد (الرمز اللي استخدمته للتو ما يشتغل مرة ثانية)، وبعدين سجّل دخولك بكلمة المرور وهذا الرمز.",
-  ],
-  [
-    "src/components/admin/auth/admin-auth-copy.ts",
-    "حسابات المشرفين تحتاج خطوة ثانية عند كل دخول. جهّز تطبيق مصادقة على جوالك الحين. ياخذ دقيقتين تقريباً.",
-  ],
-  [
-    "src/components/admin/auth/admin-auth-copy.ts",
-    "حسابات الوكالات موقوفة مؤقتاً. تواصل مع الدعم لمعرفة المزيد.",
-  ],
-  [
-    "src/components/admin/auth/admin-auth-copy.ts",
     "حسابك الحين مشرف. الخطوة الجاية تجهيز تطبيق المصادقة، وبعدها تسجّل دخولك من جديد.",
-  ],
-  [
-    "src/components/admin/auth/admin-auth-copy.ts",
-    "خلّ هذا المفتاح سرّي. أي أحد يملكه يقدر يصنع رموزك. يظهر في هذه الصفحة فقط.",
-  ],
-  [
-    "src/components/admin/auth/admin-auth-copy.ts",
-    "دخول المشرفين غير متاح حالياً. تواصل مع صاحب الموقع.",
-  ],
-  [
-    "src/components/admin/auth/admin-auth-copy.ts",
-    "عشان تجهّز تطبيق المصادقة، اكتب رمز التسجيل اللي انعطاك لما صار حسابك مشرف. ينتهي بعد 24 ساعة ويتوقف أول ما يكتمل الإعداد. إذا انقطعت، نفس الرمز يشتغل مرة ثانية لين ذاك الوقت.",
-  ],
-  [
-    "src/components/admin/auth/admin-auth-copy.ts",
-    "في التطبيق، أضف حساب واختر إدخال المفتاح يدوياً. اكتب المفتاح اللي تحت، واختر النوع المرتبط بالوقت.",
   ],
   [
     "src/components/admin/auth/admin-auth-copy.ts",
     "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
   ],
-  [
-    "src/components/admin/auth/admin-auth-copy.ts",
-    "هذا الرمز انستخدم للتو. انتظر لين يظهر التطبيق رمز جديد.",
-  ],
   ["src/components/admin/auth/admin-auth-copy.ts", "هذي الصفحة غير متاحة."],
-  ["src/components/admin/support/admin-support-copy.ts", "أو من وين جات"],
-  [
-    "src/components/admin/support/admin-support-copy.ts",
-    "اللي قررت Bridge Knowledge إنه صحيح. المقالة تنعرض للعملاء بس إذا وثّقها شخص، ولها مصدر، وعليها «عام». تعديل نص مقالة موثّقة يرجعها مسودة.",
-  ],
-  ["src/components/admin/support/admin-support-copy.ts", "جاري الحفظ…"],
   [
     "src/components/admin/support/admin-support-copy.ts",
     "عام (ممكن ينعرض للعملاء)",

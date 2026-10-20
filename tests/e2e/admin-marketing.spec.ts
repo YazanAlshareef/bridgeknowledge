@@ -316,7 +316,7 @@ test.describe("Marketing drafts", () => {
     );
     const card = page.locator(`[data-draft="${made.body.data.id as string}"]`);
     await expect(card).toBeVisible();
-    await expect(card).toContainText("أصلح قبل الاعتماد");
+    await expect(card).toContainText("أصلح قبل الموافقة");
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0);
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(results.violations).toEqual([]);

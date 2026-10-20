@@ -313,7 +313,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
       "Send a marketing email only after a person approves it",
     ],
     responsibilitiesAr: [
-      "كتابة نصوص إعلانية للحملات المعتمدة",
+      "كتابة نصوص إعلانية للحملات الموافَق عليها",
       "كتابة مسودات رسائل التسويق ليراجعها شخص",
       "إرسال رسالة تسويقية فقط بعد موافقة شخص",
     ],
@@ -340,7 +340,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
       "Hand the conversation to a person when it cannot answer",
     ],
     responsibilitiesAr: [
-      "الإجابة عن الأسئلة الشائعة من المعلومات المعتمدة",
+      "الإجابة عن الأسئلة الشائعة من المعلومات الموافَق عليها",
       "الإجابة بالنص في الموقع؛ القنوات الثانية غير مبنية",
       "تحويل المحادثة إلى شخص عندما لا يستطيع الإجابة",
     ],
@@ -356,9 +356,9 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
     key: "sales-advisor",
     definitionVersion: 2,
     nameEn: "Sales Advisor Agent",
-    nameAr: "وكيل المستشار البيعي",
+    nameAr: "وكيل المساعد الذكي",
     purposeEn: "Consults with students and recommends schools and courses.",
-    purposeAr: "يستشير الطلاب ويقترح عليهم المعاهد والدورات.",
+    purposeAr: "يسأل الطلاب عن أهدافهم ويعرض عليهم معاهد ودورات من الكتالوج.",
     responsibilitiesEn: [
       "Ask a student about goals, budget and length of study",
       "Recommend schools and courses from the published catalogue",
@@ -366,7 +366,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
     ],
     responsibilitiesAr: [
       "سؤال الطالب عن هدفه وميزانيته ومدة دراسته",
-      "اقتراح معاهد ودورات من الكتالوج المنشور",
+      "عرض معاهد ودورات من الكتالوج المنشور",
       "عدم اختلاق أسعار أو تقييمات أو توفر",
     ],
     implementationStatus: "planned",
@@ -413,7 +413,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
     key: "visa",
     definitionVersion: 1,
     nameEn: "Visa Agent",
-    nameAr: "وكيل التأشيرات",
+    nameAr: "وكيل إرشادات التأشيرة",
     purposeEn:
       "Explains visa requirements and guides document preparation. It guides only: it does not decide, approve or grant visas.",
     purposeAr:
@@ -452,7 +452,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
       "Escalate anything urgent to a person",
     ],
     responsibilitiesAr: [
-      "الاطمئنان على الطلاب في كل مرحلة من الرحلة",
+      "الاطمئنان على الطلاب في كل مرحلة من مسار الطلب",
       "المساعدة في ترتيبات السفر التي يطلبها الطالب",
       "تحويل أي أمر عاجل إلى شخص",
     ],
@@ -499,7 +499,7 @@ export const PLANNED_AI_AGENTS: readonly PlannedAiAgent[] = [
     nameEn: "Pricing and Database Agent",
     nameAr: "وكيل الأسعار وقاعدة البيانات",
     purposeEn: "Maintains approved pricing and catalogue data.",
-    purposeAr: "يحافظ على الأسعار المعتمدة وبيانات الكتالوج.",
+    purposeAr: "يحافظ على الأسعار الموافَق عليها وبيانات الكتالوج.",
     responsibilitiesEn: [
       "Propose price and catalogue updates for review",
       "Apply an update only after a person approves it",

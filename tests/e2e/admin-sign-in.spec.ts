@@ -388,7 +388,7 @@ test("the setup key wraps between groups of four, never inside one, at 320px in 
     await page
       .getByRole("button", { name: copyEn ? "Continue" : "تابع" })
       .click();
-    await page.getByLabel(copyEn ? "Enrolment code" : "رمز التسجيل").fill(code);
+    await page.getByLabel(copyEn ? "Enrolment code" : "رمز التفعيل").fill(code);
     await page
       .getByRole("button", { name: copyEn ? "Continue" : "تابع" })
       .click();

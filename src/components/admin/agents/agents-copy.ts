@@ -9,6 +9,7 @@ import type {
   AiWaitingOn,
 } from "@/server/domain/ai-agents";
 import type { ControlOutcome } from "@/server/services/ai-agent-registry.service";
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import type { Locale } from "@/lib/locale";
 
 /**
@@ -425,7 +426,7 @@ export type AgentsCopy = typeof en;
 const ar: AgentsCopy = {
   nav: {
     label: "الإدارة",
-    claims: "مطالبات المعاهد",
+    claims: "طلبات إدارة صفحات المعاهد",
     agents: "وكلاء الذكاء الاصطناعي",
     knowledge: "قاعدة المعرفة",
     support: "طلبات الدعم",
@@ -433,10 +434,10 @@ const ar: AgentsCopy = {
     admissions: "القبول",
   },
   title: "غرفة التحكم بوكلاء الذكاء الاصطناعي",
-  lead: "كل وكيل ذكاء اصطناعي في المنصة، وش يسوي الحين، وايش يحتاج شخص. اللي تشوفه هنا هو اللي أبلغ عنه الوكلاء فعلًا. ما فيه شي تجريبي.",
+  lead: "كل وكيل ذكاء اصطناعي في المنصة، وماذا يفعل الآن، وما الذي يحتاج إلى شخص. ما تراه هنا هو ما أبلغ عنه الوكلاء فعلًا. لا شيء هنا تجريبي.",
   unavailable: {
     title: "ما قدرنا نحمّل غرفة التحكم",
-    body: "ما قدرنا نقرأ البيانات، فنعرض لك لا شي بدل معلومات قديمة. ما تغيّر أي شي. جرّب بعد شوي.",
+    body: "ما قدرنا نقرأ البيانات، فلا نعرض لك شيئًا بدل معلومات قديمة. ما تغيّر أي شي. جرّب بعد شوي.",
     retry: "جرّب مرة ثانية",
   },
   none: {
@@ -446,7 +447,7 @@ const ar: AgentsCopy = {
   live: {
     live: "مباشر",
     updatedAt: (time: string) => `آخر تحديث ${time} بالتوقيت العالمي`,
-    updating: "جاري التحديث…",
+    updating: "جارٍ التحديث…",
     disconnected: "الاتصال منقطع. الأرقام من آخر تحديث ناجح. نعيد المحاولة.",
     retryNow: "أعد المحاولة الحين",
     region: "حالة التحديث المباشر",
@@ -469,11 +470,12 @@ const ar: AgentsCopy = {
   attention: {
     heading: "يحتاج انتباهك",
     approvals: (n: number) =>
-      n === 1 ? "موافقة وحدة بانتظار شخص" : `${n} موافقات بانتظار شخص`,
+      `${arabicCount(n, ARABIC_NOUNS.approval)} بانتظار شخص`,
     failed: (n: number) =>
-      n === 1 ? "آخر تشغيل لوكيل واحد فشل" : `آخر تشغيل فشل عند ${n} وكلاء`,
-    paused: (n: number) =>
-      n === 1 ? "وكيل واحد متوقف مؤقتًا" : `${n} وكلاء متوقفون مؤقتًا`,
+      n === 1
+        ? "آخر تشغيل لوكيل واحد فشل"
+        : `آخر تشغيل فشل عند ${arabicCount(n, ARABIC_NOUNS.agent, { oblique: true })}`,
+    paused: (n: number) => `الوكلاء المتوقفون مؤقتًا: ${n}`,
     nothing: "ما فيه شي يحتاج انتباه.",
   },
   approvals: {
@@ -491,7 +493,7 @@ const ar: AgentsCopy = {
     reject: "ارفض",
     cancel: "إلغاء",
     cancelAction: "إلغاء",
-    saving: "جاري الحفظ…",
+    saving: "جارٍ الحفظ…",
     failed: "ما قدرنا نحفظ القرار. ما تغيّر أي شي. حاول مرة ثانية.",
     note: "ملاحظة (اختياري)",
     noteHint: "تُسجَّل مع قرارك.",
@@ -535,7 +537,7 @@ const ar: AgentsCopy = {
     lastCheck: "آخر فحص",
     neverChecked: "ما انفحص",
     check: "شغّل فحص",
-    checking: "جاري الفحص…",
+    checking: "جارٍ الفحص…",
     checkFailed: "ما قدرنا نشغّل الفحص. ما تغيّر شي. جرّب مرة ثانية.",
     checked: "تم تسجيل الفحص.",
     health: {
@@ -552,9 +554,9 @@ const ar: AgentsCopy = {
     heading: "آخر النشاط",
     none: "ما انرسل أي تقرير للحين.",
     noneHint:
-      "الأحداث تظهر هنا لما الوكيل يبلّغ عنها أو لما مسؤول يغيّر شي في وكيل.",
+      "الأحداث تظهر هنا لما الوكيل يبلّغ عنها أو لما مشرف يغيّر شي في وكيل.",
     viewAll: "ابحث في السجل الكامل",
-    byAdmin: "من مسؤول",
+    byAdmin: "من مشرف",
   },
   history: {
     title: "سجل التنفيذ",
@@ -576,8 +578,7 @@ const ar: AgentsCopy = {
     none: "ما فيه تنفيذ يطابق.",
     noneYet: "ما بلّغ أي وكيل عن تنفيذ للحين.",
     noneYetHint: "التنفيذات تظهر هنا لما وكيل متصل يسجّل مهمة.",
-    results: (total: number) =>
-      total === 1 ? "تنفيذ واحد" : `${total} تنفيذات`,
+    results: (total: number) => arabicCount(total, ARABIC_NOUNS.execution),
     previous: "السابق",
     next: "التالي",
     page: (page: number, pages: number) => `صفحة ${page} من ${pages}`,
@@ -620,7 +621,7 @@ const ar: AgentsCopy = {
     approvalActions: "إجراءات تحتاج شخص دائمًا",
     approvalActionsHint:
       "كل إجراء حساس يحتاج موافقة مهما كانت إعدادات الوكيل. هذي اللي يقدر يوصلها هذا الوكيل.",
-    none: "لا شي",
+    none: "لا شيء",
     recentExecutions: "آخر التنفيذات",
     noExecutions: "هذا الوكيل ما بلّغ عن أي تنفيذ.",
     errors: "الأخطاء",
@@ -636,7 +637,7 @@ const ar: AgentsCopy = {
     },
     warning: {
       stalled: "متوقف عن التقارير",
-      cancel_unacknowledged: "الإلغاء ما انأكّد",
+      cancel_unacknowledged: "لم يؤكَّد الإلغاء",
       pause_pending: "الإيقاف المؤقت معلّق",
       approval_waiting_long: "موافقة تنتظر من فترة طويلة",
       repeated_failures: "إخفاقات متكررة",
@@ -648,7 +649,7 @@ const ar: AgentsCopy = {
     disable: "تعطيل",
     enable: "تفعيل",
     cancel: "إلغاء",
-    saving: "جاري الحفظ…",
+    saving: "جارٍ الحفظ…",
     failed: "ما قدرنا ننفذ هذا. ما تغيّر أي شي. حاول مرة ثانية.",
     pauseTitle: "توقف هذا الوكيل مؤقتًا؟",
     pauseBody:
@@ -728,7 +729,7 @@ const ar: AgentsCopy = {
     retried: "انضافت محاولة جديدة.",
     close: "إغلاق",
     confirm: "تأكيد",
-    saving: "جاري الحفظ…",
+    saving: "جارٍ الحفظ…",
     failed: "ما قدرنا ننفذ هذا. ما تغيّر أي شي. حاول مرة ثانية.",
     tokensUnit: "رمز",
     costUnit: "دولار أمريكي",
