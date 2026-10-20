@@ -62,12 +62,23 @@ const COMPILED: Compiled[] = BANNED.map((entry) => {
   return { entry, tests };
 });
 
-/** The ids of every banned-list entry this string breaks. */
+/** The ids of every banned-list entry this string breaks, errors and review words alike. */
 export function bannedIn(text: string): string[] {
   const normalised = normalise(text);
   return COMPILED.filter(({ tests }) =>
     tests.some((t) => t(normalised, text)),
   ).map(({ entry }) => entry.id);
+}
+
+/** Whether a rule id is an enforced error (anything else is a REVIEW word). */
+export function isError(id: string): boolean {
+  const entry = BANNED.find((e) => e.id === id);
+  return entry ? entry.severity === "error" : true;
+}
+
+/** The REVIEW rule ids a string breaks: Gulf-white words, counted but never enforced. */
+export function reviewIn(text: string): string[] {
+  return bannedIn(text).filter((id) => !isError(id));
 }
 
 /** True when one string carries both a Hijazi and a Najdi marker. */
@@ -97,34 +108,48 @@ export function englishLeftovers(text: string, file: string): string[] {
 
 export type StyleFinding = { file: string; text: string; rules: string[] };
 
-/** Every rule a string breaks, or null when it breaks none. */
+/** Every ERROR rule a string breaks, or null when it breaks none. REVIEW words are not errors. */
 export function checkString(file: string, text: string): StyleFinding | null {
   const rules = [
-    ...bannedIn(text),
+    ...bannedIn(text).filter(isError),
     ...(mixesRegions(text) ? ["dialect-mix"] : []),
     ...(englishLeftovers(text, file).length > 0 ? ["english-leftover"] : []),
   ];
   return rules.length > 0 ? { file, text, rules } : null;
 }
 
-/** The banned list as the guide prints it. `arabic-style.test.ts` keeps them equal. */
+function renderEntry(entry: BannedEntry): string {
+  const lines = [
+    ...Object.entries(entry.words ?? {}),
+    ...Object.entries(entry.bare ?? {}),
+    ...Object.entries(entry.exact ?? {}),
+    ...(entry.patterns ?? []).map((p) => [p.shown, p.instead]),
+    ...(entry.rawPatterns ?? []).map((p) => [p.shown, p.instead]),
+  ].map(([from, to]) => `- \`${from}\` → ${to}`);
+  return [
+    `#### \`${entry.id}\` (${entry.kind})`,
+    "",
+    entry.why,
+    "",
+    ...lines,
+  ].join("\n");
+}
+
+/** The banned list as the guide prints it, errors then review words. `arabic-style.test.ts` keeps them equal. */
 export function renderBannedMarkdown(): string {
-  return BANNED.map((entry) => {
-    const lines = [
-      ...Object.entries(entry.words ?? {}),
-      ...Object.entries(entry.bare ?? {}),
-      ...Object.entries(entry.exact ?? {}),
-      ...(entry.patterns ?? []).map((p) => [p.shown, p.instead]),
-      ...(entry.rawPatterns ?? []).map((p) => [p.shown, p.instead]),
-    ].map(([from, to]) => `- \`${from}\` → ${to}`);
-    return [
-      `#### \`${entry.id}\` (${entry.kind})`,
-      "",
-      entry.why,
-      "",
-      ...lines,
-    ].join("\n");
-  }).join("\n\n");
+  const group = (severity: "error" | "review") =>
+    BANNED.filter((e) => e.severity === severity)
+      .map(renderEntry)
+      .join("\n\n");
+  return [
+    "### ERROR: enforced",
+    "",
+    group("error"),
+    "",
+    "### REVIEW: Gulf-white words, counted, never enforced",
+    "",
+    group("review"),
+  ].join("\n");
 }
 
 /** The English allow-list as the guide prints it. */

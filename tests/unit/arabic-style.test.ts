@@ -14,6 +14,7 @@ import {
   englishLeftovers,
   mixesRegions,
   normalise,
+  reviewIn,
   renderAllowedMarkdown,
   renderBannedMarkdown,
 } from "./arabic-style-check";
@@ -52,6 +53,65 @@ describe("the Arabic style checks (what each rule catches, and what it must not)
     ]) {
       expect(bannedIn(fine), fine).toEqual([]);
     }
+  });
+
+  it("splits errors from REVIEW words: a Gulf-white word is counted, never an error", () => {
+    for (const white of [
+      "الذي اللي يظهر",
+      "عشان تكمل",
+      "تقدر تحفظ",
+      "ممكن تتغير",
+      "لازم تكتب",
+      "هذا بس للتجربة",
+      "ما حفظت شي",
+      "حاول مرة ثانية",
+      "ما فيه معاهد",
+    ]) {
+      expect(reviewIn(white), white).not.toEqual([]);
+      expect(checkString("src/a.ts", white), white).toBeNull();
+    }
+    // A region-only word is an error even beside white words.
+    expect(checkString("src/a.ts", "اللي ولسه ما رددنا")?.rules).toContain(
+      "levantine-egyptian",
+    );
+  });
+
+  it("catches the shapes the first list missed: مين, علّم على, جات, spoken conjunctions, كم for 'a few', أي أحد, لا شي", () => {
+    for (const bad of [
+      "مين اللي يسجّل؟",
+      "علّم على المربع",
+      "أو من وين جات",
+      "أول ما يقبل",
+      "وقت ما قدّمت",
+      "لما تكتمل الشروط",
+      "انتظر كم دقيقة",
+      "كم كلمة عادية تتذكرها",
+      "أي أحد يملكه",
+      "فنعرض لك لا شي",
+    ]) {
+      expect(checkString("src/a.ts", bad), bad).not.toBeNull();
+    }
+  });
+
+  it("files ياخذ under spelling, not dialect, and reads ملغى as correct", () => {
+    expect(bannedIn("ياخذ دقيقتين")).toEqual(["hamza-and-tanween-spelling"]);
+    expect(bannedIn("يأخذ دقيقتين")).toEqual([]);
+    expect(bannedIn("الطلب ملغي")).toContain("hamza-and-tanween-spelling");
+    expect(bannedIn("الطلب ملغى")).toEqual([]);
+    expect(bannedIn("جاري الحفظ")).toContain("hamza-and-tanween-spelling");
+    expect(bannedIn("جارٍ الحفظ")).toEqual([]);
+    expect(bannedIn("أنشئ حساب")).toContain("hamza-and-tanween-spelling");
+    expect(bannedIn("أنشئ حسابًا")).toEqual([]);
+    expect(bannedIn("مبلغ كافي")).toContain("hamza-and-tanween-spelling");
+    expect(bannedIn("مبلغ كافٍ")).toEqual([]);
+  });
+
+  it("files إيه with the Najdi and Gulf words", () => {
+    expect(bannedIn("إيه، كمّل")).toContain("najdi-gulf-only");
+  });
+
+  it("does not catch a plain ما + past-verb negation (valid Standard Arabic)", () => {
+    expect(bannedIn("ما رأيت المعهد")).toEqual([]);
   });
 
   it("catches «another» (ثانية) but not the number plus seconds", () => {
@@ -145,6 +205,18 @@ describe("Arabic copy in src/ against the style rules", () => {
     expect(strings.length).toBeGreaterThan(1500);
     expect(filesWithArabic().length).toBeGreaterThan(50);
     expect(current.size).toBeGreaterThan(100);
+  });
+
+  const reviewStrings = new Set(
+    strings
+      .filter((s) => reviewIn(s.text).length > 0)
+      .map((s) => key(s.file, s.text)),
+  );
+
+  it(`reports the REVIEW count (${reviewStrings.size} strings), which is not enforced`, () => {
+    // Gulf-white words are for the native reader to keep or relax. They are
+    // counted here so the number is visible in the test run; nothing fails on it.
+    expect(reviewStrings.size).toBeGreaterThanOrEqual(0);
   });
 
   it("has no NEW violation: every string that breaks a rule is already on the known list", () => {

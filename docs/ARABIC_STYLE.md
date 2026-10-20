@@ -350,6 +350,8 @@ not catch «لبس» and the preposition «في» is never caught.
 
 <!-- banned:start -->
 
+### ERROR: enforced
+
 #### `levantine-egyptian` (levantine-egyptian)
 
 Levantine or Egyptian, not Saudi. The audit named ولسه.
@@ -373,7 +375,6 @@ Levantine or Egyptian, not Saudi. The audit named ولسه.
 - `برضو` → أيضًا
 - `برضه` → أيضًا
 - `فين` → أين
-- `ايه` → نعم (أو ماذا)
 - `ده` → هذا
 - `دول` → هؤلاء
 - `شو` → ماذا
@@ -390,7 +391,7 @@ Hijazi-only. Never in the same sentence as a Najdi word (see the mixing rule).
 
 #### `najdi-gulf-only` (najdi-gulf)
 
-Najdi or Gulf only. A reader in Jeddah, Abha or Cairo may stop on it.
+Najdi or Gulf only. A reader in Jeddah, Abha or Cairo may stop on it. «إيه» is 'yes' in Najdi and Gulf speech (not the Levantine 'what').
 
 - `ليش` → لماذا
 - `وين` → أين
@@ -404,6 +405,7 @@ Najdi or Gulf only. A reader in Jeddah, Abha or Cairo may stop on it.
 - `شوي` → قليلًا / بعد قليل
 - `بعدين` → لاحقًا
 - `هذي` → هذه
+- `ايه` → نعم
 - `الجاية` → التالية
 - `الجاي` → التالي
 - `جاية` → التالية
@@ -415,13 +417,11 @@ Najdi or Gulf only. A reader in Jeddah, Abha or Cairo may stop on it.
 - `راح` → سـ
 - `حقه` → الخاص به
 - `حقها` → الخاص بها
-- `عندك` → لديك
-- `عنده` → لديه
-- `عندها` → لديها
-- `عندنا` → لدينا
 - `وش` → ماذا
 - `لين` → حتى
 - `مو` → ليس / غير
+- `مين` → من
+- `جات` → جاءت
 - `هالـ (هالصفحة، بهالشكل)` → هذه / بهذا الشكل
 
 #### `dialect-passive` (foreign-odd)
@@ -443,8 +443,6 @@ Words a Saudi reader may find foreign or odd. The audit named ولسه, انعط
 - `تلقى` → تجد
 - `تلقاهم` → تجدهم
 - `بتلقاهم` → ستجدهم
-- `ياخذ` → يستغرق / يأخذ
-- `تاخذ` → تأخذ
 - `يطلع` → يظهر
 - `تطلع` → تظهر
 - `يشيل` → يزيل
@@ -458,39 +456,22 @@ Words a Saudi reader may find foreign or odd. The audit named ولسه, انعط
 - `يرجّع` → يعيد
 - `نرجّع` → نعيد
 
-#### `colloquial-verbs` (colloquial)
+#### `hamza-and-tanween-spelling` (spelling)
 
-Colloquial verbs. The white Saudi voice writes the standard verb; the meaning is the same and every region reads it.
+Spelling slips, not dialect: a dropped hamza (ياخذ), the passive participle of ألغى, a missing tanween on a predicate or an imperative's object, the tanween kasra of جارٍ and كافٍ, and «لا شي» for «لا شيء».
 
-- `يسوي` → يفعل
-- `تسوي` → تفعل
-- `نسوي` → نفعل
-- `نسويه` → نفعله
-- `تسويه` → تفعله
-- `يشتغل` → يعمل
-- `تشتغل` → تعمل
-- `نشتغل` → نعمل
-- `شغال` → يعمل
-- `شغالا` → يعمل
-- `شغالة` → تعمل
-- `شغل` → عمل
-- `الشغل` → العمل
-- `شوف` → انظر / اعرض
-- `تشوف` → ترى / تعرض
-- `يشوف` → يرى
-- `نشوف` → نرى
+- `ملغي` → ملغى
+- `ياخذ، تاخذ، ناخذ` → يأخذ، تأخذ، نأخذ
+- `جاري الحفظ…` → جارٍ الحفظ…
+- `مبلغ كافي` → مبلغ كافٍ
+- `أنشئ حساب، اكتب رقم، اختر ترتيب، ابدأ طلب` → أنشئ حسابًا، اكتب رقمًا، اختر ترتيبًا، ابدأ طلبًا
+- `لا شي` → لا شيء
+
+#### `dialect-future` (najdi-gulf)
+
+The spoken future (بيشوف, بيقدر, بتدرس) beside the standard سـ. One future marker.
+
 - `بيشوف` → سيرى
-- `خله` → اتركه
-- `كمل` → أكمل
-- `يخلص` → ينتهي
-- `تخلص` → تنتهي
-- `خلص` → انتهى
-- `ايميل` → البريد الإلكتروني
-- `تخلي` → تجعل
-- `تخليه` → تجعله
-- `يخليه` → يجعله
-- `يخليك` → يجعلك
-- `نخليك` → نجعلك
 - `بيقبل` → سيقبل
 - `بياكد` → سيؤكد
 - `بيقدر` → سيستطيع
@@ -504,35 +485,15 @@ Colloquial verbs. The white Saudi voice writes the standard verb; the meaning is
 - `بتدرس` → ستدرس
 - `وبيخلص` → وسينتهي
 
-#### `colloquial-function-words` (colloquial)
+#### `spoken-shapes` (colloquial)
 
-Spoken connectors and fillers. Use the standard word; the sentence stays as short.
+Spoken shapes with no standard sibling in the same register: مين (who), علّم على (tick), جات, the spoken conjunctions أول ما / وقت ما / لما, «كم» for 'a few', أي أحد.
 
-- `اللي` → الذي / التي / ما
-- `عشان` → لـ / حتى / كي
-- `ممكن` → يمكن / قد
-- `لازم` → يجب
-- `شي` → شيء
-- `جنب` → بجانب
-- `شكله` → صيغته
-- `بس` → فقط
-- `ما فيه، فيه (بمعنى يوجد)` → لا يوجد / يوجد
-- `ما عاد` → لم يعد
-- `جنب بعض` → جنبًا إلى جنب
-- `صار خلل، صار خطأ` → حدث خطأ
-- `مرة ثانية، دورات ثانية` → مرة أخرى، دورات أخرى
-- `مرة وحدة، موافقة وحدة` → مرة واحدة، موافقة واحدة
-- `انتظر كم دقيقة` → انتظر بضع دقائق
-
-#### `colloquial-modals` (colloquial)
-
-Spoken 'can'. Use يمكنك / يمكن (or the plain verb).
-
-- `تقدر` → يمكنك
-- `يقدر` → يمكنه
-- `نقدر` → نستطيع
-- `تقدرون` → يمكنكم
-- `قدرنا` → استطعنا / تمكنّا
+- `لما` → عندما / حين
+- `أول ما، وقت ما` → فور أن، عندما
+- `علّم على` → ضع علامة في
+- `انتظر كم دقيقة، كم كلمة` → انتظر بضع دقائق، بضع كلمات
+- `أي أحد` → من / أي شخص
 
 #### `gendered` (gendered)
 
@@ -578,6 +539,75 @@ Western digits 0-9 only, in every string (D-0019).
 A number next to a counted noun, written by hand. Arabic nouns change with the number; counts go through arabicCount() in src/lib/arabic-count.ts.
 
 - `${n} أسبوع، ${n} معاهد، ${n} موافقات ...` → arabicCount(n, ARABIC_NOUNS.week)
+
+### REVIEW: Gulf-white words, counted, never enforced
+
+#### `colloquial-function-words` (colloquial)
+
+Gulf-white connectors and fillers. Not region-only and not errors: the default replacement is the standard word, and the native reader may relax these in warm body copy (never in legal, privacy, visa, payment, complaint, error or admin text).
+
+- `اللي` → الذي / التي / ما
+- `عشان` → لـ / حتى / كي
+- `ممكن` → يمكن / قد
+- `لازم` → يجب
+- `شي` → شيء
+- `جنب` → بجانب
+- `شكله` → صيغته
+- `بس` → فقط
+- `قبل ما، بعد ما` → قبل أن، بعد أن
+- `ما فيه، فيه (بمعنى يوجد)` → لا يوجد / يوجد
+- `ما عاد` → لم يعد
+- `جنب بعض` → جنبًا إلى جنب
+- `صار خلل، صار خطأ` → حدث خطأ
+- `مرة ثانية، دورات ثانية` → مرة أخرى، دورات أخرى
+- `مرة وحدة، موافقة وحدة` → مرة واحدة، موافقة واحدة
+
+#### `colloquial-modals` (colloquial)
+
+Gulf-white 'can' and 'have'. Default replacement: يمكنك / يمكن, لديك. The native reader may relax these in warm body copy.
+
+- `تقدر` → يمكنك
+- `يقدر` → يمكنه
+- `نقدر` → نستطيع
+- `تقدرون` → يمكنكم
+- `قدرنا` → استطعنا / تمكنّا
+- `عندك` → لديك
+- `عنده` → لديه
+- `عندها` → لديها
+- `عندنا` → لدينا
+
+#### `colloquial-verbs` (colloquial)
+
+Gulf colloquial verbs (يسوي, يشتغل, شوف, خلّه). Not region-only; default replacement is the standard verb, for the native reader to keep or relax.
+
+- `يسوي` → يفعل
+- `تسوي` → تفعل
+- `نسوي` → نفعل
+- `نسويه` → نفعله
+- `تسويه` → تفعله
+- `يشتغل` → يعمل
+- `تشتغل` → تعمل
+- `نشتغل` → نعمل
+- `شغال` → يعمل
+- `شغالا` → يعمل
+- `شغالة` → تعمل
+- `شغل` → عمل
+- `الشغل` → العمل
+- `شوف` → انظر / اعرض
+- `تشوف` → ترى / تعرض
+- `يشوف` → يرى
+- `نشوف` → نرى
+- `خله` → اتركه
+- `كمل` → أكمل
+- `يخلص` → ينتهي
+- `تخلص` → تنتهي
+- `خلص` → انتهى
+- `ايميل` → البريد الإلكتروني
+- `تخلي` → تجعل
+- `تخليه` → تجعله
+- `يخليه` → يجعله
+- `يخليك` → يجعلك
+- `نخليك` → نجعلك
 
 <!-- banned:end -->
 

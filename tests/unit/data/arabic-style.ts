@@ -23,8 +23,16 @@ export type BannedKind =
   | "spelling"
   | "punctuation";
 
+export type Severity = "error" | "review";
+
 export type BannedEntry = {
   id: string;
+  /**
+   * `error`: region-only, odd, wrong or a leftover; enforced, with a shrink-only
+   * known-violations list. `review`: a Gulf-white word the native reader may
+   * relax; counted and reported, never enforced, never rewritten on its own.
+   */
+  severity: Severity;
   kind: BannedKind;
   /**
    * Whole words (a leading و ف ب ل ك and the article ال may attach) and the
@@ -49,6 +57,7 @@ export type BannedEntry = {
 export const BANNED: readonly BannedEntry[] = [
   {
     id: "levantine-egyptian",
+    severity: "error",
     kind: "levantine-egyptian",
     why: "Levantine or Egyptian, not Saudi. The audit named ولسه.",
     words: {
@@ -71,20 +80,21 @@ export const BANNED: readonly BannedEntry[] = [
       برضو: "أيضًا",
       برضه: "أيضًا",
       فين: "أين",
-      ايه: "نعم (أو ماذا)",
     },
     bare: { ده: "هذا", دول: "هؤلاء", شو: "ماذا", مش: "ليس / غير" },
   },
   {
     id: "hijazi-only",
+    severity: "error",
     kind: "hijazi",
     why: "Hijazi-only. Never in the same sentence as a Najdi word (see the mixing rule).",
     words: { ايش: "ماذا", ليه: "لماذا", دحين: "الآن", كدا: "هكذا" },
   },
   {
     id: "najdi-gulf-only",
+    severity: "error",
     kind: "najdi-gulf",
-    why: "Najdi or Gulf only. A reader in Jeddah, Abha or Cairo may stop on it.",
+    why: "Najdi or Gulf only. A reader in Jeddah, Abha or Cairo may stop on it. «إيه» is 'yes' in Najdi and Gulf speech (not the Levantine 'what').",
     words: {
       ليش: "لماذا",
       وين: "أين",
@@ -98,6 +108,7 @@ export const BANNED: readonly BannedEntry[] = [
       شوي: "قليلًا / بعد قليل",
       بعدين: "لاحقًا",
       هذي: "هذه",
+      ايه: "نعم",
       الجاية: "التالية",
       الجاي: "التالي",
       جاية: "التالية",
@@ -109,12 +120,8 @@ export const BANNED: readonly BannedEntry[] = [
       راح: "سـ",
       حقه: "الخاص به",
       حقها: "الخاص بها",
-      عندك: "لديك",
-      عنده: "لديه",
-      عندها: "لديها",
-      عندنا: "لدينا",
     },
-    bare: { وش: "ماذا", لين: "حتى", مو: "ليس / غير" },
+    bare: { وش: "ماذا", لين: "حتى", مو: "ليس / غير", مين: "من", جات: "جاءت" },
     patterns: [
       {
         source: String.raw`(?<![ء-ي])[وفب]?هال(?=[ء-ي]{3})`,
@@ -125,6 +132,7 @@ export const BANNED: readonly BannedEntry[] = [
   },
   {
     id: "dialect-passive",
+    severity: "error",
     kind: "foreign-odd",
     why: "The ان- passive (انحفظ, ينعرض) is spoken Gulf, not written Arabic, and reads as a typo to many Saudi readers. Use the real passive or an active sentence.",
     patterns: [
@@ -137,6 +145,7 @@ export const BANNED: readonly BannedEntry[] = [
   },
   {
     id: "foreign-odd",
+    severity: "error",
     kind: "foreign-odd",
     why: "Words a Saudi reader may find foreign or odd. The audit named ولسه, انعطاك and مطفي.",
     words: {
@@ -149,8 +158,6 @@ export const BANNED: readonly BannedEntry[] = [
       تلقى: "تجد",
       تلقاهم: "تجدهم",
       بتلقاهم: "ستجدهم",
-      ياخذ: "يستغرق / يأخذ",
-      تاخذ: "تأخذ",
       يطلع: "يظهر",
       تطلع: "تظهر",
       يشيل: "يزيل",
@@ -168,39 +175,46 @@ export const BANNED: readonly BannedEntry[] = [
     },
   },
   {
-    id: "colloquial-verbs",
-    kind: "colloquial",
-    why: "Colloquial verbs. The white Saudi voice writes the standard verb; the meaning is the same and every region reads it.",
+    id: "hamza-and-tanween-spelling",
+    severity: "error",
+    kind: "spelling",
+    why: "Spelling slips, not dialect: a dropped hamza (ياخذ), the passive participle of ألغى, a missing tanween on a predicate or an imperative's object, the tanween kasra of جارٍ and كافٍ, and «لا شي» for «لا شيء».",
+    exact: { ملغي: "ملغى" },
+    rawPatterns: [
+      {
+        source: String.raw`(?<![\u0621-\u064A])[وفبل]?[يتن]اخذ(?![\u0621-\u064A])`,
+        shown: "ياخذ، تاخذ، ناخذ",
+        instead: "يأخذ، تأخذ، نأخذ",
+      },
+      {
+        source: String.raw`(?<![\u0621-\u064A])جاري(?![\u0621-\u064A\u064B-\u0652])`,
+        shown: "جاري الحفظ…",
+        instead: "جارٍ الحفظ…",
+      },
+      {
+        source: String.raw`(?<![\u0621-\u064A])كافي(?![\u0621-\u064A\u064B-\u0652])`,
+        shown: "مبلغ كافي",
+        instead: "مبلغ كافٍ",
+      },
+      {
+        source: String.raw`(?:أنشئ|اكتب|اختر|أضف|ابدأ)\s+(?:حساب|رقم|مبلغ|ترتيب|طلب|سكن)(?![\u0621-\u064A\u064B-\u0652])`,
+        shown: "أنشئ حساب، اكتب رقم، اختر ترتيب، ابدأ طلب",
+        instead: "أنشئ حسابًا، اكتب رقمًا، اختر ترتيبًا، ابدأ طلبًا",
+      },
+      {
+        source: String.raw`(?<![\u0621-\u064A])لا\s+شي(?![\u0621-\u064A])`,
+        shown: "لا شي",
+        instead: "لا شيء",
+      },
+    ],
+  },
+  {
+    id: "dialect-future",
+    severity: "error",
+    kind: "najdi-gulf",
+    why: "The spoken future (بيشوف, بيقدر, بتدرس) beside the standard سـ. One future marker.",
     words: {
-      يسوي: "يفعل",
-      تسوي: "تفعل",
-      نسوي: "نفعل",
-      نسويه: "نفعله",
-      تسويه: "تفعله",
-      يشتغل: "يعمل",
-      تشتغل: "تعمل",
-      نشتغل: "نعمل",
-      شغال: "يعمل",
-      شغالا: "يعمل",
-      شغالة: "تعمل",
-      شغل: "عمل",
-      الشغل: "العمل",
-      شوف: "انظر / اعرض",
-      تشوف: "ترى / تعرض",
-      يشوف: "يرى",
-      نشوف: "نرى",
       بيشوف: "سيرى",
-      خله: "اتركه",
-      كمل: "أكمل",
-      يخلص: "ينتهي",
-      تخلص: "تنتهي",
-      خلص: "انتهى",
-      ايميل: "البريد الإلكتروني",
-      تخلي: "تجعل",
-      تخليه: "تجعله",
-      يخليه: "يجعله",
-      يخليك: "يجعلك",
-      نخليك: "نجعلك",
       بيقبل: "سيقبل",
       بياكد: "سيؤكد",
       بيقدر: "سيستطيع",
@@ -216,9 +230,130 @@ export const BANNED: readonly BannedEntry[] = [
     },
   },
   {
-    id: "colloquial-function-words",
+    id: "spoken-shapes",
+    severity: "error",
     kind: "colloquial",
-    why: "Spoken connectors and fillers. Use the standard word; the sentence stays as short.",
+    why: "Spoken shapes with no standard sibling in the same register: مين (who), علّم على (tick), جات, the spoken conjunctions أول ما / وقت ما / لما, «كم» for 'a few', أي أحد.",
+    bare: { لما: "عندما / حين" },
+    patterns: [
+      {
+        source: String.raw`(?<![\u0621-\u064A])(?:اول|وقت)\s+ما(?![\u0621-\u064A])`,
+        shown: "أول ما، وقت ما",
+        instead: "فور أن، عندما",
+      },
+      {
+        source: String.raw`(?<![\u0621-\u064A])علم\s+علي(?![\u0621-\u064A])`,
+        shown: "علّم على",
+        instead: "ضع علامة في",
+      },
+      {
+        source: String.raw`(?:انتظر|لاول)\s+كم\s|كم\s+كلمة\s+عادية`,
+        shown: "انتظر كم دقيقة، كم كلمة",
+        instead: "انتظر بضع دقائق، بضع كلمات",
+      },
+      {
+        source: String.raw`(?<![\u0621-\u064A])اي\s+احد(?![\u0621-\u064A])`,
+        shown: "أي أحد",
+        instead: "من / أي شخص",
+      },
+    ],
+  },
+  {
+    id: "gendered",
+    severity: "error",
+    kind: "gendered",
+    why: "A participle that names the reader's gender. Use a noun or a verb (see 'You' in the guide).",
+    words: {
+      متاكد: "هل تريد المتابعة؟ / تأكيد",
+      مسافر: "السفر من",
+    },
+    patterns: [
+      {
+        source: String.raw`(?<![ء-ي])جاهز\s+تبدا|مسجل\s+الدخول`,
+        shown: "جاهز تبدأ؟، مسجّل الدخول",
+        instead: "ابدأ الآن، تم تسجيل دخولك",
+      },
+    ],
+  },
+  {
+    id: "term-collision",
+    severity: "error",
+    kind: "term-collision",
+    why: "Terms the glossary reserves. المتقدّم (the applicant) reads as 'advanced' beside the C1 level; the claim is a request to manage a page, not a demand; the enrolled student is not 'منتظم'; 'قدّم' is what the applicant does, not what a school does with an offer; the journey is not a flight.",
+    words: {
+      منتظم: "ملتحق",
+      كمنتظم: "ملتحقًا",
+      مطالبة: "طلب إدارة الصفحة",
+      مطالبات: "طلبات إدارة الصفحات",
+      مطالبتك: "طلبك إدارة الصفحة",
+      يطالبون: "يطلبون إدارة الصفحة",
+      رحلتك: "مسار طلبك",
+    },
+    patterns: [
+      {
+        source: String.raw`(?:قدم|تقديم)\s+قبول|(?<![\u0621-\u064A])[وفبلك]{0,2}المتقدم(?![\u0621-\u064A])`,
+        shown: "المتقدّم، قدّم قبولًا مشروطًا، تم تقديم قبول مشروط",
+        instead: "مقدّم الطلب، أصدر عرض قبول مشروط، صدر عرض قبول مشروط",
+      },
+    ],
+  },
+  {
+    id: "tanween",
+    severity: "error",
+    kind: "spelling",
+    why: "One spelling of the accusative ending: the mark goes on the letter before the alif (مؤقتًا), as arabicCount() already writes it (أسبوعًا). Not مؤقتاً.",
+    rawPatterns: [
+      {
+        source: String.raw`[\u0621-\u064A]اً`,
+        shown: "مؤقتاً، حالياً، تقريباً",
+        instead: "مؤقتًا، حاليًا، تقريبًا",
+      },
+    ],
+  },
+  {
+    id: "punctuation",
+    severity: "error",
+    kind: "punctuation",
+    why: "Arabic punctuation: ، ؟ ؛ and «». No ASCII comma, question mark or semicolon after Arabic, no curly or straight double quotes, no three dots, no dash standing for a pause or a range.",
+    rawPatterns: [
+      {
+        source: String.raw`[\u0621-\u064A][,;?]|[“”"]|\.\.\.|[—–]`,
+        shown: ', ; ? بعد حرف عربي، “ ” " ... — –',
+        instead: "، ؛ ؟ «» … ومن X إلى Y",
+      },
+    ],
+  },
+  {
+    id: "digits",
+    severity: "error",
+    kind: "punctuation",
+    why: "Western digits 0-9 only, in every string (D-0019).",
+    rawPatterns: [
+      {
+        source: String.raw`[٠-٩۰-۹٫٬]`,
+        shown: "٠١٢٣ ٫ ٬",
+        instead: "0123 . ,",
+      },
+    ],
+  },
+  {
+    id: "raw-count",
+    severity: "error",
+    kind: "raw-count",
+    why: "A number next to a counted noun, written by hand. Arabic nouns change with the number; counts go through arabicCount() in src/lib/arabic-count.ts.",
+    patterns: [
+      {
+        source: String.raw`\{\w*\}\s+(?:اسبوع|اسابيع|اسبوعا|يوم|ايام|يوما|ساعة|ساعات|دقيقة|دقائق|معهد|معاهد|طلب|طلبات|دورة|دورات|رسالة|رسائل|مرة|سنة|سنوات|حرف|احرف|خيار|خيارات|خيارا|وكيل|وكلاء|مسودة|مسودات|موافقات|تنفيذات|تنفيذ|اجراء)(?![ء-ي])`,
+        shown: "${n} أسبوع، ${n} معاهد، ${n} موافقات ...",
+        instead: "arabicCount(n, ARABIC_NOUNS.week)",
+      },
+    ],
+  },
+  {
+    id: "colloquial-function-words",
+    severity: "review",
+    kind: "colloquial",
+    why: "Gulf-white connectors and fillers. Not region-only and not errors: the default replacement is the standard word, and the native reader may relax these in warm body copy (never in legal, privacy, visa, payment, complaint, error or admin text).",
     words: {
       اللي: "الذي / التي / ما",
       عشان: "لـ / حتى / كي",
@@ -230,6 +365,11 @@ export const BANNED: readonly BannedEntry[] = [
     },
     bare: { بس: "فقط" },
     patterns: [
+      {
+        source: String.raw`(?<![\u0621-\u064A])(?:قبل|بعد)\s+ما(?![\u0621-\u064A])`,
+        shown: "قبل ما، بعد ما",
+        instead: "قبل أن، بعد أن",
+      },
       {
         source: String.raw`(?<![ء-ي])ما\s+فيه(?![ء-ي])|^فيه\s`,
         shown: "ما فيه، فيه (بمعنى يوجد)",
@@ -260,109 +400,60 @@ export const BANNED: readonly BannedEntry[] = [
         shown: "مرة وحدة، موافقة وحدة",
         instead: "مرة واحدة، موافقة واحدة",
       },
-      {
-        source: String.raw`(?:انتظر|لاول)\s+كم\s`,
-        shown: "انتظر كم دقيقة",
-        instead: "انتظر بضع دقائق",
-      },
     ],
   },
   {
     id: "colloquial-modals",
+    severity: "review",
     kind: "colloquial",
-    why: "Spoken 'can'. Use يمكنك / يمكن (or the plain verb).",
+    why: "Gulf-white 'can' and 'have'. Default replacement: يمكنك / يمكن, لديك. The native reader may relax these in warm body copy.",
     words: {
       تقدر: "يمكنك",
       يقدر: "يمكنه",
       نقدر: "نستطيع",
       تقدرون: "يمكنكم",
       قدرنا: "استطعنا / تمكنّا",
+      عندك: "لديك",
+      عنده: "لديه",
+      عندها: "لديها",
+      عندنا: "لدينا",
     },
   },
   {
-    id: "gendered",
-    kind: "gendered",
-    why: "A participle that names the reader's gender. Use a noun or a verb (see 'You' in the guide).",
+    id: "colloquial-verbs",
+    severity: "review",
+    kind: "colloquial",
+    why: "Gulf colloquial verbs (يسوي, يشتغل, شوف, خلّه). Not region-only; default replacement is the standard verb, for the native reader to keep or relax.",
     words: {
-      متاكد: "هل تريد المتابعة؟ / تأكيد",
-      مسافر: "السفر من",
+      يسوي: "يفعل",
+      تسوي: "تفعل",
+      نسوي: "نفعل",
+      نسويه: "نفعله",
+      تسويه: "تفعله",
+      يشتغل: "يعمل",
+      تشتغل: "تعمل",
+      نشتغل: "نعمل",
+      شغال: "يعمل",
+      شغالا: "يعمل",
+      شغالة: "تعمل",
+      شغل: "عمل",
+      الشغل: "العمل",
+      شوف: "انظر / اعرض",
+      تشوف: "ترى / تعرض",
+      يشوف: "يرى",
+      نشوف: "نرى",
+      خله: "اتركه",
+      كمل: "أكمل",
+      يخلص: "ينتهي",
+      تخلص: "تنتهي",
+      خلص: "انتهى",
+      ايميل: "البريد الإلكتروني",
+      تخلي: "تجعل",
+      تخليه: "تجعله",
+      يخليه: "يجعله",
+      يخليك: "يجعلك",
+      نخليك: "نجعلك",
     },
-    patterns: [
-      {
-        source: String.raw`(?<![ء-ي])جاهز\s+تبدا|مسجل\s+الدخول`,
-        shown: "جاهز تبدأ؟، مسجّل الدخول",
-        instead: "ابدأ الآن، تم تسجيل دخولك",
-      },
-    ],
-  },
-  {
-    id: "term-collision",
-    kind: "term-collision",
-    why: "Terms the glossary reserves. المتقدّم (the applicant) reads as 'advanced' beside the C1 level; the claim is a request to manage a page, not a demand; the enrolled student is not 'منتظم'; 'قدّم' is what the applicant does, not what a school does with an offer; the journey is not a flight.",
-    words: {
-      منتظم: "ملتحق",
-      كمنتظم: "ملتحقًا",
-      مطالبة: "طلب إدارة الصفحة",
-      مطالبات: "طلبات إدارة الصفحات",
-      مطالبتك: "طلبك إدارة الصفحة",
-      يطالبون: "يطلبون إدارة الصفحة",
-      رحلتك: "مسار طلبك",
-    },
-    patterns: [
-      {
-        source: String.raw`(?:قدم|تقديم)\s+قبول|(?<![\u0621-\u064A])[وفبلك]{0,2}المتقدم(?![\u0621-\u064A])`,
-        shown: "المتقدّم، قدّم قبولًا مشروطًا، تم تقديم قبول مشروط",
-        instead: "مقدّم الطلب، أصدر عرض قبول مشروط، صدر عرض قبول مشروط",
-      },
-    ],
-  },
-  {
-    id: "tanween",
-    kind: "spelling",
-    why: "One spelling of the accusative ending: the mark goes on the letter before the alif (مؤقتًا), as arabicCount() already writes it (أسبوعًا). Not مؤقتاً.",
-    rawPatterns: [
-      {
-        source: String.raw`[\u0621-\u064A]اً`,
-        shown: "مؤقتاً، حالياً، تقريباً",
-        instead: "مؤقتًا، حاليًا، تقريبًا",
-      },
-    ],
-  },
-  {
-    id: "punctuation",
-    kind: "punctuation",
-    why: "Arabic punctuation: ، ؟ ؛ and «». No ASCII comma, question mark or semicolon after Arabic, no curly or straight double quotes, no three dots, no dash standing for a pause or a range.",
-    rawPatterns: [
-      {
-        source: String.raw`[\u0621-\u064A][,;?]|[“”"]|\.\.\.|[—–]`,
-        shown: ', ; ? بعد حرف عربي، “ ” " ... — –',
-        instead: "، ؛ ؟ «» … ومن X إلى Y",
-      },
-    ],
-  },
-  {
-    id: "digits",
-    kind: "punctuation",
-    why: "Western digits 0-9 only, in every string (D-0019).",
-    rawPatterns: [
-      {
-        source: String.raw`[٠-٩۰-۹٫٬]`,
-        shown: "٠١٢٣ ٫ ٬",
-        instead: "0123 . ,",
-      },
-    ],
-  },
-  {
-    id: "raw-count",
-    kind: "raw-count",
-    why: "A number next to a counted noun, written by hand. Arabic nouns change with the number; counts go through arabicCount() in src/lib/arabic-count.ts.",
-    patterns: [
-      {
-        source: String.raw`\{\w*\}\s+(?:اسبوع|اسابيع|اسبوعا|يوم|ايام|يوما|ساعة|ساعات|دقيقة|دقائق|معهد|معاهد|طلب|طلبات|دورة|دورات|رسالة|رسائل|مرة|سنة|سنوات|حرف|احرف|خيار|خيارات|خيارا|وكيل|وكلاء|مسودة|مسودات|موافقات|تنفيذات|تنفيذ|اجراء)(?![ء-ي])`,
-        shown: "${n} أسبوع، ${n} معاهد، ${n} موافقات ...",
-        instead: "arabicCount(n, ARABIC_NOUNS.week)",
-      },
-    ],
   },
 ];
 
