@@ -228,20 +228,20 @@ const EN: DashboardCopy = {
 
 const AR: DashboardCopy = {
   title: "لوحتي",
-  signedInAs: (role) => `مسجّل الدخول ${role}.`,
+  signedInAs: (role) => `تم تسجيل دخولك ${role}.`,
   roles: {
-    student: "كطالب",
-    parent: "كولي أمر",
-    agent: "كمستشار أو وكالة",
-    admin: "كمشرف",
-    school: "كمعهد",
+    student: "بحساب طالب",
+    parent: "بحساب ولي أمر",
+    agent: "بحساب مستشار تعليمي أو وكالة",
+    admin: "بحساب مشرف",
+    school: "بحساب معهد",
   },
   applications: "طلباتك",
-  findSchool: "دوّر على معهد",
+  findSchool: "ابحث عن معهد",
   emptyTitle: "ما عندك طلبات للحين",
-  emptyStudent: "دوّر على معهد وابدأ طلبك، ما ياخذ إلا دقيقة.",
+  emptyStudent: "ابحث عن معهد وابدأ طلبك، فهذا لا يستغرق إلا دقيقة.",
   emptyParent:
-    "دوّر على معهد وابدأ الطلب لولدك أو بنتك بعد ما يتربط حسابهم، ما ياخذ إلا دقيقة.",
+    "ابحث عن معهد وابدأ الطلب لولدك أو بنتك بعد ما يتربط حسابهم، فهذا لا يستغرق إلا دقيقة.",
   emptyAgent:
     "أول ما يوافق الطالب إنك تمثّله، افتح صفحة أي معهد واختاره من «التقديم عن».",
   saved: "المعاهد المحفوظة",
@@ -250,10 +250,10 @@ const AR: DashboardCopy = {
   savedEmpty: "استخدم زر الحفظ في صفحة المعهد عشان يظهر هنا.",
   family: "العائلة",
   representing: "الطلاب اللي تمثّلهم",
-  counsellors: "المستشارين والوكالات",
+  counsellors: "المستشارون التعليميون والوكالات",
   forPerson: (name) => `باسم ${name}`,
   compare: "قارن المعاهد المحفوظة",
-  nextStepEyebrow: "خطوتك الجاية",
+  nextStepEyebrow: "خطوتك التالية",
   nextStep: (step, { role }) => {
     const other = role !== "student";
     switch (step.kind) {
@@ -286,8 +286,8 @@ const AR: DashboardCopy = {
           title: "فيه طلب ينتظر ردك",
           description:
             step.target === "family"
-              ? "ولي أمرك طلب يربط حسابه بحسابك. اقبله أو ارفضه من القسم اللي تحت."
-              : "مستشار أو وكالة طلب يمثّلك. اقبله أو ارفضه من القسم اللي تحت.",
+              ? "طلب أحد الوالدين أو ولي الأمر ربط حسابه بحسابك. اقبله أو ارفضه من القسم أدناه."
+              : "طلب مستشار تعليمي أو وكالة أن يمثّلك. اقبله أو ارفضه من القسم أدناه.",
           cta: "شوف الطلب",
           href: `#${step.target}`,
           subject: null,
@@ -305,19 +305,19 @@ const AR: DashboardCopy = {
       case "continue_journey":
         return {
           title: other
-            ? `كمّل الرحلة مع ${step.application.school.name}`
-            : `كمّل رحلتك مع ${step.application.school.name}`,
+            ? `تابع مسار الطلب مع ${step.application.school.name}`
+            : `تابع مسار طلبك مع ${step.application.school.name}`,
           description:
-            "افتح الطلب وكمّل المراحل الجاية: إرشادات التأشيرة والسكن والرحلة.",
+            "افتح الطلب وتابع المراحل التالية: إرشادات التأشيرة والسكن والرحلة الجوية.",
           cta: "كمّل",
           href: applicationHref(step.application.id),
           subject: other ? `طلب ${personName(step.application)}` : null,
         };
       case "conditional_offer":
         return {
-          title: `${step.application.school.name} قدّم قبول مشروط`,
+          title: `أصدر ${step.application.school.name} عرض قبول مشروط`,
           description:
-            "المعهد بيأكد القبول لما تكتمل الشروط. شوف الطلب ورسائله عشان تعرف المطلوب.",
+            "سيؤكد المعهد القبول عند استيفاء الشروط. اطّلع على الطلب ورسائله لتعرف المطلوب.",
           cta: "افتح الطلب",
           href: applicationHref(step.application.id),
           subject: other ? `طلب ${personName(step.application)}` : null,
@@ -326,15 +326,15 @@ const AR: DashboardCopy = {
         return {
           title: `بانتظار ${step.application.school.name}`,
           description:
-            "المعهد يراجع الطلب. القرار يظهر في الطلب، وما فيه تنبيهات بالإيميل للحين.",
+            "المعهد يراجع الطلب. يظهر القرار في الطلب، ولا توجد تنبيهات بالبريد الإلكتروني بعد.",
           cta: "شوف الطلب",
           href: applicationHref(step.application.id),
           subject: other ? `طلب ${personName(step.application)}` : null,
         };
       case "enrolled":
         return {
-          title: `مسجّل في ${step.application.school.name}`,
-          description: "افتح الطلب عشان تشوف الرحلة والرسائل.",
+          title: `تم تأكيد الالتحاق في ${step.application.school.name}`,
+          description: "افتح الطلب لترى مسار الطلب والرسائل.",
           cta: "افتح الطلب",
           href: applicationHref(step.application.id),
           subject: other ? `طلب ${personName(step.application)}` : null,
@@ -349,9 +349,9 @@ const AR: DashboardCopy = {
               subject: null,
             }
           : {
-              title: "اطلب من طالب يوافق إنك تمثّله",
+              title: "اطلب من طالب الموافقة على تمثيلك له",
               description:
-                "الوكيل يقدّم بس عن طالب وافق عليه. أرسل طلب من القسم اللي تحت.",
+                "يقدّم المستشار التعليمي طلبًا عن طالب وافق عليه فقط. أرسل طلبًا من القسم أدناه.",
               cta: "أضف طالب",
               href: "#representation",
               subject: null,
@@ -359,14 +359,14 @@ const AR: DashboardCopy = {
       case "find_school":
         return step.forLinked
           ? {
-              title: "دوّر على معهد وقدّم عن طالب مربوط معك",
+              title: "ابحث عن معهد وقدّم عن طالب مربوط معك",
               description: "افتح صفحة دورة واختر الطالب من «التقديم عن».",
               cta: "تصفح المعاهد",
               href: "/schools",
               subject: null,
             }
           : {
-              title: "دوّر على معهد وابدأ طلبك",
+              title: "ابحث عن معهد وابدأ طلبك",
               description: "تبدأه بدقيقة، وتقدر تخليه مسودة.",
               cta: "تصفح المعاهد",
               href: "/schools",

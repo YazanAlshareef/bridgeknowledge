@@ -325,34 +325,19 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/application/application-copy.ts",
     "الإجمالي وقت ما بدأت الطلب",
   ],
-  ["src/components/auth/auth-copy.ts", "أنشئ حساب"],
   [
     "src/components/auth/auth-copy.ts",
     "المعاهد اللي تحفظها تظل في حسابك، وتقارن بينها بعدين.",
   ],
   ["src/components/auth/auth-copy.ts", "طلباتك، ووين وصل كل واحد منها."],
-  [
-    "src/components/auth/auth-copy.ts",
-    "علّم على المربع للموافقة قبل إنشاء الحساب.",
-  ],
-  [
-    "src/components/auth/auth-copy.ts",
-    "على الأقل 10 أحرف. كم كلمة عادية تتذكرها أفضل من كلمة قصيرة فيها رموز.",
-  ],
-  [
-    "src/components/auth/auth-copy.ts",
-    "قبل ما تشوف الطلبات، بريدج نولدج تتأكد من المعهد إن هذا الحساب تابع له. وزملاؤك في نفس المعهد يقدرون يسجّلون ويطالبون فيه بعد.",
-  ],
   ["src/components/auth/auth-copy.ts", "ليش الحساب؟"],
   [
     "src/components/auth/auth-copy.ts",
     "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
   ],
-  ["src/components/auth/auth-copy.ts", "مين اللي يسجّل؟"],
   ["src/components/auth/SchoolPicker.tsx", "جاري البحث…"],
   ["src/components/auth/SchoolPicker.tsx", "ما زبط البحث، حاول مرة ثانية."],
   ["src/components/auth/SchoolPicker.tsx", "ما لقينا معهد معروض بهالاسم."],
-  ["src/components/dashboard/dashboard-copy.ts", "{} قدّم قبول مشروط"],
   [
     "src/components/dashboard/dashboard-copy.ts",
     "أول ما يقبلون، تقدر تشوف طلباتهم وتقدّم عنهم.",
@@ -363,39 +348,10 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/dashboard/dashboard-copy.ts",
-    "افتح الطلب وكمّل المراحل الجاية: إرشادات التأشيرة والسكن والرحلة.",
-  ],
-  [
-    "src/components/dashboard/dashboard-copy.ts",
     "المسودة محفوظة هنا، والمعهد ما يشوفها إلا لما ترسلها.",
   ],
-  [
-    "src/components/dashboard/dashboard-copy.ts",
-    "المعهد بيأكد القبول لما تكتمل الشروط. شوف الطلب ورسائله عشان تعرف المطلوب.",
-  ],
-  [
-    "src/components/dashboard/dashboard-copy.ts",
-    "المعهد يراجع الطلب. القرار يظهر في الطلب، وما فيه تنبيهات بالإيميل للحين.",
-  ],
-  ["src/components/dashboard/dashboard-copy.ts", "خطوتك الجاية"],
-  ["src/components/dashboard/dashboard-copy.ts", "دوّر على معهد"],
-  [
-    "src/components/dashboard/dashboard-copy.ts",
-    "دوّر على معهد وابدأ الطلب لولدك أو بنتك بعد ما يتربط حسابهم، ما ياخذ إلا دقيقة.",
-  ],
-  ["src/components/dashboard/dashboard-copy.ts", "دوّر على معهد وابدأ طلبك"],
-  [
-    "src/components/dashboard/dashboard-copy.ts",
-    "دوّر على معهد وابدأ طلبك، ما ياخذ إلا دقيقة.",
-  ],
-  [
-    "src/components/dashboard/dashboard-copy.ts",
-    "دوّر على معهد وقدّم عن طالب مربوط معك",
-  ],
-  ["src/components/dashboard/dashboard-copy.ts", "كمّل رحلتك مع {}"],
   ["src/components/dashboard/dashboard-copy.ts", "ما حفظت شي للحين"],
   ["src/components/dashboard/dashboard-copy.ts", "ما عندك طلبات للحين"],
-  ["src/components/dashboard/dashboard-copy.ts", "مسجّل الدخول {}."],
   [
     "src/components/discovery/compare-copy.ts",
     "احفظ معهدين على الأقل، وبتلقاهم هنا جنب بعض.",
@@ -501,20 +457,11 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/home/finder-copy.ts",
-    "اكتب رقم بدون كسور، مثل 300، أو خلّه فاضي.",
-  ],
-  [
-    "src/components/home/finder-copy.ts",
     "جاوب على اللي تعرفه وتخطَّ الباقي. إجاباتك تتحول لفلاتر في البحث عن المعاهد. ما ينحفظ منها شي، وما تحتاج حساب.",
   ],
   ["src/components/home/finder-copy.ts", "للحين ما قررت"],
   ["src/components/home/finder-copy.ts", "وش تبي تدرس؟"],
   ["src/components/home/finder-copy.ts", "وين تبي تدرس؟"],
-  [
-    "src/components/home/home-copy.ts",
-    "أصعب جزء على أغلب العوائل هو كل اللي بين القبول وأول يوم دراسة. هذي المراحل اللي يتابعها معك بريدج نولدج.",
-  ],
-  ["src/components/home/home-copy.ts", "جاهز تبدأ؟"],
   [
     "src/components/home/home-copy.ts",
     "طلبك يوصل مباشرة للوحة المعهد، وهم اللي يراجعوه وينقلوه للخطوة الجاية.",
@@ -547,7 +494,7 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/how-it-works/how-it-works-copy.ts",
-    "طلبك يوصل للوحة المعهد نفسه. ولما يراجعه أو يرسل لك عرض أو يطلب مستندات، تتغير حالة الطلب في صفحتك، وكل خطوة تنحفظ بتاريخها.",
+    "طلبك يوصل للوحة المعهد نفسه. ولما يراجعه أو يصدر لك عرض قبول أو يطلب مستندات، تتغير حالة الطلب في صفحتك، وكل خطوة تنحفظ بتاريخها.",
   ],
   [
     "src/components/how-it-works/how-it-works-copy.ts",
@@ -568,10 +515,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   [
     "src/components/how-it-works/how-it-works-copy.ts",
     "ما يبدأ الربط إلا لما يوافق الطالب. بعدها تشوف طلباته وتقدر تقدّم عنه.",
-  ],
-  [
-    "src/components/how-it-works/how-it-works-copy.ts",
-    "ما يتربط ولي أمر بحساب طالب إلا إذا وافق الطالب. وقبلها ما يشوف أي شي عنه. وحسابات المستشارين والوكالات موقوفة مؤقتاً.",
   ],
   [
     "src/components/how-it-works/how-it-works-copy.ts",
@@ -601,54 +544,15 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/how-it-works/how-it-works-copy.ts",
     "وش يصير بعد ما أرسل طلبي؟",
   ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "{} بيشوف رسائلك بعد ما ترسل الطلب. قبلها تظل عندك بس.",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "{} بيشوف رسالتك أول ما يفتح طلبك. ما فيه تنبيهات بالإيميل للحين.",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "أرسلت رسائل كثيرة بوقت قصير. انتظر كم دقيقة.",
-  ],
   ["src/components/journey/journey-copy.ts", "أكّد هذي الرحلة (تجريبي)"],
-  ["src/components/journey/journey-copy.ts", "إيه، كمّل"],
-  ["src/components/journey/journey-copy.ts", "المتقدّم"],
-  [
-    "src/components/journey/journey-copy.ts",
-    "المتقدّم بيشوف رسالتك أول ما يفتح طلبه. ما فيه تنبيهات بالإيميل للحين.",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "المتقدّم يسجّل هذي الخطوة بنفسه. قراراتك ممكن تفتحها، لكن هو اللي يكملها.",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "انرسل العرض، بانتظار موافقة المتقدّم.",
-  ],
-  ["src/components/journey/journey-copy.ts", "جاري الإرسال…"],
-  ["src/components/journey/journey-copy.ts", "جاري الحفظ…"],
   [
     "src/components/journey/journey-copy.ts",
     "حسابات المعاهد في بريدج نولدج ما تم التحقق منها للحين. لا ترسل أي مبلغ أو بيانات بنكية بسبب رسالة هنا، وتأكد من أي تعليمات دفع مع المعهد عن طريق موقعه الرسمي.",
   ],
-  ["src/components/journey/journey-copy.ts", "راسل المتقدّم"],
-  ["src/components/journey/journey-copy.ts", "سجّل الطالب كمنتظم"],
   ["src/components/journey/journey-copy.ts", "فيه شي تبي تسجله؟ (اختياري)"],
-  ["src/components/journey/journey-copy.ts", "قدّم قبول مشروط"],
   [
     "src/components/journey/journey-copy.ts",
     "قيد المراجعة، ما فيه قرار للحين.",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "ما اخترت سكن لما بدأت هذا الطلب. تواصل مع المعهد مباشرة، أو ابدأ طلب جديد واختر فيه السكن.",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "ما فيه أي شركة طيران مربوطة. الرحلات والمواعيد والأسعار هنا للتوضيح بس. احجز رحلتك الحقيقية مع شركة الطيران أو وكيل سفر، وبعدها سجّلها هنا.",
   ],
   [
     "src/components/journey/journey-copy.ts",
@@ -656,43 +560,13 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/journey/journey-copy.ts",
-    "ما فيه رسائل للحين. الرسالة اللي ترسلها هنا توصل للمتقدّم.",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "مبلغ كافي بالعملة المحلية لأول كم يوم",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "متأكد تبي ترفض الطلب؟ المتقدّم بيشوف القرار.",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "متأكد تبي تسحب الطلب؟ ما تقدر تتراجع بعدها.",
-  ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "متأكد تبي تسحب العرض؟ المتقدّم بيشوف القرار.",
-  ],
-  ["src/components/journey/journey-copy.ts", "مسافر من"],
-  [
-    "src/components/journey/journey-copy.ts",
     "هذي المرحلة تنفتح بعد ما تأكد وصولك.",
   ],
-  [
-    "src/components/journey/journey-copy.ts",
-    "وصلك قبول مشروط. المعهد بيأكد القبول لما تكتمل الشروط.",
-  ],
-  ["src/components/journey/journey-labels.ts", "انرسل"],
-  ["src/components/journey/journey-labels.ts", "تم تقديم قبول مشروط"],
   [
     "src/components/journey/journey-labels.ts",
     "دوّر على رحلات توضيحية وسجّل اختيارك.",
   ],
   ["src/components/journey/journey-labels.ts", "لقيت المعهد والدورة."],
-  ["src/components/journey/journey-labels.ts", "ما انقبل"],
-  ["src/components/journey/journey-labels.ts", "مسودة، ما انرسلت"],
-  ["src/components/journey/journey-labels.ts", "ملغي"],
   [
     "src/components/journey/journey-stage-copy.ts",
     "أكّد وصولك، واكتب ملاحظة لأي شي تبي تتذكره.",
@@ -749,21 +623,7 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/ui/error-notice.tsx",
     "ما قدرنا نفتح هالصفحة، والمشكلة من جهتنا مو منك. جرّب مرة ثانية بعد شوي.",
   ],
-  ["src/components/ui/site-copy.ts", "دوّر على معهد مع المستشار"],
-  [
-    "src/components/ui/site-copy.ts",
-    "قارن بين معاهد اللغة الإنجليزية، وقدّم طلبك، وتابع رحلتك كاملة من أول بحث إلى أول يوم دراسة.",
-  ],
   ["src/components/ui/site-copy.ts", "ما لقينا هالصفحة"],
-  ["src/components/ui/site-copy.ts", "مطالبات المعاهد"],
-  [
-    "src/server/domain/student-care.ts",
-    "مرحباً، لاحظنا أن مرحلة «{}» متوقفة. هل يمكننا مساعدتك في معرفة ما ينقص؟",
-  ],
-  [
-    "src/server/domain/student-care.ts",
-    "مرحباً، نتابع معك بخصوص «{}». هل هناك ما يحتاج إلى مساعدة؟",
-  ],
   [
     "src/server/services/sales-advisor.service.ts",
     "{} معاهد في الكتالوج تناسب اللي قلته لنا.",
