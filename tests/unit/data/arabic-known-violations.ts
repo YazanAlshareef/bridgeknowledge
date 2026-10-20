@@ -221,11 +221,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "هذا الرمز انستخدم للتو. انتظر لين يظهر التطبيق رمز جديد.",
   ],
   ["src/components/admin/auth/admin-auth-copy.ts", "هذي الصفحة غير متاحة."],
-  [
-    "src/components/admin/runtime/runtime-copy.ts",
-    "استخدام النموذج اليوم (UTC)",
-  ],
-  ["src/components/admin/runtime/runtime-copy.ts", "شوهدت {n} مرة، آخرها"],
   ["src/components/admin/support/admin-support-copy.ts", "أو من وين جات"],
   [
     "src/components/admin/support/admin-support-copy.ts",

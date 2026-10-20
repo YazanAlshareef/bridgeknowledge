@@ -59,7 +59,7 @@ describe("arabicCount", () => {
 
   it("every noun the product counts has its oblique dual", () => {
     for (const [name, forms] of Object.entries(ARABIC_NOUNS)) {
-      expect(forms.twoOblique, name).toMatch(/ين( جديدتين)?$/);
+      expect(forms.twoOblique, name).toMatch(/ين( جديدتين| عشريتين| للسكن)?$/);
       expect(forms.twoOblique, name).not.toBe(forms.two);
     }
     expect(ARABIC_NOUNS.week.twoOblique).toBe("أسبوعين");
