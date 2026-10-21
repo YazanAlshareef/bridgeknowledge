@@ -230,7 +230,7 @@ for (const locale of LOCALES) {
 
     test("a date field shows the text cursor, its picker button a pointer", async () => {
       const date = page.locator("input[name=ds-date]");
-      expect(await cursorOf(date)).toBe("text");
+      expect.soft(await cursorOf(date), "date field").toBe("text");
       // Chrome does not report computed style for its own picker button, so the
       // rule that sets it is read from the stylesheet instead.
       const picker = await page.evaluate(() => {
@@ -247,7 +247,9 @@ for (const locale of LOCALES) {
           walk(sheet.cssRules);
         return out.join("\n");
       });
-      expect(picker).toMatch(/calendar-picker-indicator[^}]*cursor:\s*pointer/);
+      expect
+        .soft(picker, "picker button")
+        .toMatch(/calendar-picker-indicator[^}]*cursor:\s*pointer/);
     });
 
     test("a select inside a busy form shows progress", async () => {
