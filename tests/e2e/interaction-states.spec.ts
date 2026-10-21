@@ -231,12 +231,23 @@ for (const locale of LOCALES) {
     test("a date field shows the text cursor, its picker button a pointer", async () => {
       const date = page.locator("input[name=ds-date]");
       expect(await cursorOf(date)).toBe("text");
-      expect(
-        await date.evaluate(
-          (el) =>
-            getComputedStyle(el, "::-webkit-calendar-picker-indicator").cursor,
-        ),
-      ).toBe("pointer");
+      // Chrome does not report computed style for its own picker button, so the
+      // rule that sets it is read from the stylesheet instead.
+      const picker = await page.evaluate(() => {
+        const out: string[] = [];
+        const walk = (list: CSSRuleList) => {
+          for (const rule of Array.from(list)) {
+            if ("cssRules" in rule) walk((rule as CSSGroupingRule).cssRules);
+            if (/calendar-picker-indicator/.test(rule.cssText)) {
+              out.push(rule.cssText);
+            }
+          }
+        };
+        for (const sheet of Array.from(document.styleSheets))
+          walk(sheet.cssRules);
+        return out.join("\n");
+      });
+      expect(picker).toMatch(/calendar-picker-indicator[^}]*cursor:\s*pointer/);
     });
 
     test("a select inside a busy form shows progress", async () => {
@@ -317,9 +328,11 @@ test("every interactive element on the main pages shows the right cursor", async
         for (const el of document.querySelectorAll(SELECTOR)) {
           // The range field draws its box on a label and says "text" on purpose.
           if (el.matches(".cursor-text")) continue;
+          const control = (el as HTMLLabelElement).control;
           const expected = el.matches('[aria-busy="true"]')
             ? "progress"
-            : el.matches(':disabled, [aria-disabled="true"]')
+            : el.matches(':disabled, [aria-disabled="true"]') ||
+                (control && control.matches(":disabled"))
               ? "not-allowed"
               : "pointer";
           const actual = getComputedStyle(el).cursor;
