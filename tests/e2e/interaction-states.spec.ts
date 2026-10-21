@@ -229,8 +229,20 @@ for (const locale of LOCALES) {
     });
 
     test("a date field shows the text cursor, its picker button a pointer", async () => {
+      // A date input is added to the page here, not kept on it: its segments are
+      // several Tab stops on one element, which the reference page's Tab-walk
+      // test (design-system.spec.ts) reads as a repeat and stops at.
+      await page.evaluate(() => {
+        const input = document.createElement("input");
+        input.type = "date";
+        input.name = "ds-date";
+        document.querySelector("main")!.append(input);
+      });
       const date = page.locator("input[name=ds-date]");
       expect.soft(await cursorOf(date), "date field").toBe("text");
+      const cursor = await cursorOf(date);
+      await date.evaluate((el) => el.remove());
+      expect.soft(cursor, "date field again").toBe("text");
       // Chrome does not report computed style for its own picker button, so the
       // rule that sets it is read from the stylesheet instead.
       const picker = await page.evaluate(() => {

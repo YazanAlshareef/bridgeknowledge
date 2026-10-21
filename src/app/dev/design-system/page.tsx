@@ -578,7 +578,6 @@ export default async function DesignSystemPage() {
               ))}
             </Select>
             <Textarea label={t.message} name="ds-message" />
-            <Input label="Date" name="ds-date" type="date" />
             <Input
               label={t.ui.disabled}
               name="ds-disabled-input"
