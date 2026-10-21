@@ -197,8 +197,8 @@ test.describe("public homepage", () => {
     await page.getByRole("button", { name: "اسحب الطلب" }).click();
     await expect(page.getByText(/هل تريد سحب الطلب/)).toBeVisible();
     // Focus starts on the safe choice, so Enter does not withdraw.
-    await expect(page.getByRole("button", { name: "لا، خلّه" })).toBeFocused();
-    await page.getByRole("button", { name: "لا، خلّه" }).click();
+    await expect(page.getByRole("button", { name: "لا، أبقِه" })).toBeFocused();
+    await page.getByRole("button", { name: "لا، أبقِه" }).click();
     await expect(page.getByText(/هل تريد سحب الطلب/)).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "اسحب الطلب" }),
