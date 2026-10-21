@@ -142,6 +142,34 @@ describe("no per-component cursor for what the base rule covers", () => {
   });
 });
 
+describe("cursor cases the first pass missed (reviewer minors)", () => {
+  const base = baseLayer();
+
+  it("shows progress on a select inside a busy form (SortControl's aria-busy is on the form)", () => {
+    const [selector] = ruleSetting(base, /cursor:\s*progress/);
+    expect(selector).toMatch(/\[aria-busy="true"\]\s+select/);
+  });
+
+  it("shows not-allowed on a label for a disabled field, not only a wrapping one", () => {
+    const [selector] = ruleSetting(base, /cursor:\s*not-allowed/);
+    expect(selector).toContain("label[for]:has(~");
+    expect(selector).toContain(":disabled");
+    // Input and Textarea put the control next to the label; Select wraps it.
+    expect(selector).toMatch(/label\[for\]:has\(~ div > select:disabled\)/);
+  });
+
+  it("gives a date or time field the text cursor and its picker button a pointer", () => {
+    const [selector] = ruleSetting(base, /cursor:\s*text/);
+    for (const type of ["date", "time", "datetime-local", "month", "week"]) {
+      expect(selector, type).toContain(`[type="${type}"]`);
+    }
+    const picker = rulesSetting(base, /cursor:\s*pointer/).find(([selector]) =>
+      selector.includes("::-webkit-calendar-picker-indicator"),
+    );
+    expect(picker, "no picker-button pointer rule").toBeDefined();
+  });
+});
+
 describe("selection, caret, autofill and tap highlight", () => {
   it("draws ::selection from the selection tokens", () => {
     const [selector, body] = ruleSetting(
@@ -205,7 +233,7 @@ describe("a disabled field dims", () => {
   const field = readFileSync(join(ROOT, "src/components/ui/field.ts"), "utf-8");
   it("FIELD_BASE_CLASS dims and sinks a disabled input, select and textarea", () => {
     const base = field.match(/FIELD_BASE_CLASS =\s*"([^"]*)"/)![1];
-    expect(base).toContain("disabled:opacity-60");
+    expect(base).toContain("disabled:opacity-70");
     expect(base).toContain("disabled:bg-surface-sunken");
   });
 });

@@ -58,9 +58,11 @@ const AXE_TAGS = [
 async function open(
   browser: Browser,
   baseURL: string | undefined,
-  view: Partial<View> = {},
+  view: Partial<View> & { touch?: boolean } = {},
 ): Promise<Page> {
   const context = await browser.newContext({
+    // A phone: `pointer: coarse` and `hover: none`, as a touch screen reports.
+    ...(view.touch ? { hasTouch: true, isMobile: true } : {}),
     baseURL,
     viewport: { width: view.width ?? 1440, height: view.height ?? 900 },
     colorScheme: view.scheme ?? "light",
@@ -188,7 +190,7 @@ for (const locale of LOCALES) {
             sunken,
           };
         });
-        expect(style.opacity, selector).toBe("0.6");
+        expect(style.opacity, selector).toBe("0.7");
         expect(style.background, selector).toBe(style.sunken);
       }
     });
@@ -204,6 +206,49 @@ for (const locale of LOCALES) {
       expect(
         await loading.evaluate((el) => getComputedStyle(el).pointerEvents),
       ).not.toBe("none");
+    });
+
+    test("a label for a disabled field shows not-allowed, and for an enabled one a pointer", async () => {
+      for (const selector of [
+        "input[name=ds-disabled-input]",
+        "textarea[name=ds-disabled-message]",
+        "select[name=ds-disabled-country]",
+      ]) {
+        const id = await page.locator(selector).getAttribute("id");
+        expect(
+          await cursorOf(page.locator(`label[for="${id}"]`)),
+          selector,
+        ).toBe("not-allowed");
+      }
+      const enabled = await page
+        .locator("input[name=ds-name]")
+        .getAttribute("id");
+      expect(await cursorOf(page.locator(`label[for="${enabled}"]`))).toBe(
+        "pointer",
+      );
+    });
+
+    test("a date field shows the text cursor, its picker button a pointer", async () => {
+      const date = page.locator("input[name=ds-date]");
+      expect(await cursorOf(date)).toBe("text");
+      expect(
+        await date.evaluate(
+          (el) =>
+            getComputedStyle(el, "::-webkit-calendar-picker-indicator").cursor,
+        ),
+      ).toBe("pointer");
+    });
+
+    test("a select inside a busy form shows progress", async () => {
+      const select = page.locator("select[name=ds-country]");
+      await select.evaluate((el) =>
+        el.closest("form, div")!.setAttribute("aria-busy", "true"),
+      );
+      expect(await cursorOf(select)).toBe("progress");
+      await select.evaluate((el) =>
+        el.closest("form, div")!.removeAttribute("aria-busy"),
+      );
+      expect(await cursorOf(select)).toBe("pointer");
     });
 
     test("ordinary text keeps the text cursor", async () => {
@@ -617,7 +662,7 @@ test.describe("application cards", () => {
   async function dashboard(
     browser: Browser,
     baseURL: string | undefined,
-    view: View,
+    view: View & { touch?: boolean },
   ): Promise<{ page: Page; card: Locator; reference: string }> {
     const page = await open(browser, baseURL, view);
     await page.goto("/");
@@ -705,6 +750,44 @@ test.describe("application cards", () => {
     });
   }
 
+  for (const locale of LOCALES) {
+    for (const width of [390, 320]) {
+      for (const touch of [true, false]) {
+        test(`the copy button is a 44px target, ${locale}, ${width}px, ${touch ? "touch" : "mouse"}`, async ({
+          browser,
+          baseURL,
+        }) => {
+          const { page, card, reference } = await dashboard(browser, baseURL, {
+            locale,
+            scheme: "light",
+            width,
+            height: 844,
+            touch,
+          });
+          // The emulation did what it says: a phone reports a coarse pointer.
+          expect(
+            await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
+          ).toBe(touch);
+          const button = card.getByRole("button", {
+            name: APPLICATION_COPY[locale].copyReference(reference),
+          });
+          const box = (await button.boundingBox())!;
+          expect(box.width, "width").toBeGreaterThanOrEqual(44);
+          expect(box.height, "height").toBeGreaterThanOrEqual(44);
+          // And it did not widen the page.
+          expect(
+            await page.evaluate(
+              () =>
+                document.documentElement.scrollWidth <=
+                document.documentElement.clientWidth,
+            ),
+          ).toBe(true);
+          await page.context().close();
+        });
+      }
+    }
+  }
+
   test("a failed copy says so, in a toast that stays", async ({
     browser,
     baseURL,
@@ -752,4 +835,21 @@ test.describe("application cards", () => {
       });
     }
   }
+});
+
+test("the sort select on /schools shows progress while its form is busy", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await open(browser, baseURL);
+  await page.goto("/schools");
+  const select = page.locator("select[name=sort]");
+  expect(await cursorOf(select)).toBe("pointer");
+  // SortControl sets aria-busy on its <form> while the new order loads; the
+  // state is React's, so it is set by hand here for as long as the cursor is read.
+  await select.evaluate((el) =>
+    el.closest("form")!.setAttribute("aria-busy", "true"),
+  );
+  expect(await cursorOf(select)).toBe("progress");
+  await page.context().close();
 });

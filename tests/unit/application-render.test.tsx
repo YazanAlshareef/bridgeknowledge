@@ -244,6 +244,12 @@ describe("ApplicationCard", () => {
     expect(button).toContain("z-10");
   });
 
+  it("makes the copy button a 44px target at every pointer (md, not the dense sm)", () => {
+    const button = card().match(/<button\b[^>]*>/)?.[0] ?? "";
+    expect(button).toContain("size-11");
+    expect(button).not.toContain("size-9");
+  });
+
   it("has the copy words in both languages", () => {
     for (const locale of ["en", "ar"] as const) {
       const copy = APPLICATION_COPY[locale];

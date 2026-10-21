@@ -233,6 +233,57 @@ describe("design token contrast", () => {
     }
   });
 
+  describe("the value in a disabled field stays readable", () => {
+    // A disabled field is dimmed with `opacity` on the whole control: the value
+    // (ink on the sunken fill) is blended with whatever the page is behind it.
+    // WCAG exempts disabled controls, but a value a person has to read (a
+    // reference, a locked email) must stay legible, and at 60% it was 4.49:1 on
+    // a white card in light mode (reviewer, Wave 1). Read the real class.
+    const field = readFileSync(
+      join(process.cwd(), "src/components/ui/field.ts"),
+      "utf-8",
+    );
+    const opacity = Number(field.match(/disabled:opacity-(\d+)/)![1]) / 100;
+    const blend = (hex: string, backdrop: string) => {
+      const channel = (h: string, i: number) =>
+        parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
+      return `#${[0, 1, 2]
+        .map((i) =>
+          Math.round(
+            opacity * channel(hex, i) + (1 - opacity) * channel(backdrop, i),
+          )
+            .toString(16)
+            .padStart(2, "0"),
+        )
+        .join("")}`;
+    };
+    for (const mode of ["light", "dark"] as const) {
+      const tokens = mode === "light" ? light : dark;
+      for (const surface of [
+        "--bk-paper",
+        "--bk-surface",
+        "--bk-surface-sunken",
+      ]) {
+        it(`${mode}: ink on the sunken fill, dimmed, over ${surface}, is at least 5:1`, () => {
+          const ratio = contrast(
+            blend(tokens["--bk-ink"], tokens[surface]),
+            blend(tokens["--bk-surface-sunken"], tokens[surface]),
+          );
+          // 4.5 is AA; the extra half leaves room for rounding and a different screen.
+          expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(5);
+        });
+      }
+    }
+
+    it("the range field's wrapper dims by the same amount as every other field", () => {
+      const range = readFileSync(
+        join(process.cwd(), "src/components/ui/range-inputs.tsx"),
+        "utf-8",
+      );
+      expect(range).toContain(`opacity-${Math.round(opacity * 100)}`);
+    });
+  });
+
   describe("dark surfaces stay distinguishable without their borders", () => {
     // A card has a hairline, but the hairline is decorative and 1.2:1; the
     // fill has to carry the card on its own at a glance. Measured in dark mode,
