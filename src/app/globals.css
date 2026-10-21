@@ -511,11 +511,47 @@ body {
     cursor: pointer;
   }
 
-  :where(:disabled, [aria-disabled="true"], label:has(> input:disabled)) {
+  /*
+   * A date or time field: the browser leaves the arrow over its segments. Its
+   * picker button is a button, so it gets the pointer back. A disabled one
+   * falls to the not-allowed rule below (same specificity, later).
+   */
+  :where(
+    input:is(
+      [type="date"],
+      [type="time"],
+      [type="datetime-local"],
+      [type="month"],
+      [type="week"]
+    )
+  ) {
+    cursor: text;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+
+  /*
+   * A label whose field is disabled: a wrapping label (checkbox, radio, chip),
+   * or the label above an Input or Textarea (the control is its next sibling),
+   * or above a Select (the control is inside the next div).
+   */
+  :where(
+    :disabled,
+    [aria-disabled="true"],
+    label:has(> input:disabled),
+    label[for]:has(~ :is(input, textarea, select):disabled),
+    label[for]:has(~ div > select:disabled)
+  ) {
     cursor: not-allowed;
   }
 
-  :where([aria-busy="true"]) {
+  /*
+   * Busy: the control itself, and a select inside a busy form (SortControl puts
+   * aria-busy on its <form>, which is what the sort changes).
+   */
+  :where([aria-busy="true"], [aria-busy="true"] select) {
     cursor: progress;
   }
 

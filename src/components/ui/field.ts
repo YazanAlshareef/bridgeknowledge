@@ -10,8 +10,9 @@
  * - `border-control-border`, not `border-line-strong`. The border is the ONLY
  *   thing that says "type here" (a field's fill is 1.1:1 against the page), so
  *   it is held to 3:1 (WCAG 1.4.11). `line-strong` is decorative and is 1.5:1.
- * - A disabled field is dimmed and sunk (`disabled:opacity-60`, the sunken fill),
- *   the same 60% a disabled Button takes. The not-allowed cursor is not here: the
+ * - A disabled field is dimmed and sunk (`disabled:opacity-70`, the sunken fill),
+ *   30% faded (a disabled Button takes 40%): 60% left a value at 4.49:1 on a white card, and the
+ *   contrast test holds it to 5:1. The not-allowed cursor is not here: the
  *   base rule in `globals.css` gives every disabled control one (D-0055).
  * - No `outline-none` on a field itself. The ring comes from the global `:focus-visible`
  *   rule in `globals.css`; the border colour change is an addition to it,
@@ -24,7 +25,7 @@
  * both did).
  */
 export const FIELD_BASE_CLASS =
-  "border-control-border bg-surface text-ink placeholder:text-ink-muted focus:border-accent aria-invalid:border-danger disabled:bg-surface-sunken disabled:opacity-60 rounded-control border text-base transition-colors duration-120 ease-standard sm:text-sm";
+  "border-control-border bg-surface text-ink placeholder:text-ink-muted focus:border-accent aria-invalid:border-danger disabled:bg-surface-sunken disabled:opacity-70 rounded-control border text-base transition-colors duration-120 ease-standard sm:text-sm";
 
 /** The usual field: full width, standard padding. */
 export const FIELD_CLASS = `${FIELD_BASE_CLASS} w-full px-3 py-2`;

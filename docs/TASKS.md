@@ -31,12 +31,16 @@ Built on `claude/fe-wave1-states`; local, not CI.
 - [ ] **Application card focus ring:** the card is no longer one link, so a keyboard user's ring
       is round the title only (the same as a school card), not the whole card as before.
       A card-level ring (`has-[a:focus-visible]`) would restore it; not done, owner's call.
+- [ ] **Accepted by the reviewer, owner may revisit (D-0055):** a card-wide focus ring; the
+      text caret over raised text hides the "card opens" cue there; the reference is read
+      twice by a screen reader on the application card.
 - [ ] **A copy button on the application page's header** (the reference is there as plain,
       selectable text). Not asked for; not built.
 - [ ] **`cursor` over ordinary text is `auto`**, not the literal `text`. The browser draws a
       caret over glyphs. Say so if a stylesheet audit asks for `text`.
-- [ ] **A `label[for]` whose input is disabled** still shows a pointer (CSS cannot see the
-      target). Every `Checkbox`, `Radio` and chip wraps its input, which is covered.
+- [x] **A `label[for]` whose input is disabled** now shows not-allowed for the Input,
+      Textarea and Select shapes (a sibling `:has()`); a label for a field elsewhere in the
+      page, not a sibling, would still show a pointer.
 
 ## Agent organisation control plane (D-0051)
 

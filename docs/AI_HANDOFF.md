@@ -58,6 +58,10 @@ selectable`) are raised; `CopyReferenceButton` (new client island, `IconButton` 
   drops the prefixed rule. `color-mix()` in the tap highlight got an opaque fallback from
   the build, so a token with alpha is used instead. Tailwind's preflight sets the tap
   highlight to transparent on `html`.
+- **Reviewer minors (2026-10-21), fixed test-first:** copy button `md` (44px at every
+  pointer), `[aria-busy] select` shows progress, a label for a disabled field shows
+  not-allowed, fields dim to 70% (value contrast 5:1 held by a test), date and time
+  fields show the text cursor. Accepted trade-offs are in D-0055.
 - **Not verified:** real screen readers, Safari, Firefox, a real touch device, real
   autofill. See `docs/TASKS.md` "Cursors, selection and interaction states (D-0055) — left".
 

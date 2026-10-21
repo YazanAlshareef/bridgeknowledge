@@ -37,7 +37,7 @@ export function CopyReferenceButton({
   return (
     <IconButton
       icon="copy"
-      size="sm"
+      size="md"
       label={copy.copyReference(reference)}
       className="relative z-10"
       onClick={copyIt}

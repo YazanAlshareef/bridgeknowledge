@@ -76,6 +76,33 @@ autofill and selection colours were off the palette and, in dark mode, unreadabl
 - Not verified: real screen readers, Safari, Firefox, a real touch device, or
   real browser autofill (a test cannot trigger it; the rule is read instead).
 
+### Review of Wave 1 (a fresh reviewer, real Chromium): four minors fixed
+
+- The copy button is `md` (44px at every pointer). `sm` is 44px only under a
+  coarse pointer; the reviewer measured 36px (38px in Arabic, root scale) with a
+  mouse at phone width.
+- A select inside a busy form shows `progress` (`[aria-busy] select`):
+  `SortControl` puts `aria-busy` on its `<form>`.
+- A label for a disabled field shows `not-allowed` for all three shapes
+  (`label[for]:has(~ input|textarea|select:disabled)`, and the Select wrapper).
+- A disabled field's value was 4.49:1 on a white card at 60% opacity; fields now
+  dim to 70% (the range field's wrapper too) and the contrast test holds the dimmed
+  value to 5:1 in both modes on paper, surface and sunken. A disabled Button keeps
+  60% (a button label is exempt and carries its state in the cursor and the dim).
+- A date or time field shows the text cursor; its picker button the pointer.
+
+### Accepted trade-offs (the reviewer's, no change)
+
+- The card focus ring is round the title only, on both cards. Recommended:
+  accept. A card-wide ring (`has-[a:focus-visible]`) is the owner's decision.
+- The text caret over raised card text removes the "this card opens" cue on
+  those words; the rest of the card keeps its pointer.
+- The selection highlight is 1.45:1 against its background as a shape; the
+  selected text itself passes AA (the contrast test holds it).
+- A screen reader says the reference twice on an application card: once in the
+  link's name (`aria-labelledby`, kept so the name did not change) and once in
+  the text beside the copy button.
+
 ---
 
 ## D-0054 — Production never loads the demo schools

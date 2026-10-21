@@ -70,7 +70,7 @@ export function ApplicationCard({
         className,
       )}
     >
-      <div className="-my-2 flex items-center gap-1">
+      <div className="-my-3 flex items-center gap-1">
         <span
           id={`${id}-reference`}
           className={cn(

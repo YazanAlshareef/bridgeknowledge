@@ -243,7 +243,10 @@ describe("design token contrast", () => {
       join(process.cwd(), "src/components/ui/field.ts"),
       "utf-8",
     );
-    const opacity = Number(field.match(/disabled:opacity-(\d+)/)![1]) / 100;
+    const opacity =
+      Number(
+        field.match(/FIELD_BASE_CLASS =\s*"[^"]*disabled:opacity-(\d+)/)![1],
+      ) / 100;
     const blend = (hex: string, backdrop: string) => {
       const channel = (h: string, i: number) =>
         parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
