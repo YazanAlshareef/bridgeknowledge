@@ -9,6 +9,7 @@ import { Container } from "./container";
 import { LocaleToggle } from "./locale-toggle";
 import { SITE_COPY } from "./site-copy";
 import { accountLink } from "./site-nav";
+import { localizedHref } from "@/lib/locale-path";
 
 /** A footer link: quiet on the band, lit on hover, a 44px target on touch. */
 const LINK =
@@ -44,6 +45,7 @@ export function SiteFooter({
   viewer: SiteFooterViewer;
 }) {
   const copy = SITE_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
   const { role } = viewer;
   const account = role ? accountLink(role, copy) : null;
 
@@ -65,29 +67,29 @@ export function SiteFooter({
             className="flex flex-wrap gap-x-16 gap-y-8"
           >
             <FooterColumn title={copy.footerDiscover}>
-              <Link href="/schools" className={LINK}>
+              <Link href={to("/schools")} className={LINK}>
                 {copy.findSchool}
               </Link>
-              <Link href="/how-it-works" className={LINK}>
+              <Link href={to("/how-it-works")} className={LINK}>
                 {copy.howItWorks}
               </Link>
               {(role === null || canKeepShortlist(role)) && (
-                <Link href="/compare" className={LINK}>
+                <Link href={to("/compare")} className={LINK}>
                   {copy.savedSchools}
                 </Link>
               )}
             </FooterColumn>
             <FooterColumn title={copy.footerHelp}>
-              <Link href="/support" className={LINK}>
+              <Link href={to("/support")} className={LINK}>
                 {copy.helpSupport}
               </Link>
-              <Link href="/visa" className={LINK}>
+              <Link href={to("/visa")} className={LINK}>
                 {copy.helpVisa}
               </Link>
-              <Link href="/advisor" className={LINK}>
+              <Link href={to("/advisor")} className={LINK}>
                 {copy.helpAdvisor}
               </Link>
-              <Link href="/complaints" className={LINK}>
+              <Link href={to("/complaints")} className={LINK}>
                 {copy.helpComplaint}
               </Link>
             </FooterColumn>
@@ -97,29 +99,29 @@ export function SiteFooter({
                   <Link href={account.href} className={LINK}>
                     {account.label}
                   </Link>
-                  <Link href="/account/privacy" className={LINK}>
+                  <Link href={to("/account/privacy")} className={LINK}>
                     {copy.privacyRequests}
                   </Link>
                 </>
               ) : (
                 <>
-                  <Link href="/login" className={LINK}>
+                  <Link href={to("/login")} className={LINK}>
                     {copy.signIn}
                   </Link>
-                  <Link href="/register" className={LINK}>
+                  <Link href={to("/register")} className={LINK}>
                     {copy.createAccount}
                   </Link>
                 </>
               )}
             </FooterColumn>
             <FooterColumn title={copy.footerLegal}>
-              <Link href="/privacy" className={LINK}>
+              <Link href={to("/privacy")} className={LINK}>
                 {copy.privacyNotice}
               </Link>
-              <Link href="/terms" className={LINK}>
+              <Link href={to("/terms")} className={LINK}>
                 {copy.termsOfUse}
               </Link>
-              <Link href="/cookies" className={LINK}>
+              <Link href={to("/cookies")} className={LINK}>
                 {copy.cookieNotice}
               </Link>
             </FooterColumn>

@@ -13,6 +13,7 @@ import { TextLink } from "@/components/ui/text-link";
 import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
+import { localizedHref } from "@/lib/locale-path";
 import { ShortlistService } from "@/server/services/shortlist.service";
 import { NO_INDEX } from "@/lib/seo";
 
@@ -44,12 +45,14 @@ const HEADING_ID = "compare-title";
  */
 export default async function ComparePage() {
   const actor = await currentActor();
-  if (actor.kind !== "user") redirect("/login?next=/compare");
+  const locale = await currentLocale();
+  if (actor.kind !== "user") {
+    redirect(
+      localizedHref(`/login?next=${localizedHref("/compare", locale)}`, locale),
+    );
+  }
 
-  const [schools, locale] = await Promise.all([
-    shortlistService.compare(actor),
-    currentLocale(),
-  ]);
+  const schools = await shortlistService.compare(actor);
   const copy = COMPARE_COPY[locale];
 
   return (
@@ -80,7 +83,10 @@ export default async function ComparePage() {
             title={copy.emptyTitle}
             description={copy.empty}
             action={
-              <Link href="/schools" className={buttonClassName("primary")}>
+              <Link
+                href={localizedHref("/schools", locale)}
+                className={buttonClassName("primary")}
+              >
                 {copy.browse}
               </Link>
             }
@@ -93,7 +99,10 @@ export default async function ComparePage() {
             className="border-line bg-surface-sunken rounded-card mt-8 border p-4 text-sm"
           >
             {copy.one}{" "}
-            <TextLink href="/schools" className="font-medium">
+            <TextLink
+              href={localizedHref("/schools", locale)}
+              className="font-medium"
+            >
               {copy.browse}
             </TextLink>
           </p>

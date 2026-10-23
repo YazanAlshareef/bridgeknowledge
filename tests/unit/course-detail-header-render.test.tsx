@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import type { CourseDetailResult } from "@/server/services/school-search.types";
 
 import { course } from "./school-page-fixtures";
+import { expectLinksStayInLanguage } from "./links";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
@@ -198,5 +199,17 @@ describe("CourseDetailHeader", () => {
     expect(text(html)).toContain(COURSE_COPY.ar.facts.price);
     expect(text(html)).toContain("المملكة المتحدة");
     expect(html).toContain("<bdi>General English 20</bdi>");
+  });
+});
+
+describe("CourseDetailHeader links (D-0057)", () => {
+  it("stay under /ar on an Arabic page, breadcrumbs included", () => {
+    const html = renderToStaticMarkup(
+      <CourseDetailHeader course={general} school={school} locale="ar" />,
+    );
+    expect(html).toContain('href="/ar/schools/a-school"');
+    expect(html).toContain('href="/ar/schools"');
+    expect(html).toContain('href="/ar/schools?country=gb"');
+    expectLinksStayInLanguage(html, "ar");
   });
 });

@@ -19,6 +19,7 @@ import { SchoolLink } from "./SchoolLink";
 import { localisedName, schoolFacts } from "./school-facts";
 import { safeAssetUrl } from "./school-sections";
 import { DISCOVERY_COPY } from "./search-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 /** How many course-type badges a card shows before it says "+n more". */
 const MAX_TYPE_BADGES = 3;
@@ -78,7 +79,7 @@ export function SchoolCard({
     school.country.nameEn,
     school.country.nameAr,
   );
-  const href = `/schools/${school.slug}`;
+  const href = localizedHref(`/schools/${school.slug}`, locale);
 
   const facts = schoolFacts(school, copy);
 

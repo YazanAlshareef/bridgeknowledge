@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/site-header-view";
 import { SkipLink } from "@/components/ui/skip-link";
 import { SITE_COPY } from "@/components/ui/site-copy";
+import { expectLinksStayInLanguage } from "./links";
 
 // The language switch reads the path and the sign-out button the router; both
 // only exist inside a mounted app, so they are stood in for here.
@@ -95,7 +96,7 @@ describe("SiteFooter", () => {
     expect(en).toContain('href="/how-it-works"');
     expect(en).toContain(">How it works<");
     const ar = render(<SiteFooter locale="ar" viewer={{ role: "agent" }} />);
-    expect(ar).toContain('href="/how-it-works"');
+    expect(ar).toContain('href="/ar/how-it-works"');
     expect(ar).toContain(">كيف نشتغل<");
   });
 
@@ -166,7 +167,9 @@ describe("NotFoundView", () => {
     expect(html).not.toContain("هذه");
     expect(html).toContain("ابحث عن معهد");
     expect(html).toContain("ارجع للصفحة الرئيسية");
-    expect(html).toContain('href="/"');
+    expect(html).toContain('href="/ar"');
+    expect(html).toContain('href="/ar/schools"');
+    expectLinksStayInLanguage(html, "ar");
   });
 });
 
@@ -259,7 +262,7 @@ describe("SiteHeaderView", () => {
     expect(en.match(/href="\/how-it-works"/g)).toHaveLength(2);
     expect(en).toContain(">How it works<");
     const ar = header({ locale: "ar" });
-    expect(ar.match(/href="\/how-it-works"/g)).toHaveLength(2);
+    expect(ar.match(/href="\/ar\/how-it-works"/g)).toHaveLength(2);
     expect(ar).toContain(">كيف نشتغل<");
   });
 
@@ -377,4 +380,28 @@ describe("the shell uses only the current token names", () => {
       expect(source).not.toMatch(/\btext-(left|right)\b/);
     });
   }
+});
+
+describe("every link in the site shell stays in the page's language (D-0057)", () => {
+  it.each(["en", "ar"] as const)("%s", (locale) => {
+    for (const role of [null, "student", "school"] as const) {
+      expectLinksStayInLanguage(
+        header({ locale, role, savedCount: role === "student" ? 2 : null }),
+        locale,
+      );
+      expectLinksStayInLanguage(
+        render(<SiteFooter locale={locale} viewer={{ role }} />),
+        locale,
+      );
+    }
+    expectLinksStayInLanguage(render(<NotFoundView locale={locale} />), locale);
+  });
+
+  it("links the Arabic brand, search and sign-up to /ar", () => {
+    const html = header({ locale: "ar" });
+    for (const href of ["/ar", "/ar/schools", "/ar/register", "/ar/login"]) {
+      expect(html).toContain(`href="${href}"`);
+    }
+    expect(html).not.toMatch(/href="\/(schools|register|login|how-it-works)"/);
+  });
 });

@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { CityCard } from "@/components/ui/city-card";
 import { FactList, type Fact } from "@/components/ui/fact-list";
 import { direction, type Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
 import { accreditationList } from "./accreditation-list";
@@ -196,7 +197,7 @@ export function ComparisonTable({
     <h2 className="text-h3 font-semibold text-balance rtl:tracking-normal">
       <Link
         id={id}
-        href={`/schools/${school.slug}`}
+        href={localizedHref(`/schools/${school.slug}`, locale)}
         prefetch={false}
         className="hover:text-accent underline-offset-4 hover:underline"
       >

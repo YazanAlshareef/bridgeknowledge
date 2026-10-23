@@ -21,6 +21,7 @@ import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { applyViewer, linkedStudentsFor } from "@/lib/linked-students";
 import { currentLocale } from "@/lib/locale-server";
+import { localizedHref } from "@/lib/locale-path";
 import { anonymousActor } from "@/server/auth/context";
 import { AppError } from "@/server/errors";
 import { SchoolSearchService } from "@/server/services/school-search.service";
@@ -141,7 +142,7 @@ export default async function CourseDetailPage({
           signedIn,
           saved: savedItemIds.length > 0,
           itemIds: savedItemIds,
-          returnTo: path,
+          returnTo: localizedHref(path, locale),
         }}
       />
 
@@ -171,7 +172,10 @@ export default async function CourseDetailPage({
               </p>
               <p className="mt-4">
                 <TextLink
-                  href={`/schools/${school.slug}#accommodation`}
+                  href={localizedHref(
+                    `/schools/${school.slug}#accommodation`,
+                    locale,
+                  )}
                   locale={locale}
                   className="inline-flex min-h-6 items-center pointer-coarse:min-h-11"
                 >
@@ -206,7 +210,9 @@ export default async function CourseDetailPage({
             <CourseList
               courses={otherCourses}
               locale={locale}
-              courseHref={(other) => courseHref(school.slug, other.slug)}
+              courseHref={(other) =>
+                localizedHref(courseHref(school.slug, other.slug), locale)
+              }
             />
           </SchoolSection>
         </Container>

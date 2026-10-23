@@ -6,6 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import { TextLink } from "@/components/ui/text-link";
 import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 
 import { AUTH_COPY } from "./auth-copy";
 
@@ -93,7 +94,7 @@ export function AuthShell({
             </ul>
             <p className="border-band-line mt-6 border-t pt-4 text-sm">
               <TextLink
-                href="/how-it-works"
+                href={localizedHref("/how-it-works", locale)}
                 className="text-band-ink hover:text-band-accent inline-flex min-h-6 items-center pointer-coarse:min-h-11"
               >
                 {copy.howItWorksLink}

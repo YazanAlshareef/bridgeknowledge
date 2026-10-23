@@ -6,6 +6,7 @@ import { useId, useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 import type { CountryOption } from "@/server/services/destinations.types";
 
 import { FilterForm, ResetLink } from "./FilterForm";
@@ -77,7 +78,8 @@ export function FilterPanel({
     setOpen(false);
   }
 
-  function apply(href: string) {
+  function apply(path: string) {
+    const href = localizedHref(path, locale);
     // The Apply button is aria-disabled while busy, not disabled (so focus
     // stays on it); a second press from the keyboard must not navigate twice.
     if (pending) return;
@@ -119,7 +121,7 @@ export function FilterPanel({
       <Button type="submit" form={formId} loading={pending} className="flex-1">
         {label}
       </Button>
-      <ResetLink label={copy.panel.reset} onReset={onReset} />
+      <ResetLink label={copy.panel.reset} locale={locale} onReset={onReset} />
     </div>
   );
 

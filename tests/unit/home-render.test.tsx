@@ -17,6 +17,7 @@ import { ContourPattern } from "@/components/ui/contour-pattern";
 import type { Locale } from "@/lib/locale";
 import type { DestinationsResult } from "@/server/services/destinations.types";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
+import { expectLinksStayInLanguage } from "./links";
 
 // The finder reads the router, which only exists in a mounted app.
 vi.mock("next/navigation", () => ({
@@ -289,8 +290,11 @@ describe("WhySection, ClosingCta", () => {
     const why = render(<WhySection locale={locale} />);
     expect(why.match(/<li[ >]/g)).toHaveLength(HOME_COPY[locale].why.length);
     const cta = render(<ClosingCta locale={locale} />);
-    expect(cta).toContain('href="/register"');
-    expect(cta).toContain('href="/schools"');
+    // The Arabic page links to the Arabic addresses (D-0057).
+    const prefix = locale === "ar" ? "/ar" : "";
+    expect(cta).toContain(`href="${prefix}/register"`);
+    expect(cta).toContain(`href="${prefix}/schools"`);
+    expectLinksStayInLanguage(cta, locale);
   });
 });
 
@@ -390,5 +394,40 @@ describe("homepage copy", () => {
     expect(ar).toContain("معهد");
     expect(ar).not.toContain("مدرسة");
     expect(ar).not.toContain("مؤسسة");
+  });
+});
+
+describe("every link on the homepage stays in the page's language (D-0057)", () => {
+  it.each(LOCALES)("%s", (locale) => {
+    const sections = [
+      <Hero key="hero" locale={locale} catalogue={catalogue} />,
+      <FinderSection key="finder" locale={locale} catalogue={catalogue} />,
+      <CatalogueStrip key="strip" locale={locale} catalogue={catalogue} />,
+      <HowItWorks key="hiw" locale={locale} />,
+      <DestinationExplorer
+        key="explorer"
+        locale={locale}
+        countries={catalogue.countries}
+        selected={catalogue.countries[0]!}
+        schools={[school]}
+      />,
+      <CourseTypeList
+        key="types"
+        locale={locale}
+        courseTypes={catalogue.courseTypes}
+      />,
+      <WhySection key="why" locale={locale} />,
+      <ClosingCta key="cta" locale={locale} />,
+    ];
+    const html = sections.map((section) => render(section)).join("\n");
+    expectLinksStayInLanguage(html, locale);
+    // The two forms that search send their query to this language's results.
+    const actions = [...html.matchAll(/<form[^>]*action="([^"]*)"/g)].map(
+      (m) => m[1],
+    );
+    expect(actions.length).toBeGreaterThanOrEqual(2);
+    for (const action of actions) {
+      expect(action).toBe(locale === "ar" ? "/ar/schools" : "/schools");
+    }
   });
 });

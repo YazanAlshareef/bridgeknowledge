@@ -1,6 +1,7 @@
 import { RemovableChip } from "@/components/ui/filter-chip";
 import { TextLink } from "@/components/ui/text-link";
 import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 
 import { DISCOVERY_COPY } from "./search-copy";
 import type { ActiveFilter } from "./search-filters";
@@ -29,14 +30,14 @@ export function ActiveFilters({
             label={filter.label}
             isolate={filter.isolate}
             locale={locale}
-            href={filter.href}
+            href={localizedHref(filter.href, locale)}
           />
         </li>
       ))}
       {filters.length > 1 && (
         <li>
           <TextLink
-            href="/schools"
+            href={localizedHref("/schools", locale)}
             className="inline-flex min-h-9 items-center px-2 text-sm font-medium pointer-coarse:min-h-11"
           >
             {copy.clearAll}

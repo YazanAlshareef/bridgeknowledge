@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
+import { localizedHref } from "@/lib/locale-path";
 import { currentLocale } from "@/lib/locale-server";
 import { ApplicationService } from "@/server/services/application.service";
 import { SupportCaseService } from "@/server/services/support-case.service";
@@ -52,7 +53,10 @@ export default async function SupportPage() {
           {copy.lead}
         </p>
         <p className="mt-3 text-sm">
-          <Link href="/complaints" className="underline underline-offset-4">
+          <Link
+            href={localizedHref("/complaints", locale)}
+            className="underline underline-offset-4"
+          >
             {copy.complaintLink}
           </Link>
         </p>

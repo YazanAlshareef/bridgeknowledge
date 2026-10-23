@@ -275,15 +275,23 @@ describe("HeaderCta", () => {
   });
 
   it("is outlined on the homepage, where the hero's search is the primary action", () => {
-    const html = render(<HeaderCta>Create account</HeaderCta>);
+    const html = render(<HeaderCta locale="en">Create account</HeaderCta>);
     expect(html).toContain('href="/register"');
+    expect(html).toContain("border-line-strong");
+    expect(html).not.toContain("bg-accent");
+  });
+
+  it("is outlined on the Arabic homepage too, and links to the Arabic sign-up", () => {
+    pathname.current = "/ar";
+    const html = render(<HeaderCta locale="ar">إنشاء حساب</HeaderCta>);
+    expect(html).toContain('href="/ar/register"');
     expect(html).toContain("border-line-strong");
     expect(html).not.toContain("bg-accent");
   });
 
   it("is the solid primary action on every other page", () => {
     pathname.current = "/schools";
-    const html = render(<HeaderCta>Create account</HeaderCta>);
+    const html = render(<HeaderCta locale="en">Create account</HeaderCta>);
     expect(html).toContain("bg-accent");
   });
 });

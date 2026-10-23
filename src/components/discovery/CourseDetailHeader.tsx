@@ -24,6 +24,7 @@ import { localisedName } from "./school-facts";
 import { SCHOOL_COPY } from "./school-copy";
 import type { SchoolDetailSave } from "./SchoolDetailHeader";
 import { DISCOVERY_COPY } from "./search-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 /**
  * Columns from `lg`: four or five facts sit in one row, and six break into two
@@ -71,13 +72,16 @@ export function CourseDetailHeader({
     school.country.nameAr,
   );
 
+  const to = (path: string) => localizedHref(path, locale);
   const trail: BreadcrumbItem[] = [
-    { label: schoolCopy.breadcrumbRoot, href: "/schools" },
+    { label: schoolCopy.breadcrumbRoot, href: to("/schools") },
     ...(countryName
       ? [
           {
             label: countryName,
-            href: `/schools?country=${encodeURIComponent(school.country.code)}`,
+            href: to(
+              `/schools?country=${encodeURIComponent(school.country.code)}`,
+            ),
           },
         ]
       : []),
@@ -85,11 +89,13 @@ export function CourseDetailHeader({
       ? [
           {
             label: cityName,
-            href: `/schools?country=${encodeURIComponent(school.country.code)}&city=${encodeURIComponent(school.city.slug)}`,
+            href: to(
+              `/schools?country=${encodeURIComponent(school.country.code)}&city=${encodeURIComponent(school.city.slug)}`,
+            ),
           },
         ]
       : []),
-    { label: school.name, href: `/schools/${school.slug}` },
+    { label: school.name, href: to(`/schools/${school.slug}`) },
     { label: course.name },
   ];
 
@@ -152,7 +158,7 @@ export function CourseDetailHeader({
                 <span key="school">
                   {copy.atSchool}{" "}
                   <Link
-                    href={`/schools/${school.slug}`}
+                    href={to(`/schools/${school.slug}`)}
                     className="text-band-ink inline-flex min-h-6 items-center font-medium underline decoration-1 underline-offset-4 hover:decoration-2 pointer-coarse:min-h-11"
                   >
                     <bdi>{school.name}</bdi>

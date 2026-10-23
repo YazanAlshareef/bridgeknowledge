@@ -11,6 +11,7 @@ import {
 import { JOURNEY_STAGE_COPY } from "@/components/journey/journey-stage-copy";
 import { JOURNEY_STAGES } from "@/server/domain/enums";
 import type { Locale } from "@/lib/locale";
+import { expectLinksStayInLanguage } from "./links";
 
 const render = (element: ReactElement) => renderToStaticMarkup(element);
 const LOCALES: Locale[] = ["en", "ar"];
@@ -77,8 +78,10 @@ describe("HowItWorksView", () => {
 
   it.each(LOCALES)("ends with sign-up and browse links (%s)", (locale) => {
     const html = render(<HowItWorksView locale={locale} />);
-    expect(html).toContain('href="/register"');
-    expect(html).toContain('href="/schools"');
+    const prefix = locale === "ar" ? "/ar" : "";
+    expect(html).toContain(`href="${prefix}/register"`);
+    expect(html).toContain(`href="${prefix}/schools"`);
+    expectLinksStayInLanguage(html, locale);
   });
 
   it("keeps the homepage out of it: the FAQ copy is no longer HomeCopy", () => {

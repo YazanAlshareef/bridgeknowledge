@@ -20,6 +20,7 @@ import {
 } from "@/components/discovery/search-copy";
 import type { CountryOption } from "@/server/services/destinations.types";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
+import { expectLinksStayInLanguage } from "./links";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
@@ -691,5 +692,36 @@ describe("the empty-results suggestion in Arabic", () => {
     const parts = DISCOVERY_COPY.ar.empty.suggestion(2);
     expect(parts.join("")).toContain("تشوف معهدين");
     expect(parts.join("")).not.toContain("معهدان");
+  });
+});
+
+describe("every link in the search results stays in the page's language (D-0057)", () => {
+  it("renders the Arabic filters, chips and form against /ar", () => {
+    const chips = buildActiveFilters(
+      f({ country: "gb", city: "london" }),
+      { countries, copy: DISCOVERY_COPY.ar.chips },
+      "ar",
+    );
+    const html = [
+      renderToStaticMarkup(<ActiveFilters filters={chips} locale="ar" />),
+      renderToStaticMarkup(<FilterForm {...baseProps({ locale: "ar" })} />),
+      renderToStaticMarkup(
+        <FilterPanel
+          {...baseProps({ locale: "ar" })}
+          errors={{}}
+          values={f()}
+        />,
+      ),
+    ].join("\n");
+    expectLinksStayInLanguage(html, "ar");
+    expect(html).toContain('href="/ar/schools?city=london"');
+    expect(html).toMatch(/<form[^>]*action="\/ar\/schools"/);
+  });
+
+  it("keeps English links unprefixed", () => {
+    const html = renderToStaticMarkup(
+      <FilterForm {...baseProps({ locale: "en" })} />,
+    );
+    expectLinksStayInLanguage(html, "en");
   });
 });

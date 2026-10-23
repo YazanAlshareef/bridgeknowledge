@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
+
 import { MENU_ITEM_CLASS } from "./menu";
 
 /**
@@ -18,9 +21,11 @@ import { MENU_ITEM_CLASS } from "./menu";
  */
 export function SignOutButton({
   label = "Sign out",
+  locale = "en",
   className,
 }: {
   label?: string;
+  locale?: Locale;
   className?: string;
 }) {
   const router = useRouter();
@@ -36,7 +41,7 @@ export function SignOutButton({
         await fetch("/api/v1/auth/logout", { method: "POST" }).catch(
           () => null,
         );
-        router.push("/");
+        router.push(localizedHref("/", locale));
         router.refresh();
       }}
       className={`${className ?? MENU_ITEM_CLASS} disabled:opacity-60`}

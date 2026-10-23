@@ -14,6 +14,7 @@ import { SchoolTransitionTarget } from "./SchoolTransitionTarget";
 import { localisedName, schoolFacts } from "./school-facts";
 import { SCHOOL_COPY } from "./school-copy";
 import { DISCOVERY_COPY } from "./search-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 /** What the header needs to draw the save button; omit it to draw none. */
 export interface SchoolDetailSave {
@@ -60,13 +61,16 @@ export function SchoolDetailHeader({
     school.country.nameAr,
   );
 
+  const to = (path: string) => localizedHref(path, locale);
   const trail: BreadcrumbItem[] = [
-    { label: copy.breadcrumbRoot, href: "/schools" },
+    { label: copy.breadcrumbRoot, href: to("/schools") },
     ...(countryName
       ? [
           {
             label: countryName,
-            href: `/schools?country=${encodeURIComponent(school.country.code)}`,
+            href: to(
+              `/schools?country=${encodeURIComponent(school.country.code)}`,
+            ),
           },
         ]
       : []),
@@ -74,7 +78,9 @@ export function SchoolDetailHeader({
       ? [
           {
             label: cityName,
-            href: `/schools?country=${encodeURIComponent(school.country.code)}&city=${encodeURIComponent(school.city.slug)}`,
+            href: to(
+              `/schools?country=${encodeURIComponent(school.country.code)}&city=${encodeURIComponent(school.city.slug)}`,
+            ),
           },
         ]
       : []),

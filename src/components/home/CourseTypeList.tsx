@@ -8,6 +8,7 @@ import type { CourseType } from "@/server/domain/enums";
 
 import { HOME_COPY } from "./home-copy";
 import { SectionHeading } from "./section-heading";
+import { localizedHref } from "@/lib/locale-path";
 
 /**
  * Course types as entry points, set as an editorial list: the heading on one
@@ -26,6 +27,7 @@ export function CourseTypeList({
   courseTypes: CourseType[];
 }) {
   const copy = HOME_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
   if (courseTypes.length === 0) return null;
 
   return (
@@ -46,7 +48,7 @@ export function CourseTypeList({
           {courseTypes.map((type) => (
             <li key={type} className="border-line border-b">
               <Link
-                href={`/schools?courseType=${type}`}
+                href={to(`/schools?courseType=${type}`)}
                 className="group flex items-center justify-between gap-6 py-5"
               >
                 <span className="min-w-0">

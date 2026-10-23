@@ -15,6 +15,7 @@ import type {
 import { SendToTeam } from "@/components/support/SendToTeam";
 
 import { ADVISOR_COPY, type AdvisorCopy } from "./advisor-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 function matchText(match: Match, copy: AdvisorCopy, locale: Locale): string {
   const m = copy.match;
@@ -49,6 +50,7 @@ function SchoolCard({
   locale: Locale;
   copy: AdvisorCopy;
 }) {
+  const to = (path: string) => localizedHref(path, locale);
   const isAr = locale === "ar";
   const city = isAr ? (school.cityAr ?? school.cityEn) : school.cityEn;
   const country = isAr
@@ -60,7 +62,7 @@ function SchoolCard({
       <div>
         <Heading level={3} size="h3">
           <Link
-            href={`/schools/${school.slug}`}
+            href={to(`/schools/${school.slug}`)}
             className="hover:underline focus-visible:underline"
           >
             <bdi>{school.name}</bdi>
@@ -107,7 +109,7 @@ function SchoolCard({
           </p>
         )}
         <Link
-          href={`/schools/${school.slug}`}
+          href={to(`/schools/${school.slug}`)}
           // Several cards repeat this text; the school's name tells them apart.
           // The visible words come first, so "label in name" still holds.
           aria-label={`${r.view}: ${school.name}`}
@@ -135,6 +137,7 @@ export function AdvisorResultView({
   handoff?: { message: string; signedIn: boolean };
 }) {
   const copy = ADVISOR_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
   const r = copy.results;
   const whyById = new Map(
     (result.narrative?.picks ?? []).map((pick) => [pick.schoolId, pick.why]),
@@ -170,7 +173,10 @@ export function AdvisorResultView({
           <p className="text-sm">
             {r.unavailable[result.unavailableReason ?? "not_implemented"]}
           </p>
-          <Link href="/schools" className={buttonClassName("primary", "mt-4")}>
+          <Link
+            href={to("/schools")}
+            className={buttonClassName("primary", "mt-4")}
+          >
             {r.browse}
           </Link>
         </div>

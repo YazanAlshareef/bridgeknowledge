@@ -6,6 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import type { Locale } from "@/lib/locale";
 
 import { HOME_COPY } from "./home-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 /**
  * The closing call to action, on paper: the footer that follows is an ink
@@ -17,6 +18,7 @@ import { HOME_COPY } from "./home-copy";
  */
 export function ClosingCta({ locale }: { locale: Locale }) {
   const copy = HOME_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
 
   return (
     <section aria-labelledby="cta-heading">
@@ -35,13 +37,13 @@ export function ClosingCta({ locale }: { locale: Locale }) {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/register"
+              href={to("/register")}
               className={buttonClassName("primary", undefined, "lg")}
             >
               {copy.ctaPrimary}
             </Link>
             <Link
-              href="/schools"
+              href={to("/schools")}
               className={buttonClassName("secondary", undefined, "lg")}
             >
               {copy.ctaSecondary}

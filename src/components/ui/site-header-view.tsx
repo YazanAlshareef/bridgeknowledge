@@ -16,6 +16,7 @@ import { SignOutButton } from "./sign-out-button";
 import { SITE_COPY } from "./site-copy";
 import { accountLink } from "./site-nav";
 import { VisuallyHidden } from "./visually-hidden";
+import { localizedHref } from "@/lib/locale-path";
 
 export interface SiteHeaderViewProps {
   locale: Locale;
@@ -88,6 +89,7 @@ export function SiteHeaderView({
   hasUnread,
 }: SiteHeaderViewProps) {
   const copy = SITE_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
   const isAr = locale === "ar";
   const signedIn = role !== null;
 
@@ -107,7 +109,7 @@ export function SiteHeaderView({
       />
       <Container className="text-ink flex h-16 items-center gap-2 lg:gap-4">
         <Link
-          href="/"
+          href={to("/")}
           className="text-ink inline-flex min-h-11 shrink-0 items-center text-lg font-semibold tracking-tight rtl:tracking-normal"
         >
           {copy.brand}
@@ -130,7 +132,7 @@ export function SiteHeaderView({
                     {catalogue!.countries.map((country) => (
                       <li key={country.code}>
                         <Link
-                          href={`/schools?country=${country.code}`}
+                          href={to(`/schools?country=${country.code}`)}
                           className="text-ink hover:text-accent flex min-h-8 items-baseline justify-between gap-3 font-semibold pointer-coarse:min-h-11 pointer-coarse:items-center"
                         >
                           <span>
@@ -144,7 +146,9 @@ export function SiteHeaderView({
                           {country.cities.map((city) => (
                             <li key={city.id}>
                               <Link
-                                href={`/schools?country=${country.code}&city=${city.slug}`}
+                                href={to(
+                                  `/schools?country=${country.code}&city=${city.slug}`,
+                                )}
                                 className={`text-ink-muted hover:text-ink text-sm ${PANEL_LINK}`}
                               >
                                 {localName(isAr, city.nameEn, city.nameAr)}
@@ -156,7 +160,7 @@ export function SiteHeaderView({
                     ))}
                   </ul>
                   <Link
-                    href="/schools"
+                    href={to("/schools")}
                     className={`text-accent border-line mt-4 w-full border-t pt-3 text-sm font-medium ${PANEL_LINK}`}
                   >
                     {copy.allDestinations}
@@ -168,14 +172,14 @@ export function SiteHeaderView({
                 <ul>
                   {catalogue!.courseTypes.map((type) => (
                     <li key={type}>
-                      <MenuLink href={`/schools?courseType=${type}`}>
+                      <MenuLink href={to(`/schools?courseType=${type}`)}>
                         {courseTypeLabel(type, isAr)}
                       </MenuLink>
                     </li>
                   ))}
                 </ul>
                 <div className="border-line mt-1 border-t pt-1">
-                  <MenuLink href="/schools" tone="accent">
+                  <MenuLink href={to("/schools")} tone="accent">
                     {copy.allCourses}
                   </MenuLink>
                 </div>
@@ -183,19 +187,19 @@ export function SiteHeaderView({
             </>
           ) : (
             <>
-              <Link href="/schools" className={NAV_LINK}>
+              <Link href={to("/schools")} className={NAV_LINK}>
                 {copy.destinations}
               </Link>
-              <Link href="/schools" className={NAV_LINK}>
+              <Link href={to("/schools")} className={NAV_LINK}>
                 {copy.courses}
               </Link>
             </>
           )}
 
-          <Link href="/schools" className={NAV_LINK}>
+          <Link href={to("/schools")} className={NAV_LINK}>
             {copy.findSchool}
           </Link>
-          <Link href="/how-it-works" className={NAV_LINK}>
+          <Link href={to("/how-it-works")} className={NAV_LINK}>
             {copy.howItWorks}
           </Link>
         </nav>
@@ -203,7 +207,7 @@ export function SiteHeaderView({
         <div className="ms-auto flex items-center gap-1 lg:gap-2">
           {saved !== null && (
             <Link
-              href="/compare"
+              href={to("/compare")}
               aria-label={copy.savedAria(saved)}
               className="text-ink hover:bg-surface-sunken rounded-control inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2.5 text-sm font-medium"
             >
@@ -256,14 +260,14 @@ export function SiteHeaderView({
                 }
               >
                 <MenuLink href={accountHref}>{accountLabel}</MenuLink>
-                <SignOutButton label={copy.signOut} />
+                <SignOutButton label={copy.signOut} locale={locale} />
               </Menu>
             ) : (
               <>
-                <Link href="/login" className={buttonClassName("ghost")}>
+                <Link href={to("/login")} className={buttonClassName("ghost")}>
                   {copy.signIn}
                 </Link>
-                <HeaderCta>{copy.createAccount}</HeaderCta>
+                <HeaderCta locale={locale}>{copy.createAccount}</HeaderCta>
               </>
             )}
           </div>
@@ -278,19 +282,19 @@ export function SiteHeaderView({
             >
               <ul>
                 <li>
-                  <Link href="/schools" className={ROW}>
+                  <Link href={to("/schools")} className={ROW}>
                     {copy.findSchool}
                     <Icon name="search" className="text-ink-muted" />
                   </Link>
                 </li>
                 <li>
-                  <Link href="/how-it-works" className={ROW}>
+                  <Link href={to("/how-it-works")} className={ROW}>
                     {copy.howItWorks}
                   </Link>
                 </li>
                 {saved !== null && (
                   <li>
-                    <Link href="/compare" className={ROW}>
+                    <Link href={to("/compare")} className={ROW}>
                       {copy.savedSchools}
                       <span className="text-ink-muted text-sm tabular-nums">
                         {saved > 0 ? saved : null}
@@ -307,7 +311,7 @@ export function SiteHeaderView({
                     {catalogue.countries.map((country) => (
                       <li key={country.code}>
                         <Link
-                          href={`/schools?country=${country.code}`}
+                          href={to(`/schools?country=${country.code}`)}
                           className={ROW}
                         >
                           {localName(isAr, country.nameEn, country.nameAr)}
@@ -324,7 +328,7 @@ export function SiteHeaderView({
                     {catalogue.courseTypes.map((type) => (
                       <li key={type}>
                         <Link
-                          href={`/schools?courseType=${type}`}
+                          href={to(`/schools?courseType=${type}`)}
                           className={ROW}
                         >
                           {courseTypeLabel(type, isAr)}
@@ -353,19 +357,23 @@ export function SiteHeaderView({
                       </Link>
                     </li>
                     <li>
-                      <SignOutButton label={copy.signOut} className={ROW} />
+                      <SignOutButton
+                        label={copy.signOut}
+                        locale={locale}
+                        className={ROW}
+                      />
                     </li>
                   </ul>
                 ) : (
                   <div className="grid gap-3">
                     <Link
-                      href="/register"
+                      href={to("/register")}
                       className={buttonClassName("primary", "w-full")}
                     >
                       {copy.createAccount}
                     </Link>
                     <Link
-                      href="/login"
+                      href={to("/login")}
                       className={buttonClassName("secondary", "w-full")}
                     >
                       {copy.signIn}

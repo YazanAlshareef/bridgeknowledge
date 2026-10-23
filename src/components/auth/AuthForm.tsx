@@ -16,6 +16,7 @@ import { CHOICE_ROW_CLASS, LABEL_CLASS } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/text-link";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
 
 import { PUBLIC_SIGN_IN_REFUSALS } from "@/components/admin/auth/admin-auth-copy";
@@ -352,7 +353,11 @@ export function AuthForm({
             />
             <span>
               {copy.agreeBefore}
-              <TextLink href="/terms" external locale={locale}>
+              <TextLink
+                href={localizedHref("/terms", locale)}
+                external
+                locale={locale}
+              >
                 {copy.termsLink}
               </TextLink>
               {/* The conjunction stays with the link that follows it: the link is
@@ -360,7 +365,11 @@ export function AuthForm({
                   (in Arabic the "و" was left stranded at the end of a line). */}
               <span className="whitespace-nowrap">
                 {copy.agreeBetween}
-                <TextLink href="/privacy" external locale={locale}>
+                <TextLink
+                  href={localizedHref("/privacy", locale)}
+                  external
+                  locale={locale}
+                >
                   {copy.privacyLink}
                 </TextLink>
                 {copy.agreeAfter}

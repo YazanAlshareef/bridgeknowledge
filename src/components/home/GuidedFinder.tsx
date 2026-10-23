@@ -30,6 +30,7 @@ import {
   type FinderStepKey,
   type LengthChoice,
 } from "./finder-url";
+import { localizedHref } from "@/lib/locale-path";
 
 export interface FinderOption {
   value: string;
@@ -245,7 +246,7 @@ export function GuidedFinder({
     // GET form itself; after it, the finder decides where to go.
     event.preventDefault();
     if (!isLast) return next();
-    router.push(url);
+    router.push(localizedHref(url, locale));
   };
 
   const steps: Step[] = keys.map((key, index) => ({
@@ -258,7 +259,7 @@ export function GuidedFinder({
 
   return (
     <form
-      action="/schools"
+      action={localizedHref("/schools", locale)}
       method="get"
       onSubmit={onSubmit}
       aria-label={copy.title(keys.length)}

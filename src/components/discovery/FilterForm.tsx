@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { RangeInputs } from "@/components/ui/range-inputs";
 import { Select } from "@/components/ui/select";
 import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 import { CEFR_LEVELS } from "@/server/domain/enums";
 import type { CountryOption } from "@/server/services/destinations.types";
 
@@ -179,7 +180,7 @@ export function FilterForm({
     <form
       id={formId}
       method="get"
-      action="/schools"
+      action={localizedHref("/schools", locale)}
       onSubmit={submit}
       // Remembers that a price was typed, so the boxes are not disabled under
       // a value. Listening here keeps the boxes uncontrolled.
@@ -379,14 +380,16 @@ export function FilterForm({
 /** The Reset action: a real link to the bare results page. */
 export function ResetLink({
   label,
+  locale,
   onReset,
 }: {
   label: string;
+  locale: Locale;
   onReset?: () => void;
 }) {
   return (
     <Link
-      href="/schools"
+      href={localizedHref("/schools", locale)}
       onClick={onReset}
       className={buttonClassName("ghost")}
     >

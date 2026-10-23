@@ -8,6 +8,7 @@ import type { Locale } from "@/lib/locale";
 import type { DestinationsResult } from "@/server/services/destinations.types";
 
 import { HOME_COPY } from "./home-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 /**
  * The search question: "Where do you want to study English?".
@@ -34,11 +35,12 @@ export function HeroSearch({
   catalogue: DestinationsResult;
 }) {
   const copy = HOME_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
   const isAr = locale === "ar";
 
   return (
     <form
-      action="/schools"
+      action={to("/schools")}
       method="get"
       data-surface
       className="bg-surface text-ink rounded-panel p-5 sm:p-8"
@@ -98,7 +100,7 @@ export function HeroSearch({
           {copy.helpMeChoose}
         </a>
         <Link
-          href="/schools"
+          href={to("/schools")}
           className={buttonClassName("link", "font-medium")}
         >
           {copy.browseAll}

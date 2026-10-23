@@ -15,6 +15,7 @@ import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
 import { HOME_COPY } from "./home-copy";
 import { SectionHeading } from "./section-heading";
+import { localizedHref } from "@/lib/locale-path";
 
 /** How many city tiles to show for one country. The rest are one click away. */
 const MAX_CITY_TILES = 6;
@@ -46,6 +47,7 @@ export function DestinationExplorer({
   schools: SchoolSearchResult[];
 }) {
   const copy = HOME_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
   const isAr = locale === "ar";
   // The comma a screen reader pauses on, in the language's own form.
   const comma = isAr ? "،" : ",";
@@ -74,7 +76,7 @@ export function DestinationExplorer({
               return (
                 <li key={country.code}>
                   <Link
-                    href={`/?destination=${country.code}#destinations`}
+                    href={to(`/?destination=${country.code}#destinations`)}
                     scroll={false}
                     aria-current={isSelected ? "true" : undefined}
                     // "Australia, 3 schools": a phrase, not "Australia3". The
@@ -112,7 +114,9 @@ export function DestinationExplorer({
               return (
                 <li key={city.id} className="min-w-0">
                   <Link
-                    href={`/schools?country=${selected.code}&city=${city.slug}`}
+                    href={to(
+                      `/schools?country=${selected.code}&city=${city.slug}`,
+                    )}
                     className="group block"
                   >
                     {/* The card is a picture with its words in it; the link is
@@ -158,7 +162,7 @@ export function DestinationExplorer({
                 >
                   <div className="min-w-0">
                     <Link
-                      href={`/schools/${school.slug}`}
+                      href={to(`/schools/${school.slug}`)}
                       className="text-ink hover:text-accent inline-flex min-h-6 items-center text-lg font-semibold pointer-coarse:min-h-11"
                     >
                       <bdi>{school.name}</bdi>
@@ -187,7 +191,7 @@ export function DestinationExplorer({
 
         <p className="mt-8">
           <TextLink
-            href={`/schools?country=${selected.code}`}
+            href={to(`/schools?country=${selected.code}`)}
             className="inline-flex min-h-6 items-center pointer-coarse:min-h-11"
           >
             {copy.viewCountry(countryName(selected), selected.schoolCount)}

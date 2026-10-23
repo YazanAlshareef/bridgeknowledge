@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/lib/locale";
 
 import { SUPPORT_COPY } from "./support-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 /**
  * Hand a question to our staff. The only place a person's words are saved, and
@@ -25,6 +26,7 @@ export function SendToTeam({
   locale: Locale;
 }) {
   const copy = SUPPORT_COPY[locale].team;
+  const to = (path: string) => localizedHref(path, locale);
   const router = useRouter();
   const [state, setState] = useState<
     | { kind: "idle" }
@@ -38,7 +40,7 @@ export function SendToTeam({
       <p className="text-sm">
         {copy.needAccount}{" "}
         <Link
-          href="/register"
+          href={to("/register")}
           className="text-accent underline underline-offset-4"
         >
           {copy.register}

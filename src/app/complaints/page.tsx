@@ -9,6 +9,7 @@ import { Heading } from "@/components/ui/heading";
 import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
+import { localizedHref } from "@/lib/locale-path";
 import { NO_INDEX } from "@/lib/seo";
 import { ApplicationService } from "@/server/services/application.service";
 import { ComplaintService } from "@/server/services/complaint.service";
@@ -31,7 +32,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Make a complaint and see where it stands (D-0039). Needs an account. */
 export default async function ComplaintsPage() {
   const [actor, locale] = await Promise.all([currentActor(), currentLocale()]);
-  if (actor.kind !== "user") redirect("/login?next=/complaints");
+  if (actor.kind !== "user") {
+    redirect(
+      localizedHref(
+        `/login?next=${localizedHref("/complaints", locale)}`,
+        locale,
+      ),
+    );
+  }
   const copy = COMPLAINTS_COPY[locale];
   const [list, mine] = await Promise.all([
     apps.listForActor(actor).catch(() => []),

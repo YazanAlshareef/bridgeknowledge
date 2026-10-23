@@ -13,6 +13,7 @@ import type { Locale } from "@/lib/locale";
 import type { VisaAnswer } from "@/server/services/visa-guidance.service";
 
 import { VISA_COPY } from "./visa-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 /**
  * Ask a visa question and read the answer. The notice is shown with every
@@ -21,6 +22,7 @@ import { VISA_COPY } from "./visa-copy";
  */
 export function VisaForm({ locale }: { locale: Locale }) {
   const copy = VISA_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
   const a = copy.answer;
   const [pending, setPending] = useState(false);
   const [tooShort, setTooShort] = useState(false);
@@ -128,7 +130,7 @@ export function VisaForm({ locale }: { locale: Locale }) {
                 <p className="mt-4 max-w-3xl text-sm">{a.needsPerson}</p>
                 <p className="mt-3 text-sm">
                   <Link
-                    href="/support"
+                    href={to("/support")}
                     className="text-accent inline-flex min-h-11 items-center underline underline-offset-4"
                   >
                     {a.supportLink}

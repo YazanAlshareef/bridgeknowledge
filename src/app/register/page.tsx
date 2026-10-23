@@ -7,6 +7,7 @@ import { AUTH_COPY } from "@/components/auth/auth-copy";
 import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
+import { localizedHref } from "@/lib/locale-path";
 import { safeReturnPath } from "@/lib/safe-return-path";
 import { NO_INDEX } from "@/lib/seo";
 
@@ -49,7 +50,10 @@ export default async function RegisterPage({ searchParams }: Props) {
           <>
             <AuthSwitch
               prompt={copy.haveAccount}
-              href={`/login${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`}
+              href={localizedHref(
+                `/login${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`,
+                locale,
+              )}
               label={copy.signInLink}
             />
             <p className="text-ink-muted leading-relaxed">{copy.privacy}</p>

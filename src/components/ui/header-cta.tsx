@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import type { Locale } from "@/lib/locale";
+import { localizedHref, stripLocale } from "@/lib/locale-path";
+
 import { buttonClassName } from "./button";
 
 /**
@@ -18,11 +21,17 @@ import { buttonClassName } from "./button";
  * A client component only to read the path. It is still a server-rendered link
  * to `/register`, outlined or solid from the first paint.
  */
-export function HeaderCta({ children }: { children: ReactNode }) {
-  const onHome = usePathname() === "/";
+export function HeaderCta({
+  locale,
+  children,
+}: {
+  locale: Locale;
+  children: ReactNode;
+}) {
+  const onHome = stripLocale(usePathname() ?? "/") === "/";
   return (
     <Link
-      href="/register"
+      href={localizedHref("/register", locale)}
       className={buttonClassName(onHome ? "secondary" : "primary")}
     >
       {children}

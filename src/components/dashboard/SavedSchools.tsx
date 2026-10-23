@@ -5,6 +5,7 @@ import { Heading } from "@/components/ui/heading";
 import { priceTagUnit } from "@/components/discovery/price-list";
 import { TextLink } from "@/components/ui/text-link";
 import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 import type { ShortlistEntry } from "@/server/services/shortlist.service";
 
 import { DASHBOARD_COPY } from "./dashboard-copy";
@@ -46,7 +47,7 @@ export function SavedSchools({
             </span>
             {schoolCount >= 2 && (
               <TextLink
-                href="/compare"
+                href={localizedHref("/compare", locale)}
                 className="inline-flex min-h-9 items-center font-medium pointer-coarse:min-h-11"
               >
                 {copy.compare}
@@ -57,7 +58,7 @@ export function SavedSchools({
             {entries.map((entry) => (
               <li key={entry.id}>
                 <Link
-                  href={`/schools/${entry.school.slug}`}
+                  href={localizedHref(`/schools/${entry.school.slug}`, locale)}
                   className="border-line bg-surface hover:border-line-strong rounded-card block min-w-0 border p-4"
                 >
                   <span className="text-ink block font-medium wrap-anywhere">

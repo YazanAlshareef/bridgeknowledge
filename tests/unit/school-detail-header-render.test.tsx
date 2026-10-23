@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { SchoolDetailHeader } from "@/components/discovery/SchoolDetailHeader";
 
 import { bareSchool, course, schoolWith } from "./school-page-fixtures";
+import { expectLinksStayInLanguage } from "./links";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
@@ -224,5 +225,11 @@ describe("SchoolDetailHeader identity", () => {
     expect(html).toContain("بلد الاختبار");
     expect(html).toContain("تأسس عام 2001");
     expect(html).toContain("كل المعاهد");
+  });
+});
+
+describe("SchoolDetailHeader links (D-0057)", () => {
+  it("stay under /ar on an Arabic page", () => {
+    expectLinksStayInLanguage(header(bareSchool, "ar"), "ar");
   });
 });

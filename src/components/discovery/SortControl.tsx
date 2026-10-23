@@ -5,6 +5,7 @@ import { useTransition } from "react";
 
 import { Select } from "@/components/ui/select";
 import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 
 import { navigateResults } from "./results-transition";
 import { DISCOVERY_COPY } from "./search-copy";
@@ -58,7 +59,7 @@ export function SortControl({
   return (
     <form
       method="get"
-      action="/schools"
+      action={localizedHref("/schools", locale)}
       aria-busy={pending || undefined}
       className="flex items-end gap-2"
       onSubmit={(event) => event.preventDefault()}
@@ -73,7 +74,10 @@ export function SortControl({
         wrapperClassName="min-w-48"
         onChange={(event) => {
           const next = event.target.value as SortOrder;
-          const href = buildSearchHref(withSort(values, next));
+          const href = localizedHref(
+            buildSearchHref(withSort(values, next)),
+            locale,
+          );
           navigateResults(href, () =>
             startTransition(() => {
               router.push(href);

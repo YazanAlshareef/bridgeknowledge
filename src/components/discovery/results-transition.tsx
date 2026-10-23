@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { stripLocale } from "@/lib/locale-path";
 import {
   canViewTransition,
   isPlainLeftClick,
@@ -67,7 +68,11 @@ export function ResultsLinks({ children }: { children: ReactNode }) {
       event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!anchor || !event.currentTarget.contains(anchor)) return;
     const url = new URL(anchor.getAttribute("href") ?? "", location.href);
-    if (url.origin !== location.origin || url.pathname !== "/schools") return;
+    if (
+      url.origin !== location.origin ||
+      stripLocale(url.pathname) !== "/schools"
+    )
+      return;
 
     const href = url.pathname + url.search;
     // Next's Link ignores a click that has already been handled.

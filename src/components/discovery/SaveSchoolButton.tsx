@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icon";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 
 import { DISCOVERY_COPY } from "./search-copy";
 import { lookupItemIds, SHORTLIST } from "./shortlist-client";
@@ -110,7 +111,10 @@ export function SaveSchoolButton({
         );
 
   if (!signedIn) {
-    const href = `/login?next=${encodeURIComponent(returnTo)}`;
+    const href = localizedHref(
+      `/login?next=${encodeURIComponent(returnTo)}`,
+      locale,
+    );
     return variant === "icon" ? (
       <Link
         href={href}
@@ -153,7 +157,12 @@ export function SaveSchoolButton({
         });
         if (response.status === 401) {
           // The session ended since the page was drawn.
-          router.push(`/login?next=${encodeURIComponent(returnTo)}`);
+          router.push(
+            localizedHref(
+              `/login?next=${encodeURIComponent(returnTo)}`,
+              locale,
+            ),
+          );
           setSaved(wasSaved);
           return;
         }

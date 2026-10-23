@@ -24,6 +24,7 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 import type {
   AccommodationSummary,
   CourseSummary,
@@ -394,11 +395,18 @@ export function CourseApply({
   const selectedAccommodation =
     accommodations.find((a) => a.id === accommodationId) ?? null;
 
-  const signInHref = loginHref(
-    courseApplyReturnPath(schoolSlug, course.slug, {
-      weeks: result.ok ? weeksText : "",
-      accommodationId,
-    }),
+  // Signing in returns to this course in this language.
+  const signInHref = localizedHref(
+    loginHref(
+      localizedHref(
+        courseApplyReturnPath(schoolSlug, course.slug, {
+          weeks: result.ok ? weeksText : "",
+          accommodationId,
+        }),
+        locale,
+      ),
+    ),
+    locale,
   );
 
   async function onSubmit() {

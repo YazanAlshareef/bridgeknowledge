@@ -6,6 +6,7 @@ import { buttonClassName } from "./button";
 import { Container } from "./container";
 import { Heading } from "./heading";
 import { SITE_COPY } from "./site-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 /**
  * The page a missing address lands on. Words come from `SITE_COPY`, so the
@@ -18,6 +19,7 @@ import { SITE_COPY } from "./site-copy";
  */
 export function NotFoundView({ locale }: { locale: Locale }) {
   const copy = SITE_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
 
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
@@ -36,10 +38,10 @@ export function NotFoundView({ locale }: { locale: Locale }) {
           {copy.notFoundBody}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/schools" className={buttonClassName("primary")}>
+          <Link href={to("/schools")} className={buttonClassName("primary")}>
             {copy.findSchool}
           </Link>
-          <Link href="/" className={buttonClassName("secondary")}>
+          <Link href={to("/")} className={buttonClassName("secondary")}>
             {copy.goHome}
           </Link>
         </div>

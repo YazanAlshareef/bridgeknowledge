@@ -36,6 +36,7 @@ import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
+import { localizedHref } from "@/lib/locale-path";
 import { readDestinations } from "@/lib/read-destinations";
 import { anonymousActor, type Actor } from "@/server/auth/context";
 import { canKeepShortlist } from "@/server/domain/shortlist";
@@ -133,14 +134,16 @@ export default async function SchoolsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const parsed = parseSearch(await searchParams);
+  const locale = await currentLocale();
+  const to = (path: string) => localizedHref(path, locale);
   // A plain form post (blank fields, major-unit price boxes, page=1) lands on
-  // the clean address, so what is in the bar is what is being searched.
-  if (parsed.canonicalHref) redirect(parsed.canonicalHref);
+  // the clean address, so what is in the bar is what is being searched. In the
+  // visitor's language: a redirect must not change it.
+  if (parsed.canonicalHref) redirect(to(parsed.canonicalHref));
 
   const { filters, page, errors, priceBoxes } = parsed;
-  const [catalogue, locale, actor] = await Promise.all([
+  const [catalogue, actor] = await Promise.all([
     readDestinations(),
-    currentLocale(),
     currentActor(),
   ]);
   const copy = DISCOVERY_COPY[locale];
@@ -156,7 +159,7 @@ export default async function SchoolsPage({
     results.pagination.totalPages > 0 &&
     page > results.pagination.totalPages
   ) {
-    redirect(buildSearchHref(filters, results.pagination.totalPages));
+    redirect(to(buildSearchHref(filters, results.pagination.totalPages)));
   }
 
   const chips = buildActiveFilters(
@@ -167,7 +170,7 @@ export default async function SchoolsPage({
     },
     locale,
   );
-  const returnTo = buildSearchHref(filters, page);
+  const returnTo = to(buildSearchHref(filters, page));
 
   const hearts =
     actor.kind !== "user" || canKeepShortlist(actor.role)
@@ -265,13 +268,13 @@ export default async function SchoolsPage({
                     action={
                       <div className="flex flex-col items-center gap-5">
                         <Link
-                          href="/schools"
+                          href={to("/schools")}
                           className={buttonClassName("primary")}
                         >
                           {copy.empty.reset}
                         </Link>
                         <TextLink
-                          href="/advisor"
+                          href={to("/advisor")}
                           className="inline-flex min-h-9 items-center text-sm pointer-coarse:min-h-11"
                         >
                           {copy.empty.advisor}
@@ -293,7 +296,7 @@ export default async function SchoolsPage({
                                 return (
                                   <li key={suggestion.key}>
                                     <TextLink
-                                      href={chip.href}
+                                      href={to(chip.href)}
                                       className="inline-flex min-h-9 items-center text-sm pointer-coarse:min-h-11"
                                     >
                                       {/* One span: the link is a flex box, and
@@ -332,7 +335,7 @@ export default async function SchoolsPage({
                   <Pagination
                     page={results.pagination.currentPage}
                     totalPages={results.pagination.totalPages}
-                    href={(target) => buildSearchHref(filters, target)}
+                    href={(target) => to(buildSearchHref(filters, target))}
                     locale={locale}
                     className="mt-4"
                   />
@@ -371,7 +374,7 @@ function AlertCard({
           <h2 className="text-h3 font-semibold rtl:tracking-normal">{title}</h2>
           {children}
           <TextLink
-            href="/schools"
+            href={localizedHref("/schools", locale)}
             className="mt-4 inline-flex min-h-9 items-center text-sm pointer-coarse:min-h-11"
           >
             {copy.newSearch}

@@ -12,6 +12,7 @@ import type { SupportAnswer } from "@/server/services/support-agent.service";
 
 import { SendToTeam } from "./SendToTeam";
 import { SUPPORT_COPY } from "./support-copy";
+import { localizedHref } from "@/lib/locale-path";
 
 /** What the support agent answered, in words, with where each statement came from. */
 export function SupportAnswerView({
@@ -26,6 +27,7 @@ export function SupportAnswerView({
   locale: Locale;
 }) {
   const copy = SUPPORT_COPY[locale];
+  const to = (path: string) => localizedHref(path, locale);
   const a = copy.answer;
   const date = new Intl.DateTimeFormat(
     locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB",
@@ -126,7 +128,7 @@ export function SupportAnswerView({
         <p className="mt-4 text-sm">
           {a.signIn}{" "}
           <Link
-            href="/login?next=/support"
+            href={to(`/login?next=${to("/support")}`)}
             className="text-accent underline underline-offset-4"
           >
             {a.signInLink}

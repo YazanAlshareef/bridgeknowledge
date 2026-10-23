@@ -28,6 +28,7 @@ import { AnchorTabs } from "@/components/ui/tabs";
 import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
+import { localizedHref } from "@/lib/locale-path";
 import { anonymousActor } from "@/server/auth/context";
 import { AppError } from "@/server/errors";
 import { SchoolSearchService } from "@/server/services/school-search.service";
@@ -153,7 +154,7 @@ export default async function SchoolDetailPage({ params }: Props) {
           signedIn,
           saved: savedItemIds.length > 0,
           itemIds: savedItemIds,
-          returnTo: `/schools/${school.slug}`,
+          returnTo: localizedHref(`/schools/${school.slug}`, locale),
         }}
       />
 
@@ -206,7 +207,9 @@ export default async function SchoolDetailPage({ params }: Props) {
               <CourseList
                 courses={school.courses}
                 locale={locale}
-                courseHref={(course) => courseHref(school.slug, course.slug)}
+                courseHref={(course) =>
+                  localizedHref(courseHref(school.slug, course.slug), locale)
+                }
               />
             </SchoolSection>
           )}
