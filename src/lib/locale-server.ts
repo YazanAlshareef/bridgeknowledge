@@ -2,25 +2,29 @@ import { cookies, headers } from "next/headers";
 
 import { serverEnv } from "@/lib/env";
 import type { Locale } from "@/lib/locale";
-import { LOCALE_COOKIE, resolveLocale } from "@/server/domain/locale";
+import {
+  LOCALE_COOKIE,
+  LOCALE_HEADER,
+  localeCookieOptions,
+  resolveRequestLocale,
+} from "@/server/domain/locale";
 
 /**
  * The locale for the current server render.
  *
  * Lives outside `src/server/**` for the same reason as `current-actor.ts`: it
- * reads `next/headers`. The decision itself is `resolveLocale`, a pure
- * function, so the mobile API can make exactly the same call.
+ * reads `next/headers`. The decision itself is `resolveRequestLocale`, a pure
+ * function (the address, then the cookie, then `Accept-Language`, D-0057); the
+ * cookie-and-browser half is `resolveLocale`, which the mobile API calls.
  */
 export async function currentLocale(): Promise<Locale> {
   const [store, requestHeaders] = await Promise.all([cookies(), headers()]);
-  return resolveLocale(
-    store.get(LOCALE_COOKIE)?.value,
-    requestHeaders.get("accept-language"),
-  );
+  return resolveRequestLocale({
+    fromAddress: requestHeaders.get(LOCALE_HEADER),
+    cookieValue: store.get(LOCALE_COOKIE)?.value,
+    acceptLanguage: requestHeaders.get("accept-language"),
+  });
 }
-
-/** A year: a language choice is not something to re-ask about monthly. */
-const LOCALE_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
 
 /**
  * Remember a language choice in this browser.
@@ -31,11 +35,9 @@ const LOCALE_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
  */
 export async function setLocaleCookie(locale: Locale): Promise<void> {
   const store = await cookies();
-  store.set(LOCALE_COOKIE, locale, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: serverEnv().NODE_ENV === "production",
-    path: "/",
-    maxAge: LOCALE_COOKIE_MAX_AGE_S,
-  });
+  store.set(
+    LOCALE_COOKIE,
+    locale,
+    localeCookieOptions(serverEnv().NODE_ENV === "production"),
+  );
 }

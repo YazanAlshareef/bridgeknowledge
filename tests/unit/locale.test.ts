@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { safeReturnPath } from "@/lib/safe-return-path";
 import { intlLocale } from "@/lib/locale";
-import { resolveLocale } from "@/server/domain/locale";
+import { resolveLocale, resolveRequestLocale } from "@/server/domain/locale";
 
 describe("resolveLocale", () => {
   it("honours an explicit cookie over the browser", () => {
@@ -108,5 +108,37 @@ describe("intlLocale", () => {
     const tag = new Intl.Locale(intlLocale("ar"));
     expect(tag.calendar).toBe("gregory");
     expect(tag.numberingSystem).toBe("latn");
+  });
+});
+
+describe("resolveRequestLocale (D-0057)", () => {
+  const ask = (
+    fromAddress: string | null,
+    cookieValue?: string,
+    acceptLanguage: string | null = null,
+  ) => resolveRequestLocale({ fromAddress, cookieValue, acceptLanguage });
+
+  it("lets the address win over the cookie and the browser", () => {
+    expect(ask("ar", "en", "en-US")).toBe("ar");
+    expect(ask("en", "ar", "ar-SA")).toBe("en");
+  });
+
+  it("falls back to the cookie, then the browser, without an address", () => {
+    expect(ask(null, "ar", "en-US")).toBe("ar");
+    expect(ask(null, "en", "ar-SA")).toBe("en");
+    expect(ask(null, undefined, "ar-SA,en;q=0.5")).toBe("ar");
+    expect(ask(null, undefined, "en-US")).toBe("en");
+    expect(ask(null)).toBe("en");
+  });
+
+  it("ignores a header value that is not a locale", () => {
+    expect(ask("fr", "ar")).toBe("ar");
+    expect(ask("AR", undefined, "en")).toBe("en");
+    expect(ask("", "ar")).toBe("ar");
+  });
+
+  it("leaves resolveLocale, which the mobile API uses, as it was", () => {
+    expect(resolveLocale("ar", "en")).toBe("ar");
+    expect(resolveLocale(undefined, "ar-SA")).toBe("ar");
   });
 });
