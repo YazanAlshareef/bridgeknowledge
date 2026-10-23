@@ -520,7 +520,7 @@ const WORDS = {
     next: "تابع",
     startAgain: "ابدأ من جديد",
     setupLink: "افتح صفحة الإعداد",
-    heading: "اكتب رمز التسجيل",
+    heading: "اكتب رمز التفعيل",
   },
 } as const;
 
