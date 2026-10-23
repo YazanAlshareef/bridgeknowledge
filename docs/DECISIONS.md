@@ -8,6 +8,48 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0057 — Language is part of the address: English at the root, Arabic under /ar
+
+**Status:** Accepted (builder's decision; owner may veto). Supersedes the "cookie, not a path prefix"
+reason in D-0019 (the cookie stays, as a memory). Wave 2.
+
+**Scheme.** English keeps every URL. Arabic is `/ar`, `/ar/schools`, `/ar/schools/x`. `src/proxy.ts` keeps
+its order (access gate D-0053, then the API Origin check, then the CSP nonce) and adds the language step
+for non-API paths only, AFTER the gate and the Origin check: `/ar/x` is **rewritten** to the existing route
+`/x` and carries the language in a request header (`x-bk-locale`, always overwritten, never trusted from the
+client). No route moves. Precedence in `currentLocale`: path header, then cookie, then `Accept-Language`
+(pure `resolveRequestLocale`; `resolveLocale`, which the mobile API uses, is untouched).
+**Language-carrying pages** are every page except the private app areas (`/dashboard`, `/account`,
+`/applications`, `/admin`, `/school`, `/dev`): an unprefixed one is always English (header `en`), so its
+canonical and hreflang are true. A GET/HEAD to one from a visitor whose cookie (else `Accept-Language`,
+D-0019's Arabic-first default) says Arabic gets a 307 to the `/ar` URL; crawlers send neither, so they see English.
+The private areas have no URL per language: the cookie decides. A visit to an `/ar` page sets the cookie to
+`ar` (a prefetch does not), so sign-in and the private pages follow the language the visitor arrived in.
+
+**Never prefixed or redirected:** `/api/*` (any `/ar/api/*` is a 404, because the Origin check keys on
+`/api/`; rewriting it would skip the check), `/_next/*`, any path with a file extension, `/robots.txt`,
+`/sitemap.xml`, `/opengraph-image*`, icons (an `/ar/` copy is a 404). `/ar/ar/x` is a 404 (one address per
+page; a redirect would hide the broken link). Case is exact (`/AR/x` is a 404). A trailing slash is
+Next's own 308 (`/ar/` to `/ar`). `localizedHref(path, locale)` is idempotent and leaves API and private
+paths alone; forms posting to `/api/v1/...` keep the unprefixed API address and are unaffected.
+
+**Per page:** `alternates.languages` en, ar and x-default (absolute, reciprocal), a self-canonical per
+language without the query string, `og:locale` `en_US`/`ar_SA` with the other as alternate, title and
+description from the copy file in the page's language (Arabic brand «بريدج نولدج»), `<html lang dir>`
+from the path in the first byte. The sitemap lists both languages per URL with alternates. The site stays
+noindex until `SITE_INDEXING`; the tags are right regardless. The Open Graph image stays English
+(D-0030 era decision: Arabic shaping in `ImageResponse` is not verified).
+
+**Switch.** The toggle sets the cookie, then navigates in place to the same page in the other language
+(`router.replace`, no scroll reset), so the address, reload and hreflang agree; it announces the change
+in a polite live region in the new language and keeps focus. The no-JS form post redirects to the other URL.
+
+**Costs.** Two addresses per page (duplicate-content risk handled by hreflang and canonicals, not
+measured by Google here). A shared English link opens in Arabic for an Arabic-cookie reader. Every internal
+link on a public page needs the helper; a missed link still works through the 307 but costs a round trip.
+
+---
+
 ## D-0056 — Arabic voice, glossary and checks
 
 **Status:** Proposed. Not accepted until the owner chooses the voice and a native Saudi reader
