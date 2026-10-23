@@ -292,6 +292,7 @@ export function AuthForm({
               required
               maxLength={100}
               autoComplete="given-name"
+              dir="auto"
               error={fieldErrors.firstName}
             />
             <Input
@@ -301,6 +302,7 @@ export function AuthForm({
               required
               maxLength={100}
               autoComplete="family-name"
+              dir="auto"
               error={fieldErrors.lastName}
             />
           </div>

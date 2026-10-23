@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
-import { direction, type Locale } from "@/lib/locale";
+import { direction, schoolTextLang, type Locale } from "@/lib/locale";
 import type { AccommodationSummary } from "@/server/services/school-search.types";
 
 import { accommodationTypeLabel } from "./catalog-labels";
@@ -51,11 +51,11 @@ export function AccommodationCard({
           {accommodation.isMaleOnly && <Badge>{copy.maleOnly}</Badge>}
         </div>
         <Heading level={3} size="h3" className="mt-2 font-semibold">
-          <bdi>{accommodation.name}</bdi>
+          <bdi lang={schoolTextLang(locale)}>{accommodation.name}</bdi>
         </Heading>
         {accommodation.description && (
           <p className="text-ink-muted mt-2 text-sm leading-relaxed">
-            <bdi>{accommodation.description}</bdi>
+            <bdi lang={schoolTextLang(locale)}>{accommodation.description}</bdi>
           </p>
         )}
       </div>

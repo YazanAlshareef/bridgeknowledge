@@ -35,6 +35,9 @@ export function Textarea({
       <textarea
         id={id}
         rows={rows}
+        // Free text is Arabic or English, often both: each line follows its
+        // own first letter, and the caller may still set a direction.
+        dir="auto"
         className={cn(FIELD_BASE_CLASS, "w-full px-3 py-2", className)}
         {...fieldAria(id, hint, error, describedByProp)}
         {...rest}

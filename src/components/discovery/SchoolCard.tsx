@@ -7,7 +7,7 @@ import { FactList } from "@/components/ui/fact-list";
 import { Icon } from "@/components/ui/icon";
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
-import { direction, type Locale } from "@/lib/locale";
+import { direction, schoolTextLang, type Locale } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
 import { accreditationList } from "./accreditation-list";
@@ -170,7 +170,7 @@ export function SchoolCard({
               prefetch={false}
               className="hover:text-accent after:rounded-card after:absolute after:inset-0"
             >
-              <bdi>{school.name}</bdi>
+              <bdi lang={schoolTextLang(locale)}>{school.name}</bdi>
             </SchoolLink>
           </h3>
 
@@ -203,7 +203,7 @@ export function SchoolCard({
             {/* Listings are written by the school, usually in English. <bdi>
                 isolates that run inside an Arabic card, so its full stop
                 stays at the end of the sentence. */}
-            <bdi>{school.summary}</bdi>
+            <bdi lang={schoolTextLang(locale)}>{school.summary}</bdi>
           </p>
         )}
 

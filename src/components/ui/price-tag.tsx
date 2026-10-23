@@ -80,7 +80,9 @@ export function PriceTag({
   return (
     <span className={cn(main, "tabular-nums", className)}>
       {from && <span className={cn(muted, "text-sm")}>{copy.from} </span>}
-      <span className="font-semibold">{text}</span>
+      {/* One isolated run: the Arabic words around a price ("من … / أسبوع")
+          cannot pull its symbol or its digits to the other side. */}
+      <bdi className="font-semibold">{text}</bdi>
       {unit && <span className={cn(muted, "text-sm")}> {copy.per[unit]}</span>}
     </span>
   );

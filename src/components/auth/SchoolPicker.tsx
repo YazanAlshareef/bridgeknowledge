@@ -113,6 +113,8 @@ export function SchoolPicker({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         autoComplete="off"
+        // A school is searched by its English name or an Arabic one.
+        dir="auto"
       />
 
       {/* Announced as it changes, so a screen-reader user hears that

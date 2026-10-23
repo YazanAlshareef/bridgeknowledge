@@ -6,7 +6,7 @@ import {
 } from "@/components/journey/journey-labels";
 import { Card } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
-import type { Locale } from "@/lib/locale";
+import { schoolTextLang, type Locale } from "@/lib/locale";
 // JSON turns dates into strings, so `verifiedAt` is wrapped in `new Date` below.
 import type { SupportAnswer } from "@/server/services/support-agent.service";
 
@@ -111,13 +111,17 @@ export function SupportAnswerView({
             <div>
               <dt className="text-ink-muted">{a.school}</dt>
               <dd>
-                <bdi>{answer.application.schoolName}</bdi>
+                <bdi lang={schoolTextLang(locale)}>
+                  {answer.application.schoolName}
+                </bdi>
               </dd>
             </div>
             <div>
               <dt className="text-ink-muted">{a.course}</dt>
               <dd>
-                <bdi>{answer.application.courseName}</bdi>
+                <bdi lang={schoolTextLang(locale)}>
+                  {answer.application.courseName}
+                </bdi>
               </dd>
             </div>
           </dl>

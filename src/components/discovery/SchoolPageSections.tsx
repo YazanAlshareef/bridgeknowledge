@@ -4,7 +4,12 @@ import { Eyebrow } from "@/components/ui/heading";
 import { PriceTag } from "@/components/ui/price-tag";
 import { StickyActionBar } from "@/components/ui/sticky-action-bar";
 import { TextLink } from "@/components/ui/text-link";
-import { direction, intlLocale, type Locale } from "@/lib/locale";
+import {
+  direction,
+  intlLocale,
+  schoolTextLang,
+  type Locale,
+} from "@/lib/locale";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
 
 import { courseTypeLabel } from "./catalog-labels";
@@ -83,12 +88,12 @@ export function AboutContent({
     <div className="max-w-prose space-y-4">
       {school.summary && (
         <p className="text-ink text-lg leading-relaxed">
-          <bdi>{school.summary}</bdi>
+          <bdi lang={schoolTextLang(locale)}>{school.summary}</bdi>
         </p>
       )}
       {school.description && (
         <p className="text-ink-muted leading-relaxed whitespace-pre-line">
-          <bdi>{school.description}</bdi>
+          <bdi lang={schoolTextLang(locale)}>{school.description}</bdi>
         </p>
       )}
       {website && (

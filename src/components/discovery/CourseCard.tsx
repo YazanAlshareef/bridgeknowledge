@@ -9,7 +9,7 @@ import { Heading, type HeadingLevel } from "@/components/ui/heading";
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format-money";
-import { direction, type Locale } from "@/lib/locale";
+import { direction, schoolTextLang, type Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
 import { courseTypeLabel } from "./catalog-labels";
@@ -87,11 +87,11 @@ export function CourseCard({
           </Badge>
         )}
         <Heading level={headingLevel} size="h3" className="font-semibold">
-          <bdi>{course.name}</bdi>
+          <bdi lang={schoolTextLang(locale)}>{course.name}</bdi>
         </Heading>
         {course.description && (
           <p className="text-ink-muted mt-2 text-sm leading-relaxed">
-            <bdi>{course.description}</bdi>
+            <bdi lang={schoolTextLang(locale)}>{course.description}</bdi>
           </p>
         )}
       </div>

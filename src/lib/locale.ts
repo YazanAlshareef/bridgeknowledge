@@ -24,3 +24,14 @@ export function intlLocale(locale: Locale): string {
 export function direction(locale: Locale): "rtl" | "ltr" {
   return locale === "ar" ? "rtl" : "ltr";
 }
+
+/**
+ * The `lang` of text a school wrote (names, summaries, descriptions): they are
+ * written in English, so inside an Arabic page they carry `lang="en"` (with a
+ * `<bdi>`, which keeps the punctuation with its own sentence) and a screen
+ * reader switches voice. On an English page the attribute is left off: the
+ * page's own `lang` already says it.
+ */
+export function schoolTextLang(locale: Locale | undefined): "en" | undefined {
+  return locale === "ar" ? "en" : undefined;
+}

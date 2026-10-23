@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/container";
 import { FactList, type Fact } from "@/components/ui/fact-list";
 import { Heading } from "@/components/ui/heading";
 import { PriceTag } from "@/components/ui/price-tag";
-import { direction, type Locale } from "@/lib/locale";
+import { direction, schoolTextLang, type Locale } from "@/lib/locale";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
 
 import { accreditationList } from "./accreditation-list";
@@ -84,7 +84,7 @@ export function SchoolDetailHeader({
           },
         ]
       : []),
-    { label: school.name },
+    { label: school.name, lang: schoolTextLang(locale) },
   ];
 
   const facts: Fact[] = [
@@ -141,7 +141,7 @@ export function SchoolDetailHeader({
               ]}
             />
             <Heading level={1} size="h1" className="mt-2 max-w-3xl">
-              <bdi>{school.name}</bdi>
+              <bdi lang={schoolTextLang(locale)}>{school.name}</bdi>
             </Heading>
             {school.accreditations.length > 0 && (
               // The school's own claims, as plain text: never a badge or a

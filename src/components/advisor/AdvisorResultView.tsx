@@ -5,7 +5,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
 import { formatMoney } from "@/lib/format-money";
-import type { Locale } from "@/lib/locale";
+import { schoolTextLang, type Locale } from "@/lib/locale";
 import type {
   AdvisorResult,
   AdvisorSchool,
@@ -65,7 +65,7 @@ function SchoolCard({
             href={to(`/schools/${school.slug}`)}
             className="hover:underline focus-visible:underline"
           >
-            <bdi>{school.name}</bdi>
+            <bdi lang={schoolTextLang(locale)}>{school.name}</bdi>
           </Link>
         </Heading>
         <p className="text-ink-muted text-sm">

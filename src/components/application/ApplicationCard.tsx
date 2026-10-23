@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { CARD_TEXT_CLASS } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
-import type { Locale } from "@/lib/locale";
+import { schoolTextLang, type Locale } from "@/lib/locale";
 import type { ApplicationStatus } from "@/server/domain/enums";
 
 import { CopyReferenceButton } from "./CopyReferenceButton";
@@ -30,6 +30,7 @@ export function ApplicationCard({
   href,
   reference,
   title,
+  titleLang,
   subtitle,
   forPerson,
   status,
@@ -42,6 +43,9 @@ export function ApplicationCard({
   href: string;
   reference: string;
   title: string;
+  /** `"en"` when the title is a school's name inside an Arabic page. */
+  titleLang?: "en";
+  /** The course name: written by the school, so English inside Arabic. */
   subtitle: string;
   /** "For Layla Family", when the viewer holds applications for several people. */
   forPerson?: string;
@@ -88,13 +92,13 @@ export function ApplicationCard({
         aria-labelledby={parts.join(" ")}
         className="text-ink after:rounded-card mt-3 w-fit max-w-full font-semibold text-balance wrap-anywhere after:absolute after:inset-0"
       >
-        <bdi>{title}</bdi>
+        <bdi lang={titleLang}>{title}</bdi>
       </Link>
       <span
         id={`${id}-subtitle`}
         className="text-ink-muted text-sm wrap-anywhere"
       >
-        <bdi>{subtitle}</bdi>
+        <bdi lang={schoolTextLang(locale)}>{subtitle}</bdi>
       </span>
       {forPerson && (
         <span id={`${id}-for`} className="text-ink-muted text-sm wrap-anywhere">

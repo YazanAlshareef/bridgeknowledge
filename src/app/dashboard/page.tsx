@@ -15,6 +15,7 @@ import { Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import { TextLink } from "@/components/ui/text-link";
 import { currentActor } from "@/lib/current-actor";
+import { schoolTextLang } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { requireUser } from "@/server/auth/context";
 import { AgentLinksService } from "@/server/services/agent-links.service";
@@ -144,6 +145,7 @@ export default async function DashboardPage() {
                         href={`/applications/${application.id}`}
                         reference={application.reference}
                         title={application.school.name}
+                        titleLang={schoolTextLang(locale)}
                         subtitle={application.course.name}
                         // A parent or an agent may hold applications for
                         // several people, so each card says whose it is.

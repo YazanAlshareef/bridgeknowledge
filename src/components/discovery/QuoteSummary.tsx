@@ -1,7 +1,7 @@
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format-money";
-import { direction, type Locale } from "@/lib/locale";
+import { direction, schoolTextLang, type Locale } from "@/lib/locale";
 import type { Quote } from "@/server/domain/quote";
 import type {
   AccommodationSummary,
@@ -188,7 +188,7 @@ export function QuoteSummary({
           </h3>
           <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <span className="text-ink min-w-0">
-              <bdi>{accommodation.name}</bdi>
+              <bdi lang={schoolTextLang(locale)}>{accommodation.name}</bdi>
             </span>
             <PriceTag
               amountMinor={accommodation.priceAmountMinor}

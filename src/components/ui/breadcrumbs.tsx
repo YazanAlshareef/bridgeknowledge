@@ -13,6 +13,8 @@ const NAV_LABEL: Record<Locale, string> = {
 
 export interface BreadcrumbItem {
   label: string;
+  /** `"en"` for a school's own name inside an Arabic page. */
+  lang?: "en";
   /** Omit on the last item: the current page is text, not a link. */
   href?: string;
 }
@@ -61,7 +63,7 @@ export function Breadcrumbs({
                       band ? "text-band-ink" : "text-ink",
                     )}
                   >
-                    <bdi>{item.label}</bdi>
+                    <bdi lang={item.lang}>{item.label}</bdi>
                   </span>
                 ) : (
                   <Link
@@ -71,7 +73,7 @@ export function Breadcrumbs({
                       band ? "hover:text-band-ink" : "hover:text-ink",
                     )}
                   >
-                    <bdi>{item.label}</bdi>
+                    <bdi lang={item.lang}>{item.label}</bdi>
                   </Link>
                 )}
               </li>

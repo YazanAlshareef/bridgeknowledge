@@ -84,8 +84,9 @@ describe("CourseDetailHeader", () => {
       />,
     );
     const nav = html.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
-    expect(nav).toContain("<bdi>IELTS (riyal price)</bdi>");
-    expect(nav).toContain("<bdi>A School</bdi>");
+    // A school-written name is English: it carries lang="en" (D-0057).
+    expect(nav).toContain('<bdi lang="en">IELTS (riyal price)</bdi>');
+    expect(nav).toContain('<bdi lang="en">A School</bdi>');
     expect(nav).toContain("<bdi>المملكة المتحدة</bdi>");
   });
 
@@ -198,7 +199,7 @@ describe("CourseDetailHeader", () => {
     expect(html).toContain('dir="rtl"');
     expect(text(html)).toContain(COURSE_COPY.ar.facts.price);
     expect(text(html)).toContain("المملكة المتحدة");
-    expect(html).toContain("<bdi>General English 20</bdi>");
+    expect(html).toContain('<bdi lang="en">General English 20</bdi>');
   });
 });
 

@@ -9,7 +9,7 @@ import { Icon } from "@/components/ui/icon";
 import { TextLink } from "@/components/ui/text-link";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import { cn } from "@/lib/cn";
-import type { Locale } from "@/lib/locale";
+import { schoolTextLang, type Locale } from "@/lib/locale";
 import type { CountryOption } from "@/server/services/destinations.types";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
@@ -165,7 +165,7 @@ export function DestinationExplorer({
                       href={to(`/schools/${school.slug}`)}
                       className="text-ink hover:text-accent inline-flex min-h-6 items-center text-lg font-semibold pointer-coarse:min-h-11"
                     >
-                      <bdi>{school.name}</bdi>
+                      <bdi lang={schoolTextLang(locale)}>{school.name}</bdi>
                     </Link>
                     <MetaLine
                       className="mt-1"

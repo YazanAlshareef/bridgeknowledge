@@ -7,7 +7,7 @@ import { FactList, type Fact } from "@/components/ui/fact-list";
 import { Heading } from "@/components/ui/heading";
 import { PriceTag } from "@/components/ui/price-tag";
 import { formatMoney } from "@/lib/format-money";
-import { direction, type Locale } from "@/lib/locale";
+import { direction, schoolTextLang, type Locale } from "@/lib/locale";
 import type {
   CourseDetailResult,
   CourseSummary,
@@ -95,8 +95,12 @@ export function CourseDetailHeader({
           },
         ]
       : []),
-    { label: school.name, href: to(`/schools/${school.slug}`) },
-    { label: course.name },
+    {
+      label: school.name,
+      lang: schoolTextLang(locale),
+      href: to(`/schools/${school.slug}`),
+    },
+    { label: course.name, lang: schoolTextLang(locale) },
   ];
 
   const facts: Fact[] = [
@@ -149,7 +153,7 @@ export function CourseDetailHeader({
               {courseTypeLabel(course.courseType, isAr)}
             </Badge>
             <Heading level={1} size="h1" className="max-w-3xl">
-              <bdi>{course.name}</bdi>
+              <bdi lang={schoolTextLang(locale)}>{course.name}</bdi>
             </Heading>
             <MetaLine
               tone="band"
@@ -161,7 +165,7 @@ export function CourseDetailHeader({
                     href={to(`/schools/${school.slug}`)}
                     className="text-band-ink inline-flex min-h-6 items-center font-medium underline decoration-1 underline-offset-4 hover:decoration-2 pointer-coarse:min-h-11"
                   >
-                    <bdi>{school.name}</bdi>
+                    <bdi lang={schoolTextLang(locale)}>{school.name}</bdi>
                   </Link>
                 </span>,
                 cityName,

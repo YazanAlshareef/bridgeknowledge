@@ -13,7 +13,7 @@ import { FactList, type Fact } from "@/components/ui/fact-list";
 import { Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import { currentActor } from "@/lib/current-actor";
-import { intlLocale, type Locale } from "@/lib/locale";
+import { intlLocale, schoolTextLang, type Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import { AppError } from "@/server/errors";
 import { ApplicationService } from "@/server/services/application.service";
@@ -144,14 +144,37 @@ export default async function ApplicationDetailPage({ params }: Props) {
           <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <Heading level={1} className="wrap-anywhere">
-                {isSchool
-                  ? `${application.student.firstName} ${application.student.lastName}`
-                  : application.school.name}
+                {/* A person's name or a school's name, neither in the page's
+                    language: isolated so its punctuation stays with it. */}
+                {isSchool ? (
+                  <bdi>
+                    {application.student.firstName}{" "}
+                    {application.student.lastName}
+                  </bdi>
+                ) : (
+                  <bdi lang={schoolTextLang(locale)}>
+                    {application.school.name}
+                  </bdi>
+                )}
               </Heading>
               <p className="text-ink-muted mt-2 text-base wrap-anywhere">
-                {isSchool
-                  ? `${application.course.name} · ${application.school.name}`
-                  : `${application.course.name} · ${(isAr ? application.city.nameAr : null) ?? application.city.nameEn}${isAr ? "، " : ", "}${(isAr ? application.country.nameAr : null) ?? application.country.nameEn}`}
+                <bdi lang={schoolTextLang(locale)}>
+                  {application.course.name}
+                </bdi>
+                {" · "}
+                {isSchool ? (
+                  <bdi lang={schoolTextLang(locale)}>
+                    {application.school.name}
+                  </bdi>
+                ) : (
+                  <>
+                    {(isAr ? application.city.nameAr : null) ??
+                      application.city.nameEn}
+                    {isAr ? "، " : ", "}
+                    {(isAr ? application.country.nameAr : null) ??
+                      application.country.nameEn}
+                  </>
+                )}
               </p>
               <div className="mt-3">
                 <StatusBadge status={application.status} label={statusLabel} />

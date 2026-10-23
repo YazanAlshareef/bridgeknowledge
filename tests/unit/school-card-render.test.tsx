@@ -130,7 +130,7 @@ describe("SchoolCard rendering", () => {
   it("keeps a price in tabular figures so a column of them lines up", () => {
     const html = renderToStaticMarkup(<SchoolCard school={school} />);
     expect(html).toMatch(
-      /class="[^"]*tabular-nums[^"]*"[^>]*><span[^>]*>[^<]*240\.00/,
+      /class="[^"]*tabular-nums[^"]*"[^>]*><bdi[^>]*>[^<]*240\.00/,
     );
   });
 
@@ -369,7 +369,7 @@ describe("SchoolCard rendering", () => {
     expect(html).toContain("تأسس عام 2001");
     // The school's own English summary is isolated, so its full stop does
     // not jump to the front of the line in a right-to-left card.
-    expect(html).toContain(`<bdi>${school.summary}</bdi>`);
+    expect(html).toContain(`<bdi lang="en">${school.summary}</bdi>`);
     // No physical left or right in the card's own classes.
     const own = html.replace(/<svg[\s\S]*?<\/svg>/g, "");
     expect(own).not.toMatch(

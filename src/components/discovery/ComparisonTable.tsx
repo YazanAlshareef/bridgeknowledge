@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CityCard } from "@/components/ui/city-card";
 import { FactList, type Fact } from "@/components/ui/fact-list";
-import { direction, type Locale } from "@/lib/locale";
+import { direction, schoolTextLang, type Locale } from "@/lib/locale";
 import { localizedHref } from "@/lib/locale-path";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
@@ -201,7 +201,7 @@ export function ComparisonTable({
         prefetch={false}
         className="hover:text-accent underline-offset-4 hover:underline"
       >
-        <bdi>{school.name}</bdi>
+        <bdi lang={schoolTextLang(locale)}>{school.name}</bdi>
       </Link>
     </h2>
   );

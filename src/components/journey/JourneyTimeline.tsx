@@ -28,7 +28,7 @@ import type {
 } from "@/server/domain/enums";
 
 import { FlightBookingDemo } from "./FlightBookingDemo";
-import type { Locale } from "@/lib/locale";
+import { schoolTextLang, type Locale } from "@/lib/locale";
 
 import { JOURNEY_COPY, type JourneyCopy } from "./journey-copy";
 import {
@@ -847,7 +847,7 @@ function AccommodationStage({
     note?: string,
   ) => Promise<void>;
 }) {
-  const { copy } = useJourney();
+  const { copy, locale } = useJourney();
   if (step.status === "complete") {
     return <DoneNote>{copy.accommodationConfirmed}</DoneNote>;
   }
@@ -859,7 +859,9 @@ function AccommodationStage({
   return (
     <div className="space-y-3">
       <p className="text-ink text-sm wrap-anywhere">
-        <bdi>{application.accommodation.name}</bdi>
+        <bdi lang={schoolTextLang(locale)}>
+          {application.accommodation.name}
+        </bdi>
       </p>
       <Button
         disabled={pending}

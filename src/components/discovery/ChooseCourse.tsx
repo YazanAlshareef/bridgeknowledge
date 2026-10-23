@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Heading } from "@/components/ui/heading";
 import { PriceTag } from "@/components/ui/price-tag";
-import { direction, type Locale } from "@/lib/locale";
+import { direction, schoolTextLang, type Locale } from "@/lib/locale";
 import { localizedHref } from "@/lib/locale-path";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
@@ -74,7 +74,7 @@ export function ChooseCourse({
                     className="hover:bg-surface-sunken rounded-control -mx-2 flex min-h-11 flex-col gap-0.5 px-2 py-2"
                   >
                     <span className="text-ink font-medium">
-                      <bdi>{course.name}</bdi>
+                      <bdi lang={schoolTextLang(locale)}>{course.name}</bdi>
                     </span>
                     <span className="text-sm">
                       <PriceTag
