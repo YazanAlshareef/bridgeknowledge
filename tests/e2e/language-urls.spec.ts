@@ -189,6 +189,26 @@ test.describe("the first HTML response, per page and language", () => {
     expect(alternatesOf(body).en).toBe(`${baseURL}/schools`);
   });
 
+  test("the address decides the language even when the visit writes no cookie (a prefetch, an app-router fetch)", async ({
+    request,
+  }) => {
+    // A document visit to /ar sets the cookie, and the render sees it, which
+    // would hide a render that ignored the address. These do not set it.
+    for (const headers of [
+      { purpose: "prefetch" },
+      { "sec-fetch-mode": "cors" },
+    ] as Record<string, string>[]) {
+      const arabic = await html(request, "/ar/support", {
+        cookie: "bk_locale=en",
+        ...headers,
+      });
+      expect(htmlTag(arabic.body), JSON.stringify(headers)).toContain(
+        'lang="ar"',
+      );
+      expect(arabic.response.headers()["set-cookie"]).toBeUndefined();
+    }
+  });
+
   test("the address decides the language, whatever the cookie says", async ({
     request,
   }) => {

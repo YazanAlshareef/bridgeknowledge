@@ -83,7 +83,7 @@ export function LocaleToggle({
             return response.ok;
           },
           navigate: () => {
-            expectLocaleChange(target, window.scrollY);
+            expectLocaleChange(target);
             // The address first, then a refresh, queued in that order: the
             // router refreshes the address it is ON, and the proxy renders
             // `/ar/...` in Arabic whatever the cookie says. The move alone

@@ -33,7 +33,7 @@ sitemap in both languages; the toggle in the phone bar; no wrong-language flash.
   before the proxy runs: a prefetch of `/ar/...` reset the cookie until "document visit" was defined
   by `Sec-Fetch-Mode` and `_rsc`. `router.refresh()` alone fetches the old address (rendered Arabic
   by the path), `router.replace` alone leaves `<html lang>` alone: the switch queues both.
-  Chromium (any focus on a sticky header control, and Playwright's click) scrolls the page to where
+  Next applies a cookie the proxy sets to the SAME request's `cookies()`, so a document render of `/ar/...` sees `ar` even if the header were ignored: the header is decisive only for visits that write no cookie (a prefetch, an app-router fetch), and the test for it uses those. Chromium (any focus on a sticky header control, and Playwright's click) scrolls the page to where
   the control would sit unstuck; the scroll test activates the button from the page. Next writes the
   root canonical without its slash. `upgrade-insecure-requests` makes Chromium refuse to follow a
   307 for an app-router fetch on a plain-http production build (not an issue over https).
