@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { HowItWorksView } from "@/components/how-it-works/HowItWorksView";
 import { HOW_IT_WORKS_COPY } from "@/components/how-it-works/how-it-works-copy";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentLocale } from "@/lib/locale-server";
 
 /**
@@ -12,8 +13,14 @@ import { currentLocale } from "@/lib/locale-server";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const copy = HOW_IT_WORKS_COPY[await currentLocale()];
-  return { title: copy.metaTitle, description: copy.metaDescription };
+  const locale = await currentLocale();
+  const copy = HOW_IT_WORKS_COPY[locale];
+  return pageMetadata({
+    locale,
+    path: "/how-it-works",
+    title: copy.metaTitle,
+    description: copy.metaDescription,
+  });
 }
 
 export default async function HowItWorksPage() {

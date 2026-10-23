@@ -3,12 +3,18 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { VISA_COPY } from "@/components/visa/visa-copy";
 import { VisaForm } from "@/components/visa/VisaForm";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentLocale } from "@/lib/locale-server";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: VISA_COPY[await currentLocale()].metaTitle };
+  const locale = await currentLocale();
+  return pageMetadata({
+    locale,
+    path: "/visa",
+    title: VISA_COPY[locale].metaTitle,
+  });
 }
 
 /** Visa guidance (D-0049): sourced general information, or an honest "we have none". */

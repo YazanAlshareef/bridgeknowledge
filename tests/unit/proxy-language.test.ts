@@ -315,7 +315,10 @@ describe("a visit to an Arabic page is remembered", () => {
   const setCookie = (r: Response) => r.headers.get("set-cookie") ?? "";
 
   it("sets the cookie to ar when it is missing or says English", () => {
-    for (const headers of [{}, { cookie: "bk_locale=en" }]) {
+    for (const headers of [{}, { cookie: "bk_locale=en" }] as Record<
+      string,
+      string
+    >[]) {
       const cookie = setCookie(proxy(req("/ar/schools", { headers })));
       expect(cookie).toMatch(/bk_locale=ar/);
       expect(cookie).toMatch(/HttpOnly/i);

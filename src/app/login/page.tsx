@@ -4,16 +4,20 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthShell, AuthSwitch } from "@/components/auth/AuthShell";
 import { AUTH_COPY } from "@/components/auth/auth-copy";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
 import { safeReturnPath } from "@/lib/safe-return-path";
 import { NO_INDEX } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: AUTH_COPY[await currentLocale()].signInTitle,
+  const locale = await currentLocale();
+  return pageMetadata({
+    locale,
+    path: "/login",
+    title: AUTH_COPY[locale].signInTitle,
     robots: NO_INDEX,
-  };
+  });
 }
 
 export const dynamic = "force-dynamic";

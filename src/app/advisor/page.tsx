@@ -4,6 +4,7 @@ import { ADVISOR_COPY } from "@/components/advisor/advisor-copy";
 import { AdvisorForm } from "@/components/advisor/AdvisorForm";
 import { Container } from "@/components/ui/container";
 import { ErrorState } from "@/components/ui/error-state";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
 import { anonymousActor } from "@/server/auth/context";
@@ -14,7 +15,12 @@ export const dynamic = "force-dynamic";
 const destinations = new DestinationsService();
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: ADVISOR_COPY[await currentLocale()].metaTitle };
+  const locale = await currentLocale();
+  return pageMetadata({
+    locale,
+    path: "/advisor",
+    title: ADVISOR_COPY[locale].metaTitle,
+  });
 }
 
 /**

@@ -176,7 +176,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "src/components/advisor/advisor-copy.ts",
     "جزء مما كتبته يحتاج شخص مو المساعد الذكي: التأشيرات والدفع والاسترداد والشكاوى والضمانات وحالة الطلب. تواصل معنا عشان يساعدك شخص.",
   ],
-  ["src/components/advisor/advisor-copy.ts", "دوّر على معهد مع المستشار"],
   ["src/components/advisor/advisor-copy.ts", "صياغة تجريبية، مو نموذج حقيقي."],
   ["src/components/advisor/advisor-copy.ts", "في أي بلد تبي تدرس؟"],
   ["src/components/advisor/advisor-copy.ts", "قل لنا على الأقل وين تبي تدرس."],
@@ -428,10 +427,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   [
     "src/components/how-it-works/how-it-works-copy.ts",
     "وش تسوي بريدج نولدج ووش ما تسويه",
-  ],
-  [
-    "src/components/how-it-works/how-it-works-copy.ts",
-    "وش تسوي بريدج نولدج ووش ما تسويه، ومراحل الطلب، وكيف يتربط ولي الأمر بحساب الطالب.",
   ],
   [
     "src/components/how-it-works/how-it-works-copy.ts",

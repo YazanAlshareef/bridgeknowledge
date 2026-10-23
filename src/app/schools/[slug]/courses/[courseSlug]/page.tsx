@@ -17,6 +17,7 @@ import { safeAssetUrl } from "@/components/discovery/school-sections";
 import { Container } from "@/components/ui/container";
 import { Icon } from "@/components/ui/icon";
 import { TextLink } from "@/components/ui/text-link";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { applyViewer, linkedStudentsFor } from "@/lib/linked-students";
 import { currentLocale } from "@/lib/locale-server";
@@ -85,22 +86,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const photo = safeAssetUrl(school.coverImageUrl);
     const path = courseHref(school.slug, course.slug);
 
-    return {
+    return pageMetadata({
+      locale,
+      path,
       title,
       description,
-      alternates: { canonical: path },
-      openGraph: {
-        type: "website",
-        title,
-        description,
-        url: path,
-        siteName: "Bridge Knowledge",
-        locale: locale === "ar" ? "ar_SA" : "en_GB",
-        ...(photo
-          ? { images: [{ url: photo, alt: school.coverImageAlt ?? "" }] }
-          : {}),
-      },
-    };
+      ...(photo
+        ? { images: [{ url: photo, alt: school.coverImageAlt ?? "" }] }
+        : {}),
+    });
   } catch {
     // The page itself renders the 404; metadata must not throw on the way.
     return { title: copy.notFound };

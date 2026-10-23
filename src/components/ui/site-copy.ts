@@ -13,6 +13,8 @@ import type { Locale } from "@/lib/locale";
  */
 export interface SiteCopy {
   brand: string;
+  /** The site's one-sentence description: the default meta description. */
+  siteDescription: string;
   primaryNav: string;
   destinations: string;
   allDestinations: string;
@@ -68,6 +70,8 @@ export interface SiteCopy {
 export const SITE_COPY = {
   en: {
     brand: "Bridge Knowledge",
+    siteDescription:
+      "Find, compare and apply to English language schools, and manage the whole journey from first search to first day of class.",
     primaryNav: "Primary",
     destinations: "Destinations",
     allDestinations: "All destinations",
@@ -119,6 +123,8 @@ export const SITE_COPY = {
   },
   ar: {
     brand: "بريدج نولدج",
+    siteDescription:
+      "ابحث عن معاهد اللغة الإنجليزية، وقارن بينها، وقدّم طلبك، وتابع مسارك كاملًا من أول بحث إلى أول يوم دراسة.",
     primaryNav: "القائمة الرئيسية",
     destinations: "الوجهات",
     allDestinations: "كل الوجهات",

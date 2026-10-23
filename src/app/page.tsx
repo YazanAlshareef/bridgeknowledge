@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { CatalogueStrip } from "@/components/home/CatalogueStrip";
 import { ClosingCta } from "@/components/home/ClosingCta";
 import { CourseTypeList } from "@/components/home/CourseTypeList";
@@ -6,6 +8,7 @@ import { FinderSection } from "@/components/home/FinderSection";
 import { Hero } from "@/components/home/Hero";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { WhySection } from "@/components/home/WhySection";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentLocale } from "@/lib/locale-server";
 import { readDestinations } from "@/lib/read-destinations";
 import { anonymousActor } from "@/server/auth/context";
@@ -13,6 +16,11 @@ import { SchoolSearchService } from "@/server/services/school-search.service";
 
 /** Reads a live database on every request, so it must not be prerendered. */
 export const dynamic = "force-dynamic";
+
+/** The title is the brand alone (the layout's default), in the page's language. */
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({ locale: await currentLocale(), path: "/" });
+}
 
 const schoolSearch = new SchoolSearchService();
 

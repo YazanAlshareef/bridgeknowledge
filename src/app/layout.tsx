@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
+import { ogLocale } from "@/components/seo/page-metadata";
 import { BusyGuard } from "@/components/ui/busy-guard";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
+import { SITE_COPY } from "@/components/ui/site-copy";
 import { SkipLink } from "@/components/ui/skip-link";
 import { ToastProvider } from "@/components/ui/toast";
 import { currentActor } from "@/lib/current-actor";
@@ -14,23 +16,34 @@ import { currentLocale } from "@/lib/locale-server";
 
 import "./globals.css";
 
-export const metadata: Metadata = {
-  // Absolute base for Open Graph and canonical URLs, so a shared link
-  // previews with this site's own origin rather than a relative path. Falls
-  // back to Vercel's deployment URL when NEXT_PUBLIC_APP_URL is unset.
-  metadataBase: new URL(publicEnv.NEXT_PUBLIC_APP_URL),
-  title: {
-    default: "Bridge Knowledge",
-    template: "%s · Bridge Knowledge",
-  },
-  description:
-    "Find, compare and apply to English language schools, and manage the whole journey from first search to first day of class.",
-  // Each page's own address, without its query string: a filtered search is
-  // one page, not a thousand.
-  alternates: { canonical: "./" },
-  openGraph: { type: "website", siteName: "Bridge Knowledge" },
-  twitter: { card: "summary_large_image" },
-};
+/**
+ * The site-wide defaults, in the request's language (D-0057): the brand in the
+ * title template, the description, the Open Graph site name and locale. A
+ * public page replaces `alternates` and `openGraph` with its own through
+ * `pageMetadata`; a private one keeps these.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await currentLocale();
+  const copy = SITE_COPY[locale];
+  return {
+    // Absolute base for Open Graph and canonical URLs, so a shared link
+    // previews with this site's own origin rather than a relative path. Falls
+    // back to Vercel's deployment URL when NEXT_PUBLIC_APP_URL is unset.
+    metadataBase: new URL(publicEnv.NEXT_PUBLIC_APP_URL),
+    title: { default: copy.brand, template: `%s · ${copy.brand}` },
+    description: copy.siteDescription,
+    // Each page's own address, without its query string: a filtered search is
+    // one page, not a thousand.
+    alternates: { canonical: "./" },
+    openGraph: {
+      type: "website",
+      siteName: copy.brand,
+      locale: ogLocale(locale),
+      alternateLocale: [ogLocale(locale === "ar" ? "en" : "ar")],
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 /**
  * The Arabic webfont files, as the build serves them (content-hashed, the same

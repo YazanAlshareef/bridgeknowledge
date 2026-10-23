@@ -32,6 +32,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
 import { Pagination } from "@/components/ui/pagination";
 import { TextLink } from "@/components/ui/text-link";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
@@ -43,8 +44,14 @@ import { SchoolSearchService } from "@/server/services/school-search.service";
 import { ShortlistService } from "@/server/services/shortlist.service";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const copy = DISCOVERY_COPY[await currentLocale()].page;
-  return { title: copy.title, description: copy.description };
+  const locale = await currentLocale();
+  const copy = DISCOVERY_COPY[locale].page;
+  return pageMetadata({
+    locale,
+    path: "/schools",
+    title: copy.title,
+    description: copy.description,
+  });
 }
 
 /** Reads a live database on every request, so it must not be prerendered. */

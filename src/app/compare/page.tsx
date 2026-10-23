@@ -10,16 +10,20 @@ import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SITE_COPY } from "@/components/ui/site-copy";
 import { TextLink } from "@/components/ui/text-link";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
 import { ShortlistService } from "@/server/services/shortlist.service";
 import { NO_INDEX } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: COMPARE_COPY[await currentLocale()].title,
+  const locale = await currentLocale();
+  return pageMetadata({
+    locale,
+    path: "/compare",
+    title: COMPARE_COPY[locale].title,
     robots: NO_INDEX,
-  };
+  });
 }
 export const dynamic = "force-dynamic";
 

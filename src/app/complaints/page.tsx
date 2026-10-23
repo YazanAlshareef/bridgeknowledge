@@ -6,8 +6,10 @@ import { ComplaintForm } from "@/components/complaints/ComplaintForm";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
+import { NO_INDEX } from "@/lib/seo";
 import { ApplicationService } from "@/server/services/application.service";
 import { ComplaintService } from "@/server/services/complaint.service";
 
@@ -17,7 +19,13 @@ const apps = new ApplicationService();
 const complaints = new ComplaintService();
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: COMPLAINTS_COPY[await currentLocale()].metaTitle };
+  const locale = await currentLocale();
+  return pageMetadata({
+    locale,
+    path: "/complaints",
+    title: COMPLAINTS_COPY[locale].metaTitle,
+    robots: NO_INDEX,
+  });
 }
 
 /** Make a complaint and see where it stands (D-0039). Needs an account. */

@@ -25,6 +25,7 @@ import { CityCard } from "@/components/ui/city-card";
 import { Container } from "@/components/ui/container";
 import { Icon } from "@/components/ui/icon";
 import { AnchorTabs } from "@/components/ui/tabs";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
 import { anonymousActor } from "@/server/auth/context";
@@ -97,23 +98,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const photo = galleryImages(school).find((i) => safeAssetUrl(i.url));
     const path = `/schools/${school.slug}`;
 
-    return {
+    return pageMetadata({
+      locale,
+      path,
       title,
       description,
-      // Resolved against `metadataBase` (the root layout), so it is absolute.
-      alternates: { canonical: path },
-      openGraph: {
-        type: "website",
-        title,
-        description,
-        url: path,
-        siteName: "Bridge Knowledge",
-        locale: locale === "ar" ? "ar_SA" : "en_GB",
-        ...(photo
-          ? { images: [{ url: safeAssetUrl(photo.url)!, alt: photo.alt }] }
-          : {}),
-      },
-    };
+      ...(photo
+        ? { images: [{ url: safeAssetUrl(photo.url)!, alt: photo.alt }] }
+        : {}),
+    });
   } catch {
     // The page itself renders the 404; metadata must not throw on the way.
     return { title: copy.notFound };

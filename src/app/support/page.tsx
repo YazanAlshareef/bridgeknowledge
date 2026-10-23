@@ -6,6 +6,7 @@ import { SupportForm } from "@/components/support/SupportForm";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
+import { pageMetadata } from "@/components/seo/page-metadata";
 import { currentActor } from "@/lib/current-actor";
 import { currentLocale } from "@/lib/locale-server";
 import { ApplicationService } from "@/server/services/application.service";
@@ -17,7 +18,12 @@ const apps = new ApplicationService();
 const cases = new SupportCaseService();
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: SUPPORT_COPY[await currentLocale()].metaTitle };
+  const locale = await currentLocale();
+  return pageMetadata({
+    locale,
+    path: "/support",
+    title: SUPPORT_COPY[locale].metaTitle,
+  });
 }
 
 /** Help and support (D-0038): ask a question, see the answer's source, hand it to staff. */

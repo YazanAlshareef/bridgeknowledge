@@ -34,7 +34,7 @@ Next's own 308 (`/ar/` to `/ar`). `localizedHref(path, locale)` is idempotent an
 paths alone; forms posting to `/api/v1/...` keep the unprefixed API address and are unaffected.
 
 **Per page:** `alternates.languages` en, ar and x-default (absolute, reciprocal), a self-canonical per
-language without the query string, `og:locale` `en_US`/`ar_SA` with the other as alternate, title and
+language without the query string, `og:locale` `en_GB`/`ar_SA` with the other as alternate, title and
 description from the copy file in the page's language (Arabic brand «بريدج نولدج»), `<html lang dir>`
 from the path in the first byte. The sitemap lists both languages per URL with alternates. The site stays
 noindex until `SITE_INDEXING`; the tags are right regardless. The Open Graph image stays English
