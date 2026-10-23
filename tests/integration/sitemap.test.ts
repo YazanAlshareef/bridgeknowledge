@@ -43,3 +43,42 @@ describe("catalogue sitemap", () => {
     }
   });
 });
+
+describe("the sitemap file lists both languages (D-0057)", () => {
+  it("has an English and an Arabic entry per page, each with reciprocal alternates", async () => {
+    const { default: buildSitemap } = await import("@/app/sitemap");
+    const entries = await buildSitemap();
+    const catalogue = await new SitemapService().catalogueEntries();
+
+    const urls = entries.map((e) => e.url);
+    expect(new Set(urls).size).toBe(urls.length);
+    // 9 fixed pages + every school and course, in two languages.
+    expect(entries).toHaveLength((9 + catalogue.length) * 2);
+
+    for (const entry of entries) {
+      const languages = entry.alternates?.languages as Record<string, string>;
+      expect(Object.keys(languages).sort()).toEqual(["ar", "en", "x-default"]);
+      // Absolute, and this entry is one of its own alternates.
+      for (const href of Object.values(languages)) {
+        expect(href).toMatch(/^https?:\/\//);
+      }
+      expect([languages.en, languages.ar]).toContain(entry.url);
+      expect(languages["x-default"]).toBe(languages.en);
+      // Reciprocal: the other language's entry lists the same set.
+      const other = entries.find(
+        (e) =>
+          e.url === (entry.url === languages.en ? languages.ar : languages.en),
+      );
+      expect(other?.alternates?.languages).toEqual(languages);
+      expect(new URL(languages.ar).pathname).toMatch(/^\/ar(\/|$)/);
+      expect(new URL(languages.en).pathname).not.toMatch(/^\/ar(\/|$)/);
+    }
+
+    const school = catalogue.find((e) => /^\/schools\/[^/]+$/.test(e.path))!;
+    expect(urls.some((u) => new URL(u).pathname === school.path)).toBe(true);
+    expect(urls.some((u) => new URL(u).pathname === `/ar${school.path}`)).toBe(
+      true,
+    );
+    expect(urls.some((u) => new URL(u).pathname === "/ar")).toBe(true);
+  });
+});
