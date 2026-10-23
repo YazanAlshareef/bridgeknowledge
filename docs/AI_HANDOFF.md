@@ -14,7 +14,7 @@ worth far more than one that claims success.
 
 **Branch:** `claude/fe-wave2-urls` (from `claude/fe-wave3-arabic` at `eef3a25`), local commits only,
 not pushed, no pull request. Decision: **D-0057**. No schema change (`pnpm db:generate`: "No schema
-changes"). Local results, not CI: RESULTS_LINE.
+changes"). Local results, not CI: `pnpm format` clean and `pnpm verify:all` exit 0 (2373 unit in 88 files, 1096 integration in 54 files); `pnpm db:generate`: "No schema changes"; full `pnpm test:e2e` 706 passed, 8 skipped (the same conditional skips as before: SITE_INDEXING, seed, admin bootstrap), 0 failed, 714 in all, on `E2E_PORT=3510`; the new spec `tests/e2e/language-urls.spec.ts` has 70 tests, `tests/unit/proxy-language.test.ts` 48.
 
 **Request (lead):** English at the root, Arabic under `/ar`; proxy rewrite; metadata, hreflang and
 sitemap in both languages; the toggle in the phone bar; no wrong-language flash.
