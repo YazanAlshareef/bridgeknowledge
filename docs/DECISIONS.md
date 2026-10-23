@@ -10,43 +10,56 @@ entry that says so rather than editing history.
 
 ## D-0057 — Language is part of the address: English at the root, Arabic under /ar
 
-**Status:** Accepted (builder's decision; owner may veto). Supersedes the "cookie, not a path prefix"
-reason in D-0019 (the cookie stays, as a memory). Wave 2.
+**Status:** Accepted (builder's decision; the owner may veto). Supersedes the "cookie, not a path
+prefix" reason in D-0019 (the cookie stays, as a memory). Wave 2. Amended once while building, where
+what was measured differed from what was planned (marked "built").
 
-**Scheme.** English keeps every URL. Arabic is `/ar`, `/ar/schools`, `/ar/schools/x`. `src/proxy.ts` keeps
-its order (access gate D-0053, then the API Origin check, then the CSP nonce) and adds the language step
-for non-API paths only, AFTER the gate and the Origin check: `/ar/x` is **rewritten** to the existing route
-`/x` and carries the language in a request header (`x-bk-locale`, always overwritten, never trusted from the
-client). No route moves. Precedence in `currentLocale`: path header, then cookie, then `Accept-Language`
-(pure `resolveRequestLocale`; `resolveLocale`, which the mobile API uses, is untouched).
-**Language-carrying pages** are every page except the private app areas (`/dashboard`, `/account`,
-`/applications`, `/admin`, `/school`, `/dev`): an unprefixed one is always English (header `en`), so its
-canonical and hreflang are true. A GET/HEAD to one from a visitor whose cookie (else `Accept-Language`,
-D-0019's Arabic-first default) says Arabic gets a 307 to the `/ar` URL; crawlers send neither, so they see English.
-The private areas have no URL per language: the cookie decides. A visit to an `/ar` page sets the cookie to
-`ar` (a prefetch does not), so sign-in and the private pages follow the language the visitor arrived in.
+**Scheme.** English keeps every URL. Arabic is `/ar`, `/ar/schools`, `/ar/schools/x`. `src/proxy.ts`
+keeps its order (access gate D-0053, then the API Origin check, then the CSP nonce) and adds a language
+step for non-API paths only, AFTER the gate and the Origin check: `/ar/x` is **rewritten** to the
+existing route `/x` and carries the language in a request header (`x-bk-locale`, always overwritten,
+never trusted from a client). No route moves. Precedence in `currentLocale`: the header, then the
+cookie, then `Accept-Language` (`resolveRequestLocale`; `resolveLocale`, which the mobile API uses, is
+untouched). **Language-carrying pages** are every page except the private app areas (`/dashboard`,
+`/account`, `/applications`, `/admin`, `/school`, `/dev`): an unprefixed one is always English (header
+`en`), so its canonical and hreflang are true. A GET/HEAD to one from a visitor whose cookie (else
+`Accept-Language`, D-0019's Arabic-first default) says Arabic gets a 307 to the `/ar` address; a
+crawler sends neither and reads English. The private areas have no address per language: the cookie
+decides. A document visit to an `/ar` page sets the cookie to `ar`, so sign-in and the private pages
+follow the language the visitor arrived in. **Built:** "document visit" is `Sec-Fetch-Mode` absent or
+`navigate` and no `_rsc` parameter. Next 16.3.8 removes `RSC`, `Next-Router-Prefetch` and
+`Next-Router-State-Tree` before the proxy runs (only `Purpose` survives), so a prefetch of an `/ar` link
+had been resetting the cookie; this is why the test is on what is left.
 
-**Never prefixed or redirected:** `/api/*` (any `/ar/api/*` is a 404, because the Origin check keys on
-`/api/`; rewriting it would skip the check), `/_next/*`, any path with a file extension, `/robots.txt`,
-`/sitemap.xml`, `/opengraph-image*`, icons (an `/ar/` copy is a 404). `/ar/ar/x` is a 404 (one address per
-page; a redirect would hide the broken link). Case is exact (`/AR/x` is a 404). A trailing slash is
-Next's own 308 (`/ar/` to `/ar`). `localizedHref(path, locale)` is idempotent and leaves API and private
-paths alone; forms posting to `/api/v1/...` keep the unprefixed API address and are unaffected.
+**Never prefixed or redirected:** `/api/*` (any `/ar/api/*` is a 404: the Origin check keys on
+`/api/`, and a rewrite would arrive past it), `/_next/*`, any path with a file extension,
+`/robots.txt`, `/sitemap.xml`, `/opengraph-image*`, icons (an `/ar/` copy of each is a 404). `/ar/ar/x`
+is a 404 (one address per page; a redirect would hide a broken link). Case is exact (`/AR/x` is a 404).
+A trailing slash is Next's own 308. `localizedHref(path, locale)` is idempotent and leaves API and
+private paths alone. Forms posting to `/api/v1/...` keep the unprefixed address. `?next=` and the
+language switch's `returnTo` pass `safeReturnPath` unchanged: `/ar/...` is an ordinary same-origin path.
 
 **Per page:** `alternates.languages` en, ar and x-default (absolute, reciprocal), a self-canonical per
-language without the query string, `og:locale` `en_GB`/`ar_SA` with the other as alternate, title and
-description from the copy file in the page's language (Arabic brand «بريدج نولدج»), `<html lang dir>`
-from the path in the first byte. The sitemap lists both languages per URL with alternates. The site stays
-noindex until `SITE_INDEXING`; the tags are right regardless. The Open Graph image stays English
-(D-0030 era decision: Arabic shaping in `ImageResponse` is not verified).
+language without the query string, `og:locale` `en_GB`/`ar_SA` with the other as alternate, a title
+and description in the page's language (Arabic brand «بريدج نولدج»; a school's or course's English
+summary is not used as an Arabic page's description), `<html lang dir>` from the address in the first
+byte. All through `pageMetadata` (Next replaces `openGraph` wholesale, so a page may not set it
+itself); it also names the site's share card, which a page-level `openGraph` would otherwise drop. The
+sitemap lists both languages per URL with alternates; `robots.txt` hides each private path in both.
+The site stays noindex until `SITE_INDEXING`. The share card image stays English.
 
-**Switch.** The toggle sets the cookie, then navigates in place to the same page in the other language
-(`router.replace`, no scroll reset), so the address, reload and hreflang agree; it announces the change
-in a polite live region in the new language and keeps focus. The no-JS form post redirects to the other URL.
+**Switch (built).** The toggle sets the cookie, then `router.replace(other address, {scroll:false})`
+and `router.refresh()`, queued in that order, so scroll and typed values are kept, the address bar,
+reload and hreflang agree, and `<html lang dir>` updates. Neither alone does: a refresh asks for the
+address the router is on, which the proxy renders in the address's language; a replace alone leaves
+the layout as it was. A polite live region says the change in the new language once the page is in it.
+The no-JS form post answers 303 to the other address. The toggle is in the phone header bar.
 
-**Costs.** Two addresses per page (duplicate-content risk handled by hreflang and canonicals, not
-measured by Google here). A shared English link opens in Arabic for an Arabic-cookie reader. Every internal
-link on a public page needs the helper; a missed link still works through the 307 but costs a round trip.
+**Costs.** Two addresses per page (duplicate-content risk is handled by hreflang and canonicals, not
+measured against Google). A shared English link opens in Arabic for an Arabic-cookie reader. A link
+on a public page that skips the helper still works through the 307 but costs a round trip, and in a
+plain-http production build Chromium refuses to follow that redirect for an app-router fetch
+(`upgrade-insecure-requests`). Tested on Chromium only.
 
 ---
 

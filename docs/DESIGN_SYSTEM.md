@@ -802,8 +802,8 @@ before merge — see the verification section of recent commits for the method
 
 Arabic is a first-class requirement, not a translation pass.
 
-- `<html lang dir>` is set from the visitor's `bk_locale` cookie in
-  `src/app/layout.tsx` (D-0019); a page's own `<main lang dir>` is only used by
+- `<html lang dir>` is set from the address (`/ar/...`, D-0057), else the
+  visitor's `bk_locale` cookie, in `src/app/layout.tsx` (D-0019); a page's own `<main lang dir>` is only used by
   a page that is not yet translated (none is today). Every shipped page has
   English and Arabic copy, in a typed `Record<Locale, ...>`.
 - Use logical CSS properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`,

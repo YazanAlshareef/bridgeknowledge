@@ -580,7 +580,8 @@ for (const view of VIEWS) {
       await page.waitForTimeout(300);
       expect
         .soft(new URL(page.url()).pathname, `${label} stayed on /schools`)
-        .toBe("/schools");
+        // The Arabic page is /ar/schools (D-0057).
+        .toBe(view.locale === "ar" ? "/ar/schools" : "/schools");
     }
 
     // The name is the link; the cards are keyboard-reachable with the same ring.

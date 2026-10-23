@@ -300,6 +300,23 @@ test.describe("redirects, and what is never touched", () => {
       maxRedirects: 0,
     });
     expect(direct.status()).toBe(403);
+    // Spellings of the API address that must not slip past the Origin check
+    // by looking like a page: dot segments are resolved before the proxy, and
+    // an encoded letter or slash matches no route at all.
+    for (const path of [
+      "/ar/%2e%2e/api/v1/preferences/locale",
+      "/ar/%61pi/v1/preferences/locale",
+      "/%61pi/v1/preferences/locale",
+      "/ar%2fapi/v1/preferences/locale",
+      "/ar/./api/v1/preferences/locale",
+    ]) {
+      const response = await request.post(path, {
+        headers: hostile,
+        data: { locale: "ar" },
+        maxRedirects: 0,
+      });
+      expect([403, 404], path).toContain(response.status());
+    }
   });
 
   test("trailing slashes are one address: /ar/ is /ar, /ar/schools/ is /ar/schools", async ({

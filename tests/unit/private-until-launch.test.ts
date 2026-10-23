@@ -75,6 +75,27 @@ describe("robots.txt while the site is private", () => {
       expect(first.disallow).toContain(path);
     }
   });
+
+  it("hides the private pages under /ar too, and still not the catalogue (D-0057)", () => {
+    vi.stubEnv("SITE_INDEXING", "on");
+    const rules = robots().rules;
+    const first = Array.isArray(rules) ? rules[0] : rules;
+    const disallow = first.disallow as string[];
+    for (const path of ["/login", "/register", "/compare", "/dashboard"]) {
+      expect(disallow, path).toContain(path);
+      expect(disallow, `/ar${path}`).toContain(`/ar${path}`);
+    }
+    expect(disallow).toContain("/ar/school$");
+    // No rule is a prefix of the catalogue's address in either language.
+    for (const catalogue of ["/schools", "/ar/schools", "/ar"]) {
+      const hidden = disallow.some((rule) =>
+        rule.endsWith("$")
+          ? catalogue === rule.slice(0, -1)
+          : catalogue.startsWith(rule),
+      );
+      expect(hidden, catalogue).toBe(false);
+    }
+  });
 });
 
 describe("the X-Robots-Tag header", () => {

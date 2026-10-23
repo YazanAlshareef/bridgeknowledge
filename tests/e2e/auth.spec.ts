@@ -73,7 +73,11 @@ test.describe("the page frame", () => {
                 ? "كيف تشتغل بريدج نولدج"
                 : "How Bridge Knowledge works",
           }),
-        ).toHaveAttribute("href", "/how-it-works");
+          // The link stays in the page's language (D-0057).
+        ).toHaveAttribute(
+          "href",
+          locale === "ar" ? "/ar/how-it-works" : "/how-it-works",
+        );
 
         const f = (await form.boundingBox())!;
         const p = (await panel.boundingBox())!;

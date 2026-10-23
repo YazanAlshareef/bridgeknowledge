@@ -147,7 +147,7 @@ test.describe("target size", () => {
       await page.goto("/login");
       const found = await boxes(
         page,
-        "header form button:visible, header a[href='/register']:visible, header a[href='/login']:visible",
+        "header form button:visible, header a[href$='/register']:visible, header a[href$='/login']:visible",
       );
       for (const box of found) {
         expect(box.height, `${locale}: ${box.name}`).toBeGreaterThanOrEqual(44);

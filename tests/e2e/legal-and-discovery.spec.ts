@@ -344,7 +344,7 @@ test.describe("the Content-Security-Policy in a real browser", () => {
       }
       // A school page, reached the way a visitor reaches it.
       await visit("/schools");
-      await page.locator('main a[href^="/schools/"]').first().click();
+      await page.locator('main a[href*="/schools/"]').first().click();
       await page.waitForLoadState("networkidle");
 
       expect(problems).toEqual([]);

@@ -133,7 +133,7 @@ a credential.
   who was signed out cannot have chosen one. Without JavaScript the sign-in
   link keeps the defaults it was drawn with, not what was typed.
 - Arabic and right-to-left (D-0019): the root layout sets `<html lang dir>`
-  from a `bk_locale` cookie. Translated pages take a `locale` prop and keep
+  from the address (`/ar` is Arabic, D-0057), else a `bk_locale` cookie. Every internal link on a public page goes through `localizedHref`. Translated pages take a `locale` prop and keep
   copy in a typed `Record<Locale, …>`; a page not yet translated would mark its
   own `<main lang="en" dir="ltr">` (none is left). The language toggle is a form
   POST to `/api/v1/preferences/locale`, so it works without JavaScript.

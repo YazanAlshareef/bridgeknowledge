@@ -10,6 +10,43 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-23 — Claude Code — Language in the address (Wave 2)
+
+**Branch:** `claude/fe-wave2-urls` (from `claude/fe-wave3-arabic` at `eef3a25`), local commits only,
+not pushed, no pull request. Decision: **D-0057**. No schema change (`pnpm db:generate`: "No schema
+changes"). Local results, not CI: RESULTS_LINE.
+
+**Request (lead):** English at the root, Arabic under `/ar`; proxy rewrite; metadata, hreflang and
+sitemap in both languages; the toggle in the phone bar; no wrong-language flash.
+
+- **Proxy (`src/proxy.ts`), for an authz reviewer.** Order is unchanged: access gate, then the API
+  branch (Origin check on unsafe methods, now also deleting any client `x-bk-locale`), then the new
+  `routeLanguage` step, then the CSP. `routeLanguage`: (1) `/ar...` whose remainder is a non-page
+  (`/api`, `/_next`, a file extension, `/opengraph-image*`) returns a JSON 404, so `/ar/api/...` can
+  never be rewritten past the Origin check; (2) other `/ar...` is rewritten to the remainder (one
+  prefix only) and the request header `x-bk-locale: ar` is set; a document visit also sets the
+  `bk_locale=ar` cookie; (3) an unprefixed language-carrying page gets `x-bk-locale: en`, or a 307
+  to the `/ar` address for GET/HEAD when the cookie (else `Accept-Language`) says Arabic; (4) a
+  private area or non-page gets no header (the incoming one is deleted). The header is read only by
+  `currentLocale()`. `pass()` builds every forwarded response (rewrite or next, with the nonce).
+- **Traps found.** Next 16.3.8 removes `RSC`, `Next-Router-Prefetch` and `Next-Router-State-Tree`
+  before the proxy runs: a prefetch of `/ar/...` reset the cookie until "document visit" was defined
+  by `Sec-Fetch-Mode` and `_rsc`. `router.refresh()` alone fetches the old address (rendered Arabic
+  by the path), `router.replace` alone leaves `<html lang>` alone: the switch queues both.
+  Chromium (any focus on a sticky header control, and Playwright's click) scrolls the page to where
+  the control would sit unstuck; the scroll test activates the button from the page. Next writes the
+  root canonical without its slash. `upgrade-insecure-requests` makes Chromium refuse to follow a
+  307 for an app-router fetch on a plain-http production build (not an issue over https).
+- **False premises in the request.** The language was not chosen by the cookie alone (cookie, then
+  `Accept-Language`, D-0019). `og:locale` was already on school and course pages (`en_GB`, `ar_SA`).
+  The toggle is also in the footer on every page, not only in the phone menu. Everything else held.
+- **Updated tests, deliberately.** The toggle's name is now "العربية" (6 e2e specs); links in five
+  render tests are `/ar/...` in Arabic; school and course cards, headers and the price expect
+  `<bdi lang="en">`; the school page without a photo now has the site share card; the header CTA test
+  gained an Arabic case; `locale-switch.test.ts` renames `refresh` to `navigate`.
+
+**Not verified:** see "Language in the address (D-0057) — left" in `docs/TASKS.md`.
+
 ## 2026-10-19 — Claude Code — Cursors, selection and interaction states (Wave 1)
 
 **Branch:** `claude/fe-wave1-states` (from `claude/integration-v1` at `16fdb5b`), local

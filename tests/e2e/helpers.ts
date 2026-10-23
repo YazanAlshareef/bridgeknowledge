@@ -11,7 +11,8 @@ export async function signOut(page: Page): Promise<void> {
     .first()
     .click();
   await page.getByRole("button", { name: /Sign out|تسجيل الخروج/ }).click();
-  await page.waitForURL("/");
+  // The home page in the language the visitor is reading (D-0057).
+  await page.waitForURL((url) => /^\/(ar)?$/.test(url.pathname));
 }
 
 /**

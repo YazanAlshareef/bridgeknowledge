@@ -15,6 +15,8 @@ export interface SiteCopy {
   brand: string;
   /** The site's one-sentence description: the default meta description. */
   siteDescription: string;
+  /** What the share card says, for its `alt` (the card's own text is English). */
+  shareCardAlt: string;
   primaryNav: string;
   destinations: string;
   allDestinations: string;
@@ -72,6 +74,8 @@ export interface SiteCopy {
 export const SITE_COPY = {
   en: {
     brand: "Bridge Knowledge",
+    shareCardAlt:
+      "Bridge Knowledge: find, compare and apply to English language schools",
     siteDescription:
       "Find, compare and apply to English language schools, and manage the whole journey from first search to first day of class.",
     primaryNav: "Primary",
@@ -126,6 +130,8 @@ export const SITE_COPY = {
   },
   ar: {
     brand: "بريدج نولدج",
+    shareCardAlt:
+      "بريدج نولدج: ابحث عن معاهد اللغة الإنجليزية، وقارن بينها، وقدّم طلبك",
     siteDescription:
       "ابحث عن معاهد اللغة الإنجليزية، وقارن بينها، وقدّم طلبك، وتابع مسارك كاملًا من أول بحث إلى أول يوم دراسة.",
     primaryNav: "القائمة الرئيسية",

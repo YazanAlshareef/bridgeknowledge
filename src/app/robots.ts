@@ -15,6 +15,21 @@ import { indexingAllowed, publicEnv } from "@/lib/env";
  */
 export const dynamic = "force-dynamic";
 
+const PRIVATE = [
+  "/api/",
+  "/account/",
+  "/admin/",
+  "/applications/",
+  "/compare",
+  "/dashboard",
+  "/dev/",
+  "/login",
+  "/register",
+  // The school staff page, exactly. Not "/school": rules match by
+  // prefix, so that would also hide "/schools", the whole catalogue.
+  "/school$",
+];
+
 export default function robots(): MetadataRoute.Robots {
   if (!indexingAllowed()) {
     return { rules: { userAgent: "*", disallow: "/" } };
@@ -23,20 +38,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: [
-        "/api/",
-        "/account/",
-        "/admin/",
-        "/applications/",
-        "/compare",
-        "/dashboard",
-        "/dev/",
-        "/login",
-        "/register",
-        // The school staff page, exactly. Not "/school": rules match by
-        // prefix, so that would also hide "/schools", the whole catalogue.
-        "/school$",
-      ],
+      // Each in both languages: `/ar/login` is a path of its own to a
+      // crawler (D-0057), and a prefix rule on `/login` does not cover it.
+      disallow: [...PRIVATE, ...PRIVATE.map((path) => `/ar${path}`)],
     },
     sitemap: new URL("/sitemap.xml", publicEnv.NEXT_PUBLIC_APP_URL).href,
   };

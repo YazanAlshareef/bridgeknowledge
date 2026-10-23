@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-19 by Claude Code (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
+**Updated:** 2026-10-23 by Claude Code (language in the address, D-0057); 2026-10-19 (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -14,6 +14,41 @@ severity and a page on every item, and the one place that collects every
 Arabic string still waiting for a native reader.
 
 ---
+
+## Language in the address (D-0057) — left
+
+Built on `claude/fe-wave2-urls` (from `claude/fe-wave3-arabic`); local, not CI. English at the root,
+Arabic under `/ar`; the full record is D-0057.
+
+- [ ] **Arabic native read, proposed and NOT approved** (new or changed in this wave):
+      `SITE_COPY.ar.siteDescription` (the Arabic default meta description, "ابحث عن معاهد اللغة
+      الإنجليزية، وقارن بينها، وقدّم طلبك، وتابع مسارك كاملًا من أول بحث إلى أول يوم دراسة.");
+      `SITE_COPY.ar.languageChanged` (said by a screen reader after a switch: "تم تغيير اللغة إلى
+      العربية."); `SITE_COPY.ar.shareCardAlt` (the alt text of the
+      share card, "بريدج نولدج: ابحث عن معاهد اللغة الإنجليزية، وقارن بينها، وقدّم طلبك"); the toggle's own words on an English page, `switchLanguage` "العربية" (was
+      "عربي") and its tooltip "التصفح بالعربية" (was "التصفح بالعربي"); the advisor page title
+      "ابحث عن معهد مع المساعد الذكي" (was "دوّر على معهد مع المستشار", glossary G-04); the
+      how-it-works meta description "ما الذي تقدمه بريدج نولدج وما الذي لا تقدمه، ..." (was colloquial);
+      the Arabic title shape "... · بريدج نولدج" (style guide section 10). The how-it-works title
+      "كيف نشتغل" was kept to match the nav and the heading it names (a REVIEW-list verb, not an error).
+- [ ] **Not verified:** real screen readers (the live region is tested as DOM text only), Safari,
+      Firefox, real phones and fonts (the signed-in phone bar at 320px has no spare pixel with the
+      installed Plex face; a device whose system Arabic face draws "العربية" wider would overflow it),
+      Google's actual handling of the hreflang pairs, canonicals and the redirect (the site is noindex
+      until launch), and any native Arabic.
+- [ ] **Owner decides:** (1) the redirect sends an Arabic-first browser with no cookie to `/ar` (kept
+      from D-0019); a shared English link therefore opens in Arabic for an Arabic reader. (2) The share
+      card image (`opengraph-image.tsx`) is English only; an Arabic card needs Arabic shaping in
+      `ImageResponse`, not verified. (3) The private areas (dashboard, account, applications, admin,
+      school) have no `/ar` address; they follow the cookie. (4) `/ar` hides nothing new from the
+      access gate: it is checked first, as before.
+- [ ] **Left over, found on the way:** the proxy's existing prefetch exemption for the CSP
+      (`next-router-prefetch`) never fires on Next 16.3.8, which strips that header before the proxy
+      runs; prefetches get a nonce policy they do not need. Harmless; not changed. The private pages'
+      own links (`dashboard-copy.ts`, the admin screens) still point at unprefixed addresses and rely
+      on the 307 for an Arabic reader.
+- [ ] **The sitemap and `robots.txt`** are right but have only been read as files and in a browser;
+      submit the sitemap in Search Console at launch and watch the "alternate page" reports.
 
 ## Cursors, selection and interaction states (D-0055) — left
 

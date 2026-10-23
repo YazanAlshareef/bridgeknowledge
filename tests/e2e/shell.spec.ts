@@ -528,10 +528,14 @@ test.describe("no horizontal overflow at 390px", () => {
 
       await page.goto("/schools");
       const slugHref = await page
-        .locator('a[href^="/schools/"]')
+        .locator('a[href*="/schools/"]')
         .first()
         .getAttribute("href");
-      expect(slugHref).toMatch(/^\/schools\/[a-z0-9-]+$/);
+      expect(slugHref).toMatch(
+        locale === "ar"
+          ? /^\/ar\/schools\/[a-z0-9-]+$/
+          : /^\/schools\/[a-z0-9-]+$/,
+      );
 
       for (const path of ["/", "/schools", slugHref!, "/no-such-page"]) {
         await page.goto(path);

@@ -132,8 +132,8 @@ currency code via `Intl.NumberFormat`; do not hard-code `/ 100`.
 ## 4. Arabic and RTL
 
 Arabic is a first-class requirement for a GCC audience, not a translation pass
-bolted on later. `<html lang dir>` is set from the visitor's `bk_locale` cookie
-(D-0019) and every shipped page has English and Arabic copy, so a component that
+bolted on later. `<html lang dir>` is set from the address (`/ar/...` is Arabic, D-0057),
+else the visitor's `bk_locale` cookie (D-0019), and every shipped page has English and Arabic copy, so a component that
 hard-codes left or right is already wrong in production.
 
 **Use logical properties. Never hard-code left or right.**

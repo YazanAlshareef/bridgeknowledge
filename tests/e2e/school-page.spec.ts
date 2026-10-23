@@ -1501,7 +1501,8 @@ test.describe("the review fixes", () => {
       .getByRole("link", { name: "سجّل دخولك للتقديم" })
       .getAttribute("href");
     expect(decodeURIComponent(href!)).toBe(
-      `/login?next=/schools/${RICH}/courses/general-20?weeks=8&apply=1`,
+      // Signing in returns to this course in the page's language (D-0057).
+      `/ar/login?next=/ar/schools/${RICH}/courses/general-20?weeks=8&apply=1`,
     );
     await page.context().close();
   });

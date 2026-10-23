@@ -14,7 +14,6 @@ const SHARE_CARD = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "Bridge Knowledge: find, compare and apply to English language schools",
 };
 
 /** `og:locale`. `en_GB` is what the school and course pages already sent. */
@@ -65,7 +64,9 @@ export function pageMetadata(input: {
       url: canonical,
       title: input.title ?? copy.brand,
       description,
-      images: input.images?.length ? input.images : [SHARE_CARD],
+      images: input.images?.length
+        ? input.images
+        : [{ ...SHARE_CARD, alt: copy.shareCardAlt }],
     },
   };
 }

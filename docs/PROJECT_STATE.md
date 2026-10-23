@@ -1,6 +1,8 @@
 # Project state
 
-**Updated:** 2026-10-19 by Claude Code, on `claude/fe-wave1-states` (from
+**Updated:** 2026-10-23 by Claude Code, on `claude/fe-wave2-urls` (from `claude/fe-wave3-arabic`):
+language in the address, English at the root and Arabic under `/ar` (D-0057). Before that, 2026-10-19 by
+Claude Code, on `claude/fe-wave1-states` (from
 `claude/integration-v1`): cursors, selection and interaction states (D-0055).
 Before that, 2026-10-17 by Claude Code, on `claude/admin-sign-in` (from
 `claude/hardening-links`): administrator sign-in and the agency pause (D-0052).
@@ -31,14 +33,43 @@ there was never a competing architecture.
 
 ## What a visitor can do today
 
-| Who          | Can                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Anyone       | Land on `/`, search from the hero or answer the four-question guided finder, filter `/schools` (country, city, course type, English level, currency, price per week, length) with the URL holding every choice, open a school and a course, see the quote for any number of weeks, read how it works, switch English / Arabic. Everything works with JavaScript off except the apply card and the save heart. |
-| Student      | Register (signing in or registering from a course page returns to it with the weeks kept), save schools, compare saved schools, choose weeks on a course page, see the quote, start and submit an application, message the school, withdraw, record journey steps. The dashboard names one next step.                                                                                                         |
-| Parent       | Everything a student can, plus: link to a child's student account (the child must accept, D-0023), then see and start applications for them.                                                                                                                                                                                                                                                                  |
-| School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants.                                                                                                                                                                                                                          |
-| Agent        | **Paused (D-0052).** Cannot register; an existing agency account is refused at sign-in with a plain message. The code, `agent_links` and routes remain, dormant, behind `AGENCY_SIGN_IN_ENABLED`.                                                                                                                                                                                                             |
-| Admin        | Signs in at `/admin/login` with a password and a second step (D-0052), then approves school claims, runs the control room, and so on. Made with `/admin/bootstrap` (first one) or `pnpm admin:promote`. Bypasses ownership checks.                                                                                                                                                                            |
+| Who          | Can                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anyone       | Land on `/`, search from the hero or answer the four-question guided finder, filter `/schools` (country, city, course type, English level, currency, price per week, length) with the URL holding every choice, open a school and a course, see the quote for any number of weeks, read how it works, switch English / Arabic (two addresses per page, D-0057). Everything works with JavaScript off except the apply card and the save heart. |
+| Student      | Register (signing in or registering from a course page returns to it with the weeks kept), save schools, compare saved schools, choose weeks on a course page, see the quote, start and submit an application, message the school, withdraw, record journey steps. The dashboard names one next step.                                                                                                                                          |
+| Parent       | Everything a student can, plus: link to a child's student account (the child must accept, D-0023), then see and start applications for them.                                                                                                                                                                                                                                                                                                   |
+| School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants.                                                                                                                                                                                                                                                           |
+| Agent        | **Paused (D-0052).** Cannot register; an existing agency account is refused at sign-in with a plain message. The code, `agent_links` and routes remain, dormant, behind `AGENCY_SIGN_IN_ENABLED`.                                                                                                                                                                                                                                              |
+| Admin        | Signs in at `/admin/login` with a password and a second step (D-0052), then approves school claims, runs the control room, and so on. Made with `/admin/bootstrap` (first one) or `pnpm admin:promote`. Bypasses ownership checks.                                                                                                                                                                                                             |
+
+## Language in the address (D-0057, 2026-10-23, branch `claude/fe-wave2-urls`)
+
+Local, not CI: RESULTS_LINE. Front-end Wave 2; no business feature and no schema change.
+
+- **Addresses.** English keeps every URL; Arabic is `/ar`, `/ar/schools`, `/ar/schools/x`. The proxy
+  (`src/proxy.ts`) rewrites `/ar/x` to the route `/x` and passes the language in the request header
+  `x-bk-locale` (always overwritten). `currentLocale()` reads that header first, then the cookie, then
+  `Accept-Language` (`resolveRequestLocale`; the mobile API's `resolveLocale` is unchanged). The
+  private areas (dashboard, account, applications, admin, school, dev) have one address and follow the
+  cookie. A GET to an unprefixed page from a visitor whose cookie, else browser, says Arabic gets a
+  307 to the `/ar` address; a crawler gets English. `/api`, `/_next`, files, `robots.txt`,
+  `sitemap.xml` and the share card are never prefixed (an `/ar` copy is a 404).
+- **Links.** `localizedHref(path, locale)` (`src/lib/locale-path.ts`) is used by every internal link,
+  form action, redirect and `?next=` on a public page. `tests/unit/links.ts` renders the components
+  in Arabic and fails on any link that leaves `/ar`.
+- **Metadata.** Every public page goes through `pageMetadata` (`src/components/seo/page-metadata.ts`):
+  title and description in the page's language, a self-canonical per language, `hreflang` en, ar and
+  x-default (absolute, reciprocal), `og:locale` and its alternate, the share card. `layout.tsx` has
+  the brand in the title template in the page's language. The sitemap lists each URL in both
+  languages with alternates; `robots.txt` hides the private paths in both.
+- **The switch.** The toggle is in the phone header bar (and the desktop bar and footer), shows each
+  language in its own script, moves to the same page in the other language in place (scroll, typed
+  values and focus kept) and says the change in a live region in the new language. The no-JS form
+  post answers 303 to the other address.
+- **Mixed text.** A school's own text inside an Arabic page is `<bdi lang="en">`; name, search and
+  text-area fields are `dir="auto"`; a price is one isolated run.
+- **Does not work / not verified:** see "Language in the address (D-0057) — left" in `docs/TASKS.md`
+  (real screen readers, Safari, Firefox, Google's handling, native Arabic).
 
 ## Cursors, selection and interaction states (D-0055, 2026-10-19, branch `claude/fe-wave1-states`)
 
