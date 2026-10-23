@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { direction, type Locale } from "@/lib/locale";
 
@@ -25,24 +25,25 @@ export function expectLocaleChange(target: Locale) {
 }
 
 export function LocaleAnnouncer({ locale }: { locale: Locale }) {
-  const [text, setText] = useState("");
+  const region = useRef<HTMLDivElement>(null);
 
+  // The DOM is the external system: React renders the region empty and never
+  // owns its text, so the words are written here, once the language is there.
   useEffect(() => {
-    if (expected !== locale) return;
+    if (expected !== locale || !region.current) return;
     expected = null;
-    setText(SITE_COPY[locale].languageChanged);
+    region.current.textContent = SITE_COPY[locale].languageChanged;
   }, [locale]);
 
   return (
     <div
+      ref={region}
       role="status"
       aria-live="polite"
       lang={locale}
       dir={direction(locale)}
       className="sr-only"
       data-locale-announcer=""
-    >
-      {text}
-    </div>
+    />
   );
 }
