@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-19 by Claude Code (Arabic style guide, glossary and checks, D-0056); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
+**Updated:** 2026-10-19 by Claude Code (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -14,6 +14,33 @@ severity and a page on every item, and the one place that collects every
 Arabic string still waiting for a native reader.
 
 ---
+
+## Cursors, selection and interaction states (D-0055) — left
+
+Built on `claude/fe-wave1-states`; local, not CI.
+
+- [ ] **Arabic native read** of the three new strings in
+      `src/components/application/application-copy.ts`: "انسخ الرقم المرجعي ..." (the copy
+      button's name), "تم نسخ الرقم المرجعي" (the toast) and "ما قدرنا ننسخه. حدّد الرقم
+      المرجعي وانسخه بنفسك." (the failure toast). "الرقم المرجعي" is the term the support and
+      admissions screens already use.
+- [ ] **Browsers and devices not tried:** Safari and Firefox (`::selection` inheritance,
+      `:autofill`, `:has()` in the cursor rule), a real phone (tap highlight, 36px/44px copy
+      button), a real screen reader on the application card (its name is now built by
+      `aria-labelledby`, not by being one link), and real browser autofill.
+- [ ] **Application card focus ring:** the card is no longer one link, so a keyboard user's ring
+      is round the title only (the same as a school card), not the whole card as before.
+      A card-level ring (`has-[a:focus-visible]`) would restore it; not done, owner's call.
+- [ ] **Accepted by the reviewer, owner may revisit (D-0055):** a card-wide focus ring; the
+      text caret over raised text hides the "card opens" cue there; the reference is read
+      twice by a screen reader on the application card.
+- [ ] **A copy button on the application page's header** (the reference is there as plain,
+      selectable text). Not asked for; not built.
+- [ ] **`cursor` over ordinary text is `auto`**, not the literal `text`. The browser draws a
+      caret over glyphs. Say so if a stylesheet audit asks for `text`.
+- [x] **A `label[for]` whose input is disabled** now shows not-allowed for the Input,
+      Textarea and Select shapes (a sibling `:has()`); a label for a field elsewhere in the
+      page, not a sibling, would still show a pointer.
 
 ## Agent organisation control plane (D-0051)
 
@@ -343,6 +370,20 @@ Only a person can do these, and several block launch.
       clients behind one shared address (NAT) share the per-address allowances, so
       one wrong guesser can briefly slow a colleague (the pair and account limits
       keep it to that address).
+- [ ] Known limits of the bootstrap allowance, from the security review of the
+      failures-only change (accepted, not changed):
+      (1) `releaseAttempt` decrements the CURRENT window row, so a success that
+      straddles an hour boundary can hand back one guess (the caller needs the
+      32+ character token, so practically nil);
+      (2) a throttle reply reveals that the token was right only while the shared
+      right-token-failure allowance (20 an hour) is full, as before this change
+      apart from the reason name;
+      (3) the allowance is given back after the promotion committed, so a database
+      error at that moment answers 500 although the account is now an
+      administrator (recovery is the documented re-entry of the same details);
+      (4) a missing or unparseable client address maps to one shared `unknown`
+      bucket, and behind another proxy in front of Vercel everyone shares the
+      edge address.
 - [ ] Reviewed and deliberately not done (D-0052 "Known limits"): a second page-level
       admin guard (M6), the minor UI items U7 and U9, a 30-minute first-setup
       challenge (needs a migration; the 24-hour resume window covers it).
@@ -1017,6 +1058,23 @@ lived only in the wave reports, so they are copied here.
   terminology drift between "دخول المشرفين", "سجّل الدخول" and "تسجيل الدخول"; and
   the setup-key wording ("أدخل المفتاح يدوياً", "النوع المرتبط بالوقت") must match
   what Arabic-locale authenticator apps actually show.
+- **Administrator sign-in, third UI review (2026-10-19): new or changed Arabic,
+  PROPOSED, NOT APPROVED, for the native read** (plain Modern Standard, not dialect;
+  the other admin strings were left in their existing register on purpose, for the
+  separate Arabic-voice pass). New in `admin-auth-copy.ts` (`ar`):
+  `enrolmentCodeBootstrap` "تنشئ أول مشرف؟ لا تحتاج إلى رمز. ارجع إلى صفحة الإعداد واكتب
+  البيانات نفسها من جديد.", its link "افتح صفحة الإعداد", `bootstrapStepTitle` "أكمل إعداد
+  أول مشرف", `errors.too_many_bootstrap` "محاولات كثيرة لإنشاء أول مشرف. انتظر حتى ساعة
+  وحاول مرة أخرى.", and `recoveryList` "رموز الاسترداد، وعددها {count}". Changed:
+  `enrolmentCodeLead` (now says the code lasts 24 hours and works until setup is
+  finished: "... تستمر صلاحيته 24 ساعة ويبقى صالحاً حتى تنتهي من الإعداد ..."),
+  `errors.enrolment_code_invalid` (adds the pointer to the setup page), and
+  `enrolLead` (the invented "ياخذ دقيقتين تقريباً" was removed).
+- **Accepted, not changed (third UI review):** the left-to-right inputs (email, codes,
+  key) are left-aligned on Arabic pages, on purpose, so an address and a code read in
+  one direction (finding 9). The `rtl:text-end` on the public sign-in email field is
+  correct text alignment (finding 11). The public `claimNote` wording is recorded
+  separately by the coordinator.
 - **Administrator sign-in, second UI review: terms a reviewer judged unnatural or
   risky for a Gulf audience (notes only; no native read has been done and nothing
   below was changed on a guess).**

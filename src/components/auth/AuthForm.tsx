@@ -254,7 +254,15 @@ export function AuthForm({
             <legend id={rolesLegendId} className={LABEL_CLASS}>
               {copy.whoIsSigningUp}
             </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            {/* Two columns suit an even number of cards; with three (agency
+                sign-up is paused) the third would stand alone, so one column. */}
+            <div
+              className={
+                PUBLIC_REGISTRATION_ROLES.length % 2 === 0
+                  ? "grid gap-2 sm:grid-cols-2"
+                  : "grid gap-2"
+              }
+            >
               {PUBLIC_REGISTRATION_ROLES.map((option, index) => (
                 <RoleCard
                   key={option}
@@ -412,7 +420,7 @@ function RoleCard({
   return (
     <label
       className={cn(
-        "border-control-border bg-surface rounded-control flex min-h-12 cursor-pointer items-center gap-3 border px-3 py-2.5 text-base sm:text-sm",
+        "border-control-border bg-surface rounded-control flex min-h-12 items-center gap-3 border px-3 py-2.5 text-base sm:text-sm",
         "has-checked:border-accent has-checked:bg-accent-subtle has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
         "ease-standard transition-colors duration-120",
       )}

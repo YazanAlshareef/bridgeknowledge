@@ -54,7 +54,7 @@ export function AuthShell({
             : "grid items-start gap-8"
         }
       >
-        <div className="min-w-0">
+        <div className={withPanel ? "min-w-0" : "max-w-lg min-w-0"}>
           <Heading level={1} size="h1">
             {title}
           </Heading>

@@ -31,14 +31,17 @@ export const ADMIN_AUTH_COPY = {
 
     enrolmentCodeTitle: "Enter your enrolment code",
     enrolmentCodeLead:
-      "To set up an authenticator, enter the one-time enrolment code you were given when this account was made an administrator. It expires after 24 hours and stops working once setup is finished. If you were interrupted, the same code works again until then.",
+      "To set up an authenticator, enter the one-time enrolment code the site owner gave you. It lasts 24 hours and keeps working until you finish setting up, so if you are interrupted you can use the same code again.",
+    enrolmentCodeBootstrap:
+      "Creating the first administrator? You do not need a code. Go back to the setup page and enter the same details again.",
+    enrolmentCodeBootstrapLink: "Open the setup page",
     enrolmentCodeLabel: "Enrolment code",
     enrolmentCodeHint: "Looks like \u2066abcde-fghjk-mnpqr-stuvw\u2069",
     enrolmentCodeSubmit: "Continue",
 
     enrolTitle: "Set up your authenticator",
     enrolLead:
-      "Administrator accounts need a second step at every sign-in. Set up an authenticator app on your phone now. It takes about two minutes.",
+      "Administrator accounts need a second step at every sign-in. Set up an authenticator app on your phone now.",
     enrolSteps: [
       "Install an authenticator app on your phone. Any app that makes time-based one-time codes will do.",
       "In the app, add an account and choose to enter a key by hand. Type the key below. Choose the time-based type.",
@@ -57,7 +60,7 @@ export const ADMIN_AUTH_COPY = {
       "If you lose your phone, each of these codes lets you sign in once, in place of an authenticator code. They are shown only now.",
     recoveryWarn:
       "Print them or keep them in a password manager. Anyone who has a code and your password can sign in as you.",
-    recoveryList: "Your 10 recovery codes",
+    recoveryList: "Your {count} recovery codes",
     copyAll: "Copy all",
     copied: "Copied.",
     print: "Print",
@@ -68,6 +71,7 @@ export const ADMIN_AUTH_COPY = {
     copyFailed: "Could not copy. Select the codes and copy them by hand.",
 
     bootstrapTitle: "Create the first administrator",
+    bootstrapStepTitle: "Finish setting up the first administrator",
     bootstrapLead:
       "Use this once, to turn an account you have already registered on this site into the first administrator. It stops working once that administrator has set up an authenticator. If setup was interrupted, enter the same details again within 24 hours to carry on.",
     bootstrapEmail: "Email of your account",
@@ -100,12 +104,14 @@ export const ADMIN_AUTH_COPY = {
       too_many_attempts: "Too many attempts. Wait a while and try again.",
       totp_locked:
         "Too many wrong codes on this account. Use a recovery code instead, or wait up to 24 hours.",
+      too_many_bootstrap:
+        "Too many attempts to create the first administrator. Wait up to an hour and try again.",
       challenge_expired: "This sign-in has expired. Start again.",
       code_invalid: "That code is not valid. Check the app and try again.",
       code_replayed:
         "That code was just used. Wait for the app to show a new one.",
       enrolment_code_invalid:
-        "That enrolment code is not valid: it may be mistyped, already used to finish setup, or expired (they last 24 hours). Ask the site owner for a new one.",
+        "That enrolment code is not valid: it may be mistyped, already used to finish setup, or expired (they last 24 hours). Ask the site owner for a new one, or, if you are creating the first administrator, use the setup page.",
       already_enrolled:
         "An authenticator is already set up for this account. Sign in with a code from it.",
     } as Partial<Record<string, string>>,
@@ -136,13 +142,16 @@ export const ADMIN_AUTH_COPY = {
     enrolmentCodeTitle: "اكتب رمز التفعيل",
     enrolmentCodeLead:
       "لتجهيز تطبيق المصادقة، اكتب رمز التفعيل الذي وصلك عند تعيين حسابك مشرفًا. ينتهي بعد 24 ساعة ويتوقف عند اكتمال الإعداد. إذا انقطع الإعداد، يمكن استخدام الرمز نفسه مرة أخرى حتى ذلك الوقت.",
+    enrolmentCodeBootstrap:
+      "تنشئ أول مشرف؟ لا تحتاج إلى رمز. ارجع إلى صفحة الإعداد واكتب البيانات نفسها من جديد.",
+    enrolmentCodeBootstrapLink: "افتح صفحة الإعداد",
     enrolmentCodeLabel: "رمز التفعيل",
     enrolmentCodeHint: "شكله مثل \u2066abcde-fghjk-mnpqr-stuvw\u2069",
     enrolmentCodeSubmit: "تابع",
 
     enrolTitle: "جهّز تطبيق المصادقة",
     enrolLead:
-      "حسابات المشرفين تحتاج إلى خطوة ثانية عند كل دخول. جهّز تطبيق مصادقة على جوالك الآن. يستغرق ذلك دقيقتين تقريبًا.",
+      "حسابات المشرفين تحتاج إلى خطوة ثانية عند كل دخول. جهّز تطبيق مصادقة على جوالك الآن.",
     enrolSteps: [
       "نزّل تطبيق مصادقة على جوالك. أي تطبيق يعطي رموز مؤقتة مرتبطة بالوقت يكفي.",
       "في التطبيق، أضف حسابًا واختر إدخال المفتاح يدويًا. اكتب المفتاح الظاهر أدناه، واختر النوع المرتبط بالوقت.",
@@ -161,7 +170,7 @@ export const ADMIN_AUTH_COPY = {
       "إذا ضاع جوالك، كل رمز من هذي الرموز يخليك تدخل مرة وحدة بدل رمز المصادقة. تظهر لك الحين فقط.",
     recoveryWarn:
       "اطبعها أو احفظها في تطبيق لإدارة كلمات المرور. أي أحد عنده رمز وكلمة مرورك يقدر يدخل باسمك.",
-    recoveryList: "رموز الاسترداد العشرة",
+    recoveryList: "رموز الاسترداد، وعددها {count}",
     copyAll: "انسخ الكل",
     copied: "تم النسخ.",
     print: "اطبع",
@@ -172,6 +181,7 @@ export const ADMIN_AUTH_COPY = {
     copyFailed: "ما قدرنا ننسخ. حدّد الرموز وانسخها بيدك.",
 
     bootstrapTitle: "إنشاء أول مشرف",
+    bootstrapStepTitle: "أكمل إعداد أول مشرف",
     bootstrapLead:
       "استخدم هذي الصفحة مرة وحدة، عشان تحوّل حساب سجّلته في الموقع إلى أول مشرف. تتوقف عن العمل أول ما يجهّز هذا المشرف تطبيق المصادقة. إذا انقطع الإعداد، اكتب نفس البيانات مرة ثانية خلال 24 ساعة وكمّل.",
     bootstrapEmail: "بريد حسابك",
@@ -203,12 +213,14 @@ export const ADMIN_AUTH_COPY = {
       too_many_attempts: "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
       totp_locked:
         "رموز خاطئة كثيرة على هذا الحساب. استخدم رمز استرداد، أو انتظر حتى 24 ساعة.",
+      too_many_bootstrap:
+        "محاولات كثيرة لإنشاء أول مشرف. انتظر حتى ساعة وحاول مرة أخرى.",
       challenge_expired: "انتهت صلاحية هذا الدخول. ابدأ من جديد.",
       code_invalid: "الرمز غير صحيح. تأكد من التطبيق وحاول مرة ثانية.",
       code_replayed:
         "استُخدم هذا الرمز للتو. انتظر حتى يعرض التطبيق رمزًا جديدًا.",
       enrolment_code_invalid:
-        "رمز التفعيل غير صحيح، أو انتهت صلاحيته، أو سبق استخدامه لإكمال الإعداد. اطلب من صاحب الموقع رمزًا جديدًا.",
+        "رمز التفعيل غير صحيح، أو انتهت صلاحيته، أو سبق استخدامه لإكمال الإعداد. اطلب من صاحب الموقع رمزًا جديدًا، أو استخدم صفحة الإعداد إذا كنت تنشئ أول مشرف.",
       already_enrolled: "فيه تطبيق مصادقة مجهّز لهذا الحساب. ادخل برمز منه.",
     } as Partial<Record<string, string>>,
     bootstrapErrors: {

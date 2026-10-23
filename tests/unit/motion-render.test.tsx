@@ -216,7 +216,7 @@ describe("view transitions CSS", () => {
 describe("press and hover feedback", () => {
   it("a button presses with scale only, at the fast duration and standard easing", () => {
     const classes = buttonClassName("primary");
-    expect(classes).toContain("active:not-disabled:scale-97");
+    expect(classes).toContain("active:not-disabled:not-aria-busy:scale-97");
     expect(classes).toContain("motion-reduce:active:not-disabled:scale-100");
     // Only the press is animated. Hover changes colour at once: a button that
     // fades between its two colours is one of the marks of a generated site.
@@ -233,7 +233,7 @@ describe("press and hover feedback", () => {
 
   it("an icon button presses too", () => {
     expect(render(<IconButton icon="x" label="Close" />)).toContain(
-      "active:not-disabled:scale-97",
+      "active:not-disabled:not-aria-busy:scale-97",
     );
   });
 

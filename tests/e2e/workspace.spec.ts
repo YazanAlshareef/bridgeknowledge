@@ -566,14 +566,18 @@ test.describe("the school's queue", () => {
       world.schoolState,
     );
     await page.goto("/school");
-    const card = page.getByRole("link", {
+    // The link is the card's title; the card is the list item around it, and
+    // the link's accessible name is still the whole card (D-0055).
+    const link = page.getByRole("link", {
       name: new RegExp(escapeRegExp(world.reference)),
     });
-    await expect(card).toBeVisible();
+    await expect(link).toBeVisible();
+    const card = page.locator("li").filter({ has: link });
     await expect(card).toContainText("Workspace Student");
     // The school's own wording, not the applicant's.
     await expect(card).toContainText("New, awaiting review");
     await expect(card).toContainText(/Quoted total/);
+    await expect(link).toHaveAccessibleName(/New, awaiting review/);
     await context.close();
   });
 });

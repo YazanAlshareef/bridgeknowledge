@@ -5,6 +5,20 @@ import { cn } from "@/lib/cn";
 type CardElement = "div" | "article" | "section" | "li";
 
 /**
+ * The text of a whole-card-link card that a person can select and copy.
+ *
+ * The stretched link covers the card, so every word on it is under the link
+ * and cannot be selected (a price, a city, an application reference). Putting
+ * the words one layer up (`relative z-10`) lets the pointer reach them: a click
+ * or a drag on them selects, a click anywhere else on the card still follows the
+ * link. `w-fit` keeps that to the words themselves instead of the full row, so
+ * the part of the card that opens it stays as large as it can be. The cursor is
+ * the text caret over them, and the card's link keeps its pointer.
+ */
+export const CARD_TEXT_CLASS =
+  "relative z-10 w-fit max-w-full cursor-text select-text";
+
+/**
  * A surface on the page: `surface` fill, a hairline, `rounded-card`, and NO
  * shadow. Elevation is reserved for things that float (overlays, sheets);
  * a static card is separated by its border. Give it no fixed height, so the
@@ -26,7 +40,8 @@ type CardElement = "div" | "article" | "section" | "li";
  *
  * Card is `relative`, which is what anchors the `after:` layer. Any other
  * link or button inside the card needs `relative` (or `relative z-10`) to
- * stay clickable above it.
+ * stay clickable above it. Text that should stay selectable takes
+ * `CARD_TEXT_CLASS` (above), for the same reason.
  */
 export function Card({
   as,

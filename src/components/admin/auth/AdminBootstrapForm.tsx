@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/locale";
 import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
 import { AdminEnrolment } from "./AdminEnrolment";
 import { postJson } from "./post-json";
-import { ServerError } from "./ServerError";
+import { ServerError, focusAndSelect } from "./ServerError";
 
 const ERROR_ID = "admin-bootstrap-error";
 
@@ -21,7 +21,14 @@ const ERROR_ID = "admin-bootstrap-error";
  * administrator in name only until it has an authenticator and has signed in at
  * /admin/login.
  */
-export function AdminBootstrapForm({ locale }: { locale: Locale }) {
+export function AdminBootstrapForm({
+  locale,
+  onStage,
+}: {
+  locale: Locale;
+  /** Told when the screen moves on, so the page's own heading can move with it. */
+  onStage?: (stage: "details" | "enrol" | "recovery") => void;
+}) {
   const copy = ADMIN_AUTH_COPY[locale];
   const router = useRouter();
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
@@ -35,10 +42,17 @@ export function AdminBootstrapForm({ locale }: { locale: Locale }) {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    if (focusTick > 0 && errorField) {
-      document.getElementById(errorField)?.focus();
-    }
+    if (focusTick > 0 && errorField) focusAndSelect(errorField);
   }, [focusTick, errorField]);
+
+  const stage = !challengeToken
+    ? "details"
+    : recoveryShown
+      ? "recovery"
+      : "enrol";
+  useEffect(() => {
+    onStage?.(stage);
+  }, [stage, onStage]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,7 +88,14 @@ export function AdminBootstrapForm({ locale }: { locale: Locale }) {
             copy.errors[result.code] ||
             copy.genericError,
     );
-    setErrorField("admin-bootstrap-token");
+    // Wrong details are about what was typed (the message names the token, so
+    // focus goes there and its text is selected). Anything else - a wait, an
+    // unavailable setup, a lost connection - belongs to no field: focus the alert.
+    setErrorField(
+      result.code === "unauthenticated" && !result.network
+        ? "admin-bootstrap-token"
+        : ERROR_ID,
+    );
     setFocusTick((n) => n + 1);
   }
 

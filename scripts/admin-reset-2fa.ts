@@ -6,7 +6,7 @@
  * For when the phone AND the recovery codes are both lost. Needs database
  * access: run it with DATABASE_URL pointing at the database whose account you
  * mean. Their sessions end, and they set up a new authenticator at their next
- * sign-in on /admin/login, with the one-time enrolment code this prints (once).
+ * sign-in on /admin/login, with the one-time enrolment code this prints (shown once; it works until setup is finished, for up to 24 hours).
  * Their password is not changed.
  *
  * AGAINST PRODUCTION this needs the site owner's explicit approval, and it is
@@ -35,7 +35,7 @@ async function main(): Promise<void> {
     `Two-factor sign-in reset for ${email}. Their sessions have ended; they set up a new authenticator at their next sign-in on /admin/login.`,
   );
   console.warn(
-    `Enrolment code (shown once, valid 24 hours, works once): ${result.enrolmentCode}`,
+    `Enrolment code (shown once, valid 24 hours, usable until you finish setting up the authenticator): ${result.enrolmentCode}`,
   );
 }
 

@@ -578,6 +578,30 @@ export default async function DesignSystemPage() {
               ))}
             </Select>
             <Textarea label={t.message} name="ds-message" />
+            <Input
+              label={t.ui.disabled}
+              name="ds-disabled-input"
+              defaultValue="BK-7F3K9Q"
+              disabled
+            />
+            <Textarea
+              label={t.ui.disabled}
+              name="ds-disabled-message"
+              defaultValue="BK-7F3K9Q"
+              disabled
+            />
+            <Select
+              label={t.ui.disabled}
+              name="ds-disabled-country"
+              defaultValue="1"
+              disabled
+            >
+              {t.countries.map((name, index) => (
+                <option key={name} value={index}>
+                  {name}
+                </option>
+              ))}
+            </Select>
             <fieldset className="min-w-0">
               <legend className="text-ink mb-1 block text-sm font-medium">
                 {t.courseLegend}

@@ -33,7 +33,7 @@ export function iconButtonClassName(
   size: IconButtonSize = "md",
 ): string {
   return cn(
-    "rounded-control inline-flex shrink-0 items-center justify-center transition-[scale] duration-120 ease-standard disabled:cursor-not-allowed disabled:opacity-60",
+    "rounded-control inline-flex shrink-0 items-center justify-center transition-[scale] duration-120 ease-standard disabled:opacity-60",
     PRESS,
     SIZE_CLASSES[size],
     VARIANT_CLASSES[variant],
