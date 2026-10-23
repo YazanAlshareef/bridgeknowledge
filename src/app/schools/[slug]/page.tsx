@@ -86,15 +86,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     );
     const title = copy.metaTitle(school.name, city);
     // The school's own summary when it wrote one; otherwise what the
-    // catalogue really holds. Nothing here is invented.
-    const description =
-      school.summary ??
-      copy.metaDescription({
-        name: school.name,
-        city,
-        country,
-        courseCount: school.courses.length,
-      });
+    // catalogue really holds. Nothing here is invented. The summary is
+    // English, so an Arabic page describes itself in Arabic from the
+    // catalogue instead of offering an English snippet to an Arabic search.
+    const made = copy.metaDescription({
+      name: school.name,
+      city,
+      country,
+      courseCount: school.courses.length,
+    });
+    const description = locale === "ar" ? made : (school.summary ?? made);
     // A photograph address is only shared when it is http(s) or a path here.
     const photo = galleryImages(school).find((i) => safeAssetUrl(i.url));
     const path = `/schools/${school.slug}`;

@@ -365,7 +365,9 @@ test.describe("switching language", () => {
     page.on("load", () => loads++);
 
     // A real mouse click: the page must not scroll or reload.
-    const toggle = page.locator("header").getByRole("button", { name: "عربي" });
+    const toggle = page
+      .locator("header")
+      .getByRole("button", { name: "العربية" });
     const box = (await toggle.boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 
@@ -402,7 +404,10 @@ test.describe("switching language", () => {
     page,
   }) => {
     await page.goto("/schools?country=gb");
-    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "العربية" })
+      .click();
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     expect(new URL(page.url()).searchParams.get("country")).toBe("gb");
   });
@@ -421,7 +426,10 @@ test.describe("switching language", () => {
       }
       return route.continue();
     });
-    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "العربية" })
+      .click();
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     expect(refused).toBe(1);
     await expect(page).toHaveURL(/\/how-it-works$/);

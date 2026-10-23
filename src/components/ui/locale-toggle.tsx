@@ -83,8 +83,14 @@ export function LocaleToggle({
             return response.ok;
           },
           navigate: () => {
-            expectLocaleChange(target);
+            expectLocaleChange(target, window.scrollY);
+            // The address first, then a refresh, queued in that order: the
+            // router refreshes the address it is ON, and the proxy renders
+            // `/ar/...` in Arabic whatever the cookie says. The move alone
+            // changes nothing on the page (the route's tree is the same, so
+            // the layout, `<html lang>` included, is not asked for again).
             router.replace(localizedPath(here, target), { scroll: false });
+            router.refresh();
           },
           submitForm: () => form.submit(),
           wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
@@ -112,7 +118,7 @@ export function LocaleToggle({
           (onBand
             ? "border-band-line text-band-ink hover:bg-band-line"
             : "border-line-strong text-ink hover:bg-surface-sunken") +
-          " rounded-control inline-flex min-h-11 min-w-11 items-center justify-center border px-3 text-sm font-medium"
+          " rounded-control inline-flex min-h-11 min-w-11 items-center justify-center border px-2 text-sm font-medium sm:px-3"
         }
       >
         {copy.switchLanguage}

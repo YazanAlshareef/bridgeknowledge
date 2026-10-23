@@ -71,6 +71,12 @@ describe("pageMetadata (D-0057)", () => {
     expect(noindex.robots).toEqual({ index: false, follow: false });
   });
 
+  it("names the site's share card when the page has no picture of its own", () => {
+    expect(en.openGraph).toMatchObject({
+      images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+    });
+  });
+
   it("carries a share image when the page has one", () => {
     const withImage = pageMetadata({
       locale: "en",

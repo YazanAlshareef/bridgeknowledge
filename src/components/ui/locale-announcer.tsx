@@ -17,11 +17,15 @@ import { SITE_COPY } from "./site-copy";
  * for; this region speaks when the page it sits in really is in that language,
  * so the words are never ahead of the screen.
  */
-let expected: Locale | null = null;
+let expected: { locale: Locale; scrollY: number } | null = null;
 
-/** Called by the switch once the server has accepted the new language. */
-export function expectLocaleChange(target: Locale) {
-  expected = target;
+/**
+ * Called by the switch once the server has accepted the new language. The
+ * scroll position goes with it: moving to the other address makes the router
+ * scroll to a `#fragment` in it, which is not where the reader was.
+ */
+export function expectLocaleChange(target: Locale, scrollY: number) {
+  expected = { locale: target, scrollY };
 }
 
 export function LocaleAnnouncer({ locale }: { locale: Locale }) {
@@ -30,9 +34,13 @@ export function LocaleAnnouncer({ locale }: { locale: Locale }) {
   // The DOM is the external system: React renders the region empty and never
   // owns its text, so the words are written here, once the language is there.
   useEffect(() => {
-    if (expected !== locale || !region.current) return;
+    if (expected?.locale !== locale || !region.current) return;
+    const { scrollY } = expected;
     expected = null;
     region.current.textContent = SITE_COPY[locale].languageChanged;
+    if (Math.abs(window.scrollY - scrollY) > 1) {
+      window.scrollTo({ top: scrollY, behavior: "instant" });
+    }
   }, [locale]);
 
   return (

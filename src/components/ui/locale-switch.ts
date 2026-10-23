@@ -86,11 +86,12 @@ export interface LocaleSwitchEnv {
   /** Tell the server. Resolves true only when it accepted the change. */
   post: (locale: Locale) => Promise<boolean>;
   /**
-   * Show the page again in the new language, in place: the same page at the
-   * other language's address (D-0057), scroll and typed values kept. Not
-   * `router.refresh()`: that asks for the address the router is ON, and while
-   * that still reads `/ar/...` the proxy renders it Arabic and writes the
-   * cookie back.
+   * Show the page again in the new language, in place: move to the same page
+   * at the other language's address (D-0057) and refresh it there, scroll and
+   * typed values kept. Neither alone does it: a refresh asks for the address
+   * the router is ON, where the proxy renders `/ar/...` Arabic whatever the
+   * cookie says; a move alone leaves the layout, `<html lang>` included, as it
+   * was, because the route's tree has not changed.
    */
   navigate: () => void;
   /** The plain form post: a full reload, the pre-JavaScript behaviour. */

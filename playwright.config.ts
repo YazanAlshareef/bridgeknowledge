@@ -57,7 +57,14 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     // `next start` is NODE_ENV=production, which the access gate treats as production
     // (D-0053); the suite opts out on purpose, as the launch decision does.
-    env: { ADMIN_2FA_KEY, SITE_ACCESS_GATE: "off" },
+    // NEXT_PUBLIC_APP_URL is the origin canonical and hreflang addresses are
+    // built on (D-0057); the suite points it at the server it starts, so a
+    // test can follow an alternate link instead of reading a made-up host.
+    env: {
+      ADMIN_2FA_KEY,
+      SITE_ACCESS_GATE: "off",
+      NEXT_PUBLIC_APP_URL: baseURL,
+    },
     timeout: 180_000,
   },
 });

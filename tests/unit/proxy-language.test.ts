@@ -334,18 +334,24 @@ describe("a visit to an Arabic page is remembered", () => {
     expect(setCookie(response)).toBe("");
   });
 
-  it("does not change the choice on a prefetch or a POST", () => {
+  it("does not change the choice on a prefetch, an app-router fetch or a POST", () => {
+    const visit = (path: string, init = {}) =>
+      setCookie(proxy(req(path, init)));
+    // Next strips its own headers before the proxy runs; what is left is the
+    // `_rsc` parameter and the browser's own `Purpose` / `Sec-Fetch-Mode`.
+    expect(visit("/ar/schools?_rsc=abc")).toBe("");
     expect(
-      setCookie(
-        proxy(req("/ar/schools", { headers: { "next-router-prefetch": "1" } })),
-      ),
+      visit("/ar/schools", { headers: { "sec-fetch-mode": "cors" } }),
     ).toBe("");
-    expect(setCookie(proxy(req("/ar/schools", { method: "POST" })))).toBe("");
+    expect(visit("/ar/schools", { headers: { purpose: "prefetch" } })).toBe("");
     expect(
-      setCookie(
-        proxy(req("/ar/schools", { headers: { purpose: "prefetch" } })),
-      ),
+      visit("/ar/schools", { headers: { "next-router-prefetch": "1" } }),
     ).toBe("");
+    expect(visit("/ar/schools", { method: "POST" })).toBe("");
+    // A browser's document load does.
+    expect(
+      visit("/ar/schools", { headers: { "sec-fetch-mode": "navigate" } }),
+    ).toMatch(/bk_locale=ar/);
   });
 
   it("never sets it on an English page", () => {

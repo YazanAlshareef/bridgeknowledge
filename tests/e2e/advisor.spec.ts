@@ -106,7 +106,10 @@ test.describe("Sales Advisor page", () => {
     // An error written in English, then the switch.
     await page.getByRole("button", { name: "Shortlist schools" }).click();
     await expect(page.getByText("Choose a country first.")).toBeVisible();
-    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "العربية" })
+      .click();
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.getByText("Choose a country first.")).toHaveCount(0);
 

@@ -5,6 +5,18 @@ import { publicEnv } from "@/lib/env";
 import type { Locale } from "@/lib/locale";
 import { languageAlternates } from "@/lib/locale-path";
 
+/**
+ * The site's share card (`src/app/opengraph-image.tsx`, English only). A page
+ * that sets its own `openGraph` loses the card Next adds from that file, so the
+ * helper names it again: a shared link always has a picture.
+ */
+const SHARE_CARD = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Bridge Knowledge: find, compare and apply to English language schools",
+};
+
 /** `og:locale`. `en_GB` is what the school and course pages already sent. */
 export const ogLocale = (locale: Locale) =>
   locale === "ar" ? "ar_SA" : "en_GB";
@@ -53,7 +65,7 @@ export function pageMetadata(input: {
       url: canonical,
       title: input.title ?? copy.brand,
       description,
-      ...(input.images?.length ? { images: input.images } : {}),
+      images: input.images?.length ? input.images : [SHARE_CARD],
     },
   };
 }

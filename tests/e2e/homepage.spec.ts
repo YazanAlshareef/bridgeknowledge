@@ -90,7 +90,10 @@ test.describe("public homepage", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 
     // The toggle is labelled in the language it switches TO.
-    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "العربية" })
+      .click();
     // The switch saves the language in the background: wait for it before moving on.
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
 
@@ -115,7 +118,10 @@ test.describe("public homepage", () => {
 
   test("searches and opens a school in Arabic", async ({ page }) => {
     await page.goto("/");
-    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "العربية" })
+      .click();
     // The switch saves the language in the background: wait for it before moving on.
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
 
@@ -136,7 +142,10 @@ test.describe("public homepage", () => {
     // The query holds the visitor's filters. Found in review: the switch
     // returned to the bare path and silently cleared them.
     await page.goto("/schools?country=gb");
-    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "العربية" })
+      .click();
     // The switch saves the language in the background: wait for it before moving on.
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -150,7 +159,10 @@ test.describe("public homepage", () => {
     const page = await context.newPage();
 
     await page.goto("/schools");
-    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "العربية" })
+      .click();
     // The switch saves the language in the background: wait for it before moving on.
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
 
@@ -174,7 +186,10 @@ test.describe("public homepage", () => {
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(/\/dashboard/);
 
-    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "العربية" })
+      .click();
     // The switch saves the language in the background: wait for it before moving on.
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -221,7 +236,10 @@ test.describe("public homepage", () => {
 
   test("signs in and registers in Arabic", async ({ page }) => {
     await page.goto("/");
-    await page.locator("header").getByRole("button", { name: "عربي" }).click();
+    await page
+      .locator("header")
+      .getByRole("button", { name: "العربية" })
+      .click();
     // The switch saves the language in the background: wait for it before moving on.
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
 

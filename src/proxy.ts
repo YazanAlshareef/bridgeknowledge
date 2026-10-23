@@ -155,12 +155,23 @@ function routeLanguage(request: NextRequest): { response: Response } | Routed {
   return { rewriteTo: null, locale: "en", rememberArabic: false };
 }
 
-/** A real visit, not a prefetch: only that may change the remembered choice. */
-function isNavigation(request: Request): boolean {
+/**
+ * A real page visit, the only kind that may change the remembered language: a
+ * GET/HEAD for a document. Not a prefetch and not an app-router fetch of a
+ * page's data. Next removes its own `RSC` and `Next-Router-Prefetch` headers
+ * before the proxy runs (measured on 16.3.8: only `Purpose` survives), so those
+ * are told apart by what is left: the `_rsc` query parameter every such fetch
+ * carries, and the browser's `Sec-Fetch-Mode`, which is `navigate` only for a
+ * document. A client with neither (curl, a crawler) is a visit.
+ */
+function isNavigation(request: NextRequest): boolean {
+  const mode = request.headers.get("sec-fetch-mode");
   return (
     (request.method === "GET" || request.method === "HEAD") &&
+    !request.nextUrl.searchParams.has("_rsc") &&
+    request.headers.get("purpose") !== "prefetch" &&
     !request.headers.has("next-router-prefetch") &&
-    request.headers.get("purpose") !== "prefetch"
+    (mode === null || mode === "navigate")
   );
 }
 

@@ -107,10 +107,10 @@ export function SiteHeaderView({
         aria-hidden="true"
         className="bg-paper border-line absolute inset-0 -z-10 border-b"
       />
-      <Container className="text-ink flex h-16 items-center gap-2 lg:gap-4">
+      <Container className="text-ink flex h-16 items-center gap-1 sm:gap-2 lg:gap-4">
         <Link
           href={to("/")}
-          className="text-ink inline-flex min-h-11 shrink-0 items-center text-lg font-semibold tracking-tight rtl:tracking-normal"
+          className="text-ink inline-flex min-h-11 shrink-0 items-center text-base font-semibold tracking-tight sm:text-lg rtl:tracking-normal"
         >
           {copy.brand}
         </Link>

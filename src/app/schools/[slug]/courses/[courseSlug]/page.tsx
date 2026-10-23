@@ -76,14 +76,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const city = localisedName(locale, school.city.nameEn, school.city.nameAr);
     const title = copy.metaTitle(course.name, school.name);
     // The course's own description when it has one; otherwise what the
-    // catalogue really holds. Nothing here is invented.
-    const description =
-      course.description ??
-      copy.metaDescription({
-        course: course.name,
-        school: school.name,
-        city,
-      });
+    // catalogue really holds. Nothing here is invented. The description is
+    // English, so an Arabic page describes itself in Arabic instead.
+    const made = copy.metaDescription({
+      course: course.name,
+      school: school.name,
+      city,
+    });
+    const description = locale === "ar" ? made : (course.description ?? made);
     const photo = safeAssetUrl(school.coverImageUrl);
     const path = courseHref(school.slug, course.slug);
 

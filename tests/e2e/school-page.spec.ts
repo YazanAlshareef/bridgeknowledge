@@ -2001,7 +2001,12 @@ test.describe("metadata", () => {
       "content",
       /Zz Page Bare School in London, United Kingdom\. 1 course/,
     );
-    await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
+    // No photograph of its own: the site's share card, so a shared link is
+    // never without a picture (D-0057; it used to have none).
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /\/opengraph-image$/,
+    );
   });
 
   test("an unknown school is the designed 404", async ({ page }) => {

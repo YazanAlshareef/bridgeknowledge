@@ -409,7 +409,7 @@ test.describe("footer", () => {
     baseURL,
   }) => {
     for (const [locale, compliance, toggle] of [
-      ["en", /not a government authority/, "عربي"],
+      ["en", /not a government authority/, "العربية"],
       ["ar", /ليست جهة حكومية/, "English"],
     ] as const) {
       const page = await newPage(browser, baseURL, { ...DESKTOP, locale });
