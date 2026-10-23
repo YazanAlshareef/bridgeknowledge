@@ -61,6 +61,8 @@ export interface SiteCopy {
   /** Label naming the OTHER language — the one a click switches to. */
   switchLanguage: string;
   switchLanguageAria: string;
+  /** Said by a screen reader after a switch, in the NEW language. */
+  languageChanged: string;
   schoolsCount: (n: number) => string;
   footerTagline: string;
   footerNav: string;
@@ -112,8 +114,9 @@ export const SITE_COPY = {
       "The link may be out of date, or the address may have a typo. You can search for a school or go back to the homepage.",
     goHome: "Go to the homepage",
     loading: "Loading…",
-    switchLanguage: "عربي",
-    switchLanguageAria: "التصفح بالعربي",
+    switchLanguage: "العربية",
+    switchLanguageAria: "التصفح بالعربية",
+    languageChanged: "Language changed to English.",
     schoolsCount: (n) => `${n} ${n === 1 ? "school" : "schools"}`,
     footerTagline:
       "Compare English language schools, apply, and track the whole journey from first search to first day of class.",
@@ -167,6 +170,7 @@ export const SITE_COPY = {
     loading: "جارٍ التحميل…",
     switchLanguage: "English",
     switchLanguageAria: "Browse in English",
+    languageChanged: "تم تغيير اللغة إلى العربية.",
     schoolsCount: (n) => arabicCount(n, ARABIC_NOUNS.school),
     footerTagline:
       "قارن بين معاهد اللغة الإنجليزية، وقدّم طلبك، وتابع مسار طلبك كاملًا من أول بحث إلى أول يوم دراسة.",

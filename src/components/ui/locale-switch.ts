@@ -18,9 +18,11 @@ import type { Locale } from "@/lib/locale";
  *     (which sets the cookie and the account's language).
  *  2. Wait for both, but never longer than `maxWaitMs` for the fonts: a slow
  *     network shows the old language a moment longer, not a broken page.
- *  3. Refresh the server components in place. The fonts are already loaded
- *     faces on this document, so the new render uses them at once, and the
- *     scroll position, focus and open state are kept.
+ *  3. Go to the same page in the other language's address, in place (no
+ *     reload, no scroll to the top). The fonts are already loaded faces on this
+ *     document, so the new render uses them at once, and the scroll position,
+ *     focus and typed values are kept; the address bar, a reload and a copied
+ *     link now all name the new language.
  *
  * If anything fails (no `fetch`, the server refuses, the network is down) the
  * ordinary form post is used, exactly as before, so the switch always works. It
@@ -83,8 +85,14 @@ export interface LocaleSwitchEnv {
   fonts: FontSetLike | null | undefined;
   /** Tell the server. Resolves true only when it accepted the change. */
   post: (locale: Locale) => Promise<boolean>;
-  /** Re-render the server components in place. */
-  refresh: () => void;
+  /**
+   * Show the page again in the new language, in place: the same page at the
+   * other language's address (D-0057), scroll and typed values kept. Not
+   * `router.refresh()`: that asks for the address the router is ON, and while
+   * that still reads `/ar/...` the proxy renders it Arabic and writes the
+   * cookie back.
+   */
+  navigate: () => void;
   /** The plain form post: a full reload, the pre-JavaScript behaviour. */
   submitForm: () => void;
   /** Resolves after `ms`. */
@@ -101,7 +109,7 @@ export async function switchLocale(
   target: Locale,
   env: LocaleSwitchEnv,
   maxWaitMs: number = FONT_WAIT_MS,
-): Promise<"refreshed" | "form"> {
+): Promise<"switched" | "form"> {
   let accepted = false;
   try {
     const fontsReady = Promise.race([
@@ -118,6 +126,6 @@ export async function switchLocale(
     env.submitForm();
     return "form";
   }
-  env.refresh();
-  return "refreshed";
+  env.navigate();
+  return "switched";
 }

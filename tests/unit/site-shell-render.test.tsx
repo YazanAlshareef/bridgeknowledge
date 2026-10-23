@@ -12,6 +12,7 @@ import {
   SiteHeaderView,
   type SiteHeaderViewProps,
 } from "@/components/ui/site-header-view";
+import { LocaleAnnouncer } from "@/components/ui/locale-announcer";
 import { SkipLink } from "@/components/ui/skip-link";
 import { SITE_COPY } from "@/components/ui/site-copy";
 import { expectLinksStayInLanguage } from "./links";
@@ -88,7 +89,7 @@ describe("SiteFooter", () => {
     expect(html).toContain('href="/login"');
     expect(html).toContain('href="/register"');
     // The language switch, drawn for a dark band.
-    expect(html).toContain("عربي");
+    expect(html).toContain(">العربية<");
   });
 
   it("links How it works in the Discover column, in both languages", () => {
@@ -403,5 +404,52 @@ describe("every link in the site shell stays in the page's language (D-0057)", (
       expect(html).toContain(`href="${href}"`);
     }
     expect(html).not.toMatch(/href="\/(schools|register|login|how-it-works)"/);
+  });
+});
+
+describe("the language toggle (D-0057)", () => {
+  it("is in the phone bar, before the menu button, and not inside the menu", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html = header({ locale });
+      const bar = html.indexOf('class="lg:hidden"');
+      const menu = html.lastIndexOf("<details");
+      expect(bar, locale).toBeGreaterThan(-1);
+      expect(menu, locale).toBeGreaterThan(bar);
+      // Two toggles in the header: the phone bar and the desktop bar. The
+      // menu panel holds none.
+      expect(html.match(/preferences\/locale/g), locale).toHaveLength(2);
+      expect(html.slice(menu).includes("preferences/locale"), locale).toBe(
+        false,
+      );
+    }
+  });
+
+  it("shows each language in its own script, with its own lang", () => {
+    expect(header({ locale: "en" })).toContain('lang="ar"');
+    expect(header({ locale: "en" })).toContain(">العربية<");
+    expect(header({ locale: "ar" })).toContain('lang="en"');
+    expect(header({ locale: "ar" })).toContain(">English<");
+  });
+
+  it("keeps a 44px target", () => {
+    expect(header()).toMatch(/min-h-11 min-w-11[^"]*"[^>]*>(العربية)</);
+  });
+
+  it("has an empty polite live region ready, in the page's language", () => {
+    const en = render(<LocaleAnnouncer locale="en" />);
+    expect(en).toContain('role="status"');
+    expect(en).toContain('aria-live="polite"');
+    expect(en).toContain('lang="en"');
+    const ar = render(<LocaleAnnouncer locale="ar" />);
+    expect(ar).toContain('lang="ar"');
+    expect(ar).toContain('dir="rtl"');
+    // Nothing is said until a switch happens.
+    expect(ar).toMatch(/><\/div>$/);
+  });
+
+  it("announces in the new language, with Arabic that has no Latin letters", () => {
+    expect(SITE_COPY.en.languageChanged).toBe("Language changed to English.");
+    expect(SITE_COPY.ar.languageChanged).toMatch(/[؀-ۿ]/);
+    expect(SITE_COPY.ar.languageChanged).not.toMatch(/[A-Za-z]/);
   });
 });

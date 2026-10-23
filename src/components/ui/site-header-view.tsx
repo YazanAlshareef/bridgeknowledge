@@ -272,6 +272,10 @@ export function SiteHeaderView({
             )}
           </div>
 
+          {/* The phone and tablet bar: the language is one tap, not a menu
+              away. The desktop bar has its own, below. */}
+          <LocaleToggle locale={locale} className="lg:hidden" />
+
           <MobileNav
             label={hasUnread ? `${copy.menu}, ${copy.newMessages}` : copy.menu}
             indicator={hasUnread}
@@ -380,7 +384,6 @@ export function SiteHeaderView({
                     </Link>
                   </div>
                 )}
-                <LocaleToggle locale={locale} className="mt-6" />
               </div>
             </nav>
           </MobileNav>

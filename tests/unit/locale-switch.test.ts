@@ -25,8 +25,8 @@ function env(overrides: Partial<LocaleSwitchEnv> = {}) {
       calls.push(`post ${locale}`);
       return true;
     }),
-    refresh: vi.fn(() => {
-      calls.push("refresh");
+    navigate: vi.fn(() => {
+      calls.push("navigate");
     }),
     submitForm: vi.fn(() => {
       calls.push("form");
@@ -76,26 +76,26 @@ describe("warmFonts", () => {
 });
 
 describe("switchLocale", () => {
-  it("loads the fonts, tells the server, then refreshes in place", async () => {
+  it("loads the fonts, tells the server, then navigates in place", async () => {
     const { env: e, calls } = env();
-    expect(await switchLocale("ar", e)).toBe("refreshed");
-    expect(calls.at(-1)).toBe("refresh");
+    expect(await switchLocale("ar", e)).toBe("switched");
+    expect(calls.at(-1)).toBe("navigate");
     expect(calls).toContain("post ar");
     expect(calls.filter((c) => c.startsWith("load")).length).toBe(5);
     expect(e.submitForm).not.toHaveBeenCalled();
   });
 
-  it("does not refresh until the server has accepted", async () => {
+  it("does not navigate until the server has accepted", async () => {
     let accept: (ok: boolean) => void = () => {};
     const { env: e } = env({
       post: () => new Promise<boolean>((resolve) => (accept = resolve)),
     });
     const done = switchLocale("ar", e);
     await Promise.resolve();
-    expect(e.refresh).not.toHaveBeenCalled();
+    expect(e.navigate).not.toHaveBeenCalled();
     accept(true);
     await done;
-    expect(e.refresh).toHaveBeenCalledTimes(1);
+    expect(e.navigate).toHaveBeenCalledTimes(1);
   });
 
   it("stops waiting for slow fonts after the cap and carries on", async () => {
@@ -107,7 +107,7 @@ describe("switchLocale", () => {
       });
       const done = switchLocale("ar", e);
       await vi.advanceTimersByTimeAsync(FONT_WAIT_MS + 1);
-      expect(await done).toBe("refreshed");
+      expect(await done).toBe("switched");
     } finally {
       vi.useRealTimers();
     }
@@ -117,7 +117,7 @@ describe("switchLocale", () => {
     const { env: e } = env({ post: async () => false });
     expect(await switchLocale("ar", e)).toBe("form");
     expect(e.submitForm).toHaveBeenCalledTimes(1);
-    expect(e.refresh).not.toHaveBeenCalled();
+    expect(e.navigate).not.toHaveBeenCalled();
   });
 
   it("falls back to the form post when the network throws", async () => {

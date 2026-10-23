@@ -1,5 +1,6 @@
 import { currentActor } from "@/lib/current-actor";
 import { setLocaleCookie } from "@/lib/locale-server";
+import { localizedHref } from "@/lib/locale-path";
 import { safeReturnPath } from "@/lib/safe-return-path";
 import { forbidden } from "@/server/errors";
 import {
@@ -20,8 +21,8 @@ const preferences = new PreferencesService();
  *
  * Takes JSON (`{ "locale": "ar" }`, what an app would send) or a plain HTML
  * form post. The form path is what the header toggle uses, so switching
- * language works before JavaScript loads: it answers with a 303 back to the
- * page the visitor was on, and that page re-renders in the new direction.
+ * language works before JavaScript loads: it answers with a 303 to the page the
+ * visitor was on, at the address of the language just chosen.
  */
 export const POST = withErrorHandling(async (request: Request) => {
   // Checked for every request, not only form posts: a plain HTML form can
@@ -58,7 +59,9 @@ export const POST = withErrorHandling(async (request: Request) => {
   if (isForm) {
     return new Response(null, {
       status: 303,
-      headers: { location: returnTo },
+      // The same page in the language just chosen (D-0057); a private page,
+      // which has one address, comes back unchanged.
+      headers: { location: localizedHref(returnTo, locale) },
     });
   }
   return jsonOk({ locale });

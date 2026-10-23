@@ -4,6 +4,7 @@ import { preload } from "react-dom";
 
 import { ogLocale } from "@/components/seo/page-metadata";
 import { BusyGuard } from "@/components/ui/busy-guard";
+import { LocaleAnnouncer } from "@/components/ui/locale-announcer";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
 import { SITE_COPY } from "@/components/ui/site-copy";
@@ -126,6 +127,7 @@ export default async function RootLayout({
       <body className="bg-paper text-ink flex min-h-full flex-col">
         <ToastProvider locale={locale}>
           <BusyGuard />
+          <LocaleAnnouncer locale={locale} />
           {/* First in the tab order, before the header. Every page's <main>
               is the target: id="main" and tabIndex={-1}. */}
           <SkipLink locale={locale} />

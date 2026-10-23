@@ -4,23 +4,28 @@ import { usePathname, useRouter } from "next/navigation";
 import { useRef } from "react";
 
 import type { Locale } from "@/lib/locale";
+import { localizedPath } from "@/lib/locale-path";
 
+import { expectLocaleChange } from "./locale-announcer";
 import { switchLocale, warmFonts } from "./locale-switch";
 import { SITE_COPY } from "./site-copy";
 
 /**
  * Switch between English and Arabic.
  *
- * A plain form POST, so it works before JavaScript loads — the route answers
- * with a 303 back to this page, which re-renders in the new language and
- * direction. With JavaScript it does the same without a reload: the new
- * language's fonts are loaded first, then the page is refreshed in place, so
- * the scroll position is kept and the first view is already in the right face
- * (`locale-switch.ts`). Any failure falls back to the form post.
+ * The two languages have two addresses (D-0057), so a switch is a move to the
+ * same page at the other one. A plain form POST, so it works before JavaScript
+ * loads: the route sets the cookie and answers with a 303 to this page in the
+ * other language. With JavaScript the same happens in place: the new
+ * language's fonts are loaded first, the cookie is set, and the router moves to
+ * the other address without scrolling, so the scroll position, focus and
+ * anything typed are kept, and the address bar, a reload and a copied link all
+ * name the new language. Any failure falls back to the form post.
  *
- * The label is written IN the language it switches to ("عربي" on an English
- * page), which is how a reader of that language recognises it — and it
- * carries its own `lang` so a screen reader pronounces it correctly.
+ * The label is written IN the language it switches to ("العربية" on an English
+ * page, "English" on an Arabic one), which is how a reader of that language
+ * recognises it, and carries its own `lang` so a screen reader pronounces it
+ * correctly. The change is then announced in a live region (`LocaleAnnouncer`).
  */
 export function LocaleToggle({
   locale,
@@ -58,7 +63,8 @@ export function LocaleToggle({
       onSubmit={(event) => {
         const form = event.currentTarget;
         const { pathname: path, search, hash } = window.location;
-        form.returnTo.value = `${path}${search}${hash}`;
+        const here = `${path}${search}${hash}`;
+        form.returnTo.value = here;
 
         // Take over only when there is something to do it with; otherwise let
         // the browser post the form.
@@ -76,7 +82,10 @@ export function LocaleToggle({
             });
             return response.ok;
           },
-          refresh: () => router.refresh(),
+          navigate: () => {
+            expectLocaleChange(target);
+            router.replace(localizedPath(here, target), { scroll: false });
+          },
           submitForm: () => form.submit(),
           wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
         }).finally(() => {
@@ -103,7 +112,7 @@ export function LocaleToggle({
           (onBand
             ? "border-band-line text-band-ink hover:bg-band-line"
             : "border-line-strong text-ink hover:bg-surface-sunken") +
-          " rounded-control inline-flex min-h-11 items-center border px-3 text-sm font-medium"
+          " rounded-control inline-flex min-h-11 min-w-11 items-center justify-center border px-3 text-sm font-medium"
         }
       >
         {copy.switchLanguage}
