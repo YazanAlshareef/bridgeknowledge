@@ -36,18 +36,26 @@ export function stripLocale(pathname: string): string {
 }
 
 /**
+ * Not a page at all: the API, build files, files and metadata routes. These
+ * have exactly one address and are never prefixed, redirected or rewritten.
+ */
+export function isNonPage(pathname: string): boolean {
+  // Metadata routes carry a hash suffix, so those match by prefix.
+  return (
+    underSegment(pathname, "/api") ||
+    underSegment(pathname, "/_next") ||
+    /^\/(?:opengraph|twitter)-image/.test(pathname) ||
+    FILE_EXTENSION.test(pathname)
+  );
+}
+
+/**
  * Whether this (unprefixed) path is a page that has an address in each
- * language. False for the API, build files, files, metadata routes, the private
- * areas and the school staff page `/school` (exactly: `/schools` is the
- * catalogue).
+ * language. False for everything `isNonPage` names, the private areas and the
+ * school staff page `/school` (exactly: `/schools` is the catalogue).
  */
 export function carriesLanguage(pathname: string): boolean {
-  // Metadata routes carry a hash suffix, so those match by prefix.
-  if (underSegment(pathname, "/api") || underSegment(pathname, "/_next")) {
-    return false;
-  }
-  if (/^\/(?:opengraph|twitter)-image/.test(pathname)) return false;
-  if (FILE_EXTENSION.test(pathname)) return false;
+  if (isNonPage(pathname)) return false;
   if (pathname === "/school" || pathname === "/school/") return false;
   return !PRIVATE_AREAS.some((root) => underSegment(pathname, root));
 }

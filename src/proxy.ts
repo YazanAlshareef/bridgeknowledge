@@ -1,11 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isDevelopment, siteAccessGate } from "@/lib/env";
+import { isDevelopment, isProductionBuild, siteAccessGate } from "@/lib/env";
+import {
+  carriesLanguage,
+  isNonPage,
+  localeFromPath,
+  localizedHref,
+  stripLocale,
+} from "@/lib/locale-path";
+import {
+  LOCALE_COOKIE,
+  LOCALE_HEADER,
+  localeCookieOptions,
+  resolveLocale,
+} from "@/server/domain/locale";
 import { checkAccess } from "@/server/http/access-gate";
 import { isSameOriginRequest } from "@/server/http/responses";
 
 /**
- * Three request-time guards that a static header in `next.config.ts` cannot be.
+ * Four request-time steps that a static header in `next.config.ts` cannot be.
  *
  * 0. **The access gate** (D-0053): a shared code in front of the whole site
  *    while it is in Vercel production and not yet launched.
@@ -19,6 +32,12 @@ import { isSameOriginRequest } from "@/server/http/responses";
  *    the cookie does not exist yet. It is an Origin check, not a token: the
  *    native apps authenticate with a bearer token and send no `Origin`, so a
  *    token scheme would only get in their way (D-0024).
+ * 3. **The language of the address** (D-0057), for pages only and after 0 and
+ *    1: `/ar/x` is rewritten to the route `/x` and marked Arabic; a page
+ *    without the prefix is marked English, or sent to its `/ar` address when
+ *    the visitor's remembered or browser language is Arabic. The API is never
+ *    prefixed, so no `/ar/api/...` request can skip the Origin check by
+ *    arriving as a page: it is refused here.
  */
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -46,20 +65,136 @@ export function proxy(request: NextRequest): NextResponse | Response {
         { status: 403 },
       );
     }
-    // JSON has nothing for a script policy to govern.
-    return NextResponse.next();
+    // JSON has nothing for a script policy to govern. The API's language is
+    // the cookie's or the browser's, never a header the caller made up.
+    const headers = new Headers(request.headers);
+    headers.delete(LOCALE_HEADER);
+    return NextResponse.next({ request: { headers } });
   }
 
+  const routed = routeLanguage(request);
+  if ("response" in routed) return routed.response;
+
   // A prefetch (next/link) renders nothing a page will run, so it needs no
-  // policy of its own.
+  // policy of its own. It still carries the address's language.
   if (
     request.headers.has("next-router-prefetch") ||
     request.headers.get("purpose") === "prefetch"
   ) {
-    return NextResponse.next();
+    return pass(request, routed);
   }
 
-  return withContentSecurityPolicy(request);
+  return pass(request, routed, true);
+}
+
+const NOT_FOUND = () =>
+  NextResponse.json(
+    { error: { code: "not_found", message: "Not found." } },
+    { status: 404 },
+  );
+
+/** What the language step decided for a page request that goes on. */
+interface Routed {
+  /** Where the route lives, when the address is not the route's own. */
+  rewriteTo: URL | null;
+  /** The language the address chose; null on a private area. */
+  locale: "en" | "ar" | null;
+  /** The address chose Arabic and the cookie does not say so yet. */
+  rememberArabic: boolean;
+}
+
+/**
+ * The language step (D-0057). Runs on every non-API request, after the gate.
+ *
+ * - `/ar/...` of a non-page (API, build files, a file, a metadata route) is a
+ *   404: those have one address, and a rewrite of `/ar/api/...` to `/api/...`
+ *   would arrive past the API Origin check above.
+ * - `/ar/...` otherwise is rewritten to the route and marked Arabic. One prefix
+ *   is stripped, no more: `/ar/ar/x` becomes `/ar/x`, which no route owns, so
+ *   it is the site's 404.
+ * - A language-carrying page without the prefix is English. A GET/HEAD from a
+ *   visitor whose cookie (else Accept-Language) is Arabic is sent to the
+ *   `/ar` address instead; a crawler sends neither and reads English.
+ * - Anything else (the private areas, files) is not marked: the cookie decides.
+ */
+function routeLanguage(request: NextRequest): { response: Response } | Routed {
+  const { pathname } = request.nextUrl;
+
+  if (localeFromPath(pathname)) {
+    const bare = stripLocale(pathname);
+    if (isNonPage(bare)) return { response: NOT_FOUND() };
+    const rewriteTo = request.nextUrl.clone();
+    rewriteTo.pathname = bare;
+    return {
+      rewriteTo,
+      locale: "ar",
+      rememberArabic:
+        isNavigation(request) &&
+        request.cookies.get(LOCALE_COOKIE)?.value !== "ar",
+    };
+  }
+
+  if (!carriesLanguage(pathname)) {
+    return { rewriteTo: null, locale: null, rememberArabic: false };
+  }
+
+  const wantsArabic =
+    resolveLocale(
+      request.cookies.get(LOCALE_COOKIE)?.value,
+      request.headers.get("accept-language"),
+    ) === "ar";
+  if (wantsArabic && (request.method === "GET" || request.method === "HEAD")) {
+    const target = request.nextUrl.clone();
+    target.pathname = localizedHref(pathname, "ar");
+    const response = NextResponse.redirect(target, 307);
+    // It depends on who asks: nothing may keep it for the next visitor.
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("Vary", "Cookie, Accept-Language");
+    return { response };
+  }
+  return { rewriteTo: null, locale: "en", rememberArabic: false };
+}
+
+/** A real visit, not a prefetch: only that may change the remembered choice. */
+function isNavigation(request: Request): boolean {
+  return (
+    (request.method === "GET" || request.method === "HEAD") &&
+    !request.headers.has("next-router-prefetch") &&
+    request.headers.get("purpose") !== "prefetch"
+  );
+}
+
+/**
+ * Forward the request to its route with the language header, which is always
+ * set from the address or removed: a client's own copy is never believed.
+ */
+function pass(
+  request: NextRequest,
+  routed: Routed,
+  withPolicy = false,
+): NextResponse {
+  const headers = new Headers(request.headers);
+  headers.delete(LOCALE_HEADER);
+  if (routed.locale) headers.set(LOCALE_HEADER, routed.locale);
+
+  const policy = withPolicy ? contentSecurityPolicy() : null;
+  if (policy) {
+    headers.set("x-nonce", policy.nonce);
+    headers.set("Content-Security-Policy", policy.value);
+  }
+
+  const response = routed.rewriteTo
+    ? NextResponse.rewrite(routed.rewriteTo, { request: { headers } })
+    : NextResponse.next({ request: { headers } });
+  if (policy) response.headers.set("Content-Security-Policy", policy.value);
+  if (routed.rememberArabic) {
+    response.cookies.set(
+      LOCALE_COOKIE,
+      "ar",
+      localeCookieOptions(isProductionBuild()),
+    );
+  }
+  return response;
 }
 
 /**
@@ -86,11 +221,11 @@ function isSameSiteWrite(request: Request): boolean {
   return isSameOriginRequest(request);
 }
 
-function withContentSecurityPolicy(request: NextRequest): NextResponse {
+function contentSecurityPolicy(): { nonce: string; value: string } {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = isDevelopment();
 
-  const policy = [
+  const value = [
     "default-src 'self'",
     // `unsafe-eval` only under `next dev`: React uses eval there to rebuild
     // server stack traces in the browser. Production never needs it.
@@ -110,14 +245,7 @@ function withContentSecurityPolicy(request: NextRequest): NextResponse {
     "frame-ancestors 'none'",
     ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
-
-  const headers = new Headers(request.headers);
-  headers.set("x-nonce", nonce);
-  headers.set("Content-Security-Policy", policy);
-
-  const response = NextResponse.next({ request: { headers } });
-  response.headers.set("Content-Security-Policy", policy);
-  return response;
+  return { nonce, value };
 }
 
 export const config = {

@@ -306,6 +306,11 @@ export function isDevelopment(): boolean {
   return process.env.NODE_ENV === "development";
 }
 
+/** Whether this process serves real traffic (`next start`, a deployment). */
+export function isProductionBuild(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
 /**
  * Whether search engines may index this site. The site is PRIVATE until launch:
  * only the exact value `on` opens it, so an unset, blank or mistyped variable
