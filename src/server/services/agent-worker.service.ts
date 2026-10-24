@@ -7,7 +7,12 @@ import {
   type JobRow,
   type RecoveredJob,
 } from "./agent-jobs.service";
-import { beginTask, executions, runtimeActor } from "./ai-agent-inprocess";
+import {
+  agentsEnabled,
+  beginTask,
+  executions,
+  runtimeActor,
+} from "./ai-agent-inprocess";
 
 /**
  * The worker (D-0046): one `tick()` recovers dead work, turns due schedules
@@ -165,13 +170,18 @@ export class AgentWorkerService {
         firstStep: "Started by the background worker.",
       });
       if (!begun.ok) {
-        const message = `The agent is not accepting tasks (${begun.reason}).`;
+        // Agents switched off by the deployment is not a passing fault: retrying
+        // cannot help until someone sets AI_AGENTS_ENABLED (D-0059).
+        const off = !agentsEnabled();
+        const message = off
+          ? "Agents are switched off: AI_AGENTS_ENABLED is not true."
+          : `The agent is not accepting tasks (${begun.reason}).`;
         const fate = await this.jobs.fail(
           this.actor,
           job.id,
           worker,
           message,
-          { retryable: true },
+          { retryable: !off },
           clock(),
         );
         return fate === "failed" ? "failed" : "retried";

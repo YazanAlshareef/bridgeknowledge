@@ -25,6 +25,9 @@ export default defineConfig({
     // `{ts,tsx}` for the same reason as the unit config: a pattern that
     // quietly skips a file produces a green run that proves nothing.
     include: ["tests/integration/**/*.test.{ts,tsx}"],
+    // The agents are OFF unless this is set (D-0059). Most of this suite tests
+    // what an agent does once it is on; the file that tests "off" removes it.
+    env: { AI_AGENTS_ENABLED: "true" },
     // These share one database; running files in parallel would cross-talk.
     fileParallelism: false,
     hookTimeout: 30_000,

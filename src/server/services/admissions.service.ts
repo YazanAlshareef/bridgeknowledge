@@ -225,7 +225,9 @@ export class AdmissionsService {
     });
     if (!taken.ok) {
       throw conflict(
-        `The Admissions agent is ${taken.reason === "paused" ? "paused" : "not taking tasks"}. Resume it in the Control Room.`,
+        taken.reason === "paused"
+          ? "The Admissions agent is paused. Resume it in the Control Room."
+          : "The Admissions agent is not taking tasks. It is disabled, or the agents are switched off (AI_AGENTS_ENABLED).",
         { reason: taken.reason },
       );
     }

@@ -8,6 +8,123 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0059 — Agents are off until a setting turns them on; the model has a daily token cap by default
+
+**Status:** Accepted. Amends D-0037 (point 6, "registers itself on first real
+use") and D-0046 (point 7, "unset means no cap"); supersedes neither.
+**Date:** 2026-10-24
+
+### What was wrong
+
+1. `beginTask()` registered the web app as a runtime the first time any
+   in-process agent was used, so one anonymous request to `/advisor` or support
+   marked the agent **Connected**. Nothing had switched it on.
+2. With a Gemini key and model set, an unset `GEMINI_DAILY_TOKEN_LIMIT` meant no
+   cap at all. A failed call, or one whose reply carried no usage figures, was
+   stored with no tokens, so it spent without being counted. The check ran
+   before the call and the usage was written after it, so parallel calls could
+   all pass the check.
+
+### Decision
+
+**A. Off by default, decided in one place.**
+
+1. `AI_AGENTS_ENABLED` (read only in `src/lib/env.ts`) is `false` unless it is
+   exactly `true`. Blank counts as unset. Any other value is refused at startup.
+2. `beginTask()` in `src/server/services/ai-agent-inprocess.ts` is the only door
+   an in-process agent uses to start work. When the setting is off it returns
+   `{ ok: false, reason: "disabled" }` **before** it reads or writes anything:
+   no `ensurePlanned`, no `registerRuntime`, no execution. Every caller already
+   turns a refusal into its own honest wording, so the Sales Advisor (`/advisor`,
+   `POST /api/v1/advisor`) and Support answer "switched off right now, you can
+   still search every school", call no model, and the Visa, Complaints,
+   Admissions and Marketing agents refuse the same way.
+3. The background worker uses the same door. An agent-owned job found while the
+   setting is off fails at once, **not retryable**, with "Agents are switched
+   off: AI_AGENTS_ENABLED is not true." Platform jobs (`agent_key` null) are
+   unaffected. So no path connects an agent without the setting; the
+   `createAgentReporter().connect` path in `ai-agent-reporter.ts` is for an
+   external runtime, has no caller in `src/`, and is left as it is.
+4. The Control Room reads `connected` as `implemented` while the setting is off
+   (`shownImplementation` in the registry), in the list, the detail, the counts
+   and the derived runtime status. The stored row is untouched, so a database
+   that was connected by the old behaviour stops claiming it, and turning the
+   setting on shows the truth again. `registry.overview().inProcessAgentsEnabled`
+   and the "No AI agent is connected yet" notice say why. The configuration
+   check raises an `info` finding while it is off.
+5. **Why an environment variable and not a Control Room switch.** A switch an
+   administrator can flip is another thing that can be flipped by a stolen
+   session, and D-0036 already says an administrator cannot mark an agent
+   connected. A deployment setting is changed by whoever owns the deployment,
+   is visible in review, and needs no migration. A per-agent database setting
+   can be added later without changing this door.
+
+**What "mock mode" is.** There is no mock mode outside tests, and this decision
+does not add one. With the setting on and no `GEMINI_API_KEY` / `GEMINI_MODEL`,
+`configuredModelProvider()` returns `UnavailableProvider`: the advisor still
+answers from the catalogue in its templated wording and says "no AI model is
+connected" (D-0037 point 3). `MockProvider` exists only for tests, labels itself,
+and is injected through the `provider` option. There is no canned-draft mode.
+
+**B. A cap that is always there.**
+
+1. `GEMINI_DAILY_TOKEN_LIMIT` unset or blank means **50,000 tokens per UTC day**
+   (`DEFAULT_DAILY_TOKEN_LIMIT`); a valid value replaces it (the 1,000 minimum
+   and 1,000,000,000 maximum are unchanged; an invalid value is still refused at
+   startup). It applies whenever a provider other than `unavailable` is used,
+   which needs a key and a model.
+2. **Why 50,000.** An advisor request holds about 2,500 tokens before it runs
+   and usually settles near 1,200, so the default allows a few dozen real
+   requests a day, enough to try the product and to show it working, and a
+   runaway loop or a burst of traffic costs at most that many tokens a day, a
+   small fraction of a dollar at any Gemini list price (check Google's page).
+   Raising it is one deliberate setting.
+3. **Hold, then settle.** Before every provider attempt (the retry is an attempt
+   too) the gateway holds the worst case for that call: input characters / 3
+   plus the `maxOutputTokens` it asked for (default 800). Check and hold are one
+   step. In Postgres `DbUsageStore.reserve` does both under
+   `pg_advisory_xact_lock`, in one transaction, released at commit and before the
+   model is called, so two requests in any process or instance take turns and
+   the second sees the first's hold. If used plus the hold would pass the limit
+   the call is **not made** and an `over_budget` row is written. After the call
+   the hold is replaced (`settle`) with the provider's figures when it reported
+   them, otherwise it stays as the estimate.
+4. **A call that failed, timed out, was rejected, or reported no usage keeps its
+   estimate.** Spend is never recorded as nothing. The cost column is still
+   filled only from tokens the provider reported, never from an estimate.
+5. **Overshoot bound.** For tokens actually spent in a UTC day:
+   committed spend <= limit + the sum, over calls, of (real input tokens -
+   estimated input tokens) where that is positive. Output cannot exceed
+   `maxOutputTokens`, which the provider enforces. The input estimate errs high
+   for English (about 4 characters a token); it could be low for text that is
+   denser than 3 characters a token, so the bound is not zero. It does not grow
+   with the number of parallel calls. A process that dies between the hold and
+   the settle leaves its hold in place, which over-counts.
+6. The Control Room runtime page shows the limit in force and, when it is the
+   built-in value, says so and names the variable. The configuration check
+   raises an `info` finding in that case.
+
+### Consequences
+
+- **Production behaviour changes on deploy:** the advisor, support and the other
+  in-process agents refuse requests, and the scheduled agent jobs fail (not
+  retried), until `AI_AGENTS_ENABLED=true` is set. That is the point; the owner
+  decides when. The e2e suite and the integration suite set it for themselves
+  (`playwright.config.ts`, `vitest.integration.config.ts`); the tests of "off"
+  remove it.
+- `ai_model_usage.input_tokens` / `output_tokens` hold the provider's figures
+  **or the estimate** when none were reported. A row whose outcome is not `ok`
+  always holds the estimate. An `ok` row cannot be told from a usage-less one
+  without a new column; a migration was judged not worth it for that. A hold in
+  flight is written as outcome `unavailable` (the existing constraint has no
+  "pending") and is rewritten when the call ends, so for a moment a running call
+  shows under "failed"; a crash leaves it there, which is the honest reading.
+- A day's limit smaller than one call's hold refuses every call. Under about
+  2,500 tokens the advisor never reaches the model.
+- Not done: a per-agent limit, a rolling window, a distinct "estimated" marker.
+
+---
+
 ## D-0054 — Production never loads the demo schools
 
 **Status:** Accepted. Amends D-0025 (the production build step), which loaded the demo

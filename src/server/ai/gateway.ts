@@ -1,6 +1,7 @@
 import type { ZodType } from "zod";
 
 import {
+  DEFAULT_MAX_OUTPUT_TOKENS,
   ProviderError,
   type ModelProvider,
   type ModelRequest,
@@ -12,7 +13,13 @@ import {
  * The model gateway (D-0046): the one place every agent's model call goes
  * through. It adds, around ANY provider:
  *
- *  - a daily token budget (a refusal, not a surprise bill);
+ *  - a daily token budget (a refusal, not a surprise bill). Each attempt HOLDS
+ *    its worst case (input / 3 plus the output it asked for) before it calls,
+ *    in one atomic step with the check, and settles to the real figures after.
+ *    So parallel calls cannot all pass the check and then spend: committed
+ *    spend for the day stays within the limit except where the input estimate
+ *    is too low (see D-0059). A failed call, or one that reported no usage,
+ *    keeps its hold: spend is never unrecorded;
  *  - one bounded retry for a rate limit, timeout or outage, with a pause;
  *  - a record of every call (tokens as the provider reported them; a cost only
  *    when prices were configured, never guessed);
@@ -49,12 +56,56 @@ export interface UsageRecord {
 
 export interface UsageStore {
   record(row: UsageRecord): Promise<void>;
-  /** Total tokens (input + output) recorded since `since`. */
-  tokensSince(since: Date): Promise<number>;
+  /**
+   * Atomically: if the tokens recorded since `since` plus this row's would pass
+   * `limit`, store nothing and return null; otherwise store the row (the hold)
+   * and return its id. No `limit` means no cap. Two parallel callers must never
+   * both be told yes for room that only one of them fits in.
+   */
+  reserve(
+    since: Date,
+    limit: number | undefined,
+    row: UsageRecord,
+  ): Promise<string | number | null>;
+  /** Replace a hold with what the call actually was. */
+  settle(id: string | number, row: UsageRecord): Promise<void>;
+}
+
+/** Tokens for one model call, as figures the budget can add. */
+export interface TokenFigures {
+  inputTokens: number;
+  outputTokens: number;
+}
+
+/** Used when nobody sets GEMINI_DAILY_TOKEN_LIMIT and a model is configured (D-0059). */
+export const DEFAULT_DAILY_TOKEN_LIMIT = 50_000;
+
+/** The effective daily limit, and whether it is the built-in default. */
+export function resolveDailyTokenLimit(configured: number | undefined): {
+  limit: number;
+  isDefault: boolean;
+} {
+  return configured === undefined
+    ? { limit: DEFAULT_DAILY_TOKEN_LIMIT, isDefault: true }
+    : { limit: configured, isDefault: false };
+}
+
+/**
+ * The most a call can cost, for the hold. Input is characters / 3 (a token is
+ * about 4 characters of English, fewer for other scripts, so this errs high);
+ * output is what the caller allowed.
+ */
+export function estimateTokens(
+  request: Pick<ModelRequest, "system" | "prompt" | "maxOutputTokens">,
+): TokenFigures {
+  return {
+    inputTokens: Math.ceil((request.system.length + request.prompt.length) / 3),
+    outputTokens: request.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
+  };
 }
 
 export interface GatewayConfig {
-  /** Most tokens per UTC day across all agents. Unset: no cap. */
+  /** Most tokens per UTC day across all agents. Unset: no cap (the app always sets one). */
   dailyTokenLimit?: number;
   /** US dollars per million tokens. Both needed for a cost estimate. */
   inputUsdPerMTok?: number;
@@ -136,28 +187,43 @@ export class ModelGateway {
     );
   }
 
-  private async log(
+  /**
+   * The row for a call. Tokens are the provider's when it reported them,
+   * otherwise `held` (the estimate), so a call that failed or reported nothing
+   * still counts. A cost comes only from reported tokens, never from a guess.
+   */
+  private row(
     context: CallContext,
     outcome: UsageOutcome,
     result: ModelResult | null,
     startedMs: number,
+    held: TokenFigures | null,
+  ): UsageRecord {
+    const counted = result?.usage ?? held;
+    return {
+      agentKey: context.agentKey ?? null,
+      purpose: context.purpose,
+      provider: this.provider.id,
+      model: result?.model ?? "unknown",
+      inputTokens: counted?.inputTokens ?? null,
+      outputTokens: counted?.outputTokens ?? null,
+      estimatedCostMicroUsd: estimateCostMicroUsd(
+        result?.usage ?? null,
+        this.config.inputUsdPerMTok,
+        this.config.outputUsdPerMTok,
+      ),
+      outcome,
+      latencyMs: Math.max(0, Date.now() - startedMs),
+    };
+  }
+
+  private async log(
+    context: CallContext,
+    outcome: UsageOutcome,
+    startedMs: number,
   ): Promise<void> {
     await this.store
-      .record({
-        agentKey: context.agentKey ?? null,
-        purpose: context.purpose,
-        provider: this.provider.id,
-        model: result?.model ?? "unknown",
-        inputTokens: result?.usage?.inputTokens ?? null,
-        outputTokens: result?.usage?.outputTokens ?? null,
-        estimatedCostMicroUsd: estimateCostMicroUsd(
-          result?.usage ?? null,
-          this.config.inputUsdPerMTok,
-          this.config.outputUsdPerMTok,
-        ),
-        outcome,
-        latencyMs: Math.max(0, Date.now() - startedMs),
-      })
+      .record(this.row(context, outcome, null, startedMs, null))
       // Recording must never turn a good answer into a failure.
       .catch(() => undefined);
   }
@@ -172,29 +238,41 @@ export class ModelGateway {
       return this.provider.generate(request);
     }
 
-    const limit = this.config.dailyTokenLimit;
-    if (limit !== undefined) {
-      const used = await this.store.tokensSince(startOfUtcDay(this.now()));
-      if (used >= limit) {
-        await this.log(context, "over_budget", null, Date.now());
+    const held = estimateTokens(request);
+    const retries = Math.max(0, this.config.maxRetries ?? 1);
+    for (let attempt = 0; ; attempt += 1) {
+      // Every attempt is a call that can spend, so every attempt holds room.
+      const hold = await this.store.reserve(
+        startOfUtcDay(this.now()),
+        this.config.dailyTokenLimit,
+        this.row(context, "unavailable", null, Date.now(), held),
+      );
+      if (hold === null) {
+        await this.log(context, "over_budget", Date.now());
         throw new ProviderError(
           "over_budget",
           "The daily model budget has been used.",
         );
       }
-    }
+      const settle = (
+        outcome: UsageOutcome,
+        result: ModelResult | null,
+        startedMs: number,
+      ) =>
+        this.store
+          .settle(hold, this.row(context, outcome, result, startedMs, held))
+          // If this fails the hold stands, which over-counts and never under-counts.
+          .catch(() => undefined);
 
-    const retries = Math.max(0, this.config.maxRetries ?? 1);
-    for (let attempt = 0; ; attempt += 1) {
       const started = Date.now();
       try {
         const result = await this.provider.generate(request);
-        await this.log(context, "ok", result, started);
+        await settle("ok", result, started);
         return result;
       } catch (error) {
         const kind: ProviderFailure =
           error instanceof ProviderError ? error.kind : "unavailable";
-        await this.log(context, kind as UsageOutcome, null, started);
+        await settle(kind as UsageOutcome, null, started);
         if (attempt < retries && RETRYABLE.includes(kind)) {
           await this.pause((this.config.retryDelayMs ?? 800) * (attempt + 1));
           continue;
@@ -233,7 +311,7 @@ export class ModelGateway {
       } catch {
         problem = "the reply was not valid JSON";
       }
-      await this.log(context, "invalid_output", null, Date.now());
+      await this.log(context, "invalid_output", Date.now());
       prompt = `${request.prompt}\n\nYour previous reply was rejected: ${problem}. Reply with valid JSON only, in the exact shape requested.`;
     }
     throw new ProviderError(

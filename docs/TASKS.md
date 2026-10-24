@@ -15,6 +15,19 @@ Arabic string still waiting for a native reader.
 
 ---
 
+## Agents off by default and the model cap (D-0059)
+
+Built on `claude/fix-agents-off-and-cap`. Left:
+
+- [ ] **Owner:** decide when to set `AI_AGENTS_ENABLED=true` in Production.
+      Until then the advisor, support and the other in-process agents refuse
+      requests and the scheduled agent jobs fail without retrying.
+- [ ] **Owner:** confirm the 50,000 tokens a day default, or set
+      `GEMINI_DAILY_TOKEN_LIMIT`, before enabling a Gemini key.
+- [ ] Mark estimated token rows (needs a migration; not worth it yet).
+- [ ] A per-agent token limit, and a scheduled-job filter so an off agent's
+      schedules do not create failed jobs every slot.
+
 ## Agent organisation control plane (D-0051)
 
 Wave A (backend) is built on `claude/agent-org-control-plane`. Left, in order:
