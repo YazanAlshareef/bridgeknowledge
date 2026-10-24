@@ -300,9 +300,17 @@ export class AgentJobService {
   async claimNext(
     actor: Actor,
     worker: string,
-    now: Date = new Date(),
+    explicitNow?: Date,
   ): Promise<JobRow | null> {
     requireSystem(actor);
+    const now = explicitNow ?? new Date();
+    // `run_at` is stamped by the database's clock to the microsecond. A Node
+    // `Date` is truncated to the millisecond and can read earlier than a job
+    // stored a moment before, which would hide it from the very next claim.
+    // Unless a caller names the time, ask the database.
+    const dueAt = explicitNow
+      ? lte(aiAgentJobs.runAt, now)
+      : lte(aiAgentJobs.runAt, sql`now()`);
     return db().transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${CLAIM_LOCK_KEY})`);
 
@@ -333,7 +341,7 @@ export class AgentJobService {
         .where(
           and(
             eq(aiAgentJobs.status, "queued"),
-            lte(aiAgentJobs.runAt, now),
+            dueAt,
             // A job for an agent that has stopped taking work waits.
             or(
               isNull(aiAgentJobs.agentKey),

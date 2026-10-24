@@ -288,7 +288,9 @@ describe("limits and controls", () => {
 describe("retry, recovery and cancellation", () => {
   it("a retryable failure is queued again after a delay, until attempts run out", async () => {
     const { id } = await enqueue({ maxAttempts: 3 });
-    const t0 = new Date();
+    // A job's run_at is the database's clock to the microsecond; a Node Date
+    // taken right after can read earlier. Name a time clearly after it.
+    const t0 = new Date(Date.now() + 1000);
 
     let job = await jobs.claimNext(system, "it-w", t0);
     expect(job?.attempts).toBe(1);
@@ -369,7 +371,7 @@ describe("retry, recovery and cancellation", () => {
 
   it("a live lease is not recovered, and a heartbeat extends it", async () => {
     const { id } = await enqueue({ timeoutSeconds: 60 });
-    const now = new Date();
+    const now = new Date(Date.now() + 1000);
     await jobs.claimNext(system, "it-w", now);
     expect(await jobs.recoverExpired(system, now)).toHaveLength(0);
     expect(await jobs.heartbeat(system, id, "it-w", now)).toBe(true);
