@@ -657,3 +657,89 @@ test.describe("with JavaScript off", () => {
     await page.context().close();
   });
 });
+
+/*
+ * The first-administrator set-up page needs a server with ADMIN_BOOTSTRAP_TOKEN
+ * and no administrator (see admin-bootstrap.spec.ts), so it runs only when asked.
+ * It must run before any spec that creates the administrator.
+ */
+test.describe("administrator set-up", () => {
+  test.skip(
+    (process.env.E2E_BOOTSTRAP_TOKEN ?? "") === "",
+    "needs a server with ADMIN_BOOTSTRAP_TOKEN set and no administrators",
+  );
+
+  for (const locale of LOCALES) {
+    test(`${locale}: all three fields required, hinted, two have the toggle, the summary links reach each`, async ({
+      browser,
+      baseURL,
+    }) => {
+      const page = await visit(
+        browser,
+        baseURL,
+        "/admin/bootstrap",
+        { width: 390, height: 844 },
+        locale,
+      );
+      await expect(page.getByText(FORM_COPY[locale].note)).toBeVisible();
+      await expectField(
+        page,
+        {
+          name: "email",
+          required: true,
+          autocomplete: "username",
+          enterkeyhint: "next",
+          inputmode: "email",
+        },
+        locale,
+      );
+      await expectField(
+        page,
+        {
+          name: "password",
+          required: true,
+          autocomplete: "current-password",
+          enterkeyhint: "next",
+          type: "password",
+        },
+        locale,
+      );
+      await expectField(
+        page,
+        {
+          name: "token",
+          required: true,
+          autocomplete: "off",
+          enterkeyhint: "go",
+          type: "password",
+        },
+        locale,
+      );
+      // One toggle per secret field, each named for its own label.
+      await expect(page.locator("button[aria-pressed]")).toHaveCount(2);
+      await page.locator('input[name="token"]').fill("a-secret-token");
+      await page
+        .locator('input[name="token"]')
+        .locator("xpath=..")
+        .getByRole("button", { name: new RegExp(FORM_COPY[locale].show) })
+        .click();
+      await expect(page.locator('input[name="token"]')).toHaveAttribute(
+        "type",
+        "text",
+      );
+      await page.locator('input[name="token"]').fill("");
+
+      await page.locator(SUBMIT).click();
+      const summary = page.locator(SUMMARY);
+      await expect(summary).toBeFocused();
+      const links = summary.getByRole("link");
+      await expect(links).toHaveCount(3);
+      for (const [index, name] of ["email", "password", "token"].entries()) {
+        await links.nth(index).click();
+        await expect(page.locator(`input[name="${name}"]`)).toBeFocused();
+      }
+      await axeClean(page);
+      await page.context().close();
+    });
+  }
+});

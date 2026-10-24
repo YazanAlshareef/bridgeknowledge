@@ -34,8 +34,7 @@ const en = {
     age: "Your age",
     ageHint: "Some courses have age limits.",
     start: "When would you like to start?",
-    startHint:
-      "Start dates are not in our catalogue, so we cannot match them.",
+    startHint: "Start dates are not in our catalogue, so we cannot match them.",
     goals: "Anything else we should know?",
     goalsHint:
       "Read only to see whether a person should help you. It is not saved.",

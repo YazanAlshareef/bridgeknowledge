@@ -10,6 +10,34 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-10-24 — Claude Code — Forms and trust basics (Wave 4)
+
+**Branch:** `claude/fe-wave4-forms` (from `claude/fe-wave2-urls` at `f97e067`), local commits only, not
+pushed. Decision: **D-0058**. No schema change (`pnpm db:generate`: "No schema changes"). Local
+results, not CI: `pnpm format` clean; `pnpm verify:all` exit 0 (2415 unit in 90 files, 1096
+integration in 54 files); full `pnpm test:e2e` result is in the report that came with this entry.
+
+- **Shared pieces** (`src/components/ui/`): `FormNote` (the opening line), `PasswordInput` (show
+  password), `ErrorSummary`, `FORM_COPY`, `optional` on `Input`/`Textarea`/`Select`, `adornment` on
+  `Input` (`null` reserves room so the button arrives after hydration without remounting the field).
+  `useHydrated` moved to `ui/` (re-exported from `discovery/`).
+- **Marker:** "(optional)" on optional labels only, `required` on the rest, one line opening each form.
+  A unit scan fails a form field with neither. Staff tools are out of scope (TASKS).
+- **Toggle:** name is the visible word plus the field's label, built from content, not `aria-label`,
+  so the ~56 existing `getByLabel("Password")` calls still find one control.
+- **Error summary:** focus now goes to it (the auth, administrator, course-apply and school-page
+  specs were updated for that). Server refusals (wrong password, rate limit) keep their own alerts
+  and field focus.
+- **Found and fixed:** the sign-in, sign-up and set-up forms were GET forms: a submit before hydration
+  or with scripts off put the password in the address. They post now (`method="post"`; the page
+  answers 200 and nothing is sent anywhere useful). No-script sign-in still does not work.
+- **Tooling trap:** `next dev` rewrites `AGENTS.md` ("Generated AGENTS.md for AI agents"); restore it
+  before committing. A dev server in this sandbox did not hydrate under the e2e config, so the
+  mutation checks that need hydration were run against production builds.
+- Not verified: real screen readers, Safari, Firefox, real devices, native Arabic.
+
+---
+
 ## 2026-10-23 — Claude Code — Language in the address (Wave 2)
 
 **Branch:** `claude/fe-wave2-urls` (from `claude/fe-wave3-arabic` at `eef3a25`), local commits only,

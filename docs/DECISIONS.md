@@ -59,6 +59,13 @@ in its existing alert and does not take the summary's place. Focus used to go to
 field; it now goes to the summary, as the owner asked. Forms in scope: sign-up and sign-in,
 administrator sign-in and set-up, course application, complaint, support, visa and advisor.
 
+**Found while building.** The sign-in, sign-up, administrator and set-up forms had no `method`, so a
+submit before hydration, or with scripts off, was a GET that put the password in the address. They now
+`method="post"` (the page answers 200; nothing reads the post). A label that wrote "(optional)" in its
+own copy (accommodation, the complaint and support application pickers) now has the component add it,
+so it is never said twice; four advisor hints lost their "Optional." prefix. Staff tools other than
+administrator sign-in and set-up carry no mark yet.
+
 **Not claimed.** No form in the product has a server-rendered error state: every submit is a `fetch`
 from a client component, and without scripts a submit does nothing. So the summary is verified without
 scripts only as markup (it renders on the server and its links work), not as a no-script error flow;

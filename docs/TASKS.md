@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-23 by Claude Code (language in the address, D-0057); 2026-10-19 (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
+**Updated:** 2026-10-24 by Claude Code (forms and trust basics, D-0058); 2026-10-23 (language in the address, D-0057); 2026-10-19 (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -12,6 +12,38 @@ headed W0 to W9 are the record of what each wave deferred; **"W10: final QA"
 (near the end of this file) is the current list to prioritise from**, with a
 severity and a page on every item, and the one place that collects every
 Arabic string still waiting for a native reader.
+
+---
+
+## Forms and trust basics (D-0058) — left
+
+Built on `claude/fe-wave4-forms` (stacked on `claude/fe-wave2-urls`); local, not CI. Record: D-0058.
+
+- [ ] **Arabic native read, proposed and NOT approved** (new or changed in this wave):
+      `FORM_COPY.ar` in `src/components/ui/form-copy.ts`: the mark «اختياري» (shown as
+      «(اختياري)» inside a label), the line that opens every form «كل الحقول مطلوبة ما لم يُذكر أنها
+      اختيارية.», the show-password word «إظهار» (the button's name is that word plus the field's
+      label, "إظهار كلمة المرور"), and the error summary's heading «يوجد في النموذج ما يحتاج إلى
+      تصحيح». Moved, not new: the «(اختياري)» that was written into three labels is now added by the
+      component («السكن», «هل الشكوى عن أحد طلباتك؟», «عن أحد طلباتك؟»), and the word «اختياري.» was
+      taken off the front of four advisor hints (`weeksHint` is now empty).
+- [ ] **Owner decision:** error focus now goes to the summary and not to the first invalid field (as
+      asked). Keep, or put focus on the first field and keep the summary as a list.
+- [ ] **No form has a server-rendered error state.** Every submit is a `fetch` from a client
+      component; with scripts off a submit does nothing (the two sign-in forms and the set-up form now
+      post, so a password can no longer land in the address bar; before, a GET put it there). A real
+      no-script sign-in or form-post flow is a new feature (a route or a server action), not done.
+- [ ] Forms with no summary: `MessageThread`, `FamilyLinks`, `AgentLinks` (one required field, the
+      browser's own bubble, which is in the browser's language) and `JourneyTimeline`'s arrival note
+      (its label still carries its own "(optional)" text). Staff tools under `src/components/admin/`
+      other than sign-in and set-up (marketing, pricing, knowledge, case updates, agent history, the
+      admissions agent, complaint updates) carry no required/optional mark yet. The unit scan
+      (`tests/unit/form-controls-scan.ts`, `SCOPED_FORMS`) is the list to extend.
+- [ ] There is no profile, preferences or change-password form in the product, so none was marked.
+- [ ] The sign-in code field is not `inputMode="numeric"`: it also takes a recovery code with letters.
+      Splitting it into two fields is a product change.
+- Not verified: real screen readers, Safari, Firefox, real touch devices, real browser autofill and
+  password managers, native Arabic.
 
 ---
 
