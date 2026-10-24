@@ -28,6 +28,7 @@ import { PRICING_COPY } from "@/components/admin/pricing/pricing-copy";
 import { PRIVACY_COPY } from "@/components/privacy/privacy-copy";
 import { RUNTIME_COPY } from "@/components/admin/runtime/runtime-copy";
 import { SCHOOL_COPY } from "@/components/discovery/school-copy";
+import { FORM_COPY } from "@/components/ui/form-copy";
 import { SITE_COPY } from "@/components/ui/site-copy";
 import { SUPPORT_COPY } from "@/components/support/support-copy";
 import { VISA_COPY } from "@/components/visa/visa-copy";
@@ -171,6 +172,7 @@ export const COPY_SETS: RegisteredCopySet[] = [
     file: "src/components/discovery/school-copy.ts",
     set: SCHOOL_COPY,
   },
+  { name: "FORM_COPY", file: "src/components/ui/form-copy.ts", set: FORM_COPY },
   { name: "SITE_COPY", file: "src/components/ui/site-copy.ts", set: SITE_COPY },
   {
     name: "SUPPORT_COPY",

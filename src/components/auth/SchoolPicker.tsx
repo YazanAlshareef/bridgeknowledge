@@ -112,7 +112,10 @@ export function SchoolPicker({
         error={error}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
+        required
+        // A typeahead, not something the browser can remember.
         autoComplete="off"
+        enterKeyHint="search"
         // A school is searched by its English name or an Arabic one.
         dir="auto"
       />

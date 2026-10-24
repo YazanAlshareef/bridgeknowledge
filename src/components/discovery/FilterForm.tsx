@@ -214,6 +214,7 @@ export function FilterForm({
         type="text"
         defaultValue={values.name}
         autoComplete="off"
+        enterKeyHint="search"
         // A school is found by its English name or an Arabic one.
         dir="auto"
       />

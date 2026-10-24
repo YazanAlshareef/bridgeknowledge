@@ -8,6 +8,7 @@ import { fieldAria, FormField } from "./form-field";
 /** A labelled multi-line field. Same contract as `Input`. */
 export function Textarea({
   label,
+  optional,
   hint,
   error,
   id: idProp,
@@ -18,6 +19,8 @@ export function Textarea({
   ...rest
 }: Omit<ComponentPropsWithoutRef<"textarea">, "aria-invalid"> & {
   label: string;
+  /** The localised "optional"; omit for a required field (D-0058). */
+  optional?: string;
   hint?: string;
   error?: string;
   wrapperClassName?: string;
@@ -28,6 +31,7 @@ export function Textarea({
     <FormField
       id={id}
       label={label}
+      optional={optional}
       hint={hint}
       error={error}
       className={wrapperClassName}

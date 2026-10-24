@@ -6,6 +6,9 @@ import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
+import { ErrorSummary } from "@/components/ui/error-summary";
+import { FORM_COPY } from "@/components/ui/form-copy";
+import { FormNote } from "@/components/ui/form-note";
 import { Heading } from "@/components/ui/heading";
 import { Textarea } from "@/components/ui/textarea";
 import type { Locale } from "@/lib/locale";
@@ -26,6 +29,9 @@ export function VisaForm({ locale }: { locale: Locale }) {
   const a = copy.answer;
   const [pending, setPending] = useState(false);
   const [tooShort, setTooShort] = useState(false);
+  // Raised on every refused submit, so the summary takes focus each time.
+  const [summaryKey, setSummaryKey] = useState(0);
+  const ui = FORM_COPY[locale];
   const [failure, setFailure] = useState<"rate" | "generic" | null>(null);
   const [answer, setAnswer] = useState<VisaAnswer | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -53,7 +59,10 @@ export function VisaForm({ locale }: { locale: Locale }) {
     ) as Record<string, string>;
     const question = (data.question ?? "").trim();
     setTooShort(question.length < 3);
-    if (question.length < 3) return;
+    if (question.length < 3) {
+      setSummaryKey((n) => n + 1);
+      return;
+    }
     setPending(true);
     setFailure(null);
     try {
@@ -85,10 +94,22 @@ export function VisaForm({ locale }: { locale: Locale }) {
         noValidate
         className="border-line bg-surface rounded-card mt-8 grid gap-5 border p-5"
       >
+        <ErrorSummary
+          title={ui.summaryTitle}
+          errors={
+            tooShort
+              ? [{ id: "visa-question", message: copy.form.tooShort }]
+              : []
+          }
+          focusKey={summaryKey}
+        />
+        <FormNote locale={locale} />
         <Textarea
+          id="visa-question"
           label={copy.form.question}
           hint={copy.form.questionHint}
           name="question"
+          required
           dir="auto"
           rows={4}
           maxLength={1000}

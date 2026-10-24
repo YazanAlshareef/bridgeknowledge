@@ -9,6 +9,7 @@ import {
   ConsentNotice,
 } from "@/components/links/consent-ui";
 import { Button } from "@/components/ui/button";
+import { FormNote } from "@/components/ui/form-note";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type { Locale } from "@/lib/locale";
@@ -141,54 +142,62 @@ export function FamilyLinks({
       </p>
 
       {viewerRole === "parent" && (
-        <form
-          className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_auto] sm:items-end"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const sentTo = email.trim();
-            void call(
-              "/api/v1/guardianships",
-              { studentEmail: sentTo, relationship },
-              () => {
-                setNotice(sentTo);
-                setEmail("");
-              },
-            );
-          }}
-        >
-          <Input
-            id="family-email"
-            type="email"
-            label={copy.emailLabel}
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            dir="ltr"
-            className="rtl:text-end"
-          />
-          <Select
-            id="family-relationship"
-            label={copy.relationshipLabel}
-            value={relationship}
-            onChange={(event) =>
-              setRelationship(event.target.value as GuardianRelationship)
-            }
+        <>
+          <FormNote locale={locale} className="mt-5" />
+          <form
+            className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_auto] sm:items-end"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const sentTo = email.trim();
+              void call(
+                "/api/v1/guardianships",
+                { studentEmail: sentTo, relationship },
+                () => {
+                  setNotice(sentTo);
+                  setEmail("");
+                },
+              );
+            }}
           >
-            {(Object.keys(copy.relationships) as GuardianRelationship[]).map(
-              (value) => (
-                <option key={value} value={value}>
-                  {copy.relationships[value]}
-                </option>
-              ),
-            )}
-          </Select>
-          <Button type="submit" disabled={pending}>
-            {pending ? copy.sending : copy.send}
-          </Button>
-        </form>
+            <Input
+              id="family-email"
+              type="email"
+              label={copy.emailLabel}
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              // Someone else's address, not the visitor's own: nothing to fill in.
+              autoComplete="off"
+              inputMode="email"
+              enterKeyHint="next"
+              autoCapitalize="none"
+              spellCheck={false}
+              dir="ltr"
+              className="rtl:text-end"
+            />
+            <Select
+              id="family-relationship"
+              label={copy.relationshipLabel}
+              required
+              autoComplete="off"
+              value={relationship}
+              onChange={(event) =>
+                setRelationship(event.target.value as GuardianRelationship)
+              }
+            >
+              {(Object.keys(copy.relationships) as GuardianRelationship[]).map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {copy.relationships[value]}
+                  </option>
+                ),
+              )}
+            </Select>
+            <Button type="submit" disabled={pending}>
+              {pending ? copy.sending : copy.send}
+            </Button>
+          </form>
+        </>
       )}
 
       {notice && (
