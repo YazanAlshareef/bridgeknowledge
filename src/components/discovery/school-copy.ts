@@ -172,7 +172,7 @@ const EN: SchoolCopy = {
         : min === max
           ? `${min} ${min === 1 ? "week" : "weeks"}`
           : `${min} to ${max} weeks`,
-    accommodation: "Accommodation (optional)",
+    accommodation: "Accommodation",
     noAccommodation: "No accommodation for now",
     accommodationHint: "Paid to the school; not included in a course quote.",
     start: "Start application",
@@ -284,7 +284,7 @@ const AR: SchoolCopy = {
         : min === max
           ? arabicCount(min, ARABIC_NOUNS.week)
           : `من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week, { oblique: true })}`,
-    accommodation: "السكن (اختياري)",
+    accommodation: "السكن",
     noAccommodation: "بدون سكن الآن",
     accommodationHint: "يُدفع للمعهد، ولا يدخل في السعر المعروض للدورة.",
     start: "قدّم طلبك",

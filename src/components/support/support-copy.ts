@@ -17,7 +17,7 @@ const en = {
   form: {
     question: "Your question",
     questionHint: "No passwords or card numbers, please.",
-    application: "About one of your applications? (optional)",
+    application: "About one of your applications?",
     none: "Not about an application",
     submit: "Ask",
     submitting: "Looking…",
@@ -89,7 +89,7 @@ const ar: SupportCopy = {
   form: {
     question: "سؤالك",
     questionHint: "بدون كلمات مرور أو أرقام بطاقات من فضلك.",
-    application: "عن أحد طلباتك؟ (اختياري)",
+    application: "عن أحد طلباتك؟",
     none: "مو عن طلب",
     submit: "اسأل",
     submitting: "جارٍ البحث…",

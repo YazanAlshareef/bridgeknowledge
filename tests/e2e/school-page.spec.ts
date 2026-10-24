@@ -796,9 +796,13 @@ test.describe("the quote", () => {
       await expect(totalOf(card), bad).not.toContainText("£");
     }
     await startButton(page).click();
-    await expect(card.getByRole("alert")).toContainText(
-      "Enter a valid number of weeks to continue.",
-    );
+    // The refusal is the error summary (D-0058): it takes focus and its link
+    // goes to the weeks field.
+    const summary = card.getByRole("alert");
+    await expect(summary).toContainText("Enter whole weeks, from 2 to 24.");
+    await expect(summary).toBeFocused();
+    await summary.getByRole("link").click();
+    await expect(weeksField(card)).toBeFocused();
     expect(posted).toBe(false);
 
     // Fixing it clears the error and lets it through.
