@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import robots from "@/app/robots";
+import robots, { dynamic as robotsDynamic } from "@/app/robots";
 import { indexingAllowed } from "@/lib/env";
 
 import nextConfig from "../../next.config";
@@ -113,5 +113,88 @@ describe("the X-Robots-Tag header", () => {
         ]),
       );
     }
+  });
+});
+
+describe("the two layers always agree", () => {
+  it("opens or closes robots.txt and the header together, for every spelling of the switch", async () => {
+    for (const value of [
+      "",
+      " ",
+      "off",
+      "ON",
+      "On",
+      "true",
+      "1",
+      "yes",
+      "on ",
+      "on",
+    ]) {
+      vi.stubEnv("SITE_INDEXING", value);
+      const rules = robots().rules;
+      const first = Array.isArray(rules) ? rules[0] : rules;
+      const robotsOpen = first.disallow !== "/";
+      const headerOpen = (await headerValue()) === undefined;
+      expect(robotsOpen, `robots.txt for ${JSON.stringify(value)}`).toBe(
+        indexingAllowed(value),
+      );
+      expect(headerOpen, `header for ${JSON.stringify(value)}`).toBe(
+        indexingAllowed(value),
+      );
+    }
+  });
+
+  it("reads the switch on every request for robots.txt, so it cannot be frozen at build", () => {
+    expect(robotsDynamic).toBe("force-dynamic");
+  });
+});
+
+describe("robots.txt once the switch is on: the exact list that opens at launch", () => {
+  // Robots rules match by prefix; "$" ends the match.
+  const blocks = (rule: string, path: string) =>
+    rule.endsWith("$") ? path === rule.slice(0, -1) : path.startsWith(rule);
+
+  it("hides the private areas and the staff page, and nothing that should be found", () => {
+    vi.stubEnv("SITE_INDEXING", "on");
+    const rules = robots().rules;
+    const first = Array.isArray(rules) ? rules[0] : rules;
+    expect(first.disallow).toEqual([
+      "/api/",
+      "/account/",
+      "/admin/",
+      "/applications/",
+      "/compare",
+      "/dashboard",
+      "/dev/",
+      "/login",
+      "/register",
+      "/school$",
+    ]);
+    const disallow = first.disallow as string[];
+    for (const path of [
+      "/school",
+      "/dashboard",
+      "/admin/login",
+      "/api/v1/health",
+    ]) {
+      expect(
+        disallow.some((rule) => blocks(rule, path)),
+        `${path} should be hidden`,
+      ).toBe(true);
+    }
+    // "/school$" ends at the staff page: the whole catalogue stays findable.
+    for (const path of [
+      "/",
+      "/schools",
+      "/schools/example",
+      "/how-it-works",
+      "/support",
+    ]) {
+      expect(
+        disallow.some((rule) => blocks(rule, path)),
+        `${path} should be findable`,
+      ).toBe(false);
+    }
+    expect(robots().sitemap).toMatch(/\/sitemap\.xml$/);
   });
 });

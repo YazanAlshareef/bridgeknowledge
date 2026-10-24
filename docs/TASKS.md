@@ -93,7 +93,8 @@ Only a person can do these, and several block launch.
       is private: `robots.txt` disallows everything and every response carries
       `X-Robots-Tag: noindex, nofollow`. At launch, once the owner and a
       lawyer have cleared the launch gate, set `SITE_INDEXING` to exactly `on`
-      in Vercel (Production) and redeploy: it is read when the site is built.
+      in Vercel (Production) and redeploy: the header is fixed when the site is built and
+      robots.txt reads the switch on each request, so a redeploy keeps the two together.
       `noindex` keeps search engines out; it does not stop a person who has the
       address. A separate access gate is still to be built (see the plan).
 
