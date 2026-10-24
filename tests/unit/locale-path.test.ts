@@ -4,6 +4,7 @@ import {
   carriesLanguage,
   languageAlternates,
   localeFromPath,
+  localizedAddress,
   localizedHref,
   localizedPath,
   stripLocale,
@@ -208,6 +209,53 @@ describe("languageAlternates", () => {
   it("drops the query string: a filtered search is one page", () => {
     expect(languageAlternates("/schools?country=SA", origin).ar).toBe(
       "https://bridge.example/ar/schools",
+    );
+  });
+});
+
+describe("localizedAddress (the other language's address for the page being read)", () => {
+  it("moves the path and keeps the query and fragment", () => {
+    expect(localizedAddress("/schools?country=gb#x", "ar")).toBe(
+      "/ar/schools?country=gb#x",
+    );
+    expect(localizedAddress("/ar/schools?country=gb", "en")).toBe(
+      "/schools?country=gb",
+    );
+  });
+
+  it("carries the return target of a sign-in page into the same language", () => {
+    expect(localizedAddress("/login?next=%2Far%2Fcompare", "en")).toBe(
+      "/login?next=%2Fcompare",
+    );
+    expect(localizedAddress("/ar/login?next=/compare", "ar")).toBe(
+      "/ar/login?next=%2Far%2Fcompare",
+    );
+    expect(
+      localizedAddress("/register?next=%2Fschools%2Foak%3Fweeks%3D8", "ar"),
+    ).toBe("/ar/register?next=%2Far%2Fschools%2Foak%3Fweeks%3D8");
+    // Other parameters are left exactly alone.
+    expect(localizedAddress("/login?a=%2Fschools&next=%2Fcompare", "ar")).toBe(
+      "/ar/login?a=%2Fschools&next=%2Far%2Fcompare",
+    );
+  });
+
+  it("leaves a return target that is private, foreign or malformed as it is", () => {
+    for (const next of [
+      "%2Fdashboard",
+      "%2F%2Fevil.example",
+      "https%3A%2F%2Fevil.example",
+      "%2Fapi%2Fv1%2Fx",
+      "",
+    ]) {
+      expect(localizedAddress(`/login?next=${next}`, "ar")).toBe(
+        `/ar/login?next=${next}`,
+      );
+    }
+  });
+
+  it("changes nothing on a private page", () => {
+    expect(localizedAddress("/dashboard?next=%2Fcompare", "ar")).toBe(
+      "/dashboard?next=%2Fcompare",
     );
   });
 });

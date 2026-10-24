@@ -4,6 +4,7 @@ import { isDevelopment, isProductionBuild, siteAccessGate } from "@/lib/env";
 import {
   carriesLanguage,
   isNonPage,
+  isPrivateArea,
   localeFromPath,
   localizedHref,
   stripLocale,
@@ -106,7 +107,8 @@ interface Routed {
 /**
  * The language step (D-0057). Runs on every non-API request, after the gate.
  *
- * - `/ar/...` of a non-page (API, build files, a file, a metadata route) is a
+ * - `/ar/...` of a non-page (API, build files, a file, a metadata route) or of
+ *   a private area (dashboard, account, applications, admin, school, dev) is a
  *   404: those have one address, and a rewrite of `/ar/api/...` to `/api/...`
  *   would arrive past the API Origin check above.
  * - `/ar/...` otherwise is rewritten to the route and marked Arabic. One prefix
@@ -122,7 +124,10 @@ function routeLanguage(request: NextRequest): { response: Response } | Routed {
 
   if (localeFromPath(pathname)) {
     const bare = stripLocale(pathname);
-    if (isNonPage(bare)) return { response: NOT_FOUND() };
+    // A private area has one address (D-0057): its `/ar` spelling is no page.
+    if (isNonPage(bare) || isPrivateArea(bare)) {
+      return { response: NOT_FOUND() };
+    }
     const rewriteTo = request.nextUrl.clone();
     rewriteTo.pathname = bare;
     return {
@@ -157,21 +162,23 @@ function routeLanguage(request: NextRequest): { response: Response } | Routed {
 
 /**
  * A real page visit, the only kind that may change the remembered language: a
- * GET/HEAD for a document. Not a prefetch and not an app-router fetch of a
- * page's data. Next removes its own `RSC` and `Next-Router-Prefetch` headers
- * before the proxy runs (measured on 16.3.8: only `Purpose` survives), so those
- * are told apart by what is left: the `_rsc` query parameter every such fetch
- * carries, and the browser's `Sec-Fetch-Mode`, which is `navigate` only for a
- * document. A client with neither (curl, a crawler) is a visit.
+ * GET/HEAD that the browser itself says is a document load,
+ * `Sec-Fetch-Mode: navigate`. Anything else is not: a prefetch and an
+ * app-router data fetch send `cors`, `Purpose: prefetch` or nothing. A missing
+ * `Sec-Fetch-Mode` (curl, a crawler, a browser too old to send Fetch Metadata)
+ * is NOT a visit: such a client's prefetch cannot be told from its visit, and
+ * the cost of not remembering is a cookie it never set.
+ *
+ * Next 16.3.8 removes `RSC`, `Next-Router-Prefetch` and `_rsc` before the proxy
+ * runs (measured on a real server: only `Purpose` survives, the `_rsc`
+ * parameter is gone from `nextUrl`), so none of them can be relied on here.
  */
 function isNavigation(request: NextRequest): boolean {
-  const mode = request.headers.get("sec-fetch-mode");
   return (
     (request.method === "GET" || request.method === "HEAD") &&
-    !request.nextUrl.searchParams.has("_rsc") &&
+    request.headers.get("sec-fetch-mode") === "navigate" &&
     request.headers.get("purpose") !== "prefetch" &&
-    !request.headers.has("next-router-prefetch") &&
-    (mode === null || mode === "navigate")
+    !request.headers.has("next-router-prefetch")
   );
 }
 

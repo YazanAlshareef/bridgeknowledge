@@ -55,9 +55,13 @@ export function isNonPage(pathname: string): boolean {
  * school staff page `/school` (exactly: `/schools` is the catalogue).
  */
 export function carriesLanguage(pathname: string): boolean {
-  if (isNonPage(pathname)) return false;
-  if (pathname === "/school" || pathname === "/school/") return false;
-  return !PRIVATE_AREAS.some((root) => underSegment(pathname, root));
+  return !isNonPage(pathname) && !isPrivateArea(pathname);
+}
+
+/** The signed-in and staff areas: one address each, whatever the language. */
+export function isPrivateArea(pathname: string): boolean {
+  if (pathname === "/school" || pathname === "/school/") return true;
+  return PRIVATE_AREAS.some((root) => underSegment(pathname, root));
 }
 
 function splitHref(href: string): { path: string; rest: string } {
@@ -87,6 +91,36 @@ export function localizedHref(href: string, locale: Locale): string {
 
 /** This page's address in the other language (or the same one): for the switch. */
 export const localizedPath = localizedHref;
+
+/**
+ * The address of the page being read, in `locale`, for a language switch: the
+ * path moves, the query and fragment stay, and so does the page's return
+ * target. A sign-in page carries `?next=/ar/compare`; switched to English it
+ * must carry `?next=/compare`, or the visitor signs in and lands back in the
+ * language they just left.
+ */
+export function localizedAddress(href: string, locale: Locale): string {
+  const moved = localizedHref(href, locale);
+  const at = moved.indexOf("?");
+  if (at === -1 || !carriesLanguage(stripLocale(moved.slice(0, at)))) {
+    return moved;
+  }
+  const hash = moved.indexOf("#", at);
+  const query = moved.slice(at + 1, hash === -1 ? undefined : hash);
+  const next = query.replace(/(^|&)next=([^&]*)/, (whole, lead, raw) => {
+    let target: string;
+    try {
+      target = decodeURIComponent(raw);
+    } catch {
+      return whole;
+    }
+    const there = localizedHref(target, locale);
+    return there === target
+      ? whole
+      : `${lead}next=${encodeURIComponent(there)}`;
+  });
+  return `${moved.slice(0, at + 1)}${next}${hash === -1 ? "" : moved.slice(hash)}`;
+}
 
 /**
  * `alternates.languages` for a page: absolute, the same set from either

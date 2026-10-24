@@ -1,6 +1,6 @@
 import { currentActor } from "@/lib/current-actor";
 import { setLocaleCookie } from "@/lib/locale-server";
-import { localizedHref } from "@/lib/locale-path";
+import { localizedAddress } from "@/lib/locale-path";
 import { safeReturnPath } from "@/lib/safe-return-path";
 import { forbidden } from "@/server/errors";
 import {
@@ -61,7 +61,7 @@ export const POST = withErrorHandling(async (request: Request) => {
       status: 303,
       // The same page in the language just chosen (D-0057); a private page,
       // which has one address, comes back unchanged.
-      headers: { location: localizedHref(returnTo, locale) },
+      headers: { location: localizedAddress(returnTo, locale) },
     });
   }
   return jsonOk({ locale });

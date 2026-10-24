@@ -16,6 +16,7 @@ import { Icon } from "@/components/ui/icon";
 import { TextLink } from "@/components/ui/text-link";
 import { currentActor } from "@/lib/current-actor";
 import { schoolTextLang } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 import { currentLocale } from "@/lib/locale-server";
 import { requireUser } from "@/server/auth/context";
 import { AgentLinksService } from "@/server/services/agent-links.service";
@@ -121,7 +122,7 @@ export default async function DashboardPage() {
                   {copy.applications}
                 </Heading>
                 <TextLink
-                  href="/schools"
+                  href={localizedHref("/schools", locale)}
                   className="inline-flex min-h-9 items-center gap-1 text-sm font-medium pointer-coarse:min-h-11"
                 >
                   {copy.findSchool}

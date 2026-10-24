@@ -431,6 +431,14 @@ describe("the language toggle (D-0057)", () => {
     expect(header({ locale: "ar" })).toContain(">English<");
   });
 
+  it("draws its boundary with the control border token, not the decorative line", () => {
+    const html = header();
+    const toggle = html.slice(html.indexOf('class="lg:hidden"'));
+    const button = toggle.slice(0, toggle.indexOf("</button>"));
+    expect(button).toContain("border-control-border");
+    expect(button).not.toContain("border-line-strong");
+  });
+
   it("keeps a 44px target", () => {
     expect(header()).toMatch(/min-h-11 min-w-11[^"]*"[^>]*>(العربية)</);
   });

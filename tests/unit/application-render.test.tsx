@@ -385,6 +385,26 @@ describe("NextStepCard", () => {
     );
   });
 
+  it("sends an Arabic reader to the Arabic catalogue, and leaves the private links alone", () => {
+    const find = renderToStaticMarkup(
+      <NextStepCard
+        step={{ kind: "find_school", forLinked: false }}
+        role="student"
+        locale="ar"
+      />,
+    );
+    expect(find).toContain('href="/ar/schools"');
+    expect(find).not.toContain('href="/schools"');
+    const offer = renderToStaticMarkup(
+      <NextStepCard
+        step={{ kind: "accept_offer", application }}
+        role="student"
+        locale="ar"
+      />,
+    );
+    expect(offer).toContain('href="/applications/app-1"');
+  });
+
   it("names the person for a parent or an agent, not for a student", () => {
     const parent = renderToStaticMarkup(
       <NextStepCard

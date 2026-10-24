@@ -110,9 +110,11 @@ export function SiteHeaderView({
       <Container className="text-ink flex h-16 items-center gap-1 sm:gap-2 lg:gap-4">
         <Link
           href={to("/")}
-          className="text-ink inline-flex min-h-11 shrink-0 items-center text-base font-semibold tracking-tight sm:text-lg rtl:tracking-normal"
+          className="text-ink inline-flex min-h-11 min-w-0 items-center text-base font-semibold tracking-tight sm:text-lg lg:shrink-0 rtl:tracking-normal"
         >
-          {copy.brand}
+          {/* The brand gives way first: with larger text on a narrow phone the
+              menu button and the language switch must stay on the screen. */}
+          <span className="truncate">{copy.brand}</span>
         </Link>
 
         {/* Desktop */}
@@ -204,12 +206,15 @@ export function SiteHeaderView({
           </Link>
         </nav>
 
-        <div className="ms-auto flex items-center gap-1 lg:gap-2">
+        <div className="ms-auto flex shrink-0 items-center gap-1 lg:gap-2">
           {saved !== null && (
             <Link
               href={to("/compare")}
               aria-label={copy.savedAria(saved)}
-              className="text-ink hover:bg-surface-sunken rounded-control inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2.5 text-sm font-medium"
+              // Below 360px there is no room for it beside the language switch
+              // and the menu button; the saved schools are a row in the menu.
+              // The badge hangs 14px off the heart, so it gets that margin.
+              className={`text-ink hover:bg-surface-sunken rounded-control inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2.5 text-sm font-medium max-[359px]:hidden ${saved > 0 ? "max-lg:me-3" : ""}`}
             >
               <span className="relative inline-flex">
                 <Icon name="heart" />

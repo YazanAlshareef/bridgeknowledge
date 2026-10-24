@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { Eyebrow, Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import type { Locale } from "@/lib/locale";
+import { localizedHref } from "@/lib/locale-path";
 
 import { DASHBOARD_COPY } from "./dashboard-copy";
 import type { NextStep, NextStepRole } from "./next-step";
@@ -49,7 +50,10 @@ export function NextStepCard({
       <p className="text-ink-muted mt-3 max-w-prose text-base">
         {text.description}
       </p>
-      <Link href={text.href} className={buttonClassName("primary", "mt-6")}>
+      <Link
+        href={localizedHref(text.href, locale)}
+        className={buttonClassName("primary", "mt-6")}
+      >
         {text.cta}
         <Icon name="arrow-right" size={18} />
       </Link>

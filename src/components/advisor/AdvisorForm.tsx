@@ -166,6 +166,7 @@ export function AdvisorForm({
           label={f.budget}
           hint={f.budgetHint}
           name="budget"
+          dir="auto"
           inputMode="numeric"
           autoComplete="off"
           error={errors.budget}
@@ -182,6 +183,7 @@ export function AdvisorForm({
           label={f.weeks}
           hint={f.weeksHint}
           name="weeks"
+          dir="auto"
           type="number"
           min={1}
           max={104}
@@ -191,6 +193,7 @@ export function AdvisorForm({
           label={f.age}
           hint={f.ageHint}
           name="age"
+          dir="auto"
           type="number"
           min={4}
           max={100}
@@ -200,6 +203,7 @@ export function AdvisorForm({
           label={f.start}
           hint={f.startHint}
           name="start"
+          dir="auto"
           type="month"
           wrapperClassName="sm:col-span-2"
         />

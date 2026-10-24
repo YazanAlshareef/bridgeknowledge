@@ -11,6 +11,7 @@ import { SchoolCard } from "@/components/discovery/SchoolCard";
 import { Textarea } from "@/components/ui/textarea";
 import { ToastProvider } from "@/components/ui/toast";
 import { PriceTag } from "@/components/ui/price-tag";
+import { EMPTY_FILTERS } from "@/components/discovery/search-filters";
 import { schoolTextLang } from "@/lib/locale";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
@@ -144,5 +145,44 @@ describe("free text takes its direction from what is typed", () => {
     expect(read("src/components/auth/SchoolPicker.tsx")).toContain(
       'dir="auto"',
     );
+  });
+});
+
+describe("every free-text field follows what is typed (review of D-0057)", () => {
+  const field = (html: string, name: string) =>
+    html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
+
+  it("the school name box on /schools", async () => {
+    const { FilterForm } = await import("@/components/discovery/FilterForm");
+    const html = render(
+      <FilterForm
+        formId="f"
+        values={EMPTY_FILTERS}
+        priceBoxes={{ min: "", max: "" }}
+        serverErrors={{}}
+        countries={[]}
+        currencies={["GBP"]}
+        courseTypes={[]}
+        locale="ar"
+        onApply={() => {}}
+      />,
+    );
+    expect(field(html, "name")).toContain('dir="auto"');
+  });
+
+  it("the advisor's text-entry fields", async () => {
+    const { AdvisorForm } = await import("@/components/advisor/AdvisorForm");
+    const html = render(
+      <AdvisorForm
+        countries={[]}
+        currencies={["GBP"]}
+        courseTypes={[]}
+        locale="ar"
+        signedIn={false}
+      />,
+    );
+    for (const name of ["budget", "weeks", "age", "start"]) {
+      expect(field(html, name), name).toContain('dir="auto"');
+    }
   });
 });

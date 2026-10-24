@@ -760,3 +760,235 @@ test.describe("the toggle in the header bar", () => {
     await context.close();
   });
 });
+
+test.describe("the phone bar with enlarged text (D-0057 review)", () => {
+  const SCALES = [1.1, 1.2, 1.3];
+  const VIEWPORTS = [320, 360, 375];
+
+  async function signedInPage(browser: Browser) {
+    const context = await browser.newContext({
+      viewport: { width: 320, height: 640 },
+    });
+    const page = await context.newPage();
+    await page.goto("/register");
+    await page.getByLabel("First name").fill("Zoom");
+    await page.getByLabel("Last name").fill("Student");
+    await page.getByLabel("Email").fill(`e2e-zoom-${stamp()}@example.test`);
+    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.waitForURL(/\/dashboard/);
+    return { context, page };
+  }
+
+  for (const signedIn of [false, true]) {
+    test(`the menu button and the toggle stay inside the viewport, ${signedIn ? "signed in" : "signed out"}`, async ({
+      browser,
+    }) => {
+      test.setTimeout(120_000);
+      const fresh = signedIn
+        ? await signedInPage(browser)
+        : await visitor(browser, { width: 320, height: 640 });
+      const { context, page } = fresh;
+      for (const locale of ["en", "ar"] as const) {
+        for (const width of VIEWPORTS) {
+          for (const scale of SCALES) {
+            await page.setViewportSize({ width, height: 700 });
+            await page.goto(inLanguage("/schools", locale));
+            await page.evaluate((factor) => {
+              document.documentElement.style.fontSize = `${factor * 100}%`;
+            }, scale);
+            const label = `${locale} ${width}px x${scale}`;
+            const bar = page.locator("header");
+            const menu = bar.locator("summary").last();
+            const toggle = bar.getByRole("button", {
+              name: SITE_COPY[locale].switchLanguage,
+            });
+            const m = (await menu.boundingBox())!;
+            const t = (await toggle.boundingBox())!;
+            const viewport = await page.evaluate(
+              () => document.documentElement.clientWidth,
+            );
+            expect(m.x, `${label}: menu left`).toBeGreaterThanOrEqual(0);
+            expect(m.x + m.width, `${label}: menu right`).toBeLessThanOrEqual(
+              viewport + 0.5,
+            );
+            expect(t.x, `${label}: toggle left`).toBeGreaterThanOrEqual(0);
+            expect(t.height, `${label}: toggle height`).toBeGreaterThanOrEqual(
+              44,
+            );
+            expect(
+              t.x < m.x ? t.x + t.width : m.x + m.width,
+              `${label}: toggle and menu overlap`,
+            ).toBeLessThanOrEqual(t.x < m.x ? m.x + 0.5 : t.x + 0.5);
+            const overflow = await page.evaluate(
+              () =>
+                document.documentElement.scrollWidth -
+                document.documentElement.clientWidth,
+            );
+            expect(overflow, `${label}: sideways scroll`).toBeLessThanOrEqual(
+              0,
+            );
+          }
+        }
+      }
+      await context.close();
+    });
+  }
+});
+
+test.describe("review fixes: what writes the cookie, private areas, sign-in return targets", () => {
+  test("on the real server only a browser's document visit to /ar writes the cookie", async ({
+    request,
+  }) => {
+    const cookieFor = async (path: string, headers: Record<string, string>) =>
+      (await request.get(path, { headers, maxRedirects: 0 })).headers()[
+        "set-cookie"
+      ];
+    // The `_rsc` parameter is gone before the proxy sees it, so it proves
+    // nothing; what a client says about itself is what counts.
+    expect(await cookieFor("/ar/schools?_rsc=abc", {})).toBeUndefined();
+    expect(await cookieFor("/ar/schools", {})).toBeUndefined();
+    for (const mode of ["cors", "no-cors", "same-origin"]) {
+      expect(
+        await cookieFor("/ar/schools?_rsc=abc", { "sec-fetch-mode": mode }),
+        mode,
+      ).toBeUndefined();
+    }
+    expect(
+      await cookieFor("/ar/schools", {
+        "sec-fetch-mode": "navigate",
+        purpose: "prefetch",
+      }),
+    ).toBeUndefined();
+    expect(
+      await cookieFor("/ar/schools", { "sec-fetch-mode": "navigate" }),
+    ).toMatch(/bk_locale=ar/);
+  });
+
+  test("the private areas have no /ar address: a 404, and no cookie", async ({
+    request,
+  }) => {
+    for (const path of [
+      "/ar/dashboard",
+      "/ar/account/privacy",
+      "/ar/applications/00000000-0000-0000-0000-000000000000",
+      "/ar/admin/login",
+      "/ar/admin/claims",
+      "/ar/school",
+      "/ar/dev/design-system",
+    ]) {
+      const response = await request.get(path, {
+        headers: { "sec-fetch-mode": "navigate" },
+        maxRedirects: 0,
+      });
+      expect(response.status(), path).toBe(404);
+      expect(response.headers()["set-cookie"], path).toBeUndefined();
+    }
+    // Unprefixed, they are what they were.
+    expect(
+      (await request.get("/admin/login", { maxRedirects: 0 })).status(),
+    ).toBe(200);
+    expect(
+      (await request.get("/dev/design-system", { maxRedirects: 0 })).status(),
+    ).toBe(200);
+  });
+
+  const nextOf = (url: string) => new URL(url).searchParams.get("next");
+
+  test("switching language on a sign-in page carries its return target (JS)", async ({
+    browser,
+  }) => {
+    const { context, page } = await visitor(browser);
+    await page.goto("/ar/login?next=%2Far%2Fcompare");
+    await page
+      .locator("header")
+      .getByRole("button", { name: SITE_COPY.ar.switchLanguage })
+      .click();
+    await page.waitForURL((url) => url.pathname === "/login");
+    expect(nextOf(page.url())).toBe("/compare");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page
+      .locator("header")
+      .getByRole("button", { name: SITE_COPY.en.switchLanguage })
+      .click();
+    await page.waitForURL((url) => url.pathname === "/ar/login");
+    expect(nextOf(page.url())).toBe("/ar/compare");
+    await context.close();
+  });
+
+  test("and without JavaScript, which also keeps the query string", async ({
+    browser,
+  }) => {
+    const { context, page } = await visitor(
+      browser,
+      { width: 1440, height: 900 },
+      { javaScriptEnabled: false },
+    );
+    await page.goto("/login?next=%2Fschools%2Fthames-language-institute");
+    await page
+      .locator("header")
+      .getByRole("button", { name: SITE_COPY.en.switchLanguage })
+      .click();
+    await page.waitForURL((url) => url.pathname === "/ar/login");
+    expect(nextOf(page.url())).toBe("/ar/schools/thames-language-institute");
+
+    await page.goto("/schools?country=gb");
+    await page
+      .locator("header")
+      .getByRole("button", { name: SITE_COPY.ar.switchLanguage })
+      .click();
+    await page.waitForURL((url) => url.pathname === "/schools");
+    expect(new URL(page.url()).search).toBe("?country=gb");
+    await page
+      .locator("header")
+      .getByRole("button", { name: SITE_COPY.en.switchLanguage })
+      .click();
+    await page.waitForURL((url) => url.pathname === "/ar/schools");
+    expect(new URL(page.url()).search).toBe("?country=gb");
+    await context.close();
+  });
+
+  test("the pages that were generic have a description of their own, in their language", async ({
+    request,
+  }) => {
+    for (const locale of ["en", "ar"] as const) {
+      const site = SITE_COPY[locale].siteDescription;
+      const seen = new Set<string>();
+      for (const path of [
+        "/support",
+        "/visa",
+        "/advisor",
+        "/login",
+        "/register",
+      ]) {
+        const { body } = await html(request, inLanguage(path, locale));
+        const description = attr(
+          body,
+          /<meta name="description" content="([^"]*)"/,
+        )!;
+        expect(description, `${locale} ${path}`).not.toBe(site);
+        expect(seen.has(description), `${locale} ${path} is a duplicate`).toBe(
+          false,
+        );
+        seen.add(description);
+        if (locale === "ar") expect(description).toMatch(/[\u0600-\u06FF]/);
+      }
+    }
+  });
+
+  test("an unknown school's 404 says its language in the first bytes", async ({
+    request,
+  }) => {
+    for (const [path, lang, dir] of [
+      ["/schools/no-such-school-anywhere", "en", "ltr"],
+      ["/ar/schools/no-such-school-anywhere", "ar", "rtl"],
+    ] as const) {
+      const { response, body } = await html(request, path);
+      expect(response.status(), path).toBe(404);
+      const root = htmlTag(body);
+      expect(root, path).toContain(`lang="${lang}"`);
+      expect(root, path).toContain(`dir="${dir}"`);
+    }
+  });
+});

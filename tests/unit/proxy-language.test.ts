@@ -72,11 +72,42 @@ describe("an Arabic address is rewritten to the route and marked Arabic", () => 
     expect(forwarded(response, "x-bk-locale")).toBe("ar");
     expect(response.headers.get("content-security-policy")).toBeNull();
   });
+});
 
-  it("serves a private area under /ar as Arabic too (the path wins)", () => {
-    const response = proxy(req("/ar/dashboard"));
-    expect(rewrittenTo(response)).toBe("/dashboard");
-    expect(forwarded(response, "x-bk-locale")).toBe("ar");
+describe("the private areas have one address: under /ar they are a 404", () => {
+  it.each([
+    "/ar/dashboard",
+    "/ar/account/privacy",
+    "/ar/applications/abc",
+    "/ar/admin",
+    "/ar/admin/login",
+    "/ar/admin/agents/executions/1",
+    "/ar/school",
+    "/ar/school/",
+    "/ar/dev/design-system",
+  ])("%s", (path) => {
+    for (const headers of [{}, { "sec-fetch-mode": "navigate" }] as Record<
+      string,
+      string
+    >[]) {
+      const response = proxy(req(path, { headers }));
+      expect(response.status).toBe(404);
+      expect(rewrittenTo(response)).toBeNull();
+      // A 404 writes no language preference.
+      expect(response.headers.get("set-cookie")).toBeNull();
+    }
+  });
+
+  it("leaves the unprefixed private areas as they were: no mark, no redirect", () => {
+    const response = proxy(
+      req("/dashboard", { headers: { cookie: "bk_locale=ar" } }),
+    );
+    expect(response.status).toBe(200);
+    expect(forwarded(response, "x-bk-locale")).toBeNull();
+  });
+
+  it("does not take /ar/schools for the private /school", () => {
+    expect(rewrittenTo(proxy(req("/ar/schools")))).toBe("/schools");
   });
 });
 
@@ -314,11 +345,13 @@ describe("the access gate comes before the language step", () => {
 describe("a visit to an Arabic page is remembered", () => {
   const setCookie = (r: Response) => r.headers.get("set-cookie") ?? "";
 
-  it("sets the cookie to ar when it is missing or says English", () => {
-    for (const headers of [{}, { cookie: "bk_locale=en" }] as Record<
-      string,
-      string
-    >[]) {
+  const NAVIGATE = { "sec-fetch-mode": "navigate" };
+
+  it("sets the cookie to ar on a browser's document visit when it is missing or says English", () => {
+    for (const headers of [
+      { ...NAVIGATE },
+      { ...NAVIGATE, cookie: "bk_locale=en" },
+    ] as Record<string, string>[]) {
       const cookie = setCookie(proxy(req("/ar/schools", { headers })));
       expect(cookie).toMatch(/bk_locale=ar/);
       expect(cookie).toMatch(/HttpOnly/i);
@@ -329,29 +362,36 @@ describe("a visit to an Arabic page is remembered", () => {
 
   it("leaves it alone when it already says Arabic", () => {
     const response = proxy(
-      req("/ar/schools", { headers: { cookie: "bk_locale=ar" } }),
+      req("/ar/schools", {
+        headers: { ...NAVIGATE, cookie: "bk_locale=ar" },
+      }),
     );
     expect(setCookie(response)).toBe("");
   });
 
-  it("does not change the choice on a prefetch, an app-router fetch or a POST", () => {
-    const visit = (path: string, init = {}) =>
-      setCookie(proxy(req(path, init)));
-    // Next strips its own headers before the proxy runs; what is left is the
-    // `_rsc` parameter and the browser's own `Purpose` / `Sec-Fetch-Mode`.
-    expect(visit("/ar/schools?_rsc=abc")).toBe("");
-    expect(
-      visit("/ar/schools", { headers: { "sec-fetch-mode": "cors" } }),
-    ).toBe("");
-    expect(visit("/ar/schools", { headers: { purpose: "prefetch" } })).toBe("");
-    expect(
-      visit("/ar/schools", { headers: { "next-router-prefetch": "1" } }),
-    ).toBe("");
-    expect(visit("/ar/schools", { method: "POST" })).toBe("");
+  it("does not change the choice unless the browser says it is a document visit", () => {
+    const visit = (
+      path: string,
+      headers: Record<string, string> = {},
+      method = "GET",
+    ) => setCookie(proxy(req(path, { headers, method })));
+    // No Fetch Metadata at all (an old browser's prefetch, curl, a crawler):
+    // not a visit. Only `Sec-Fetch-Mode: navigate` is.
+    expect(visit("/ar/schools")).toBe("");
+    // A prefetch or app-router fetch, whatever else it sends.
+    for (const headers of [
+      { "sec-fetch-mode": "cors" },
+      { "sec-fetch-mode": "no-cors" },
+      { "sec-fetch-mode": "same-origin" },
+      { ...NAVIGATE, purpose: "prefetch" },
+      { ...NAVIGATE, "next-router-prefetch": "1" },
+    ]) {
+      expect(visit("/ar/schools", headers), JSON.stringify(headers)).toBe("");
+    }
+    expect(visit("/ar/schools", NAVIGATE, "POST")).toBe("");
     // A browser's document load does.
-    expect(
-      visit("/ar/schools", { headers: { "sec-fetch-mode": "navigate" } }),
-    ).toMatch(/bk_locale=ar/);
+    expect(visit("/ar/schools", NAVIGATE)).toMatch(/bk_locale=ar/);
+    expect(visit("/ar/schools", NAVIGATE, "HEAD")).toMatch(/bk_locale=ar/);
   });
 
   it("never sets it on an English page", () => {

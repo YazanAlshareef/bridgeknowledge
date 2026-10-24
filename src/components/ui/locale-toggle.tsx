@@ -1,10 +1,10 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useRef } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useRef } from "react";
 
 import type { Locale } from "@/lib/locale";
-import { localizedPath } from "@/lib/locale-path";
+import { localizedAddress } from "@/lib/locale-path";
 
 import { expectLocaleChange } from "./locale-announcer";
 import { switchLocale, warmFonts } from "./locale-switch";
@@ -89,7 +89,7 @@ export function LocaleToggle({
             // `/ar/...` in Arabic whatever the cookie says. The move alone
             // changes nothing on the page (the route's tree is the same, so
             // the layout, `<html lang>` included, is not asked for again).
-            router.replace(localizedPath(here, target), { scroll: false });
+            router.replace(localizedAddress(here, target), { scroll: false });
             router.refresh();
           },
           submitForm: () => form.submit(),
@@ -103,7 +103,14 @@ export function LocaleToggle({
       onTouchStart={warm}
     >
       <input type="hidden" name="locale" value={target} />
-      <input type="hidden" name="returnTo" value={pathname} />
+      {/* Where the form post returns to when there is no script: the whole
+          address, so ?country=gb or ?next=... survive. `useSearchParams` waits
+          for the request's query, so the path alone stands in until then. */}
+      <Suspense
+        fallback={<input type="hidden" name="returnTo" value={pathname} />}
+      >
+        <ReturnTo />
+      </Suspense>
       <button
         type="submit"
         lang={target}
@@ -117,12 +124,24 @@ export function LocaleToggle({
           (target === "ar" ? "font-system-arabic " : "") +
           (onBand
             ? "border-band-line text-band-ink hover:bg-band-line"
-            : "border-line-strong text-ink hover:bg-surface-sunken") +
+            : "border-control-border text-ink hover:bg-surface-sunken") +
           " rounded-control inline-flex min-h-11 min-w-11 items-center justify-center border px-2 text-sm font-medium sm:px-3"
         }
       >
         {copy.switchLanguage}
       </button>
     </form>
+  );
+}
+
+function ReturnTo() {
+  const pathname = usePathname() ?? "/";
+  const search = useSearchParams().toString();
+  return (
+    <input
+      type="hidden"
+      name="returnTo"
+      value={search ? `${pathname}?${search}` : pathname}
+    />
   );
 }
