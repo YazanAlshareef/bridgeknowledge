@@ -58,7 +58,8 @@ The no-JS form post answers 303 to the other address. The toggle is in the phone
 **Review round (after the first build; two fresh reviewers).**
 
 - **What remembers Arabic (changed).** A visit sets the cookie only if the browser says
-  `Sec-Fetch-Mode: navigate`; a MISSING header is not a visit (a browser too old to send Fetch
+  `Sec-Fetch-Mode: navigate` and `Sec-Fetch-Dest: document` (not an iframe) and it is not a
+  `Purpose`/`Sec-Purpose` prefetch (authz re-check, minor findings); a MISSING header is not a visit (a browser too old to send Fetch
   Metadata would otherwise have its prefetches written into the cookie). The `_rsc` test in the
   first build was dead: the real server removes `_rsc` from `nextUrl` before the proxy; a unit test
   with a hand-built request had hidden it. A real-server test now pins it. curl, crawlers and

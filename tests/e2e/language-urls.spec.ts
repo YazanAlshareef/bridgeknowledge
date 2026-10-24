@@ -872,11 +872,15 @@ test.describe("review fixes: what writes the cookie, private areas, sign-in retu
     expect(
       await cookieFor("/ar/schools", {
         "sec-fetch-mode": "navigate",
-        purpose: "prefetch",
+        "sec-fetch-dest": "document",
+        "sec-purpose": "prefetch",
       }),
     ).toBeUndefined();
     expect(
-      await cookieFor("/ar/schools", { "sec-fetch-mode": "navigate" }),
+      await cookieFor("/ar/schools", {
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-dest": "document",
+      }),
     ).toMatch(/bk_locale=ar/);
   });
 

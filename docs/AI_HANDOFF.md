@@ -46,7 +46,7 @@ sitemap in both languages; the toggle in the phone bar; no wrong-language flash.
   gained an Arabic case; `locale-switch.test.ts` renames `refresh` to `navigate`.
 
 **Review round (security and real-browser reviewers, no critical or high).** Fixed: a visit
-writes the cookie only on `Sec-Fetch-Mode: navigate` (the `_rsc` test was dead on a real server);
+writes the cookie only on `Sec-Fetch-Mode: navigate` + `Sec-Fetch-Dest: document`, and not `Purpose`/`Sec-Purpose` prefetch (the `_rsc` test was dead on a real server);
 `/ar` + a private area is a 404; the switch carries `?next=` and the no-JS post keeps the query; the
 phone bar keeps its menu button at 130% text (brand shrinks, heart hidden under 360px); `dir="auto"`
 on the /schools name box and the advisor's entry fields; dashboard links to the catalogue are

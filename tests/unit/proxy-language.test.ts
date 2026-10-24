@@ -345,7 +345,10 @@ describe("the access gate comes before the language step", () => {
 describe("a visit to an Arabic page is remembered", () => {
   const setCookie = (r: Response) => r.headers.get("set-cookie") ?? "";
 
-  const NAVIGATE = { "sec-fetch-mode": "navigate" };
+  const NAVIGATE = {
+    "sec-fetch-mode": "navigate",
+    "sec-fetch-dest": "document",
+  };
 
   it("sets the cookie to ar on a browser's document visit when it is missing or says English", () => {
     for (const headers of [
@@ -384,6 +387,10 @@ describe("a visit to an Arabic page is remembered", () => {
       { "sec-fetch-mode": "no-cors" },
       { "sec-fetch-mode": "same-origin" },
       { ...NAVIGATE, purpose: "prefetch" },
+      { ...NAVIGATE, "sec-purpose": "prefetch" },
+      { ...NAVIGATE, "sec-purpose": "prefetch;prerender" },
+      { ...NAVIGATE, "sec-fetch-dest": "iframe" },
+      { "sec-fetch-mode": "navigate" },
       { ...NAVIGATE, "next-router-prefetch": "1" },
     ]) {
       expect(visit("/ar/schools", headers), JSON.stringify(headers)).toBe("");

@@ -177,7 +177,11 @@ function isNavigation(request: NextRequest): boolean {
   return (
     (request.method === "GET" || request.method === "HEAD") &&
     request.headers.get("sec-fetch-mode") === "navigate" &&
+    // A top-level document, not an iframe: a cross-site frame's cookie is not ours to set.
+    request.headers.get("sec-fetch-dest") === "document" &&
     request.headers.get("purpose") !== "prefetch" &&
+    // Speculation-rules prefetch and prerender send `Sec-Purpose`, not `Purpose`.
+    !request.headers.get("sec-purpose")?.startsWith("prefetch") &&
     !request.headers.has("next-router-prefetch")
   );
 }
