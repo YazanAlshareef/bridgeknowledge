@@ -821,6 +821,14 @@ test.describe("the phone bar with enlarged text (D-0057 review)", () => {
               t.x < m.x ? t.x + t.width : m.x + m.width,
               `${label}: toggle and menu overlap`,
             ).toBeLessThanOrEqual(t.x < m.x ? m.x + 0.5 : t.x + 0.5);
+            // The brand gives way, but not to a stub.
+            const brand = (await bar
+              .getByRole("link", { name: SITE_COPY[locale].brand })
+              .first()
+              .boundingBox())!;
+            expect(brand.width, `${label}: brand width`).toBeGreaterThanOrEqual(
+              100,
+            );
             const overflow = await page.evaluate(
               () =>
                 document.documentElement.scrollWidth -

@@ -29,7 +29,16 @@ Arabic under `/ar`; the full record is D-0057.
       "عربي") and its tooltip "التصفح بالعربية" (was "التصفح بالعربي"); the advisor page title
       "ابحث عن معهد مع المساعد الذكي" (was "دوّر على معهد مع المستشار", glossary G-04); the
       how-it-works meta description "ما الذي تقدمه بريدج نولدج وما الذي لا تقدمه، ..." (was colloquial);
-      the Arabic title shape "... · بريدج نولدج" (style guide section 10). The how-it-works title
+      the Arabic title shape "... · بريدج نولدج" (style guide section 10). Review round: the
+      new meta descriptions of `/support`, `/visa`, `/advisor`, `/compare` and `/login`
+      (`metaDescription` in `support-copy.ts`, `visa-copy.ts`, `advisor-copy.ts`,
+      `compare-copy.ts`, `signInDescription` in `auth-copy.ts`; the visa one says the platform is
+      not a government authority); the changed terms and cookies meta descriptions («ما المنصة وما
+      لا تقدمه» and «ولكم من الوقت تبقى»; legal text, the lawyer decides); «بين عملة وأخرى» in the
+      school price note (the reviewer asked for «عملة أخرى», which cannot follow «بين»); the
+      spacing of «و» before a Latin accreditation name. **Currency symbols in Arabic sentences**
+      (the formatter draws «240.00 UK£»; a product decision, not changed) are on the list for the
+      native reader. The how-it-works title
       "كيف نشتغل" was kept to match the nav and the heading it names (a REVIEW-list verb, not an error).
 - [ ] **Not verified:** real screen readers (the live region is tested as DOM text only), Safari,
       Firefox, real phones and fonts (the signed-in phone bar at 320px has no spare pixel with the

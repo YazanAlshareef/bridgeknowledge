@@ -55,6 +55,40 @@ address the router is on, which the proxy renders in the address's language; a r
 the layout as it was. A polite live region says the change in the new language once the page is in it.
 The no-JS form post answers 303 to the other address. The toggle is in the phone header bar.
 
+**Review round (after the first build; two fresh reviewers).**
+
+- **What remembers Arabic (changed).** A visit sets the cookie only if the browser says
+  `Sec-Fetch-Mode: navigate`; a MISSING header is not a visit (a browser too old to send Fetch
+  Metadata would otherwise have its prefetches written into the cookie). The `_rsc` test in the
+  first build was dead: the real server removes `_rsc` from `nextUrl` before the proxy; a unit test
+  with a hand-built request had hidden it. A real-server test now pins it. curl, crawlers and
+  Playwright's `request` set no cookie; the render does not need it (the header decides).
+- **Private areas have no `/ar` address (changed).** `/ar/dashboard`, `/ar/account/*`,
+  `/ar/applications/*`, `/ar/admin/*`, `/ar/school`, `/ar/dev/*` are a 404 in the proxy, with no
+  cookie. Before, some rendered Arabic and others redirected to the unprefixed sign-in with a cookie.
+- **The switch carries the page's return target.** On `/login?next=/ar/compare`, switching to
+  English also turns `next` into `/compare` (`localizedAddress`); the no-JS form posts the whole
+  address (path and query), and the 303 does the same.
+- **Phone bar at larger text.** The brand shrinks (ellipsis) before the menu button or the switch
+  can leave the screen, and the saved-schools heart is hidden below 360px (it is a row in the menu).
+  Tested at 320/360/375px, text 110/120/130%, signed in and out, both languages.
+- **Recorded, accepted.** (S3) The 307 also fires for an unprefixed non-page with no listed
+  extension (`/x.y`, `/.well-known/x`) and an unknown `/ar/<garbage>` is a 404 that still sets the
+  cookie: the rewrite result is unknown at proxy time. One wasted hop, no harm. (S4) Any top-level
+  navigation to an `/ar/...` URL, even one that ends in a 404, sets `bk_locale=ar` for a year (same
+  flags as `setLocaleCookie`); a subresource, `cors`, `no-cors` or iframe load sets nothing. The
+  effect is a language preference flip only. (V6) A `notFound()` thrown inside a page (an unknown
+  school) is streamed by Next behind `<html id="__next_error__">` with no `lang` or `dir` and a
+  self-canonical (noindex is present): the framework's shell, left; a URL no route owns gets the
+  right `lang`/`dir`.
+- **Owner decisions, not Wave 2 bugs.** (a) Sign-in sets the cookie from the account's
+  `preferredLocale`, so an Arabic visitor on `/ar/login` with an English-preference account lands on
+  English `/dashboard`; the owner decides whether the address should win. (b) An Arabic-first browser
+  that refuses cookies cannot reach English: `/schools` sends it back to `/ar/schools` through
+  Accept-Language. A cookie-only redirect (owner decision 1) would remove that. (c) Chromium scrolls
+  the page when a control in the sticky header takes focus (pre-existing); (d) after a switch the
+  Back button leaves the address that was replaced (by design: the address is replaced, not pushed).
+
 **Costs.** Two addresses per page (duplicate-content risk is handled by hreflang and canonicals, not
 measured against Google). A shared English link opens in Arabic for an Arabic-cookie reader. A link
 on a public page that skips the helper still works through the 307 but costs a round trip, and in a

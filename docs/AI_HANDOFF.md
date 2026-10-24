@@ -45,6 +45,16 @@ sitemap in both languages; the toggle in the phone bar; no wrong-language flash.
   `<bdi lang="en">`; the school page without a photo now has the site share card; the header CTA test
   gained an Arabic case; `locale-switch.test.ts` renames `refresh` to `navigate`.
 
+**Review round (security and real-browser reviewers, no critical or high).** Fixed: a visit
+writes the cookie only on `Sec-Fetch-Mode: navigate` (the `_rsc` test was dead on a real server);
+`/ar` + a private area is a 404; the switch carries `?next=` and the no-JS post keeps the query; the
+phone bar keeps its menu button at 130% text (brand shrinks, heart hidden under 360px); `dir="auto"`
+on the /schools name box and the advisor's entry fields; dashboard links to the catalogue are
+localized; the toggle border token; own meta descriptions for support, visa, advisor, compare and
+sign-in; Arabic wording fixes (terms and cookies meta, «عملة وأخرى», «و» before a Latin accreditation,
+names in `lang="en"`). Recorded, not changed: D-0057 "Review round" (S3, S4, the language-less
+`__next_error__` shell for a `notFound()` inside a page, the owner decisions).
+
 **Not verified:** see "Language in the address (D-0057) — left" in `docs/TASKS.md`.
 
 ## 2026-10-19 — Claude Code — Cursors, selection and interaction states (Wave 1)
