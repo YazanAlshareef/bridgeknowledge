@@ -821,14 +821,20 @@ test.describe("the phone bar with enlarged text (D-0057 review)", () => {
               t.x < m.x ? t.x + t.width : m.x + m.width,
               `${label}: toggle and menu overlap`,
             ).toBeLessThanOrEqual(t.x < m.x ? m.x + 0.5 : t.x + 0.5);
-            // The brand gives way, but not to a stub.
-            const brand = (await bar
+            // The brand gives way, but not to a stub: at least 100px of it, or
+            // all of it when it is shorter than that (the Arabic one is).
+            const shown = await bar
               .getByRole("link", { name: SITE_COPY[locale].brand })
               .first()
-              .boundingBox())!;
-            expect(brand.width, `${label}: brand width`).toBeGreaterThanOrEqual(
-              100,
-            );
+              .locator("span")
+              .evaluate((el) => ({
+                natural: el.scrollWidth,
+                visible: el.clientWidth,
+              }));
+            expect(
+              shown.visible,
+              `${label}: brand shows ${shown.visible} of ${shown.natural}px`,
+            ).toBeGreaterThanOrEqual(Math.min(shown.natural, 100) - 1);
             const overflow = await page.evaluate(
               () =>
                 document.documentElement.scrollWidth -

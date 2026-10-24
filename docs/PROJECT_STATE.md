@@ -44,7 +44,7 @@ there was never a competing architecture.
 
 ## Language in the address (D-0057, 2026-10-23, branch `claude/fe-wave2-urls`)
 
-Local, not CI: `pnpm format` clean and `pnpm verify:all` exit 0 (2373 unit in 88 files, 1096 integration in 54 files); `pnpm db:generate`: "No schema changes"; full `pnpm test:e2e` 706 passed, 8 skipped (the same conditional skips as before: SITE_INDEXING, seed, admin bootstrap), 0 failed, 714 in all, on `E2E_PORT=3510`; the new spec `tests/e2e/language-urls.spec.ts` has 70 tests, `tests/unit/proxy-language.test.ts` 48. Front-end Wave 2; no business feature and no schema change.
+Local, not CI: `pnpm format` clean and `pnpm verify:all` exit 0 (2395 unit in 89 files, 1096 integration in 54 files); `pnpm db:generate`: "No schema changes"; full `pnpm test:e2e` after the review round 712 passed, 8 skipped (the same conditional skips as before: SITE_INDEXING, seed, admin bootstrap), 2 failed in all 722 (both were an over-strict assertion in the new spec, fixed; the file then passed 78/78), on `E2E_PORT=3510`; the new spec `tests/e2e/language-urls.spec.ts` has 78 tests, `tests/unit/proxy-language.test.ts` 58. Front-end Wave 2; no business feature and no schema change.
 
 - **Addresses.** English keeps every URL; Arabic is `/ar`, `/ar/schools`, `/ar/schools/x`. The proxy
   (`src/proxy.ts`) rewrites `/ar/x` to the route `/x` and passes the language in the request header
