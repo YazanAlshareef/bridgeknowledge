@@ -1,14 +1,23 @@
 import type { MetadataRoute } from "next";
 
-import { publicEnv } from "@/lib/env";
+import { indexingAllowed, publicEnv } from "@/lib/env";
 
 /**
- * What crawlers may fetch. The public catalogue is open; the API, the signed-in
- * pages and the account forms are not. This is a request, not a lock: access
- * is enforced on the server (`docs/SECURITY.md`), and the signed-in pages also
- * carry `noindex`.
+ * robots.txt. The site is PRIVATE until launch: while `SITE_INDEXING` is not
+ * exactly `on`, every crawler is told to stay away from everything and no
+ * sitemap is offered. `next.config.ts` adds the matching `X-Robots-Tag` header,
+ * which also covers pages a crawler reaches without reading this file.
+ *
+ * Once the switch is on, the public catalogue is open and the signed-in pages,
+ * the API and the account forms stay out of search. This is a request, not a
+ * lock: access is enforced on the server (`docs/SECURITY.md`).
  */
+export const dynamic = "force-dynamic";
+
 export default function robots(): MetadataRoute.Robots {
+  if (!indexingAllowed()) {
+    return { rules: { userAgent: "*", disallow: "/" } };
+  }
   return {
     rules: {
       userAgent: "*",

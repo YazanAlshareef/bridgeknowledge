@@ -165,9 +165,39 @@ test.describe("privacy requests", () => {
 });
 
 test.describe("crawlers, previews and headers", () => {
+  // The site is PRIVATE until launch (SITE_INDEXING): the default build tells
+  // every crawler to stay away. These run on the default server; the two
+  // "open" tests below run only when it was built with SITE_INDEXING=on
+  // (`SITE_INDEXING=on pnpm test:e2e`).
+  const siteOpen = process.env.SITE_INDEXING === "on";
+
+  test("while the site is private, robots.txt disallows everything, offers no sitemap, and every response says noindex", async ({
+    request,
+  }) => {
+    test.skip(siteOpen, "built with SITE_INDEXING=on");
+    const body = await (await request.get("/robots.txt")).text();
+    expect(body).toMatch(/^Disallow: \/$/m);
+    expect(body).not.toMatch(/^Allow:/m);
+    expect(body).not.toMatch(/Sitemap:/i);
+    for (const path of [
+      "/",
+      "/schools",
+      "/robots.txt",
+      "/api/v1/health",
+      "/no-such-page-anywhere",
+    ]) {
+      const response = await request.get(path);
+      expect(
+        response.headers()["x-robots-tag"],
+        `X-Robots-Tag on ${path}`,
+      ).toBe("noindex, nofollow");
+    }
+  });
+
   test("robots.txt keeps crawlers out of the API and signed-in pages and names the sitemap", async ({
     request,
   }) => {
+    test.skip(!siteOpen, "the site is private by default");
     const body = await (await request.get("/robots.txt")).text();
     for (const path of ["/api/", "/dashboard", "/account/", "/admin/"]) {
       expect(body).toContain(`Disallow: ${path}`);
@@ -178,6 +208,7 @@ test.describe("crawlers, previews and headers", () => {
   test("robots.txt never hides a page that should be found", async ({
     request,
   }) => {
+    test.skip(!siteOpen, "the site is private by default");
     const body = await (await request.get("/robots.txt")).text();
     const rules = [...body.matchAll(/^Disallow: (.+)$/gm)].map((m) => m[1]);
     // Robots rules match by prefix; "$" ends the match.
