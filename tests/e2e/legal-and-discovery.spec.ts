@@ -78,7 +78,8 @@ test.describe("registration consent", () => {
       "aria-invalid",
       "true",
     );
-    await expect(page.getByText("Tick the box to agree")).toBeVisible();
+    // In the error summary and beside the box.
+    await expect(page.getByText("Tick the box to agree")).toHaveCount(2);
     expect(posted).toEqual([]);
 
     const terms = page
