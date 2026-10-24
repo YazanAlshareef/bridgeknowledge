@@ -35,7 +35,8 @@
     "admin:reset-2fa": "tsx --env-file-if-exists=.env.local scripts/admin-reset-2fa.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "verify:all": "pnpm verify && pnpm test:integration"
+    "verify:all": "pnpm verify && pnpm test:integration",
+    "db:rehearse": "tsx --env-file-if-exists=.env.local scripts/rehearse-migrations.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^5.3.0",

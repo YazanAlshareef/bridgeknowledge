@@ -102,6 +102,8 @@ Each run prints one value: copy it straight into Vercel (next step), then close 
 
 **After the first administrator exists.** As soon as you have seen the "You are now an administrator" screen and signed in once at `/admin/login`, delete `ADMIN_BOOTSTRAP_TOKEN` in Vercel (Settings > Environment Variables > the **...** menu > Remove) and redeploy. The token is single-use anyway: using it records a keyed fingerprint (never the token), and the same token is refused afterwards even if every administrator were later deleted. A new token is a new decision and works again. Keep `ADMIN_2FA_KEY`: changing it makes every stored authenticator unreadable (run `pnpm admin:reset-2fa` for each administrator) (spent setup tokens stay spent, because a key-independent record of them is kept).
 
+**Before the first Production deploy of the integration branch, rehearse its migrations (0017-0023) on a Neon branch copy: `docs/MIGRATION_REHEARSAL.md`.**
+
 ### C2. The first Production deploy: the lock on the door, step by step
 
 Do this **only when you decide Production should exist**. Nothing here is needed for Preview.
