@@ -24,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
     locale,
     path: "/support",
     title: SUPPORT_COPY[locale].metaTitle,
+    description: SUPPORT_COPY[locale].metaDescription,
   });
 }
 

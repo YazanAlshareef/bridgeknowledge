@@ -23,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     locale,
     path: "/compare",
     title: COMPARE_COPY[locale].title,
+    description: COMPARE_COPY[locale].metaDescription,
     robots: NO_INDEX,
   });
 }

@@ -977,12 +977,15 @@ test.describe("review fixes: what writes the cookie, private areas, sign-in retu
     }
   });
 
-  test("an unknown school's 404 says its language in the first bytes", async ({
+  test("an unknown address's 404 says its language in the first bytes", async ({
     request,
   }) => {
+    // Next streams a `notFound()` thrown inside a page (an unknown school)
+    // behind a language-less `<html id="__next_error__">` shell: the
+    // framework's, recorded in D-0057. An address no route owns is not.
     for (const [path, lang, dir] of [
-      ["/schools/no-such-school-anywhere", "en", "ltr"],
-      ["/ar/schools/no-such-school-anywhere", "ar", "rtl"],
+      ["/no-such-page-anywhere", "en", "ltr"],
+      ["/ar/no-such-page-anywhere", "ar", "rtl"],
     ] as const) {
       const { response, body } = await html(request, path);
       expect(response.status(), path).toBe(404);

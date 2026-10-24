@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     locale,
     path: "/advisor",
     title: ADVISOR_COPY[locale].metaTitle,
+    description: ADVISOR_COPY[locale].metaDescription,
   });
 }
 

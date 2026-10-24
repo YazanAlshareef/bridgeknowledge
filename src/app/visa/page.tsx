@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     locale,
     path: "/visa",
     title: VISA_COPY[locale].metaTitle,
+    description: VISA_COPY[locale].metaDescription,
   });
 }
 

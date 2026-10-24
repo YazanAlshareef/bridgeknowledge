@@ -13,6 +13,8 @@ type RegistrationRole = (typeof PUBLIC_REGISTRATION_ROLES)[number];
 export const AUTH_COPY = {
   en: {
     signInTitle: "Sign in",
+    signInDescription:
+      "Sign in to your Bridge Knowledge account to see your saved schools and applications.",
     registerTitle: "Create an account",
     registerLead:
       "Saving schools and starting an application both need an account. Browsing does not.",
@@ -89,6 +91,8 @@ export const AUTH_COPY = {
   },
   ar: {
     signInTitle: "تسجيل الدخول",
+    signInDescription:
+      "سجّل الدخول إلى حسابك في بريدج نولدج لترى معاهدك المحفوظة وطلباتك.",
     registerTitle: "إنشاء حساب",
     registerLead:
       "تحتاج حساب عشان تحفظ المعاهد وتبدأ طلبك. التصفح ما يحتاج حساب.",

@@ -102,10 +102,10 @@ describe("CourseDetailHeader", () => {
       />,
     );
     expect(html).toMatch(
-      /<bdi class="[^"]*inline-block[^"]*">English UK<\/bdi>/,
+      /<bdi class="[^"]*inline-block[^"]*" lang="en">English UK<\/bdi>/,
     );
     expect(html).toMatch(
-      /<bdi class="[^"]*inline-block[^"]*">British Council<\/bdi>/,
+      /<bdi class="[^"]*inline-block[^"]*" lang="en">British Council<\/bdi>/,
     );
   });
 

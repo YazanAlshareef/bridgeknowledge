@@ -9,6 +9,8 @@ import type { Locale } from "@/lib/locale";
  */
 const en = {
   metaTitle: "Help and support",
+  metaDescription:
+    "Ask a question about studying through Bridge Knowledge. Answers come from articles our team has reviewed, and you can send the question to our team.",
   title: "Ask a question",
   complaintLink: "Want to make a complaint instead?",
   lead: "We answer from articles our team has checked, and from your own application if you choose one. If we cannot answer, we say so and you can send the question to our team.",
@@ -79,6 +81,8 @@ export type SupportCopy = typeof en;
 
 const ar: SupportCopy = {
   metaTitle: "المساعدة والدعم",
+  metaDescription:
+    "اسأل عن الدراسة عبر بريدج نولدج. تأتي الإجابات من مقالات راجعها فريقنا، ويمكنك إرسال سؤالك إلى الفريق.",
   title: "اسأل سؤالك",
   complaintLink: "تبي تقدّم شكوى بدلًا من ذلك؟",
   lead: "نجاوبك من مقالات راجعها فريقنا، ومن طلبك أنت إذا اخترته. إذا ما قدرنا نجاوب نقول لك، وتقدر ترسل السؤال لفريقنا.",

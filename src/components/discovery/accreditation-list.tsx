@@ -1,4 +1,4 @@
-import { intlLocale, type Locale } from "@/lib/locale";
+import { intlLocale, schoolTextLang, type Locale } from "@/lib/locale";
 
 /**
  * "A, B and C" in the page's language, with each name its own `<bdi>`: the
@@ -25,7 +25,9 @@ export function accreditationList(accreditations: string[], locale: Locale) {
       // Each name stays whole when the line wraps: a phone broke "English UK"
       // into "English" over "UK".
       const name = (
-        <bdi className="inline-block">{accreditations[index++]}</bdi>
+        <bdi className="inline-block" lang={schoolTextLang(locale)}>
+          {accreditations[index++]}
+        </bdi>
       );
       const next = parts[position + 1];
       const punctuation =
@@ -41,10 +43,14 @@ export function accreditationList(accreditations: string[], locale: Locale) {
     }
     // The literal after a name: its leading punctuation went with the name.
     const previous = parts[position - 1];
-    const rest =
+    const raw =
       previous?.type === "element"
         ? part.value.slice(part.value.match(/^\S*/)?.[0].length ?? 0)
         : part.value;
+    // Arabic writes «و» onto the word after it, which is right before an Arabic
+    // word and wrong before a Latin name: «UKو British» reads as one word. A
+    // space after it is correct before either.
+    const rest = locale === "ar" ? raw.replace(/و$/, "و ") : raw;
     return rest ? <span key={position}>{rest}</span> : null;
   });
 }

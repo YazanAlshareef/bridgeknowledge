@@ -13,6 +13,7 @@ import type { Locale } from "@/lib/locale";
  */
 export interface CompareCopy {
   title: string;
+  metaDescription: string;
   lead: string;
   emptyTitle: string;
   empty: string;
@@ -33,6 +34,8 @@ export interface CompareCopy {
 export const COMPARE_COPY = {
   en: {
     title: "Compare saved schools",
+    metaDescription:
+      "Your saved schools side by side, each with its own prices in its own currency. Prices are never added across currencies.",
     lead: "Each price is in the currency that school bills in and is never converted, so compare prices only where the currency matches.",
     emptyTitle: "No saved schools yet",
     empty: "Save at least two schools and they will appear here side by side.",
@@ -50,6 +53,8 @@ export const COMPARE_COPY = {
   },
   ar: {
     title: "قارن المعاهد اللي حفظتها",
+    metaDescription:
+      "معاهدك المحفوظة جنبًا إلى جنب، لكل معهد أسعاره وعملته. لا تُجمع الأسعار بين عملات مختلفة.",
     lead: "كل سعر معروض بعملة المعهد نفسه وما نحوّله، فقارن الأسعار بس لما تكون العملة نفسها.",
     emptyTitle: "ما حفظت أي معهد للحين",
     empty: "احفظ معهدين على الأقل، وبتلقاهم هنا جنب بعض.",

@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     locale,
     path: "/login",
     title: AUTH_COPY[locale].signInTitle,
+    description: AUTH_COPY[locale].signInDescription,
     robots: NO_INDEX,
   });
 }

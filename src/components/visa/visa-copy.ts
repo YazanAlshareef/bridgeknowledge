@@ -7,6 +7,8 @@ import type { Locale } from "@/lib/locale";
  */
 const en = {
   metaTitle: "Visa guidance",
+  metaDescription:
+    "General visa guidance with its source named. If we have no checked source for your question, we say so. Bridge Knowledge is not a government authority and does not grant visas.",
   title: "Visa guidance",
   lead: "We share what our team has checked against an official source, and we name the source. If we have no checked source for your question, we say so.",
   form: {
@@ -42,6 +44,8 @@ const en = {
 
 const ar: typeof en = {
   metaTitle: "إرشادات التأشيرة",
+  metaDescription:
+    "إرشادات عامة عن التأشيرة مع ذكر مصدرها. وإذا لم يكن لدينا مصدر تم التحقق منه لسؤالك فسنقول ذلك. بريدج نولدج ليست جهة حكومية ولا تمنح التأشيرات.",
   title: "إرشادات التأشيرة",
   lead: "نشارك ما تحقق منه فريقنا مقابل مصدر رسمي، ونذكر المصدر. وإذا لم يكن لدينا مصدر متحقق منه لسؤالك فسنقول ذلك.",
   form: {

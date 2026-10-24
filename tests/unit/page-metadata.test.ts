@@ -140,3 +140,38 @@ describe("every language-carrying page sets its metadata through pageMetadata", 
     expect(source).toMatch(/pageMetadata\(/);
   });
 });
+
+describe("the pages that fell back to the site description have their own (review of D-0057)", () => {
+  it("each has a description of its own in both languages, with no Latin in the Arabic", async () => {
+    const { SUPPORT_COPY } = await import("@/components/support/support-copy");
+    const { VISA_COPY } = await import("@/components/visa/visa-copy");
+    const { ADVISOR_COPY } = await import("@/components/advisor/advisor-copy");
+    const { COMPARE_COPY } =
+      await import("@/components/discovery/compare-copy");
+    const { AUTH_COPY } = await import("@/components/auth/auth-copy");
+    for (const locale of ["en", "ar"] as const) {
+      const all = [
+        SUPPORT_COPY[locale].metaDescription,
+        VISA_COPY[locale].metaDescription,
+        ADVISOR_COPY[locale].metaDescription,
+        COMPARE_COPY[locale].metaDescription,
+        AUTH_COPY[locale].signInDescription,
+      ];
+      expect(new Set(all).size).toBe(all.length);
+      for (const text of all) {
+        expect(text).not.toBe(SITE_COPY[locale].siteDescription);
+        expect(text.length).toBeGreaterThan(40);
+        if (locale === "ar") {
+          expect(text).toMatch(/[؀-ۿ]/);
+          expect(text).not.toMatch(/[A-Za-z]/);
+        }
+        // Guidance, not authority (bridge-design section 5).
+        expect(text).not.toMatch(
+          /\b(approved|guarantee[sd]?|official)\b|معتمد|مضمون/i,
+        );
+      }
+    }
+    expect(VISA_COPY.en.metaDescription).toMatch(/not a government authority/);
+    expect(VISA_COPY.ar.metaDescription).toMatch(/ليست جهة حكومية/);
+  });
+});

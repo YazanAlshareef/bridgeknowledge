@@ -13,6 +13,8 @@ import type { MissingField } from "@/server/domain/sales-advisor";
  */
 const en = {
   metaTitle: "Find a school with the advisor",
+  metaDescription:
+    "Tell us your destination, budget and course, and the advisor shortlists schools from the catalogue. It does not apply for you, book or promise a place.",
   title: "Tell us what you need, and we'll shortlist schools",
   lead: "Answer what you can. The advisor looks only at the schools and courses published on Bridge Knowledge and shows why each one fits. It does not apply for you, book anything, or promise a place.",
   form: {
@@ -138,6 +140,8 @@ export type AdvisorCopy = typeof en;
 
 const ar: AdvisorCopy = {
   metaTitle: "ابحث عن معهد مع المساعد الذكي",
+  metaDescription:
+    "أخبرنا بوجهتك وميزانيتك ونوع الدورة، ويقترح المساعد الذكي معاهد من الكتالوج. لا يقدّم طلبًا عنك ولا يحجز ولا يعد بمقعد.",
   title: "قل لنا وش تحتاج، ونرشّح لك معاهد",
   lead: "جاوب على اللي تقدر عليه. المساعد الذكي يشوف بس المعاهد والدورات المنشورة في بريدج نولدج ويوضح ليش كل واحد يناسبك. ما يقدّم عنك ولا يحجز ولا يوعدك بمقعد.",
   form: {
