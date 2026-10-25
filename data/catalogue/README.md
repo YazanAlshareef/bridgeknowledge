@@ -1,5 +1,18 @@
 # Catalogue v0 research (Part 1)
 
+## Summary (10 lines, 2026-10-25)
+
+1. Nothing in `schools.v0.json` may be imported until a reviewer has read it; `loadStatus` marks each school.
+2. **First load (ready):** Cork English College, Atlas Dublin, EC Malta. Impact Melbourne is also ready, owner to confirm.
+3. EC Malta has "from" prices only; Atlas and EC have no accommodation prices.
+4. Irish schools: Eaquals listing verified; their ACELS claims are NOT shown as official (QQI TrustEd Ireland since Aug 2026).
+5. **ELS: excluded for now** (owner): 10 campuses, none match seeded cities, no-reuse and no-linking terms.
+6. **Waiting for a written price list:** Kaplan, ILSC, Embassy English. Drafts are in `REQUEST_PRICE_LISTS.md` (EN, AR awaiting native read).
+7. **Excluded:** ILAC (ceased operations), Bellerbys (now a foundation-programme provider, no fees).
+8. UK has no priced school; Canada has verified accreditation (ILSC, Kaplan) but no prices.
+9. Money is integer minor units in each school's own currency; "from", tiers and promotions are noted in the row.
+10. Skipped and recorded as TODO: validation script, mapper re-check, media candidates.
+
 Status labels: **VERIFIED** = fetched or run and output read. **REPORTED** = someone said it.
 **UNVERIFIED** = nobody checked.
 

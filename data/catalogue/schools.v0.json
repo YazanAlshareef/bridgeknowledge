@@ -1,7 +1,7 @@
 {
   "version": "v0",
   "generatedOn": "2026-10-25",
-  "status": "PARTIAL_5_SCHOOLS_WITH_PRICES",
+  "status": "READY_FOR_REVIEW_NOT_FOR_IMPORT",
   "statusNote": "Researched on 2026-10-25 from each school's own site and accreditor lists. WITH PRICES: cork-english-college, atlas-language-school, ec-english-malta (from-prices only), els-language-centers (NO-REUSE clause, see robotsAndTerms), impact-english-college. NO PRICES: kaplan-international, ilsc, bellerbys (recommend dropping). BLOCKED: embassy-english. EXCLUDED: ilac. UK has no priced school yet. Nothing may be imported until a reviewer has checked it.",
   "labelText": {
     "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
@@ -45,7 +45,9 @@
         "robots": "robots.txt could not be read (the path returned page HTML).",
         "terms": "Terms of use not read.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "excluded",
+      "loadStatusReason": "Now Bellerbys Global: university-foundation programmes at partner study centres, not a language school, and no fees published. Template B could be used if the owner still wants it."
     },
     {
       "slug": "embassy-english",
@@ -79,7 +81,9 @@
         "robots": "Site returned 403 to automated requests; robots.txt not readable.",
         "terms": "Not read.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "waiting-for-price-list",
+      "loadStatusReason": "Site returns 403 to automated requests; nothing collected. Request a written price list and permission (template A)."
     },
     {
       "slug": "kaplan-international",
@@ -138,7 +142,9 @@
         "robots": "robots.txt allows the pages used (disallows /search/, /admin/ and similar).",
         "terms": "Terms of use not read.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "waiting-for-price-list",
+      "loadStatusReason": "Prices load by script and are not in the page; request a written price list and permission (REQUEST_PRICE_LISTS.md, template A)."
     },
     {
       "slug": "atlas-language-school",
@@ -255,7 +261,9 @@
         "robots": "robots.txt blocks only /wp-admin/.",
         "terms": "Terms page (atlaslanguageschool.com/atlas-terms-and-conditions/) fetched; searched for copyright/reproduction/scraping wording and found none. The page text was very large, so only keyword-searched, not read in full.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "ready",
+      "loadStatusReason": "General English list prices read from the school's fees page; Eaquals listing verified. No accommodation prices; ACELS claim not shown as official."
     },
     {
       "slug": "cork-english-college",
@@ -483,7 +491,9 @@
         "robots": "robots.txt allows all.",
         "terms": "Terms page (corkenglishcollege.com/terms-and-conditions/) read: booking and cancellation terms; no clause found about reuse of site content.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "ready",
+      "loadStatusReason": "Priced from the school's own 2026 price list; Eaquals listing verified. ACELS claim must not be shown as official recognition."
     },
     {
       "slug": "ec-english-malta",
@@ -612,7 +622,9 @@
         "robots": "robots.txt blocks /get-a-quote/ and search pages only.",
         "terms": "Terms page (ecenglish.com/en/terms-conditions/) searched for copyright/reproduction/scraping wording; none found. Booking terms, not read line by line.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "ready",
+      "loadStatusReason": "\"Prices start at\" figures only (from-prices, conditions not stated); FELTOM members list verified. No accommodation prices; ELT Council unchecked."
     },
     {
       "slug": "ilac",
@@ -642,7 +654,9 @@
         "robots": "No robots.txt (path returned the page).",
         "terms": "Not read; school has closed.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "excluded",
+      "loadStatusReason": "Its own site says it filed for bankruptcy protection and ceased operations."
     },
     {
       "slug": "ilsc",
@@ -699,7 +713,9 @@
         "robots": "robots.txt disallows /language-schools/pricing-tables/ (not fetched).",
         "terms": "Terms of use not read.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "waiting-for-price-list",
+      "loadStatusReason": "Prices are only on a path its robots.txt disallows, so not fetched; request a written price list and permission (template A). Languages Canada membership is verified for Toronto."
     },
     {
       "slug": "els-language-centers",
@@ -1076,7 +1092,9 @@
         "robots": "robots.txt allows the pages used.",
         "terms": "NO-REUSE CLAUSE: Terms of Use (els.edu/terms-of-use) say site content is ELS-owned and may be downloaded, viewed and printed only for personal, non-commercial use; \"No content ... may be otherwise reproduced, stored, altered or further distributed\" without prior written permission; and linking to ELS sites without written permission is prohibited. We would use facts in our own words, but get ELS written permission before showing this row or linking to ELS.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "excluded",
+      "loadStatusReason": "Owner decision 2026-10-25: leave out for now. 10 campuses and none matches a seeded city; also a no-reuse clause and a no-linking clause in its Terms of Use (written permission needed). Revisit campus by campus."
     },
     {
       "slug": "impact-english-college",
@@ -1228,7 +1246,20 @@
         "robots": "robots.txt blocks internal search and /auth/ pages only.",
         "terms": "Terms page (impactenglish.edu.au/terms.html) is the student enrolment terms with a copyright notice; no explicit clause on reuse of site content found.",
         "checkedOn": "2026-10-25"
-      }
+      },
+      "loadStatus": "ready",
+      "loadStatusReason": "AUD prices from its own 2026 list; CRICOS registration verified. Not in the owner's named first set (Cork, Atlas, EC Malta): owner to confirm it may load. NEAS unverified."
     }
+  ],
+  "loadStatusKey": {
+    "ready": "priced and checked, can be loaded after a reviewer reads it",
+    "waiting-for-price-list": "identity known, price list requested in writing",
+    "excluded": "not to be loaded, reason given"
+  },
+  "todo": [
+    "Write scripts/validate-catalogue.mjs (JSON parse, required keys, money is an integer, currency is ISO 4217, every fact has sourceUrl and checkedOn). Skipped in this pass; only a manual JSON.parse was run.",
+    "Re-check schema-fit against the school-search mapper; first-session analysis stands.",
+    "Record media candidates (none recorded).",
+    "Read Kaplan, ILSC and Bellerbys terms of use."
   ]
 }
