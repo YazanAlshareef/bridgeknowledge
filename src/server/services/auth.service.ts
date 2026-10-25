@@ -337,19 +337,19 @@ export class AuthService {
   }
 
   /**
-   * The actor for the first of `tokens` that is a live session, or the
-   * anonymous actor. A request can carry a cookie and a bearer token; a
-   * stale one must not hide a valid one (`sessionTokensFromRequest`).
+   * The actor for a request that may carry the session cookie, an
+   * `Authorization: Bearer` token, or both. The cookie is tried first and a
+   * stale one does not hide a valid bearer token; an administrator's session
+   * resolves from the cookie only.
    */
-  async actorFromTokens(
-    tokens: readonly (string | undefined)[],
-  ): Promise<Actor> {
-    for (const token of tokens) {
-      if (!token) continue;
-      const actor = await this.actorFromToken(token);
-      if (actor.kind === "user") return actor;
-    }
-    return { kind: "anonymous" };
+  async actorFromCarriers(carriers: {
+    cookie?: string;
+    bearer?: string;
+  }): Promise<Actor> {
+    const cookie = await this.actorFromToken(carriers.cookie, "cookie");
+    if (cookie.kind === "user") return cookie;
+    const bearer = await this.actorFromToken(carriers.bearer, "bearer");
+    return bearer.kind === "user" ? bearer : { kind: "anonymous" };
   }
 
   /**
@@ -359,7 +359,10 @@ export class AuthService {
    * an expired or forged cookie means "not signed in", not "error". Callers
    * that require a user use `requireUser`.
    */
-  async actorFromToken(token: string | undefined): Promise<Actor> {
+  async actorFromToken(
+    token: string | undefined,
+    carrier: "cookie" | "bearer" = "cookie",
+  ): Promise<Actor> {
     if (!token) return { kind: "anonymous" };
 
     const tokenHash = hashSessionToken(token);
@@ -413,6 +416,10 @@ export class AuthService {
      */
     const isAdmin = row.role === "admin";
     if (isAdmin) {
+      // An administrator's session exists only as the httpOnly cookie: there
+      // is no bearer-token equivalent (D-0052, review finding 7). The same
+      // token in an Authorization header is not a session.
+      if (carrier === "bearer") return { kind: "anonymous" };
       if (
         row.twoFactorAt === null ||
         now.getTime() - row.createdAt.getTime() > ADMIN_SESSION_MAX_MS ||

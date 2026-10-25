@@ -21,7 +21,8 @@ const admins = new AdminAuthService();
  * Administrator sign-in, step two (D-0052): the challenge plus an authenticator
  * code or a one-time recovery code. The only place an administrator session is
  * made. The token goes into an httpOnly cookie that ends within 8 hours; it is
- * never in the body, and there is no bearer-token equivalent.
+ * never in the body, and an administrator session is not accepted as a bearer
+ * token (`AuthService.actorFromCarriers`).
  */
 export const POST = withErrorHandling(async (request: Request) => {
   const session = await admins.verifySecondStep(await readJsonBody(request), {

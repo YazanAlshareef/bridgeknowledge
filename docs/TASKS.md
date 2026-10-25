@@ -1173,3 +1173,35 @@ before the access-gate commits were clean (2 of 2). Cause not found; the working
 page not finished streaming when the sweep reads it, under the load of the first minutes of a full
 run (unproven). If it recurs, wait for the page's main heading/title before the sweep rather than
 retrying.
+
+## Known limits from the fresh review of the integration branch (head 76cb748)
+
+Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed by the prompt writer).
+
+- **5. One administrator can propose, approve and apply a price change.** Accepted for the
+  one-administrator MVP by the owner (24 Oct, REPORTED): D-0062. Trigger: add the second-person
+  rule in the database and service when a second administrator exists.
+- **9. `/api/v1/health` is behind the access gate in Production.** With the gate on, the health
+  route answers like every other path (401 without the code, 503 if the code is missing), so a
+  simple uptime monitor sees a failure. A monitor must send the access code (HTTP Basic, any
+  username) or the gate must exempt one path; exempting a path is a decision for the owner.
+  The only path exempt today is the worker tick (which has its own bearer secret).
+- **11. The rate-limit key trusts `x-real-ip` / `x-forwarded-for`.** Fine on Vercel, which sets
+  them; spoofable behind a different proxy. Condition: if the site is ever served behind another
+  proxy or CDN, the client address must come from that proxy's own trusted header.
+- **13. A contact approval can be orphaned under concurrency** (PLAUSIBLE, noise only): an
+  approved contact can be left under a failed parent task. Matches the medium point from the
+  earlier org-layer review. Fix only if cheap; nothing is sent or exposed by it.
+- **12. The access gate has no lockout.** HTTP Basic with a shared code is not rate limited by
+  the gate. Use a long random code (the checklist makes 24 characters). Rotate it by changing
+  `SITE_ACCESS_CODE` and redeploying.
+- **14. `AGENCY_SIGN_IN_ENABLED` is a code constant, not an environment variable**
+  (`src/server/domain/agency-access.ts`). Turning agency sign-in back on is a code change and a
+  deploy. The #42 description said otherwise and is corrected.
+- **10. A paused agency account with the correct password gets a distinct message** ("Agency
+  accounts are paused"), where a wrong password gets the generic one. Verified in
+  `AuthService.signIn`. This is the recorded behaviour of D-0052 (a translated refusal with a
+  link to support, with tests). The reviewer's concern is real: it lets someone confirm that an
+  email and password pair is correct for a paused agency account. Not changed pending the
+  owner's choice between (a) keep the helpful message, (b) answer like a wrong password and put
+  a static line on the sign-in form saying agency accounts are paused.

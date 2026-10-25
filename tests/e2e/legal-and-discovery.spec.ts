@@ -227,9 +227,19 @@ test.describe("crawlers, previews and headers", () => {
     }
   });
 
+  test("while the site is private, sitemap.xml lists nothing", async ({
+    request,
+  }) => {
+    test.skip(siteOpen, "built with SITE_INDEXING=on");
+    const response = await request.get("/sitemap.xml");
+    expect(response.status()).toBe(200);
+    expect(await response.text()).not.toMatch(/<loc>/);
+  });
+
   test("sitemap.xml lists the public pages and the schools", async ({
     request,
   }) => {
+    test.skip(!siteOpen, "the site is private by default");
     const response = await request.get("/sitemap.xml");
     expect(response.status()).toBe(200);
     const body = await response.text();

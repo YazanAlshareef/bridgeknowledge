@@ -8,6 +8,41 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0062 — Accepted for the one-administrator MVP: one administrator can propose, approve and apply a price change
+
+**Status:** Accepted by the owner on 24 Oct 2026 (relayed, REPORTED). Not a code change.
+
+**The limit.** The price-proposal flow (D-0049) does not require the person who approves a
+change to differ from the person who proposed it, and the database does not require
+`decided_by_user_id` to differ from `proposed_by_user_id`. With one administrator, that one
+person can propose, approve and apply a change.
+
+**Why it is accepted.** There is one administrator. A second-person rule cannot be met by
+anyone yet, and nothing here is reachable by a visitor.
+
+**Trigger to revisit.** The day a second administrator exists, add the rule in the database
+(a check that the deciding user is not the proposing user) and in the service, with tests.
+
+---
+
+## D-0061 — An administrator session is a cookie only, and the sitemap follows the launch switch
+
+**Status:** Accepted. Follows a fresh review of the integration branch (findings 7 and 8).
+
+1. **Carrier.** D-0052 said an administrator session has "no bearer-token equivalent", but the
+   token read from the cookie would also resolve when sent as `Authorization: Bearer`.
+   `AuthService.actorFromCarriers({ cookie, bearer })` now takes the two carriers apart: an
+   administrator's session resolves from the cookie only; an ordinary user's bearer token still
+   works for a native app (D-0024), and a stale cookie still does not hide it. The two callers
+   (`currentActor`, `/api/v1/auth/me`) use it; the permissive `actorFromTokens` was removed.
+   Tests: `tests/integration/admin-session-carrier.test.ts`, mutation-checked.
+2. **Sitemap.** `/sitemap.xml` returned every page and school while robots.txt and the
+   `X-Robots-Tag` header kept the site private. It now follows the same switch (`SITE_INDEXING`
+   exactly `on`) and lists nothing otherwise. Tests: `tests/unit/sitemap-indexing.test.ts` and an
+   e2e that runs on the default (private) server.
+
+---
+
 ## D-0054 — Production never loads the demo schools
 
 **Status:** Accepted. Amends D-0025 (the production build step), which loaded the demo
