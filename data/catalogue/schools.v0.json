@@ -63,7 +63,7 @@
     },
     {
       "slug": "kaplan-international",
-      "name": "Kaplan International",
+      "name": "Kaplan International Languages (London)",
       "type": "language_school",
       "candidateLocations": ["UK", "USA", "Australia", "Canada"],
       "websiteUrl": "https://www.kaplaninternational.com/",
@@ -78,16 +78,33 @@
       ],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": [],
-      "checkedOn": null,
+      "sourceUrls": [
+        "https://www.kaplaninternational.com/language-schools/united-kingdom/london",
+        "https://www.kaplaninternational.com/about-kaplan/accreditations-and-memberships"
+      ],
+      "checkedOn": "2026-10-25",
       "confidence": {
-        "identity": "UNVERIFIED",
+        "identity": "VERIFIED",
         "accreditations": "UNVERIFIED",
-        "courses": "UNVERIFIED",
+        "courses": "UNVERIFIED (structure seen, no prices)",
         "accommodation": "UNVERIFIED",
         "yearFounded": "UNVERIFIED"
       },
-      "media": []
+      "media": [],
+      "city": "London",
+      "country": "gb",
+      "summaryNote": "Not written: only the London school page and accreditation page were read; no founding year or price was found in fetchable text.",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "UK Kaplan International Languages schools are members of English UK and accredited by the British Council (Kaplan accreditations page).",
+          "sourceUrl": "https://www.kaplaninternational.com/about-kaplan/accreditations-and-memberships",
+          "note": "www.britishcouncil.org did not answer from this sandbox; the English UK member search was not read. Not checked on either register.",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courseNote": "The London page lists programme structures (for example an Intensive programme of 35 lessons a week, which the page breaks into 15 + 6 + 2.25 + 3 hours, 16+, start dates in 2026) but its \"Prices starting from...\" blocks are filled in by script and are empty in the fetched page. No price is stored.",
+      "accommodationNote": "Accommodation cards say \"Weekly prices from\" but the amounts are not in the fetched page.",
+      "fetchNotes": "robots.txt allows the pages used. Site terms not read. Kaplan runs many UK, US, Canada, Australia and Malta schools; only London was looked at. Not recommended for the MVP unless prices can be had in writing."
     },
     {
       "slug": "atlas-language-school",
@@ -959,7 +976,7 @@
       "media": [],
       "city": null,
       "country": "us",
-      "cityNote": "ELS runs one set of fees across 10 US campuses (Cincinnati, Cleveland, Houston, Los Angeles County, Melbourne FL, Nashville, Philadelphia, San Francisco North Bay, St. Paul-Minneapolis, St. Petersburg). None is in the seeded cities list except possibly none; the builder must choose per-campus rows or one national row. Decision needed.",
+      "cityNote": "ELS publishes one set of fees across 10 US campuses (Cincinnati, Cleveland, Houston, Los Angeles County, Melbourne FL, Nashville, Philadelphia, San Francisco North Bay, St. Paul-Minneapolis, St. Petersburg). None of these is in the seeded cities list. Decision needed: one row per campus (needs new cities rows) or one national row.",
       "yearFoundedNote": "ELS about-us page: \"Since 1961, ELS has helped...\" (stated as the year it started teaching).",
       "accreditationClaimsNotVerified": [
         {
