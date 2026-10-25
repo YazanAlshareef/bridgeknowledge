@@ -3,29 +3,42 @@
 Status labels: **VERIFIED** = fetched or run and output read. **REPORTED** = someone said it.
 **UNVERIFIED** = nobody checked.
 
-## Honest state: no school facts were collected
+## Honest state (updated 2026-10-25, second session)
 
-This session's network blocked every host on the owner's list (22 of 22 refused at the
-proxy with `CONNECT 403`, checked 2026-10-25 with `curl`). A second fetch route also failed
-(`getaddrinfo ENOTFOUND www.bellerbys.com`). The allow-list appears not to have reached this
-session (it was probably started before the change). **VERIFIED:** the refusals.
-**Cause: UNVERIFIED** (assumed stale session).
+The first session could not reach any host. After the owner opened Network access, hosts were
+retested (VERIFIED). **Answered:** commons.wikimedia.org, upload.wikimedia.org, creativecommons.org,
+www.englishuk.com, www.languagescanada.ca (302), www.englishaustralia.com.au, www.neas.org.au, www.qqi.ie,
+www.feltom.com, www.bellerbys.com, www.kaplaninternational.com, www.atlaslanguageschool.com,
+www.corkenglishcollege.ie, www.ecenglish.com, www.ilac.com, www.ilsc.com, www.els.edu.
+**Did not answer / blocked:** www.mei.ie (403), www.cea-accredit.org (403), www.embassyenglish.com (403),
+www.britishcouncil.org (no response), www.eltcouncil.edu.mt (no response). A 403 means the site
+refuses automated requests; it was not worked around, so MEI, CEA, Embassy English, British Council
+and ELT Council facts are UNVERIFIED.
 
-So `schools.v0.json` holds **candidates only**: names and the official-site URL the owner
-allowed, with every fact group empty and UNVERIFIED. Nothing may be imported from it.
-No price, accreditation, founding year or description was written from memory.
+**Researched so far:** Cork English College, Atlas Language School (Dublin), EC Malta. Each row has
+source URLs, a check date and a VERIFIED/UNVERIFIED mark per fact group. **Excluded:** ILAC (its own
+site says it ceased operations). **Not yet researched:** Bellerbys, Embassy English, Kaplan
+International, ILSC, ELS (rows are names only). Site terms of use were not read for any school;
+robots.txt was read and respected (ILSC disallows its pricing-tables path, which is not fetched).
 
-Hosts reachable: none. Hosts to allow again (start a NEW session after saving):
-commons.wikimedia.org, upload.wikimedia.org, creativecommons.org, www.britishcouncil.org,
-www.englishuk.com, www.languagescanada.ca, www.englishaustralia.com.au, www.neas.org.au,
-www.mei.ie, www.qqi.ie, www.feltom.com, www.eltcouncil.edu.mt, www.cea-accredit.org,
-www.bellerbys.com, www.embassyenglish.com, www.kaplaninternational.com,
-www.atlaslanguageschool.com, www.corkenglishcollege.ie, www.ecenglish.com, www.ilac.com,
-www.ilsc.com, www.els.edu. Also likely needed (not on the list): the schools' own
-`robots.txt` is on the same hosts, fine; a school's price pages may sit on a sub-host
-(e.g. a `book.` or `apply.` host). Record those if a fetch redirects there.
+### Findings that change the plan
 
-## Candidate schools (choice is from general knowledge, UNVERIFIED; picked because the owner allowed their host)
+1. **Irish accreditation has changed.** Both Irish schools say on their own sites that they are
+   ACELS-recognised. QQI's announcement of 5 Aug 2026 says English schools now fall under the new
+   TrustEd Ireland scheme, and the first five authorised providers do not include either school.
+   Their ACELS claims are recorded as claims, UNVERIFIED. What IS verified is their listing on
+   Eaquals' own accredited-members page. Do not label them "state recognised".
+2. **Prices have more structure than the schema holds.** Cork prices fall with course length
+   (tiers) and Atlas shows a 10% promotion beside a list price. The schema has one price per
+   course. Suggested import: one `courses` row per school-published course at the list price
+   with `price_is_from = true` where tiers exist, tiers kept in `price_note`.
+3. **Several schools publish only "prices start at"** (EC Malta) or no accommodation prices at all
+   (Atlas, EC Malta). Those are stored as "from" or left empty, never guessed.
+4. **One company, several cities.** Atlas and EC are chains. Rows are per city school.
+5. **Founding years** are stated on the sites for all three (Cork 1978, Atlas 2003, EC Malta 1991);
+   Cork's comes from its price list wording "since 1978".
+
+## Candidate schools (choice from general knowledge; see the status above for which are now researched)
 
 | Slug                  | Destination(s)             | Type                               | Why a candidate                                                                       |
 | --------------------- | -------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------- |

@@ -1,8 +1,8 @@
 {
   "version": "v0",
   "generatedOn": "2026-10-25",
-  "status": "CANDIDATES_ONLY_NO_FACTS_COLLECTED",
-  "statusNote": "The research sandbox could not reach any school or accreditor website (every host was refused at the network proxy; a second fetch route failed DNS). No fact was fetched. Every fact group below is UNVERIFIED and empty. Nothing here may be imported. websiteUrl values come from the owner's network allow-list (REPORTED), not from a visit.",
+  "status": "PARTIAL_3_SCHOOLS_RESEARCHED",
+  "statusNote": "Researched on 2026-10-25 from each school's own site and accreditor lists: cork-english-college, atlas-language-school, ec-english-malta. ILAC is excluded (its own site says it has ceased operations). The other rows (bellerbys, embassy-english, kaplan-international, ilsc, els-language-centers) are still candidates only, with every fact group UNVERIFIED and empty. Nothing may be imported from this file until a reviewer has checked it.",
   "labelText": {
     "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
     "ar": "AWAITING_NATIVE_READ"
