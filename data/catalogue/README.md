@@ -37,6 +37,22 @@ robots.txt was read and respected (ILSC disallows its pricing-tables path, which
 5. **Founding years** are stated on the sites for all three (Cork 1978, Atlas 2003, EC Malta 1991);
    Cork's comes from its price list wording "since 1978".
 
+### Added in the third pass (2026-10-25)
+
+- **Impact English College (Melbourne), Australia:** AUD price list read on its own site; CRICOS
+  registration VERIFIED on the Australian government register (a registration to enrol international
+  students, not a quality accreditation). NEAS / English Australia UNVERIFIED (NEAS directory pages
+  returned 404; English Australia disallows automated access).
+- **Terms and robots notes** are stored per school under `robotsAndTerms`. **ELS has a no-reuse clause**:
+  its Terms of Use allow personal, non-commercial use only and forbid linking to its sites without
+  written permission. We use facts in our own words, but get ELS's written permission before showing
+  that row or linking to ELS. Kaplan, ILSC and Bellerbys terms were not read.
+- **UK:** no priced UK school yet. Five UK sites tried quickly were unreachable or showed no fees.
+  This is a gap, not a finding about those schools.
+- **Recommended first load (priced and checked):** Cork English College, Atlas Dublin, EC Malta,
+  Impact Melbourne, then ELS only after written permission. Ask Kaplan, ILSC and a UK school for
+  price lists in writing to reach 8.
+
 ## Candidate schools (choice from general knowledge; see the status above for which are now researched)
 
 | Slug                  | Destination(s)             | Type                               | Why a candidate                                                                       |
