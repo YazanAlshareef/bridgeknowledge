@@ -1,0 +1,102 @@
+name: Migration rehearsal
+
+# Applies the unapplied migrations (0017-0023) to a COPY of the production
+# database (a Neon branch) and checks the result. docs/MIGRATION_REHEARSAL.md.
+#
+# Why GitHub Actions: the Claude sandbox carries HTTPS only, so it cannot open
+# a Postgres connection to Neon (UNVERIFIED reason; the connection times out).
+# Actions has normal networking.
+#
+# How it is started: it runs when this file or the rehearsal scripts change on
+# the branch claude/migration-rehearsal (the push trigger), so a session starts
+# a run by pushing a one-line change here once the owner has added the secret.
+# `workflow_dispatch` is also declared, but GitHub shows the "Run workflow"
+# button only for workflows that exist on the default branch (main); this file
+# does not, so the owner cannot use that button. Re-running a finished run from
+# the Actions tab ("Re-run all jobs") works.
+
+on:
+  push:
+    branches: [claude/migration-rehearsal]
+    paths:
+      - ".github/workflows/migration-rehearsal.yml"
+      - "scripts/rehearse-migrations.ts"
+      - "scripts/rehearsal-guard.ts"
+  workflow_dispatch:
+
+# Two runs at once would race the same branch; never cancel one half way.
+concurrency:
+  group: migration-rehearsal
+  cancel-in-progress: false
+
+# Least privilege: the job only reads the repository.
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    name: Rehearse migrations on the Neon branch copy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only the rehearsal branch of this repository, even if dispatched elsewhere.
+    if: github.repository == 'YazanAlshareef/bridgeknowledge' && github.ref == 'refs/heads/claude/migration-rehearsal'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # No DATABASE_URL is set here on purpose: the only database this job may
+      # touch is the one in REHEARSAL_DATABASE_URL, and the guard compares it
+      # with any real-database variable that is present.
+      - name: Rehearse
+        id: rehearse
+        env:
+          REHEARSAL_DATABASE_URL: ${{ secrets.REHEARSAL_DATABASE_URL }}
+          # Optional, not a secret: the real database's host, for the guard.
+          REHEARSAL_PRODUCTION_HOST: ${{ vars.REHEARSAL_PRODUCTION_HOST }}
+        run: |
+          set -o pipefail
+          if [ -z "$REHEARSAL_DATABASE_URL" ]; then
+            echo "REHEARSAL_DATABASE_URL is not set as a repository secret." | tee /tmp/rehearse.log
+            echo "verdict=not-run" >> "$GITHUB_OUTPUT"
+            exit 2
+          fi
+          set +e
+          pnpm db:rehearse 2>&1 | tee /tmp/rehearse.log
+          code=${PIPESTATUS[0]}
+          set -e
+          case "$code" in
+            0) echo "verdict=PASS" >> "$GITHUB_OUTPUT" ;;
+            2) echo "verdict=REFUSED-BY-GUARD" >> "$GITHUB_OUTPUT" ;;
+            *) echo "verdict=FAILED" >> "$GITHUB_OUTPUT" ;;
+          esac
+          exit "$code"
+
+      # The summary shows what the script printed: guard result, the migration
+      # journal before and after, row counts before and after, the smoke checks
+      # and the verdict. The script never prints the address; if anything that
+      # looks like one is in the log anyway, the log is withheld.
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### Migration rehearsal"
+            echo
+            echo "Verdict: **${{ steps.rehearse.outputs.verdict || 'did not finish' }}**"
+            echo
+            if grep -qiE 'postgres(ql)?://' /tmp/rehearse.log 2>/dev/null; then
+              echo "_The log contained something that looks like a connection string, so it is withheld._"
+            else
+              echo '```'
+              sed 's/\x1b\[[0-9;]*m//g' /tmp/rehearse.log 2>/dev/null || echo "(no output)"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

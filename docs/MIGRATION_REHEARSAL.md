@@ -38,6 +38,47 @@ UNVERIFIED = nobody has looked.
 6. After the result is read, **delete the branch** in Neon (Branches > the branch > Delete) and remove
    `REHEARSAL_DATABASE_URL` from the environment's settings.
 
+## Running it in GitHub Actions (the route that works)
+
+The Claude sandbox carries HTTPS only. A first attempt from a session reached the guard (the variable was set and
+accepted, the host resolved) and then the connection to the Neon database timed out (UNVERIFIED reason: no raw Postgres
+connections through the proxy). GitHub Actions has normal networking, so the same script runs there:
+`.github/workflows/migration-rehearsal.yml` on the branch `claude/migration-rehearsal`.
+
+What it does and does not do:
+
+- Runs `pnpm db:rehearse` with `permissions: contents: read`, a 15 minute limit, pinned actions as in `ci.yml`, no
+  artifacts, no other network calls than the install and the database.
+- Runs only for the repository `YazanAlshareef/bridgeknowledge` on the branch `claude/migration-rehearsal`.
+- The only database variable it sets is the secret `REHEARSAL_DATABASE_URL`. The guard still refuses a host that equals
+  a real-database variable (there is none in this job) or the optional repository variable
+  `REHEARSAL_PRODUCTION_HOST` (not a secret: the host of the real database, if you want the extra check), and refuses a
+  branch that is not exactly migrations 0000-0016, so a second run after a success is refused by design.
+- The job summary shows: the verdict (`PASS`, `REFUSED-BY-GUARD`, `FAILED`, `not-run`), the guard's message, the journal
+  before and after, the row counts before and after, the 7 smoke checks. If the log ever contained something that looks
+  like a connection string, the summary withholds it.
+
+**Which trigger the owner uses.** The "Run workflow" button (`workflow_dispatch`) only appears for workflows that exist
+on the default branch (`main`); this file does not, so you cannot use that button. The workflow starts when the workflow
+file or the rehearsal scripts change on the branch: **tell the session the secret is added and it will push the one-line
+change that starts the run.** Afterwards, "Re-run all jobs" on that run in the Actions tab also works.
+
+Click by click:
+
+1. In Neon, with the rehearsal branch selected, **Connect**, **direct** (pooling off) string, copy it. Password manager first.
+2. GitHub > the repository **bridgeknowledge** > **Settings** > **Secrets and variables** > **Actions** > **New repository
+   secret**. Name: `REHEARSAL_DATABASE_URL`. Secret: paste the string. **Add secret**. (Never paste it in a chat.)
+3. Tell the session: "the rehearsal secret is added". It pushes the change that starts the workflow and reads the result.
+4. **Actions** tab > **Migration rehearsal** > the newest run > the summary at the bottom of the run page. Read the verdict.
+5. When the result is read: Settings > Secrets and variables > Actions > the three dots by `REHEARSAL_DATABASE_URL` >
+   **Delete**. Then in Neon delete the rehearsal branch.
+
+Stronger, optional: create a GitHub **Environment** called `rehearsal` with you as a required reviewer and move the secret
+there, so a run waits for your click. It needs one change to the workflow (`environment: rehearsal`); not done unless you ask.
+
+Anyone who can push to this branch can change the workflow and read the secret while it exists, so keep the secret there
+only for the time of the run.
+
 ## Reading the result
 
 - `RESULT: PASS` with every smoke check `PASS`: 0017-0023 apply cleanly to a copy of the real database.
