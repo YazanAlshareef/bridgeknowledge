@@ -120,26 +120,223 @@
       "name": "Cork English College",
       "type": "language_school",
       "candidateLocations": ["Ireland"],
-      "websiteUrl": "https://www.corkenglishcollege.ie/",
-      "summaryEn": null,
-      "yearFounded": null,
-      "accreditations": [],
+      "websiteUrl": "https://corkenglishcollege.com/",
+      "summaryEn": "A private English school in the city of Cork, Ireland. It runs general, intensive, exam-preparation and business English for adults aged 16 and over, plus junior programmes. Its course page says classes average 6 to 8 students (maximum 12) and start every Monday.",
+      "yearFounded": 1978,
+      "accreditations": [
+        {
+          "body": "Eaquals",
+          "registerUrl": "https://www.eaquals.org/our-members/accredited-members/",
+          "registerShows": "Listed as \"CEC - Cork English College\" under Ireland on Eaquals' Accredited members page. The page does not show an expiry date.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
       "registersToCheck": [
         "Marketing English in Ireland (www.mei.ie)",
         "QQI (www.qqi.ie)"
       ],
-      "courses": [],
-      "accommodation": [],
-      "sourceUrls": [],
-      "checkedOn": null,
+      "courses": [
+        {
+          "title": "General English (20 hours per week)",
+          "courseType": "general_english",
+          "cefrLevel": "A2",
+          "cefrNote": "School lists levels A2 to C1+; minimum entry A2.",
+          "hoursPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 29500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 29500
+            },
+            {
+              "weeks": "5-11",
+              "priceMinor": 26000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 23000
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 20500
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 19500
+            }
+          ],
+          "priceCovers": "Per week, 20 hours of 60-minute lessons. Course page headline reads \"From EUR 295/week\"; the price list shows EUR 295 for 1-4 weeks, falling to EUR 195 for 36+ weeks. Registration EUR 75 and materials plus e-learning EUR 75 are extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "pageUrl": "https://corkenglishcollege.com/adult/general-english/english-standard/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Intensive General English (26 hours per week)",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 26,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 36000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 36000
+            },
+            {
+              "weeks": "5-11",
+              "priceMinor": 32500
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 29500
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 27000
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 26000
+            }
+          ],
+          "priceCovers": "Per week, 26 hours. Registration EUR 75 and materials EUR 75 are extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Exam Preparation (20 hours per week)",
+          "courseType": "ielts_preparation",
+          "hoursPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 29500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week; starts every Monday. Registration EUR 75 and materials EUR 75 are extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Business English (20 hours per week)",
+          "courseType": "business_english",
+          "hoursPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 30000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Price list says to contact the school for start dates. Registration EUR 75 and materials EUR 75 are extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Standard host family",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 28000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Single room, half board Mon-Fri, full board Sat-Sun. Summer supplement EUR 50/week applies 31 May to 30 Aug. Accommodation placement fee EUR 70 per person.",
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Executive host family",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 34000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Single ensuite room, half board Mon-Fri, full board at weekends (price list wording, abridged). Same summer supplement and placement fee.",
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Residential apartment, single room with private bathroom (summer)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 30000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Applies 24 May to 16 Aug 2026 only. Placement fee EUR 70 per person.",
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Self-catering apartment, single room with private bathroom (academic year)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 33000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Applies 1 Jan to 23 May and 17 Aug to 31 Dec 2026. Placement fee EUR 70 per person.",
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://corkenglishcollege.com/",
+        "https://corkenglishcollege.com/fees/",
+        "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+        "https://corkenglishcollege.com/adult/general-english/english-standard/",
+        "https://corkenglishcollege.com/cec-accreditations/",
+        "https://www.eaquals.org/our-members/accredited-members/",
+        "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland"
+      ],
+      "checkedOn": "2026-10-25",
       "confidence": {
-        "identity": "UNVERIFIED",
-        "accreditations": "UNVERIFIED",
-        "courses": "UNVERIFIED",
-        "accommodation": "UNVERIFIED",
-        "yearFounded": "UNVERIFIED"
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (Eaquals only; school claim of ACELS UNVERIFIED)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
       },
-      "media": []
+      "media": [],
+      "city": "Cork",
+      "country": "ie",
+      "websiteNote": "https://www.corkenglishcollege.ie/ redirects to corkenglishcollege.com",
+      "yearFoundedNote": "The school price list says \"Excellence in Teaching English since 1978\". Stated on the school site; no separate founding page seen.",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "Accredited by ACELS (school site, /cec-accreditations/)",
+          "sourceUrl": "https://corkenglishcollege.com/cec-accreditations/",
+          "note": "ACELS is described by the school as the older Irish recognition scheme. QQI says (5 Aug 2026) English schools are moving to the statutory TrustEd Ireland scheme; Cork English College is not among its first five authorised providers. No current QQI/ILEP entry for this school was found, so this is UNVERIFIED and must not be shown as a current official recognition.",
+          "qqiSourceUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "claim": "Member of English Education Ireland, Quality English, Select Ireland etc. (school site)",
+          "sourceUrl": "https://corkenglishcollege.com/cec-accreditations/",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "fetchNotes": "robots.txt allows all. Site terms not read. 2026 price list; prices may change (school says so on /fees/)."
     },
     {
       "slug": "ec-english",
