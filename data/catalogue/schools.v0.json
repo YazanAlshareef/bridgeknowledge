@@ -1,8 +1,8 @@
 {
   "version": "v0",
   "generatedOn": "2026-10-25",
-  "status": "PARTIAL_3_SCHOOLS_RESEARCHED",
-  "statusNote": "Researched on 2026-10-25 from each school's own site and accreditor lists: cork-english-college, atlas-language-school, ec-english-malta. ILAC is excluded (its own site says it has ceased operations). The other rows (bellerbys, embassy-english, kaplan-international, ilsc, els-language-centers) are still candidates only, with every fact group UNVERIFIED and empty. Nothing may be imported from this file until a reviewer has checked it.",
+  "status": "PARTIAL_4_SCHOOLS_WITH_PRICES",
+  "statusNote": "Researched on 2026-10-25 from each school's own site and accreditor lists. WITH PRICES: cork-english-college, atlas-language-school, ec-english-malta (from-prices only), els-language-centers. NO PRICES (identity and some accreditation only): kaplan-international (London; prices script-loaded), ilsc (Toronto; prices on a robots-disallowed path), bellerbys (recommend dropping). BLOCKED: embassy-english (403). EXCLUDED: ilac (ceased operations). Nothing may be imported until a reviewer has checked it.",
   "labelText": {
     "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
     "ar": "AWAITING_NATIVE_READ"
@@ -10,10 +10,10 @@
   "schools": [
     {
       "slug": "bellerbys",
-      "name": "Bellerbys College",
+      "name": "Bellerbys Global",
       "type": "pathway_college",
       "candidateLocations": ["UK"],
-      "websiteUrl": "https://www.bellerbys.com/",
+      "websiteUrl": "https://www.bellerbysglobal.com/",
       "summaryEn": null,
       "yearFounded": null,
       "accreditations": [],
@@ -23,16 +23,24 @@
       ],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": [],
-      "checkedOn": null,
+      "sourceUrls": [
+        "https://www.bellerbysglobal.com/",
+        "https://www.bellerbysglobal.com/programmes/bellerbys-foundation-programme",
+        "https://www.bellerbysglobal.com/about-bellerbys-global"
+      ],
+      "checkedOn": "2026-10-25",
       "confidence": {
-        "identity": "UNVERIFIED",
+        "identity": "VERIFIED",
         "accreditations": "UNVERIFIED",
-        "courses": "UNVERIFIED",
+        "courses": "UNVERIFIED (no fees published)",
         "accommodation": "UNVERIFIED",
         "yearFounded": "UNVERIFIED"
       },
-      "media": []
+      "media": [],
+      "websiteNote": "https://www.bellerbys.com/ redirects to bellerbysglobal.com",
+      "excluded": false,
+      "recommendation": "Drop from the MVP. The site now presents Bellerbys Global as university-foundation and transfer programmes delivered at partner study centres (part of Study Group), not a language school, and publishes no fees in the pages read.",
+      "fetchNotes": "robots.txt could not be read (the robots path returned the page HTML). Site terms not read. Own history page says it began as Davies College in 1927 and was renamed Bellerbys College around 1980; no founding year is stored because that is the history of a predecessor."
     },
     {
       "slug": "embassy-english",
@@ -51,7 +59,7 @@
       "courses": [],
       "accommodation": [],
       "sourceUrls": [],
-      "checkedOn": null,
+      "checkedOn": "2026-10-25",
       "confidence": {
         "identity": "UNVERIFIED",
         "accreditations": "UNVERIFIED",
@@ -59,7 +67,9 @@
         "accommodation": "UNVERIFIED",
         "yearFounded": "UNVERIFIED"
       },
-      "media": []
+      "media": [],
+      "blocked": true,
+      "fetchNotes": "https://www.embassyenglish.com/ returned 403 to an automated request on 2026-10-25. Not worked around. Nothing collected."
     },
     {
       "slug": "kaplan-international",

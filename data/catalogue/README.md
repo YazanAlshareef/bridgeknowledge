@@ -15,10 +15,9 @@ www.britishcouncil.org (no response), www.eltcouncil.edu.mt (no response). A 403
 refuses automated requests; it was not worked around, so MEI, CEA, Embassy English, British Council
 and ELT Council facts are UNVERIFIED.
 
-**Researched so far:** Cork English College, Atlas Language School (Dublin), EC Malta. Each row has
+**Researched with prices:** Cork English College, Atlas Language School (Dublin), EC Malta ("from" prices), ELS Language Centers (USD, 10 campuses, city decision needed). **Identity and accreditation only, no prices:** Kaplan London (prices load by script), ILSC Toronto (prices only on a path its robots.txt disallows; Languages Canada membership VERIFIED), Bellerbys Global (now a university-foundation provider; recommend dropping). **Blocked:** Embassy English (403). English Australia's robots.txt disallows all automated access, so Australian accreditation was not checked and no Australian school has verified data. Each row has
 source URLs, a check date and a VERIFIED/UNVERIFIED mark per fact group. **Excluded:** ILAC (its own
-site says it ceased operations). **Not yet researched:** Bellerbys, Embassy English, Kaplan
-International, ILSC, ELS (rows are names only). Site terms of use were not read for any school;
+site says it ceased operations). Site terms of use were not read for any school;
 robots.txt was read and respected (ILSC disallows its pricing-tables path, which is not fetched).
 
 ### Findings that change the plan
