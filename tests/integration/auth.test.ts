@@ -295,7 +295,7 @@ describe("registration bot trap", () => {
 describe("actorFromToken", () => {
   it("resolves a live token to that user", async () => {
     const session = await register(emailFor("actor"));
-    const actor = await auth.actorFromToken(session.token);
+    const actor = await auth.actorFromToken(session.token, "cookie");
 
     expect(actor.kind).toBe("user");
     if (actor.kind !== "user") throw new Error("unreachable");
@@ -308,7 +308,7 @@ describe("actorFromToken", () => {
 
   it("is anonymous for a missing, empty or forged token", async () => {
     for (const token of [undefined, "", "not-a-real-token"]) {
-      const actor = await auth.actorFromToken(token);
+      const actor = await auth.actorFromToken(token, "cookie");
       expect(actor.kind, `token ${JSON.stringify(token)}`).toBe("anonymous");
     }
   });
@@ -317,7 +317,9 @@ describe("actorFromToken", () => {
     const session = await register(emailFor("revoked"));
     await auth.signOut(session.token);
 
-    expect((await auth.actorFromToken(session.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(session.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
   });
 
   it("is anonymous once the session has expired", async () => {
@@ -328,20 +330,26 @@ describe("actorFromToken", () => {
       .set({ expiresAt: new Date(Date.now() - 1000) })
       .where(eq(sessions.userId, session.userId));
 
-    expect((await auth.actorFromToken(session.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(session.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
   });
 
   it("drops access the moment an account is suspended", async () => {
     // Suspension must not wait for outstanding sessions to expire.
     const session = await register(emailFor("suspend-live"));
-    expect((await auth.actorFromToken(session.token)).kind).toBe("user");
+    expect((await auth.actorFromToken(session.token, "cookie")).kind).toBe(
+      "user",
+    );
 
     await db()
       .update(users)
       .set({ status: "suspended" })
       .where(eq(users.id, session.userId));
 
-    expect((await auth.actorFromToken(session.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(session.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
   });
 
   it("drops access for a soft-deleted account", async () => {
@@ -352,7 +360,9 @@ describe("actorFromToken", () => {
       .set({ deletedAt: new Date() })
       .where(eq(users.id, session.userId));
 
-    expect((await auth.actorFromToken(session.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(session.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
   });
 });
 
@@ -367,8 +377,12 @@ describe("signing out", () => {
 
     await auth.signOut(first.token);
 
-    expect((await auth.actorFromToken(first.token)).kind).toBe("anonymous");
-    expect((await auth.actorFromToken(second.token)).kind).toBe("user");
+    expect((await auth.actorFromToken(first.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
+    expect((await auth.actorFromToken(second.token, "cookie")).kind).toBe(
+      "user",
+    );
   });
 
   it("signs out everywhere when asked", async () => {
@@ -381,8 +395,12 @@ describe("signing out", () => {
 
     await auth.signOutEverywhere(first.userId);
 
-    expect((await auth.actorFromToken(first.token)).kind).toBe("anonymous");
-    expect((await auth.actorFromToken(second.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(first.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
+    expect((await auth.actorFromToken(second.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
   });
 
   it("does not throw on an unknown token", async () => {
@@ -432,7 +450,7 @@ describe("school registration", () => {
     });
     created.push(session.userId);
 
-    const actor = await auth.actorFromToken(session.token);
+    const actor = await auth.actorFromToken(session.token, "cookie");
     expect(actor.kind).toBe("user");
     if (actor.kind !== "user") throw new Error("unreachable");
     // Pending until an administrator approves it (D-0022). Under D-0018 the
@@ -494,7 +512,7 @@ describe("school registration", () => {
     });
     created.push(second.userId);
 
-    const actor = await auth.actorFromToken(second.token);
+    const actor = await auth.actorFromToken(second.token, "cookie");
     if (actor.kind !== "user") throw new Error("unreachable");
     // Pending until an administrator approves it (D-0022). Under D-0018 the
     // claim took effect at once, which let any account act as any school.

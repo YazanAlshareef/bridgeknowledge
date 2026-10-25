@@ -1212,9 +1212,12 @@ Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed
   (`src/server/domain/agency-access.ts`). Turning agency sign-in back on is a code change and a
   deploy. The #42 description said otherwise and is corrected.
 - **10. A paused agency account with the correct password gets a distinct message** ("Agency
-  accounts are paused"), where a wrong password gets the generic one. Verified in
-  `AuthService.signIn`. This is the recorded behaviour of D-0052 (a translated refusal with a
-  link to support, with tests). The reviewer's concern is real: it lets someone confirm that an
-  email and password pair is correct for a paused agency account. Not changed pending the
-  owner's choice between (a) keep the helpful message, (b) answer like a wrong password and put
-  a static line on the sign-in form saying agency accounts are paused.
+  accounts are paused"), where a wrong password gets the generic one. **Accepted by the owner
+  (24-25 Oct, answered directly in this session): keep the helpful message (D-0052).** It lets
+  someone confirm a correct email and password pair for a paused agency account; there are no
+  agency accounts today. Trigger to revisit: agency accounts exist, or `AGENCY_SIGN_IN_ENABLED`
+  is turned on. The alternative (answer like a wrong password plus a static line on the form)
+  is described in the review and is a small change.
+- **L5. `claimNext` mixes the database clock and the Node clock.** With no time named it compares
+  `run_at` with the database's `now()`; the rest of the queue (leases, retries) uses the Node
+  clock. Revisit if workers ever run on a different host from the database.

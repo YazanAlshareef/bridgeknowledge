@@ -156,6 +156,26 @@ and is injected through the `provider` option. There is no canned-draft mode.
   2,500 tokens the advisor never reaches the model.
 - Not done: a per-agent limit, a rolling window, a distinct "estimated" marker.
 
+### Amendments after the delta review (25 Oct 2026)
+
+- **M1. Mistyped settings never take the site down.** `AI_AGENTS_ENABLED` is on only for
+  exactly `true`; `TRUE`, `1`, `yes`, blank and anything else are off (no error).
+  `GEMINI_DAILY_TOKEN_LIMIT` outside 1,000 to 1,000,000,000 or not a whole number (`0`, `abc`,
+  `-5`) is treated as unset, so the 50,000 default applies. A person who types `500` meaning
+  a very small cap therefore gets 50,000, not 500: say so in `.env.example`, and check the
+  runtime page, which shows the limit in force.
+- **M2. Thinking tokens are counted.** `candidatesTokenCount` leaves out a thinking model's
+  `thoughtsTokenCount`, which is billed as output. The provider adds it, and when the provider's
+  own `totalTokenCount` does not equal the parts (or a figure is not a whole number) the usage
+  is treated as unreported, so the gateway keeps its worst-case hold instead of settling smaller.
+- **L1. One deliberate exception to the gate.** The administrator's "check Gemini" call
+  (`ai-integration.service.ts`) does not go through `beginTask`, so `AI_AGENTS_ENABLED` does not
+  block it. It is admin-only, asks for 8 output tokens, and still goes through the daily cap.
+- **L2. Accepted.** A failing provider spends the day's budget on estimates (a failed call keeps
+  its estimate). That is intended: errors must not spend uncounted. An existing test asserts it.
+  The cost is that an outage can use the day's allowance without answering anyone.
+- **L4.** `AuthService.actorFromToken` takes the carrier as a required argument (D-0061).
+
 ---
 
 ## D-0054 — Production never loads the demo schools

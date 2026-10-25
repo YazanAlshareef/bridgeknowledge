@@ -364,7 +364,9 @@ describe("step one: the password", () => {
         ),
       "rate_limited",
     );
-  });
+    // Twenty-one password hashes: more than the default 5 s on a slow machine.
+    // The time limit is raised; nothing asserted above is weakened.
+  }, 60_000);
 
   it("records the attempt without an address, an email or a password", async () => {
     const admin = await adminAccount();
@@ -506,7 +508,7 @@ describe("step two: the code", () => {
     expect(signedIn.expiresAt.getTime() - Date.now()).toBeLessThanOrEqual(
       8 * 60 * 60 * 1000 + clock.skew + 1000,
     );
-    const actor = await auth.actorFromToken(signedIn.token);
+    const actor = await auth.actorFromToken(signedIn.token, "cookie");
     expect(actor.kind === "user" && actor.role).toBe("admin");
   });
 
@@ -776,7 +778,9 @@ describe("administrator sessions", () => {
         lastSeenAt: new Date(),
       })
       .where(eq(sessions.userId, signedIn.userId));
-    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(signedIn.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
   });
 
   it("end after 30 minutes without a request", async () => {
@@ -785,7 +789,9 @@ describe("administrator sessions", () => {
       .update(sessions)
       .set({ lastSeenAt: new Date(Date.now() - 31 * 60_000) })
       .where(eq(sessions.userId, signedIn.userId));
-    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(signedIn.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
   });
 
   it("are kept alive by use, written at most about once a minute", async () => {
@@ -794,13 +800,15 @@ describe("administrator sessions", () => {
       .update(sessions)
       .set({ lastSeenAt: new Date(Date.now() - 20 * 60_000) })
       .where(eq(sessions.userId, signedIn.userId));
-    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("user");
+    expect((await auth.actorFromToken(signedIn.token, "cookie")).kind).toBe(
+      "user",
+    );
     const touched = await liveSession(signedIn.userId);
     expect(Date.now() - touched.lastSeenAt.getTime()).toBeLessThan(5000);
 
     // A second request straight away does not write again.
     const before = touched.lastSeenAt.getTime();
-    await auth.actorFromToken(signedIn.token);
+    await auth.actorFromToken(signedIn.token, "cookie");
     expect((await liveSession(signedIn.userId)).lastSeenAt.getTime()).toBe(
       before,
     );
@@ -811,12 +819,14 @@ describe("administrator sessions", () => {
     // session into an administrator's.
     const student = await normalAccount();
     const real = await auth.signIn(creds(student));
-    expect((await auth.actorFromToken(real.token)).kind).toBe("user");
+    expect((await auth.actorFromToken(real.token, "cookie")).kind).toBe("user");
     await db()
       .update(users)
       .set({ role: "admin" })
       .where(eq(users.id, student.userId));
-    expect((await auth.actorFromToken(real.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(real.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
   });
 
   it("do not change how a student's session works", async () => {
@@ -829,13 +839,15 @@ describe("administrator sessions", () => {
         lastSeenAt: new Date(Date.now() - 3 * 3600_000),
       })
       .where(eq(sessions.userId, student.userId));
-    expect((await auth.actorFromToken(real.token)).kind).toBe("user");
+    expect((await auth.actorFromToken(real.token, "cookie")).kind).toBe("user");
   });
 
   it("signing out is recorded", async () => {
     const { admin, signedIn } = await liveAdminSession();
     await auth.signOut(signedIn.token);
-    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(signedIn.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
     const events = (await auditFor(admin.userId)).map((r) => r.eventType);
     expect(events).toContain("sign_out");
   });
@@ -867,7 +879,7 @@ describe("no other path issues an administrator session", () => {
 describe("changing the password", () => {
   async function actorFor(admin: Enrolled) {
     const signedIn = await signInWithTotp(admin);
-    const actor = await auth.actorFromToken(signedIn.token);
+    const actor = await auth.actorFromToken(signedIn.token, "cookie");
     return { signedIn, actor };
   }
 
@@ -895,8 +907,12 @@ describe("changing the password", () => {
     );
 
     // Every session is gone, including the one that made the change.
-    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("anonymous");
-    expect((await auth.actorFromToken(other.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(signedIn.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
+    expect((await auth.actorFromToken(other.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
     // The new password is the one that works at step one.
     nextStep();
     await expectAppError(
@@ -958,7 +974,9 @@ describe("changing the password", () => {
         ),
       "unauthenticated",
     );
-    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("user");
+    expect((await auth.actorFromToken(signedIn.token, "cookie")).kind).toBe(
+      "user",
+    );
     const [credential] = await db()
       .select()
       .from(userCredentials)
@@ -971,7 +989,7 @@ describe("changing the password", () => {
   it("is for administrators only, and not for the anonymous", async () => {
     const student = await normalAccount();
     const real = await auth.signIn(creds(student));
-    const actor = await auth.actorFromToken(real.token);
+    const actor = await auth.actorFromToken(real.token, "cookie");
     const params = {
       currentPassword: student.password,
       newPassword: NEW_PASSWORD,
@@ -2075,7 +2093,7 @@ describe("a challenge does not outlive a password change", () => {
     const admin = await enrolledAdmin();
     const { actor } = await (async () => {
       const signedIn = await signInWithTotp(admin);
-      return { actor: await auth.actorFromToken(signedIn.token) };
+      return { actor: await auth.actorFromToken(signedIn.token, "cookie") };
     })();
     // A challenge minted with the OLD password, not yet completed.
     const stale = await admins.signInPassword(creds(admin), {});
@@ -2182,7 +2200,9 @@ describe("a role change ends an old session", () => {
   it("a demoted-then-re-promoted administrator does not revive a session from before", async () => {
     const admin = await enrolledAdmin();
     const signedIn = await signInWithTotp(admin);
-    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("user");
+    expect((await auth.actorFromToken(signedIn.token, "cookie")).kind).toBe(
+      "user",
+    );
     await db()
       .update(users)
       .set({ role: "student" })
@@ -2191,7 +2211,9 @@ describe("a role change ends an old session", () => {
       .update(users)
       .set({ role: "admin" })
       .where(eq(users.id, admin.userId));
-    expect((await auth.actorFromToken(signedIn.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(signedIn.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
   });
 });
 

@@ -68,6 +68,63 @@ describe("GeminiProvider", () => {
     expect(provider.isMock).toBe(false);
   });
 
+  it("counts thinking tokens as output, so a thinking model cannot spend uncounted", async () => {
+    const reply = (usageMetadata: Record<string, unknown>) => ({
+      candidates: geminiReply.candidates,
+      usageMetadata,
+    });
+    const usageOf = async (usageMetadata: Record<string, unknown>) =>
+      (
+        await new GeminiProvider("k".repeat(20), "m-1", () =>
+          ok(reply(usageMetadata)),
+        ).generate({ system: "s", prompt: "p" })
+      ).usage;
+
+    // 12 in, 3 visible, 40 thinking: 43 are billed as output.
+    expect(
+      await usageOf({
+        promptTokenCount: 12,
+        candidatesTokenCount: 3,
+        thoughtsTokenCount: 40,
+        totalTokenCount: 55,
+      }),
+    ).toEqual({ inputTokens: 12, outputTokens: 43 });
+    // No thinking reported and the total adds up: unchanged.
+    expect(
+      await usageOf({
+        promptTokenCount: 12,
+        candidatesTokenCount: 3,
+        totalTokenCount: 15,
+      }),
+    ).toEqual({ inputTokens: 12, outputTokens: 3 });
+  });
+
+  it("keeps the worst-case hold (usage null) when the figures do not add up", async () => {
+    const usageOf = async (usageMetadata: Record<string, unknown>) =>
+      (
+        await new GeminiProvider("k".repeat(20), "m-1", () =>
+          ok({ candidates: geminiReply.candidates, usageMetadata }),
+        ).generate({ system: "s", prompt: "p" })
+      ).usage;
+
+    // The total is more than the parts: something unreported was billed.
+    expect(
+      await usageOf({
+        promptTokenCount: 12,
+        candidatesTokenCount: 3,
+        totalTokenCount: 90,
+      }),
+    ).toBeNull();
+    // A thinking figure that is not a whole number cannot be trusted.
+    expect(
+      await usageOf({
+        promptTokenCount: 12,
+        candidatesTokenCount: 3,
+        thoughtsTokenCount: "many",
+      }),
+    ).toBeNull();
+  });
+
   it("does not invent usage when the provider reports none", async () => {
     const provider = new GeminiProvider("k".repeat(20), "m-1", () =>
       ok({ candidates: geminiReply.candidates }),

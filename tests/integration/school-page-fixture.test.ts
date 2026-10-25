@@ -54,7 +54,7 @@ describe("school page fixture", () => {
       .from(courses)
       .where(eq(courses.schoolId, school!.id))
       .limit(1);
-    const actor = await auth.actorFromToken(session.token);
+    const actor = await auth.actorFromToken(session.token, "cookie");
     const application = await applicationService.create(actor, {
       courseId: course!.id,
       durationWeeks: 4,

@@ -104,7 +104,7 @@ async function account(
 
 /** A fresh actor, rebuilt from the database as a request would. */
 const as = async (name: string): Promise<Actor> =>
-  agentActors.get(name) ?? auth.actorFromToken(tokens.get(name));
+  agentActors.get(name) ?? auth.actorFromToken(tokens.get(name), "cookie");
 
 const id = (name: string) => userIds.get(name)!;
 

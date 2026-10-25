@@ -237,7 +237,9 @@ describe("paused agency accounts", () => {
       ttlMs: 60 * 60 * 1000,
     });
 
-    expect((await auth.actorFromToken(held.token)).kind).toBe("anonymous");
+    expect((await auth.actorFromToken(held.token, "cookie")).kind).toBe(
+      "anonymous",
+    );
 
     const [user] = await db()
       .select()
@@ -269,7 +271,9 @@ describe("paused agency accounts", () => {
         password: PASSWORD,
       });
       expect(signedIn.role).toBe("agent");
-      expect((await service.actorFromToken(signedIn.token)).kind).toBe("user");
+      expect(
+        (await service.actorFromToken(signedIn.token, "cookie")).kind,
+      ).toBe("user");
 
       const registered = await service.register({
         email: `bk-paths-back-${randomUUID()}@example.test`,

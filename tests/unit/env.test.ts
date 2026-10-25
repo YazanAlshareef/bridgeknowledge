@@ -265,8 +265,19 @@ describe("AI_AGENTS_ENABLED (D-0059)", () => {
     expect(read("false")).toBe(false);
   });
 
-  it("refuses a value that is neither, instead of guessing", () => {
-    expect(() => read("yes")).toThrow(/AI_AGENTS_ENABLED/);
+  it("is off for anything that is not exactly true, and never takes the site down", () => {
+    for (const value of [
+      "TRUE",
+      "True",
+      "1",
+      "yes",
+      "on",
+      " true",
+      "true ",
+      "enabled",
+    ]) {
+      expect(read(value), JSON.stringify(value)).toBe(false);
+    }
   });
 });
 
@@ -287,5 +298,11 @@ describe("GEMINI_DAILY_TOKEN_LIMIT stays optional in the environment", () => {
 
   it("parses an explicit value", () => {
     expect(read("250000")).toBe(250_000);
+  });
+
+  it("treats an invalid value as unset (the conservative default applies) instead of crashing the site", () => {
+    for (const value of ["0", "abc", "-5", "999", "2000000000", "12.5"]) {
+      expect(read(value), JSON.stringify(value)).toBeUndefined();
+    }
   });
 });

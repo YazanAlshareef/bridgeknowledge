@@ -167,6 +167,8 @@ export class GeminiProvider implements ModelProvider {
       usageMetadata?: {
         promptTokenCount?: unknown;
         candidatesTokenCount?: unknown;
+        thoughtsTokenCount?: unknown;
+        totalTokenCount?: unknown;
       };
       modelVersion?: unknown;
     };
@@ -176,18 +178,44 @@ export class GeminiProvider implements ModelProvider {
     if (!text.trim()) {
       throw new ProviderError("bad_response", "The reply had no text.");
     }
-    const input = parsed.usageMetadata?.promptTokenCount;
-    const output = parsed.usageMetadata?.candidatesTokenCount;
     return {
       text,
-      usage:
-        Number.isInteger(input) && Number.isInteger(output)
-          ? { inputTokens: input as number, outputTokens: output as number }
-          : null,
+      usage: usageFrom(parsed.usageMetadata),
       model:
         typeof parsed.modelVersion === "string"
           ? parsed.modelVersion
           : this.model,
     };
   }
+}
+
+/**
+ * What the provider says it billed, or null when it cannot be trusted (the
+ * gateway then keeps its worst-case hold instead of settling smaller, D-0059).
+ * Thinking tokens are billed as output but are not in `candidatesTokenCount`,
+ * so they are added; and when the provider's own total is more than the parts
+ * add up to, something unreported was billed and the figures are not used.
+ */
+function usageFrom(
+  meta:
+    | {
+        promptTokenCount?: unknown;
+        candidatesTokenCount?: unknown;
+        thoughtsTokenCount?: unknown;
+        totalTokenCount?: unknown;
+      }
+    | undefined,
+): { inputTokens: number; outputTokens: number } | null {
+  const input = meta?.promptTokenCount;
+  const visible = meta?.candidatesTokenCount;
+  if (!Number.isInteger(input) || !Number.isInteger(visible)) return null;
+  const thoughts = meta?.thoughtsTokenCount;
+  if (thoughts !== undefined && !Number.isInteger(thoughts)) return null;
+  const output = (visible as number) + ((thoughts as number | undefined) ?? 0);
+  const total = meta?.totalTokenCount;
+  if (total !== undefined) {
+    if (!Number.isInteger(total)) return null;
+    if ((total as number) !== (input as number) + output) return null;
+  }
+  return { inputTokens: input as number, outputTokens: output };
 }

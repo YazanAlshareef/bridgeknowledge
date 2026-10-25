@@ -33,7 +33,7 @@ async function account(role: "student" | "parent" = "student") {
   return {
     id: session.userId,
     token: session.token,
-    actor: await auth.actorFromToken(session.token),
+    actor: await auth.actorFromToken(session.token, "cookie"),
   };
 }
 

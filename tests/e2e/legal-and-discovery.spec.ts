@@ -179,7 +179,14 @@ test.describe("crawlers, previews and headers", () => {
     expect(body).toMatch(/^Disallow: \/$/m);
     expect(body).not.toMatch(/^Allow:/m);
     expect(body).not.toMatch(/Sitemap:/i);
-    for (const path of ["/", "/schools", "/robots.txt", "/api/v1/health"]) {
+    for (const path of [
+      "/",
+      "/schools",
+      "/robots.txt",
+      "/api/v1/health",
+      // A page that does not exist: the error page carries it too.
+      "/no-such-page-anywhere",
+    ]) {
       const response = await request.get(path);
       expect(
         response.headers()["x-robots-tag"],

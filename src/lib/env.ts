@@ -118,26 +118,31 @@ const serverEnvSchema = z.object({
    * Admissions, Visa, Complaints, Marketing and the background worker's agent
    * jobs) may start work and mark themselves connected (D-0059). OFF unless
    * this is exactly `true`: a public request alone never switches an agent on.
-   * Blank counts as unset.
+   * Anything else (`TRUE`, `1`, `yes`, blank) is off. It never throws: a
+   * mistyped value must not take the whole site down (review finding M1).
    */
-  AI_AGENTS_ENABLED: z.preprocess(
-    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
-    z
-      .enum(["true", "false"])
-      .default("false")
-      .transform((v) => v === "true"),
-  ),
+  AI_AGENTS_ENABLED: z.preprocess((value) => value === "true", z.boolean()),
 
   /**
    * Most Gemini tokens (input + output) all agents may use in a UTC day. Unset
    * or blank means the built-in default of 50,000 (D-0059), applied whenever a
-   * key and model exist; a value here replaces it. When reached, model calls
-   * are refused for the rest of the day and agents fall back to plain wording.
+   * key and model exist; a valid value here (a whole number from 1,000 to
+   * 1,000,000,000) replaces it. An invalid one (`0`, `abc`, `-5`) is treated as
+   * unset, so the conservative default applies and the site does not crash
+   * (review finding M1). When reached, model calls are refused for the rest of
+   * the day and agents fall back to plain wording.
    */
-  GEMINI_DAILY_TOKEN_LIMIT: z.preprocess(
-    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
-    z.coerce.number().int().min(1000).max(1_000_000_000).optional(),
-  ),
+  GEMINI_DAILY_TOKEN_LIMIT: z.preprocess((value) => {
+    const text = typeof value === "string" ? blankToUndefined(value) : value;
+    if (text === undefined) return undefined;
+    const parsed = z.coerce
+      .number()
+      .int()
+      .min(1000)
+      .max(1_000_000_000)
+      .safeParse(text);
+    return parsed.success ? parsed.data : undefined;
+  }, z.number().optional()),
 
   /**
    * List prices in US dollars per million tokens, from Google's current pricing

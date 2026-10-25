@@ -63,7 +63,7 @@ beforeAll(async () => {
     lastName: "Student",
   });
   created.push(student.userId);
-  const studentActor = await auth.actorFromToken(student.token);
+  const studentActor = await auth.actorFromToken(student.token, "cookie");
   applicationId = (
     await applicationsService.create(studentActor, {
       courseId: course.id,
@@ -94,7 +94,7 @@ afterAll(async () => {
 });
 
 async function schoolActor(): Promise<Actor> {
-  return auth.actorFromToken(schoolToken);
+  return auth.actorFromToken(schoolToken, "cookie");
 }
 
 describe("a school claim", () => {

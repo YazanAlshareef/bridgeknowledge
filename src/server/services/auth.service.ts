@@ -361,7 +361,9 @@ export class AuthService {
    */
   async actorFromToken(
     token: string | undefined,
-    carrier: "cookie" | "bearer" = "cookie",
+    // Required, so no caller can resolve an administrator's session without
+    // saying which carrier it came in on (review finding L4, D-0061).
+    carrier: "cookie" | "bearer",
   ): Promise<Actor> {
     if (!token) return { kind: "anonymous" };
 

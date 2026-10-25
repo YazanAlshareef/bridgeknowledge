@@ -84,7 +84,7 @@ async function account(
 const agentActors = new Map<string, Actor>();
 
 const as = async (who: keyof typeof tokens): Promise<Actor> =>
-  agentActors.get(tokens[who]) ?? auth.actorFromToken(tokens[who]);
+  agentActors.get(tokens[who]) ?? auth.actorFromToken(tokens[who], "cookie");
 
 beforeAll(async () => {
   const agent = await account("agent", "Omar");
