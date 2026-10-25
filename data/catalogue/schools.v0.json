@@ -425,31 +425,128 @@
       "fetchNotes": "robots.txt allows all. Site terms not read. 2026 price list; prices may change (school says so on /fees/)."
     },
     {
-      "slug": "ec-english",
-      "name": "EC English",
+      "slug": "ec-english-malta",
+      "name": "EC Malta",
       "type": "language_school",
-      "candidateLocations": ["Malta", "UK", "USA"],
-      "websiteUrl": "https://www.ecenglish.com/",
-      "summaryEn": null,
-      "yearFounded": null,
-      "accreditations": [],
+      "candidateLocations": null,
+      "websiteUrl": "https://ecenglish.com/en/schools/malta/",
+      "summaryEn": "The Malta school of the EC English group, in St Julian's. It offers general English, English for work, a 24-week academic-year course and a small mini-group option, for students aged 16 and over. The school page gives an average class size of 11 (maximum 14) and 6 for mini groups.",
+      "yearFounded": 1991,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"EC Malta\" appears in FELTOM's members list, which FELTOM describes as its accredited English language institutes. The list shows no expiry date.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
       "registersToCheck": [
         "ELT Council Malta (www.eltcouncil.edu.mt) and FELTOM (www.feltom.com)",
         "British Council inspection scheme",
         "CEA"
       ],
-      "courses": [],
+      "courses": [
+        {
+          "title": "General English (20 lessons per week)",
+          "courseType": "general_english",
+          "lessonsPerWeek": 20,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 30000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Shown for a minimum of 1 week.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "English for Work (30 lessons per week)",
+          "courseType": "business_english",
+          "lessonsPerWeek": 30,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 41000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Mini Group (20 lessons per week, max 6 students)",
+          "courseType": "intensive_english",
+          "lessonsPerWeek": 20,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 49500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Academic Year (30 lessons per week, minimum 24 weeks)",
+          "courseType": "intensive_english",
+          "lessonsPerWeek": 30,
+          "hoursPerWeek": null,
+          "minWeeks": 24,
+          "maxWeeks": null,
+          "priceAmountMinor": 576000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Total price for the course, not per week.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
       "accommodation": [],
-      "sourceUrls": [],
-      "checkedOn": null,
+      "sourceUrls": [
+        "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+        "https://ecenglish.com/en/accommodation/malta/",
+        "https://ecenglish.com/en/about-us/accreditations/",
+        "https://feltom.com/members/",
+        "https://feltom.com/accredited-english-schools-malta/"
+      ],
+      "checkedOn": "2026-10-25",
       "confidence": {
-        "identity": "UNVERIFIED",
-        "accreditations": "UNVERIFIED",
-        "courses": "UNVERIFIED",
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM only; ELT Council UNVERIFIED, host unreachable)",
+        "courses": "VERIFIED as \"from\" prices; conditions UNVERIFIED",
         "accommodation": "UNVERIFIED",
-        "yearFounded": "UNVERIFIED"
+        "yearFounded": "VERIFIED"
       },
-      "media": []
+      "media": [],
+      "city": "St Julian's",
+      "country": "mt",
+      "websiteNote": "EC English is a chain; this row is the Malta school only. https://www.ecenglish.com/ answers on ecenglish.com.",
+      "yearFoundedNote": "EC Malta page, \"Key facts about the school\": Launched 1991.",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "Accredited by the ELT Council (Malta) is NOT claimed on the EC pages seen; the EC accreditation page lists FELTOM for Malta.",
+          "sourceUrl": "https://ecenglish.com/en/about-us/accreditations/",
+          "note": "www.eltcouncil.edu.mt did not answer from this sandbox, so the ELT Council licence list could not be checked. Malta licensing by the ELT Council is UNVERIFIED for this school.",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodationNote": "The Malta accommodation pages (homestay, shared apartment, Campus Hub Residence) describe room types but show no prices. Left empty, UNVERIFIED.",
+      "fetchNotes": "robots.txt blocks only /get-a-quote/ and search pages; none fetched. Site terms not read. Currency symbol on EC pages is shown per visitor country for some schools; Malta figures were in euro."
     },
     {
       "slug": "ilac",
