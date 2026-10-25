@@ -104,7 +104,16 @@
       ],
       "courseNote": "The London page lists programme structures (for example an Intensive programme of 35 lessons a week, which the page breaks into 15 + 6 + 2.25 + 3 hours, 16+, start dates in 2026) but its \"Prices starting from...\" blocks are filled in by script and are empty in the fetched page. No price is stored.",
       "accommodationNote": "Accommodation cards say \"Weekly prices from\" but the amounts are not in the fetched page.",
-      "fetchNotes": "robots.txt allows the pages used. Site terms not read. Kaplan runs many UK, US, Canada, Australia and Malta schools; only London was looked at. Not recommended for the MVP unless prices can be had in writing."
+      "fetchNotes": "robots.txt allows the pages used. Site terms not read. Kaplan runs many UK, US, Canada, Australia and Malta schools; only London was looked at. Not recommended for the MVP unless prices can be had in writing.",
+      "otherLocationsVerified": [
+        {
+          "body": "Languages Canada",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Membership list (updated 21 Oct 2026) lists \"Kaplan International Vancouver\" and \"Kaplan International Toronto\" as Full members.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ]
     },
     {
       "slug": "atlas-language-school",
@@ -592,29 +601,55 @@
     },
     {
       "slug": "ilsc",
-      "name": "ILSC",
+      "name": "ILSC Education Group (Toronto)",
       "type": "language_school",
       "candidateLocations": ["Canada", "Australia"],
       "websiteUrl": "https://www.ilsc.com/",
       "summaryEn": null,
       "yearFounded": null,
-      "accreditations": [],
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Languages Canada Membership List, updated 21 Oct 2026, lists \"ILSC Education Group - Toronto\" (and Vancouver, Montreal) as Full members.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
       "registersToCheck": [
         "Languages Canada",
         "NEAS (www.neas.org.au) and English Australia (www.englishaustralia.com.au)"
       ],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": [],
-      "checkedOn": null,
+      "sourceUrls": [
+        "https://www.ilsc.com/",
+        "https://www.ilsc.com/accreditation",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+        "https://www.ilsc.com/robots.txt"
+      ],
+      "checkedOn": "2026-10-25",
       "confidence": {
-        "identity": "UNVERIFIED",
-        "accreditations": "UNVERIFIED",
-        "courses": "UNVERIFIED",
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (Languages Canada, Toronto)",
+        "courses": "UNVERIFIED (prices on a robots-disallowed path)",
         "accommodation": "UNVERIFIED",
         "yearFounded": "UNVERIFIED"
       },
-      "media": []
+      "media": [],
+      "city": "Toronto",
+      "country": "ca",
+      "cityNote": "ILSC also has Vancouver and Montreal in Canada and Sydney, Brisbane, Melbourne, Adelaide in Australia. This row would be Toronto; other campuses need their own rows.",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia (ILSC accreditation page).",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "note": "English Australia's robots.txt disallows all automated access (one request, to a /members path that returned 404, was made before robots.txt was read). Not checked on their register.",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courseNote": "ILSC publishes its prices only under /language-schools/pricing-tables/, which its robots.txt disallows. Not fetched. Prices need the school in writing.",
+      "fetchNotes": "Site terms not read."
     },
     {
       "slug": "els-language-centers",
