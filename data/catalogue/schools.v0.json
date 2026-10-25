@@ -456,23 +456,25 @@
       "name": "ILAC",
       "type": "language_school",
       "candidateLocations": ["Canada"],
-      "websiteUrl": "https://www.ilac.com/",
+      "websiteUrl": "https://ilac.com/",
       "summaryEn": null,
       "yearFounded": null,
       "accreditations": [],
       "registersToCheck": ["Languages Canada (www.languagescanada.ca)"],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": [],
-      "checkedOn": null,
+      "sourceUrls": ["https://ilac.com/"],
+      "checkedOn": "2026-10-25",
       "confidence": {
-        "identity": "UNVERIFIED",
-        "accreditations": "UNVERIFIED",
-        "courses": "UNVERIFIED",
-        "accommodation": "UNVERIFIED",
+        "identity": "VERIFIED",
+        "accreditations": "not applicable",
+        "courses": "not collected (school closed)",
+        "accommodation": "not collected (school closed)",
         "yearFounded": "UNVERIFIED"
       },
-      "media": []
+      "media": [],
+      "excluded": true,
+      "exclusionReason": "The school's own homepage says ILAC filed for bankruptcy protection on Friday 18 September and ceased operations immediately, with all classes cancelled and KPMG appointed as trustee. The page gives no year; 18 September is a Friday in 2026 and the page assets are dated 2026."
     },
     {
       "slug": "ilsc",
