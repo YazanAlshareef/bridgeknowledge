@@ -605,22 +605,371 @@
       "type": "university_pathway_language_centre",
       "candidateLocations": ["USA"],
       "websiteUrl": "https://www.els.edu/",
-      "summaryEn": null,
-      "yearFounded": null,
+      "summaryEn": "A network of English language centres on US college campuses and in surrounding cities, run by ELS Educational Services. It offers intensive (30 lessons a week), semi-intensive (20), a shorter American Explorer programme and executive options, and links students to university programmes. Its about page says it has taught English since 1961.",
+      "yearFounded": 1961,
       "accreditations": [],
       "registersToCheck": ["CEA (www.cea-accredit.org)"],
-      "courses": [],
-      "accommodation": [],
-      "sourceUrls": [],
-      "checkedOn": null,
+      "courses": [
+        {
+          "title": "Intensive English (30 lessons per week)",
+          "courseType": "intensive_english",
+          "lessonsPerWeek": 30,
+          "lessonLengthMinutes": 50,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 57000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 57000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 53000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 50000
+            }
+          ],
+          "priceCovers": "Tuition per week; 12 levels from Beginner to Masters. Extra weekly fees on top of tuition: materials and technology USD 27.50, student health insurance USD 50, facility fee USD 20; one-time non-refundable registration fee USD 200. Same fees at all ELS campuses. 2026 fees apply to applications received 1 Jan to 31 Dec 2026.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Semi-Intensive English (20 lessons per week)",
+          "courseType": "general_english",
+          "lessonsPerWeek": 20,
+          "lessonLengthMinutes": 50,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 51000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 51000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 44000
+            }
+          ],
+          "priceCovers": "Tuition per week. Extra weekly fees on top of tuition: materials and technology USD 27.50, student health insurance USD 50, facility fee USD 20; one-time non-refundable registration fee USD 200. Same fees at all ELS campuses. 2026 fees apply to applications received 1 Jan to 31 Dec 2026.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "American Explorer",
+          "courseType": "general_english",
+          "lessonsPerWeek": null,
+          "lessonLengthMinutes": 50,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 45000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "12",
+              "priceMinor": 42000
+            }
+          ],
+          "priceCovers": "Tuition per week; available for a maximum of 12 weeks. Number of lessons per week not read. Extra weekly fees on top of tuition: materials and technology USD 27.50, student health insurance USD 50, facility fee USD 20; one-time non-refundable registration fee USD 200. Same fees at all ELS campuses. 2026 fees apply to applications received 1 Jan to 31 Dec 2026.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, Cincinnati campus",
+          "campus": "Cincinnati",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 42000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "UC Campus Residences (double occupancy), Cincinnati campus",
+          "campus": "Cincinnati",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 44500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence, Cleveland campus",
+          "campus": "Cleveland",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 32500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, Houston campus",
+          "campus": "Houston",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 45500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence, Houston campus",
+          "campus": "Houston",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 32500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, Los Angeles County campus",
+          "campus": "Los Angeles County",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 45500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "ULV Campus Residences, Los Angeles County campus",
+          "campus": "Los Angeles County",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 45000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, Melbourne (Florida) campus",
+          "campus": "Melbourne (Florida)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 44000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "FIT Campus Residences, Melbourne (Florida) campus",
+          "campus": "Melbourne (Florida)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 48500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence, Nashville campus",
+          "campus": "Nashville",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 33000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Living & Learning Commons, Philadelphia campus",
+          "campus": "Philadelphia",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 43500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, San Francisco North Bay campus",
+          "campus": "San Francisco North Bay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 47000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Residence Halls, San Francisco North Bay campus",
+          "campus": "San Francisco North Bay",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 31500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change. 4-week minimum.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Villa Inn, San Francisco North Bay campus",
+          "campus": "San Francisco North Bay",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 42400,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, St. Paul-Minneapolis campus",
+          "campus": "St. Paul-Minneapolis",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 42000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence, St. Paul-Minneapolis campus",
+          "campus": "St. Paul-Minneapolis",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 31500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, St. Petersburg campus",
+          "campus": "St. Petersburg",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 44000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "EC Campus Residences (double occupancy), St. Petersburg campus",
+          "campus": "St. Petersburg",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 54000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change. 4-week minimum.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.els.edu/",
+        "https://www.els.edu/about-us",
+        "https://www.els.edu/how-to-apply/tuition-fees",
+        "https://www.els.edu/english-programs/intensive-english",
+        "https://www.els.edu/english-programs/semi-intensive-english",
+        "https://www.els.edu/accreditation",
+        "https://accet.org/member-institution-directory"
+      ],
+      "checkedOn": "2026-10-25",
       "confidence": {
-        "identity": "UNVERIFIED",
-        "accreditations": "UNVERIFIED",
-        "courses": "UNVERIFIED",
-        "accommodation": "UNVERIFIED",
-        "yearFounded": "UNVERIFIED"
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (ACCET claimed, directory not readable)",
+        "courses": "VERIFIED (Intensive, Semi-Intensive, American Explorer; specialty programmes not collected)",
+        "accommodation": "VERIFIED for the campuses listed (some campuses show homestay with no price and were skipped)",
+        "yearFounded": "VERIFIED"
       },
-      "media": []
+      "media": [],
+      "city": null,
+      "country": "us",
+      "cityNote": "ELS runs one set of fees across 10 US campuses (Cincinnati, Cleveland, Houston, Los Angeles County, Melbourne FL, Nashville, Philadelphia, San Francisco North Bay, St. Paul-Minneapolis, St. Petersburg). None is in the seeded cities list except possibly none; the builder must choose per-campus rows or one national row. Decision needed.",
+      "yearFoundedNote": "ELS about-us page: \"Since 1961, ELS has helped...\" (stated as the year it started teaching).",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "Accredited by ACCET (Accrediting Council for Continuing Education and Training); the school page also notes it is authorised under federal law to enrol non-immigrant students.",
+          "sourceUrl": "https://www.els.edu/accreditation",
+          "note": "ACCET's member institution directory (https://accet.org/member-institution-directory) loads results interactively and could not be read by a plain fetch, so the entry was not seen. CEA's host (www.cea-accredit.org) returned 403.",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "fetchNotes": "robots.txt allows the pages used. Site terms not read. Fees are in US dollars as published; no conversion."
     }
   ]
 }
