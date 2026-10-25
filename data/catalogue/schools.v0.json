@@ -91,29 +91,115 @@
     },
     {
       "slug": "atlas-language-school",
-      "name": "Atlas Language School",
+      "name": "Atlas Language School (Dublin)",
       "type": "language_school",
       "candidateLocations": ["Ireland"],
-      "websiteUrl": "https://www.atlaslanguageschool.com/",
-      "summaryEn": null,
-      "yearFounded": null,
-      "accreditations": [],
+      "websiteUrl": "https://atlaslanguageschool.com/",
+      "summaryEn": "A privately owned English school in Dublin 2 (Portobello), run by Atlas Language School, which also has schools in Malta and Liverpool. Dublin offers general and intensive English, exam preparation and junior programmes, with classes of up to 15 students.",
+      "yearFounded": 2003,
+      "accreditations": [
+        {
+          "body": "Eaquals",
+          "registerUrl": "https://www.eaquals.org/our-members/accredited-members/",
+          "registerShows": "Listed as \"Atlas Language School\" under Ireland on Eaquals' Accredited members page. The page does not show an expiry date or which centre.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
       "registersToCheck": [
         "Marketing English in Ireland (www.mei.ie)",
         "QQI (www.qqi.ie) ELT / ACELS-successor listing"
       ],
-      "courses": [],
+      "courses": [
+        {
+          "title": "General English Fluency (GE20), Dublin",
+          "courseType": "general_english",
+          "cefrLevel": "A1",
+          "cefrNote": "School states A1 to C1 on its General & Intensive English page.",
+          "lessonsPerWeek": 20,
+          "lessonLengthMinutes": 50,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 33500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceTiers": [
+            {
+              "weeks": "1-8",
+              "priceMinor": 33500
+            },
+            {
+              "weeks": "9-16",
+              "priceMinor": 30500
+            },
+            {
+              "weeks": "17+",
+              "priceMinor": 27500
+            }
+          ],
+          "promotion": {
+            "description": "10% off for bookings made by 31 Dec 2026, any 2027 start. Shown on the page as the current price with the list price struck through.",
+            "salePriceTiers": [
+              {
+                "weeks": "1-8",
+                "priceMinor": 30000
+              },
+              {
+                "weeks": "9-16",
+                "priceMinor": 27500
+              },
+              {
+                "weeks": "17+",
+                "priceMinor": 25000
+              }
+            ],
+            "validUntil": "2026-12-31"
+          },
+          "priceCovers": "Per week, 20 lessons of 50 minutes (hours per week not published for Dublin). The stored price is the list price, the struck-through figure on the page. Registration fee and course book are charged separately and their amounts are not shown on this page.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://atlaslanguageschool.com/course-fees/",
+          "pageUrl": "https://atlaslanguageschool.com/general-intensive-english/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
       "accommodation": [],
-      "sourceUrls": [],
-      "checkedOn": null,
+      "sourceUrls": [
+        "https://atlaslanguageschool.com/",
+        "https://atlaslanguageschool.com/about-us/",
+        "https://atlaslanguageschool.com/course-fees/",
+        "https://atlaslanguageschool.com/general-intensive-english/",
+        "https://atlaslanguageschool.com/our-accreditations/",
+        "https://atlaslanguageschool.com/accommodation/",
+        "https://www.eaquals.org/our-members/accredited-members/",
+        "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland"
+      ],
+      "checkedOn": "2026-10-25",
       "confidence": {
-        "identity": "UNVERIFIED",
-        "accreditations": "UNVERIFIED",
-        "courses": "UNVERIFIED",
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (Eaquals only; school claim of ACELS UNVERIFIED)",
+        "courses": "VERIFIED (General English only; intensive and exam prices not published as text)",
         "accommodation": "UNVERIFIED",
-        "yearFounded": "UNVERIFIED"
+        "yearFounded": "VERIFIED"
       },
-      "media": []
+      "media": [],
+      "city": "Dublin",
+      "country": "ie",
+      "websiteNote": "https://www.atlaslanguageschool.com/ answers with the non-www address. The company also runs schools in Malta and Liverpool; this row is the Dublin school only.",
+      "yearFoundedNote": "About-us page: founded in Dublin in 2003.",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "Atlas Dublin is recognised by ACELS, a service of QQI (school site)",
+          "sourceUrl": "https://atlaslanguageschool.com/our-accreditations/",
+          "note": "No current QQI entry for this school was found. QQI says (5 Aug 2026) English schools are moving to the statutory TrustEd Ireland scheme; Atlas is not among its first five authorised providers.",
+          "qqiSourceUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodationNote": "The accommodation page describes the Atlas Residence (Rathmines) and Brickfield Lane but shows no prices in page text. Left empty, UNVERIFIED.",
+      "fetchNotes": "robots.txt allows crawling outside /wp-admin/. Site terms not read. \"List price\" vs \"sale price\" is read from the page markup (current price and struck-through price)."
     },
     {
       "slug": "cork-english-college",
