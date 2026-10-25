@@ -5,7 +5,7 @@
 1. Nothing in `schools.v0.json` may be imported until a reviewer has read it; `loadStatus` marks each school.
 2. **First load (ready):** Cork English College, Atlas Dublin, EC Malta. Impact Melbourne is also ready, owner to confirm.
 3. EC Malta has "from" prices only; Atlas and EC have no accommodation prices.
-4. Irish schools: Eaquals listing verified; their ACELS claims are NOT shown as official (QQI TrustEd Ireland since Aug 2026).
+4. Irish schools: Eaquals listing verified; their ACELS claims are NOT shown as official (QQI's voluntary TrustEd Ireland scheme; neither school is among the first five authorised, decisions on more applications expected Q4 2026).
 5. **ELS: excluded for now** (owner): 10 campuses, none match seeded cities, no-reuse and no-linking terms.
 6. **Waiting for a written price list:** Kaplan, ILSC, Embassy English. Drafts are in `REQUEST_PRICE_LISTS.md` (EN, AR awaiting native read).
 7. **Excluded:** ILAC (ceased operations), Bellerbys (now a foundation-programme provider, no fees).
@@ -36,8 +36,8 @@ robots.txt was read and respected (ILSC disallows its pricing-tables path, which
 ### Findings that change the plan
 
 1. **Irish accreditation has changed.** Both Irish schools say on their own sites that they are
-   ACELS-recognised. QQI's announcement of 5 Aug 2026 says English schools now fall under the new
-   TrustEd Ireland scheme, and the first five authorised providers do not include either school.
+   ACELS-recognised. QQI's announcement of 5 Aug 2026 describes TrustEd Ireland as a voluntary scheme
+   that English language providers are invited to apply to. Its first five authorised English providers do not include either school; QQI says further applications are under review, with decisions expected in Q4 2026.
    Their ACELS claims are recorded as claims, UNVERIFIED. What IS verified is their listing on
    Eaquals' own accredited-members page. Do not label them "state recognised".
 2. **Prices have more structure than the schema holds.** Cork prices fall with course length

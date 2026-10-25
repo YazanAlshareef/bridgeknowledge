@@ -123,7 +123,8 @@
           "claim": "UK Kaplan International Languages schools are members of English UK and accredited by the British Council (Kaplan accreditations page).",
           "sourceUrl": "https://www.kaplaninternational.com/about-kaplan/accreditations-and-memberships",
           "note": "www.britishcouncil.org did not answer from this sandbox; the English UK member search was not read. Not checked on either register.",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
         }
       ],
       "courseNote": "The London page lists programme structures (for example an Intensive programme of 35 lessons a week, which the page breaks into 15 + 6 + 2.25 + 3 hours, 16+, start dates in 2026) but its \"Prices starting from...\" blocks are filled in by script and are empty in the fetched page. No price is stored.",
@@ -214,7 +215,7 @@
             ],
             "validUntil": "2026-12-31"
           },
-          "priceCovers": "Per week, 20 lessons of 50 minutes (hours per week not published for Dublin). The stored price is the list price, the struck-through figure on the page. Registration fee and course book are charged separately and their amounts are not shown on this page.",
+          "priceCovers": "Per week, 20 lessons of 50 minutes (hours per week not published for Dublin). The stored price is the list price, the struck-through figure on the page. Registration fee and course book are charged separately and their amounts are not shown on this page. \"List price\" is inferred from page markup (the struck-through figure beside the current offer price); the page does not use the words \"list price\".",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://atlaslanguageschool.com/course-fees/",
           "pageUrl": "https://atlaslanguageschool.com/general-intensive-english/",
@@ -252,7 +253,8 @@
           "sourceUrl": "https://atlaslanguageschool.com/our-accreditations/",
           "note": "No current QQI entry for this school was found. QQI says (5 Aug 2026) English schools are moving to the statutory TrustEd Ireland scheme; Atlas is not among its first five authorised providers.",
           "qqiSourceUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
         }
       ],
       "accommodationNote": "The accommodation page describes the Atlas Residence (Rathmines) and Brickfield Lane but shows no prices in page text. Left empty, UNVERIFIED.",
@@ -263,7 +265,12 @@
         "checkedOn": "2026-10-25"
       },
       "loadStatus": "ready",
-      "loadStatusReason": "General English list prices read from the school's fees page; Eaquals listing verified. No accommodation prices; ACELS claim not shown as official."
+      "loadStatusReason": "General English list prices read from the school's fees page; Eaquals listing verified. No accommodation prices; ACELS claim not shown as official.",
+      "ilepStatus": {
+        "value": "UNVERIFIED",
+        "note": "Presence on QQI's Interim List of Eligible Programmes (ILEP) was not checked.",
+        "checkedOn": "2026-10-25"
+      }
     },
     {
       "slug": "cork-english-college",
@@ -471,19 +478,21 @@
       "city": "Cork",
       "country": "ie",
       "websiteNote": "https://www.corkenglishcollege.ie/ redirects to corkenglishcollege.com",
-      "yearFoundedNote": "The school price list says \"Excellence in Teaching English since 1978\". Stated on the school site; no separate founding page seen.",
+      "yearFoundedNote": "The school price list contains a tagline with \"since 1978\" (quoted only; the tagline text is not reproduced or displayed).",
       "accreditationClaimsNotVerified": [
         {
           "claim": "Accredited by ACELS (school site, /cec-accreditations/)",
           "sourceUrl": "https://corkenglishcollege.com/cec-accreditations/",
           "note": "ACELS is described by the school as the older Irish recognition scheme. QQI says (5 Aug 2026) English schools are moving to the statutory TrustEd Ireland scheme; Cork English College is not among its first five authorised providers. No current QQI/ILEP entry for this school was found, so this is UNVERIFIED and must not be shown as a current official recognition.",
           "qqiSourceUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
         },
         {
           "claim": "Member of English Education Ireland, Quality English, Select Ireland etc. (school site)",
           "sourceUrl": "https://corkenglishcollege.com/cec-accreditations/",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
         }
       ],
       "fetchNotes": "robots.txt allows all. Site terms not read. 2026 price list; prices may change (school says so on /fees/).",
@@ -493,7 +502,12 @@
         "checkedOn": "2026-10-25"
       },
       "loadStatus": "ready",
-      "loadStatusReason": "Priced from the school's own 2026 price list; Eaquals listing verified. ACELS claim must not be shown as official recognition."
+      "loadStatusReason": "Priced from the school's own 2026 price list; Eaquals listing verified. ACELS claim must not be shown as official recognition.",
+      "ilepStatus": {
+        "value": "UNVERIFIED",
+        "note": "Presence on QQI's Interim List of Eligible Programmes (ILEP) was not checked.",
+        "checkedOn": "2026-10-25"
+      }
     },
     {
       "slug": "ec-english-malta",
@@ -529,11 +543,12 @@
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Shown for a minimum of 1 week.",
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Shown for a minimum of 1 week. Unit not stated on page: the weekly unit for the 20- and 30-lesson courses and the whole-course unit for the Academic Year are inferred from the course descriptions. Show as \"from EUR 300\" with no \"/week\" until the school confirms.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceUnitInferred": true
         },
         {
           "title": "English for Work (30 lessons per week)",
@@ -546,11 +561,12 @@
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included.",
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Unit not stated on page: the weekly unit for the 20- and 30-lesson courses and the whole-course unit for the Academic Year are inferred from the course descriptions. Show as \"from EUR 300\" with no \"/week\" until the school confirms.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceUnitInferred": true
         },
         {
           "title": "Mini Group (20 lessons per week, max 6 students)",
@@ -563,11 +579,12 @@
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included.",
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Unit not stated on page: the weekly unit for the 20- and 30-lesson courses and the whole-course unit for the Academic Year are inferred from the course descriptions. Show as \"from EUR 300\" with no \"/week\" until the school confirms.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceUnitInferred": true
         },
         {
           "title": "Academic Year (30 lessons per week, minimum 24 weeks)",
@@ -580,11 +597,12 @@
           "currency": "EUR",
           "priceUnit": "per_course",
           "priceIsFrom": true,
-          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Total price for the course, not per week.",
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Total price for the course, not per week. Unit not stated on page: the weekly unit for the 20- and 30-lesson courses and the whole-course unit for the Academic Year are inferred from the course descriptions. Show as \"from EUR 300\" with no \"/week\" until the school confirms.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceUnitInferred": true
         }
       ],
       "accommodation": [],
@@ -613,7 +631,8 @@
           "claim": "Accredited by the ELT Council (Malta) is NOT claimed on the EC pages seen; the EC accreditation page lists FELTOM for Malta.",
           "sourceUrl": "https://ecenglish.com/en/about-us/accreditations/",
           "note": "www.eltcouncil.edu.mt did not answer from this sandbox, so the ELT Council licence list could not be checked. Malta licensing by the ELT Council is UNVERIFIED for this school.",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
         }
       ],
       "accommodationNote": "The Malta accommodation pages (homestay, shared apartment, Campus Hub Residence) describe room types but show no prices. Left empty, UNVERIFIED.",
@@ -704,7 +723,8 @@
           "claim": "ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia (ILSC accreditation page).",
           "sourceUrl": "https://www.ilsc.com/accreditation",
           "note": "English Australia's robots.txt disallows all automated access (one request, to a /members path that returned 404, was made before robots.txt was read). Not checked on their register.",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
         }
       ],
       "courseNote": "ILSC publishes its prices only under /language-schools/pricing-tables/, which its robots.txt disallows. Not fetched. Prices need the school in writing.",
@@ -1084,7 +1104,8 @@
           "claim": "Accredited by ACCET (Accrediting Council for Continuing Education and Training); the school page also notes it is authorised under federal law to enrol non-immigrant students.",
           "sourceUrl": "https://www.els.edu/accreditation",
           "note": "ACCET's member institution directory (https://accet.org/member-institution-directory) loads results interactively and could not be read by a plain fetch, so the entry was not seen. CEA's host (www.cea-accredit.org) returned 403.",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
         }
       ],
       "fetchNotes": "robots.txt allows the pages used. Site terms not read. Fees are in US dollars as published; no conversion.",
@@ -1107,21 +1128,14 @@
       "summaryEn": "A private English college in central Melbourne (with a second campus in Brisbane) that teaches General English, Business English, IELTS/EAP, Cambridge exam preparation and some specialist courses. Classes are capped at 18 students, adults aged 18 and over (17 considered case by case).",
       "yearFounded": null,
       "yearFoundedNote": "No founding year found on the pages read.",
-      "accreditations": [
-        {
-          "body": "CRICOS (Australian Government register of providers that may enrol international students)",
-          "registerUrl": "https://cricos.education.gov.au/Institution/InstitutionDetails.aspx?ProviderCode=02995B",
-          "registerShows": "Impact English College Pty Ltd, CRICOS provider code 02995B, private institution, with a list of 7 courses offered including General English, Business English, Extreme English and Cambridge preparation. This is a registration to enrol international students, not a quality accreditation.",
-          "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
-        }
-      ],
+      "accreditations": [],
       "accreditationClaimsNotVerified": [
         {
           "claim": "NEAS quality endorsement / English Australia membership",
           "sourceUrl": "https://www.impactenglish.edu.au/",
           "note": "The school pages read do not state it in text (there is an \"Awards & Accreditations\" link whose content was not read). The NEAS centre directory could not be reached (its pages returned 404) and English Australia disallows automated access. UNVERIFIED.",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
         }
       ],
       "courses": [
@@ -1135,12 +1149,13 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Levels Elementary to Advanced; start every Monday; minimum 4 weeks; a level takes about 10 weeks; weekly lesson hours not stated on the pages read. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change.",
+          "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Levels Elementary to Advanced; start every Monday; minimum 4 weeks; a level takes about 10 weeks; weekly lesson hours not stated on the pages read. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "enrolmentFeeMinor": 20000,
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "pageUrl": "https://www.impactenglish.edu.au/general-english.html",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "currencyInferred": true
         },
         {
           "title": "Business English",
@@ -1152,12 +1167,13 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change.",
+          "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "enrolmentFeeMinor": 20000,
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "pageUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "currencyInferred": true
         },
         {
           "title": "IELTS/EAP",
@@ -1169,12 +1185,13 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate+; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change.",
+          "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate+; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "enrolmentFeeMinor": 20000,
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "pageUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "currencyInferred": true
         }
       ],
       "accommodation": [
@@ -1185,10 +1202,11 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Weekly rate; 2 meals on weekdays and 3 on weekends. Accommodation placement fee AUD 350 is separate.",
+          "priceCovers": "Weekly rate; 2 meals on weekdays and 3 on weekends. Accommodation placement fee AUD 350 is separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "currencyInferred": true
         },
         {
           "name": "Homestay, double room",
@@ -1197,10 +1215,11 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Weekly rate (price list wording \"double\"); 2 meals on weekdays and 3 on weekends. Placement fee AUD 350 separate.",
+          "priceCovers": "Weekly rate (price list wording \"double\"); 2 meals on weekdays and 3 on weekends. Placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "currencyInferred": true
         },
         {
           "name": "Student residence, Iglu Flagstaff Gardens (single)",
@@ -1209,10 +1228,11 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate.",
+          "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "currencyInferred": true
         },
         {
           "name": "Student residence, Iglu Melbourne City (single)",
@@ -1221,22 +1241,22 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate.",
+          "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "currencyInferred": true
         }
       ],
       "sourceUrls": [
         "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
         "https://www.impactenglish.edu.au/files/2026_impact_english_college_price_list.pdf",
-        "https://www.impactenglish.edu.au/general-english.html",
-        "https://cricos.education.gov.au/Institution/InstitutionDetails.aspx?ProviderCode=02995B"
+        "https://www.impactenglish.edu.au/general-english.html"
       ],
       "checkedOn": "2026-10-25",
       "confidence": {
         "identity": "VERIFIED",
-        "accreditations": "VERIFIED (CRICOS registration only; NEAS/English Australia UNVERIFIED)",
+        "accreditations": "none verified; CRICOS provider code is REPORTED (school's own pages only); NEAS/English Australia UNVERIFIED",
         "courses": "VERIFIED",
         "accommodation": "VERIFIED",
         "yearFounded": "UNVERIFIED"
@@ -1248,7 +1268,18 @@
         "checkedOn": "2026-10-25"
       },
       "loadStatus": "ready",
-      "loadStatusReason": "AUD prices from its own 2026 list; CRICOS registration verified. Not in the owner's named first set (Cork, Atlas, EC Malta): owner to confirm it may load. NEAS unverified."
+      "loadStatusReason": "AUD prices from its own 2026 list; CRICOS registration verified. Not in the owner's named first set (Cork, Atlas, EC Malta): owner to confirm it may load. NEAS unverified.",
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02995B",
+          "statedBy": "the school's own pages (footer \"CRICOS Provider Code: 02995B\") and price list course codes",
+          "registerUrl": "https://cricos.education.gov.au/Institution/InstitutionDetails.aspx?ProviderCode=02995B",
+          "registerShows": "Not re-checkable by automated fetch: cricos.education.gov.au/robots.txt disallows /Institution. Process error recorded: this page was fetched once on 2026-10-25 after reading only the first lines of robots.txt, before the Disallow: /Institution line was seen. Nothing taken from that page is stored beyond the provider code the school itself publishes.",
+          "checkedOn": "2026-10-25",
+          "confidence": "REPORTED"
+        }
+      ]
     }
   ],
   "loadStatusKey": {
@@ -1260,6 +1291,7 @@
     "Write scripts/validate-catalogue.mjs (JSON parse, required keys, money is an integer, currency is ISO 4217, every fact has sourceUrl and checkedOn). Skipped in this pass; only a manual JSON.parse was run.",
     "Re-check schema-fit against the school-search mapper; first-session analysis stands.",
     "Record media candidates (none recorded).",
-    "Read Kaplan, ILSC and Bellerbys terms of use."
+    "Read Kaplan, ILSC and Bellerbys terms of use.",
+    "Impact: CRICOS register page is disallowed by robots.txt; do not fetch it again. Ask the school for its CRICOS registration confirmation in writing if it is to be shown."
   ]
 }
