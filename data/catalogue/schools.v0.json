@@ -1,0 +1,244 @@
+{
+  "version": "v0",
+  "generatedOn": "2026-10-25",
+  "status": "CANDIDATES_ONLY_NO_FACTS_COLLECTED",
+  "statusNote": "The research sandbox could not reach any school or accreditor website (every host was refused at the network proxy; a second fetch route failed DNS). No fact was fetched. Every fact group below is UNVERIFIED and empty. Nothing here may be imported. websiteUrl values come from the owner's network allow-list (REPORTED), not from a visit.",
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "schools": [
+    {
+      "slug": "bellerbys",
+      "name": "Bellerbys College",
+      "type": "pathway_college",
+      "candidateLocations": ["UK"],
+      "websiteUrl": "https://www.bellerbys.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "British Council inspection scheme (www.britishcouncil.org)",
+        "English UK (www.englishuk.com)"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": null,
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": []
+    },
+    {
+      "slug": "embassy-english",
+      "name": "Embassy English",
+      "type": "language_school",
+      "candidateLocations": ["UK", "USA", "Australia"],
+      "websiteUrl": "https://www.embassyenglish.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "British Council inspection scheme",
+        "English UK",
+        "NEAS (if an Australian centre is used)"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": null,
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": []
+    },
+    {
+      "slug": "kaplan-international",
+      "name": "Kaplan International",
+      "type": "language_school",
+      "candidateLocations": ["UK", "USA", "Australia", "Canada"],
+      "websiteUrl": "https://www.kaplaninternational.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "British Council inspection scheme",
+        "CEA (www.cea-accredit.org) for US centres",
+        "NEAS",
+        "Languages Canada"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": null,
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": []
+    },
+    {
+      "slug": "atlas-language-school",
+      "name": "Atlas Language School",
+      "type": "language_school",
+      "candidateLocations": ["Ireland"],
+      "websiteUrl": "https://www.atlaslanguageschool.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "Marketing English in Ireland (www.mei.ie)",
+        "QQI (www.qqi.ie) ELT / ACELS-successor listing"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": null,
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": []
+    },
+    {
+      "slug": "cork-english-college",
+      "name": "Cork English College",
+      "type": "language_school",
+      "candidateLocations": ["Ireland"],
+      "websiteUrl": "https://www.corkenglishcollege.ie/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "Marketing English in Ireland (www.mei.ie)",
+        "QQI (www.qqi.ie)"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": null,
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": []
+    },
+    {
+      "slug": "ec-english",
+      "name": "EC English",
+      "type": "language_school",
+      "candidateLocations": ["Malta", "UK", "USA"],
+      "websiteUrl": "https://www.ecenglish.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "ELT Council Malta (www.eltcouncil.edu.mt) and FELTOM (www.feltom.com)",
+        "British Council inspection scheme",
+        "CEA"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": null,
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": []
+    },
+    {
+      "slug": "ilac",
+      "name": "ILAC",
+      "type": "language_school",
+      "candidateLocations": ["Canada"],
+      "websiteUrl": "https://www.ilac.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": ["Languages Canada (www.languagescanada.ca)"],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": null,
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": []
+    },
+    {
+      "slug": "ilsc",
+      "name": "ILSC",
+      "type": "language_school",
+      "candidateLocations": ["Canada", "Australia"],
+      "websiteUrl": "https://www.ilsc.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "Languages Canada",
+        "NEAS (www.neas.org.au) and English Australia (www.englishaustralia.com.au)"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": null,
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": []
+    },
+    {
+      "slug": "els-language-centers",
+      "name": "ELS Language Centers",
+      "type": "university_pathway_language_centre",
+      "candidateLocations": ["USA"],
+      "websiteUrl": "https://www.els.edu/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": ["CEA (www.cea-accredit.org)"],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": null,
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": []
+    }
+  ]
+}

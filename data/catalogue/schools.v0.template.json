@@ -1,0 +1,86 @@
+{
+  "_readme": "One row per school. Every fact group needs a sourceUrl and checkedOn. Unknown means null or [] plus confidence UNVERIFIED. Never a guess. Money is an integer in minor units of the school's own currency, exactly as published, no conversion.",
+  "version": "v0",
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "schools": [
+    {
+      "slug": "kebab-case, unique (schools.slug)",
+      "name": "school's own name (schools.name)",
+      "type": "language_school | pathway_college | university_pathway_language_centre | other (research field, not in schema)",
+      "city": "city name as the school states it (schools.city_id via cities)",
+      "country": "ISO 3166-1 alpha-2 lowercase (countries.code)",
+      "summaryEn": "own words, 1-3 sentences, never copied (schools.summary)",
+      "websiteUrl": "school's own site (schools.website_url)",
+      "yearFounded": "integer, ONLY if stated on the school's site, else null (schools.year_founded)",
+      "accreditations": [
+        {
+          "body": "accreditor name (schools.accreditations text[] holds only this)",
+          "registerUrl": "accreditor's own public register page for this school",
+          "registerShows": "what the register shows, in a few words, e.g. status and expiry if shown",
+          "checkedOn": "YYYY-MM-DD",
+          "confidence": "VERIFIED | UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "course name as published (courses.name)",
+          "courseType": "general_english | intensive_english | business_english | english_for_academic_purposes | ielts_preparation | toefl_preparation | junior_programme | private_tuition",
+          "cefrLevel": "A1..C2 only if stated (courses.min_english_level)",
+          "hoursPerWeek": "number as published; NOTE schema has lessons_per_week not hours",
+          "lessonsPerWeek": "integer only if published as lessons",
+          "minWeeks": "integer (courses.min_weeks)",
+          "maxWeeks": "integer or null (courses.max_weeks)",
+          "priceAmountMinor": "integer minor units, or null if unclear (courses.price_amount_minor is NOT NULL, so unclear prices cannot be imported)",
+          "currency": "ISO 4217, school's own currency",
+          "priceUnit": "per_week | per_course",
+          "priceIsFrom": "true when published as 'from'",
+          "priceCovers": "what the price includes and any conditions, e.g. per week for 12+ weeks",
+          "enrolmentFeeMinor": "integer or null",
+          "sourceUrl": "page the price was read on",
+          "checkedOn": "YYYY-MM-DD",
+          "confidence": "VERIFIED | UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "as published (accommodations.name)",
+          "accommodationType": "homestay | student_residence | shared_apartment | private_apartment | hotel",
+          "priceAmountMinor": "integer minor units or null",
+          "currency": "ISO 4217",
+          "priceUnit": "per_week | per_night | per_course",
+          "priceIsFrom": "boolean",
+          "priceCovers": "meals, room type, conditions",
+          "sourceUrl": "string",
+          "checkedOn": "YYYY-MM-DD",
+          "confidence": "VERIFIED | UNVERIFIED"
+        }
+      ],
+      "sourceUrls": ["every page used for any fact in this row"],
+      "checkedOn": "YYYY-MM-DD, the date the row was last checked",
+      "confidence": {
+        "identity": "VERIFIED | UNVERIFIED",
+        "accreditations": "VERIFIED | UNVERIFIED",
+        "courses": "VERIFIED | UNVERIFIED",
+        "accommodation": "VERIFIED | UNVERIFIED",
+        "yearFounded": "VERIFIED | UNVERIFIED"
+      },
+      "media": [
+        {
+          "kind": "open_licence_image | city_photo",
+          "caption": "if kind is city_photo, must name the city, never the school",
+          "alt": "describes the picture (school_images.alt, required)",
+          "commonsPageUrl": "https://commons.wikimedia.org/wiki/File:...",
+          "fileUrl": "direct upload.wikimedia.org URL (record only, do not download)",
+          "author": "as shown on the Commons page",
+          "licence": "CC0 | CC BY | CC BY-SA, with version",
+          "licenceUrl": "https://creativecommons.org/licenses/...",
+          "attributionText": "ready-to-display credit line",
+          "checkedOn": "YYYY-MM-DD"
+        }
+      ]
+    }
+  ]
+}
