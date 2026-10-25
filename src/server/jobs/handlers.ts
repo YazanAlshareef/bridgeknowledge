@@ -21,6 +21,7 @@ import {
   isVisaArticleStale,
 } from "@/server/domain/visa-guidance";
 import {
+  dailyTokenLimitIsInvalid,
   publicEnv,
   securityLogKey,
   serverEnv,
@@ -93,7 +94,9 @@ export const checkConfiguration: JobHandler = {
         "config:gemini-budget",
         "info",
         "Gemini is on the built-in daily token limit",
-        `No GEMINI_DAILY_TOKEN_LIMIT is set, so ${DEFAULT_DAILY_TOKEN_LIMIT.toLocaleString("en-US")} tokens a day apply. Set the variable to choose a different limit on purpose.`,
+        dailyTokenLimitIsInvalid()
+          ? `GEMINI_DAILY_TOKEN_LIMIT is set but not a valid number (1,000 to 1,000,000,000); ${DEFAULT_DAILY_TOKEN_LIMIT.toLocaleString("en-US")} applies. Correct the value to choose a limit on purpose.`
+          : `No GEMINI_DAILY_TOKEN_LIMIT is set, so ${DEFAULT_DAILY_TOKEN_LIMIT.toLocaleString("en-US")} tokens a day apply. Set the variable to choose a different limit on purpose.`,
       );
     }
     if (!env.AI_AGENTS_ENABLED) {

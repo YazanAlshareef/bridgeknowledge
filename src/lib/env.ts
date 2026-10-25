@@ -132,17 +132,10 @@ const serverEnvSchema = z.object({
    * (review finding M1). When reached, model calls are refused for the rest of
    * the day and agents fall back to plain wording.
    */
-  GEMINI_DAILY_TOKEN_LIMIT: z.preprocess((value) => {
-    const text = typeof value === "string" ? blankToUndefined(value) : value;
-    if (text === undefined) return undefined;
-    const parsed = z.coerce
-      .number()
-      .int()
-      .min(1000)
-      .max(1_000_000_000)
-      .safeParse(text);
-    return parsed.success ? parsed.data : undefined;
-  }, z.number().optional()),
+  GEMINI_DAILY_TOKEN_LIMIT: z.preprocess(
+    (value) => parseDailyTokenLimit(value).limit,
+    z.number().optional(),
+  ),
 
   /**
    * List prices in US dollars per million tokens, from Google's current pricing
@@ -170,6 +163,31 @@ const serverEnvSchema = z.object({
  * a real one yet. `VERCEL_URL` is a system variable Vercel always provides
  * at build and runtime — no dashboard configuration needed.
  */
+function parseDailyTokenLimit(value: unknown): {
+  limit: number | undefined;
+  invalid: boolean;
+} {
+  const text = typeof value === "string" ? blankToUndefined(value) : value;
+  if (text === undefined || text === null)
+    return { limit: undefined, invalid: false };
+  const parsed = z.coerce
+    .number()
+    .int()
+    .min(1000)
+    .max(1_000_000_000)
+    .safeParse(text);
+  return parsed.success
+    ? { limit: parsed.data, invalid: false }
+    : { limit: undefined, invalid: true };
+}
+
+/** True when GEMINI_DAILY_TOKEN_LIMIT is set to something unusable (it is then ignored). */
+export function dailyTokenLimitIsInvalid(
+  value: string | undefined = process.env.GEMINI_DAILY_TOKEN_LIMIT,
+): boolean {
+  return parseDailyTokenLimit(value).invalid;
+}
+
 function defaultAppUrl(): string {
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   return "http://localhost:3000";

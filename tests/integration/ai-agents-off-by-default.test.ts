@@ -393,4 +393,43 @@ describe("the configuration check tells the owner what is in force", () => {
         .where(eq(aiAgentFindings.kind, "config"));
     }
   });
+
+  it("says a non-blank but invalid limit is invalid, not that none is set (review LOW-A)", async () => {
+    const budgetDetail = async () => {
+      await run();
+      const [row] = await db()
+        .select({ detail: aiAgentFindings.detail })
+        .from(aiAgentFindings)
+        .where(eq(aiAgentFindings.dedupeKey, "config:gemini-budget"));
+      return row?.detail ?? "";
+    };
+    setEnv("AI_AGENTS_ENABLED", "true");
+    process.env.GEMINI_API_KEY = "placeholder-not-a-real-key";
+    process.env.GEMINI_MODEL = "placeholder-model";
+    setEnv("GEMINI_DAILY_TOKEN_LIMIT", "500");
+    resetServerEnvCache();
+    try {
+      const invalid = await budgetDetail();
+      expect(invalid).toMatch(/is set but not a valid number/);
+      expect(invalid).toMatch(/1,000 to 1,000,000,000/);
+      expect(invalid).toMatch(/50,000 applies/);
+      expect(invalid).not.toMatch(/No GEMINI_DAILY_TOKEN_LIMIT is set/);
+
+      await db()
+        .delete(aiAgentFindings)
+        .where(eq(aiAgentFindings.kind, "config"));
+      setEnv("GEMINI_DAILY_TOKEN_LIMIT", undefined);
+      resetServerEnvCache();
+      expect(await budgetDetail()).toMatch(
+        /No GEMINI_DAILY_TOKEN_LIMIT is set/,
+      );
+    } finally {
+      delete process.env.GEMINI_API_KEY;
+      delete process.env.GEMINI_MODEL;
+      resetServerEnvCache();
+      await db()
+        .delete(aiAgentFindings)
+        .where(eq(aiAgentFindings.kind, "config"));
+    }
+  });
 });
