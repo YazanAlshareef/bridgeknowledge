@@ -40,7 +40,7 @@ const en = {
   },
   none: {
     title: "No AI agent is connected yet",
-    body: "The agents below are the planned registry. Each stays marked planned until a real runtime attaches and starts reporting, so a quiet dashboard is the true picture. Activity appears here only when an agent reports it.",
+    body: "The agents below are the planned registry. Each stays marked planned until a real runtime attaches and starts reporting, so a quiet dashboard is the true picture. Activity appears here only when an agent reports it. The agents built into the website stay off, and are never marked connected, until the deployment sets AI_AGENTS_ENABLED to true.",
   },
   live: {
     live: "Live",
@@ -441,7 +441,7 @@ const ar: AgentsCopy = {
   },
   none: {
     title: "ما فيه وكيل ذكاء اصطناعي متصل للحين",
-    body: "الوكلاء تحت هم السجل المخطط له. كل وكيل يبقى «مخطط له» لين يتصل نظام تشغيل حقيقي ويبدأ يرسل تقاريره، فلوحة هادية هي الصورة الصحيحة. النشاط يظهر هنا بس إذا الوكيل أبلغ عنه.",
+    body: "الوكلاء تحت هم السجل المخطط له. كل وكيل يبقى «مخطط له» لين يتصل نظام تشغيل حقيقي ويبدأ يرسل تقاريره، فلوحة هادية هي الصورة الصحيحة. النشاط يظهر هنا بس إذا الوكيل أبلغ عنه. الوكلاء المدمجون في الموقع يبقون مطفيين، وما ينعلّمون متصلين، لين تضبط بيئة النشر AI_AGENTS_ENABLED على true.",
   },
   live: {
     live: "مباشر",

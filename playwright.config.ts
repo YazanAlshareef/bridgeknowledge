@@ -57,7 +57,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     // `next start` is NODE_ENV=production, which the access gate treats as production
     // (D-0053); the suite opts out on purpose, as the launch decision does.
-    env: { ADMIN_2FA_KEY, SITE_ACCESS_GATE: "off" },
+    // The suite drives the agents, which are off unless this is set (D-0059).
+    env: { ADMIN_2FA_KEY, SITE_ACCESS_GATE: "off", AI_AGENTS_ENABLED: "true" },
     timeout: 180_000,
   },
 });

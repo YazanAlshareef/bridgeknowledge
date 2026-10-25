@@ -1,5 +1,6 @@
 import { and, count, eq, inArray, lt, sql } from "drizzle-orm";
 
+import { DEFAULT_DAILY_TOKEN_LIMIT } from "@/server/ai/gateway";
 import { db } from "@/server/db/client";
 import {
   aiAgentExecutions,
@@ -90,9 +91,17 @@ export const checkConfiguration: JobHandler = {
     } else if (!env.GEMINI_DAILY_TOKEN_LIMIT) {
       await raise(
         "config:gemini-budget",
-        "low",
-        "Gemini has no daily token limit",
-        "Set GEMINI_DAILY_TOKEN_LIMIT so a bug or a burst of traffic cannot spend without bound.",
+        "info",
+        "Gemini is on the built-in daily token limit",
+        `No GEMINI_DAILY_TOKEN_LIMIT is set, so ${DEFAULT_DAILY_TOKEN_LIMIT.toLocaleString("en-US")} tokens a day apply. Set the variable to choose a different limit on purpose.`,
+      );
+    }
+    if (!env.AI_AGENTS_ENABLED) {
+      await raise(
+        "config:agents-off",
+        "info",
+        "The in-process agents are switched off",
+        "AI_AGENTS_ENABLED is not true, so the advisor, support and the other agents built into the website refuse requests and are not marked connected. Set it to true to switch them on.",
       );
     }
     if (vercelEnvironment() === "production") {

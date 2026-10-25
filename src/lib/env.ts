@@ -114,9 +114,25 @@ const serverEnvSchema = z.object({
   ),
 
   /**
+   * Whether the agents that run inside the web app (the Sales Advisor, Support,
+   * Admissions, Visa, Complaints, Marketing and the background worker's agent
+   * jobs) may start work and mark themselves connected (D-0059). OFF unless
+   * this is exactly `true`: a public request alone never switches an agent on.
+   * Blank counts as unset.
+   */
+  AI_AGENTS_ENABLED: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+  ),
+
+  /**
    * Most Gemini tokens (input + output) all agents may use in a UTC day. Unset
-   * means no cap, which is NOT a recommended production setting. When reached,
-   * model calls are refused for the rest of the day and agents fall back.
+   * or blank means the built-in default of 50,000 (D-0059), applied whenever a
+   * key and model exist; a value here replaces it. When reached, model calls
+   * are refused for the rest of the day and agents fall back to plain wording.
    */
   GEMINI_DAILY_TOKEN_LIMIT: z.preprocess(
     (value) => (typeof value === "string" ? blankToUndefined(value) : value),

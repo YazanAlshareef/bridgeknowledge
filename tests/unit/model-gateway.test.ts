@@ -2,14 +2,18 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import {
+  DEFAULT_DAILY_TOKEN_LIMIT,
   ModelGateway,
   estimateCostMicroUsd,
+  estimateTokens,
+  resolveDailyTokenLimit,
   extractJson,
   startOfUtcDay,
   type UsageRecord,
   type UsageStore,
 } from "@/server/ai/gateway";
 import {
+  DEFAULT_MAX_OUTPUT_TOKENS,
   MockProvider,
   ProviderError,
   UnavailableProvider,
@@ -28,9 +32,21 @@ class MemoryStore implements UsageStore {
     if (this.failWrites) throw new Error("db down");
     this.rows.push(row);
   }
-  async tokensSince(since: Date) {
+  /** Same contract as the database store: check and hold in one step. */
+  async reserve(since: Date, limit: number | undefined, row: UsageRecord) {
     this.sinceSeen = since;
-    return this.used;
+    const held = this.rows.reduce(
+      (n, r) => n + (r.inputTokens ?? 0) + (r.outputTokens ?? 0),
+      0,
+    );
+    const wanted = (row.inputTokens ?? 0) + (row.outputTokens ?? 0);
+    if (limit !== undefined && this.used + held + wanted > limit) return null;
+    this.rows.push(row);
+    return this.rows.length - 1;
+  }
+  async settle(id: string | number, row: UsageRecord) {
+    if (this.failWrites) throw new Error("db down");
+    this.rows[Number(id)] = row;
   }
 }
 
@@ -127,7 +143,9 @@ describe("usage records", () => {
       inputUsdPerMTok: 1,
       outputUsdPerMTok: 1,
     }).generate({ system: "s", prompt: "p" }, ctx);
-    expect(noUsage.rows[0].inputTokens).toBeNull();
+    // Counted against the budget with an estimate, but never priced: a cost is
+    // only ever computed from tokens the provider reported.
+    expect(noUsage.rows[0].inputTokens).toBeGreaterThan(0);
     expect(noUsage.rows[0].estimatedCostMicroUsd).toBeNull();
   });
 
@@ -272,7 +290,7 @@ describe("the daily budget", () => {
 
   it("allows a call under the limit, and has no cap when none is set", async () => {
     const under = new MemoryStore();
-    under.used = 999;
+    under.used = 100;
     await expect(
       new ModelGateway(new ScriptedProvider([reply("ok")]), under, {
         ...quick,
@@ -375,6 +393,184 @@ describe("as a provider", () => {
       agentKey: "complaints",
       purpose: "complaints.draft",
       provider: "mock",
+    });
+  });
+});
+
+describe("a call that cannot fit is refused before it is made", () => {
+  it("refuses when used plus the worst case for this call would pass the limit", async () => {
+    const store = new MemoryStore();
+    store.used = 999; // 1 token left; one call can cost up to 800 output tokens
+    const provider = new ScriptedProvider([reply("must not run")]);
+    await expect(
+      new ModelGateway(provider, store, {
+        ...quick,
+        dailyTokenLimit: 1000,
+      }).generate({ system: "s", prompt: "p" }, ctx),
+    ).rejects.toMatchObject({ kind: "over_budget" });
+    expect(provider.calls).toHaveLength(0);
+  });
+
+  it("estimates input as characters / 3 plus the requested output", () => {
+    expect(
+      estimateTokens({ system: "a".repeat(30), prompt: "b".repeat(60) }),
+    ).toEqual({ inputTokens: 30, outputTokens: DEFAULT_MAX_OUTPUT_TOKENS });
+    expect(
+      estimateTokens({ system: "", prompt: "xxxx", maxOutputTokens: 8 }),
+    ).toEqual({ inputTokens: 2, outputTokens: 8 });
+  });
+});
+
+describe("spend that was not reported is still counted", () => {
+  const request = { system: "s".repeat(300), prompt: "p".repeat(600) };
+  const estimate = {
+    inputTokens: 300,
+    outputTokens: DEFAULT_MAX_OUTPUT_TOKENS,
+  };
+
+  it("counts a failed call with the conservative estimate", async () => {
+    for (const kind of ["timeout", "unavailable", "bad_response"] as const) {
+      const store = new MemoryStore();
+      const gateway = new ModelGateway(new ScriptedProvider([kind]), store, {
+        ...quick,
+        maxRetries: 0,
+      });
+      await gateway.generate(request, ctx).catch(() => undefined);
+      expect(store.rows).toHaveLength(1);
+      expect(store.rows[0]).toMatchObject({
+        outcome: kind,
+        inputTokens: estimate.inputTokens,
+        outputTokens: estimate.outputTokens,
+        estimatedCostMicroUsd: null,
+      });
+    }
+  });
+
+  it("counts a successful call that reported no usage with the same estimate", async () => {
+    const store = new MemoryStore();
+    await new ModelGateway(new ScriptedProvider([reply("x", null)]), store, {
+      ...quick,
+      inputUsdPerMTok: 1,
+      outputUsdPerMTok: 1,
+    }).generate(request, ctx);
+    expect(store.rows[0]).toMatchObject({
+      outcome: "ok",
+      inputTokens: estimate.inputTokens,
+      outputTokens: estimate.outputTokens,
+      estimatedCostMicroUsd: null,
+    });
+  });
+
+  it("uses the provider's own figures when it reports them", async () => {
+    const store = new MemoryStore();
+    await new ModelGateway(
+      new ScriptedProvider([reply("x", { inputTokens: 7, outputTokens: 3 })]),
+      store,
+      quick,
+    ).generate(request, ctx);
+    expect(store.rows[0]).toMatchObject({ inputTokens: 7, outputTokens: 3 });
+  });
+
+  it("a day of failing calls runs the budget out and then stops calling", async () => {
+    const store = new MemoryStore();
+    const provider = new ScriptedProvider(
+      Array.from({ length: 20 }, () => "timeout" as const),
+    );
+    const gateway = new ModelGateway(provider, store, {
+      ...quick,
+      maxRetries: 0,
+      dailyTokenLimit: 5000,
+    });
+    const outcomes: string[] = [];
+    for (let i = 0; i < 10; i += 1) {
+      outcomes.push(
+        await gateway.generate(request, ctx).then(
+          () => "ok",
+          (e: ProviderError) => e.kind,
+        ),
+      );
+    }
+    // 1100 estimated tokens per failed call: four fit in 5000, then refusals.
+    expect(provider.calls).toHaveLength(4);
+    expect(outcomes.slice(0, 4)).toEqual(Array(4).fill("timeout"));
+    expect(outcomes.slice(4)).toEqual(Array(6).fill("over_budget"));
+  });
+});
+
+describe("concurrent calls cannot overshoot the limit", () => {
+  it("holds the estimate before the call, so N parallel calls make only as many as fit", async () => {
+    const store = new MemoryStore();
+    let inFlight = 0;
+    let peak = 0;
+    const slow: ModelProvider = {
+      id: "gemini",
+      isMock: false,
+      generate: async () => {
+        inFlight += 1;
+        peak = Math.max(peak, inFlight);
+        await new Promise((r) => setTimeout(r, 20));
+        inFlight -= 1;
+        return reply("ok", null); // usage-less: the hold stays as the count
+      },
+    };
+    // Each call holds 100 input + 900 output = 1000; the limit fits exactly 3.
+    const request = {
+      system: "",
+      prompt: "x".repeat(300),
+      maxOutputTokens: 900,
+    };
+    const gateway = new ModelGateway(slow, store, {
+      ...quick,
+      dailyTokenLimit: 3000,
+    });
+    const results = await Promise.allSettled(
+      Array.from({ length: 12 }, () => gateway.generate(request, ctx)),
+    );
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(3);
+    expect(peak).toBe(3);
+    const counted = store.rows
+      .filter((r) => r.outcome !== "over_budget")
+      .reduce((n, r) => n + (r.inputTokens ?? 0) + (r.outputTokens ?? 0), 0);
+    expect(counted).toBeLessThanOrEqual(3000);
+  });
+
+  it("settles a hold down to the real usage so a cheap call frees the rest", async () => {
+    const store = new MemoryStore();
+    const gateway = new ModelGateway(
+      new ScriptedProvider([
+        reply("a", { inputTokens: 10, outputTokens: 10 }),
+        reply("b", { inputTokens: 10, outputTokens: 10 }),
+      ]),
+      store,
+      { ...quick, dailyTokenLimit: 1000 },
+    );
+    const request = {
+      system: "",
+      prompt: "x".repeat(30),
+      maxOutputTokens: 900,
+    };
+    await gateway.generate(request, ctx);
+    await expect(gateway.generate(request, ctx)).resolves.toBeDefined();
+  });
+});
+
+describe("the daily limit has a safe default", () => {
+  it("is 50,000 tokens, applied when nothing is configured", () => {
+    expect(DEFAULT_DAILY_TOKEN_LIMIT).toBe(50_000);
+    expect(resolveDailyTokenLimit(undefined)).toEqual({
+      limit: 50_000,
+      isDefault: true,
+    });
+  });
+
+  it("an explicit value overrides it and is not reported as the default", () => {
+    expect(resolveDailyTokenLimit(2_000_000)).toEqual({
+      limit: 2_000_000,
+      isDefault: false,
+    });
+    expect(resolveDailyTokenLimit(1000)).toEqual({
+      limit: 1000,
+      isDefault: false,
     });
   });
 });

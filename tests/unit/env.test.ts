@@ -243,3 +243,49 @@ describe("admin sign-in secrets", () => {
     expect(adminTwoFactorKey()?.equals(good)).toBe(true);
   });
 });
+
+describe("AI_AGENTS_ENABLED (D-0059)", () => {
+  const base = { DATABASE_URL: "postgresql://u:p@127.0.0.1:5432/db" };
+  const read = (value?: string) => {
+    process.env = { ...ORIGINAL, ...base };
+    delete process.env.AI_AGENTS_ENABLED;
+    if (value !== undefined) process.env.AI_AGENTS_ENABLED = value;
+    resetServerEnvCache();
+    return serverEnv().AI_AGENTS_ENABLED;
+  };
+
+  it("is off when unset or blank", () => {
+    expect(read()).toBe(false);
+    expect(read("")).toBe(false);
+    expect(read("   ")).toBe(false);
+  });
+
+  it("is on only for the word true", () => {
+    expect(read("true")).toBe(true);
+    expect(read("false")).toBe(false);
+  });
+
+  it("refuses a value that is neither, instead of guessing", () => {
+    expect(() => read("yes")).toThrow(/AI_AGENTS_ENABLED/);
+  });
+});
+
+describe("GEMINI_DAILY_TOKEN_LIMIT stays optional in the environment", () => {
+  const base = { DATABASE_URL: "postgresql://u:p@127.0.0.1:5432/db" };
+  const read = (value?: string) => {
+    process.env = { ...ORIGINAL, ...base };
+    delete process.env.GEMINI_DAILY_TOKEN_LIMIT;
+    if (value !== undefined) process.env.GEMINI_DAILY_TOKEN_LIMIT = value;
+    resetServerEnvCache();
+    return serverEnv().GEMINI_DAILY_TOKEN_LIMIT;
+  };
+
+  it("parses unset and blank as undefined (the default is applied by the gateway)", () => {
+    expect(read()).toBeUndefined();
+    expect(read("")).toBeUndefined();
+  });
+
+  it("parses an explicit value", () => {
+    expect(read("250000")).toBe(250_000);
+  });
+});

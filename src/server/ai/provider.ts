@@ -17,6 +17,9 @@
  * grounding and validation of model output belong to the agent that uses it.
  */
 
+/** What a request may produce when the caller does not say. One number for the provider and the budget. */
+export const DEFAULT_MAX_OUTPUT_TOKENS = 800;
+
 export interface ModelRequest {
   /** Instructions. Never put customer text here. */
   system: string;
@@ -119,7 +122,8 @@ export class GeminiProvider implements ModelProvider {
             systemInstruction: { parts: [{ text: request.system }] },
             contents: [{ role: "user", parts: [{ text: request.prompt }] }],
             generationConfig: {
-              maxOutputTokens: request.maxOutputTokens ?? 800,
+              maxOutputTokens:
+                request.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
               temperature: 0.2,
               ...(request.json ? { responseMimeType: "application/json" } : {}),
             },

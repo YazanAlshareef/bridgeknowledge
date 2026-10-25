@@ -288,9 +288,13 @@ export default async function RuntimeAdminPage() {
                       <div>
                         <dt className="text-ink-muted">{copy.model.limit}</dt>
                         <dd className="tabular-nums">
-                          {model.dailyTokenLimit === null
-                            ? copy.model.noLimit
-                            : format.number(model.dailyTokenLimit)}
+                          {format.number(model.dailyTokenLimit)}
+                          {model.dailyTokenLimitIsDefault && (
+                            <span className="text-ink-muted">
+                              {" "}
+                              {copy.model.limitIsDefault}
+                            </span>
+                          )}
                         </dd>
                       </div>
                     </dl>

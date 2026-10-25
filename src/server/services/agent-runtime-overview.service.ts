@@ -1,9 +1,8 @@
 import { and, count, eq, gte, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { modelConfigured } from "@/server/ai";
+import { dailyTokenLimit, modelConfigured } from "@/server/ai";
 import { startOfUtcDay } from "@/server/ai/gateway";
-import { serverEnv } from "@/lib/env";
 import type { Actor } from "@/server/auth/context";
 import { requireAgentMonitoringReader } from "@/server/auth/ai-agent-access";
 import { db } from "@/server/db/client";
@@ -92,7 +91,9 @@ export interface RuntimeOverview {
   openBlockers: number;
   model: {
     configured: boolean;
-    dailyTokenLimit: number | null;
+    /** The limit in force: the configured one, or the built-in default. */
+    dailyTokenLimit: number;
+    dailyTokenLimitIsDefault: boolean;
     today: ModelUsageToday;
   };
 }
@@ -162,7 +163,8 @@ export class AgentRuntimeOverviewService {
       openBlockers: blockers[0]?.n ?? 0,
       model: {
         configured: modelConfigured(),
-        dailyTokenLimit: serverEnv().GEMINI_DAILY_TOKEN_LIMIT ?? null,
+        dailyTokenLimit: dailyTokenLimit().limit,
+        dailyTokenLimitIsDefault: dailyTokenLimit().isDefault,
         today: usage,
       },
     };

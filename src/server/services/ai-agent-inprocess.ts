@@ -1,3 +1,4 @@
+import { serverEnv } from "@/lib/env";
 import { systemActor } from "@/server/auth/context";
 import { AppError } from "@/server/errors";
 
@@ -9,6 +10,11 @@ import { AiAgentRegistryService } from "./ai-agent-registry.service";
  * (D-0037, D-0038). The runtime is this process, so it registers itself the
  * first time it is really used; after that every request is one execution.
  *
+ * All of that happens only when AI_AGENTS_ENABLED=true (D-0059). Off, which is
+ * the default, nothing here registers a runtime, writes a record or reaches a
+ * model: every caller gets the same refusal a switched-off agent gives. This is
+ * the single door, so a new caller cannot connect an agent by accident.
+ *
  * A paused, disabled or not-yet-implemented agent refuses, and the caller says
  * so to the visitor instead of answering anyway.
  */
@@ -18,6 +24,11 @@ export type Refusal = "disabled" | "paused" | "not_implemented";
 const registry = new AiAgentRegistryService();
 export const executions = new AiAgentExecutionService();
 const connectedKeys = new Set<string>();
+
+/** True only when the deployment has switched the in-process agents on. */
+export function agentsEnabled(): boolean {
+  return serverEnv().AI_AGENTS_ENABLED;
+}
 
 export function runtimeActor(agentKey: string) {
   return systemActor(`ai-agent:${agentKey}`);
@@ -33,6 +44,8 @@ export async function beginTask(input: {
 }): Promise<
   { ok: true; executionId: string } | { ok: false; reason: Refusal }
 > {
+  // Before anything is written: a switched-off agent leaves no trace.
+  if (!agentsEnabled()) return { ok: false, reason: "disabled" };
   const actor = runtimeActor(input.agentKey);
   await registry.ensurePlanned(actor);
   for (let retried = false; ; retried = true) {

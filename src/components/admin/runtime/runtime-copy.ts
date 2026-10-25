@@ -59,7 +59,7 @@ interface RuntimeCopy {
       cost: string;
       notEstimated: string;
       limit: string;
-      noLimit: string;
+      limitIsDefault: string;
     };
     findings: {
       title: string;
@@ -193,7 +193,8 @@ const en: RuntimeCopy = {
       cost: "Estimated cost",
       notEstimated: "Not estimated (no prices set)",
       limit: "Daily token limit",
-      noLimit: "No limit set",
+      limitIsDefault:
+        "(built-in default; set GEMINI_DAILY_TOKEN_LIMIT to change it)",
     },
     findings: {
       title: "Findings",
@@ -363,7 +364,8 @@ const ar: RuntimeCopy = {
       cost: "التكلفة التقديرية",
       notEstimated: "غير مقدّرة (لا أسعار مضبوطة)",
       limit: "الحد اليومي للرموز",
-      noLimit: "لا حد مضبوط",
+      limitIsDefault:
+        "(الحد الافتراضي المدمج؛ اضبط GEMINI_DAILY_TOKEN_LIMIT لتغييره)",
     },
     findings: {
       title: "الملاحظات",
