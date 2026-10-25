@@ -32,6 +32,17 @@ function hostOf(url: string | undefined): string | null {
 }
 
 /**
+ * A bare host (optionally with a port), lower-cased; null when the value carries
+ * anything else (a user, a password, a scheme, a path or a query). The value is
+ * never echoed back.
+ */
+export function hostFromHostOnly(value: string): string | null {
+  const trimmed = value.trim().toLowerCase();
+  if (!/^[a-z0-9.-]+(:\d+)?$/.test(trimmed)) return null;
+  return trimmed.replace(/:\d+$/, "");
+}
+
+/**
  * Why the rehearsal address may NOT be used, or null when it may. Never
  * includes the address, the user name or the password.
  */
@@ -56,19 +67,32 @@ export function rehearsalProblem(
   if (!LOCAL_HOSTS.has(host) && !host.endsWith(".neon.tech")) {
     return `Refusing to run: the host ${maskHost(host)} is neither this machine nor a Neon host.`;
   }
-  const real = [
-    ...PRODUCTION_URL_VARIABLES.map((name) => ({
-      name,
-      host: hostOf(env[name]),
-    })),
-    {
-      name: "REHEARSAL_PRODUCTION_HOST",
-      host: env.REHEARSAL_PRODUCTION_HOST ?? null,
-    },
-  ];
+  const real = PRODUCTION_URL_VARIABLES.map((name) => ({
+    name,
+    host: hostOf(env[name]),
+  }));
   for (const candidate of real) {
     if (candidate.host && endpointKey(candidate.host) === key) {
       return `Refusing to run: the rehearsal host is the same endpoint as ${candidate.name}, which is the real database. Make a new Neon branch and use ITS connection string.`;
+    }
+  }
+
+  // The live database is ALSO at exactly migrations 0000-0016, and in a CI job
+  // there is no DATABASE_URL to compare with, so nothing else can tell a branch
+  // copy from the real thing. A Neon host is therefore refused unless the live
+  // host is named (only the host: it is not a secret) and is a different
+  // endpoint. A local database needs no such check.
+  if (!LOCAL_HOSTS.has(host)) {
+    const named = env.REHEARSAL_PRODUCTION_HOST;
+    if (!named || named.trim() === "") {
+      return "Refusing to run: REHEARSAL_PRODUCTION_HOST is not set. Set it to the HOST of the live database (only the host, e.g. ep-...neon.tech, no user or password) so the rehearsal can refuse the live database.";
+    }
+    const liveHost = hostFromHostOnly(named);
+    if (liveHost === null) {
+      return "Refusing to run: REHEARSAL_PRODUCTION_HOST must be only the host of the live database (no user, password, scheme, path or query).";
+    }
+    if (endpointKey(liveHost) === key) {
+      return "Refusing to run: the rehearsal host is the same endpoint as REHEARSAL_PRODUCTION_HOST, which is the live database. Make a new Neon branch and use ITS connection string.";
     }
   }
   return null;

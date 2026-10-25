@@ -10,8 +10,12 @@ UNVERIFIED = nobody has looked.
 ## What the script does (`pnpm db:rehearse`, `scripts/rehearse-migrations.ts`)
 
 1. **Refuses** unless `REHEARSAL_DATABASE_URL` is set, is a Neon (`*.neon.tech`) or local address, and is **not the same
-   endpoint** as `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `POSTGRES_URL`, `POSTGRES_URL_NON_POOLING` or
-   `REHEARSAL_PRODUCTION_HOST` when any of them is set in the same environment (pooled and direct hosts count as one).
+   endpoint** as `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `POSTGRES_URL` or `POSTGRES_URL_NON_POOLING` when any of them is
+   set in the same environment (pooled and direct hosts count as one). **For any Neon host it also refuses unless
+   `REHEARSAL_PRODUCTION_HOST` is set** (fail closed): the live database is also at exactly migrations 0000-0016, and in
+   GitHub Actions there is no `DATABASE_URL` to compare with, so only the named live host tells the copy from the real
+   thing. It accepts only a host (no user, password, scheme or path), and refuses if the rehearsal host is that endpoint
+   (pooled and direct count as one). This check runs before any connection is opened. A local database needs no such name.
 2. **Refuses** unless the branch's migration history is exactly the first part of this code's history (a copy of the real
    database at 0016) and the first migration to apply is 0017. An empty database, a different history, or one that is
    already migrated stops it.
@@ -50,10 +54,10 @@ What it does and does not do:
 - Runs `pnpm db:rehearse` with `permissions: contents: read`, a 15 minute limit, pinned actions as in `ci.yml`, no
   artifacts, no other network calls than the install and the database.
 - Runs only for the repository `YazanAlshareef/bridgeknowledge` on the branch `claude/migration-rehearsal`.
-- The only database variable it sets is the secret `REHEARSAL_DATABASE_URL`. The guard still refuses a host that equals
-  a real-database variable (there is none in this job) or the optional repository variable
-  `REHEARSAL_PRODUCTION_HOST` (not a secret: the host of the real database, if you want the extra check), and refuses a
-  branch that is not exactly migrations 0000-0016, so a second run after a success is refused by design.
+- The database settings it uses are the secret `REHEARSAL_DATABASE_URL` and the **required** repository variable
+  `REHEARSAL_PRODUCTION_HOST` (not a secret: only the HOST of the live database). Without the variable the run is refused
+  (`REFUSED-BY-GUARD`, exit 2) before any connection. It also refuses a branch that is not exactly migrations 0000-0016,
+  so a second run after a success is refused by design.
 - The job summary shows: the verdict (`PASS`, `REFUSED-BY-GUARD`, `FAILED`, `not-run`), the guard's message, the journal
   before and after, the row counts before and after, the 7 smoke checks. If the log ever contained something that looks
   like a connection string, the summary withholds it.
@@ -68,16 +72,28 @@ Click by click:
 1. In Neon, with the rehearsal branch selected, **Connect**, **direct** (pooling off) string, copy it. Password manager first.
 2. GitHub > the repository **bridgeknowledge** > **Settings** > **Secrets and variables** > **Actions** > **New repository
    secret**. Name: `REHEARSAL_DATABASE_URL`. Secret: paste the string. **Add secret**. (Never paste it in a chat.)
-3. Tell the session: "the rehearsal secret is added". It pushes the change that starts the workflow and reads the result.
-4. **Actions** tab > **Migration rehearsal** > the newest run > the summary at the bottom of the run page. Read the verdict.
-5. When the result is read: Settings > Secrets and variables > Actions > the three dots by `REHEARSAL_DATABASE_URL` >
-   **Delete**. Then in Neon delete the rehearsal branch.
+3. Same page, the **Variables** tab > **New repository variable**. Name: `REHEARSAL_PRODUCTION_HOST`. Value: **only the host
+   part** of the LIVE database's connection string (the part after the `@` and before the next `/`, like
+   `ep-something-123456.eu-central-1.aws.neon.tech`; pooled or direct, either works). It is not a secret, but never type a
+   user name or password there: the guard refuses a value that has one.
+4. Tell the session: "the rehearsal secret and variable are added". It pushes the change that starts the workflow and
+   reads the result.
+5. **Actions** tab > **Migration rehearsal** > the newest run > the summary at the bottom of the run page. Read the verdict.
+6. When the result is read, **delete all of these**: the GitHub secret `REHEARSAL_DATABASE_URL` and the variable
+   `REHEARSAL_PRODUCTION_HOST` (Settings > Secrets and variables > Actions > the three dots > **Delete**), the
+   `REHEARSAL_DATABASE_URL` entry in the Claude cloud environment's settings, and the rehearsal branch in Neon.
 
 Stronger, optional: create a GitHub **Environment** called `rehearsal` with you as a required reviewer and move the secret
 there, so a run waits for your click. It needs one change to the workflow (`environment: rehearsal`); not done unless you ask.
 
-Anyone who can push to this branch can change the workflow and read the secret while it exists, so keep the secret there
-only for the time of the run.
+**Two cautions.**
+
+- Anyone who can push to `claude/migration-rehearsal` can change the workflow and read the secret while it exists, so keep
+  the secret there only for the time of the run.
+- A Neon branch inherits its parent's database roles, so the user name and password in the rehearsal branch's connection
+  string may also work against the **live** endpoint (UNVERIFIED: check Neon's documentation for roles on branches). Treat
+  the secret as a credential for the live database. Before any real user data exists, **rotate that role's password in
+  Neon and update it in Vercel**, in addition to deleting the copies above.
 
 ## Reading the result
 

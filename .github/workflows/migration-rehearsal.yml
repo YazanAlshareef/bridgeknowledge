@@ -54,13 +54,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # No DATABASE_URL is set here on purpose: the only database this job may
-      # touch is the one in REHEARSAL_DATABASE_URL, and the guard compares it
-      # with any real-database variable that is present.
+      # touch is the one in REHEARSAL_DATABASE_URL, and the guard compares its
+      # host with REHEARSAL_PRODUCTION_HOST.
       - name: Rehearse
         id: rehearse
         env:
           REHEARSAL_DATABASE_URL: ${{ secrets.REHEARSAL_DATABASE_URL }}
-          # Optional, not a secret: the real database's host, for the guard.
+          # REQUIRED, not a secret: only the HOST of the live database. Without
+          # it the guard refuses before any connection (the live database is
+          # also at exactly migrations 0000-0016, so nothing else tells them apart).
           REHEARSAL_PRODUCTION_HOST: ${{ vars.REHEARSAL_PRODUCTION_HOST }}
         run: |
           set -o pipefail
