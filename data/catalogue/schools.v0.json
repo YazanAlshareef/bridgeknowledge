@@ -1268,7 +1268,7 @@
         "checkedOn": "2026-10-25"
       },
       "loadStatus": "ready",
-      "loadStatusReason": "AUD prices from its own 2026 list; CRICOS registration verified. Not in the owner's named first set (Cork, Atlas, EC Malta): owner to confirm it may load. NEAS unverified.",
+      "loadStatusReason": "AUD prices from its own 2026 list; CRICOS provider code REPORTED (school pages only). Not in the owner's named first set (Cork, Atlas, EC Malta): owner to confirm it may load. NEAS unverified.",
       "registrations": [
         {
           "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",

@@ -53,8 +53,9 @@ robots.txt was read and respected (ILSC disallows its pricing-tables path, which
 ### Added in the third pass (2026-10-25)
 
 - **Impact English College (Melbourne), Australia:** AUD price list read on its own site; CRICOS
-  registration VERIFIED on the Australian government register (a registration to enrol international
-  students, not a quality accreditation). NEAS / English Australia UNVERIFIED (NEAS directory pages
+  provider code 02995B is REPORTED (the school's own pages only; the CRICOS register page is disallowed by its
+  robots.txt and was fetched once in error, see the data file). It is a registration to enrol international
+  students, not a quality accreditation. NEAS / English Australia UNVERIFIED (NEAS directory pages
   returned 404; English Australia disallows automated access).
 - **Terms and robots notes** are stored per school under `robotsAndTerms`. **ELS has a no-reuse clause**:
   its Terms of Use allow personal, non-commercial use only and forbid linking to its sites without
