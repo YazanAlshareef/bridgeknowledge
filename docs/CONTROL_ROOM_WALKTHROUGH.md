@@ -8,16 +8,30 @@ Labels: VERIFIED = read in this repository; REPORTED = the owner said it; UNVERI
 
 ## Before you start (status, 26 Oct)
 
-**This must be done on a Preview that has its own database. Do not do it on the shared one.** Today Production and Preview
-share one Neon database at migration 0016 (REPORTED), and a Preview build migrates nothing (VERIFIED: `prepare-database`
-skips every non-Production build). On the shared database the admin pages cannot work, and "fixing" that by migrating it
-would change what the live site reads.
+**Use a Preview that has its own database. Never the live one.** The plan: the Neon branch from the migration rehearsal
+(PASS, run 40277996448) is renamed **`preview`**. It is **already at migration 0023**, so nothing needs migrating. Vercel's
+**Preview** is then pointed at it. The taps are in `docs/PREVIEW_DATABASE.md`, "Route (i)" (on branch
+`claude/migration-rehearsal` until it merges). A Preview build never migrates (VERIFIED: `prepare-database` skips every
+non-Production build).
 
-| Prerequisite                                                                                                                                                                                        | Status                                                                                                                                                                         |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A Neon branch named `preview`, and Preview-only database variables pointing at it (click-by-click guide, "route (i)": `docs/PREVIEW_DATABASE.md`)                                                   | **Not done by the owner yet** (REPORTED). The guide is written; it lives on branch `claude/migration-rehearsal` until that branch is merged.                                   |
-| The `preview` branch migrated to 0023 (migrations 0017 to 0023)                                                                                                                                     | **Not done.** `PREVIEW_AUTO_MIGRATE` does not exist (VERIFIED). Migrate it as `docs/MIGRATION_REHEARSAL.md` describes, using the `preview` branch's direct string.             |
-| Preview-only variables in Vercel (Settings > Environment Variables, tick **Preview only**, Sensitive on): `ADMIN_2FA_KEY`, `ADMIN_BOOTSTRAP_TOKEN`, `CRON_SECRET`, and `AI_AGENTS_ENABLED` = `true` | **Not confirmed.** Make the secrets with the PowerShell blocks in `docs/PRODUCTION_CHECKLIST_42.md`, but **new values, never the Production ones.** Then redeploy the Preview. |
+Do these first, in order:
+
+1. Do Route (i) in `docs/PREVIEW_DATABASE.md`: rename the branch, reset its password, copy two strings, set the
+   Preview-only database variables, redeploy. Its Step 5 shows Preview now uses `preview`.
+2. In Vercel, Settings, Environment Variables, check these three still exist and are ticked **Preview only**:
+   `ADMIN_2FA_KEY`, `ADMIN_BOOTSTRAP_TOKEN`, `CRON_SECRET`. Preview already had them from before. If one is missing, make
+   a new one with the PowerShell blocks in `docs/PRODUCTION_CHECKLIST_42.md`. Never reuse a Production value.
+3. Add `AI_AGENTS_ENABLED` = `true`, **Preview only**. This is mock mode. It never goes on Production.
+4. Redeploy the Preview.
+
+| Prerequisite                                                            | Status (26 Oct)                                                                            |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| The `preview` Neon branch at 0023                                       | **Done** (rehearsal PASS), once the owner renames the branch. Rename itself: not done yet. |
+| Vercel Preview pointed at `preview`                                     | **Not done yet.** Route (i), Step 3 and 4.                                                 |
+| `ADMIN_2FA_KEY`, `ADMIN_BOOTSTRAP_TOKEN`, `CRON_SECRET` on Preview only | **Check they still exist** (UNVERIFIED).                                                   |
+| `AI_AGENTS_ENABLED` = `true`, Preview only                              | **Not done yet.**                                                                          |
+
+Once those four rows are done, the first administrator can be created on that Preview (Step 1 below).
 
 If a Preview address asks for a browser username and password, that Preview has its own `SITE_ACCESS_CODE`: type any
 username and that code. If it does not ask, the gate is off there (VERIFIED: it turns on in Preview only when a code of 16+

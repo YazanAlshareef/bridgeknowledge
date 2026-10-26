@@ -38,14 +38,16 @@ on those tables will show an error or an empty state on the live site until #42 
 
 ## 2. First sign-in, step by step
 
-**Do this on a Preview that has its own database, after it has been migrated to 0023.** The click-by-click is
-`docs/CONTROL_ROOM_WALKTHROUGH.md`; the database setup is `docs/PREVIEW_DATABASE.md` (on branch `claude/migration-rehearsal`
-until that merges).
+**Use the Preview that has its own database: the Neon branch renamed `preview`.** It is **already at migration 0023**
+(rehearsal PASS, run 40277996448), so nothing needs migrating. The taps to point Vercel's Preview at it are in
+`docs/PREVIEW_DATABASE.md`, "Route (i)" (on branch `claude/migration-rehearsal` until that merges). The click-by-click for the
+admin pages is `docs/CONTROL_ROOM_WALKTHROUGH.md`.
 
 In short:
 
 1. Register an ordinary account at `/register` (no email is sent or needed).
-2. In Vercel, Preview only: `ADMIN_2FA_KEY`, `ADMIN_BOOTSTRAP_TOKEN`, `CRON_SECRET`, `AI_AGENTS_ENABLED=true`. Redeploy.
+2. In Vercel, Preview only: check `ADMIN_2FA_KEY`, `ADMIN_BOOTSTRAP_TOKEN` and `CRON_SECRET` still exist (they were set
+   before). Add `AI_AGENTS_ENABLED` = `true` for mock mode. Redeploy.
 3. Open `/admin/bootstrap`. **You should see** "Create the first administrator". Enter the account's email and password and
    the setup token.
 4. **You should see** "Set up your authenticator". Add it to an authenticator app, type the 6-digit code, then save the ten
