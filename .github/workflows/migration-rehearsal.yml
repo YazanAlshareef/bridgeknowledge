@@ -3,6 +3,7 @@ name: Migration rehearsal
 # Applies the unapplied migrations (0017-0023) to a COPY of the production
 # database (a Neon branch) and checks the result. docs/MIGRATION_REHEARSAL.md.
 #
+# First run requested 26 Oct 2026 by the owner (secret and host variable added).
 # Why GitHub Actions: the Claude sandbox carries HTTPS only, so it cannot open
 # a Postgres connection to Neon (UNVERIFIED reason; the connection times out).
 # Actions has normal networking.
