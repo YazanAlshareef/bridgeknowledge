@@ -27,53 +27,120 @@ the live site reads.
 **Recommendation for a non-coder: route (i).** It is stable, the first admin survives, and what you click is easy to check.
 Route (ii) can come later if many people start testing at once.
 
-## Route (i), click by click
+## Route (i), click by click (the rehearsal branch becomes `preview`)
 
-Do the steps in order. Keep a password manager open; connection strings go there first.
+**The plan (26 Oct):** the Neon branch made for the migration rehearsal is already at migration 0023 and holds a copy of
+the live data (20 demo schools, 0 users). VERIFIED by the rehearsal run 40277996448 (journal 0000-0023, 24 of 24). Do **not**
+delete it. Rename it `preview` and point Vercel's **Preview** at it. No second migration run is needed.
 
-**Part 1: make the branch (Neon)**
+Labels: VERIFIED = read in this repository or a run log; UNVERIFIED = a Neon or Vercel screen or behaviour nobody has
+checked on this project. Nothing here is run by Claude. Never paste a connection string or a password into chat.
 
-1. Open console.neon.tech and the project.
-2. Click **Branches**, then **Create branch**.
-3. Name: `preview`. Parent: the main branch (the one Production uses).
-4. Data: if it offers a choice, take **current data** only if the live database holds **no real people's data** (REPORTED:
-   only the demo schools so far; check this yourself). If real accounts exist, stop and ask: copying them into Preview is
-   a privacy decision.
-5. Create. Open the new `preview` branch and click **Connect**.
-6. Copy the **pooled** string and the **direct (unpooled)** string for the `neondb` database into the password manager.
-   Label them `preview-pooled` and `preview-direct`.
+### Before you tap: three facts
 
-**Part 2: point Preview at it (Vercel)**
+- **Only one variable matters to Preview.** VERIFIED in `src/lib/env.ts`: the site reads `DATABASE_URL`, or
+  `POSTGRES_URL` when `DATABASE_URL` is absent. The direct (unpooled) one is read only by the Production build step that
+  migrates; a Preview build migrates nothing (VERIFIED in `scripts/prepare-database.ts`). Step 3 still has you set the
+  pair, so no live address is left in Preview.
+- **Ignore these. Nothing reads them** (VERIFIED by searching `src`, `scripts` and `drizzle.config.ts`):
+  `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NO_SSL`, `POSTGRES_HOST`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+  `POSTGRES_DATABASE`, and every `PG*` name. Leave them alone.
+- **Trap.** If `DATABASE_URL` exists and has **Preview** ticked, it **wins** over `POSTGRES_URL`. A Preview that still
+  sees the old `DATABASE_URL` reads the **live** database. That is why Step 3 says to look at all four names.
 
-1. Vercel > your project > **Settings** > **Environment Variables**.
-2. Find the rows that hold the database: `POSTGRES_URL`, `POSTGRES_URL_NON_POOLING`, `DATABASE_URL`,
-   `DATABASE_URL_UNPOOLED` (and any other `POSTGRES_*` / `PG*` rows the Neon integration added). Write their names and the
-   environments ticked on each; no values.
-3. For each of those rows click the **...** menu > **Edit**. **Untick Preview** (leave Production ticked), then save. If a row is
-   greyed out as "managed by an integration", use the integration's own page instead: **Storage** > the Neon database >
-   **Settings** / **Projects**, and untick **Preview** for this project there. UNVERIFIED: the exact label depends on the
-   integration version.
-4. Click **Add New** for each name above, with the same **Key**, **Value** = the matching `preview-pooled` or `preview-direct` string
-   (pooled for `POSTGRES_URL` and `DATABASE_URL`, direct for the `..._NON_POOLING` / `..._UNPOOLED` rows), and
-   **Environments: Preview only**. Turn **Sensitive** on. Save.
-5. Do **not** touch the Production-ticked rows. They stay as they are.
-6. **Deployments** > the newest Preview of `claude/integration-v1` > **...** > **Redeploy**.
+### Step 1. Rename the Neon branch
 
-**Part 3: check it worked (what you should see)**
+1. Open **console.neon.tech**, open your project.
+2. Tap **Branches**.
+3. Find the branch made for the rehearsal. Do not touch the one named `main` (or `production`).
+4. Tap its **...** menu, then **Rename**.
+5. Type `preview`, save.
+6. Check: two branches now. One is `preview`. The old main one has the same name as before.
 
-- The Preview build log has `[prepare-database] Skipped: not a Vercel production build (VERCEL_ENV=preview)` (until
-  auto-migrate exists, below).
-- Open the Preview address: the pages load. Admin pages say the database is not up to date until the branch is migrated
-  (the next section).
-- Open the **Production** address: nothing changed there.
-- In Neon, the `preview` branch is the one showing activity from the Preview; the main branch shows none.
-- Tell the session only: "Preview now has its own branch" and which rows you changed (names and tick boxes, not values).
+### Step 1b. Give `preview` its own password (do this now)
 
-## Getting the new tables onto the `preview` branch
+A branch starts with the **same role and password as the branch it was copied from** (UNVERIFIED but documented by Neon).
+So the string you used for the rehearsal may also open the **live** database. A new password on `preview` fixes that.
 
-Until auto-migrate exists, migrate the `preview` branch (not the main one) the same way as the rehearsal: with
-`docs/MIGRATION_REHEARSAL.md`, using the `preview` branch's **direct** string as `REHEARSAL_DATABASE_URL`. That script
-accepts a branch that is exactly at migration 0016 and applies 0017-0023 to it only.
+1. Open the `preview` branch.
+2. Tap **Roles & Databases** (UNVERIFIED label).
+3. Next to the role, tap **Reset password**.
+4. Do **not** copy it from this pop-up. Go to Step 2 and copy the strings after.
+5. Check: the main branch's roles screen is untouched. Do not reset anything there.
+
+### Step 2. Copy the two strings
+
+1. On the `preview` branch, tap **Connect**.
+2. Choose the `neondb` database and the role.
+3. Switch **Connection pooling** on. Copy the string. Paste it into your password manager as `preview-pooled`.
+4. Switch **Connection pooling** off. Copy the string. Paste it as `preview-direct`.
+5. Check: `preview-pooled` has `-pooler` in its address, `preview-direct` does not.
+6. Check: the address in both is **not** the live one. The live one is what Production uses.
+
+### Step 3. Vercel: Preview-only variables
+
+Open Vercel, your project, **Settings**, **Environment Variables**. Do the table for each of these four names that exists
+(most projects have two):
+
+| Name                       | Value to use     |
+| -------------------------- | ---------------- |
+| `POSTGRES_URL`             | `preview-pooled` |
+| `POSTGRES_URL_NON_POOLING` | `preview-direct` |
+| `DATABASE_URL`             | `preview-pooled` |
+| `DATABASE_URL_UNPOOLED`    | `preview-direct` |
+
+1. Tap **Settings**, then **Environment Variables**.
+2. Search the list for `DATABASE_URL`. Write down which of the four names exist, and which environments each shows
+   (Production, Preview, Development). Names and ticks only. No values.
+3. Take the first name that exists. Tap **...** then **Edit**.
+4. **Untick Preview.** Leave Production ticked. Save.
+5. If it is greyed out ("managed by an integration"): open **Storage**, the Neon database, **Settings** or **Projects**,
+   and untick **Preview** for this project there (UNVERIFIED label). Then carry on.
+6. Tap **Add New**.
+7. **Key**: the same name.
+8. **Value**: the matching string from the table.
+9. **Environments**: tick **Preview** only.
+10. Turn **Sensitive** on. Save.
+11. Repeat 3 to 10 for each other name that exists.
+12. Do **not** touch rows that are ticked for Production only.
+13. Check: each name that existed now shows **two** rows. One says Production. One says Preview.
+
+### Step 4. Redeploy the #42 Preview
+
+1. Tap **Deployments**.
+2. Find the newest row for the branch `claude/integration-v1`. Its label says **Preview**.
+3. Tap **...** then **Redeploy**.
+4. Wait for **Ready**.
+5. Check: the build log has `[prepare-database] Skipped: not a Vercel production build (VERCEL_ENV=preview)`. That is
+   correct. It means nothing migrated. The database was already at 0023.
+
+### Step 5. Check that Preview uses `preview`, and Production did not change
+
+1. Open the **Preview** address. The pages load.
+2. Add `/api/v1/health` to the end of the address. It should say `ok`.
+3. Add `/admin/login`. You should see the sign-in form (not an error). On the live database, which is at 0016, it could not.
+4. In Neon, open the `preview` branch, tap **Monitoring** (UNVERIFIED label). Activity should appear now. The main branch
+   should show none from this.
+5. Open the **Production** address. It loads as before (and still asks for the access code).
+6. In Vercel, the rows ticked **Production** have the same names and the same tick boxes as before Step 3.
+7. Tell the session: "Preview uses its own branch", and which names you changed. Names and ticks only. Never values.
+
+### Step 6. Tidy up (GitHub)
+
+1. GitHub, the repository, **Settings**, **Secrets and variables**, **Actions**.
+2. Delete the secret `REHEARSAL_DATABASE_URL`.
+3. Delete the variable `REHEARSAL_PRODUCTION_HOST`.
+4. If you made a GitHub "environment" for the rehearsal, delete it too.
+5. Do not delete the Neon branch. It is `preview` now.
+
+### What this does not do
+
+- A Preview build never migrates (VERIFIED). A future migration (0024 or later) is **not** applied to `preview` by itself.
+  Until `PREVIEW_AUTO_MIGRATE` exists (below), a session reruns the rehearsal-style script against it.
+- Nothing stops a Preview from being pointed at the live database by mistake. That is why Step 5 exists.
+- `preview` holds a **copy** of the live data as of the rehearsal. It drifts from live. For the Control Room walkthrough that
+  does not matter.
+- Anyone who registers on Preview writes to `preview` only (see Step 5, checks 1 to 3).
 
 ## `PREVIEW_AUTO_MIGRATE`: the limits it must have (design only; NOT built, NOT enabled)
 
