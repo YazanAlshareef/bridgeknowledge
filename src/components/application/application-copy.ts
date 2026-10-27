@@ -25,6 +25,12 @@ export interface ApplicationCopy {
   forPerson: (name: string) => string;
   /** "2 new messages", with the right plural. */
   newMessages: (count: number) => string;
+  /** The copy button's name: it says what it copies, so each card's is its own. */
+  copyReference: (reference: string) => string;
+  /** The toast after a successful copy. */
+  referenceCopied: string;
+  /** The toast when the browser refuses (no permission, or an insecure page). */
+  copyFailed: string;
 }
 
 export const APPLICATION_COPY: Record<Locale, ApplicationCopy> = {
@@ -37,6 +43,9 @@ export const APPLICATION_COPY: Record<Locale, ApplicationCopy> = {
     forPerson: (name) => `For ${name}`,
     newMessages: (count) =>
       `${count} new ${count === 1 ? "message" : "messages"}`,
+    copyReference: (reference) => `Copy reference ${reference}`,
+    referenceCopied: "Reference copied",
+    copyFailed: "Could not copy it. Select the reference and copy it yourself.",
   },
   ar: {
     // One term for the quote everywhere: the application page already says
@@ -49,5 +58,9 @@ export const APPLICATION_COPY: Record<Locale, ApplicationCopy> = {
       `لمدة ${arabicCount(weeks, ARABIC_NOUNS.week, { oblique: true })}`,
     forPerson: (name) => `باسم ${name}`,
     newMessages: (count) => arabicCount(count, ARABIC_NOUNS.newMessage),
+    // "الرقم المرجعي" is the term the support and admissions screens use.
+    copyReference: (reference) => `انسخ الرقم المرجعي ${reference}`,
+    referenceCopied: "تم نسخ الرقم المرجعي",
+    copyFailed: "ما قدرنا ننسخه. حدّد الرقم المرجعي وانسخه بنفسك.",
   },
 };

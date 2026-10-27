@@ -93,7 +93,7 @@ function ChoiceGroup({
       </legend>
       <div className="grid gap-2 sm:grid-cols-2">
         {options.map((option) => (
-          <label key={option.value} className="relative flex cursor-pointer">
+          <label key={option.value} className="relative flex">
             <input
               type="radio"
               name={name}

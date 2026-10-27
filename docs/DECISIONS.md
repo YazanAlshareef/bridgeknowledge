@@ -8,6 +8,7 @@ entry that says so rather than editing history.
 
 ---
 
+
 ## D-0062 — Accepted for the one-administrator MVP: one administrator can propose, approve and apply a price change
 
 **Status:** Accepted by the owner on 24 Oct 2026 (relayed, REPORTED). Not a code change.
@@ -175,6 +176,101 @@ and is injected through the `provider` option. There is no canned-draft mode.
   its estimate). That is intended: errors must not spend uncounted. An existing test asserts it.
   The cost is that an outage can use the day's allowance without answering anyone.
 - **L4.** `AuthService.actorFromToken` takes the carrier as a required argument (D-0061).
+
+## D-0055 — Cursors, selection and interaction states are decided once
+
+**Status:** Accepted
+**Date:** 2026-10-19
+Wave 1 of the front-end polish pass. Amends nothing; completes D-0035's target
+and state rules for the pointer.
+
+### Decision
+
+1. **One base-layer cursor rule** in `src/app/globals.css` (`@layer base`, all in
+   `:where()` so it adds no specificity). Pointer for an enabled button,
+   `[role=button]`, `[role=tab]`, `[role=menuitem]`, `summary`, `select`,
+   `a[href]`, `label[for]`, checkbox, radio, range, file and submit inputs, and a
+   label that wraps a checkbox or radio. `not-allowed` for `:disabled` and
+   `[aria-disabled=true]`. `progress` for `[aria-busy=true]`, last so it wins on
+   a loading Button (which is `aria-disabled` and `aria-busy`). Ordinary text keeps
+   `auto`, which the browser draws as the text caret over text. The per-component
+   `cursor-pointer` / `disabled:cursor-not-allowed` utilities it replaces were
+   removed (16 of the 18 in the source, in 14 files); a unit test fails if one comes back. Kept,
+   because they mean something else: `cursor-text` and `cursor-not-allowed` on the
+   range field's wrapper label (a label that is not the control), and
+   `cursor-text` in `CARD_TEXT_CLASS`.
+2. **A loading Button is no longer `pointer-events: none`.** That ignored the click
+   and also threw the cursor away. `BusyGuard` (root layout) is one capture-phase
+   click listener that swallows a click on a busy button, `[role=button]` or link,
+   which also stops the Enter or Space a keyboard turns into a click. The press
+   scale skips a busy button (`not-aria-busy`).
+3. **Cards keep the whole card clickable and the facts selectable.** The title is
+   the link with the stretched overlay; city, summary, facts, accreditations and
+   price are raised above it (`CARD_TEXT_CLASS`: `relative z-10 w-fit max-w-full
+cursor-text select-text`) and sized to their words, so the click target is the
+   rest of the card. `ApplicationCard` is no longer one wrapping link: the title
+   is the link, the reference and quoted figure are raised, and the link keeps the
+   accessible name it had (`aria-labelledby` over the reference, title, course,
+   whose it is, status and unread count, quote). A copy button beside the
+   reference copies it and toasts (`CopyReferenceButton`, EN and AR copy keys,
+   a failed copy is a `danger` toast).
+4. **Form chrome on tokens.** `::selection` is `--bk-sel` on `--bk-sel-ink`, new
+   tokens `selection` and `selection-ink` (light and dark, in `tokens.ts` and the
+   contrast test); on an ink band it is band text on `band-accent`, and a light
+   surface inside a band resets, exactly as `--bk-focus` does. `caret-color` is
+   the accent. An autofilled field is held on `--bk-surface` and `--bk-ink`
+   (inset fill plus `-webkit-text-fill-color`). `-webkit-tap-highlight-color` is a
+   new token `tap-highlight` (the accent at 18%); preflight had set it
+   transparent. A disabled input, select or textarea dims (`disabled:opacity-60`)
+   and takes the sunken fill (`FIELD_BASE_CLASS`).
+
+### Reason
+
+Tailwind v4's preflight leaves every control on the arrow, so the site gave no
+sign that a button, tab, chip or checkbox could be pressed, and a disabled or
+working one looked the same as an enabled one. Both cards put the whole card
+under a link, so a person could not select a price or copy an application
+reference, a common thing to do with an enrolment number. The browser's own
+autofill and selection colours were off the palette and, in dark mode, unreadable.
+
+### Cost and limits
+
+- Selecting card text means a click on a price, a city or a fact does not open
+  the card; the rest of the card does. That is the trade, and the raised text is
+  sized to its words so it is as small a part of the card as it can be.
+- The build maps `:-webkit-autofill` onto the standard `:autofill` for its
+  browser targets, so the compiled stylesheet has one rule.
+- `cursor` over ordinary text is `auto`, not the literal value `text`: the
+  computed style is `auto`, drawn as a caret over glyphs.
+- Not verified: real screen readers, Safari, Firefox, a real touch device, or
+  real browser autofill (a test cannot trigger it; the rule is read instead).
+
+### Review of Wave 1 (a fresh reviewer, real Chromium): four minors fixed
+
+- The copy button is `md` (44px at every pointer). `sm` is 44px only under a
+  coarse pointer; the reviewer measured 36px (38px in Arabic, root scale) with a
+  mouse at phone width.
+- A select inside a busy form shows `progress` (`[aria-busy] select`):
+  `SortControl` puts `aria-busy` on its `<form>`.
+- A label for a disabled field shows `not-allowed` for all three shapes
+  (`label[for]:has(~ input|textarea|select:disabled)`, and the Select wrapper).
+- A disabled field's value was 4.49:1 on a white card at 60% opacity; fields now
+  dim to 70% (the range field's wrapper too) and the contrast test holds the dimmed
+  value to 5:1 in both modes on paper, surface and sunken. A disabled Button keeps
+  60% (a button label is exempt and carries its state in the cursor and the dim).
+- A date or time field shows the text cursor; its picker button the pointer.
+
+### Accepted trade-offs (the reviewer's, no change)
+
+- The card focus ring is round the title only, on both cards. Recommended:
+  accept. A card-wide ring (`has-[a:focus-visible]`) is the owner's decision.
+- The text caret over raised card text removes the "this card opens" cue on
+  those words; the rest of the card keeps its pointer.
+- The selection highlight is 1.45:1 against its background as a shape; the
+  selected text itself passes AA (the contrast test holds it).
+- A screen reader says the reference twice on an application card: once in the
+  link's name (`aria-labelledby`, kept so the name did not change) and once in
+  the text beside the copy button.
 
 ---
 

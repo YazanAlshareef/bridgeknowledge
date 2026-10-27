@@ -41,6 +41,13 @@ export const color = {
   "accent-hover": { light: "#1E36C4", dark: "#A9B6FF" },
   "accent-ink": { light: "#FFFFFF", dark: "#0B0D11" }, // text on accent
   "accent-subtle": { light: "#E8ECFF", dark: "#1A2150" },
+  // Selected text (::selection): a mid cobalt tint, seen against paper, a card
+  // and a sunken area, with `ink` text AA on it (D-0055). On an ink band the
+  // selection is band-accent with band text, wired in globals.css.
+  selection: { light: "#BFCBFF", dark: "#33428F" },
+  "selection-ink": { light: "#0E1116", dark: "#F1EFEA" }, // text while selected
+  // The accent at 18% alpha (0x2E): the flash of a tap on a phone. Not text.
+  "tap-highlight": { light: "#2743E32E", dark: "#8FA0FF2E" },
 
   // Ink bands (hero, journey, footer) are dark in BOTH modes. In dark mode the
   // band is LIFTED above the page (1.37:1 against paper, D-0033): the page is

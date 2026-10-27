@@ -235,7 +235,9 @@ describe("FilterForm", () => {
   it("keeps the price boxes enabled until a script has run, so no one is locked out", () => {
     const html = renderToStaticMarkup(<FilterForm {...baseProps()} />);
     const price = html.slice(html.indexOf('name="minPriceMajor"'));
-    expect(price.slice(0, 400)).not.toContain("disabled");
+    // The attribute, not the word: a field's class list now carries the
+    // `disabled:` variants (D-0055), which are styles, not a disabled field.
+    expect(price.slice(0, 400)).not.toMatch(/\sdisabled(=|\s|>)/);
   });
 
   it("shows the server's price error beside the field, marked invalid", () => {
@@ -561,7 +563,7 @@ describe("ResultsHeader", () => {
         locale="en"
       />,
     );
-    expect(withCurrency).not.toContain("disabled");
+    expect(withCurrency).not.toMatch(/\sdisabled(=|\s|>)/);
   });
 
   it("carries the rest of the search as hidden fields for the no-script form", () => {

@@ -48,7 +48,7 @@ export function FilterChip({
       className={cn(
         CHIP_BASE,
         CHIP_SIZE[size],
-        "group border-control-border bg-surface text-ink hover:bg-surface-sunken relative cursor-pointer",
+        "group border-control-border bg-surface text-ink hover:bg-surface-sunken relative",
         "has-checked:bg-accent-subtle has-checked:border-accent",
         "has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
         className,
@@ -56,7 +56,7 @@ export function FilterChip({
     >
       <input
         type={type}
-        className="absolute inset-0 size-full cursor-pointer opacity-0"
+        className="absolute inset-0 size-full opacity-0"
         {...rest}
       />
       <Icon

@@ -1,6 +1,8 @@
 # Project state
 
-**Updated:** 2026-10-17 by Claude Code, on `claude/admin-sign-in` (from
+**Updated:** 2026-10-19 by Claude Code, on `claude/fe-wave1-states` (from
+`claude/integration-v1`): cursors, selection and interaction states (D-0055).
+Before that, 2026-10-17 by Claude Code, on `claude/admin-sign-in` (from
 `claude/hardening-links`): administrator sign-in and the agency pause (D-0052).
 Earlier: 2026-10-10, the security, launch and compliance pass (D-0041 to D-0044).
 **Stage:** Working product for the core loop: find a school, save and
@@ -37,6 +39,31 @@ there was never a competing architecture.
 | School staff | Register by claiming a published listing; once an administrator approves the claim (D-0022), see that school's applications, move them through review and offer, message applicants.                                                                                                                                                                                                                          |
 | Agent        | **Paused (D-0052).** Cannot register; an existing agency account is refused at sign-in with a plain message. The code, `agent_links` and routes remain, dormant, behind `AGENCY_SIGN_IN_ENABLED`.                                                                                                                                                                                                             |
 | Admin        | Signs in at `/admin/login` with a password and a second step (D-0052), then approves school claims, runs the control room, and so on. Made with `/admin/bootstrap` (first one) or `pnpm admin:promote`. Bypasses ownership checks.                                                                                                                                                                            |
+
+## Cursors, selection and interaction states (D-0055, 2026-10-19, branch `claude/fe-wave1-states`)
+
+Local, not CI: `verify:all` green (2164 unit, 1090 integration), full e2e 607 passed, 3 skipped. Front-end polish Wave 1; no business feature and no schema change.
+
+- **Cursors:** one base-layer rule in `src/app/globals.css` (pointer, `not-allowed`,
+  `progress`); the 16 per-component cursor utilities it covers are gone and a unit
+  test (`tests/unit/interaction-states.test.ts`) keeps them gone.
+- **Loading Button:** no longer `pointer-events: none` (that lost the cursor).
+  `BusyGuard` (`src/components/ui/busy-guard.tsx`, mounted in the root layout) swallows
+  a click, or the Enter or Space that becomes one, on any busy button or link.
+- **Cards:** on a school card the city, summary, facts, accreditations and price can be
+  selected and copied (`CARD_TEXT_CLASS`); the title is still the one link and the rest
+  of the card still opens it. `ApplicationCard` is no longer one wrapping link: the title
+  is the link (same accessible name, by `aria-labelledby`), the reference and the quoted
+  figure are selectable, and a copy button beside the reference copies it and toasts.
+- **Form chrome:** `::selection` (tokens `selection`, `selection-ink`; band text on
+  `band-accent` on an ink band), `caret-color`, autofill held on `--bk-surface` and
+  `--bk-ink`, a tap highlight (token `tap-highlight`), and a disabled input, select or
+  textarea that dims and takes the sunken fill.
+- **Not verified:** real screen readers, Safari, Firefox, a real touch device, and real
+  browser autofill (the rule is read, not triggered). The compiled stylesheet carries the
+  standard `:autofill` only; the build maps `:-webkit-autofill` onto it.
+- The Arabic copy for the copy button (`copyReference`, `referenceCopied`, `copyFailed`)
+  is on the native-read list in `docs/TASKS.md`.
 
 ## Administrator sign-in (D-0052, 2026-10-17)
 

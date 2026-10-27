@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-17 by Claude Code (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
+**Updated:** 2026-10-19 by Claude Code (cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -15,6 +15,7 @@ Arabic string still waiting for a native reader.
 
 ---
 
+
 ## Agents off by default and the model cap (D-0059)
 
 Built on `claude/fix-agents-off-and-cap`. Left:
@@ -27,6 +28,33 @@ Built on `claude/fix-agents-off-and-cap`. Left:
 - [ ] Mark estimated token rows (needs a migration; not worth it yet).
 - [ ] A per-agent token limit, and a scheduled-job filter so an off agent's
       schedules do not create failed jobs every slot.
+
+## Cursors, selection and interaction states (D-0055) — left
+
+Built on `claude/fe-wave1-states`; local, not CI.
+
+- [ ] **Arabic native read** of the three new strings in
+      `src/components/application/application-copy.ts`: "انسخ الرقم المرجعي ..." (the copy
+      button's name), "تم نسخ الرقم المرجعي" (the toast) and "ما قدرنا ننسخه. حدّد الرقم
+      المرجعي وانسخه بنفسك." (the failure toast). "الرقم المرجعي" is the term the support and
+      admissions screens already use.
+- [ ] **Browsers and devices not tried:** Safari and Firefox (`::selection` inheritance,
+      `:autofill`, `:has()` in the cursor rule), a real phone (tap highlight, 36px/44px copy
+      button), a real screen reader on the application card (its name is now built by
+      `aria-labelledby`, not by being one link), and real browser autofill.
+- [ ] **Application card focus ring:** the card is no longer one link, so a keyboard user's ring
+      is round the title only (the same as a school card), not the whole card as before.
+      A card-level ring (`has-[a:focus-visible]`) would restore it; not done, owner's call.
+- [ ] **Accepted by the reviewer, owner may revisit (D-0055):** a card-wide focus ring; the
+      text caret over raised text hides the "card opens" cue there; the reference is read
+      twice by a screen reader on the application card.
+- [ ] **A copy button on the application page's header** (the reference is there as plain,
+      selectable text). Not asked for; not built.
+- [ ] **`cursor` over ordinary text is `auto`**, not the literal `text`. The browser draws a
+      caret over glyphs. Say so if a stylesheet audit asks for `text`.
+- [x] **A `label[for]` whose input is disabled** now shows not-allowed for the Input,
+      Textarea and Select shapes (a sibling `:has()`); a label for a field elsewhere in the
+      page, not a sibling, would still show a pointer.
 
 ## Agent organisation control plane (D-0051)
 
