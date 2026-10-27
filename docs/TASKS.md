@@ -15,7 +15,6 @@ Arabic string still waiting for a native reader.
 
 ---
 
-
 ## Agents off by default and the model cap (D-0059)
 
 Built on `claude/fix-agents-off-and-cap`. Left:

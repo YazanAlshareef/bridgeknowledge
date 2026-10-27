@@ -8,8 +8,6 @@ entry that says so rather than editing history.
 
 ---
 
-
-
 ## D-0062 — Accepted for the one-administrator MVP: one administrator can propose, approve and apply a price change
 
 **Status:** Accepted by the owner on 24 Oct 2026 (relayed, REPORTED). Not a code change.
