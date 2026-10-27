@@ -63,10 +63,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/admin/agents/agents-copy.ts",
-    "الوكلاء تحت هم السجل المخطط له. كل وكيل يبقى «مخطط له» لين يتصل نظام تشغيل حقيقي ويبدأ يرسل تقاريره، فلوحة هادية هي الصورة الصحيحة. النشاط يظهر هنا بس إذا الوكيل أبلغ عنه.",
-  ],
-  [
-    "src/components/admin/agents/agents-copy.ts",
     "الوكيل بيعرف إن الإجراء انرفض وما بينفذه.",
   ],
   [

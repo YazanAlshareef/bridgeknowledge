@@ -365,7 +365,7 @@ const ar: RuntimeCopy = {
       notEstimated: "غير مقدّرة (لا أسعار مضبوطة)",
       limit: "الحد اليومي للرموز",
       limitIsDefault:
-        "(الحد الافتراضي المدمج؛ اضبط GEMINI_DAILY_TOKEN_LIMIT لتغييره)",
+        "(الحد الافتراضي المدمج؛ اضبط ⁦GEMINI_DAILY_TOKEN_LIMIT⁩ لتغييره)",
     },
     findings: {
       title: "الملاحظات",
