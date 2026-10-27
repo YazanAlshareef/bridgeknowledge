@@ -193,7 +193,7 @@ test.describe("Sales Advisor page", () => {
     await submit.click();
     const result = page.locator('[data-outcome="recommendations"]');
     await expect(result).toBeVisible();
-    await expect(result).toContainText("مواعيد البداية");
+    await expect(result).toContainText("مواعيد البدء");
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0);
     expect(
       (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations,

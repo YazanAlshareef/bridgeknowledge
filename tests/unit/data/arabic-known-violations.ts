@@ -1,0 +1,508 @@
+/**
+ * Arabic strings that break the style rules TODAY, found when the rules were
+ * written and recorded here so that the test can pass while they are still in
+ * the product. This is a debt list, not an approval: nothing on it is correct.
+ *
+ * The list may only SHRINK. `arabic-style.test.ts` fails when a string listed
+ * here no longer breaks a rule (delete its line) and when any other string
+ * starts to (fix the string, do not add it here). The step that rewrites the
+ * Arabic copy deletes lines as it goes; when the list is empty, delete the
+ * list and the test that reads it.
+ *
+ * Each entry is [file, text]. `text` is the string as the scanner reads it:
+ * whitespace collapsed, and `{}` where a template literal inserts a value.
+ * Matching strings in one file count once.
+ */
+export type KnownViolation = readonly [file: string, text: string];
+
+export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
+  [
+    "src/app/admin/claims/page.tsx",
+    "كل حساب هنا يقول إنه يمثّل المعهد المذكور. لا توافق إلا بعد ما تتأكد من المعهد نفسه، عن طريق موقعه أو مكتب القبول فيه، مو عن طريق الحساب. الموافقة تخلي الحساب يشوف طلبات المعهد ويرد عليها.",
+  ],
+  [
+    "src/app/dev/design-system/overlay-demos.tsx",
+    "الأصل يتجاهل الإغلاق. الزر تحت يقفل العنصر بشكل مباشر (نموذج بطريقة النافذة)، والنافذة ترجع تنفتح. الهروب والخلفية ما يسوون شي، وزر إلغاء يشيلها.",
+  ],
+  ["src/app/dev/design-system/overlay-demos.tsx", "ما انحفظ. جرّب مرة ثانية."],
+  ["src/app/dev/design-system/overlay-demos.tsx", "هذي النافذة ترفض الإغلاق"],
+  [
+    "src/app/dev/design-system/page.tsx",
+    "بريدج نولدج منصة تساعدك تلقى معاهد اللغة الإنجليزية وتقارن بينها. ما نصدر تأشيرات ولا موافقات.",
+  ],
+  ["src/app/dev/design-system/page.tsx", "جرّب تشيل أحد الفلاتر."],
+  ["src/app/dev/design-system/page.tsx", "لا. كل صف ينفتح وينقفل لحاله."],
+  ["src/app/dev/design-system/page.tsx", "ما فيه معاهد مطابقة للحين"],
+  ["src/app/dev/design-system/page.tsx", "نعم، لما يكون للمجموعة اسم."],
+  ["src/app/dev/design-system/page.tsx", "هل تنفتح لحالها؟"],
+  ["src/app/dev/design-system/page.tsx", "هل ينفتح صف واحد بس؟"],
+  ["src/app/school/page.tsx", "ما فيه طلبات للحين."],
+  ["src/app/school/page.tsx", "هذا الحساب مو مربوط بمعهد"],
+  ["src/components/admin/agents/agents-copy.ts", "أعد المحاولة الحين"],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "إجراءات حساسة طلب الوكيل ينفذها. ما يصير شي لين يقرر شخص، والخادم يتأكد مرة ثانية لما الوكيل يحاول ينفذ.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "إذا ما بدأ يتلغى الحين. وإذا بدأ فهذا طلب بس: الوكيل لازم يؤكد، وأي إجراء بدأ ما يتراجع عنه.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "الأحداث تظهر هنا لما الوكيل يبلّغ عنها أو لما مشرف يغيّر شي في وكيل.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "التنفيذات تظهر هنا لما وكيل متصل يسجّل مهمة.",
+  ],
+  ["src/components/admin/agents/agents-copy.ts", "الحين"],
+  ["src/components/admin/agents/agents-copy.ts", "الخطوة الجاية"],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "المحاولة الفاشلة تبقى كما هي. تنضاف محاولة جديدة ينتظرها الوكيل.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "الوكلاء تحت هم السجل المخطط له. كل وكيل يبقى «مخطط له» لين يتصل نظام تشغيل حقيقي ويبدأ يرسل تقاريره، فلوحة هادية هي الصورة الصحيحة. النشاط يظهر هنا بس إذا الوكيل أبلغ عنه.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "الوكيل بيعرف إن الإجراء انرفض وما بينفذه.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "الوكيل بيقدر ينفذ هذا الإجراء مرة وحدة. راجع وش بيسوي قبل ما توافق.",
+  ],
+  ["src/components/admin/agents/agents-copy.ts", "انضافت محاولة جديدة."],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "تم الرفض. الوكيل ما بينفذ الإجراء.",
+  ],
+  ["src/components/admin/agents/agents-copy.ts", "طلب الإلغاء انرسل من قبل."],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "طُلب الإلغاء. الوكيل ما وقف للحين، لازم يؤكد.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "طُلب الإيقاف المؤقت ولم يتأكد بعد. الشغل ما زال يشتغل وبيخلص بنفسه. بيظهر الوكيل متوقفًا لما يخلص.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "كل إجراء حساس يحتاج موافقة مهما كانت إعدادات الوكيل. هذي اللي يقدر يوصلها هذا الوكيل.",
+  ],
+  ["src/components/admin/agents/agents-copy.ts", "ما انرسل أي تقرير للحين."],
+  ["src/components/admin/agents/agents-copy.ts", "ما انطلبت موافقات."],
+  ["src/components/admin/agents/agents-copy.ts", "ما انفحص"],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "ما بلّغ أي وكيل عن تنفيذ للحين.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "ما بيقبل مهام جديدة لين تفعّله مرة ثانية. الشغل اللي قبله من قبل ما يوقفه هذا.",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "ما بيقبل مهام جديدة. إذا فيه شغل يشتغل الحين، الإيقاف يكون «مطلوب» بس وينأكّد لما يخلص الشغل. ما نقدر نوقفه من هنا.",
+  ],
+  ["src/components/admin/agents/agents-copy.ts", "ما فيه للحين"],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "ما فيه وكيل ذكاء اصطناعي متصل للحين",
+  ],
+  [
+    "src/components/admin/agents/agents-copy.ts",
+    "ما قدرنا نقرأ البيانات، فلا نعرض لك شيئًا بدل معلومات قديمة. ما تغيّر أي شي. جرّب بعد شوي.",
+  ],
+  ["src/components/admin/agents/agents-copy.ts", "موثّق، لكن مو حديثًا"],
+  ["src/components/admin/agents/agents-copy.ts", "وش يسوي الحين"],
+  ["src/components/admin/agents/agents-copy.ts", "يرجّع حالته السابقة."],
+  ["src/components/admin/agents/agents-copy.ts", "يشتغل الحين"],
+  [
+    "src/components/admin/auth/admin-auth-copy.ts",
+    "إذا ضاع جوالك، كل رمز من هذي الرموز يخليك تدخل مرة وحدة بدل رمز المصادقة. تظهر لك الحين فقط.",
+  ],
+  [
+    "src/components/admin/auth/admin-auth-copy.ts",
+    "استخدم هذي الصفحة مرة وحدة، عشان تحوّل حساب سجّلته في الموقع إلى أول مشرف. تتوقف عن العمل أول ما يجهّز هذا المشرف تطبيق المصادقة. إذا انقطع الإعداد، اكتب نفس البيانات مرة ثانية خلال 24 ساعة وكمّل.",
+  ],
+  [
+    "src/components/admin/auth/admin-auth-copy.ts",
+    "اطبعها أو احفظها في تطبيق لإدارة كلمات المرور. أي أحد عنده رمز وكلمة مرورك يقدر يدخل باسمك.",
+  ],
+  [
+    "src/components/admin/auth/admin-auth-copy.ts",
+    "اكتب الرمز المكوّن من 6 أرقام اللي يظهره التطبيق لبريدج نولدج، وبعدين اضغط تأكيد.",
+  ],
+  [
+    "src/components/admin/auth/admin-auth-copy.ts",
+    "حسابك الحين مشرف. الخطوة الجاية تجهيز تطبيق المصادقة، وبعدها تسجّل دخولك من جديد.",
+  ],
+  [
+    "src/components/admin/auth/admin-auth-copy.ts",
+    "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
+  ],
+  ["src/components/admin/auth/admin-auth-copy.ts", "هذي الصفحة غير متاحة."],
+  [
+    "src/components/admin/support/admin-support-copy.ts",
+    "عام (ممكن ينعرض للعملاء)",
+  ],
+  ["src/components/admin/support/admin-support-copy.ts", "لمن تنعرض"],
+  [
+    "src/components/admin/support/admin-support-copy.ts",
+    "ما فيه مقالات للحين.",
+  ],
+  ["src/components/advisor/advisor-copy.ts", "أعلى مبلغ تبي تدفعه (رقم صحيح)"],
+  ["src/components/advisor/advisor-copy.ts", "أي نوع دورة تبي؟"],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "اختياري. مواعيد البدء مو في الكتالوج، فما نقدر نطابقها.",
+  ],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "اختياري. نقرأه بس عشان نعرف إذا تحتاج شخص يساعدك. ما ينحفظ.",
+  ],
+  ["src/components/advisor/advisor-copy.ts", "المساعد الذكي مو متاح للحين."],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "بعض الإجابات مو صحيحة. راجعها وجرّب مرة ثانية.",
+  ],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "جاوب على اللي تقدر عليه. المساعد الذكي يشوف بس المعاهد والدورات المنشورة في بريدج نولدج ويوضح ليش كل واحد يناسبك. ما يقدّم عنك ولا يحجز ولا يوعدك بمقعد.",
+  ],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "جزء مما كتبته يحتاج شخص مو المساعد الذكي: التأشيرات والدفع والاسترداد والشكاوى والضمانات وحالة الطلب. تواصل معنا عشان يساعدك شخص.",
+  ],
+  ["src/components/advisor/advisor-copy.ts", "دوّر على معهد مع المستشار"],
+  ["src/components/advisor/advisor-copy.ts", "صياغة تجريبية، مو نموذج حقيقي."],
+  ["src/components/advisor/advisor-copy.ts", "في أي بلد تبي تدرس؟"],
+  ["src/components/advisor/advisor-copy.ts", "قل لنا على الأقل وين تبي تدرس."],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "قل لنا وش تحتاج، ونرشّح لك معاهد",
+  ],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "كم أعلى مبلغ تبي تدفعه، وبأي عملة؟",
+  ],
+  ["src/components/advisor/advisor-copy.ts", "ليش ممكن يناسبك"],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "ما قدرنا نستخدم نموذج الذكاء الاصطناعي الحين، فنعرض الملخص البسيط.",
+  ],
+  ["src/components/advisor/advisor-copy.ts", "متى تبي تبدأ؟"],
+  ["src/components/advisor/advisor-copy.ts", "مستواك في الإنجليزي الحين"],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "مواعيد البدء والمقاعد المتبقية مو في الكتالوج. اسأل المعهد قبل ما تقرر.",
+  ],
+  ["src/components/advisor/advisor-copy.ts", "نحتاج شوي معلومات عشان نبدأ"],
+  [
+    "src/components/advisor/advisor-copy.ts",
+    "هذي معاهد معروضة في بريدج نولدج. العرض مو توصية من جهة رسمية، وما نتحقق مما تذكره المعاهد عن نفسها.",
+  ],
+  ["src/components/advisor/advisor-copy.ts", "وش مستواك في الإنجليزي الحين؟"],
+  ["src/components/advisor/advisor-copy.ts", "وش يغطي السعر"],
+  ["src/components/advisor/advisor-copy.ts", "وين تبي تدرس؟"],
+  [
+    "src/components/agents/AgentLinks.tsx",
+    "اطلب من الطالب يسمح لك تمثّله. أول ما يقبل، تقدر تبدأ طلبات باسمه من صفحة أي معهد. وتشوف بس الطلبات اللي بدأتها أنت، مو باقي طلباته.",
+  ],
+  [
+    "src/components/agents/AgentLinks.tsx",
+    "المستشار التعليمي أو الوكالة يمكنه أن يطلب تمثيلك. إذا قبلت، يقدر يبدأ طلبات باسمك ويتابع الطلبات اللي بدأها. وتقدر تشيله متى ما تبي، وما يقدر يشوفها بعدها.",
+  ],
+  [
+    "src/components/agents/AgentLinks.tsx",
+    "حساب طالب، بيشوف طلبك أول ما يسجّل دخوله، ويظهر هنا أول ما يوافق.",
+  ],
+  ["src/components/agents/AgentLinks.tsx", "شيل الربط"],
+  ["src/components/agents/AgentLinks.tsx", "ما فيه ربط للحين."],
+  ["src/components/agents/AgentLinks.tsx", "يبي يمثّلك"],
+  [
+    "src/components/application/application-copy.ts",
+    "الإجمالي وقت ما بدأت الطلب",
+  ],
+  [
+    "src/components/auth/auth-copy.ts",
+    "المعاهد اللي تحفظها تظل في حسابك، وتقارن بينها بعدين.",
+  ],
+  ["src/components/auth/auth-copy.ts", "طلباتك، ووين وصل كل واحد منها."],
+  ["src/components/auth/auth-copy.ts", "ليش الحساب؟"],
+  [
+    "src/components/auth/auth-copy.ts",
+    "محاولات كثيرة. انتظر شوي وحاول مرة ثانية.",
+  ],
+  ["src/components/auth/SchoolPicker.tsx", "ما لقينا معهد معروض بهالاسم."],
+  [
+    "src/components/dashboard/dashboard-copy.ts",
+    "أول ما يقبلون، تقدر تشوف طلباتهم وتقدّم عنهم.",
+  ],
+  [
+    "src/components/dashboard/dashboard-copy.ts",
+    "أول ما يوافق الطالب إنك تمثّله، افتح صفحة أي معهد واختاره من «التقديم عن».",
+  ],
+  [
+    "src/components/dashboard/dashboard-copy.ts",
+    "المسودة محفوظة هنا، والمعهد ما يشوفها إلا لما ترسلها.",
+  ],
+  ["src/components/dashboard/dashboard-copy.ts", "ما حفظت شي للحين"],
+  ["src/components/dashboard/dashboard-copy.ts", "ما عندك طلبات للحين"],
+  [
+    "src/components/discovery/compare-copy.ts",
+    "احفظ معهدين على الأقل، وبتلقاهم هنا جنب بعض.",
+  ],
+  [
+    "src/components/discovery/compare-copy.ts",
+    "كل سعر معروض بعملة المعهد نفسه وما نحوّله، فقارن الأسعار بس لما تكون العملة نفسها.",
+  ],
+  ["src/components/discovery/compare-copy.ts", "ما حفظت أي معهد للحين"],
+  ["src/components/discovery/course-copy.ts", "قدّم على هذي الدورة"],
+  [
+    "src/components/discovery/course-copy.ts",
+    "ما نقدر نعرض سعر لهذي الدورة حاليًا. اختر دورة ثانية.",
+  ],
+  ["src/components/discovery/course-copy.ts", "مدة هذي الدورة {}."],
+  [
+    "src/components/discovery/course-copy.ts",
+    "يُدفع للمعهد، وما ينضاف على الإجمالي.",
+  ],
+  [
+    "src/components/discovery/school-copy.ts",
+    "السعر اللي تشوفه ينحفظ وقت تقديم طلبك، وأي تغيير بعدها في الأسعار ما يأثر عليه.",
+  ],
+  [
+    "src/components/discovery/school-copy.ts",
+    "تغيّر السعر من وقت ما فتحت الصفحة. الإجمالي الجديد ظاهر قدامك، راجعه وقدّم مرة ثانية.",
+  ],
+  [
+    "src/components/discovery/school-copy.ts",
+    "ما فيه دورات معروضة لهذا المعهد للحين.",
+  ],
+  [
+    "src/components/discovery/school-copy.ts",
+    "ما قدرنا نبدأ الطلب. جرّب مرة ثانية بعد شوي.",
+  ],
+  [
+    "src/components/discovery/school-copy.ts",
+    "محاولات كثيرة. انتظر شوي وجرّب مرة ثانية.",
+  ],
+  [
+    "src/components/discovery/school-copy.ts",
+    "مدة هذي الدورة {} أو أكثر. اختر مدة مناسبة.",
+  ],
+  [
+    "src/components/discovery/school-copy.ts",
+    "مدة هذي الدورة {}. اختر هذي المدة.",
+  ],
+  [
+    "src/components/discovery/school-copy.ts",
+    "مدة هذي الدورة من {} إلى {}. اختر مدة ضمن هذا النطاق.",
+  ],
+  [
+    "src/components/discovery/school-copy.ts",
+    "هذي الدورة أو السكن ما عاد معروض. حدّث الصفحة.",
+  ],
+  [
+    "src/components/discovery/search-copy.ts",
+    "ارجع بعد شوي. ما فيه شي مخفي بسبب فلتر.",
+  ],
+  [
+    "src/components/discovery/search-copy.ts",
+    "جرّب تشيل فلتر، أو أعد ضبطها كلها عشان تشوف كل المعاهد.",
+  ],
+  ["src/components/discovery/search-copy.ts", "شيل «"],
+  ["src/components/discovery/search-copy.ts", "ما فيه معاهد تطابق هذي الفلاتر"],
+  ["src/components/discovery/search-copy.ts", "ما فيه معاهد معروضة للحين"],
+  [
+    "src/components/discovery/search-copy.ts",
+    "نوع الدورة هذا مو من الخيارات المتاحة. اختر من القائمة.",
+  ],
+  [
+    "src/components/discovery/search-copy.ts",
+    "هذا المستوى مو من الخيارات المتاحة. اختر من A1 إلى C2.",
+  ],
+  [
+    "src/components/discovery/search-copy.ts",
+    "يعرض المعاهد اللي تسعّر بهذي العملة. مطلوبة لتحديد السعر أو للترتيب حسب السعر.",
+  ],
+  [
+    "src/components/family/FamilyLinks.tsx",
+    "اربط حسابك بحساب ولدك أو بنتك كطالب. أول ما يقبلون، تقدر تشوف طلباتهم وتقدّم عنهم.",
+  ],
+  [
+    "src/components/family/FamilyLinks.tsx",
+    "حساب طالب، بيشوف طلبك أول ما يسجّل دخوله، ويظهر هنا أول ما يوافق.",
+  ],
+  ["src/components/family/FamilyLinks.tsx", "شيل الربط"],
+  ["src/components/family/FamilyLinks.tsx", "ما فيه ربط للحين."],
+  ["src/components/family/FamilyLinks.tsx", "يبي يربط حسابه بحسابك"],
+  [
+    "src/components/home/finder-copy.ts",
+    "أعلى مبلغ تبي تدفعه لأسبوع دراسة، بالعملة اللي يتعامل فيها المعهد. تقدر تتخطى هالسؤال.",
+  ],
+  [
+    "src/components/home/finder-copy.ts",
+    "اختر العملة اللي يتعامل فيها هالمبلغ.",
+  ],
+  [
+    "src/components/home/finder-copy.ts",
+    "جاوب على اللي تعرفه وتخطَّ الباقي. إجاباتك تتحول لفلاتر في البحث عن المعاهد. ما ينحفظ منها شي، وما تحتاج حساب.",
+  ],
+  ["src/components/home/finder-copy.ts", "للحين ما قررت"],
+  ["src/components/home/finder-copy.ts", "وش تبي تدرس؟"],
+  ["src/components/home/finder-copy.ts", "وين تبي تدرس؟"],
+  [
+    "src/components/home/home-copy.ts",
+    "طلبك يوصل مباشرة للوحة المعهد، وهم اللي يراجعوه وينقلوه للخطوة الجاية.",
+  ],
+  [
+    "src/components/home/home-copy.ts",
+    "كل معهد يحدد الدورات اللي يقدمها. اختر النوع وتطلع لك بس المعاهد اللي فعلًا تقدمه.",
+  ],
+  ["src/components/home/home-copy.ts", "ليش تختار بريدج نولدج؟"],
+  ["src/components/home/home-copy.ts", "وين تبي تدرس الإنجليزي؟"],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "أول ما يوافق الطالب، تقدر تبدأ طلبات باسمه من صفحة أي معهد.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "اطلب من الطالب يسمح لك تمثّله، بالبريد الإلكتروني حقه.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "الطالب يقدر يشيل الربط متى ما يبي، وتنقطع صلاحيتك على طلباته فورًا.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "بريدج نولدج تساعدك تقارن بين معاهد اللغة الإنجليزية، وتقدّم طلبك، وتتابع كل مرحلة بعده. هذي الصفحة توضح وش يعني هذا، ووش ما يعنيه.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "تشوف بس الطلبات اللي بدأتها أنت، مو باقي طلباته. ولما يشيلك الطالب، تنقطع صلاحيتك على هذي الطلبات فورًا.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "طلبك يوصل للوحة المعهد نفسه. ولما يراجعه أو يصدر لك عرض قبول أو يطلب مستندات، تتغير حالة الطلب في صفحتك، وكل خطوة تنحفظ بتاريخها.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "كل معهد يسعّر بالعملة اللي يتعامل فيها، وما نحوّل ولا نقدّر أي مبلغ. ولما تقدّم، السعر اللي ينعرض لك ينحفظ مع طلبك، فلو غيّر المعهد أسعاره بعدين ما يتغير اللي قيل لك.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "لا. التأشيرة تصدرها حكومة البلد اللي بتدرس فيه، وما فيه منصة تقدر تمنحها أو تسرّعها. اللي نسويه إننا نوضح لك المستندات اللي يطلبها الموعد عادةً، ونخليك تتابع موعدك مع طلبك.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "ليش الأسعار بعملات مختلفة؟",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "ما نتحقق من الاعتمادات. كل اعتماد يذكره المعهد عن نفسه، ونكتبه بهالشكل.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "ما يبدأ الربط إلا لما يوافق الطالب. بعدها تشوف طلباته وتقدر تقدّم عنه.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "منصة تساعدك في قرار بهالحجم لازم تكون واضحة في حدودها.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "مو من طرفنا. كل اعتماد في صفحة المعهد هو اللي يذكره المعهد عن نفسه، ونكتبه بهالشكل. إذا الاعتماد مهم في قرارك، تأكد منه عند الجهة المانحة.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "هذي المراحل اللي تسجّلها صفحة طلبك، من اختيار المعهد إلى بداية دراستك. بعضها تسجّله أنت بنفسك، وبعضها يتحرك لما يقرر المعهد.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "هل يقدر بريدج نولدج يطلّع لي التأشيرة؟",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "وش تسوي بريدج نولدج ووش ما تسويه",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "وش تسوي بريدج نولدج ووش ما تسويه، ومراحل الطلب، وكيف يتربط ولي الأمر بحساب الطالب.",
+  ],
+  [
+    "src/components/how-it-works/how-it-works-copy.ts",
+    "وش يصير بعد ما أرسل طلبي؟",
+  ],
+  ["src/components/journey/journey-copy.ts", "أكّد هذي الرحلة (تجريبي)"],
+  [
+    "src/components/journey/journey-copy.ts",
+    "حسابات المعاهد في بريدج نولدج ما تم التحقق منها للحين. لا ترسل أي مبلغ أو بيانات بنكية بسبب رسالة هنا، وتأكد من أي تعليمات دفع مع المعهد عن طريق موقعه الرسمي.",
+  ],
+  ["src/components/journey/journey-copy.ts", "فيه شي تبي تسجله؟ (اختياري)"],
+  [
+    "src/components/journey/journey-copy.ts",
+    "قيد المراجعة، ما فيه قرار للحين.",
+  ],
+  [
+    "src/components/journey/journey-copy.ts",
+    "ما فيه رسائل للحين. اسأل {} عن أي شي يخص هذا الطلب.",
+  ],
+  [
+    "src/components/journey/journey-copy.ts",
+    "هذي المرحلة تنفتح بعد ما تأكد وصولك.",
+  ],
+  [
+    "src/components/journey/journey-labels.ts",
+    "دوّر على رحلات توضيحية وسجّل اختيارك.",
+  ],
+  ["src/components/journey/journey-labels.ts", "لقيت المعهد والدورة."],
+  [
+    "src/components/journey/journey-stage-copy.ts",
+    "أكّد وصولك، واكتب ملاحظة لأي شي تبي تتذكره.",
+  ],
+  [
+    "src/components/legal/legal-copy.ts",
+    "طلباتك: الدورة والتواريخ والسعر الذي عُرض عليك، وكل تغيير في حالة الطلب، والخطوات التي سجلتها في رحلتك",
+  ],
+  [
+    "src/components/legal/legal-copy.ts",
+    "ما الذي تجمعه بريدج نولدج، ولماذا، ومن يقدر يطّلع عليه، وكيف تطلب تصحيح بياناتك أو حذفها.",
+  ],
+  ["src/components/legal/legal-copy.ts", "من يقدر يطّلع عليها"],
+  ["src/components/privacy/privacy-copy.ts", "استلمناه ولسه ما رددنا عليه"],
+  [
+    "src/components/privacy/privacy-copy.ts",
+    "راح نراجع طلبك ونحذف بياناتك الشخصية أو نجعلها مجهولة. وقد يلزم أن تبقى بعض السجلات، مثل طلب وصل المعهد فعلًا، وسنوضح لك ما بقي ولماذا. ويبقى حسابك شغالًا إلى أن نرد عليك. وبعد تنفيذ الحذف ما نقدر نرجّع بياناتك.",
+  ],
+  ["src/components/support/support-copy.ts", "إجابات الدعم مو متاحة للحين."],
+  ["src/components/support/support-copy.ts", "اكتب شوي أكثر عشان نقدر نساعدك."],
+  [
+    "src/components/support/support-copy.ts",
+    "بريدج نولدج مو جهة حكومية، وما نقدر نعتمد تأشيرات ولا نضمن مقعدًا.",
+  ],
+  ["src/components/support/support-copy.ts", "تبي تقدّم شكوى بدلًا من ذلك؟"],
+  [
+    "src/components/support/support-copy.ts",
+    "تم الإرسال. رقمك المرجعي {}. بيطّلع عليه شخص.",
+  ],
+  [
+    "src/components/support/support-copy.ts",
+    "ما قدرنا نرسله. ما انحفظ شي. جرّب مرة ثانية.",
+  ],
+  ["src/components/support/support-copy.ts", "ما لقينا هذا الطلب في حسابك."],
+  ["src/components/support/support-copy.ts", "مو عن طلب"],
+  [
+    "src/components/support/support-copy.ts",
+    "هذا يحتاج شخص يشوفه. مواضيع مثل التأشيرات والدفع والاسترداد والشكاوى والضمانات يتولاها فريقنا، مو هذي الصفحة.",
+  ],
+  [
+    "src/components/ui/error-notice.tsx",
+    "ما قدرنا نفتح هالصفحة، والمشكلة من جهتنا مو منك. جرّب مرة ثانية بعد شوي.",
+  ],
+  ["src/components/ui/site-copy.ts", "ما لقينا هالصفحة"],
+  ["src/server/services/sales-advisor.service.ts", "ليش ممكن يناسبك"],
+];

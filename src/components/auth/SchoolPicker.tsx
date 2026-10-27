@@ -24,9 +24,9 @@ const COPY = {
   ar: {
     label: "أي معهد تمثّل؟",
     hint: "اكتب حرفين على الأقل من اسم المعهد.",
-    searching: "جاري البحث…",
+    searching: "جارٍ البحث…",
     none: "ما لقينا معهد معروض بهالاسم.",
-    failed: "ما زبط البحث، حاول مرة ثانية.",
+    failed: "تعذّر البحث. حاول مرة أخرى.",
   },
 } satisfies Record<Locale, Record<string, string>>;
 

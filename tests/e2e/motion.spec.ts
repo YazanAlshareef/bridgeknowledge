@@ -605,7 +605,7 @@ test.describe("toasts, dialogs and sheets", () => {
 
       await withdraw.click();
       await page
-        .getByRole("button", { name: /^(Yes, go ahead|إيه، كمّل)$/ })
+        .getByRole("button", { name: /^(Yes, go ahead|نعم، تابع)$/ })
         .click();
       const region = page.locator("[data-toast-region]");
       await expect(region).toContainText(

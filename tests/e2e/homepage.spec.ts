@@ -122,7 +122,7 @@ test.describe("public homepage", () => {
     await page.goto("/schools");
     await expect(page.locator("main")).not.toHaveAttribute("dir", "ltr");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "دوّر على معهد",
+      "ابحث عن معهد",
     );
 
     await openSchool(page);
@@ -186,18 +186,20 @@ test.describe("public homepage", () => {
     await chooseFirstCourse(page);
     await page.getByRole("button", { name: "قدّم طلبك" }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
-    await expect(page.getByRole("heading", { name: "رحلتك" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "مسار طلبك" }),
+    ).toBeVisible();
     // The simulated flight search says so in Arabic as well.
     await expect(page.getByText("بحث رحلات تجريبي.")).toBeVisible();
 
     // Submit, then withdraw: withdrawing asks first.
     await page.getByRole("button", { name: "أرسل الطلب" }).click();
     await page.getByRole("button", { name: "اسحب الطلب" }).click();
-    await expect(page.getByText(/متأكد تبي تسحب الطلب/)).toBeVisible();
+    await expect(page.getByText(/هل تريد سحب الطلب/)).toBeVisible();
     // Focus starts on the safe choice, so Enter does not withdraw.
-    await expect(page.getByRole("button", { name: "لا، خلّه" })).toBeFocused();
-    await page.getByRole("button", { name: "لا، خلّه" }).click();
-    await expect(page.getByText(/متأكد تبي تسحب الطلب/)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "لا، أبقِه" })).toBeFocused();
+    await page.getByRole("button", { name: "لا، أبقِه" }).click();
+    await expect(page.getByText(/هل تريد سحب الطلب/)).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "اسحب الطلب" }),
     ).toBeFocused();
@@ -211,7 +213,7 @@ test.describe("public homepage", () => {
         response.url().includes("/transition") &&
         response.request().method() === "POST",
     );
-    await page.getByRole("button", { name: "إيه، كمّل" }).click();
+    await page.getByRole("button", { name: "نعم، تابع" }).click();
     expect((await withdrawn).ok()).toBe(true);
     await page.goto("/dashboard");
     await expect(page.getByText("انسحبت").first()).toBeVisible();

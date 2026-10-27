@@ -651,8 +651,20 @@ describe("fieldErrorText", () => {
   it("is in Arabic, with Western digits", () => {
     const text = fieldErrorText("ar", "priceInvalid", "GBP");
     expect(text).toContain("10,000,000");
-    expect(text).toContain("خانتان عشريتان");
+    // After «بحد أقصى» the dual is oblique and carries no digit: never
+    // «2 خانتان عشريتان».
+    expect(text).toContain("بحد أقصى خانتين عشريتين");
+    expect(text).not.toMatch(/\d خانت/);
     expect(text).not.toMatch(/[٠-٩]/);
+  });
+
+  it("writes the decimal places of 0, 1 and 3 decimals in the right Arabic form", () => {
+    expect(fieldErrorText("ar", "priceInvalid", "JPY")).toContain(
+      "رقمًا صحيحًا",
+    );
+    expect(fieldErrorText("ar", "priceInvalid", "KWD")).toContain(
+      "بحد أقصى 3 خانات عشرية",
+    );
   });
 
   it("is plain text for every other key, in both languages", () => {

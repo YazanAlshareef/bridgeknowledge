@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-19 by Claude Code (cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
+**Updated:** 2026-10-19 by Claude Code (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -129,6 +129,35 @@ holes it confirmed are fixed (D-0051, "Review fixes").
 ## Needs the human developer
 
 Only a person can do these, and several block launch.
+
+- [ ] **Native Saudi reader sign-off: nothing is approved Arabic until then.**
+      Wave 3 wrote an Arabic style guide, a glossary and an inventory
+      (`docs/ARABIC_STYLE.md`, `docs/ARABIC_GLOSSARY.md`,
+      `docs/ARABIC_INVENTORY.md`, D-0056), all **proposed**: the author is not a
+      native reader and no one who is has read any of it, or any Arabic string
+      already in the product (BLK-013). The owner decides the voice (it moves
+      away from D-0019's "Gulf register"); a native Saudi reader reads the
+      guide, the glossary rows marked "needs native read" and the strings they
+      replace; the owner's lawyer reads the legal, privacy, terms, cookies,
+      visa, payment and complaint strings (Table C of the inventory). Until all
+      of that, the string-level changes below are **proposed, not yet applied**,
+      and the known-violation lists in `tests/unit/data/` stay as they are.
+
+- [ ] **Lawyer decisions on Arabic against English** (`docs/ARABIC_LAWYER_REVIEW.md`).
+      An independent reviewer found places where the Arabic legal and compliance text
+      says something the English does not, and **none was changed**: the terms say
+      prices are «تقريبية» (the English says "indicative"); the privacy notice says
+      «مشفّرة» (encrypted) where the English says "salted one-way hash"; the terms say
+      continued use «تعني قبولك» (means your acceptance) where the English says "the new
+      terms apply"; the visa copy says «تم التحقق في» (verified) where the English says
+      "Checked on" (the support copy says «تمت المراجعة»); the FAQ asks «هل الاعتمادات
+      موثّقة؟»; the support compliance line says «نعتمد تأشيرات». Also the English side:
+      the sales-advisor agent definition still says it "recommends", against the advisor
+      page. Four spelling-only edits in legal and support texts are listed there with
+      before and after, to accept or revert.
+- [ ] **Wave 2: Arabic page titles and metadata** (listed in the same file, section 4):
+      the `%s · Bridge Knowledge` title template, and the Arabic `metaTitle` and
+      `metaDescription` strings that still carry region words.
 
 - [ ] **Open the site to search engines only at launch.** Until then the site
       is private: `robots.txt` disallows everything and every response carries
@@ -1087,6 +1116,79 @@ lived only in the wave reports, so they are copied here.
       (button), "تسجيل الدخول" (public flows).
   12. The legal copy is formal Modern Standard while the product copy is Gulf
       dialect, so a visitor moves between registers.
+- **Wave 3 proposals (2026-10-19): proposed, not yet applied.** Every
+  string-level change the style guide and glossary imply, as topics for the
+  native read. Nothing in `src/` was changed; each topic lists its rows in
+  `docs/ARABIC_INVENTORY.md` (Tables A and B). Order of decision: the voice
+  first, because it decides about 340 strings.
+  1. **The voice**: from the Gulf and Najdi colloquial of D-0019 to "white
+     Saudi" (plain standard Arabic, no regional word). The `register` and
+     `dialect` rows in Table A (about 570 occurrences) follow from this.
+  2. **The future marker** «سـ» in place of «بيـ», «بتـ», «راح».
+  3. **"You"**: masculine singular imperative, no gendered participle
+     («متأكد», «جاهز تبدأ؟», «مسجّل الدخول», «مسافر من», «أنا الطالب»);
+     «ابنك أو ابنتك» for a child.
+  4. **Agent, advisor, counsellor** (G-01 to G-04): «مستشار تعليمي» for the
+     person, «وكيل ذكاء اصطناعي» for the AI agent, «المساعد الذكي» for the
+     public AI helper (today «المستشار»).
+  5. **Journey vs flight** (G-05, G-06): «مسار الطلب» and «الرحلة الجوية»;
+     one set of stage labels across `journey-labels.ts`,
+     `journey-stage-copy.ts` and `student-care.ts` (which also says «مدرسة»).
+  6. **Claim** (G-07): «مطالبات المعاهد» becomes «طلب إدارة صفحة المعهد».
+  7. **Offers and enrolment** (G-08 to G-11): «قدّم قبول مشروط» becomes «أصدر
+     عرض قبول مشروط»; «منتظم» and «مسجّل» become «ملتحق»; «المتقدّم» becomes
+     «مقدّم الطلب».
+  8. **Approve vs accredit vs verified** (G-30 to G-32): «اعتماد» stays for
+     accreditation only; staff decisions become «موافقة»; «موثّق» only for a
+     named person's verification of a knowledge article.
+  9. **The brand** in Arabic script everywhere, including the page `<title>`
+     suffix (today "Bridge Knowledge" in four Arabic strings and on every
+     page).
+  10. **Counts** through `arabicCount()` (16 strings), and the nouns it still
+      lacks («سنة», «سؤال», «موافقة», «وكيل», «تنفيذ», «مرة», «خيار سكن»).
+  11. **Spelling and punctuation**: one tanween («مؤقتًا»), «» for quotes, no
+      dashes; Western digits only (already true).
+  12. **One unit-label family** («في الأسبوع», «للدورة», «في الليلة»; compact
+      «/ أسبوع»), one start-date wording («تاريخ البدء»).
+  13. **Admin codes and roles** (G-38 to G-40): «رمز التسجيل» becomes «رمز
+      التفعيل»; «صاحب الموقع» becomes «مشرف». This extends the eight notes of
+      the second UI review above.
+  14. **Loanwords** (G-45, G-46, G-48): «الفلاتر», «الكتالوج», «الكوكيز»
+      («ملفات تعريف الارتباط»), «الإيميل» → «البريد الإلكتروني»; and whether
+      the CLDR currency symbols `UK£` and `AU$` stay Latin.
+  15. **Hijazi and Najdi in one sentence**: the agents-page lead («وش يسوي
+      الحين، وايش يحتاج شخص»); the one Levantine or Egyptian word each in
+      `privacy-copy.ts` («ولسه»), `advisor-copy.ts` («برضو») and
+      `journey-copy.ts` («إيه، كمّل»); «مطفي», «انعطاك» and the «ان-» passives.
+  16. **English inside Arabic pages outside any Arabic string** (Table B19):
+      the `%s · Bridge Knowledge` title template, "UTC" on the admissions
+      page, and the unwrapped English place-name fallbacks.
+  17. **Legal, privacy, terms, cookies, visa, payment and complaint strings**
+      (Table C): the lawyer reads them first; meaning must not change.
+      Includes «عندنا», «تقدر», «مؤقتاً» and «شغالًا» in the legal text.
+- **Wave 3 step 4 (2026-10-20): strings changed, all proposed Arabic, not approved.**
+  239 strings in 35 files, from the independent review's unambiguous class-1 rows.
+  By kind (a string can be in two): glossary term, meaning or grammar 126; region-only word 74;
+  spelling, hamza or tanween 38; raw count 16 (now through `arabicCount()`); gendered 8;
+  English leftover 5. Native reader: read these first, by area.
+  1. Counts: ages («سنوات»), the decimal-places message («بحد أقصى خانتين عشريتين»), the
+     advisor's school and week counts, the agents page, accommodation counts, the runtime
+     screen, the complaints age in days.
+  2. Terms: «طلبات إدارة صفحات المعاهد», «عرض قبول مشروط» (given by the school), «ملتحق»,
+     «مقدّم الطلب», «مسار الطلب» and «الرحلة الجوية», «المستشار التعليمي», «المساعد الذكي»,
+     «موافقة» for a staff approval, «مشرف», «رمز التفعيل», «عرض القبول» as the stage name, and
+     one set of stage names in `student-care.ts`.
+  3. Gender: the role picker («حساب طالب», «حساب ولي أمر», «حساب مستشار تعليمي أو وكالة»,
+     «حساب معهد»), «تم تسجيل دخولك بحساب ...», «ابدأ الآن», «هل تريد سحب الطلب؟», «السفر من»,
+     «لم أحدد بعد», «أحد الوالدين أو ولي الأمر».
+  4. The sales-advisor agent: «يسأل الطلاب عن أهدافهم ويعرض عليهم معاهد ودورات من الكتالوج»
+     (it no longer says it recommends), and «وكيل إرشادات التأشيرة».
+  5. Region-only words replaced in the strings above, and «ولسه» and the other four named
+     words left alone in legal and privacy text (lawyer).
+  6. Spelling: «مؤقتًا», «جارٍ», «كافٍ», «ملغى», «لا شيء», «يأخذ», «أنشئ حسابًا»; «مرحبًا».
+     Still waiting, not changed: 177 strings with a Najdi or Gulf region word
+     (`tests/unit/data/arabic-known-violations.ts`), and 303 occurrences of a Gulf-white REVIEW
+     word (`docs/ARABIC_INVENTORY.md`, Table D), which the native reader may keep.
 - **Seed data, never reviewed:** the Arabic names of the seed's countries and
   cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
   common spelling may be "سليما"). These are development data and will be

@@ -23,6 +23,7 @@ import {
   SchoolSearchService,
   type SchoolSearchResult,
 } from "./school-search.service";
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import { formatMoney, toMajorUnitString } from "@/lib/format-money";
 import type { Locale } from "@/lib/locale";
 
@@ -210,11 +211,9 @@ const WORDS = {
   },
   ar: {
     intro: (n: number) =>
-      n === 1
-        ? "معهد واحد في الكتالوج يناسب اللي قلته لنا."
-        : `${n} معاهد في الكتالوج تناسب اللي قلته لنا.`,
+      `المعاهد التي تناسب ما ذكرته لنا في الكتالوج: ${arabicCount(n, ARABIC_NOUNS.school)}.`,
     course: "يقدّم نوع الدورة اللي طلبته",
-    levelOpen: "ما عنده حد أدنى لمستوى الإنجليزي",
+    levelOpen: "ليس له حد أدنى لمستوى الإنجليزي",
     levelOk: (level: string) => `يقبل مستواك (الحد الأدنى ${level})`,
     budget: (price: string, budget: string, unit: string) =>
       `أقل سعر منشور ${price} ${unit}، ضمن ميزانيتك ${budget}`,
@@ -223,7 +222,8 @@ const WORDS = {
       per_course: "للدورة",
       per_night: "في الليلة",
     },
-    duration: (weeks: number) => `عنده دورات تغطي ${weeks} أسبوع`,
+    duration: (weeks: number) =>
+      `لديه دورات تغطي ${arabicCount(weeks, ARABIC_NOUNS.week)}`,
     country: "في البلد اللي اخترته",
     fallbackHead: "ليش ممكن يناسبك",
   },

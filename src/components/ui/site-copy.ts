@@ -127,7 +127,7 @@ export const SITE_COPY = {
     findSchool: "ابحث عن معهد",
     howItWorks: "كيف نشتغل",
     dashboard: "لوحتي",
-    schoolClaims: "مطالبات المعاهد",
+    schoolClaims: "طلبات إدارة صفحات المعاهد",
     schoolApplications: "الطلبات",
     signIn: "تسجيل الدخول",
     createAccount: "إنشاء حساب",
@@ -143,7 +143,7 @@ export const SITE_COPY = {
     footerHelp: "المساعدة",
     helpSupport: "المساعدة والدعم",
     helpVisa: "إرشادات التأشيرة",
-    helpAdvisor: "دوّر على معهد مع المستشار",
+    helpAdvisor: "ابحث عن معهد مع المساعد الذكي",
     helpComplaint: "تقديم شكوى",
     savedSchools: "المعاهد المحفوظة",
     footerAccount: "الحساب",
@@ -163,7 +163,7 @@ export const SITE_COPY = {
     switchLanguageAria: "Browse in English",
     schoolsCount: (n) => arabicCount(n, ARABIC_NOUNS.school),
     footerTagline:
-      "قارن بين معاهد اللغة الإنجليزية، وقدّم طلبك، وتابع رحلتك كاملة من أول بحث إلى أول يوم دراسة.",
+      "قارن بين معاهد اللغة الإنجليزية، وقدّم طلبك، وتابع مسار طلبك كاملًا من أول بحث إلى أول يوم دراسة.",
     footerNav: "روابط الموقع",
     footerCompliance:
       "بريدج نولدج منصة مستقلة وليست جهة حكومية، فهي لا تمنح التأشيرات ولا تصدر أي موافقات حكومية. والاعتمادات الظاهرة لكل معهد هي ما يذكره المعهد عن نفسه، ولا نتحقق منها بشكل مستقل.",

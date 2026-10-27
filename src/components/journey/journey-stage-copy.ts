@@ -67,7 +67,7 @@ export const JOURNEY_STAGE_COPY = {
       detail: "طلب واحد يوصل مباشرة للوحة المعهد.",
     },
     acceptance: {
-      label: "القبول",
+      label: "عرض القبول",
       detail: "تابع قرار المعهد والخطوة اللي يطلبها منك بعده.",
     },
     visa: {
@@ -79,7 +79,7 @@ export const JOURNEY_STAGE_COPY = {
       detail: "اختر من خيارات السكن اللي يوفرها المعهد نفسه.",
     },
     flight: {
-      label: "الرحلة",
+      label: "الرحلة الجوية",
       detail: "سجّل تفاصيل سفرك عشان تتوافق مع موعد وصولك.",
     },
     pre_departure: {
