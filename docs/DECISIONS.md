@@ -8,6 +8,59 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0063 — The Agent Race Track on the Control Room shows real state only, and never invents activity
+
+**Status:** Accepted, on the branch `claude/control-room-track` (a view only; no migration).
+
+**What it is.** A picture at the top of `/admin/agents`: one lane and one car for each agent
+the organisation roster lists (so the count is the data, not a constant). It sits above the
+existing overview, approval queue, directory, integration health and activity, which are
+unchanged. A "Track | List" switch keeps a plain list of the same states as an alternative.
+
+**What a car's place means.** It is worked out by one pure function, `trackStateOf`
+(`src/server/domain/agent-track.ts`), from what the Control Room already knows, and added to
+each agent on the roster as `track` (so `GET /api/v1/admin/agent-org` carries it and a mobile
+client needs no page): in the **garage** (not connected: planned, in development, implemented
+but not switched on, or disabled); at the **start line** (connected, active, nothing running);
+**driving** (a run is really running); in the **pit** (an approval is waiting for a person);
+under the **red flag** (an administrator paused it, or asked to); **broken down** (its last
+run failed); at the **finish flag** (a success in the last 15 minutes). The order is: pit,
+red flag, broken, driving, then rest.
+
+**It never invents activity.** The only way to drive is a running run. With the website's
+agents off the page says "Agents are off. Nothing is running." and every car stays in the
+garage; with them on but none connected it says "No agent has reported yet."
+
+**Blockers are not mapped to cars.** The blocker register names what is affected in free
+text, with no link to an agent, so a car cannot honestly be flagged by one. The red flag
+means "paused by an administrator". If a blocker is ever linked to an agent in the data, the
+mapping can be extended with a test.
+
+**Demo.** An obviously labelled switch, off by default, with a persistent banner ("Demo: not
+real activity"). It swaps in invented states for the same cars so the idea can be seen. It is
+local to the component: it never calls the API and never writes data, and a test checks it.
+
+**Motion (D-0034).** Cars that are really driving move by one script frame that sets only
+`translate` and `opacity`; at most five move at once; it stops when the tab is hidden and does
+not start under `prefers-reduced-motion` (cars then stand at fixed places). State changes use
+the 320 ms emphasised transition. No new dependency, no canvas, no external asset.
+
+**Direction.** Positions are a fraction of the rail's own width, mirrored by `--bk-flip`, so in
+Arabic the track mirrors and cars drive toward the inline end (the left). Latin digits.
+
+**Accessibility.** Every car is a button named with its agent and state; state is also a text
+label and an icon, never colour alone; only meaningful changes of the real state (pit, red
+flag, broken, finish) are announced; the summary line is a text description of the track.
+
+**Arabic.** The Arabic words are in the house style and are **awaiting a native read**
+(`docs/TASKS.md`).
+
+**Cost.** One more roster field and one component. Page load adds one roster query (the
+registry list is read twice; accepted as small). Revisit if the agent count grows past what
+fits a page.
+
+---
+
 ## D-0062 — Accepted for the one-administrator MVP: one administrator can propose, approve and apply a price change
 
 **Status:** Accepted by the owner on 24 Oct 2026 (relayed, REPORTED). Not a code change.

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
+import { TRACK_STATES } from "@/server/domain/agent-track";
 import {
   aiAgentApprovals,
   aiAgentEvents,
@@ -1056,6 +1057,27 @@ describe("the organisation chart", () => {
     expect(roster.chart.departments.map((d) => d.department)).not.toContain(
       "ceo",
     );
+  });
+
+  it("carries the race-track state the Control Room draws, worked out from real state (D-0063)", async () => {
+    const roster = await org.roster(admin.actor);
+    expect(roster.agents.length).toBeGreaterThan(0);
+    for (const agent of roster.agents) {
+      expect(TRACK_STATES).toContain(agent.track);
+      // A car is only ever "driving" when a run is actually running.
+      if (agent.track === "driving") {
+        expect(agent.runtimeStatus).toBe("running");
+      }
+      // An agent that is not connected and not running is in the garage.
+      if (
+        agent.implementationStatus !== "connected" &&
+        agent.runtimeStatus === null &&
+        agent.pendingApprovals === 0 &&
+        agent.controlState === "active"
+      ) {
+        expect(agent.track).toBe("garage");
+      }
+    }
   });
 
   it("refuses a placement the rules forbid, with a reason", async () => {

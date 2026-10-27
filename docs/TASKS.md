@@ -1221,3 +1221,14 @@ Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed
 - **L5. `claimNext` mixes the database clock and the Node clock.** With no time named it compares
   `run_at` with the database's `now()`; the rest of the queue (leases, retries) uses the Node
   clock. Revisit if workers ever run on a different host from the database.
+
+## Agent Race Track (D-0063)
+
+- [ ] **Arabic native read** of `src/components/admin/agents/track/track-copy.ts` (the track's title,
+      state names, Demo banner, summary line and panel labels). Written in the house style; nobody
+      has read it as a native speaker.
+- [ ] Real use on a Preview: watch a car actually drive, pause, go to the pit and finish by running
+      the advisor once with `AI_AGENTS_ENABLED=true`. The Demo shows the idea; real motion needs a
+      real run. Not yet seen on a screen.
+- [ ] If a blocker is ever linked to an agent in the data, map it to the red flag (today the red
+      flag means "paused by an administrator").
