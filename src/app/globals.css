@@ -955,3 +955,65 @@ html.bk-vt-results::view-transition-new(root) {
     }
   }
 }
+
+/*
+ * v2 additions (docs/design/V2_DIRECTION.md). New tokens beside the Ink & Paper
+ * set: a second, warm accent, four gradients and a card elevation. These
+ * defaults harmonise with the cobalt palette; src/app/theme-v2.css overrides
+ * them (and the base set) for the two preview palettes. Kept in blocks after
+ * the originals so tokens.ts and the sync test are untouched.
+ */
+:root {
+  --bk-accent-2: #f2a93b;
+  --bk-accent-2-ink: #2a1700;
+  --bk-accent-2-strong: #8a4b00;
+  --bk-accent-2-subtle: #fdebc8;
+  --bk-grad-hero: linear-gradient(
+    135deg,
+    #0e1116 0%,
+    #2743e3 70%,
+    #5a6cf0 100%
+  );
+  --bk-grad-warm: linear-gradient(135deg, #fdebc8 0%, #f9d58f 100%);
+  --bk-grad-cool: linear-gradient(135deg, #e8ecff 0%, #c9d2ff 100%);
+  --bk-grad-soft: linear-gradient(180deg, #f6f4ef 0%, #efece5 100%);
+  --bk-shadow-card:
+    0 1px 2px rgb(14 17 22 / 0.06), 0 8px 20px -10px rgb(39 67 227 / 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bk-accent-2: #f2b84b;
+    --bk-accent-2-strong: #f2b84b;
+    --bk-accent-2-subtle: #3a2808;
+    --bk-grad-hero: linear-gradient(
+      135deg,
+      #242b39 0%,
+      #2f3f9e 70%,
+      #4a5cc8 100%
+    );
+    --bk-grad-warm: linear-gradient(135deg, #3a2808 0%, #54390c 100%);
+    --bk-grad-cool: linear-gradient(135deg, #1a2150 0%, #26307a 100%);
+    --bk-grad-soft: linear-gradient(180deg, #0b0d11 0%, #10141a 100%);
+    --bk-shadow-card:
+      0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -10px rgb(0 0 0 / 0.6);
+  }
+}
+@theme inline {
+  --color-accent-2: var(--bk-accent-2);
+  --color-accent-2-ink: var(--bk-accent-2-ink);
+  --color-accent-2-strong: var(--bk-accent-2-strong);
+  --color-accent-2-subtle: var(--bk-accent-2-subtle);
+  --shadow-card: var(--bk-shadow-card);
+}
+@utility bg-grad-hero {
+  background-image: var(--bk-grad-hero);
+}
+@utility bg-grad-warm {
+  background-image: var(--bk-grad-warm);
+}
+@utility bg-grad-cool {
+  background-image: var(--bk-grad-cool);
+}
+@utility bg-grad-soft {
+  background-image: var(--bk-grad-soft);
+}
