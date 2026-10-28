@@ -7,6 +7,7 @@ import {
   PLANNED_AI_AGENTS,
   SENSITIVE_ACTIONS,
   agentAcceptsTasks,
+  agentStoppedReason,
   canTransitionApproval,
   canTransitionExecution,
   deriveRuntimeStatus,
@@ -295,5 +296,42 @@ describe("vocabularies", () => {
         "task.failed",
       ]),
     );
+  });
+});
+
+describe("agentStoppedReason: the kill switch holds whatever the implementation", () => {
+  const base = {
+    implementationStatus: "connected",
+    controlState: "active",
+  } as const;
+  it("says nothing about an active agent, built or not", () => {
+    for (const implementationStatus of [
+      "connected",
+      "planned",
+      "in_development",
+    ] as const) {
+      expect(agentStoppedReason({ ...base, implementationStatus })).toBeNull();
+    }
+  });
+  it("says paused for a pause or a pause request, even on a planned agent", () => {
+    for (const implementationStatus of [
+      "connected",
+      "planned",
+      "in_development",
+    ] as const) {
+      for (const controlState of ["paused", "pause_requested"] as const) {
+        expect(agentStoppedReason({ implementationStatus, controlState })).toBe(
+          "paused",
+        );
+      }
+    }
+  });
+  it("says disabled for a disabled agent, first", () => {
+    expect(
+      agentStoppedReason({
+        implementationStatus: "disabled",
+        controlState: "paused",
+      }),
+    ).toBe("disabled");
   });
 });

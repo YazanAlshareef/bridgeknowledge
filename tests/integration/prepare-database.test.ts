@@ -4,13 +4,14 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { serverEnv } from "@/lib/env";
 import { db } from "@/server/db/client";
 
 import journal from "../../drizzle/meta/_journal.json";
 import { DEPLOY_LOCK_KEY, prepareDatabase } from "../../scripts/database-setup";
+import { seedCatalogue } from "../../scripts/seed-catalogue";
 
 /**
  * The production build step (D-0025), against a brand-new database: the
@@ -47,6 +48,62 @@ beforeAll(async () => {
   const target = new URL(serverEnv().DATABASE_URL);
   target.pathname = `/${name}`;
   url = target.toString();
+});
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("production never loads the demo schools (D-0054)", () => {
+  it(
+    "a brand-new production database is migrated and left with NO schools",
+    { timeout: 60_000 },
+    async () => {
+      vi.stubEnv("VERCEL_ENV", "production");
+      const fresh = await freshDatabaseUrl();
+
+      expect(await prepareDatabase(fresh)).toEqual({
+        migrationsApplied: journal.entries.length,
+        seeded: false,
+      });
+      expect(await schoolCount(fresh)).toBe(0);
+    },
+  );
+
+  it(
+    "a preview build still loads them, so previews have something to show",
+    { timeout: 60_000 },
+    async () => {
+      vi.stubEnv("VERCEL_ENV", "preview");
+      vi.stubEnv("NODE_ENV", "production");
+      const fresh = await freshDatabaseUrl();
+
+      expect((await prepareDatabase(fresh)).seeded).toBe(true);
+      expect(await schoolCount(fresh)).toBeGreaterThan(0);
+    },
+  );
+
+  it("seedCatalogue itself refuses in production, so `pnpm db:seed` cannot do it either", async () => {
+    for (const env of [
+      { VERCEL_ENV: "production" },
+      { NODE_ENV: "production", VERCEL_ENV: "" },
+    ]) {
+      vi.unstubAllEnvs();
+      for (const [key, value] of Object.entries(env)) {
+        vi.stubEnv(key, value);
+      }
+      const fresh = await freshDatabaseUrl();
+      const client = postgres(fresh, { max: 1, onnotice: () => {} });
+      try {
+        await migrate(drizzle(client), { migrationsFolder: "drizzle" });
+        await expect(seedCatalogue(drizzle(client))).rejects.toThrow(
+          /Refusing to load the demo catalogue/,
+        );
+        const [row] = await client`select count(*)::int as n from schools`;
+        expect(Number(row.n)).toBe(0);
+      } finally {
+        await client.end();
+      }
+    }
+  });
 });
 
 describe("prepareDatabase", () => {

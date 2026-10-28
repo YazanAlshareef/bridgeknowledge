@@ -73,7 +73,7 @@ export const LEGAL_COPY = {
                   "your first and last name",
                   "your email address",
                   "a password, which we store only as a salted one-way hash, never as readable text",
-                  "who you are on the site: student, parent or guardian, counsellor or agency, or school representative",
+                  "who you are on the site: student, parent or guardian, or school representative (counsellor and agency accounts are paused, and an account that already exists keeps what it had)",
                   "your language, English or Arabic",
                   "for a school representative, the school you say you represent",
                 ],
@@ -84,7 +84,7 @@ export const LEGAL_COPY = {
                   "the schools you save",
                   "your applications: the course, dates and quoted price, each change of status, and the steps you record on your journey",
                   "the messages you send and receive about an application",
-                  "links between accounts: a parent or an agent linked to a student, and whether the student accepted",
+                  "links between accounts: a parent linked to a student (and any link an agent made before agency accounts were paused), and whether the student accepted",
                   "a record of each sign-in: a short description of your device and when it was last used, so you can sign out everywhere",
                 ],
               },
@@ -132,7 +132,7 @@ export const LEGAL_COPY = {
                 ul: [
                   "A school sees an application only once it has been submitted to that school, and only the schools it was sent to.",
                   "A parent or guardian sees a student's applications only after the student accepts the link, and loses access the moment the student removes it.",
-                  "An agent sees only the applications they start for a student who accepted them, and loses access when the student removes them.",
+                  "Agency accounts are paused, so an agent cannot sign in and sees no applications. A link made before the pause stays recorded and gives no access.",
                   "Bridge Knowledge administrators can see account details when they review a school's request to manage its listing, and when they handle a privacy request.",
                   "The hosting and database companies we use store the data for us, and they may be outside Saudi Arabia.",
                 ],
@@ -233,7 +233,7 @@ export const LEGAL_COPY = {
                 ul: [
                   "Give true details, and keep them up to date.",
                   "Keep your password to yourself. You are responsible for what happens under your account.",
-                  "One account is for one person. A parent or agent uses their own account and links to the student's.",
+                  "One account is for one person. A parent uses their own account and links to the student's.",
                   "A school account has no access to applications until we have confirmed with the school that the account belongs to it.",
                 ],
               },
@@ -266,10 +266,10 @@ export const LEGAL_COPY = {
           },
           {
             id: "links",
-            heading: "Parents, guardians and agents",
+            heading: "Parents and guardians",
             blocks: [
               {
-                p: "A parent, guardian or agent can act for a student only when the student has accepted the link. The student can remove it at any time, and the access ends at once.",
+                p: "A parent or guardian can act for a student only when the student has accepted the link. The student can remove it at any time, and the access ends at once.",
               },
             ],
           },
@@ -398,7 +398,7 @@ export const LEGAL_COPY = {
                   "اسمك الأول واسم العائلة",
                   "بريدك الإلكتروني",
                   "كلمة مرور، ونحفظها فقط في صورة مشفّرة لا يمكن فكّها، ولا نحفظها كنص مقروء أبدًا",
-                  "صفتك في الموقع: طالب، أو والد أو ولي أمر، أو مستشار أو وكالة، أو ممثل معهد",
+                  "صفتك في الموقع: طالب، أو والد أو ولي أمر، أو ممثل معهد (حسابات المستشارين والوكالات موقوفة مؤقتاً، والحساب الموجود يحتفظ بما عنده)",
                   "لغتك، عربي أو إنجليزي",
                   "وإذا كنت ممثل معهد، المعهد الذي تقول إنك تمثله",
                 ],
@@ -409,7 +409,7 @@ export const LEGAL_COPY = {
                   "المعاهد التي حفظتها",
                   "طلباتك: الدورة والتواريخ والسعر الذي عُرض عليك، وكل تغيير في حالة الطلب، والخطوات التي سجلتها في رحلتك",
                   "الرسائل التي ترسلها وتستقبلها بخصوص طلب",
-                  "الروابط بين الحسابات: ولي أمر أو وكيل مرتبط بطالب، وهل وافق الطالب",
+                  "الروابط بين الحسابات: ولي أمر مرتبط بطالب (وأي رابط أنشأه وكيل قبل إيقاف حسابات الوكالات)، وهل وافق الطالب",
                   "سجل لكل تسجيل دخول: وصف مختصر لجهازك ووقت آخر استخدام، حتى تقدر تسجل الخروج من كل الأجهزة",
                 ],
               },
@@ -457,7 +457,7 @@ export const LEGAL_COPY = {
                 ul: [
                   "المعهد لا يرى الطلب إلا بعد تقديمه له، ولا يراه إلا المعاهد التي أُرسل إليها.",
                   "ولي الأمر لا يرى طلبات الطالب إلا بعد أن يوافق الطالب على الربط، وينقطع وصوله فور أن يلغي الطالب الربط.",
-                  "الوكيل لا يرى إلا الطلبات التي بدأها لطالب وافق عليه، وينقطع وصوله إذا ألغاه الطالب.",
+                  "حسابات الوكالات موقوفة مؤقتاً، فلا يقدر الوكيل أن يسجّل الدخول ولا يرى أي طلب. والرابط الذي أُنشئ قبل الإيقاف يبقى مسجّلاً ولا يمنح أي وصول.",
                   "مشرفو بريدج نولدج يقدرون يرون بيانات الحساب عند مراجعة طلب معهد لإدارة صفحته، وعند معالجة طلب خصوصية.",
                   "شركات الاستضافة وقواعد البيانات التي نستخدمها تخزّن البيانات لنا، وقد تكون خارج السعودية.",
                 ],
@@ -558,7 +558,7 @@ export const LEGAL_COPY = {
                 ul: [
                   "اكتب بيانات صحيحة، وحدّثها عند الحاجة.",
                   "احتفظ بكلمة المرور لنفسك. أنت المسؤول عما يحدث تحت حسابك.",
-                  "الحساب الواحد لشخص واحد. ولي الأمر أو الوكيل يستخدم حسابه الخاص ويربطه بحساب الطالب.",
+                  "الحساب الواحد لشخص واحد. ولي الأمر يستخدم حسابه الخاص ويربطه بحساب الطالب.",
                   "حساب المعهد لا يرى أي طلبات إلا بعد أن نتأكد من المعهد أن الحساب يتبعه.",
                 ],
               },
@@ -591,10 +591,10 @@ export const LEGAL_COPY = {
           },
           {
             id: "links",
-            heading: "أولياء الأمور والوكلاء",
+            heading: "أولياء الأمور",
             blocks: [
               {
-                p: "لا يقدر ولي الأمر أو الوكيل أن يتصرف نيابة عن طالب إلا بعد أن يوافق الطالب على الربط. وللطالب أن يلغيه في أي وقت، وينتهي الوصول فورًا.",
+                p: "لا يقدر ولي الأمر أن يتصرف نيابة عن طالب إلا بعد أن يوافق الطالب على الربط. وللطالب أن يلغيه في أي وقت، وينتهي الوصول فورًا.",
               },
             ],
           },

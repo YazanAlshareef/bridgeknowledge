@@ -100,7 +100,7 @@ export function SiteHeaderView({
   const savedText = saved !== null && saved > 99 ? "99+" : String(saved);
 
   return (
-    <header className="sticky top-0 z-40">
+    <header className="sticky top-0 z-40 print:hidden">
       <div
         aria-hidden="true"
         className="bg-paper border-line absolute inset-0 -z-10 border-b"

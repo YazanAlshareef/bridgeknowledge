@@ -77,6 +77,13 @@ export const sessions = pgTable(
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
+    /**
+     * When the second step was passed (D-0052). Only the administrator
+     * sign-in flow sets it. An administrator's session without it is refused
+     * (`AuthService.actorFromToken`), so a role changed by hand in the
+     * database cannot make a password-only session an administrator.
+     */
+    twoFactorAt: timestamp("two_factor_at", { withTimezone: true }),
   },
   (table) => [
     index("sessions_user_idx").on(table.userId),

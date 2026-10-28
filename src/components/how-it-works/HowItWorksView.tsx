@@ -7,6 +7,7 @@ import { Eyebrow, Heading } from "@/components/ui/heading";
 import { MaskedHeading } from "@/components/visual/MaskedHeading";
 import { Icon } from "@/components/ui/icon";
 import type { Locale } from "@/lib/locale";
+import { AGENCY_SIGN_IN_ENABLED } from "@/server/domain/agency-access";
 import { JOURNEY_STAGES } from "@/server/domain/enums";
 
 import { Faq } from "./Faq";
@@ -97,7 +98,13 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
             title={copy.doesTitle}
             lead={copy.doesLead}
           />
-          <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div
+            className={
+              AGENCY_SIGN_IN_ENABLED
+                ? "mt-12 grid gap-10 lg:grid-cols-2 lg:gap-16"
+                : "mt-12 grid gap-10 lg:gap-16"
+            }
+          >
             <StatementList
               title={copy.weDo}
               items={copy.weDoItems}
@@ -125,11 +132,14 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
               items={copy.parents.items}
               icon="user"
             />
-            <StatementList
-              title={copy.agents.title}
-              items={copy.agents.items}
-              icon="user"
-            />
+            {/* Agency accounts are paused (D-0052); the section comes back with the flag. */}
+            {AGENCY_SIGN_IN_ENABLED && (
+              <StatementList
+                title={copy.agents.title}
+                items={copy.agents.items}
+                icon="user"
+              />
+            )}
           </div>
         </Container>
       </section>

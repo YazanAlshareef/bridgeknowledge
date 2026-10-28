@@ -21,7 +21,7 @@ export function StatRow({ stats, label }: { stats: Stat[]; label: string }) {
   return (
     <dl
       aria-label={label}
-      className="border-line bg-surface rounded-card grid grid-cols-2 divide-y border md:grid-cols-3 md:divide-y-0 lg:grid-cols-6 lg:divide-x rtl:lg:divide-x-reverse [&>div]:min-w-0 md:[&>div]:border-b-0"
+      className="border-line bg-surface rounded-card divide-line grid grid-cols-2 divide-y border md:grid-cols-3 md:divide-y-0 lg:grid-cols-6 lg:divide-x [&>div]:min-w-0 md:[&>div]:border-b-0"
     >
       {stats.map((stat) => (
         <div

@@ -3,6 +3,11 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
+import { MARKETING_COPY } from "../marketing/marketing-copy";
+import { PRICING_COPY } from "../pricing/pricing-copy";
+import { RUNTIME_COPY } from "../runtime/runtime-copy";
+import { CARE_COPY } from "../student-care/care-copy";
+
 import { AGENTS_COPY } from "./agents-copy";
 
 /**
@@ -15,10 +20,21 @@ export function AdminNav({
   locale,
 }: {
   current:
-    "claims" | "agents" | "knowledge" | "support" | "complaints" | "admissions";
+    | "claims"
+    | "agents"
+    | "knowledge"
+    | "support"
+    | "complaints"
+    | "admissions"
+    | "runtime"
+    | "blockers"
+    | "pricing"
+    | "student-care"
+    | "marketing";
   locale: Locale;
 }) {
   const copy = AGENTS_COPY[locale].nav;
+  const extra = RUNTIME_COPY[locale].nav;
   const links = [
     { id: "claims", href: "/admin/claims", label: copy.claims },
     { id: "agents", href: "/admin/agents", label: copy.agents },
@@ -30,6 +46,19 @@ export function AdminNav({
       label: copy.complaints,
     },
     { id: "admissions", href: "/admin/admissions", label: copy.admissions },
+    { id: "runtime", href: "/admin/runtime", label: extra.runtime },
+    { id: "blockers", href: "/admin/blockers", label: extra.blockers },
+    { id: "pricing", href: "/admin/pricing", label: PRICING_COPY[locale].nav },
+    {
+      id: "student-care",
+      href: "/admin/student-care",
+      label: CARE_COPY[locale].nav,
+    },
+    {
+      id: "marketing",
+      href: "/admin/marketing",
+      label: MARKETING_COPY[locale].nav,
+    },
   ] as const;
   return (
     <nav aria-label={copy.label} className="border-line mb-6 border-b">

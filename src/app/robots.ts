@@ -8,9 +8,10 @@ import { indexingAllowed, publicEnv } from "@/lib/env";
  * sitemap is offered. `next.config.ts` adds the matching `X-Robots-Tag` header,
  * which also covers pages a crawler reaches without reading this file.
  *
- * Once the switch is on, the public catalogue is open and the signed-in pages,
- * the API and the account forms stay out of search. This is a request, not a
- * lock: access is enforced on the server (`docs/SECURITY.md`).
+ * Once the switch is on, the public catalogue is open; the API, the signed-in
+ * pages and the account forms are not. This is a request, not a lock: access
+ * is enforced on the server (`docs/SECURITY.md`), and the signed-in pages also
+ * carry `noindex`.
  */
 export const dynamic = "force-dynamic";
 

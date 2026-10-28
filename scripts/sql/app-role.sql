@@ -76,6 +76,29 @@ BEGIN
     EXECUTE format('REVOKE UPDATE, DELETE ON public.ai_integration_checks FROM %I', app_role);
   END IF;
 
+  -- The price-change, student-care and marketing histories (D-0047, D-0048,
+  -- D-0050), for the same reason. No service updates or deletes them. Deleting
+  -- a parent row still removes them: a foreign key cascade runs as the table's
+  -- owner, not as this role.
+  IF to_regclass('public.price_change_events') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.price_change_events FROM %I', app_role);
+  END IF;
+  IF to_regclass('public.care_task_events') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.care_task_events FROM %I', app_role);
+  END IF;
+  IF to_regclass('public.marketing_draft_events') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.marketing_draft_events FROM %I', app_role);
+  END IF;
+  -- What agents decided and why (D-0051): history, never rewritten.
+  IF to_regclass('public.ai_agent_decisions') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.ai_agent_decisions FROM %I', app_role);
+  END IF;
+
+  -- The administrator sign-in audit trail (D-0052), for the same reason.
+  IF to_regclass('public.admin_audit_events') IS NOT NULL THEN
+    EXECUTE format('REVOKE UPDATE, DELETE ON public.admin_audit_events FROM %I', app_role);
+  END IF;
+
   -- Tables a later migration creates are covered too, provided the same owner
   -- creates them (the deploy build step does).
   EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', app_role);

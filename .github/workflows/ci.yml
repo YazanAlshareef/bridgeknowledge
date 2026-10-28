@@ -29,6 +29,8 @@ jobs:
   static:
     name: Format, lint, types, unit tests
     runs-on: ubuntu-latest
+    # Runs on every push and every pull request: it is the cheap gate.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
 
@@ -61,6 +63,10 @@ jobs:
   database:
     name: Migrations and integration tests
     runs-on: ubuntu-latest
+    # Pull requests, main and manual runs only. A plain branch push is covered
+    # by the static job; the same commit runs here once its pull request exists.
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16-alpine
@@ -111,6 +117,10 @@ jobs:
   e2e:
     name: End-to-end
     runs-on: ubuntu-latest
+    # The slow, expensive job: only a pull request INTO main, or a manual run.
+    # A stacked pull request (base is another branch) does not run it.
+    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16-alpine
@@ -138,6 +148,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The downloaded browsers are keyed on the lockfile, which pins the
+      # Playwright version. The install step below still runs: it is a no-op
+      # for a cached browser and installs the system libraries.
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      # Next's build cache makes the production build the e2e job serves much
+      # faster when only some source changed.
+      - name: Cache the Next.js build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'next.config.*') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
       - name: Install Playwright browsers
         run: pnpm test:e2e:install
 
@@ -162,6 +191,7 @@ jobs:
   secrets:
     name: Secret hygiene
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
 

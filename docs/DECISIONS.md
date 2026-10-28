@@ -8,6 +8,867 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0062 — Accepted for the one-administrator MVP: one administrator can propose, approve and apply a price change
+
+**Status:** Accepted by the owner on 24 Oct 2026 (relayed, REPORTED). Not a code change.
+
+**The limit.** The price-proposal flow (D-0049) does not require the person who approves a
+change to differ from the person who proposed it, and the database does not require
+`decided_by_user_id` to differ from `proposed_by_user_id`. With one administrator, that one
+person can propose, approve and apply a change.
+
+**Why it is accepted.** There is one administrator. A second-person rule cannot be met by
+anyone yet, and nothing here is reachable by a visitor.
+
+**Trigger to revisit.** The day a second administrator exists, add the rule in the database
+(a check that the deciding user is not the proposing user) and in the service, with tests.
+
+---
+
+## D-0061 — An administrator session is a cookie only, and the sitemap follows the launch switch
+
+**Status:** Accepted. Follows a fresh review of the integration branch (findings 7 and 8).
+
+1. **Carrier.** D-0052 said an administrator session has "no bearer-token equivalent", but the
+   token read from the cookie would also resolve when sent as `Authorization: Bearer`.
+   `AuthService.actorFromCarriers({ cookie, bearer })` now takes the two carriers apart: an
+   administrator's session resolves from the cookie only; an ordinary user's bearer token still
+   works for a native app (D-0024), and a stale cookie still does not hide it. The two callers
+   (`currentActor`, `/api/v1/auth/me`) use it; the permissive `actorFromTokens` was removed.
+   Tests: `tests/integration/admin-session-carrier.test.ts`, mutation-checked.
+2. **Sitemap.** `/sitemap.xml` returned every page and school while robots.txt and the
+   `X-Robots-Tag` header kept the site private. It now follows the same switch (`SITE_INDEXING`
+   exactly `on`) and lists nothing otherwise. Tests: `tests/unit/sitemap-indexing.test.ts` and an
+   e2e that runs on the default (private) server.
+
+## D-0059 — Agents are off until a setting turns them on; the model has a daily token cap by default
+
+**Status:** Accepted. Amends D-0037 (point 6, "registers itself on first real
+use") and D-0046 (point 7, "unset means no cap"); supersedes neither.
+**Date:** 2026-10-24
+
+### What was wrong
+
+1. `beginTask()` registered the web app as a runtime the first time any
+   in-process agent was used, so one anonymous request to `/advisor` or support
+   marked the agent **Connected**. Nothing had switched it on.
+2. With a Gemini key and model set, an unset `GEMINI_DAILY_TOKEN_LIMIT` meant no
+   cap at all. A failed call, or one whose reply carried no usage figures, was
+   stored with no tokens, so it spent without being counted. The check ran
+   before the call and the usage was written after it, so parallel calls could
+   all pass the check.
+
+### Decision
+
+**A. Off by default, decided in one place.**
+
+1. `AI_AGENTS_ENABLED` (read only in `src/lib/env.ts`) is `false` unless it is
+   exactly `true`. Blank counts as unset. Any other value is refused at startup.
+2. `beginTask()` in `src/server/services/ai-agent-inprocess.ts` is the only door
+   an in-process agent uses to start work. When the setting is off it returns
+   `{ ok: false, reason: "disabled" }` **before** it reads or writes anything:
+   no `ensurePlanned`, no `registerRuntime`, no execution. Every caller already
+   turns a refusal into its own honest wording, so the Sales Advisor (`/advisor`,
+   `POST /api/v1/advisor`) and Support answer "switched off right now, you can
+   still search every school", call no model, and the Visa, Complaints,
+   Admissions and Marketing agents refuse the same way.
+3. The background worker uses the same door. An agent-owned job found while the
+   setting is off fails at once, **not retryable**, with "Agents are switched
+   off: AI_AGENTS_ENABLED is not true." Platform jobs (`agent_key` null) are
+   unaffected. So no path connects an agent without the setting; the
+   `createAgentReporter().connect` path in `ai-agent-reporter.ts` is for an
+   external runtime, has no caller in `src/`, and is left as it is.
+4. The Control Room reads `connected` as `implemented` while the setting is off
+   (`shownImplementation` in the registry), in the list, the detail, the counts
+   and the derived runtime status. The stored row is untouched, so a database
+   that was connected by the old behaviour stops claiming it, and turning the
+   setting on shows the truth again. `registry.overview().inProcessAgentsEnabled`
+   and the "No AI agent is connected yet" notice say why. The configuration
+   check raises an `info` finding while it is off.
+5. **Why an environment variable and not a Control Room switch.** A switch an
+   administrator can flip is another thing that can be flipped by a stolen
+   session, and D-0036 already says an administrator cannot mark an agent
+   connected. A deployment setting is changed by whoever owns the deployment,
+   is visible in review, and needs no migration. A per-agent database setting
+   can be added later without changing this door.
+
+**What "mock mode" is.** There is no mock mode outside tests, and this decision
+does not add one. With the setting on and no `GEMINI_API_KEY` / `GEMINI_MODEL`,
+`configuredModelProvider()` returns `UnavailableProvider`: the advisor still
+answers from the catalogue in its templated wording and says "no AI model is
+connected" (D-0037 point 3). `MockProvider` exists only for tests, labels itself,
+and is injected through the `provider` option. There is no canned-draft mode.
+
+**B. A cap that is always there.**
+
+1. `GEMINI_DAILY_TOKEN_LIMIT` unset or blank means **50,000 tokens per UTC day**
+   (`DEFAULT_DAILY_TOKEN_LIMIT`); a valid value replaces it (the 1,000 minimum
+   and 1,000,000,000 maximum are unchanged; an invalid value is still refused at
+   startup). It applies whenever a provider other than `unavailable` is used,
+   which needs a key and a model.
+2. **Why 50,000.** An advisor request holds about 2,500 tokens before it runs
+   and usually settles near 1,200, so the default allows a few dozen real
+   requests a day, enough to try the product and to show it working, and a
+   runaway loop or a burst of traffic costs at most that many tokens a day, a
+   small fraction of a dollar at any Gemini list price (check Google's page).
+   Raising it is one deliberate setting.
+3. **Hold, then settle.** Before every provider attempt (the retry is an attempt
+   too) the gateway holds the worst case for that call: input characters / 3
+   plus the `maxOutputTokens` it asked for (default 800). Check and hold are one
+   step. In Postgres `DbUsageStore.reserve` does both under
+   `pg_advisory_xact_lock`, in one transaction, released at commit and before the
+   model is called, so two requests in any process or instance take turns and
+   the second sees the first's hold. If used plus the hold would pass the limit
+   the call is **not made** and an `over_budget` row is written. After the call
+   the hold is replaced (`settle`) with the provider's figures when it reported
+   them, otherwise it stays as the estimate.
+4. **A call that failed, timed out, was rejected, or reported no usage keeps its
+   estimate.** Spend is never recorded as nothing. The cost column is still
+   filled only from tokens the provider reported, never from an estimate.
+5. **Overshoot bound.** For tokens actually spent in a UTC day:
+   committed spend <= limit + the sum, over calls, of (real input tokens -
+   estimated input tokens) where that is positive. Output cannot exceed
+   `maxOutputTokens`, which the provider enforces. The input estimate errs high
+   for English (about 4 characters a token); it could be low for text that is
+   denser than 3 characters a token, so the bound is not zero. It does not grow
+   with the number of parallel calls. A process that dies between the hold and
+   the settle leaves its hold in place, which over-counts.
+6. The Control Room runtime page shows the limit in force and, when it is the
+   built-in value, says so and names the variable. The configuration check
+   raises an `info` finding in that case.
+
+### Consequences
+
+- **Production behaviour changes on deploy:** the advisor, support and the other
+  in-process agents refuse requests, and the scheduled agent jobs fail (not
+  retried), until `AI_AGENTS_ENABLED=true` is set. That is the point; the owner
+  decides when. The e2e suite and the integration suite set it for themselves
+  (`playwright.config.ts`, `vitest.integration.config.ts`); the tests of "off"
+  remove it.
+- `ai_model_usage.input_tokens` / `output_tokens` hold the provider's figures
+  **or the estimate** when none were reported. A row whose outcome is not `ok`
+  always holds the estimate. An `ok` row cannot be told from a usage-less one
+  without a new column; a migration was judged not worth it for that. A hold in
+  flight is written as outcome `unavailable` (the existing constraint has no
+  "pending") and is rewritten when the call ends, so for a moment a running call
+  shows under "failed"; a crash leaves it there, which is the honest reading.
+- A day's limit smaller than one call's hold refuses every call. Under about
+  2,500 tokens the advisor never reaches the model.
+- Not done: a per-agent limit, a rolling window, a distinct "estimated" marker.
+
+### Amendments after the delta review (25 Oct 2026)
+
+- **M1. Mistyped settings never take the site down.** `AI_AGENTS_ENABLED` is on only for
+  exactly `true`; `TRUE`, `1`, `yes`, blank and anything else are off (no error).
+  `GEMINI_DAILY_TOKEN_LIMIT` outside 1,000 to 1,000,000,000 or not a whole number (`0`, `abc`,
+  `-5`) is treated as unset, so the 50,000 default applies. A person who types `500` meaning
+  a very small cap therefore gets 50,000, not 500: say so in `.env.example`, and check the
+  runtime page, which shows the limit in force.
+- **M2. Thinking tokens are counted.** `candidatesTokenCount` leaves out a thinking model's
+  `thoughtsTokenCount`, which is billed as output. The provider adds it, and when the provider's
+  own `totalTokenCount` does not equal the parts (or a figure is not a whole number) the usage
+  is treated as unreported, so the gateway keeps its worst-case hold instead of settling smaller.
+- **L1. One deliberate exception to the gate.** The administrator's "check Gemini" call
+  (`ai-integration.service.ts`) does not go through `beginTask`, so `AI_AGENTS_ENABLED` does not
+  block it. It is admin-only, asks for 8 output tokens, and still goes through the daily cap.
+- **L2. Accepted.** A failing provider spends the day's budget on estimates (a failed call keeps
+  its estimate). That is intended: errors must not spend uncounted. An existing test asserts it.
+  The cost is that an outage can use the day's allowance without answering anyone.
+- **L4.** `AuthService.actorFromToken` takes the carrier as a required argument (D-0061).
+
+---
+
+## D-0054 — Production never loads the demo schools
+
+**Status:** Accepted. Amends D-0025 (the production build step), which loaded the demo
+catalogue on a brand-new production database.
+
+**The problem.** `scripts/prepare-database.ts` migrated a new production database and then
+loaded the 20 invented demo schools into it. Connecting a Production database for the first
+time would have put invented schools and prices in front of real families.
+
+**Decision.** The demo catalogue is for development, test and preview only.
+`demoCatalogueAllowed()` (`src/lib/env.ts`) is false when `VERCEL_ENV=production`, or when
+`NODE_ENV=production` and Vercel does not say it is a preview. Two places enforce it:
+`seedCatalogue()` throws before touching the database (so `pnpm db:seed` cannot do it
+either), and `prepareDatabase()` does not call it in production. A new production database is
+migrated and left with an **empty catalogue**, which the site shows as its honest empty state
+("No schools are listed yet"). Real schools come from the real-catalogue work, not from a seed.
+
+**Costs.** A first production deploy shows no schools until some are added. Previews and local
+databases are unchanged. Tests: `tests/unit/access-gate.test.ts` (the rule) and
+`tests/integration/prepare-database.test.ts` (production database stays empty, preview still
+seeds, `seedCatalogue` refuses), each mutation-checked.
+
+---
+
+## D-0053 — A shared-code access gate in front of the whole site in Production until launch
+
+**Status:** Accepted. Complements the noindex switch (`SITE_INDEXING`), which only hides the
+site from search engines; it does not stop anyone who has the address.
+
+**Decision.** `src/proxy.ts` runs `checkAccess()` (`src/server/http/access-gate.ts`) before
+everything else, the API included. HTTP Basic auth: any username, the password is
+`SITE_ACCESS_CODE` (16 or more characters, compared in constant time). `siteAccessGate()`
+(`src/lib/env.ts`) decides the mode from the environment:
+
+- **Off** in local development, tests and previews, unless a code is set. The end-to-end server
+  (`next start`) opts out with `SITE_ACCESS_GATE=off`.
+- **On by default in production.** Production means `VERCEL_ENV=production`; when that variable is
+  missing (the project's system variables switched off, or not Vercel at all), a process with
+  `NODE_ENV=production` counts as production, so a missing marker closes the site instead of opening
+  it. With no usable code it fails **closed**: every request gets 503 and nothing says why.
+- A code of 16+ characters turns the gate on in any environment (a preview can be locked too).
+- **Opening it is a deliberate act at launch:** `SITE_ACCESS_GATE=off` (the exact value), together
+  with `SITE_INDEXING=on`. Any other value of either variable leaves the site closed.
+- Only `/api/v1/internal/worker/tick` is exempt, because the scheduler cannot answer a prompt and
+  that route checks its own `CRON_SECRET`.
+
+**Costs and limits.** One shared code for the few people who know it, not per-person accounts. It
+does not replace sign-in: the administrator sign-in (D-0052) still applies behind it. A native app
+that authenticates with a bearer token is also stopped by it until launch (a Bearer header is not
+a Basic header, and accepting one would open the gate to anyone). Static build files under
+`/_next/static/` are not behind it (they contain no data; the matcher anchors each exclusion, so a
+lookalike path is still gated). Brute force of a 16+ character random
+code is not practical; there is no per-address limit on code attempts. Verified on a real
+production build (curl): no credentials 401, wrong code 401, right code 200, production with no
+code 503, the tick route reaches its own check, outside production open.
+
+---
+
+## D-0052 — Administrators sign in separately, with a second step; agency sign-in is paused
+
+**Status:** Accepted. Supersedes the sentence in D-0022 that "no page or route can
+make an administrator" (there is now one, for the first administrator only, see 4)
+and the unstated rule that administrators use the public `/login`. Builds on
+D-0017 (first-party sessions) and D-0024 (bearer tokens). Branch
+`claude/admin-sign-in`; migration `0022_admin_sign_in`.
+**Date:** 2026-10-17
+
+### Decision
+
+1. **A separate door.** Administrators sign in at `/admin/login`
+   (`/api/v1/admin-auth/*`). The public `/login`, `/api/v1/auth/login` and
+   `/api/v1/auth/token` never sign an administrator in, and **answer an
+   administrator's account exactly as they answer a wrong password** (the same
+   401, throttle and timing; a distinct answer would make the public form a way to
+   test an administrator's password without the administrator limits, found in
+   review). The pointer to `/admin/login` is static copy on the form, shown to
+   everyone. A correct password for a _paused agency_ account is the one case that
+   still gets its own plain refusal (`agency_paused`). Public registration cannot create one (`admin` is not in
+   `PUBLIC_REGISTRATION_ROLES`), and `AuthService.issueSession` itself refuses the
+   role. Only `AdminAuthService` makes an administrator session, through
+   `session-store.ts`; a static test lists every writer of `sessions`.
+2. **Two steps; no session between them.** Email and password create a login
+   challenge: 5 minutes, single use, at most 5 wrong codes (a database CHECK and an
+   atomic reserve-first UPDATE, so parallel guesses cannot exceed it), stored as a
+   SHA-256 hash only. The second step is a TOTP code or a one-time recovery code and
+   issues the session. A password change deletes the account's open challenges. A
+   code that was just used is named as such (`code_replayed`), not "not valid". A role changed by hand in the database cannot help: an
+   administrator's session must carry `sessions.two_factor_at`, which only that
+   flow sets.
+3. **TOTP is required, not optional.** RFC 6238 (SHA-1, 6 digits, 30 s, +-1 step) on
+   `node:crypto`, no dependency. The last accepted step is stored and refused again
+   (replay). The secret is 20 random bytes, shown as base32 and an `otpauth://` link
+   (no QR library), stored AES-256-GCM (16-byte tag pinned) under a key HKDF-derived
+   from `ADMIN_2FA_KEY` (32 bytes, base64, read only in `src/lib/env.ts`, refused if
+   it is obviously not random), bound to the user id, with a one-byte key id in
+   every blob so a changed key is reported as such. **Without a valid key every
+   administrator sign-in refuses, saying so; it never falls back to a password.**
+   Ten recovery codes are made at enrolment, shown once, stored as HMAC-SHA-256
+   under a second derived key, each spendable once. Optional 2FA was rejected because an
+   administrator bypasses every ownership check (D-0022): a stolen or reused
+   password must not be enough, and "optional" means the one account that matters
+   is the one that skipped it. An administrator with no authenticator is forced
+   through enrolment before any session exists, **and enrolment needs a one-time
+   enrolment code** that `pnpm admin:promote` and `pnpm admin:reset-2fa` print once
+   (100 bits, SHA-256 stored, 24 hours, rate-limited and audited; it is spent when
+   enrolment COMPLETES, not when it starts, so an interrupted setup can be retried
+   with the same code). A
+   password alone cannot enrol; without this whoever knew an unenrolled
+   administrator's password could enrol an authenticator first. The bootstrap's
+   challenge is authorised by the setup token and needs no code.
+4. **First administrator without a database command.** `/admin/bootstrap` works
+   only while `ADMIN_BOOTSTRAP_TOKEN` (32+ characters) is set AND no `admin` user
+   exists (checked, and the promotion made, in one transaction under
+   `pg_advisory_xact_lock`); otherwise a plain 404. It takes the email and password
+   of an existing account plus the token (constant-time compare; 5 failed attempts per address per hour,
+   reserved atomically before the check and given back on success, so "enter the same
+   details again" never counts; the shared allowance of 20 an hour is spent only by
+   attempts that had the right token, so a
+   stranger cannot use it up; a refused attempt is audited as `bootstrap_failed`,
+   unattributed). **The token is single-use:** a successful bootstrap writes a keyed
+   fingerprint of it (twelve hex characters of an HMAC under a key HKDF-derived from
+   `ADMIN_2FA_KEY`, never the token) on the `bootstrap_used` audit row, and any later
+   bootstrap with the same token is refused as 'closed', even if every administrator
+   has since been erased; a different token works again. A second, key-independent
+   SHA-256 digest of the token is recorded too, so changing `ADMIN_2FA_KEY` does not
+   reopen a spent token. **An interrupted first setup resumes without a database
+   command:** while the account the bootstrap made has not finished enrolling, the
+   same token plus that account's password work again for 24 hours and show the same
+   enrolment screen (a new key and new codes if none were saved); once enrolment
+   completes, after 24 hours, or if the account was erased, the token is dead. A
+   30-minute challenge lifetime for this path was considered and not done: the
+   challenge table's CHECK caps a challenge at 10 minutes and changing it needs a
+   migration. Remove the token from the host after first use anyway. The
+   owner's steps and the exact value formats are in `docs/PRODUCTION_READINESS.md`
+   C1. The account becomes an administrator, its sessions end,
+   and it goes straight to enrolment; it can use admin pages only after finishing
+   enrolment and signing in at `/admin/login`. `pnpm admin:promote` stays as the
+   documented fallback and its behaviour is unchanged: a promoted account enrols at
+   its first `/admin/login`.
+5. **Recovery without email.** Recovery codes. If the phone and the codes are both
+   lost, `pnpm admin:reset-2fa <email>` (database access) clears the authenticator
+   and codes, ends sessions and writes an audit row; the password is untouched.
+   Against production it needs the owner's explicit approval, and the way to make it
+   unnecessary is a second administrator.
+6. **Hardening.** Counted on FAILURES. Password step: 5 per email _and address_ per
+   15 minutes, 20 per address per hour, and an email-wide ceiling of 30 an hour that
+   never refuses the right password (so a stranger rotating addresses cannot lock the
+   owner out); second step: 5 wrong codes per account _and address_ per 10 minutes, a
+   **an account-wide cap of 20 wrong authenticator codes a day across all
+   addresses** (see below), and 5 per challenge (so someone who only knows the
+   password cannot burn the owner's allowance from another address). Both the
+   per-address limit and the cap are reserved atomically BEFORE the code is looked at
+   and given back for a right code, so a parallel burst cannot exceed them. A right password is also bounded (20 an
+   hour per account and address) and expired challenges are swept on each login. A throttled
+   administrator leaves one audit row per 15 minutes. A missing
+   account, a wrong password and a non-administrator's correct password are one
+   message and cost one scrypt. Administrator sessions end 8 hours after they began
+   and after 30 minutes unused, enforced in `actorFromToken` (idle needs
+   `last_seen_at` written about once a minute for administrators instead of daily);
+   the cookie's `maxAge` is the same 8 hours. `POST /api/v1/admin/auth/password`
+   needs the current password and a current authenticator code and ends every
+   session. There is deliberately no bearer-token sign-in for administrators.
+7. **Audit.** `admin_audit_events` is append-only: a trigger refuses UPDATE and
+   DELETE (constraint `admin_audit_events_append_only`; the one allowed change is
+   the foreign key nulling `user_id` when an account is deleted) and
+   `scripts/sql/app-role.sql` revokes both from the application role; a statement
+   trigger refuses TRUNCATE. `user_id` stays ON DELETE SET NULL (erasing an account
+   must remain possible; RESTRICT would make an administrator undeletable), so the
+   REVOKE is **mandatory** in production, and anonymising rows on erasure by design is
+   out of scope. Rows about someone we cannot name carry `attribution =
+'unattributed'` and the database requires them to have no user. It holds the
+   event, the outcome, the account and a keyed hash prefix of the client address;
+   never an address, email, password or code. A role change ends the account's
+   sessions (a trigger on `users`), so a demoted-then-promoted account cannot revive
+   an old one.
+8. **Agency sign-in is paused, reversibly.** `AGENCY_SIGN_IN_ENABLED = false`
+   (`src/server/domain/agency-access.ts`) removes `agent` from
+   `PUBLIC_REGISTRATION_ROLES`, makes both sign-ins answer a correct agency password
+   with 403 `agency_paused` (plain, bilingual), and stops an agency session
+   resolving to an actor. Nothing is deleted or revoked: the accounts, profiles,
+   `agent_links` and routes stay, and setting the constant to `true` restores all of
+   it. Deleting the dormant human-agent code is proposed in `docs/TASKS.md`, not done.
+
+### Reason
+
+Administrators were the only accounts that could do anything to anyone else's
+data, and they signed in with a password alone, at the same form as everyone,
+with a 30-day session. Each part above removes one way a single leaked or guessed
+password becomes control of the platform, using only what the project already has
+(Postgres, `node:crypto`), and without email, which does not exist yet.
+
+### Rejected
+
+- **Optional 2FA, or "trusted device" skipping it:** the weakest account decides
+  the strength; no.
+- **A TOTP or QR library:** the algorithm is thirty lines with published test
+  vectors, which the unit tests run; a dependency is a supply-chain surface for an
+  admin-only feature. A QR code was left out; the base32 key and `otpauth://` link
+  cover manual entry and a phone tapping the link.
+- **Email or SMS codes, or magic links:** there is no email provider (BLK-008) and
+  SMS is weaker than an authenticator.
+- **WebAuthn / passkeys:** better, and a good later addition; not buildable
+  without a library and device testing this change cannot do.
+- **A bearer token for administrators:** a long-lived token in an app is the
+  opposite of an 8-hour, idle-limited session; administration is a web task.
+- **One shared bootstrap secret that never expires:** it would be a standing
+  backdoor. This one is worthless once any administrator exists.
+- **Telling the public form that an account is an administrator's (a distinct 403):**
+  it made the form a password oracle outside the administrator limits.
+- **Putting the sign-in endpoints under `/api/v1/admin/`:** every route there must
+  refuse non-administrators (and a test now proves it), and these are how one
+  becomes one.
+- **Deleting the human-agent code now:** irreversible, and the owner has not
+  approved it.
+
+### Consequences
+
+- Deploying needs `ADMIN_2FA_KEY` (see `.env.example`); until it is set nobody can
+  sign in as an administrator. Losing or changing the key makes every stored
+  authenticator unreadable (the error says so) and needs `admin:reset-2fa` for each.
+- The enrolment code printed by `admin:promote` / `admin:reset-2fa` is a secret for
+  24 hours: whoever has it AND the password can enrol an authenticator. Pass it on
+  carefully (not in chat history that outlives the day).
+- **The account-wide cap is a real block, and a deliberate lock-out trade.** (An
+  earlier 300 an hour "ceiling" only changed the error message and is gone.) After 20
+  wrong authenticator codes in a day, from any addresses, the authenticator path
+  refuses the account, even a correct code, until the fixed 24-hour window (counted
+  from the first wrong code) ends. A one-time recovery code still signs in, and
+  `pnpm admin:reset-2fa` is the last resort, so the owner is never locked out, but a
+  holder of the password can make the owner spend a recovery code a day. Recovery
+  codes do not use the cap; a stranger without the password cannot spend it, because
+  the code step needs a live challenge. The first refusal is audited as a `throttled`
+  row (a new event type would need a migration). Why 20: a sustained guesser at the
+  cap gets about 7,300 guesses a year against three valid codes in a million, roughly
+  2% a year; the window is fixed, so a burst at a boundary can use up to twice that.
+  A successful recovery-code sign-in does not reset the cap.
+- **Interrupted first setup and `admin:reset-2fa`:** once an enrolment code has been
+  issued for the account after the bootstrap, the token path no longer resumes it;
+  the enrolment code (rate-limited, audited) is the only way in.
+- **Timing:** an unknown or non-admin address does a comparable one-row write where an
+  administrator gets the `password_failed` audit insert. That reduces the difference
+  in response time; it is not proven to be zero.
+- An administrator's session is cookie-only and lasts at most 8 hours or 30 idle
+  minutes. The old `/api/v1/auth/token` route for an administrator is gone.
+- The audit fingerprint uses the security log's key: **with `SECURITY_LOG_KEY` unset
+  the key is random per process, so fingerprints do not correlate across restarts or
+  instances**. Set it.
+- The client address comes from `x-real-ip` / `x-forwarded-for`, which are only
+  trustworthy behind a proxy that sets them itself (Vercel does). Deployed anywhere
+  else, a client can forge them and rotate its own rate-limit keys. A deploy item for
+  the owner.
+- Missing or changed `ADMIN_2FA_KEY` is a neutral 503 for visitors ("unavailable",
+  shown only after the right password); the cause and the remedy
+  (`pnpm admin:reset-2fa`) are in the server log.
+- Migration number `0022` and this record number `D-0052` may collide with another
+  branch's at merge; renumber on merge.
+- Agency users with a live session stop resolving to an actor immediately (their
+  rows and sessions are kept); other pages still contain agency wording
+  (`docs/TASKS.md`).
+
+### Third UI review (2026-10-19)
+
+- An interrupted first administrator who goes to `/admin/login` (not `/admin/bootstrap`)
+  reaches the enrolment-code screen, but bootstrap never issued them a code. The
+  screen now says so and links back to `/admin/bootstrap` (shown after the right
+  password only); the enrolment code is described everywhere (screen, refusal, CLI
+  output, docs) as lasting 24 hours and working until setup is finished, which is
+  what `spendEnrolmentCode` does (spent on completion), not "works once".
+- The bootstrap allowances count failures only (see decision 4): re-entering the same
+  details is how an interrupted setup is resumed, and it must not lock the person out.
+- Layout and focus fixes only otherwise (column width, role cards, stage headings,
+  alert focus, notice focus, Start again, selecting a refused code). No schema change.
+
+### Known limits (reviewed, deliberately not done)
+
+- **M6, a page-level guard on the admin pages beyond `requireAdminPage`:** the API and
+  every admin page already refuse server-side; a second layer was skipped. The static
+  test lists every admin page.
+- **U7 and U9 (UI review, minor), and the footer-link contrast that axe reports only
+  while the sticky header overlaps it:** skipped, not security-relevant; the footer
+  link is fine when the page is scrolled.
+- **Challenge lifetime for first setup:** see decision 4. The 24-hour resume window
+  replaces it.
+- **Arabic:** no native read has happened; the reviewer's doubtful terms are listed in
+  `docs/TASKS.md` and no wording was changed on a guess beyond the two applied earlier.
+- **Rate limits by address** rely on a trustworthy `x-forwarded-for` (a deploy item,
+  above); locally there may be no address to key on.
+- **Preview and Production sharing one database:** an authenticator stored under one
+  `ADMIN_2FA_KEY` is unreadable under another; see `docs/PRODUCTION_READINESS.md` C1.
+
+## D-0051 — Agent organisation: departments, a task tree, and recorded decisions, contacts and code changes
+
+**Status:** Accepted. Extends D-0036 (registry), D-0037 (executions and approvals) and
+D-0046 (runtime). Design: `handoff/briefs/agent-org-control-plane.md`.
+**Date:** 2026-10-15
+
+### Decision
+
+1. **One registry, one event log.** Departments are columns on `ai_agents`
+   (`tier`, `department`, `parent_agent_id`, `prohibited_actions`), not a second
+   table. Activity stays in `ai_agent_events`; new event types are added to it.
+2. **Tiers.** One executive (CEO), six department leads (Marketing, Sales, R&D,
+   Finance, Operations, Engineering), and task agents under a lead. The eight
+   existing task agents become sub-agents; none is duplicated. The database
+   enforces the shape (executive has no parent; a lead's parent is the executive;
+   a task agent's parent is in the same department; no cycles).
+3. **Tasks form a tree** (`ai_agent_tasks`, `parent_task_id`, depth 0 to 3) with a
+   structured plan, an assignee agent, and exactly one creator (an agent or a
+   person). A parent cannot be `done` while a child is unfinished (a trigger).
+4. **"Thoughts" are structured, never raw reasoning.** A task has a bounded plan;
+   `ai_agent_decisions` (append-only) holds a kind, a short summary, the options
+   considered, the choice and a bounded rationale; tool calls are the existing
+   redacted `tool.*` events. Raw chain-of-thought is not stored or shown.
+5. **Contacts are real or not shown as sent.** `ai_agent_contacts` has a `sent`
+   status only with a consumed approval, a provider, a provider message id and a
+   time (database CHECK). With no provider configured every contact reads
+   "drafted, not sent". Recipients are opaque references, never addresses.
+6. **Code changes are reported or verified.** `ai_agent_code_changes` records a
+   commit or pull request from an Engineering agent, marked `reported` until read
+   from GitHub (`verified`). The database refuses an agent-recorded change on
+   `main` or `master`. Engineering agents never merge or deploy.
+7. **Authority.** Approvals are decided only by a signed-in administrator. An
+   agent, the runtime and the CEO agent are refused. The CEO plans and assigns; it
+   approves nothing.
+8. **Runtime is D-0046's.** A task runs as a job. No 24/7 claim: the worker has
+   never run in production (BLK-004).
+
+### Reason
+
+The owner needs one place that shows every agent's work, plans, decisions and
+contacts from persisted data. Reusing the registry, events, approvals and queue
+keeps one source of truth, and putting invariants in the database means a service
+that forgets a rule cannot record a send that did not happen.
+
+### Consequences
+
+- It is a ninth stacked PR: it depends on #30 to #37 and cannot merge before them.
+- Nothing is real until agents report: with no activity the room is empty, and
+  any demo rows will be labelled and removable (never shown as real).
+- Verifying code changes needs a read-only GitHub token (a new blocker).
+- The department mapping (Admissions, Pricing, R&D) is a proposal for the owner.
+- Arabic strings for the new screens join the native-read list.
+
+### Review fixes (authorisation review of 626d9b8)
+
+An independent review of the services found five holes; each is closed and tested
+(`tests/integration/agent-org-authz.test.ts`). **Nothing calls the runtime methods
+yet** (no worker reports into them), so 1 to 4 are invariants for the runtime to
+come, not live exposure.
+
+1. **A finished task sends nothing.** `recordSend` locks the task (shared) before
+   the contact and refuses a terminal one, **and refuses when any ancestor task has
+   ended** (the chain is share-locked root first, the order a cancel takes its
+   locks), so a grandchild the cancel cascade missed still cannot send. A task that
+   ends (cancelled with its subtasks, failed, or done) withdraws its drafted,
+   awaiting and approved contacts and their approvals through `withdrawContact`,
+   the same code `cancelContact` uses. A contact that fails to send also cancels
+   its approval, so a failed contact leaves no live `contact.send` approval.
+2. **"Prohibited wins" and the kill switch hold at send time.** `recordSend`
+   re-reads the agent inside its transaction (share-locked, so a pause that is
+   mid-commit is waited for) and requires `contact.send`
+   (permitted and not prohibited) and a running agent, so removing or prohibiting
+   the tool, or pausing the agent, after approval blocks the send and leaves the
+   approval unspent.
+3. **A paused or disabled agent writes no new records.** Chosen rule: it is
+   refused `recordDecision`, `draftContact`, `requestContactApproval`,
+   `reportCodeChange` and any task move other than failing or cancelling (so
+   `running`, `waiting_approval` and `done` are refused). It **can** still move a
+   task to `failed` or `cancelled`, withdraw its own draft, and report
+   `recordSendFailure`: work must be stoppable and a failure reportable. This
+   changes the earlier behaviour in which a paused agent could finish a task as
+   `done`. The switch holds **whatever the implementation status**: a planned or
+   in-development agent (all the seeded ones are) that is paused, has a pause
+   requested, or is disabled is refused too, and so is `consume`. An active agent
+   that is not built yet is still let through, as before.
+4. **A subtask goes under a task the creator owns, made or oversees**: the
+   parent's assignee, the parent's creator, or an ancestor (by `parent_agent_id`)
+   of the assignee. The executive and administrators are exempt.
+5. **Placements are serialised.** `place()` and the `ai_agents_parent_placement`
+   trigger take one advisory lock (`hashtext('bridgeknowledge:agent-hierarchy')`),
+   so two concurrent moves (A under B, B under A) cannot both pass. The trigger
+   was edited in migration 0023, which had never been applied anywhere shared.
+6. **Contacts and approvals (hardening).** The contacts guard requires the named
+   approval to be a `contact.send` approval, and a partial unique index on
+   `approval_id` (hand-written beside the triggers, not in the Drizzle schema)
+   stops one approval authorising two contacts.
+
+**For the worker to come (open design point, found in the second review):**
+`recordSend` records a send AFTER the provider delivered it, and spends the
+approval in that same step (it calls `consume` itself). So a worker that consumed
+the approval first, as the first round of fixes advised, would make `recordSend`
+fail (`forbidden`) and leave the contact `approved` with a consumed approval. Do
+not follow that advice. Before the worker is built, one of two things has to
+change: `recordSend` must accept an approval already consumed for that contact
+and execution, or the worker must claim the send in a step that does not spend the
+approval. Until then, a cancel that lands between delivery and `recordSend` shows
+the contact `cancelled` although the message went out.
+
+Not done on purpose: redacting a code change's `url`/`branch` or a send's
+`provider`/`providerMessageId`. The redactor masks a 40-character commit sha, so
+it would corrupt a real commit URL, and it masks parts of provider message ids
+(for example `<id@mg.example.com>`), which can make two different ids collide on
+the unique index. See `docs/TASKS.md`, "Org layer — known limits".
+
+---
+
+## D-0050 — Marketing: drafts a person approves and posts, never published by the platform
+
+**Status:** Accepted. Extends the Marketing agent of D-0036 and the copy rules of
+`docs/SECURITY.md`.
+**Date:** 2026-10-13
+
+### Decision
+
+1. **The agent writes drafts, nothing else.** Given a published school with a
+   published course, it writes a short factual announcement from catalogue data:
+   name, city, country, number of courses, and the accreditations **the school
+   reports**. Fixed wording, no price, no ranking, no model. Staff can also write
+   drafts. Both are rows in `marketing_drafts` with status `draft`.
+2. **A draft is not published content.** The states are `draft`, `approved`,
+   `published`, `rejected`. `published` only records that a person says they posted
+   the approved copy themselves ("I posted this myself"). The platform has no
+   email provider, no social account and no website publishing path, and this
+   decision adds none (BLK-008, BLK-012).
+3. **Approval is refused while the copy breaks a rule**, checked by the server at
+   approval time: guarantees, visa promises, counts/ratings/testimonials the
+   platform cannot prove, claims of verification or partnership by Bridge
+   Knowledge, superlatives, and false urgency, in English and Arabic. The screen
+   shows which rule and why. The rules are keyword patterns that err towards
+   blocking; a person rewords.
+4. **Each step is one guarded `UPDATE ... WHERE status = <expected>`**, so two
+   people cannot decide the same draft twice. Approved copy cannot be edited.
+   `published` and `rejected` are final.
+5. **Administrators only**, for every method. The runtime's system actor is
+   refused. History is append-only (`marketing_draft_events`, trigger).
+6. **A scheduled check** (`marketing.review-drafts`, every 6 hours) raises a
+   low-severity finding for drafts or approved copy waiting over 72 hours. It
+   changes none of them.
+
+### Reason
+
+The brief asks Marketing to draft content, to keep campaign drafts apart from
+published content, and to require approval before anything public. The design
+standard forbids invented social proof, guarantees and authority claims.
+Encoding both as server checks means a model, or a tired person, cannot get
+non-compliant copy approved by accident.
+
+### Consequences
+
+- Nothing is ever posted or sent by the platform. Sending email needs a provider
+  and the `email.send_marketing` approval path, which is not built.
+- Four-eyes is not enforced: the same administrator may draft and approve. The
+  history records who did each step.
+- The keyword rules will both miss clever phrasings and block innocent ones
+  (for example the word "leading" in a different sense). They are a safety net,
+  not a copy editor.
+- Campaign plans, audience segments, A/B variants and performance reporting are
+  not built.
+- The Arabic wording has had no native read (BLK-013).
+
+**Update, 2026-10-13 (after an independent access-control review).** Items 3
+and 4 now hold under concurrency, not only in the service: the approving UPDATE
+also requires the exact title and body that passed the rule check (so an edit
+that lands in between makes the approval a conflict), and migration 0021 adds a
+trigger that refuses any title or body change once a draft is no longer a
+`draft`.
+
+---
+
+## D-0049 — Visa Guidance: sourced general information, or an honest "we have none"
+
+**Status:** Accepted. Extends D-0038 (knowledge base) and the Visa agent of D-0036.
+**Date:** 2026-10-13
+
+### Decision
+
+1. **It answers only from the knowledge base**, and only from articles that are
+   `verified`, `public`, have a key starting `visa-`, and cite an http(s) source
+   page. A person verifies (D-0038); the agent can never verify. No model is
+   called and nothing is answered from memory.
+2. **No matching source is an answer.** The outcome is `no_source`: the page says
+   it has no checked source, will not guess, and points the visitor to the
+   official authority.
+3. **Some questions go to a person with no article shown:** a refusal or
+   enforcement matter (refused, rejected, appeal, overstay, deportation) or a
+   request for legal advice, in English or Arabic. A general page can mislead
+   someone whose case is already specific.
+4. **Every answer carries the notice** that this is general information, not
+   legal or immigration advice, that Bridge Knowledge is not a government
+   authority, and that the official source governs. The notice is produced by the
+   server, in the asked language, for all four outcomes.
+5. **Nothing personal is kept.** The execution records the question's length and
+   which flags fired, not its words.
+6. **A daily check** (`visa.review-knowledge`) raises a finding when no
+   verified, sourced visa article exists, and another when any was last verified
+   more than 180 days ago. It edits no article.
+7. **Reachable without the website:** `POST /api/v1/visa/answer` (rate limited
+   like support); the `/visa` page is a client of it.
+
+### Reason
+
+The brief asks for verified official sources only, no legal-advice claims, and no
+invented sources (BLK-011). Visa rules change and a wrong answer costs a family
+a season, so an empty answer with a named official authority is better than a
+fluent guess.
+
+### Consequences
+
+- **Today it answers nothing**: no `visa-` articles exist (BLK-011), so every
+  ordinary question gets `no_source`, and the daily check will say so. That is the
+  correct state until staff add and verify sourced articles in `/admin/knowledge`.
+- Matching is the knowledge base's word scoring (D-0038). It is explainable and
+  weak: a paraphrase can miss.
+- The review patterns are keyword lists, not understanding. They err towards
+  handing a question to a person; a misworded refusal could still get an article.
+- Document checklists per student, appointments and uploads (the registry's
+  `data.upload_sensitive` tool) are not built; sensitive documents are out of scope.
+- The Arabic wording has had no native read (BLK-013).
+
+---
+
+## D-0048 — Student Care: a scan that opens care tasks, and people who do the caring
+
+**Status:** Accepted. Extends D-0046 and the Student Care agent of D-0036.
+**Date:** 2026-10-13
+
+### Decision
+
+1. **The agent notices; a person acts.** A scheduled scan
+   (`student-care.review-journeys`, every 2 hours, through the D-0046 worker)
+   reads `application_journey_steps` and opens a **care task** when a step has
+   been `blocked` for 3 days or `in_progress` for 7, for applications from
+   `submitted` to `confirmed`. Nothing else triggers it.
+2. **It contacts nobody and changes no application.** The task carries a
+   suggested check-in message in the student's language (`users.preferred_locale`).
+   The message is fixed wording per stage and kind with no name and no
+   application detail, and promises no outcome. A test pins that the scan leaves
+   the application and its steps byte-for-byte as they were. There is no model
+   call and no sending path.
+3. **Staff close tasks.** An administrator marks a task done or dismisses it, with
+   an optional note. The scan also closes a task, as `done` by the system, when
+   the step has moved on. Closing is one guarded `UPDATE ... WHERE status =
+'open'`, so two people cannot both close it.
+4. **At most one open task per step and kind** (partial unique index), so a scan
+   every two hours adds nothing new. After a task is closed, a step that stalls
+   again opens a new one.
+5. **History is append-only** (`care_task_events`, trigger), except the foreign
+   key clearing a deleted staff account, as with complaints (D-0039) and price
+   changes (D-0047).
+6. **Bounded:** 100 new tasks per scan, so a bad day cannot flood staff.
+
+### Reason
+
+The brief asks Student Care to follow up at each stage and escalate urgent
+things to a person, and forbids messaging real customers outside approval
+controls. No email provider exists (BLK-008). A task queue with a draft gives
+staff the follow-up list today and a ready place to attach sending later,
+without a pretend integration.
+
+### Consequences
+
+- This is **not** the whole registry description. Travel arrangements and
+  check-ins on a schedule of the agent's own are not built; the registry row
+  still lists them as planned responsibilities.
+- "Stalled" is judged by the step's `updated_at`. A step nobody has ever opened
+  has no clock, so a student who never started is not noticed. That is a
+  deliberate limit, not an oversight.
+- The Arabic wording has had no native read (BLK-013).
+
+---
+
+## D-0047 — Price changes by proposal: approved by a person, applied as one guarded update
+
+**Status:** Accepted. Extends D-0046 and the Pricing and Database agent of D-0036.
+**Date:** 2026-10-12
+
+### Decision
+
+1. **A price changes in three steps, each by an administrator:** propose,
+   approve, apply. A proposal (`price_change_proposals`) snapshots the course's
+   current price and currency, and its own currency is always the course's.
+2. **Applying is one guarded `UPDATE` of one column.** It sets
+   `courses.price_amount_minor` only `WHERE` the price and currency still equal
+   the snapshot. If they moved, the proposal becomes `stale`, says so in its
+   history, and nothing is overwritten. This is the only SQL in the platform that
+   writes a price.
+3. **No agent, job, import or model can reach it.** Every method requires a
+   signed-in administrator; the runtime's system actor is refused. The Pricing
+   and Database agent's scheduled scan (D-0046) raises findings; it never
+   proposes or applies a price.
+4. **Money is an integer in the currency's minor unit.** The screen turns what a
+   person types into exact minor units using the currency's own exponent (JPY 0,
+   SAR 2, KWD 3) and refuses anything not exact. A zero price is refused: it
+   means a missing price. A zero current price can be repaired by proposal.
+5. **A large change needs a written reason to approve.** More than 25% either way
+   (2,500 basis points), or any change from a zero price.
+6. **One open proposal per course** (unique partial index), so two people cannot
+   race two prices.
+7. **History is append-only** (`price_change_events`, trigger), except the foreign
+   key clearing a deleted staff account, as with complaints (D-0039).
+
+### Reason
+
+"Require approval for production price changes" and "never let an AI agent make
+uncontrolled production data changes" are the brief's own rules. A proposal row
+with a compare-and-set apply makes both structural: there is no unapproved path,
+and a decision made on a stale price cannot silently overwrite a newer one.
+
+### Consequences
+
+- Four-eyes is **not** enforced: the same administrator may propose, approve and
+  apply. For a one-person operator that is the only workable rule; the history
+  records who did each step. A second-approver rule can be added later.
+- Bulk changes (an import with validation and duplicate detection) are not built;
+  each course is a separate proposal.
+- The public catalogue shows the new price as soon as it is applied; there is no
+  scheduled effective date yet.
+
+---
+
+## D-0046 — A durable agent runtime on Postgres, ticked by a scheduler
+
+**Status:** Accepted. Extends D-0036 and D-0037; supersedes nothing.
+**Date:** 2026-10-12
+
+### Decision
+
+1. **The queue is a table.** `ai_agent_jobs` holds what to run, who holds it,
+   until when (a lease), and how many times it was tried. A worker claims a job
+   under a transaction-scoped advisory lock with `FOR UPDATE SKIP LOCKED`, so the
+   concurrency caps (global and per agent, in `ai_runtime_settings`) are exact.
+   Nothing about a job lives in a process, a browser or a terminal.
+2. **The worker is a function, not a server.** `AgentWorkerService.tick()`
+   recovers expired leases, turns due schedules into jobs, then claims and runs
+   jobs inside a time budget (45 s, under Vercel's 60 s). It keeps no state
+   between ticks, so any scheduler can drive it and any host can kill it.
+3. **A scheduler calls one secured route.** `GET /api/v1/internal/worker/tick`
+   needs `Authorization: Bearer $CRON_SECRET` (32+ characters, constant-time
+   compare) and answers 503 when no secret is set. Two schedulers are provided:
+   a GitHub Actions workflow every five minutes, and a daily Vercel cron as a
+   fallback that is valid on every Vercel plan. A sub-daily Vercel cron is
+   deliberately not used: it can fail a deploy on a plan that forbids it.
+4. **Exactly-once per slot, never a burst.** A schedule's due time is its slot;
+   a unique index makes a second insert a no-op. After an outage a schedule runs
+   once, not once per missed interval. A schedule whose last job is still active
+   is not stacked (dedupe key).
+5. **Every agent job is also an execution.** The worker opens, reports and
+   closes an `ai_agent_executions` row through the existing services, so the
+   Control Room shows background work with no second ledger. Platform
+   maintenance jobs (`agent_key` null) have no execution.
+6. **Findings, not actions.** Scheduled checks are deterministic, call no model,
+   change no business record, and write **findings** (`ai_agent_findings`) with
+   counts and reference codes as evidence. The same problem is one row,
+   counted; a check settles findings that are no longer true; a person's
+   dismissal stands.
+7. **One model gateway.** Every model call goes through `ModelGateway`: daily
+   token budget (`GEMINI_DAILY_TOKEN_LIMIT`), one bounded retry for rate limits
+   and timeouts, a usage row per call (`ai_model_usage`, tokens as reported,
+   cost only when prices are configured), and validated structured output with
+   one corrective retry that never echoes the bad reply. It stores no prompt or
+   reply. With no model configured it fails at once and records nothing.
+8. **Worker status is derived, and strict.** `never_run`, `healthy` (tick within
+   15 minutes), `delayed` (within 2 hours), `stopped`. A once-a-day scheduler
+   therefore reads as `stopped` for most of the day, which is true.
+9. **A blocker register** (`project_blockers`, BLK-nnn) records what is missing,
+   why, what continues, and who must act. Known blockers are seeded once by key;
+   afterwards the row is the truth and only an administrator changes it.
+
+### Reason
+
+The agents ran only inside web requests, so nothing happened when nobody visited
+the site, and a missing credential or integration was visible only in people's
+heads. Vercel has no long-lived process and its Hobby cron runs once a day, so
+the smallest honest design is a database queue plus a stateless tick that any
+scheduler can call. Reusing the execution ledger avoids a competing event system
+(D-0036). Findings keep scheduled work from acting on its own.
+
+### Consequences
+
+- Continuous operation is **not** achieved by this code alone: it needs
+  `CRON_SECRET` and a scheduler secret/URL (BLK-004). Until the Control Room
+  shows `healthy`, nobody may claim the agents run when no one is using the site.
+- GitHub may delay or pause scheduled workflows; the heartbeat makes that visible.
+- A handler that ignores its abort signal can keep running after its job is
+  recorded as timed out; handlers must check `signal`.
+- `ai_model_usage` and finished jobs are pruned by `system.prune-history`
+  (30 and 90 days). The app role may delete them; the audit tables of D-0036
+  keep their append-only rule.
+
+---
+
 ## D-0045 — Scroll-linked movement, and a language switch that does not reload
 
 **Status:** Accepted. Narrows D-0043 (no scroll reveal) without reversing it.

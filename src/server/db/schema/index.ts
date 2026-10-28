@@ -2,6 +2,7 @@
 export * from "./enums";
 export * from "./identity";
 export * from "./auth";
+export * from "./admin-auth";
 export * from "./catalog";
 export * from "./promotions";
 export * from "./applications";
@@ -12,3 +13,8 @@ export * from "./knowledge";
 export * from "./complaints";
 export * from "./admissions";
 export * from "./privacy";
+export * from "./agent-runtime";
+export * from "./pricing";
+export * from "./student-care";
+export * from "./marketing";
+export * from "./agent-org";

@@ -1,11 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isDevelopment } from "@/lib/env";
+import { isDevelopment, siteAccessGate } from "@/lib/env";
+import { checkAccess } from "@/server/http/access-gate";
 import { isSameOriginRequest } from "@/server/http/responses";
 
 /**
- * Two request-time guards that a static header in `next.config.ts` cannot be.
+ * Three request-time guards that a static header in `next.config.ts` cannot be.
  *
+ * 0. **The access gate** (D-0053): a shared code in front of the whole site
+ *    while it is in Vercel production and not yet launched.
  * 1. **Content-Security-Policy with a per-request nonce.** Next.js reads the
  *    nonce from the policy on the request and stamps it on its own scripts, so
  *    a script an attacker injects (no nonce) does not run. `strict-dynamic`
@@ -20,7 +23,12 @@ import { isSameOriginRequest } from "@/server/http/responses";
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-export function proxy(request: NextRequest): NextResponse {
+export function proxy(request: NextRequest): NextResponse | Response {
+  // The lock on the front door (D-0053) comes before everything else, the API
+  // included: until launch nobody reaches a page or a route without the code.
+  const refused = checkAccess(request, siteAccessGate());
+  if (refused) return refused;
+
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/api/")) {
@@ -113,7 +121,11 @@ function withContentSecurityPolicy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  // Everything except build output and the favicon. The API is included on
-  // purpose: its writes are checked here.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],
+  // Everything except the public build files and the two icons, each anchored
+  // so a lookalike (`/_next/staticx`, `/favicon.icox`) is still covered. The API
+  // is included on purpose: its writes are checked here, and the access gate
+  // (D-0053) must see it.
+  matcher: [
+    "/((?!_next/static/|_next/image(?:/|$)|favicon\\.ico$|icon\\.svg$).*)",
+  ],
 };

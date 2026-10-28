@@ -27,12 +27,21 @@ const executions = new AiAgentExecutionService();
 
 let admin: Awaited<ReturnType<typeof createAdmin>>;
 
-/** Agents with real code. All others are registry rows only. */
+/**
+ * Agents with real code. All others are registry rows only.
+ * `pricing-data` has one real job so far (the scheduled catalogue quality scan,
+ * D-0046); it attaches itself when the worker first runs it. `student-care`
+ * is the same: one scheduled scan that opens care tasks (D-0048).
+ */
 const BUILT_AGENTS = [
   "sales-advisor",
   "omnichannel-support",
   "complaints",
   "admissions",
+  "pricing-data",
+  "student-care",
+  "visa",
+  "marketing",
 ];
 
 beforeAll(async () => {
@@ -84,10 +93,15 @@ describe("the planned registry", () => {
   });
 
   it("refuses a task for a planned agent: there is no runtime to take it", async () => {
+    // Every registry agent now has code, so use a fixture that is still planned.
+    const planned = await createTestAgent({
+      implementationStatus: "planned",
+      connectedAt: null,
+    });
     const result = await expectAppError(
       () =>
         executions.createTask(runtime, {
-          agentKey: "visa",
+          agentKey: planned.key,
           description: "Should never be accepted",
         }),
       "conflict",
@@ -213,7 +227,11 @@ describe("implementation status is separate from runtime status", () => {
   });
 
   it("an administrator can mark planned, in development and implemented, never connected", async () => {
-    const [planned] = PLANNED_AI_AGENTS;
+    // A fixture: every registry agent has code now and can be connected.
+    const planned = await createTestAgent({
+      implementationStatus: "planned",
+      connectedAt: null,
+    });
     const before = (await registry.get(admin.actor, planned.key))
       .implementationStatus;
     for (const status of [

@@ -10,7 +10,7 @@ import { SESSION_COOKIE } from "./session-token";
  *   from `POST /api/v1/auth/token`.
  *
  * The cookie comes first, and the caller moves on to the bearer token when
- * the cookie does not resolve to a session (`AuthService.actorFromTokens`).
+ * the cookie does not resolve to a session (`AuthService.actorFromCarriers`).
  * Taking only the first one let a stale cookie, kept by a native HTTP
  * client's cookie jar, hide a valid bearer token (found in review).
  *

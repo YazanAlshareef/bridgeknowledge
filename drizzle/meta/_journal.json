@@ -120,6 +120,55 @@
       "when": 1791725840563,
       "tag": "0016_terms_acceptance_and_data_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1791792171018,
+      "tag": "0017_agent_runtime",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1791809985366,
+      "tag": "0018_price_change_proposals",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1791851460487,
+      "tag": "0019_student_care_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1791868601834,
+      "tag": "0020_marketing_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1791901161447,
+      "tag": "0021_marketing_frozen_copy",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1792212722714,
+      "tag": "0022_admin_sign_in",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1792312442596,
+      "tag": "0023_agent_org_control_plane",
+      "breakpoints": true
     }
   ]
 }

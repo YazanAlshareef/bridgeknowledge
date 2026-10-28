@@ -237,7 +237,12 @@ test.describe("roles", () => {
     await page.goto("/register");
     const group = page.getByRole("group", { name: "Who is signing up?" });
     const radios = group.getByRole("radio");
-    await expect(radios).toHaveCount(4);
+    // Three cards: agency sign-up is closed (D-0052), so no fourth one.
+    await expect(radios).toHaveCount(3);
+    await expect(radios.locator("xpath=self::*[@value='agent']")).toHaveCount(
+      0,
+    );
+    await expect(group.getByText(/counsellor or agency/i)).toHaveCount(0);
     await expect(group.getByLabel("I am the student")).toBeChecked();
 
     // Pressing the card's words, not the small dot, chooses it.
@@ -250,6 +255,37 @@ test.describe("roles", () => {
     await page.keyboard.press("ArrowDown");
     await expect(group.getByLabel("I represent a school")).toBeChecked();
   });
+
+  for (const locale of ["en", "ar"] as const) {
+    for (const width of [320, 390, 700, 1440]) {
+      test(`the three role cards stand in one column, none left over (${locale}, ${width}px)`, async ({
+        browser,
+        baseURL,
+      }) => {
+        const page = await open(browser, baseURL, "/register", {
+          width,
+          height: 900,
+          locale,
+        });
+        const boxes = await page
+          .locator("fieldset label")
+          .evaluateAll((labels) =>
+            labels
+              .filter((label) => label.querySelector('input[type="radio"]'))
+              .map((label) => {
+                const box = label.getBoundingClientRect();
+                return { x: Math.round(box.x), width: Math.round(box.width) };
+              }),
+          );
+        expect(boxes).toHaveLength(3);
+        // One column: same left edge and same width, so the third is not orphaned.
+        expect(new Set(boxes.map((b) => b.x)).size).toBe(1);
+        expect(new Set(boxes.map((b) => b.width)).size).toBe(1);
+        expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+        await page.context().close();
+      });
+    }
+  }
 
   test("a school registrant must choose a school, and is told where", async ({
     page,

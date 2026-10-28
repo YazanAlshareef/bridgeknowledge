@@ -39,8 +39,11 @@ Then try the whole loop: register as a student, open a school, start an
 application, send the school a message; sign out, register again choosing
 "I represent a school" and claiming that same school. The claim waits for
 an administrator: register a third account, run
-`pnpm admin:promote <that email>`, sign in as it, approve the claim at
-`/admin/claims`, then sign back in as the school and open the application
+`pnpm admin:promote <that email>`, sign in as it at `/admin/login` (an
+administrator signs in there, with a second step: on first sign-in it sets up
+an authenticator app using the one-time code `pnpm admin:promote` printed, so set
+`ADMIN_2FA_KEY` first, see `.env.example`), approve
+the claim at `/admin/claims`, then sign back in as the school and open the application
 from `/school`. Switch to Arabic with the عربي button in the
 header.
 
@@ -53,22 +56,23 @@ curl http://localhost:3000/api/v1/health
 
 ## Commands
 
-| Command                      | Purpose                                                                     |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                   | Development server                                                          |
-| `pnpm build` / `pnpm start`  | Production build and serve                                                  |
-| **`pnpm verify`**            | **format + lint + typecheck + unit tests + build.** Run before every commit |
-| **`pnpm verify:all`**        | **`verify` plus integration tests.** Run before every push                  |
-| `pnpm test`                  | Unit tests (no database needed)                                             |
-| `pnpm test:integration`      | Integration tests (needs Postgres)                                          |
-| `pnpm test:e2e`              | Browser tests against the production build (13 to 16 minutes; needs a DB)   |
-| `pnpm admin:promote <email>` | Make an account an administrator (never possible through the site)          |
-| `pnpm lint` / `pnpm format`  | Lint / format                                                               |
-| `pnpm typecheck`             | `tsc --noEmit`                                                              |
-| `pnpm db:generate`           | Schema change → SQL migration (commit the result)                           |
-| `pnpm db:migrate`            | Apply migrations                                                            |
-| `pnpm db:seed`               | Load catalogue data (idempotent)                                            |
-| `pnpm db:studio`             | Browse the database                                                         |
+| Command                        | Purpose                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                     | Development server                                                                                                 |
+| `pnpm build` / `pnpm start`    | Production build and serve (add `SITE_ACCESS_GATE=off` locally: a production process is closed by default, D-0053) |
+| **`pnpm verify`**              | **format + lint + typecheck + unit tests + build.** Run before every commit                                        |
+| **`pnpm verify:all`**          | **`verify` plus integration tests.** Run before every push                                                         |
+| `pnpm test`                    | Unit tests (no database needed)                                                                                    |
+| `pnpm test:integration`        | Integration tests (needs Postgres)                                                                                 |
+| `pnpm test:e2e`                | Browser tests against the production build (13 to 16 minutes; needs a DB)                                          |
+| `pnpm admin:promote <email>`   | Make an account an administrator (the first one can also use `/admin/bootstrap`)                                   |
+| `pnpm admin:reset-2fa <email>` | Forget an administrator's authenticator and recovery codes (needs DB access)                                       |
+| `pnpm lint` / `pnpm format`    | Lint / format                                                                                                      |
+| `pnpm typecheck`               | `tsc --noEmit`                                                                                                     |
+| `pnpm db:generate`             | Schema change → SQL migration (commit the result)                                                                  |
+| `pnpm db:migrate`              | Apply migrations                                                                                                   |
+| `pnpm db:seed`                 | Load catalogue data (idempotent)                                                                                   |
+| `pnpm db:studio`               | Browse the database                                                                                                |
 
 `pnpm verify` needs no database, so it never exercises `src/server/services/`,
 where every price, filter and access rule lives. `pnpm verify:all` does, and it

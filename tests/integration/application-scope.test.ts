@@ -8,6 +8,7 @@ import type { Actor } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import {
   agentLinks,
+  agentProfiles,
   applications,
   courses,
   guardianships,
@@ -53,6 +54,8 @@ const PASSWORD = "a long enough password";
 
 const created: string[] = [];
 const tokens = new Map<string, string>();
+/** Agency actors, built directly: a paused agency has no session to resolve. */
+const agentActors = new Map<string, Actor>();
 const emails = new Map<string, string>();
 const userIds = new Map<string, string>();
 
@@ -62,6 +65,28 @@ async function account(
   schoolId?: string,
 ): Promise<string> {
   const email = `scope-${name}-${randomUUID()}@example.test`;
+  if (role === "agent") {
+    // Agency sign-up is closed (D-0052), so an agency account is made as a
+    // row; this suite pins the dormant agent branch of the access rule.
+    const userId = randomUUID();
+    await db()
+      .insert(users)
+      .values({ id: userId, email, role: "agent", status: "active" });
+    await db()
+      .insert(agentProfiles)
+      .values({ userId, fullName: `${name} Scope` });
+    created.push(userId);
+    agentActors.set(name, {
+      kind: "user",
+      userId,
+      role: "agent",
+      schoolIds: [],
+      guardedStudentIds: [],
+    });
+    emails.set(name, email);
+    userIds.set(name, userId);
+    return userId;
+  }
   const session = await auth.register({
     email,
     password: PASSWORD,
@@ -78,8 +103,8 @@ async function account(
 }
 
 /** A fresh actor, rebuilt from the database as a request would. */
-const as = (name: string): Promise<Actor> =>
-  auth.actorFromToken(tokens.get(name));
+const as = async (name: string): Promise<Actor> =>
+  agentActors.get(name) ?? auth.actorFromToken(tokens.get(name), "cookie");
 
 const id = (name: string) => userIds.get(name)!;
 

@@ -123,6 +123,14 @@ export const AI_AGENT_EVENT_TYPES = [
   "agent.resumed",
   "agent.disabled",
   "agent.enabled",
+  // D-0051: the organisation layer reports into the same log.
+  "org.task_created",
+  "org.task_assigned",
+  "org.task_status",
+  "org.decision_recorded",
+  "org.contact_drafted",
+  "org.contact_status",
+  "org.code_change_recorded",
 ] as const;
 export type AiAgentEventType = (typeof AI_AGENT_EVENT_TYPES)[number];
 
@@ -173,6 +181,12 @@ export const SENSITIVE_ACTIONS = [
   "data.upload_sensitive",
   "data.export_sensitive",
   "data.delete_sensitive",
+  // D-0051: publishing, spending, merging and deploying also wait for a person.
+  "content.publish",
+  "contact.send",
+  "spend.money",
+  "git.merge",
+  "deploy.production",
 ] as const;
 export type SensitiveAction = (typeof SENSITIVE_ACTIONS)[number];
 
@@ -242,6 +256,20 @@ export function agentAcceptsTasks(
   }
   if (input.controlState !== "active") return { ok: false, reason: "paused" };
   return { ok: true };
+}
+
+/**
+ * Whether an agent has been stopped: disabled, or anything but `active`
+ * (paused, or a pause requested), WHATEVER its implementation status. A planned
+ * agent that is paused is paused; `agentAcceptsTasks` would call it "not
+ * implemented" first and so hide the switch.
+ */
+export function agentStoppedReason(
+  input: Pick<RuntimeInput, "implementationStatus" | "controlState">,
+): "disabled" | "paused" | null {
+  if (input.implementationStatus === "disabled") return "disabled";
+  if (input.controlState !== "active") return "paused";
+  return null;
 }
 
 export interface PlannedAiAgent {

@@ -1,4 +1,5 @@
 import { currentActor } from "@/lib/current-actor";
+import { requireAgentAdmin } from "@/server/auth/ai-agent-access";
 import { queryObject } from "@/server/http/query";
 import {
   jsonCreated,
@@ -14,6 +15,8 @@ const knowledge = new KnowledgeService();
 
 /** Articles, newest change first. Filters: `status`, `q`. Administrators only. */
 export const GET = withErrorHandling(async (request: Request) => {
+  requireAgentAdmin(await currentActor());
+
   return jsonOk(
     await knowledge.list(
       await currentActor(),
@@ -25,6 +28,8 @@ export const GET = withErrorHandling(async (request: Request) => {
 
 /** A new draft. It is not shown to anyone until an administrator verifies it. */
 export const POST = withErrorHandling(async (request: Request) => {
+  requireAgentAdmin(await currentActor());
+
   return jsonCreated(
     await knowledge.create(await currentActor(), await readJsonBody(request)),
   );

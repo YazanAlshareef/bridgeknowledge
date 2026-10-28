@@ -1,7 +1,17 @@
+import { randomBytes } from "node:crypto";
+
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = `http://127.0.0.1:${PORT}`;
+
+/*
+ * The administrator sign-in fails closed without a key (D-0052), so the server
+ * the suite starts gets one made for this run. It is not a real secret and is
+ * never written anywhere; the specs sign in through the real two-step flow.
+ */
+const ADMIN_2FA_KEY =
+  process.env.ADMIN_2FA_KEY ?? randomBytes(32).toString("base64");
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -45,6 +55,10 @@ export default defineConfig({
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
+    // `next start` is NODE_ENV=production, which the access gate treats as production
+    // (D-0053); the suite opts out on purpose, as the launch decision does.
+    // The suite drives the agents, which are off unless this is set (D-0059).
+    env: { ADMIN_2FA_KEY, SITE_ACCESS_GATE: "off", AI_AGENTS_ENABLED: "true" },
     timeout: 180_000,
   },
 });

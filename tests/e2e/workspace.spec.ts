@@ -1,5 +1,3 @@
-import { execFileSync } from "node:child_process";
-
 import {
   expect,
   test,
@@ -8,6 +6,8 @@ import {
   type Page,
 } from "@playwright/test";
 
+import { caller } from "./a11y-helpers";
+import { promoteAndSignInAsAdmin } from "./admin-helpers";
 import {
   chooseFirstCourse,
   openSchool,
@@ -141,12 +141,10 @@ test.beforeAll(async ({ browser }) => {
   await staff.getByRole("checkbox").check();
   await staff.getByRole("button", { name: "Create account" }).click();
   await staff.waitForURL(/\/dashboard/);
-  execFileSync("pnpm", ["admin:promote", adminEmail], { stdio: "pipe" });
-  await staff.goto("/login");
-  await staff.getByLabel("Email").fill(adminEmail);
-  await staff.getByLabel("Password").fill(PASSWORD);
-  await staff.getByRole("button", { name: "Sign in" }).click();
-  await staff.waitForURL(/\/admin\/claims$/);
+  // An administrator signs in through the two-step flow (D-0052), here by its
+  // API from inside the page.
+  await promoteAndSignInAsAdmin(caller(staff), adminEmail, PASSWORD);
+  await staff.goto("/admin/claims");
   await staff
     .getByRole("listitem")
     .filter({ hasText: schoolEmail })

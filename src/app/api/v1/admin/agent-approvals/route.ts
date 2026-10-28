@@ -1,4 +1,5 @@
 import { currentActor } from "@/lib/current-actor";
+import { requireAgentAdmin } from "@/server/auth/ai-agent-access";
 import { AI_APPROVAL_STATUSES } from "@/server/domain/ai-agents";
 import { validationFailed } from "@/server/errors";
 import { queryObject } from "@/server/http/query";
@@ -11,6 +12,8 @@ const approvals = new AiAgentApprovalService();
 
 /** The approval queue, pending first. Optional `status`. */
 export const GET = withErrorHandling(async (request: Request) => {
+  requireAgentAdmin(await currentActor());
+
   const params = queryObject(new URL(request.url));
   const { status, ...rest } = params;
   if (Object.keys(rest).length > 0) {

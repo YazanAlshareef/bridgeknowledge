@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-07 by Claude Code (W10, the end of the redesign).
+**Updated:** 2026-10-17 by Claude Code (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -14,6 +14,89 @@ severity and a page on every item, and the one place that collects every
 Arabic string still waiting for a native reader.
 
 ---
+
+## Agents off by default and the model cap (D-0059)
+
+Built on `claude/fix-agents-off-and-cap`. Left:
+
+- [ ] **Owner:** decide when to set `AI_AGENTS_ENABLED=true` in Production.
+      Until then the advisor, support and the other in-process agents refuse
+      requests and the scheduled agent jobs fail without retrying.
+- [ ] **Owner:** confirm the 50,000 tokens a day default, or set
+      `GEMINI_DAILY_TOKEN_LIMIT`, before enabling a Gemini key.
+- [ ] Mark estimated token rows (needs a migration; not worth it yet).
+- [ ] A per-agent token limit, and a scheduled-job filter so an off agent's
+      schedules do not create failed jobs every slot.
+
+## Agent organisation control plane (D-0051)
+
+Wave A (backend) is built on `claude/agent-org-control-plane`. Left, in order:
+
+- [ ] **Wave B: the control room screens** (roster and chart, activity feed,
+      task board, per-agent page, approvals, contact log, commits, blockers,
+      usage, global pause). EN and AR, phone and desktop, polled.
+- [ ] **Wave C: register the CEO and six department leads** with allowed and
+      prohibited actions, map the eight existing agents under them, Engineering
+      agents never merge or deploy. Not enabled until the owner enables them.
+- [ ] **Wave D: demo data**, labelled and removable.
+- [ ] **A GitHub read token** so a code change can be marked verified; until
+      then every one is "reported by the agent".
+- [ ] **Owner decisions:** Admissions under Sales or Operations; Pricing under
+      Finance, Sales or R&D; what R&D owns first.
+- [ ] **Arabic native read** of the seven `org.*` event labels in
+      `agents-copy.ts` (e.g. "مسودة رسالة (لم تُرسل)").
+- [ ] **Test migrations 0009 to 0022 on a Neon branch** before any merge to main.
+
+## Org layer — known limits (review of 626d9b8)
+
+Second review of a3abcfc (nothing calls these methods yet, so none is reachable):
+
+- A task that ends `failed` or `done` does not withdraw contacts of its still-open
+  descendants: an approved contact under a failed parent stays `approved` with a live
+  approval, it can never be sent, and `requestContactApproval` and `draftContact` do
+  not check ancestors, so a person can be asked to approve a message that cannot go.
+- `recordSendFailure` locks contact then approval, while approval decide/cancel locks
+  approval then contact: a rare deadlock is possible. Postgres aborts one transaction
+  (40P01, fails closed), but the caller sees a 500 instead of a mapped `conflict`.
+- `requestContactApproval` creates the approval before updating the contact; if the
+  contact was withdrawn in between, a pending approval is left in the admin queue.
+- The worker/`recordSend` ordering is an open design point (see D-0051).
+
+Found by the independent authorisation review and left as they are. The five
+holes it confirmed are fixed (D-0051, "Review fixes").
+
+- [ ] **ENGINEERING_PROHIBITED is dead code; nothing is seeded.** No executive or
+      department leads exist, and the eight existing agents are unplaced, so the
+      chart is empty until Wave C.
+- [ ] **Org-shape invariants are checked only on the row being updated.**
+      Executive and lead uniqueness (one CEO, one lead per department) is not
+      enforced, and changing a parent's tier or department does not re-check its
+      children.
+- [ ] **A lost race can leave an orphan pending approval** (an approval opened for
+      a contact that then moved on), and the approvals screen can show a stale
+      "approved" for a contact that was withdrawn.
+- [ ] **A concurrent grandchild insert during a cancel cascade** can be missed by
+      the recursive cancel, leaving an open task (and its unsent contacts) under
+      a cancelled ancestor. Not cosmetic on its own, but it cannot send:
+      `recordSend` refuses when any ancestor task has ended. Its contact stays
+      `approved` until someone withdraws it.
+- [ ] **Not redacted: a code change's `url` and `branch`, and a send's `provider`
+      and `providerMessageId`.** The redactor would mask a real 40-character
+      commit sha in a URL and parts of provider message ids, which could collide
+      on the unique index. They are supplied by the trusted runtime, not by a
+      model. Revisit with an allow-list (https GitHub URL pattern) instead.
+- [ ] **A draft can still be written on a finished task** (`draftContact` does not
+      check the task state). It can never be sent: `recordSend` refuses it.
+- [ ] **`consume` reads the agent without a lock.** `recordSend` share-locks the
+      agent row, so a pause that is mid-commit is waited for; `consume` called on
+      its own has the old window.
+- [ ] **Lock order differs between the send and the approval paths** (a send
+      locks agent, tasks, contact, approval; deciding or cancelling an approval
+      locks approval first). It fails closed: Postgres aborts one of the two
+      transactions with a deadlock error, and nothing is sent or half-written.
+      Left as it is.
+- [ ] **The worker must `consume` the approval before it calls the provider.**
+      `recordSend` records after delivery (D-0051, "Review fixes").
 
 ## Needs the human developer
 
@@ -32,6 +115,20 @@ Only a person can do these, and several block launch.
       connect it to the project for Production, then redeploy. The build
       migrates and seeds it (D-0025). Delete any `DATABASE_URL` that still
       holds the `db.example.com` example.
+- [ ] **Set `ADMIN_2FA_KEY` on Vercel (Preview, not Production; D-0052), then create the first
+      administrator.** Make the key with
+      `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
+      and store it only in Vercel's environment settings. Without it nobody can
+      sign in as an administrator. Then register a normal account on the site, set
+      `ADMIN_BOOTSTRAP_TOKEN` (32+ random characters), redeploy, open
+      `/admin/bootstrap`, finish the authenticator setup, save the recovery codes,
+      and remove the token (exact formats, a Windows PowerShell generator and the
+      Vercel steps: `docs/PRODUCTION_READINESS.md` C1; the token is single-use).
+      Create a second administrator the same careful way
+      (`pnpm admin:promote`, then its first `/admin/login`): it is what makes
+      `pnpm admin:reset-2fa` (which needs your approval on production) rarely
+      necessary. Keep the key: changing it makes every stored authenticator
+      unreadable.
 - [ ] **Replace the demo catalogue before launch.** Production is seeded
       with the invented development schools so the site can be viewed
       (D-0025). They must be gone before real visitors arrive.
@@ -154,7 +251,8 @@ Only a person can do these, and several block launch.
 
 0. **Work the school-claims queue, and consider email-domain checks.**
    Claims wait for an administrator at `/admin/claims` (D-0022). Make the
-   first administrator with `pnpm admin:promote <email>`. Once an email
+   first administrator at `/admin/bootstrap`, or with `pnpm admin:promote <email>`
+   (D-0052). Once an email
    provider exists, confirming a claim by mail to the school's own domain
    would take most of the manual work out.
 1. **Notifications (email).** Messages and status changes are only seen
@@ -181,6 +279,72 @@ Only a person can do these, and several block launch.
 9. **Admin moderation** of listings and accounts. School claims are done
    (D-0022).
 10. **School self-service**: editing their own courses and prices.
+
+---
+
+## Administrator sign-in and the agency pause (D-0052)
+
+- [ ] **PROPOSED, NOT DONE, needs the owner's approval: delete the dormant
+      human-agent ("agency") code.** Agency sign-up and sign-in are paused behind
+      `AGENCY_SIGN_IN_ENABLED` (`src/server/domain/agency-access.ts`), nothing was
+      deleted. If the owner decides agencies are not coming back: remove
+      `agent_links`, `agent_profiles` and the `agent` role value (a migration, after
+      deciding what happens to existing rows), `agent-links.service.ts`,
+      `src/app/api/v1/agent-links`, `src/components/agents/`, the agent branches of
+      `canAccessApplication` and `visibleApplicationsScope` (change both or neither),
+      the dashboard and school-page agent copy, `AGENCY_SIGN_IN_ENABLED`, and the
+      agent tests. Do not touch the AI agents (`ai_agent*`), which are unrelated.
+- [ ] Agency wording that is left (the rest was reworded or hidden behind
+      `AGENCY_SIGN_IN_ENABLED` on 2026-10-17): the dashboard's agency labels and
+      `src/components/agents/`, the dormant agent apply-card text, and the
+      how-it-works FAQ answer about linking. If the switch is turned back on, the
+      privacy notice, terms, how-it-works intro and apply-card need the agency
+      wording put back (`tests/unit/agency-paused-copy.test.tsx` stops applying then).
+- [ ] **Owner / deploy:** the client address for rate limits comes from `x-real-ip`
+      and `x-forwarded-for`; this is only trustworthy behind a proxy that overwrites
+      them (Vercel does). Do not serve the site from anywhere else without that.
+      Set `SECURITY_LOG_KEY` so audit fingerprints correlate across instances.
+- [ ] A print-only view of the recovery codes (today the header and footer are
+      hidden when printing, and the explanatory text, but it is still the whole page).
+- [ ] WebAuthn / passkeys for administrators (a better second factor than TOTP; needs
+      a library and device testing).
+- [ ] A QR code on the authenticator setup page (today: the base32 key and an
+      `otpauth://` link). Needs a QR library or a small encoder.
+- [ ] A way to list and review `admin_audit_events` (there is no page; read it in SQL).
+- [ ] Email on administrator sign-in events and a real password reset, once an email
+      provider exists.
+- [ ] The bootstrap page was checked in a browser by hand only; the end-to-end
+      database always has administrators. A spec guarded by `E2E_BOOTSTRAP_TOKEN`
+      (`tests/e2e/admin-bootstrap.spec.ts`) runs it against a server started with
+      the token and an empty set of administrators. It covers the interrupted-setup
+      recovery (reload mid-enrolment, open `/admin/bootstrap` again, same key).
+- [ ] Known limits from the third review (D-0052), left as they are:
+      `tokenDigest` is an unkeyed 48-bit SHA-256 prefix (fine for a 32+ character
+      random token; a weak token would be guessable from the audit table, which is why
+      patterned tokens are refused); challenges, throttle rows and audit rows grow
+      without a bound under address rotation (only some are swept); a bearer token is
+      still accepted for an administrator session where one exists; `agency_paused`
+      tells the holder of a right password that the account is an agency one;
+      clients behind one shared address (NAT) share the per-address allowances, so
+      one wrong guesser can briefly slow a colleague (the pair and account limits
+      keep it to that address).
+- [ ] Known limits of the bootstrap allowance, from the security review of the
+      failures-only change (accepted, not changed):
+      (1) `releaseAttempt` decrements the CURRENT window row, so a success that
+      straddles an hour boundary can hand back one guess (the caller needs the
+      32+ character token, so practically nil);
+      (2) a throttle reply reveals that the token was right only while the shared
+      right-token-failure allowance (20 an hour) is full, as before this change
+      apart from the reason name;
+      (3) the allowance is given back after the promotion committed, so a database
+      error at that moment answers 500 although the account is now an
+      administrator (recovery is the documented re-entry of the same details);
+      (4) a missing or unparseable client address maps to one shared `unknown`
+      bucket, and behind another proxy in front of Vercel everyone shares the
+      edge address.
+- [ ] Reviewed and deliberately not done (D-0052 "Known limits"): a second page-level
+      admin guard (M6), the minor UI items U7 and U9, a 30-minute first-setup
+      challenge (needs a migration; the 24-hour resume window covers it).
 
 ---
 
@@ -823,12 +987,175 @@ lived only in the wave reports, so they are copied here.
   compare, how it works, auth and consent, **W7b** dashboard and application,
   **W8** "شوف المعهد" and the three toasts, **W9** the dev page's landmark
   names: the lists are under their headings above.
+- **Administrator sign-in (D-0052, 2026-10-17)**, every Arabic string in
+  `src/components/admin/auth/admin-auth-copy.ts` (`ar`): the sign-in page and its
+  lead ("دخول المشرفين"), the code step, the authenticator setup steps and key
+  note ("نزّل تطبيق مصادقة ... واختر النوع المرتبط بالوقت"), the recovery-code
+  page and warning ("رموز الاسترداد", "اطبعها أو احفظها في مدير كلمات مرور"), the
+  bootstrap page ("إنشاء أول مشرف", "رمز الإعداد"), and every error. Also in
+  `PUBLIC_SIGN_IN_REFUSALS` (the two messages the public form shows: "المشرفون
+  يسجّلون دخولهم من صفحة مستقلة." and "حسابات الوكالات متوقفة حالياً. تواصل مع
+  الدعم لمعرفة المزيد."), and the changed `auth-copy.ts` line "ولي الأمر ما يتربط
+  بحساب الطالب إلا إذا وافق الطالب." (the agency was removed from it). Terms to
+  check: "مصادقة" for authenticator/two-step, "رمز الاسترداد", "مشرف".
+- **Administrator sign-in, review batch (2026-10-17).** New in `admin-auth-copy.ts`
+  (`ar`): the enrolment-code screen ("اكتب رمز التسجيل", "رمز التسجيل"), the wait
+  messages ("رموز خاطئة كثيرة. انتظر قرابة 10 دقائق", "محاولات دخول كثيرة. انتظر
+  قرابة 15 دقيقة"), "هذا الرمز انستخدم للتو. انتظر لين يظهر التطبيق رمز جديد.",
+  the post-setup notice, "ما قدرنا ننسخ. حدّد الرموز وانسخها بيدك.", the neutral
+  "دخول المشرفين غير متاح حالياً. تواصل مع صاحب الموقع." and the bootstrap token
+  hint. Also reworded for the agency pause: `how-it-works-copy.ts`,
+  `school-copy.ts` (`otherRole`) and the privacy notice and terms in
+  `legal-copy.ts` (**the privacy-notice and terms wording needs the owner's legal
+  confirmation, and perhaps a `LEGAL_VERSION` bump**). Changed now:
+  "حسابات الوكالات موقوفة مؤقتاً" (was "متوقفة") and "تطبيق لإدارة كلمات المرور"
+  (was "مدير كلمات مرور"). **Reviewer's notes, still to decide with a native
+  reader:** Gulf-dialect and Modern Standard mixing in the register copy;
+  "ما نقدر نقرأ مصادقة هذا الحساب" (a literal rendering, now removed from visitor
+  copy but check any like it); "تابع", "نزّل تطبيق" and "نجهّز مفتاحك…" (register);
+  terminology drift between "دخول المشرفين", "سجّل الدخول" and "تسجيل الدخول"; and
+  the setup-key wording ("أدخل المفتاح يدوياً", "النوع المرتبط بالوقت") must match
+  what Arabic-locale authenticator apps actually show.
+- **Administrator sign-in, third UI review (2026-10-19): new or changed Arabic,
+  PROPOSED, NOT APPROVED, for the native read** (plain Modern Standard, not dialect;
+  the other admin strings were left in their existing register on purpose, for the
+  separate Arabic-voice pass). New in `admin-auth-copy.ts` (`ar`):
+  `enrolmentCodeBootstrap` "تنشئ أول مشرف؟ لا تحتاج إلى رمز. ارجع إلى صفحة الإعداد واكتب
+  البيانات نفسها من جديد.", its link "افتح صفحة الإعداد", `bootstrapStepTitle` "أكمل إعداد
+  أول مشرف", `errors.too_many_bootstrap` "محاولات كثيرة لإنشاء أول مشرف. انتظر حتى ساعة
+  وحاول مرة أخرى.", and `recoveryList` "رموز الاسترداد، وعددها {count}". Changed:
+  `enrolmentCodeLead` (now says the code lasts 24 hours and works until setup is
+  finished: "... تستمر صلاحيته 24 ساعة ويبقى صالحاً حتى تنتهي من الإعداد ..."),
+  `errors.enrolment_code_invalid` (adds the pointer to the setup page), and
+  `enrolLead` (the invented "ياخذ دقيقتين تقريباً" was removed).
+- **Accepted, not changed (third UI review):** the left-to-right inputs (email, codes,
+  key) are left-aligned on Arabic pages, on purpose, so an address and a code read in
+  one direction (finding 9). The `rtl:text-end` on the public sign-in email field is
+  correct text alignment (finding 11). The public `claimNote` wording is recorded
+  separately by the coordinator.
+- **Administrator sign-in, second UI review: terms a reviewer judged unnatural or
+  risky for a Gulf audience (notes only; no native read has been done and nothing
+  below was changed on a guess).**
+  1. "رمز التسجيل" (enrolment code): "تسجيل" reads as sign-up or sign-in and collides
+     with "تسجيل الدخول". Suggested: "رمز التفعيل".
+  2. Three near-identical terms for three different codes: "رمز الإعداد" (setup
+     token), "رمز التسجيل" (enrolment code), "رمز المصادقة" (authenticator code).
+     They should be distinct and not overlap.
+  3. "صاحب الموقع" (site owner) in two error messages and the bootstrap token hint
+     reads as a person, not an organisation. Suggested: "مسؤول الموقع" or the support
+     team.
+  4. "الخاص ببريدج نولدج" is a calque of "specific to"; more natural: "الرمز اللي
+     لبريدج نولدج".
+  5. "اللي انعطاك" and "هذا الرمز انستخدم للتو" are strongly colloquial and mixed with
+     Modern Standard elsewhere ("موقوفة مؤقتاً"). Suggested: "استُخدم للتو" or
+     "مستخدم قبل شوي".
+  6. "انتظر لين يظهر..." ("لين" = until) is regional (Najdi/Kuwaiti).
+  7. "قرابة 15 دقيقة" / "قرابة 10 دقائق": "قرابة" is formal; "حوالي" is more natural.
+  8. "مفتاحك" for "your key" could be read as a physical key. Suggested: "المفتاح
+     السري".
+  9. "لحظات..." for "Working..." is fine as a button label (no change proposed).
+  10. "ياخذ دقيقتين تقريباً" mixes colloquial spelling with "تقريباً".
+  11. Three phrasings for one action: "دخول المشرفين" (title), "سجّل الدخول"
+      (button), "تسجيل الدخول" (public flows).
+  12. The legal copy is formal Modern Standard while the product copy is Gulf
+      dialect, so a visitor moves between registers.
 - **Seed data, never reviewed:** the Arabic names of the seed's countries and
   cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
   common spelling may be "سليما"). These are development data and will be
   replaced with the real catalogue.
 - School-written text (names, descriptions) and the notes on an application are
   shown in the language they were written in; that is by design.
+
+## Independent reviews of the agent work (2026-10-13)
+
+Read-only reviewers that did not write the code. A review is evidence, not an
+approval: it does not replace the human or fresh-session review that
+`AGENTS.md` section 13 requires before a merge.
+
+### Access control (`authz-reviewer`, read the code, ran nothing)
+
+No path found from a non-administrator to any admin data or action, from model
+output to a price, a send or arbitrary SQL, or to another person's data. Eleven
+findings; each was checked against the code before acting.
+
+| #   | Severity | Finding                                                                                                                                       | What was done                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Medium   | Marketing approval could pass the copy check on one text and approve another edited in between                                                | **Fixed.** The approving UPDATE also requires the title and body that were checked. Integration test holds a row lock to force the interleaving; removing the fix makes it fail                                                                                                                                                                                                                                                                                                                                                                           |
+| 2   | Low      | "Approved copy cannot be edited" was only enforced in the service                                                                             | **Fixed.** Migration 0021 adds a trigger that refuses title or body changes once a draft is not a draft. Test added                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 3   | Low      | Care-task scan could close live tasks when more than 1,000 steps were stalled (absence from a capped list taken as proof)                     | **Fixed.** The auto-close step is skipped when the list was cut short. Test with a cap of 1; removing the guard makes it fail                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 4   | Low      | Public `/api/v1/visa/answer` writes an execution and event rows per request (up to ~86k a day); the global cap can be used to lock out others | **Open, risk accepted for now.** Already limited per client address (30 per 10 min, canonical address key) with a 600 per 10 min global cap as the fallback, so one visitor cannot exhaust it; many addresses together can, for up to 10 minutes, and at most ~86k rows a day are written. The owner delegated this call (2026-10-15, "do everything yourself"); the recommendation taken is to accept it until public launch and then give the public route no per-request execution rows or add retention the app role may run. Re-decide before launch |
+| 5   | Low      | Retrying a failed job whose schedule already queued a fresh one hit the unique index and surfaced a raw database error                        | **Fixed.** Now a 409 conflict. Test added                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 6   | Info     | Price apply compares price values only (A→B→A), and an approval never expires                                                                 | **Open**, recorded. A stamp on the course or an approval expiry would close it                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 7   | Info     | The runtime's system actor gets 401, not 403, on admin-only methods                                                                           | **No change.** It is refused; the system actor is not a person                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 8   | Info     | Blocker numbering would repeat `BLK-1000` (text ordering)                                                                                     | **Fixed.** Orders by key length first. Test added                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 9   | Info     | The public visa response includes an internal `executionId`                                                                                   | **Open**, harmless without admin access; the support endpoint does the same                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 10  | Info     | A job timeout does not stop its handler, so a retry could overlap                                                                             | **Open.** Harmless today (every handler is an idempotent scan); matters for any future handler that is not                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 11  | Info     | The blocker list has no row limit                                                                                                             | **Open**, admin only and a small table                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+Caveat: the reviewer made no HTTP calls and reproduced no race. The fixes above
+have their own tests, run against a real Postgres.
+
+### Arabic, RTL and accessibility (`rtl-a11y-reviewer`, real browser)
+
+Eighteen findings on `/visa`, `/admin/marketing`, `/admin/student-care`,
+`/admin/pricing`, `/admin/runtime` and `/admin/blockers`, English and Arabic,
+phone and desktop. Each was checked against the code before acting. The
+numbers are the reviewer's.
+
+**Fixed in this branch**
+
+- **#1 (high): the marketing copy check let the claims it advertises blocking
+  through.** "Visa approved in 14 days", Arabic visa promises ("نحصل لك على
+  التأشيرة"), Arabic verification claims, pressure and social proof all passed.
+  The rules are widened for English and Arabic, and Arabic text is folded
+  (diacritics, hamza, alif-maqsura) before matching. The reviewer's examples are
+  unit tests. **The check is still keyword matching** and a rewording passes;
+  the page now says so and tells staff to read every draft.
+- **#5, #11: Arabic copy.** The generated announcement now counts courses with
+  correct Arabic grammar (`arabicCount`), spells the brand "بريدج نولدج" as the
+  site does (it had "نوليدج" in three places), and says "المعهد" for a school.
+- **#10: the visa notice said "linked below" when no source was shown.** An
+  answer without a source now carries a notice that does not point at one.
+- **#9: `parseMajorToMinor` read the decimal comma in "1250,50" as 125,050**
+  (a 100x error). A comma is now accepted only as a thousands separator.
+- **#2: the stat strip's dividers** used a reversed divider in RTL that
+  Tailwind v4's logical borders do not need, and no divider colour.
+- **#3: the blockers page** mixed English data into Arabic text with no
+  isolation; the data is now wrapped in `<bdi>` and the list joins with "،".
+- **#4: marketing drafts** are shown with their own `lang` and `dir`, not the
+  page's.
+- **#6, #8: confirmations vanished.** After a care task, price proposal or draft
+  reached a final state its buttons (and the message) were removed. They now
+  keep a persistent status message and focus moves to it; opening the draft
+  editor focuses its title. On the care page's "Open" filter the card still
+  leaves the list on refresh, because it no longer matches the filter.
+- **#7: "You have not sent any requests"** stayed after a request was sent;
+  the page refreshes.
+- **#12, #13, #15 (the cheap parts):** the visa "Ask our team" link has a 44 px
+  target, the visa answer region no longer has `aria-live` on a wrapper that is
+  also focused, and free-text fields use `dir="auto"`.
+
+**Not fixed, on purpose or not yet**
+
+- **#14 (fixed, 2026-10-15)**: the advisor's repeated "View this school" links
+  now carry the school's name in their accessible name ("View this school: Oak
+  School", visible words first). Unit test in both languages and an e2e check
+  that every name is distinct.
+- **#16**: "pause all" has no confirmation. Not changed: pausing is reversible
+  and stops work rather than starting it, but a confirmation is a reasonable
+  ask for an owner to decide.
+- **#17 (fixed, 2026-10-15)**: the agents page now has a Pause updates / Resume
+  updates button (WCAG 2.2.2). While paused it makes no request and says so.
+  The e2e test jumps a fake clock past four poll intervals and checks no request
+  was made; it fails if pausing is made a no-op.
+- **#18**: the admin tab row wraps at some widths.
+- **Arabic register and native read.** The Arabic is not read by a native
+  speaker (BLK-013). Wording consistency between pages is unreviewed.
+
+**Caveats.** The reviewer used screenshots and scripts, not a screen reader, and
+tested Chromium only (no Firefox or Safari). Its probing left rows in the local
+test database `bk_care_test` (probe drafts, one price proposal, support cases,
+two accounts); nothing was run against production.
 
 ## Platform
 
@@ -846,3 +1173,51 @@ analytics · native mobile apps.
 
 Use realistic simulated data where an external system does not exist yet,
 and label it as simulated where a user can see it (the flight stage does).
+
+## Known intermittent failures in the full browser run
+
+On the integration branch's final commit, 3 full `pnpm test:e2e` runs gave 2 runs with exactly one
+failing accessibility sweep each and 1 clean run. The two failures were different tests
+(`a11y.spec.ts` "a course page, and its apply sheet open [en]": a hidden breadcrumb separator measured
+at 1.00:1 contrast in dark mode; and "an application, as the student [en]": axe found no `<title>`),
+both in the first minutes of the run. Neither reproduced alone: 16/16 and 16/16 repeats, and the whole
+`a11y.spec.ts` file passed 3 cold-server runs (192 tests). Earlier full runs on the same branch
+before the access-gate commits were clean (2 of 2). Cause not found; the working guess is a
+page not finished streaming when the sweep reads it, under the load of the first minutes of a full
+run (unproven). If it recurs, wait for the page's main heading/title before the sweep rather than
+retrying.
+
+## Known limits from the fresh review of the integration branch (head 76cb748)
+
+Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed by the prompt writer).
+
+- **5. One administrator can propose, approve and apply a price change.** Accepted for the
+  one-administrator MVP by the owner (24 Oct, REPORTED): D-0062. Trigger: add the second-person
+  rule in the database and service when a second administrator exists.
+- **9. `/api/v1/health` is behind the access gate in Production.** With the gate on, the health
+  route answers like every other path (401 without the code, 503 if the code is missing), so a
+  simple uptime monitor sees a failure. A monitor must send the access code (HTTP Basic, any
+  username) or the gate must exempt one path; exempting a path is a decision for the owner.
+  The only path exempt today is the worker tick (which has its own bearer secret).
+- **11. The rate-limit key trusts `x-real-ip` / `x-forwarded-for`.** Fine on Vercel, which sets
+  them; spoofable behind a different proxy. Condition: if the site is ever served behind another
+  proxy or CDN, the client address must come from that proxy's own trusted header.
+- **13. A contact approval can be orphaned under concurrency** (PLAUSIBLE, noise only): an
+  approved contact can be left under a failed parent task. Matches the medium point from the
+  earlier org-layer review. Fix only if cheap; nothing is sent or exposed by it.
+- **12. The access gate has no lockout.** HTTP Basic with a shared code is not rate limited by
+  the gate. Use a long random code (the checklist makes 24 characters). Rotate it by changing
+  `SITE_ACCESS_CODE` and redeploying.
+- **14. `AGENCY_SIGN_IN_ENABLED` is a code constant, not an environment variable**
+  (`src/server/domain/agency-access.ts`). Turning agency sign-in back on is a code change and a
+  deploy. The #42 description said otherwise and is corrected.
+- **10. A paused agency account with the correct password gets a distinct message** ("Agency
+  accounts are paused"), where a wrong password gets the generic one. **Accepted by the owner
+  (24-25 Oct, answered directly in this session): keep the helpful message (D-0052).** It lets
+  someone confirm a correct email and password pair for a paused agency account; there are no
+  agency accounts today. Trigger to revisit: agency accounts exist, or `AGENCY_SIGN_IN_ENABLED`
+  is turned on. The alternative (answer like a wrong password plus a static line on the form)
+  is described in the review and is a small change.
+- **L5. `claimNext` mixes the database clock and the Node clock.** With no time named it compares
+  `run_at` with the database's `now()`; the rest of the queue (leases, retries) uses the Node
+  clock. Revisit if workers ever run on a different host from the database.

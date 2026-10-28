@@ -50,7 +50,7 @@ export const HOW_IT_WORKS_COPY = {
   en: {
     metaTitle: "How it works",
     metaDescription:
-      "What Bridge Knowledge does and does not do, the stages of an application, and how a parent or agent is linked to a student.",
+      "What Bridge Knowledge does and does not do, the stages of an application, and how a parent is linked to a student.",
 
     eyebrow: "How it works",
     title: "From first search to first day of class",
@@ -78,9 +78,9 @@ export const HOW_IT_WORKS_COPY = {
       "We do not book flights or take payments. The flight search is a demonstration and says so. Fees are paid to the school directly.",
     ],
 
-    peopleTitle: "Parents and agents: the student decides",
+    peopleTitle: "Parents: the student decides",
     peopleLead:
-      "A parent or an agent is linked to a student only when the student accepts. Until then they see nothing about the student.",
+      "A parent is linked to a student only when the student accepts. Until then they see nothing about the student. Counsellor and agency accounts are paused for now.",
     parents: {
       title: "For parents",
       items: [
@@ -131,7 +131,7 @@ export const HOW_IT_WORKS_COPY = {
   ar: {
     metaTitle: "كيف نشتغل",
     metaDescription:
-      "وش تسوي بريدج نولدج ووش ما تسويه، ومراحل الطلب، وكيف يتربط ولي الأمر أو المستشار بحساب الطالب.",
+      "وش تسوي بريدج نولدج ووش ما تسويه، ومراحل الطلب، وكيف يتربط ولي الأمر بحساب الطالب.",
 
     eyebrow: "كيف نشتغل",
     title: "من أول بحث إلى أول يوم دراسة",
@@ -158,9 +158,9 @@ export const HOW_IT_WORKS_COPY = {
       "ما نحجز رحلات ولا نستلم مدفوعات. بحث الرحلات تجريبي وهو يوضح هذا، والرسوم تدفعها للمعهد مباشرة.",
     ],
 
-    peopleTitle: "ولي الأمر والمستشار: القرار للطالب",
+    peopleTitle: "ولي الأمر: القرار للطالب",
     peopleLead:
-      "ما يتربط ولي أمر أو مستشار بحساب طالب إلا إذا وافق الطالب. وقبلها ما يشوفون أي شي عنه.",
+      "ما يتربط ولي أمر بحساب طالب إلا إذا وافق الطالب. وقبلها ما يشوف أي شي عنه. وحسابات المستشارين والوكالات موقوفة مؤقتاً.",
     parents: {
       title: "لأولياء الأمور",
       items: [

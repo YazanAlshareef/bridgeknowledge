@@ -113,6 +113,44 @@ const serverEnvSchema = z.object({
       .optional(),
   ),
 
+  /**
+   * Whether the agents that run inside the web app (the Sales Advisor, Support,
+   * Admissions, Visa, Complaints, Marketing and the background worker's agent
+   * jobs) may start work and mark themselves connected (D-0059). OFF unless
+   * this is exactly `true`: a public request alone never switches an agent on.
+   * Anything else (`TRUE`, `1`, `yes`, blank) is off. It never throws: a
+   * mistyped value must not take the whole site down (review finding M1).
+   */
+  AI_AGENTS_ENABLED: z.preprocess((value) => value === "true", z.boolean()),
+
+  /**
+   * Most Gemini tokens (input + output) all agents may use in a UTC day. Unset
+   * or blank means the built-in default of 50,000 (D-0059), applied whenever a
+   * key and model exist; a valid value here (a whole number from 1,000 to
+   * 1,000,000,000) replaces it. An invalid one (`0`, `abc`, `-5`) is treated as
+   * unset, so the conservative default applies and the site does not crash
+   * (review finding M1). When reached, model calls are refused for the rest of
+   * the day and agents fall back to plain wording.
+   */
+  GEMINI_DAILY_TOKEN_LIMIT: z.preprocess(
+    (value) => parseDailyTokenLimit(value).limit,
+    z.number().optional(),
+  ),
+
+  /**
+   * List prices in US dollars per million tokens, from Google's current pricing
+   * page. Optional: with both set a cost estimate is stored; without them cost
+   * is reported as "not estimated", never guessed.
+   */
+  GEMINI_INPUT_USD_PER_MTOK: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z.coerce.number().min(0).max(1000).optional(),
+  ),
+  GEMINI_OUTPUT_USD_PER_MTOK: z.preprocess(
+    (value) => (typeof value === "string" ? blankToUndefined(value) : value),
+    z.coerce.number().min(0).max(1000).optional(),
+  ),
+
   /** Enables verbose SQL logging. Must stay off in production. */
   DATABASE_LOG_QUERIES: z
     .enum(["true", "false"])
@@ -125,6 +163,31 @@ const serverEnvSchema = z.object({
  * a real one yet. `VERCEL_URL` is a system variable Vercel always provides
  * at build and runtime — no dashboard configuration needed.
  */
+function parseDailyTokenLimit(value: unknown): {
+  limit: number | undefined;
+  invalid: boolean;
+} {
+  const text = typeof value === "string" ? blankToUndefined(value) : value;
+  if (text === undefined || text === null)
+    return { limit: undefined, invalid: false };
+  const parsed = z.coerce
+    .number()
+    .int()
+    .min(1000)
+    .max(1_000_000_000)
+    .safeParse(text);
+  return parsed.success
+    ? { limit: parsed.data, invalid: false }
+    : { limit: undefined, invalid: true };
+}
+
+/** True when GEMINI_DAILY_TOKEN_LIMIT is set to something unusable (it is then ignored). */
+export function dailyTokenLimitIsInvalid(
+  value: string | undefined = process.env.GEMINI_DAILY_TOKEN_LIMIT,
+): boolean {
+  return parseDailyTokenLimit(value).invalid;
+}
+
 function defaultAppUrl(): string {
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   return "http://localhost:3000";
@@ -228,6 +291,53 @@ export function securityLogKey(): string | undefined {
 }
 
 /**
+ * The shared secret that lets a scheduler call the worker tick
+ * (`CRON_SECRET`), or undefined when none is set or it is too short to be a
+ * secret. Separate from `serverEnv()` so the tick route can answer "not
+ * configured" without database credentials. Vercel Cron sends it as a Bearer
+ * token; the GitHub Actions scheduler sends the same value.
+ */
+export function workerSecret(): string | undefined {
+  const value = blankToUndefined(process.env.CRON_SECRET);
+  return value && value.length >= 32 ? value : undefined;
+}
+
+/**
+ * The key that encrypts administrators' authenticator secrets and keys their
+ * recovery-code hashes (`ADMIN_2FA_KEY`): 32 random bytes, base64. Undefined
+ * when it is missing, malformed OR obviously not random, and administrator sign-in then FAILS CLOSED
+ * (D-0052): it never falls back to a password alone. Read on every call, not
+ * cached, so a fixed deploy takes effect and tests can swap it.
+ */
+export function adminTwoFactorKey(): Buffer | undefined {
+  const value = blankToUndefined(process.env.ADMIN_2FA_KEY)?.trim();
+  if (!value || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(value)) return undefined;
+  const key = Buffer.from(value, "base64");
+  if (key.length !== 32) return undefined;
+  // Not random: all one byte, or a short pattern repeated. A real key from a
+  // random source has about 28 distinct byte values in 32; under 16 is not one.
+  if (new Set(key).size < 16) return undefined;
+  return key;
+}
+
+/**
+ * The one-time token that lets the first administrator be created from the
+ * site (`ADMIN_BOOTSTRAP_TOKEN`, at least 32 characters, not obviously patterned,
+ * surrounding whitespace ignored). Undefined when unset
+ * or too short, and the bootstrap page then does not exist. It is worthless
+ * once any administrator exists; remove it afterwards.
+ */
+export function adminBootstrapToken(): string | undefined {
+  // Trimmed: a pasted trailing newline or space must not silently break it.
+  const value = blankToUndefined(process.env.ADMIN_BOOTSTRAP_TOKEN)?.trim();
+  if (!value || value.length < 32) return undefined;
+  // Not random: one character repeated, or a short pattern. A real token of
+  // this length has well over 8 distinct characters.
+  if (new Set(value).size < 8) return undefined;
+  return value;
+}
+
+/**
  * Whether this is `next dev`. Separate from `serverEnv()` because the proxy
  * runs on every request and must not need database credentials to decide it.
  */
@@ -246,6 +356,69 @@ export function indexingAllowed(
   value: string | undefined = process.env.SITE_INDEXING,
 ): boolean {
   return value === "on";
+}
+
+/**
+ * What the production access gate does (D-0053).
+ *
+ * The site is closed to everyone but the owner until launch. A hidden site
+ * (`SITE_INDEXING`) is only hidden from search; this is the lock.
+ *
+ * - `off`: no gate. Local development, tests, previews, and a deliberate
+ *   `SITE_ACCESS_GATE=off` (the exact value) at launch. The end-to-end server
+ *   (`next start`, so NODE_ENV=production) opts out the same way.
+ * - `code`: HTTP Basic auth; the password is `SITE_ACCESS_CODE`, any username.
+ *   A code of at least 16 characters turns the gate on in ANY environment, so a
+ *   preview can be locked too.
+ * - `closed`: the gate is required (production, see `isProductionEnvironment`) but no usable code is set.
+ *   Every request is refused with 503. It never falls open for want of a variable.
+ *
+ * Read on every call, not cached, so the proxy sees the live environment.
+ */
+export type AccessGate =
+  { mode: "off" } | { mode: "closed" } | { mode: "code"; code: string };
+
+const MIN_ACCESS_CODE_LENGTH = 16;
+
+export function siteAccessGate(
+  env: Record<string, string | undefined> = process.env,
+): AccessGate {
+  if (env.SITE_ACCESS_GATE === "off") return { mode: "off" };
+  const code = blankToUndefined(env.SITE_ACCESS_CODE)?.trim();
+  const required = isProductionEnvironment(env) || code !== undefined;
+  if (!required) return { mode: "off" };
+  if (code && code.length >= MIN_ACCESS_CODE_LENGTH) {
+    return { mode: "code", code };
+  }
+  return { mode: "closed" };
+}
+
+/**
+ * Whether the demo catalogue (the invented schools) may be loaded here (D-0054).
+ * Never in production: Vercel production, or any process whose NODE_ENV is
+ * `production` when Vercel does not say it is a preview. Connecting a production
+ * database must not put 20 invented schools in front of families.
+ */
+export function demoCatalogueAllowed(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return !isProductionEnvironment(env);
+}
+
+/**
+ * Whether this process is production (D-0053, D-0054). Vercel's own variable
+ * decides when it is there (`production`, or `preview`/`development`, even
+ * though a preview build also runs with NODE_ENV=production). When it is
+ * missing (the project's system variables are switched off, or this is not
+ * Vercel at all), a process with NODE_ENV=production counts as production, so
+ * an absent variable closes the site instead of opening it.
+ */
+export function isProductionEnvironment(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const vercel = blankToUndefined(env.VERCEL_ENV);
+  if (vercel) return vercel === "production";
+  return env.NODE_ENV === "production";
 }
 
 export const publicEnv: PublicEnv = publicEnvSchema.parse({

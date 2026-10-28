@@ -18,7 +18,7 @@ export const BACKOFF_MS = 45_000;
 export const FULL_REFRESH_EVERY = 5;
 const DISCONNECTED_AFTER = 2;
 
-type State = "live" | "updating" | "disconnected";
+type State = "live" | "updating" | "disconnected" | "paused";
 
 /**
  * Keeps the page current without a stream or a socket.
@@ -33,6 +33,9 @@ type State = "live" | "updating" | "disconnected";
  * slows down after a failure, and after two failures in a row says it is
  * disconnected and that what is on screen is the last good data. It never
  * pretends to be live when it is not.
+ *
+ * A person can pause it (WCAG 2.2.2: content that updates by itself must be
+ * stoppable). While paused it makes no request and redraws nothing, and says so.
  */
 export function LiveRefresh({
   locale,
@@ -50,6 +53,8 @@ export function LiveRefresh({
   const [refreshing, startTransition] = useTransition();
   const [state, setState] = useState<State>("live");
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
 
   // What the page was drawn with. Read inside the poll, so a refresh that
   // changed it is compared against the NEW numbers, not the ones from mount.
@@ -65,7 +70,7 @@ export function LiveRefresh({
 
   const schedule = useRef<(ms: number) => void>(() => {});
   const poll = useCallback(async () => {
-    if (inFlight.current || !alive.current) return;
+    if (inFlight.current || !alive.current || pausedRef.current) return;
     inFlight.current = true;
     polls.current += 1;
     try {
@@ -107,7 +112,7 @@ export function LiveRefresh({
     alive.current = true;
     schedule.current = (ms: number) => {
       if (timer.current) clearTimeout(timer.current);
-      if (!alive.current) return;
+      if (!alive.current || pausedRef.current) return;
       timer.current = setTimeout(() => {
         // A hidden tab waits: it is asked again the moment it is visible.
         if (document.visibilityState === "visible") void poll();
@@ -115,7 +120,7 @@ export function LiveRefresh({
       }, ms);
     };
     const onVisible = () => {
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === "visible" && !pausedRef.current) {
         if (timer.current) clearTimeout(timer.current);
         void poll();
       }
@@ -129,7 +134,28 @@ export function LiveRefresh({
     };
   }, [poll, intervalMs]);
 
-  const shownState: State = refreshing && state === "live" ? "updating" : state;
+  function togglePause() {
+    const next = !pausedRef.current;
+    pausedRef.current = next;
+    setPaused(next);
+    if (next) {
+      if (timer.current) clearTimeout(timer.current);
+    } else {
+      void poll();
+    }
+  }
+
+  const shownState: State = paused
+    ? "paused"
+    : refreshing && state === "live"
+      ? "updating"
+      : state;
+  const stateText =
+    shownState === "disconnected"
+      ? copy.disconnected
+      : shownState === "paused"
+        ? copy.paused
+        : copy.live;
   const time = updatedAt
     ? new Intl.DateTimeFormat(
         locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB",
@@ -152,23 +178,21 @@ export function LiveRefresh({
       {/* The status is announced when it CHANGES, not at every poll. */}
       <VisuallyHidden>
         <span role="status" aria-label={copy.region}>
-          {shownState === "disconnected"
-            ? copy.disconnected
-            : shownState === "updating"
-              ? copy.updating
-              : copy.live}
+          {shownState === "updating" ? copy.updating : stateText}
         </span>
       </VisuallyHidden>
       <span aria-hidden="true" className="inline-flex items-center gap-2">
         <span
           className={cn(
             "size-2 rounded-full",
-            shownState === "disconnected" ? "bg-danger" : "bg-success",
+            shownState === "disconnected"
+              ? "bg-danger"
+              : shownState === "paused"
+                ? "bg-ink-muted"
+                : "bg-success",
           )}
         />
-        <span className="text-ink font-medium">
-          {shownState === "disconnected" ? copy.disconnected : copy.live}
-        </span>
+        <span className="text-ink font-medium">{stateText}</span>
         {shownState === "updating" && (
           <Icon
             name="loader"
@@ -194,6 +218,9 @@ export function LiveRefresh({
           {copy.retryNow}
         </Button>
       )}
+      <Button variant="secondary" size="sm" onClick={togglePause}>
+        {paused ? copy.resume : copy.pause}
+      </Button>
     </div>
   );
 }

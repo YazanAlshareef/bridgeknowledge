@@ -27,6 +27,18 @@ describe("AuthForm (register)", () => {
     expect(html).toContain("Create account");
   });
 
+  it("does not offer agency sign-up, in either language", () => {
+    // Closed behind AGENCY_SIGN_IN_ENABLED (D-0052).
+    expect(PUBLIC_REGISTRATION_ROLES).toEqual(["student", "parent", "school"]);
+    const radios = html.match(/<input type="radio"[^>]*name="role"[^>]*>/g)!;
+    expect(radios).toHaveLength(3);
+    expect(html).not.toContain('value="agent"');
+    expect(html).not.toMatch(/counsellor or agency/i);
+    const arabic = render(<AuthForm mode="register" locale="ar" />);
+    expect(arabic).not.toContain('value="agent"');
+    expect(arabic).not.toContain(escaped(AUTH_COPY.ar.roles.agent));
+  });
+
   it("offers each public role as a labelled radio card, the first chosen", () => {
     const radios = html.match(/<input type="radio"[^>]*name="role"[^>]*>/g)!;
     expect(radios).toHaveLength(PUBLIC_REGISTRATION_ROLES.length);

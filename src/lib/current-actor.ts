@@ -29,8 +29,8 @@ export const currentActor = cache(async (): Promise<Actor> => {
   const store = await cookies();
   // Cookie first, then the bearer token when the cookie is not a live
   // session: a stale cookie must not hide a valid token (found in review).
-  return auth.actorFromTokens([
-    store.get(SESSION_COOKIE)?.value,
-    bearerTokenFromHeader((await headers()).get("authorization")),
-  ]);
+  return auth.actorFromCarriers({
+    cookie: store.get(SESSION_COOKIE)?.value,
+    bearer: bearerTokenFromHeader((await headers()).get("authorization")),
+  });
 });

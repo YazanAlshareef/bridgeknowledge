@@ -48,7 +48,7 @@ export function SiteFooter({
   const account = role ? accountLink(role, copy) : null;
 
   return (
-    <footer className="bg-band text-band-ink">
+    <footer className="bg-band text-band-ink print:hidden">
       <Container className="flex flex-col gap-10 py-12 lg:flex-row lg:justify-between">
         <div className="lg:max-w-sm">
           <p className="text-lg font-semibold tracking-tight rtl:tracking-normal">
@@ -76,6 +76,20 @@ export function SiteFooter({
                   {copy.savedSchools}
                 </Link>
               )}
+            </FooterColumn>
+            <FooterColumn title={copy.footerHelp}>
+              <Link href="/support" className={LINK}>
+                {copy.helpSupport}
+              </Link>
+              <Link href="/visa" className={LINK}>
+                {copy.helpVisa}
+              </Link>
+              <Link href="/advisor" className={LINK}>
+                {copy.helpAdvisor}
+              </Link>
+              <Link href="/complaints" className={LINK}>
+                {copy.helpComplaint}
+              </Link>
             </FooterColumn>
             <FooterColumn title={copy.footerAccount}>
               {account ? (

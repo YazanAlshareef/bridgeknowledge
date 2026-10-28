@@ -40,7 +40,7 @@ const en = {
   },
   none: {
     title: "No AI agent is connected yet",
-    body: "The agents below are the planned registry. Each stays marked planned until a real runtime attaches and starts reporting, so a quiet dashboard is the true picture. Activity appears here only when an agent reports it.",
+    body: "The agents below are the planned registry. Each stays marked planned until a real runtime attaches and starts reporting, so a quiet dashboard is the true picture. Activity appears here only when an agent reports it. The agents built into the website stay off, and are never marked connected, until the deployment sets AI_AGENTS_ENABLED to true.",
   },
   live: {
     live: "Live",
@@ -50,6 +50,9 @@ const en = {
       "Disconnected. These figures are from the last successful update. Retrying.",
     retryNow: "Retry now",
     region: "Live update status",
+    pause: "Pause updates",
+    resume: "Resume updates",
+    paused: "Paused. These figures are from the last update.",
   },
   overview: {
     heading: "Overview",
@@ -407,6 +410,13 @@ const en = {
     "agent.resumed": "Agent resumed",
     "agent.disabled": "Agent disabled",
     "agent.enabled": "Agent enabled",
+    "org.task_created": "Task created",
+    "org.task_assigned": "Task assigned",
+    "org.task_status": "Task status changed",
+    "org.decision_recorded": "Decision recorded",
+    "org.contact_drafted": "Message drafted (not sent)",
+    "org.contact_status": "Message status changed",
+    "org.code_change_recorded": "Code change recorded",
   } satisfies Record<AiAgentEventType, string>,
 };
 
@@ -431,7 +441,7 @@ const ar: AgentsCopy = {
   },
   none: {
     title: "ما فيه وكيل ذكاء اصطناعي متصل للحين",
-    body: "الوكلاء تحت هم السجل المخطط له. كل وكيل يبقى «مخطط له» لين يتصل نظام تشغيل حقيقي ويبدأ يرسل تقاريره، فلوحة هادية هي الصورة الصحيحة. النشاط يظهر هنا بس إذا الوكيل أبلغ عنه.",
+    body: "الوكلاء تحت هم السجل المخطط له. كل وكيل يبقى «مخطط له» لين يتصل نظام تشغيل حقيقي ويبدأ يرسل تقاريره، فلوحة هادية هي الصورة الصحيحة. النشاط يظهر هنا بس إذا الوكيل أبلغ عنه. الوكلاء المدمجون في الموقع يبقون مطفيين، وما ينعلّمون متصلين، لين تضبط بيئة النشر AI_AGENTS_ENABLED على true.",
   },
   live: {
     live: "مباشر",
@@ -440,6 +450,9 @@ const ar: AgentsCopy = {
     disconnected: "الاتصال منقطع. الأرقام من آخر تحديث ناجح. نعيد المحاولة.",
     retryNow: "أعد المحاولة الحين",
     region: "حالة التحديث المباشر",
+    pause: "أوقف التحديث",
+    resume: "استأنف التحديث",
+    paused: "متوقف. الأرقام من آخر تحديث.",
   },
   overview: {
     heading: "نظرة عامة",
@@ -791,6 +804,13 @@ const ar: AgentsCopy = {
     "agent.resumed": "تم الاستئناف",
     "agent.disabled": "تم التعطيل",
     "agent.enabled": "تم التفعيل",
+    "org.task_created": "تم إنشاء مهمة",
+    "org.task_assigned": "تم إسناد المهمة",
+    "org.task_status": "تغيرت حالة المهمة",
+    "org.decision_recorded": "تم تسجيل قرار",
+    "org.contact_drafted": "مسودة رسالة (لم تُرسل)",
+    "org.contact_status": "تغيرت حالة الرسالة",
+    "org.code_change_recorded": "تم تسجيل تغيير في الكود",
   },
 };
 

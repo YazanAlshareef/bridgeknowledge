@@ -5,14 +5,15 @@ import type { Actor } from "@/server/auth/context";
 import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
+  dummyPasswordHash,
   hashPassword,
   needsRehash,
   verifyPassword,
 } from "@/server/auth/password";
+import { insertSession } from "@/server/auth/session-store";
 import {
   SESSION_REFRESH_AFTER_MS,
   SESSION_TTL_MS,
-  createSessionToken,
   hashSessionToken,
 } from "@/server/auth/session-token";
 import { db } from "@/server/db/client";
@@ -27,11 +28,19 @@ import {
   userCredentials,
   users,
 } from "@/server/db/schema";
+import {
+  ADMIN_SESSION_IDLE_MS,
+  ADMIN_SESSION_MAX_MS,
+  ADMIN_SESSION_TOUCH_MS,
+} from "@/server/domain/admin-auth";
+import { AGENCY_SIGN_IN_ENABLED } from "@/server/domain/agency-access";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
 import { LEGAL_VERSION } from "@/server/domain/legal";
 import type { PublicationStatus, UserRole } from "@/server/domain/enums";
 import {
+  AppError,
   conflict,
+  forbidden,
   notFound,
   unauthenticated,
   validationFailed,
@@ -44,6 +53,7 @@ import {
   SIGN_IN_LIMIT,
 } from "@/server/security/rate-limit";
 import { logSecurityEvent } from "@/server/security/security-log";
+import { recordAdminAudit } from "@/server/services/admin-audit";
 
 /**
  * Registration and sign-in.
@@ -52,14 +62,14 @@ import { logSecurityEvent } from "@/server/security/security-log";
  * first-party rather than Better Auth.
  */
 
-const emailSchema = z
+export const emailSchema = z
   .string()
   .trim()
   .min(3)
   .max(254)
   .refine((value) => value.includes("@"), { message: "must be an email" });
 
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(MIN_PASSWORD_LENGTH, {
     message: `must be at least ${MIN_PASSWORD_LENGTH} characters`,
@@ -157,6 +167,15 @@ export interface SignInContext {
 /** Test-only: forget every sign-in attempt. */
 export async function resetSignInThrottle(): Promise<void> {
   await clearAttemptsWithPrefix("signin:");
+}
+
+/** The refusal for a paused agency account: plain, and with a reason the form can translate. */
+export function agencyPaused(): AppError {
+  return new AppError(
+    "forbidden",
+    "Agency accounts are paused. Contact support to find out more.",
+    { details: { reason: "agency_paused" } },
+  );
 }
 
 export class AuthService {
@@ -267,12 +286,10 @@ export class AuthService {
      *
      * Returning early would make "no such user" measurably faster than "wrong
      * password", turning the login form into an account-enumeration oracle.
-     * The dummy hash below is a real scrypt verification against a real
-     * stored format, so the two paths cost the same.
+     * The dummy is a real scrypt hash (`dummyPasswordHash`), so the two paths
+     * cost the same.
      */
-    const storedHash =
-      account?.passwordHash ??
-      "scrypt$32768$8$1$AAAAAAAAAAAAAAAAAAAAAA==$" + "A".repeat(88);
+    const storedHash = account?.passwordHash ?? (await dummyPasswordHash());
 
     const passwordOk = await verifyPassword(parsed.password, storedHash);
 
@@ -281,13 +298,23 @@ export class AuthService {
       !account.passwordHash ||
       !passwordOk ||
       account.deletedAt !== null ||
-      account.status === "suspended"
+      account.status === "suspended" ||
+      // An administrator's account is answered EXACTLY like a wrong password,
+      // down to the throttle: the public form must not be a way to test an
+      // administrator's password without the administrator limits (D-0052).
+      // Administrators sign in at /admin/login; the form says so in static
+      // copy rather than in a response that depends on the password.
+      account.role === "admin"
     ) {
       // Nothing about which of the checks failed is logged either.
       logSecurityEvent("sign_in_failed", { clientIp });
       // One message for every failure. Which of them it was is not the
       // caller's business, and saying would enumerate accounts.
       throw unauthenticated("Email or password is incorrect.");
+    }
+
+    if (account.role === "agent" && !AGENCY_SIGN_IN_ENABLED) {
+      throw agencyPaused();
     }
 
     await clearAttempts(signInKey(email, clientIp));
@@ -310,19 +337,19 @@ export class AuthService {
   }
 
   /**
-   * The actor for the first of `tokens` that is a live session, or the
-   * anonymous actor. A request can carry a cookie and a bearer token; a
-   * stale one must not hide a valid one (`sessionTokensFromRequest`).
+   * The actor for a request that may carry the session cookie, an
+   * `Authorization: Bearer` token, or both. The cookie is tried first and a
+   * stale one does not hide a valid bearer token; an administrator's session
+   * resolves from the cookie only.
    */
-  async actorFromTokens(
-    tokens: readonly (string | undefined)[],
-  ): Promise<Actor> {
-    for (const token of tokens) {
-      if (!token) continue;
-      const actor = await this.actorFromToken(token);
-      if (actor.kind === "user") return actor;
-    }
-    return { kind: "anonymous" };
+  async actorFromCarriers(carriers: {
+    cookie?: string;
+    bearer?: string;
+  }): Promise<Actor> {
+    const cookie = await this.actorFromToken(carriers.cookie, "cookie");
+    if (cookie.kind === "user") return cookie;
+    const bearer = await this.actorFromToken(carriers.bearer, "bearer");
+    return bearer.kind === "user" ? bearer : { kind: "anonymous" };
   }
 
   /**
@@ -332,7 +359,12 @@ export class AuthService {
    * an expired or forged cookie means "not signed in", not "error". Callers
    * that require a user use `requireUser`.
    */
-  async actorFromToken(token: string | undefined): Promise<Actor> {
+  async actorFromToken(
+    token: string | undefined,
+    // Required, so no caller can resolve an administrator's session without
+    // saying which carrier it came in on (review finding L4, D-0061).
+    carrier: "cookie" | "bearer",
+  ): Promise<Actor> {
     if (!token) return { kind: "anonymous" };
 
     const tokenHash = hashSessionToken(token);
@@ -342,7 +374,9 @@ export class AuthService {
       .select({
         sessionId: sessions.id,
         expiresAt: sessions.expiresAt,
+        createdAt: sessions.createdAt,
         lastSeenAt: sessions.lastSeenAt,
+        twoFactorAt: sessions.twoFactorAt,
         userId: users.id,
         role: users.role,
         status: users.status,
@@ -368,7 +402,39 @@ export class AuthService {
       return { kind: "anonymous" };
     }
 
-    if (now.getTime() - row.lastSeenAt.getTime() > SESSION_REFRESH_AFTER_MS) {
+    // Paused agency accounts keep their rows and sessions, but a session does
+    // not resolve while agency sign-in is off (D-0052); it works again if the
+    // switch is turned back on.
+    if (row.role === "agent" && !AGENCY_SIGN_IN_ENABLED) {
+      return { kind: "anonymous" };
+    }
+
+    /*
+     * An administrator's session is held to a tighter rule than anyone's
+     * (D-0052): it must have passed the second step, it ends 8 hours after it
+     * began however busy it is, and it ends after 30 minutes without a request.
+     * Enforced here, on every request, so a long `expires_at` written by some
+     * other path (or a role changed by hand) cannot stretch it.
+     */
+    const isAdmin = row.role === "admin";
+    if (isAdmin) {
+      // An administrator's session exists only as the httpOnly cookie: there
+      // is no bearer-token equivalent (D-0052, review finding 7). The same
+      // token in an Authorization header is not a session.
+      if (carrier === "bearer") return { kind: "anonymous" };
+      if (
+        row.twoFactorAt === null ||
+        now.getTime() - row.createdAt.getTime() > ADMIN_SESSION_MAX_MS ||
+        now.getTime() - row.lastSeenAt.getTime() > ADMIN_SESSION_IDLE_MS
+      ) {
+        return { kind: "anonymous" };
+      }
+    }
+
+    const refreshAfter = isAdmin
+      ? ADMIN_SESSION_TOUCH_MS
+      : SESSION_REFRESH_AFTER_MS;
+    if (now.getTime() - row.lastSeenAt.getTime() > refreshAfter) {
       await db()
         .update(sessions)
         .set({ lastSeenAt: now })
@@ -387,7 +453,7 @@ export class AuthService {
   /** Revoke one session. Idempotent: an unknown token is already revoked. */
   async signOut(token: string | undefined): Promise<void> {
     if (!token) return;
-    await db()
+    const revoked = await db()
       .update(sessions)
       .set({ revokedAt: new Date() })
       .where(
@@ -395,7 +461,21 @@ export class AuthService {
           eq(sessions.tokenHash, hashSessionToken(token)),
           isNull(sessions.revokedAt),
         ),
-      );
+      )
+      .returning({
+        userId: sessions.userId,
+        twoFactorAt: sessions.twoFactorAt,
+      });
+    // Only an administrator's session carries `twoFactorAt`.
+    for (const row of revoked) {
+      if (row.twoFactorAt !== null) {
+        await recordAdminAudit({
+          eventType: "sign_out",
+          outcome: "success",
+          userId: row.userId,
+        });
+      }
+    }
   }
 
   /** Revoke every session for a user — "sign out everywhere". */
@@ -412,18 +492,16 @@ export class AuthService {
     role: UserRole,
     userAgent?: string,
   ): Promise<Omit<SignedInSession, "preferredLocale">> {
-    const token = createSessionToken();
-    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+    // The last line of defence: whatever path got here (register, sign-in, a
+    // future one), an administrator session is made by `AdminAuthService`
+    // after the second step, and by nothing else.
+    if (role === "admin") throw forbidden();
 
-    await db()
-      .insert(sessions)
-      .values({
-        userId,
-        tokenHash: hashSessionToken(token),
-        expiresAt,
-        // Truncated: enough to recognise a device, not a fingerprint.
-        userAgent: userAgent?.slice(0, 200) ?? null,
-      });
+    const { token, expiresAt } = await insertSession(db(), {
+      userId,
+      ttlMs: SESSION_TTL_MS,
+      userAgent,
+    });
 
     return { token, expiresAt, userId, role };
   }

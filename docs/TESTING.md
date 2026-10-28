@@ -109,13 +109,16 @@ collide with real data. The suite runs files serially: they share one database.
 
 ## End-to-end tests: `tests/e2e/`, Playwright
 
-Runs against the **production build** (`pnpm build && pnpm start`), not the dev
+Runs against the **production build** (`pnpm build && pnpm start`; the suite sets `SITE_ACCESS_GATE=off` for that server, because a production process is closed by default, D-0053), not the dev
 server, so it exercises what actually ships. Specs by area: `homepage`,
 `schools` (search, filters, URL state, pagination), `school-page` (school and
 course pages, the quote, the apply card, bar and sheet, the tab strip),
 `compare`, `how-it-works`, `auth`, `account-and-applications` (the whole loop),
 `messaging`, `workspace` and `school-dashboard` (dashboard, queue, journey),
-`family`, `agents`, `admin-claims`, `native-api` (bearer tokens),
+`family`, `agents` (agency sign-up closed, the pause message), `admin-claims`,
+`admin-sign-in` (the administrator's two-step sign-in, EN/AR, 320/390/1440, axe),
+`admin-bootstrap` (only with `E2E_BOOTSTRAP_TOKEN`, see the file), `native-api`
+(bearer tokens),
 `legal-and-discovery` (legal pages, the consent box, privacy requests, robots,
 sitemap, noindex, preview image, canonical, HSTS and CSP headers, the health
 response, a cross-site write), `shell`
@@ -129,6 +132,12 @@ focus return, toast announcer, forced colours).
 pnpm test:e2e:install   # once
 pnpm test:e2e           # default port 3100; set E2E_PORT to use another
 ```
+
+Specs that need an administrator make one the way a person does: register,
+`pnpm admin:promote`, then the real two-step sign-in (`tests/e2e/admin-helpers.ts`).
+The server the suite starts is given an `ADMIN_2FA_KEY` of its own
+(`playwright.config.ts`); a server you start yourself needs one too, or
+administrator sign-in refuses by design.
 
 Gotchas that cost time before: the session cookie is `Secure`, which
 Playwright's `request` fixture does not send over `http`, so a spec that needs a
@@ -146,6 +155,23 @@ add|remove` (22 schools, for pagination) and `pnpm e2e:school-page add|remove`
 and remove them themselves.
 
 ## Security tests
+
+Administrator sign-in (D-0052): `tests/unit/admin-2fa.test.ts` (RFC 4226 and
+6238 vectors, encryption, recovery codes), `tests/integration/admin-auth.test.ts`
+(both steps, enrolment, bootstrap incl. a race, password change, session
+lifetimes, rate limits), `admin-schema.test.ts` (the database refuses; names the
+constraint), `auth-paths.test.ts` (every public door refuses an administrator like a wrong
+password, and a paused agency plainly), `sign-in-hardening.test.ts` (no password
+oracle, real dummy hash and timing), `admin-auth-routes.test.ts` (neutral 503, no
+setting names), `admin-reset.test.ts`, `admin-route-guards.test.ts` (finds every
+`src/app/api/v1/admin/**/route.ts` on disk: 401 anonymous, 403 for each other
+role) and `tests/unit/admin-surface-static.test.ts` (every admin page calls
+`requireAdminPage`; only `AuthService` and `AdminAuthService` write sessions).
+`tests/unit/admin-auth-render.test.tsx` requires a `key` on every `<form>` in the
+administrator screens (without it React reuses the DOM and the password lands in the
+code field); `tests/e2e/admin-sign-in.spec.ts` checks that in a browser. The bootstrap
+integration tests demote ALL administrators while they run: only run them on a
+throwaway database.
 
 Covered today: the authorisation predicates and their refusals (unit), the SQL
 visibility scope against the predicate (integration), rate limits (sign-in
@@ -167,7 +193,17 @@ Still not built (also in `docs/TASKS.md`): a privilege-escalation pass over ever
 
 ## CI
 
-`.github/workflows/ci.yml` runs four jobs on every push and pull request:
+`.github/workflows/ci.yml` runs four jobs. To keep Actions minutes down, not
+every job runs on every event:
+
+- **Every push and every pull request:** format, lint, types, unit tests, and
+  the secret check.
+- **Pull requests (and `main`):** also migrations and integration tests.
+- **Only a pull request into `main`, or a manual run:** end-to-end. A stacked
+  pull request whose base is another branch does not run it, so run
+  `pnpm test:e2e` locally before relying on one.
+- A newer push cancels the older run on the same ref, every job has a timeout,
+  and the Playwright browsers and Next.js build cache are cached.
 
 | Job                              | Does                                                                                                             |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |

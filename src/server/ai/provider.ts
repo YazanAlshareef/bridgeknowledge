@@ -17,6 +17,9 @@
  * grounding and validation of model output belong to the agent that uses it.
  */
 
+/** What a request may produce when the caller does not say. One number for the provider and the budget. */
+export const DEFAULT_MAX_OUTPUT_TOKENS = 800;
+
 export interface ModelRequest {
   /** Instructions. Never put customer text here. */
   system: string;
@@ -48,7 +51,8 @@ export type ProviderFailure =
   | "timeout"
   | "rate_limited"
   | "rejected" // the provider refused the request (bad key, bad model, blocked)
-  | "bad_response"; // the reply was not usable
+  | "bad_response" // the reply was not usable
+  | "over_budget"; // the daily token budget is used (raised by the gateway)
 
 /** Always safe to show an administrator: it carries a kind, never a key or a body. */
 export class ProviderError extends Error {
@@ -118,7 +122,8 @@ export class GeminiProvider implements ModelProvider {
             systemInstruction: { parts: [{ text: request.system }] },
             contents: [{ role: "user", parts: [{ text: request.prompt }] }],
             generationConfig: {
-              maxOutputTokens: request.maxOutputTokens ?? 800,
+              maxOutputTokens:
+                request.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
               temperature: 0.2,
               ...(request.json ? { responseMimeType: "application/json" } : {}),
             },
@@ -162,6 +167,8 @@ export class GeminiProvider implements ModelProvider {
       usageMetadata?: {
         promptTokenCount?: unknown;
         candidatesTokenCount?: unknown;
+        thoughtsTokenCount?: unknown;
+        totalTokenCount?: unknown;
       };
       modelVersion?: unknown;
     };
@@ -171,18 +178,44 @@ export class GeminiProvider implements ModelProvider {
     if (!text.trim()) {
       throw new ProviderError("bad_response", "The reply had no text.");
     }
-    const input = parsed.usageMetadata?.promptTokenCount;
-    const output = parsed.usageMetadata?.candidatesTokenCount;
     return {
       text,
-      usage:
-        Number.isInteger(input) && Number.isInteger(output)
-          ? { inputTokens: input as number, outputTokens: output as number }
-          : null,
+      usage: usageFrom(parsed.usageMetadata),
       model:
         typeof parsed.modelVersion === "string"
           ? parsed.modelVersion
           : this.model,
     };
   }
+}
+
+/**
+ * What the provider says it billed, or null when it cannot be trusted (the
+ * gateway then keeps its worst-case hold instead of settling smaller, D-0059).
+ * Thinking tokens are billed as output but are not in `candidatesTokenCount`,
+ * so they are added; and when the provider's own total is more than the parts
+ * add up to, something unreported was billed and the figures are not used.
+ */
+function usageFrom(
+  meta:
+    | {
+        promptTokenCount?: unknown;
+        candidatesTokenCount?: unknown;
+        thoughtsTokenCount?: unknown;
+        totalTokenCount?: unknown;
+      }
+    | undefined,
+): { inputTokens: number; outputTokens: number } | null {
+  const input = meta?.promptTokenCount;
+  const visible = meta?.candidatesTokenCount;
+  if (!Number.isInteger(input) || !Number.isInteger(visible)) return null;
+  const thoughts = meta?.thoughtsTokenCount;
+  if (thoughts !== undefined && !Number.isInteger(thoughts)) return null;
+  const output = (visible as number) + ((thoughts as number | undefined) ?? 0);
+  const total = meta?.totalTokenCount;
+  if (total !== undefined) {
+    if (!Number.isInteger(total)) return null;
+    if ((total as number) !== (input as number) + output) return null;
+  }
+  return { inputTokens: input as number, outputTokens: output };
 }

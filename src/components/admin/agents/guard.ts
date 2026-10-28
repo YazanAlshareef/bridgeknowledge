@@ -7,7 +7,7 @@ import type { AuthenticatedActor } from "@/server/auth/context";
 import { AppError } from "@/server/errors";
 
 /**
- * The page-side door. Anonymous visitors are sent to sign in and return here;
+ * The page-side door. Anonymous visitors are sent to the administrator sign-in and return here;
  * anyone who is not an administrator gets a 404, not a 403: the page's
  * existence is not for them to learn. This is presentation. Every service
  * enforces the same rule on its own, and that is the boundary.
@@ -17,7 +17,9 @@ export async function requireAdminPage(
 ): Promise<{ actor: AuthenticatedActor; locale: Locale }> {
   const [actor, locale] = await Promise.all([currentActor(), currentLocale()]);
   if (actor.kind !== "user") {
-    redirect(`/login?next=${encodeURIComponent(returnTo)}`);
+    // Administrators have their own door (D-0052); the public form would only
+    // tell them to come here.
+    redirect(`/admin/login?next=${encodeURIComponent(returnTo)}`);
   }
   if (actor.role !== "admin") notFound();
   return { actor, locale };

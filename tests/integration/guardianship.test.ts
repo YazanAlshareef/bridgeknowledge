@@ -59,7 +59,7 @@ async function account(
 }
 
 const as = (who: keyof typeof tokens): Promise<Actor> =>
-  auth.actorFromToken(tokens[who]);
+  auth.actorFromToken(tokens[who], "cookie");
 
 beforeAll(async () => {
   const parent = await account("parent", "Mona");

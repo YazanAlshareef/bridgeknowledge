@@ -1,11 +1,11 @@
-import { execFileSync } from "node:child_process";
-
 import {
   expect,
   type Browser,
   type BrowserContext,
   type Page,
 } from "@playwright/test";
+
+import { promoteAndSignInAsAdmin } from "./admin-helpers";
 
 /** Shared by the AI feature specs: call the API from inside a page, and sign accounts in. */
 
@@ -61,12 +61,11 @@ export async function account(
   expect(registered.status).toBe(201);
   if (options.admin) {
     await api(page, "POST", "/api/v1/auth/logout");
-    execFileSync("pnpm", ["admin:promote", email], { stdio: "pipe" });
-    const signedIn = await api(page, "POST", "/api/v1/auth/login", {
+    await promoteAndSignInAsAdmin(
+      (m, p, b) => api(page, m, p, b),
       email,
-      password: PASSWORD,
-    });
-    expect(signedIn.status).toBe(200);
+      PASSWORD,
+    );
   }
   await context.addCookies([
     { name: "bk_locale", value: options.locale, url: baseURL! },

@@ -165,10 +165,10 @@ test.describe("privacy requests", () => {
 });
 
 test.describe("crawlers, previews and headers", () => {
-  // The site is PRIVATE until launch (SITE_INDEXING): the default build tells
-  // every crawler to stay away. These run on the default server; the two
-  // "open" tests below run only when it was built with SITE_INDEXING=on
-  // (`SITE_INDEXING=on pnpm test:e2e`).
+  // The site is PRIVATE until launch (SITE_INDEXING, D-0010/launch gate): the
+  // default build tells every crawler to stay away. These run on the default
+  // server; the two "open" tests below run only when it was built with
+  // SITE_INDEXING=on (`SITE_INDEXING=on pnpm test:e2e`).
   const siteOpen = process.env.SITE_INDEXING === "on";
 
   test("while the site is private, robots.txt disallows everything, offers no sitemap, and every response says noindex", async ({
@@ -184,6 +184,7 @@ test.describe("crawlers, previews and headers", () => {
       "/schools",
       "/robots.txt",
       "/api/v1/health",
+      // A page that does not exist: the error page carries it too.
       "/no-such-page-anywhere",
     ]) {
       const response = await request.get(path);
@@ -233,16 +234,31 @@ test.describe("crawlers, previews and headers", () => {
     }
   });
 
+  test("while the site is private, sitemap.xml lists nothing", async ({
+    request,
+  }) => {
+    test.skip(siteOpen, "built with SITE_INDEXING=on");
+    const response = await request.get("/sitemap.xml");
+    expect(response.status()).toBe(200);
+    expect(await response.text()).not.toMatch(/<loc>/);
+  });
+
   test("sitemap.xml lists the public pages and the schools", async ({
     request,
   }) => {
+    test.skip(!siteOpen, "the site is private by default");
     const response = await request.get("/sitemap.xml");
     expect(response.status()).toBe(200);
     const body = await response.text();
     expect(body).toContain("/how-it-works");
     expect(body).toContain("/privacy");
+    for (const path of ["/support", "/visa", "/advisor"]) {
+      expect(body, path).toMatch(new RegExp(`${path}</loc>`));
+    }
     expect(body).toMatch(/\/schools\/[a-z0-9-]+</);
     expect(body).not.toContain("/dashboard");
+    // Pages that send a visitor to sign in are not advertised.
+    expect(body).not.toContain("/complaints");
   });
 
   test("signed-in pages ask not to be indexed", async ({ page }) => {

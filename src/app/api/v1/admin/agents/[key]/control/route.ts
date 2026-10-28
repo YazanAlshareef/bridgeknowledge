@@ -1,4 +1,5 @@
 import { currentActor } from "@/lib/current-actor";
+import { requireAgentAdmin } from "@/server/auth/ai-agent-access";
 import {
   jsonOk,
   readJsonBody,
@@ -20,6 +21,8 @@ type Context = { params: Promise<{ key: string }> };
  */
 export const POST = withErrorHandling(
   async (request: Request, { params }: Context) => {
+    requireAgentAdmin(await currentActor());
+
     const { key } = await params;
     return jsonOk(
       await registry.control(

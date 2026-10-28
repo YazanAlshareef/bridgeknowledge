@@ -18,6 +18,8 @@ import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
 
+import { PUBLIC_SIGN_IN_REFUSALS } from "@/components/admin/auth/admin-auth-copy";
+
 import { AUTH_COPY } from "./auth-copy";
 import {
   AUTH_FIELD_ORDER,
@@ -69,6 +71,13 @@ export function AuthForm({
   const copy = AUTH_COPY[locale];
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  // A correct password that is not welcome HERE (an administrator, a paused
+  // agency): said plainly, with where to go, instead of "incorrect".
+  const [refusal, setRefusal] = useState<{
+    text: string;
+    href: string;
+    linkText: string;
+  } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<AuthErrors>({});
   const [focusRequest, setFocusRequest] = useState<{
     field: AuthField;
@@ -99,6 +108,7 @@ export function AuthForm({
     event.preventDefault();
     if (pending) return;
     setError(null);
+    setRefusal(null);
 
     const form = new FormData(event.currentTarget);
     const values = {
@@ -146,6 +156,16 @@ export function AuthForm({
 
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
+        const refused =
+          PUBLIC_SIGN_IN_REFUSALS[locale][
+            payload?.error?.details
+              ?.reason as keyof (typeof PUBLIC_SIGN_IN_REFUSALS)["en"]
+          ];
+        if (!isRegister && refused) {
+          setRefusal(refused);
+          setPending(false);
+          return;
+        }
         // The server's messages are English. The common ones are translated
         // by code; anything else falls back to the server's own wording.
         setError(
@@ -197,6 +217,20 @@ export function AuthForm({
         </p>
       )}
 
+      {refusal && (
+        <div
+          role="alert"
+          className="border-line-strong bg-surface-sunken text-ink rounded-control border px-3 py-2.5 text-sm"
+        >
+          <p>{refusal.text}</p>
+          <p className="mt-2">
+            <TextLink href={refusal.href} className="font-medium">
+              {refusal.linkText}
+            </TextLink>
+          </p>
+        </div>
+      )}
+
       {isRegister && (
         // Spam trap: off-screen, out of the tab order and hidden from screen
         // readers, so only a script that fills every field puts anything in it.
@@ -220,7 +254,15 @@ export function AuthForm({
             <legend id={rolesLegendId} className={LABEL_CLASS}>
               {copy.whoIsSigningUp}
             </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            {/* Two columns suit an even number of cards; with three (agency
+                sign-up is paused) the third would stand alone, so one column. */}
+            <div
+              className={
+                PUBLIC_REGISTRATION_ROLES.length % 2 === 0
+                  ? "grid gap-2 sm:grid-cols-2"
+                  : "grid gap-2"
+              }
+            >
               {PUBLIC_REGISTRATION_ROLES.map((option, index) => (
                 <RoleCard
                   key={option}
@@ -345,6 +387,15 @@ export function AuthForm({
       <Button type="submit" loading={pending} className="w-full" size="lg">
         {pending ? copy.working : isRegister ? copy.createAccount : copy.signIn}
       </Button>
+
+      {!isRegister && (
+        <p className="text-ink-muted text-sm">
+          {copy.adminHint}{" "}
+          <TextLink href="/admin/login" className="font-medium">
+            {copy.adminLink}
+          </TextLink>
+        </p>
+      )}
     </form>
   );
 }

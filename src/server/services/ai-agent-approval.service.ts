@@ -15,12 +15,13 @@ import {
   users,
 } from "@/server/db/schema";
 import {
-  agentAcceptsTasks,
+  agentStoppedReason,
   canTransitionApproval,
   type AiApprovalStatus,
 } from "@/server/domain/ai-agents";
 import { conflict, forbidden, notFound } from "@/server/errors";
 import { redactSummary } from "@/server/security/redact";
+import { settleContactsForApproval } from "@/server/services/agent-contact-sync";
 import {
   LIMITS,
   assertUuid,
@@ -220,6 +221,17 @@ export class AiAgentApprovalService {
       if (!updated)
         throw conflict("This approval changed while you were deciding.");
 
+      // A message waiting on this approval follows the decision (D-0051).
+      await settleContactsForApproval(
+        tx,
+        approvalId,
+        decision === "approve"
+          ? "approved"
+          : decision === "reject"
+            ? "rejected"
+            : "cancelled",
+      );
+
       await recordEvent(tx, {
         agentId: current.agentId,
         executionId: current.executionId,
@@ -293,11 +305,9 @@ export class AiAgentApprovalService {
       .innerJoin(aiAgents, eq(aiAgents.id, aiAgentExecutions.agentId))
       .where(eq(aiAgentExecutions.id, input.executionId));
     if (!agent) throw notFound("Execution not found.");
-    const acceptance = agentAcceptsTasks(agent);
-    if (!acceptance.ok && acceptance.reason !== "not_implemented") {
-      throw forbidden(
-        `Approval cannot be used: the agent is ${acceptance.reason}.`,
-      );
+    const stopped = agentStoppedReason(agent);
+    if (stopped) {
+      throw forbidden(`Approval cannot be used: the agent is ${stopped}.`);
     }
 
     const [spent] = await executor
@@ -337,6 +347,9 @@ export class AiAgentApprovalService {
         ),
       )
       .returning({ id: aiAgentApprovals.id });
+    for (const approval of open) {
+      await settleContactsForApproval(executor, approval.id, "cancelled");
+    }
     return open.length;
   }
 }

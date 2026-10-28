@@ -25,6 +25,9 @@ export const AUTH_COPY = {
     privacy:
       "We collect only what an application needs. Bridge Knowledge is an independent platform, not a government authority: it does not grant visas or issue government approvals.",
     whoIsSigningUp: "Who is signing up?",
+    // `agent` is dormant (D-0052): agency sign-up is closed, so the form does
+    // not list it, but the key stays so the type remains exhaustive if the
+    // switch (`AGENCY_SIGN_IN_ENABLED`) is turned back on.
     roles: {
       student: "I am the student",
       parent: "I am a parent or guardian",
@@ -42,6 +45,10 @@ export const AUTH_COPY = {
     working: "Working…",
     createAccount: "Create account",
     signIn: "Sign in",
+    // Static, so it is the same for everyone: the sign-in never says whether
+    // an account is an administrator's (D-0052).
+    adminHint: "Bridge Knowledge administrator?",
+    adminLink: "Sign in on the administrator page",
     genericError: "Something went wrong. Please try again.",
     networkError: "Could not reach the server. Check your connection.",
     errorByCode: {} as Partial<Record<string, string>>,
@@ -77,7 +84,7 @@ export const AUTH_COPY = {
     registerPanel: [
       "Schools you save stay on your account, ready to compare later.",
       "Each school reviews your application itself, on its own dashboard.",
-      "A parent or an agent is linked to a student only when the student accepts.",
+      "A parent is linked to a student only when the student accepts.",
     ],
   },
   ar: {
@@ -111,6 +118,8 @@ export const AUTH_COPY = {
     working: "لحظات…",
     createAccount: "أنشئ الحساب",
     signIn: "سجّل الدخول",
+    adminHint: "مشرف في بريدج نولدج؟",
+    adminLink: "سجّل دخولك من صفحة المشرفين",
     genericError: "صار خطأ، حاول مرة ثانية.",
     networkError: "ما قدرنا نوصل للخادم. تأكد من اتصالك.",
     // Field-level messages, shown beside the field they are about.
@@ -144,7 +153,7 @@ export const AUTH_COPY = {
     registerPanel: [
       "المعاهد اللي تحفظها تظل في حسابك، وتقارن بينها بعدين.",
       "كل معهد يراجع طلبك بنفسه، من لوحته.",
-      "ولي الأمر أو المستشار ما يتربط بحساب الطالب إلا إذا وافق الطالب.",
+      "ولي الأمر ما يتربط بحساب الطالب إلا إذا وافق الطالب.",
     ],
     // The errors a visitor meets in normal use. Keyed by the API's error
     // code, which is stable, rather than by its English wording.

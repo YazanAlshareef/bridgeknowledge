@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
+import { serverEnv } from "@/lib/env";
 import {
   requireAgentAdmin,
   requireAgentMonitoringReader,
@@ -24,6 +25,7 @@ import {
   aiAgentExecutions,
   aiAgents,
 } from "@/server/db/schema";
+import { toolListClashes } from "@/server/domain/agent-org";
 import {
   AI_EXECUTION_IN_FLIGHT,
   PLANNED_AI_AGENTS,
@@ -124,6 +126,8 @@ export interface AiAgentOverview {
   byImplementation: Record<AiAgentImplementationStatus, number>;
   pendingApprovals: number;
   recentActivity: ActivityRow[];
+  /** False unless AI_AGENTS_ENABLED=true (D-0059). The page says so. */
+  inProcessAgentsEnabled: boolean;
 }
 
 export interface ActivityRow {
@@ -136,6 +140,20 @@ export interface ActivityRow {
   executionId: string | null;
   summary: string | null;
   outcome: "success" | "failure" | null;
+}
+
+/**
+ * What the Control Room shows. With the in-process agents switched off,
+ * `connected` is not true of anything running now (a row may be left from when
+ * they were on), so it reads `implemented`: code exists, nothing is attached.
+ * The stored value is untouched; turning the setting on shows it again.
+ */
+function shownImplementation(
+  stored: AiAgentImplementationStatus,
+): AiAgentImplementationStatus {
+  return stored === "connected" && !serverEnv().AI_AGENTS_ENABLED
+    ? "implemented"
+    : stored;
 }
 
 const controlSchema = z
@@ -388,6 +406,7 @@ export class AiAgentRegistryService {
       byImplementation,
       pendingApprovals: pending,
       recentActivity: recent,
+      inProcessAgentsEnabled: serverEnv().AI_AGENTS_ENABLED,
     };
   }
 
@@ -562,6 +581,17 @@ export class AiAgentRegistryService {
 
     await db().transaction(async (tx) => {
       const agent = await findAgentByKey(tx, key);
+      // A tool cannot be both permitted and prohibited (D-0051); say so plainly
+      // rather than let the database constraint surface as a server error.
+      const clashes = toolListClashes(
+        input.permittedTools ?? agent.permittedTools,
+        agent.prohibitedActions,
+      );
+      if (clashes.length > 0) {
+        throw conflict(
+          `These are prohibited for this agent, so they cannot be permitted: ${clashes.join(", ")}.`,
+        );
+      }
       await tx
         .update(aiAgents)
         .set({ ...input, updatedAt: sql`now()` })
@@ -784,10 +814,10 @@ export class AiAgentRegistryService {
         nameAr: agent.nameAr,
         purposeEn: agent.purposeEn,
         purposeAr: agent.purposeAr,
-        implementationStatus: agent.implementationStatus,
+        implementationStatus: shownImplementation(agent.implementationStatus),
         controlState: agent.controlState,
         runtimeStatus: deriveRuntimeStatus({
-          implementationStatus: agent.implementationStatus,
+          implementationStatus: shownImplementation(agent.implementationStatus),
           controlState: agent.controlState,
           inFlight: statuses,
           lastFinished:

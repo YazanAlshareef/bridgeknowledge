@@ -1,7 +1,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { configuredModelProvider, modelConfigured } from "@/server/ai";
+import { modelConfigured, modelGateway } from "@/server/ai";
 import { ProviderError, type ModelProvider } from "@/server/ai/provider";
 import {
   requireAgentAdmin,
@@ -193,7 +193,12 @@ export class AiIntegrationService {
             "Not configured: GEMINI_API_KEY and GEMINI_MODEL are not both set.",
         };
       }
-      const provider = injected ?? configuredModelProvider();
+      const provider =
+        injected ??
+        modelGateway().asProvider({
+          agentKey: null,
+          purpose: "integration.check",
+        });
       try {
         const result = await provider.generate({
           system: "Reply with the single word OK.",

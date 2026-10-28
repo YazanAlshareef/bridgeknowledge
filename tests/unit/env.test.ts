@@ -183,3 +183,126 @@ describe("serverEnv", () => {
     }
   });
 });
+
+describe("admin sign-in secrets", () => {
+  it("accepts a 32-byte base64 ADMIN_2FA_KEY and nothing else", async () => {
+    const { adminTwoFactorKey } = await import("@/lib/env");
+    const good = Buffer.from(
+      Array.from({ length: 32 }, (_, i) => (i * 37 + 11) % 256),
+    );
+    process.env.ADMIN_2FA_KEY = good.toString("base64");
+    expect(adminTwoFactorKey()?.equals(good)).toBe(true);
+
+    // Missing, blank, too short, too long, and not base64 all read as "not
+    // configured", so admin sign-in fails closed rather than skipping 2FA.
+    for (const bad of [
+      undefined,
+      "",
+      "   ",
+      Buffer.alloc(16, 1).toString("base64"),
+      Buffer.alloc(33, 1).toString("base64"),
+      "not base64 at all!!",
+      // Low entropy: all zeros, one repeated byte, a short repeating pattern.
+      Buffer.alloc(32, 0).toString("base64"),
+      Buffer.alloc(32, 7).toString("base64"),
+      Buffer.from("abcdabcdabcdabcdabcdabcdabcdabcd").toString("base64"),
+    ]) {
+      if (bad === undefined) delete process.env.ADMIN_2FA_KEY;
+      else process.env.ADMIN_2FA_KEY = bad;
+      expect(adminTwoFactorKey()).toBeUndefined();
+    }
+  });
+
+  it("needs ADMIN_BOOTSTRAP_TOKEN to be 32+ characters, not patterned, and trims it", async () => {
+    const { adminBootstrapToken } = await import("@/lib/env");
+    const good = "q7Zk-P2x_M9vRt4LbN8cYw3HdS6fGj1Ae5UoXiV";
+    delete process.env.ADMIN_BOOTSTRAP_TOKEN;
+    expect(adminBootstrapToken()).toBeUndefined();
+    process.env.ADMIN_BOOTSTRAP_TOKEN = good.slice(0, 31);
+    expect(adminBootstrapToken()).toBeUndefined();
+    // One repeated character, or a short repeated pattern: refused.
+    process.env.ADMIN_BOOTSTRAP_TOKEN = "y".repeat(40);
+    expect(adminBootstrapToken()).toBeUndefined();
+    process.env.ADMIN_BOOTSTRAP_TOKEN = "abcabcabcabcabcabcabcabcabcabcabcabc";
+    expect(adminBootstrapToken()).toBeUndefined();
+    process.env.ADMIN_BOOTSTRAP_TOKEN = good;
+    expect(adminBootstrapToken()).toBe(good);
+    // A pasted trailing newline or space does not break it.
+    process.env.ADMIN_BOOTSTRAP_TOKEN = `${good}\n`;
+    expect(adminBootstrapToken()).toBe(good);
+    process.env.ADMIN_BOOTSTRAP_TOKEN = `  ${good} `;
+    expect(adminBootstrapToken()).toBe(good);
+  });
+
+  it("trims ADMIN_2FA_KEY too", async () => {
+    const { adminTwoFactorKey } = await import("@/lib/env");
+    const good = Buffer.from(
+      Array.from({ length: 32 }, (_, i) => (i * 37 + 11) % 256),
+    );
+    process.env.ADMIN_2FA_KEY = `${good.toString("base64")}\n`;
+    expect(adminTwoFactorKey()?.equals(good)).toBe(true);
+  });
+});
+
+describe("AI_AGENTS_ENABLED (D-0059)", () => {
+  const base = { DATABASE_URL: "postgresql://u:p@127.0.0.1:5432/db" };
+  const read = (value?: string) => {
+    process.env = { ...ORIGINAL, ...base };
+    delete process.env.AI_AGENTS_ENABLED;
+    if (value !== undefined) process.env.AI_AGENTS_ENABLED = value;
+    resetServerEnvCache();
+    return serverEnv().AI_AGENTS_ENABLED;
+  };
+
+  it("is off when unset or blank", () => {
+    expect(read()).toBe(false);
+    expect(read("")).toBe(false);
+    expect(read("   ")).toBe(false);
+  });
+
+  it("is on only for the word true", () => {
+    expect(read("true")).toBe(true);
+    expect(read("false")).toBe(false);
+  });
+
+  it("is off for anything that is not exactly true, and never takes the site down", () => {
+    for (const value of [
+      "TRUE",
+      "True",
+      "1",
+      "yes",
+      "on",
+      " true",
+      "true ",
+      "enabled",
+    ]) {
+      expect(read(value), JSON.stringify(value)).toBe(false);
+    }
+  });
+});
+
+describe("GEMINI_DAILY_TOKEN_LIMIT stays optional in the environment", () => {
+  const base = { DATABASE_URL: "postgresql://u:p@127.0.0.1:5432/db" };
+  const read = (value?: string) => {
+    process.env = { ...ORIGINAL, ...base };
+    delete process.env.GEMINI_DAILY_TOKEN_LIMIT;
+    if (value !== undefined) process.env.GEMINI_DAILY_TOKEN_LIMIT = value;
+    resetServerEnvCache();
+    return serverEnv().GEMINI_DAILY_TOKEN_LIMIT;
+  };
+
+  it("parses unset and blank as undefined (the default is applied by the gateway)", () => {
+    expect(read()).toBeUndefined();
+    expect(read("")).toBeUndefined();
+  });
+
+  it("parses an explicit value", () => {
+    expect(read("250000")).toBe(250_000);
+  });
+
+  it("treats an invalid value as unset (the conservative default applies) instead of crashing the site", () => {
+    for (const value of ["0", "abc", "-5", "999", "2000000000", "12.5"]) {
+      expect(read(value), JSON.stringify(value)).toBeUndefined();
+    }
+  });
+});

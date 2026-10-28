@@ -8,6 +8,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
+import { promoteAndSignInAsAdmin } from "./admin-helpers";
 
 /**
  * The AI Agent Control Room (D-0036): who may open it, what it honestly says
@@ -22,14 +23,19 @@ import {
 const PASSWORD = "a long enough password";
 const stamp = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-// These two have real code (D-0037, D-0038) and attach themselves the first
-// time a visitor uses them, so whether they are still planned depends on what
-// ran before. The other six have no code and must say so.
+// These have real code (D-0037, D-0038, D-0046, D-0048) and attach themselves
+// the first time a visitor uses them or the worker runs their scheduled check
+// (the runtime spec calls the real tick), so whether they are still planned
+// depends on what ran before. The others have no code and must say so.
 const BUILT = [
   "Sales Advisor Agent",
   "Omnichannel Support Agent",
   "Complaints Resolution Agent",
   "Admissions Agent",
+  "Pricing and Database Agent",
+  "Student Care Agent",
+  "Visa Agent",
+  "Marketing Agent",
 ];
 
 const PLANNED = [
@@ -106,12 +112,11 @@ async function account(
   expect(registered.status).toBe(201);
   if (options.admin) {
     await api(page, "POST", "/api/v1/auth/logout");
-    execFileSync("pnpm", ["admin:promote", email], { stdio: "pipe" });
-    const signedIn = await api(page, "POST", "/api/v1/auth/login", {
+    await promoteAndSignInAsAdmin(
+      (m, p, b) => api(page, m, p, b),
       email,
-      password: PASSWORD,
-    });
-    expect(signedIn.status).toBe(200);
+      PASSWORD,
+    );
   }
   await context.addCookies([
     { name: "bk_locale", value: options.locale, url: baseURL! },
@@ -383,6 +388,45 @@ test.describe("AI Agent Control Room", () => {
       "data-state",
       "live",
     );
+    await context.close();
+  });
+
+  test("a person can pause the automatic updates, and resume them", async ({
+    browser,
+    baseURL,
+  }) => {
+    const { page, context } = await account(browser, baseURL, {
+      admin: true,
+      width: 1280,
+      height: 800,
+      locale: "en",
+    });
+    // A fake clock that still runs: the poll interval is 15 s, so jump ahead.
+    await page.clock.install();
+    await page.goto("/admin/agents");
+    const live = page.getByTestId("live-refresh");
+    await expect(live).toHaveAttribute("data-state", "live");
+
+    await live.getByRole("button", { name: "Pause updates" }).click();
+    await expect(live).toHaveAttribute("data-state", "paused");
+    await expect(live).toContainText("Paused");
+
+    let polled = 0;
+    page.on("request", (r) => {
+      if (r.url().includes("/api/v1/admin/agent-overview")) polled += 1;
+    });
+    // Four poll intervals pass. Paused means no request at all.
+    await page.clock.fastForward(60_000);
+    await page.waitForTimeout(300);
+    expect(polled).toBe(0);
+
+    // Control: resuming asks at once, so the counter above can see a request.
+    await live.getByRole("button", { name: "Resume updates" }).click();
+    await expect.poll(() => polled).toBeGreaterThan(0);
+    await expect(live).toHaveAttribute("data-state", /live|updating/);
+    await expect(
+      live.getByRole("button", { name: "Pause updates" }),
+    ).toBeVisible();
     await context.close();
   });
 });
