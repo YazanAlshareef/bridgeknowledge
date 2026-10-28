@@ -1,0 +1,1151 @@
+{
+  "version": "v0-batch-b",
+  "generatedOn": "2026-10-28",
+  "status": "READY_FOR_REVIEW_NOT_FOR_IMPORT",
+  "statusNote": "Catalogue research batch B (United Kingdom, Malta, Cyprus). Every fact is from the school's own site or the accreditor's public list, checked on the dates shown. Accreditations are claims by the school unless the accreditor's own list is cited. Nothing may be imported until a reviewer has read it.",
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "schools": [
+    {
+      "slug": "ec-english-malta",
+      "ref": "schools.v0.json#ec-english-malta",
+      "note": "Already researched in v0 (FELTOM-listed, from-prices). Included by reference; not duplicated."
+    },
+    {
+      "slug": "bels-malta",
+      "name": "BELS Malta",
+      "type": "language_school",
+      "city": "St Paul's Bay",
+      "country": "mt",
+      "websiteUrl": "https://belsmalta.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Year-round adult school in St Paul's Bay, run by the BELS group, which also runs a Gozo school. Offers adult group courses (standard and mini-group), business English and seasonal junior programmes. Student residences, homestay, private apartments and hotels are listed; the school says it offers organised leisure activities.",
+      "yearFounded": 1997,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://belsmalta.com/awards-and-accreditation/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"BELS Malta\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "Eaquals",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.eaquals.org/accredited-members/",
+          "registerUrl": "https://www.eaquals.org/accredited-members/",
+          "registerShows": "\"BELS Malta\" appears under Malta on Eaquals' public accredited-members page. No expiry or inspection date shown on the list.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Adult group English courses (standard group)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Maximum 12 students per class; students aged 16+; levels beginner to C2; short-term and long-term (8+ weeks) options. Price, lessons per week not on the page read: the school's pricing tool is interactive and no fixed price was read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://belsmalta.com/courses/adults/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Adult group English courses (mini-group)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Maximum 6 students per class; students aged 16+. No fixed price read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://belsmalta.com/courses/adults/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Superior Student Residence",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "18+; price not published on the page read",
+          "sourceUrl": "https://belsmalta.com/schools/malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Comfort Student Residence",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "18+; price not published on the page read",
+          "sourceUrl": "https://belsmalta.com/schools/malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Home Stay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "16+; price not published on the page read",
+          "sourceUrl": "https://belsmalta.com/schools/malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Malta Private Apartments",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "18+ or families; price not published on the page read",
+          "sourceUrl": "https://belsmalta.com/schools/malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Hotel",
+          "accommodationType": "hotel",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "18+; price not published on the page read",
+          "sourceUrl": "https://belsmalta.com/schools/malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://belsmalta.com/about-us/",
+        "https://belsmalta.com/awards-and-accreditation/",
+        "https://belsmalta.com/courses/adults/",
+        "https://belsmalta.com/schools/malta/",
+        "https://belsmalta.com/english-language-course-pricing/",
+        "https://www.eaquals.org/accredited-members/",
+        "https://feltom.com/members/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM and Eaquals lists)",
+        "courses": "UNVERIFIED (no fixed prices)",
+        "accommodation": "VERIFIED types; no prices",
+        "yearFounded": "VERIFIED (BELS group, first school opened in Gozo 1997)"
+      },
+      "media": [],
+      "notes": "Year founded is for the BELS group (first school opened in Gozo in 1997), not specifically the Malta school. Site's low-season discount offers were not recorded."
+    },
+    {
+      "slug": "bels-gozo",
+      "name": "BELS Gozo",
+      "type": "language_school",
+      "city": "Kerċem (Gozo)",
+      "country": "mt",
+      "websiteUrl": "https://belsmalta.com/gozo-english-school/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Small adult school in the village of Kerċem on Gozo, about a 20-minute walk from Victoria (per FELTOM's member page). Part of the BELS group.",
+      "yearFounded": 1997,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://belsmalta.com/awards-and-accreditation/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"BELS Gozo\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "Eaquals",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.eaquals.org/accredited-members/",
+          "registerUrl": "https://www.eaquals.org/accredited-members/",
+          "registerShows": "\"BELS Gozo\" appears under Malta on Eaquals' public accredited-members page. No expiry or inspection date shown on the list.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Adult group English courses (standard group)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Maximum 12 students per class; students aged 16+; levels beginner to C2; short-term and long-term (8+ weeks) options. Price, lessons per week not on the page read: the school's pricing tool is interactive and no fixed price was read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://belsmalta.com/courses/adults/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Adult group English courses (mini-group)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Maximum 6 students per class; students aged 16+. No fixed price read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://belsmalta.com/courses/adults/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://feltom.com/members/bels-gozo-english-school/",
+        "https://belsmalta.com/about-us/",
+        "https://belsmalta.com/awards-and-accreditation/",
+        "https://www.eaquals.org/accredited-members/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM and Eaquals lists)",
+        "courses": "UNVERIFIED (no fixed prices)",
+        "accommodation": "UNVERIFIED (Gozo page not read)",
+        "yearFounded": "VERIFIED (BELS group, 1997, Gozo)"
+      },
+      "media": [],
+      "notes": "Gozo is a quieter island setting; the school says it is adult-only. Year 1997 is the BELS group's first school, which opened on Gozo."
+    },
+    {
+      "slug": "cavendish-school-valletta",
+      "name": "Cavendish School of English (Valletta)",
+      "type": "language_school",
+      "city": "Valletta",
+      "country": "mt",
+      "websiteUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Small school in a renovated historic house in the centre of Valletta, run by the family-owned Cavendish group, which also has a Bournemouth school. Courses run from general English to IELTS and business English; the school says it is a short walk from the bus station and from Sliema. The school lets rooms in its own roof-terrace apartment.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://feltom.com/members/cavendish-school-of-english-valletta/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"Cavendish School of English\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English (G1)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": 50,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not published on the page read. Minimum age 16.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED",
+          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)"
+        },
+        {
+          "title": "Intensive English (G2)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 18.8,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": 50,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not published on the page read. Minimum age 16.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED",
+          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)"
+        },
+        {
+          "title": "Super Intensive English (G3)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 22.5,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": 50,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not published on the page read. Minimum age 16.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED",
+          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)"
+        },
+        {
+          "title": "IELTS exam preparation (C3)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": 18.8,
+          "lessonsPerWeek": 25,
+          "minWeeks": 4,
+          "maxWeeks": 12,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not published on the page read. Minimum age 16.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED",
+          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)"
+        },
+        {
+          "title": "Business English (B1)",
+          "courseType": "business_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 18.8,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": 50,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not published on the page read. Minimum age 16.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED",
+          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Cavendish Apartment, one room (November–March)",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": 41000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week; room 1 or room 2 each €410. Also published per day (€59). €40 non-refundable cleaning fee. School says to enquire for up-to-date prices.",
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Cavendish Apartment, one room (April–October)",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": 54500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week; each room €545. Per day €78. €40 non-refundable cleaning fee. School says to enquire for up-to-date prices.",
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Cavendish Apartment, both rooms (November–March)",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": 70000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week for both rooms together; per day €100. €40 cleaning fee.",
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Cavendish Apartment, both rooms (April–October)",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": 84000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week for both rooms together; per day €120. €40 cleaning fee.",
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay with private hosts",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Hosts are chosen and checked by the school, per the school's page. No price on the page read.",
+          "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.cavendishschool.com/adult-courses-in-malta/",
+        "https://www.cavendishschool.com/about-us/",
+        "https://www.cavendishschool.com/accommodation/",
+        "https://feltom.com/members/cavendish-school-of-english-valletta/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM list)",
+        "courses": "VERIFIED structure; no course prices",
+        "accommodation": "VERIFIED (own apartment prices); homestay no price",
+        "yearFounded": "UNVERIFIED (1983 is the Bournemouth school)"
+      },
+      "media": [],
+      "notes": "1983 is when Cavendish started in Bournemouth; the Malta school's own start date was not found, so yearFounded is null."
+    },
+    {
+      "slug": "ese-european-school-of-english-malta",
+      "name": "European School of English (ESE)",
+      "type": "language_school",
+      "city": "St Julian's",
+      "country": "mt",
+      "websiteUrl": "https://ese-edu.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Language school in St Julian's, part of the Claret Group, which also owns hotels used for student stays (per the school). Offers general English (20 or 30 lessons per week, max 12 per class), teen and 50+ programmes, exam preparation and an academic-year course. The school lists an Arabic version of its website.",
+      "yearFounded": 1996,
+      "accreditations": [
+        {
+          "body": "Eaquals",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.eaquals.org/accredited-members/",
+          "registerUrl": "https://www.eaquals.org/accredited-members/",
+          "registerShows": "\"European School of English Malta\" appears under Malta on Eaquals' public accredited-members page. No expiry or inspection date shown on the list.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://ese-edu.com/accreditations-awards-quality/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"European School of English\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "IALC",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://ese-edu.com/accreditations-awards-quality/",
+          "registerUrl": null,
+          "registerShows": "Claimed by the school; IALC directory not opened.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "Quality English",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://ese-edu.com/accreditations-awards-quality/",
+          "registerUrl": null,
+          "registerShows": "Claimed by the school; not checked against Quality English's own list.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English (20 or 30 lessons per week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 25000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Shown by the school as a 'starting price per week' for adult General English; course length, season and inclusions not stated. Class size maximum 12 students.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ese-edu.com/english-courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Academic Year Course",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 8,
+          "maxWeeks": 52,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "30 lessons per week; minimum 8 weeks, maximum 52 weeks as stated for the long-term course. No price read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ese-edu.com/english-courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "ESE Residence",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "In the school building, twin rooms with private bathroom; price not read",
+          "sourceUrl": "https://ese-edu.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Host Family",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not read",
+          "sourceUrl": "https://ese-edu.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Self-catering apartments (several)",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Several apartments near the school; price not read",
+          "sourceUrl": "https://ese-edu.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "3- and 4-star hotels",
+          "accommodationType": "hotel",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not read",
+          "sourceUrl": "https://ese-edu.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://ese-edu.com/english-courses/general-english/",
+        "https://ese-edu.com/about-ese/",
+        "https://ese-edu.com/accreditations-awards-quality/",
+        "https://ese-edu.com/accommodation/",
+        "https://www.eaquals.org/accredited-members/",
+        "https://feltom.com/members/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (Eaquals + FELTOM lists); IALC/Quality English UNVERIFIED",
+        "courses": "VERIFIED (one from-price)",
+        "accommodation": "VERIFIED types; no prices",
+        "yearFounded": "VERIFIED (school's About page: established 1996)"
+      },
+      "media": [],
+      "notes": "Summary wording about group ownership taken from the school's About page. Pricing page lists a €250 'starting price per week' for General English only."
+    },
+    {
+      "slug": "berlitz-english-language-academy-malta",
+      "name": "Berlitz | English Language Academy (ELA) Malta",
+      "type": "language_school",
+      "city": "St Julian's",
+      "country": "mt",
+      "websiteUrl": "https://elamalta.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "English school in St Julian's that joined the Berlitz group in 2023. The school says it has taught students since 1988 and is FELTOM-accredited.",
+      "yearFounded": 1988,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://elamalta.com/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"Berlitz ELA\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://elamalta.com/",
+        "https://feltom.com/members/feltom-com-ela-malta-berlitz-st-julians/",
+        "https://feltom.com/members/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM list)",
+        "courses": "UNVERIFIED (not read)",
+        "accommodation": "UNVERIFIED (not read)",
+        "yearFounded": "VERIFIED (school's own home page: 'since 1988')"
+      },
+      "media": [],
+      "notes": "Course list, prices and accommodation not opened in this pass."
+    },
+    {
+      "slug": "iels-malta",
+      "name": "IELS Malta (Institute of English Language Studies)",
+      "type": "language_school",
+      "city": "Sliema",
+      "country": "mt",
+      "websiteUrl": "https://www.iels.school/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "English school in Sliema. The school owns and manages a self-catering student residence near the school and also lists shared apartments and a university campus residence.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.iels.school/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"Institute of English Language Studies\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "Day's Inn Hotel & Residence",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Self-catering residence owned and managed by the school, in Sliema; price not read",
+          "sourceUrl": "https://www.iels.school/adult-accommodation",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Shared apartments (Sliema)",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "2-bedroom apartments in shared twin rooms; price not read",
+          "sourceUrl": "https://www.iels.school/adult-accommodation",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "CampusHUB Residence",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "On the University of Malta campus (per the school's page); price not read",
+          "sourceUrl": "https://www.iels.school/adult-accommodation",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.iels.school/",
+        "https://www.iels.school/adult-accommodation",
+        "https://feltom.com/members/iels-malta-language-institute/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM list)",
+        "courses": "UNVERIFIED (not read)",
+        "accommodation": "VERIFIED types; no prices",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Course pages and prices were not opened. No founding year found."
+    },
+    {
+      "slug": "inlingua-malta",
+      "name": "inlingua Malta",
+      "type": "language_school",
+      "city": "Sliema",
+      "country": "mt",
+      "websiteUrl": "https://www.inlinguamalta.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Branch of the inlingua language-school network in Sliema. It lists General English (13+), Business English (18+), junior courses (5–12) and group packages, with host families, shared and family apartments and hotels.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.inlinguamalta.com/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"inlingua Malta\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English (age 13+)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not published on the page read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.inlinguamalta.com/courses-packages/inlingua-english-courses/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Business English (age 18+)",
+          "courseType": "business_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not published on the page read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.inlinguamalta.com/courses-packages/inlingua-english-courses/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Host families",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Type listed on the school's menu; price not read.",
+          "sourceUrl": "https://www.inlinguamalta.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Shared apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Type listed on the school's menu; price not read.",
+          "sourceUrl": "https://www.inlinguamalta.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Family apartments",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Type listed on the school's menu; price not read.",
+          "sourceUrl": "https://www.inlinguamalta.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Hotels",
+          "accommodationType": "hotel",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Type listed on the school's menu; price not read.",
+          "sourceUrl": "https://www.inlinguamalta.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.inlinguamalta.com/",
+        "https://www.inlinguamalta.com/about-us/",
+        "https://www.inlinguamalta.com/courses-packages/inlingua-english-courses/",
+        "https://www.inlinguamalta.com/contact-us/",
+        "https://feltom.com/members/inlingua-malta-english-school/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM list)",
+        "courses": "UNVERIFIED (names only)",
+        "accommodation": "UNVERIFIED (types from menu only)",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "The site says 'more than 40 years' of experience (inlingua network) but states no founding year. Site footer shows © 2018."
+    },
+    {
+      "slug": "sprachcaffe-malta",
+      "name": "Sprachcaffe Malta",
+      "type": "language_school",
+      "city": "St Julian's (Pembroke)",
+      "country": "mt",
+      "websiteUrl": "https://www.sprachcaffe-malta.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Campus of the Sprachcaffe group at the Pembroke end of St Julian's. The campus lists on-site apartments with a pool, bar and restaurant, as well as standard and comfort apartments and homestay.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.sprachcaffe-malta.com/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"Sprachcaffe Languages PLUS\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "Standard Apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the home page; price not read.",
+          "sourceUrl": "https://www.sprachcaffe-malta.com/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Comfort Apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the home page; price not read.",
+          "sourceUrl": "https://www.sprachcaffe-malta.com/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the home page; price not read.",
+          "sourceUrl": "https://www.sprachcaffe-malta.com/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "On-site Apartments",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the home page; price not read.",
+          "sourceUrl": "https://www.sprachcaffe-malta.com/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.sprachcaffe-malta.com/",
+        "https://feltom.com/members/sprachcaffe-malta-english-school/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM list; listed as 'Sprachcaffe Languages PLUS')",
+        "courses": "UNVERIFIED (not read)",
+        "accommodation": "UNVERIFIED (names only)",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": null
+    },
+    {
+      "slug": "clubclass-malta",
+      "name": "Clubclass English Language School",
+      "type": "language_school",
+      "city": "Swieqi (near St Julian's)",
+      "country": "mt",
+      "websiteUrl": "https://feltom.com/members/clubclass-english-school-malta/",
+      "officialSiteFetch": "own site not opened; facts are from the school's text on FELTOM's page",
+      "summaryEn": "Campus school in Swieqi with its own residences. FELTOM's member page, carrying the school's text, says it has run since 1999 and has about 420 self-catering beds across 7 residences, with a pool, gym and restaurant on campus.",
+      "yearFounded": 1999,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://feltom.com/members/clubclass-english-school-malta/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"Clubclass English Language School\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "Oxford Quality Programme (Oxford University Press)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://feltom.com/members/clubclass-english-school-malta/",
+          "registerUrl": null,
+          "registerShows": "Claimed by the school (text on FELTOM page); not checked on the accreditor's own list.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "On-site self-catering residences (7)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Approx. 420 beds, per the school's text; price not read.",
+          "sourceUrl": "https://feltom.com/members/clubclass-english-school-malta/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://feltom.com/members/clubclass-english-school-malta/",
+        "https://feltom.com/clubclass/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM list); Oxford claim UNVERIFIED",
+        "courses": "UNVERIFIED (not read)",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED (school claim, 1999)"
+      },
+      "media": [],
+      "notes": "School's own website was not opened; the website field points to the FELTOM page. The '70,000 students' figure on the page is a school claim and is not recorded."
+    },
+    {
+      "slug": "nsts-malta",
+      "name": "NSTS English Language Institute",
+      "type": "language_school",
+      "city": "Gżira / Sliema",
+      "country": "mt",
+      "websiteUrl": "https://feltom.com/members/nsts-english-language-institute-malta/",
+      "officialSiteFetch": "own site not opened; facts are from the school's text on FELTOM's page",
+      "summaryEn": "Boutique school in a townhouse in Gżira/Sliema. Per the school's text on FELTOM's page it started at the University of Malta in 1963, with class sizes averaging 6 to 10 and 18 classrooms.",
+      "yearFounded": 1963,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://feltom.com/members/nsts-english-language-institute-malta/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"NSTS Malta\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "Eaquals",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.eaquals.org/accredited-members/",
+          "registerUrl": "https://www.eaquals.org/accredited-members/",
+          "registerShows": "\"NSTS English Language Institute - Malta\" appears under Malta on Eaquals' public accredited-members page. No expiry or inspection date shown on the list.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://feltom.com/members/nsts-english-language-institute-malta/",
+        "https://feltom.com/nsts/",
+        "https://www.eaquals.org/accredited-members/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM + Eaquals lists)",
+        "courses": "UNVERIFIED (not read)",
+        "accommodation": "UNVERIFIED (not read)",
+        "yearFounded": "UNVERIFIED (school claim, 1963)"
+      },
+      "media": [],
+      "notes": "Own site (nsts.org on Eaquals' list) not opened in this pass."
+    },
+    {
+      "slug": "alpha-school-of-english-malta",
+      "name": "Alpha School of English",
+      "type": "language_school",
+      "city": "St Paul's Bay",
+      "country": "mt",
+      "websiteUrl": "https://alphaschoolmalta.com",
+      "officialSiteFetch": "BLOCKED: the school's site returned a Cloudflare challenge (HTTP 403) to automated fetch; not worked around",
+      "summaryEn": "School in St Paul's Bay. FELTOM's member page, carrying the school's text, says it has hosted young learners and adults since 1991.",
+      "yearFounded": 1991,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://feltom.com/members/alpha-school-of-english-malta/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"Alpha School of English\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://feltom.com/members/alpha-school-of-english-malta/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM list)",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED (school claim via FELTOM page)"
+      },
+      "media": [],
+      "notes": "Official site blocked; identity and FELTOM membership only."
+    },
+    {
+      "slug": "am-language-malta",
+      "name": "AM Language",
+      "type": "language_school",
+      "city": "Sliema",
+      "country": "mt",
+      "websiteUrl": "https://amlanguage.com",
+      "officialSiteFetch": "BLOCKED: HTTP 403 to automated fetch; not worked around",
+      "summaryEn": "Sliema school. FELTOM's member page, carrying the school's text, says it opened in 1987 and is a FELTOM founder member.",
+      "yearFounded": 1987,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://feltom.com/members/am-language-malta-sliema/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"Am Language\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": ["https://feltom.com/members/am-language-malta-sliema/"],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM list)",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED (school claim via FELTOM page)"
+      },
+      "media": [],
+      "notes": "Official site blocked; identity and FELTOM membership only."
+    },
+    {
+      "slug": "easy-school-of-languages-valletta",
+      "name": "Easy School of Languages",
+      "type": "language_school",
+      "city": "Valletta",
+      "country": "mt",
+      "websiteUrl": "https://www.easysl.com",
+      "officialSiteFetch": "BLOCKED: HTTP 403 to automated fetch; not worked around",
+      "summaryEn": "School in a restored 17th-century palazzo in Valletta, per its text on FELTOM's page.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://feltom.com/members/feltom-com-study-english-in-valletta-malta/",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"Easy School of Languages\" appears in FELTOM's own members list, which FELTOM describes as its accredited English language schools. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://feltom.com/members/feltom-com-study-english-in-valletta-malta/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM list)",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Official site blocked; identity and FELTOM membership only."
+    }
+  ]
+}
