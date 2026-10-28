@@ -1,0 +1,1316 @@
+{
+  "version": "c",
+  "batch": "C (Australia, New Zealand, Singapore)",
+  "generatedOn": "2026-10-28",
+  "status": "RESEARCH DATA ONLY. Not reviewed. Nothing here may be imported until a reviewer has read it.",
+  "statusNote": "Every fact carries a sourceUrl and checkedOn. Accreditation entries are CLAIMS made by the school ('accreditationClaims', confidence UNVERIFIED); the 'accreditations' array is empty unless the accreditor's own register was read. No visa, approval or outcome claims. Bridge Knowledge is not a government authority. Prices are integer minor units of the school's own currency; priceIsFrom marks tiered/'from' prices and priceNote explains.",
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "counts": {
+    "au": 13,
+    "nz": 0,
+    "sg": 0
+  },
+  "schools": [
+    {
+      "slug": "australian-institute-of-language",
+      "name": "Australian Institute of Language (AIL)",
+      "type": "language_school",
+      "city": "Melbourne",
+      "country": "au",
+      "summaryEn": "A private English college on Bourke Street in Melbourne's CBD offering General English (four levels, day or evening), English for Academic Purposes and IELTS preparation, and also running IELTS and TOEFL iBT test centre services.",
+      "websiteUrl": "https://www.ail.edu.au/",
+      "yearFounded": 2012,
+      "yearFoundedNote": "General English page says 'Established in 2012'.",
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "NEAS",
+          "claimedBy": "school",
+          "claim": "The school describes itself as a NEAS Quality Endorsed Centre.",
+          "sourceUrl": "https://www.ail.edu.au/general-english/",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": "A2",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": 40,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "No tuition price published on the pages read. Day classes 09:30-15:00 or evening 16:30-21:40; levels A2-B2; up to 40 weeks; minimum 2 weeks; 18+ only.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.ail.edu.au/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS course code (General English)",
+          "code": "109422F",
+          "statedBy": "school page",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ail.edu.au/",
+        "https://www.ail.edu.au/general-english/",
+        "https://www.ail.edu.au/fees-payment/",
+        "https://www.ail.edu.au/accommodation/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "Tuition and accommodation prices not published on the pages read.",
+        "Accommodation: school says it helps find housing but the student arranges it; no options listed.",
+        "Course weekly hours not stated."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/ disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "elsis-sydney",
+      "name": "ELSIS (English Language School in Sydney)",
+      "type": "language_school",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "A private English school with campuses in Sydney (Ultimo, near Darling Harbour), Melbourne, Brisbane and Adelaide, teaching General Intensive English (20 hours a week) and English for Academic Purposes, with free daily workshops and monthly social activities.",
+      "websiteUrl": "https://www.elsis.edu.au/",
+      "yearFounded": 1991,
+      "yearFoundedNote": "Home page says 'Since 1991'.",
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General Intensive English",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": "Conflicting figures on the school's own pages: 400/week (course-dates page) vs 'only $200 per week' promotion (home page).",
+          "priceCovers": "Course-dates page shows AUD 400 per week for General Intensive English and EAP (CRICOS 054514E / 058166K), minimum 2 weeks, but the same page still carries 2024-2025 start dates and the home page advertises 'only $200 per week'. Price left null because the current rate is unclear.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.elsis.edu.au/course-dates/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "English for Academic Purposes (EAP)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 5,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": "Price unclear (see General Intensive English).",
+          "priceCovers": "Course-dates page shows AUD 400 per week, 5-week blocks; same staleness caveat as above.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.elsis.edu.au/course-dates/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [
+        {
+          "fact": "Monthly activity calendars for Sydney, Melbourne and Brisbane; complimentary daily workshops; campus near Darling Harbour with kitchenette breakout areas and free Wi-Fi.",
+          "sourceUrl": "https://www.elsis.edu.au/monthly-activities/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02644C",
+          "statedBy": "school home page",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.elsis.edu.au/",
+        "https://www.elsis.edu.au/about-us/",
+        "https://www.elsis.edu.au/course-dates/",
+        "https://www.elsis.edu.au/campus-sydney/",
+        "https://www.elsis.edu.au/monthly-activities/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "No NEAS / English Australia statement found on the pages read.",
+        "Accommodation: the site says it offers 'excellent accommodation options' but no types or prices were read.",
+        "Current tuition price unclear (see courses)."
+      ],
+      "media": [],
+      "cityNote": "Same group also runs Melbourne, Brisbane and Adelaide campuses; only Sydney stored.",
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/ disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "griffith-english-language-institute",
+      "name": "Griffith English Language Institute (Navitas English)",
+      "type": "university_pathway_language_centre",
+      "city": "Brisbane",
+      "country": "au",
+      "summaryEn": "Griffith University's English language institute, run with Navitas English, with campuses in Brisbane and on the Gold Coast. General English is 20 hours a week (up to 18 per class); the institute also offers Academic English, IELTS and Cambridge preparation.",
+      "websiteUrl": "https://www.navitasenglish.edu.au/courses/ge-geli/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "Navitas English says it has been a member of English Australia since 1990.",
+          "sourceUrl": "https://www.navitasenglish.edu.au/courses/accreditation/",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 60,
+          "priceAmountMinor": 44000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: 470 up to 25 weeks; 440 for 26+ weeks.",
+          "priceCovers": "Navitas English fee page, GELI section, 2026: tuition AUD 470/week up to 25 weeks, 440/week from 26 weeks (stored: lowest as 'from'). Separate: enrolment fee AUD 230, materials AUD 20/week (AUD 400 for 20+ weeks). 20 hours a week, face-to-face, up to 18 per class, age 16+, 1 to 60 weeks, CRICOS course 0101937. The page shows '$' only; AUD inferred from Australian provider.",
+          "enrolmentFeeMinor": 23000,
+          "sourceUrl": "https://www.navitasenglish.edu.au/apply/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.navitasenglish.edu.au/courses/ge-geli/",
+        "https://www.navitasenglish.edu.au/apply/fees/",
+        "https://www.navitasenglish.edu.au/courses/accreditation/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Currency symbol is '$' only on the fee page (AUD inferred).",
+        "Accommodation for GELI students not separately read.",
+        "Founding year not read.",
+        "NEAS not stated."
+      ],
+      "media": [],
+      "cityNote": "Campuses in Brisbane and Gold Coast; stored under Brisbane.",
+      "robotsAndTerms": {
+        "robots": "navitasenglish.edu.au/robots.txt allows all.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-adelaide",
+      "name": "ILSC Adelaide",
+      "type": "language_school",
+      "city": "Adelaide",
+      "country": "au",
+      "summaryEn": "A campus of the ILSC language-school group in Adelaide, with General English, IELTS and university-pathway English in full-time (20 hours a week) and part-time timetables, plus homestay.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "ILSC's accreditation page says ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia.",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week. Perth/Adelaide evening line only (no afternoon).",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 38500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Residence fees set by providers; not published on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/adelaide",
+        "https://www.ilsc.com/accreditation"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "NEAS endorsement not stated by ILSC for this campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page.",
+        "Social programme not read for this campus."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-brisbane",
+      "name": "ILSC Brisbane",
+      "type": "language_school",
+      "city": "Brisbane",
+      "country": "au",
+      "summaryEn": "A campus of the ILSC language-school group in Brisbane, with General English, IELTS and university-pathway English in full-time (20 hours a week) and part-time timetables, plus homestay.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "ILSC's accreditation page says ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia.",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 39500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Residence fees set by providers; not published on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/brisbane",
+        "https://www.ilsc.com/accreditation"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "NEAS endorsement not stated by ILSC for this campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page.",
+        "Social programme not read for this campus."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-melbourne",
+      "name": "ILSC Melbourne",
+      "type": "language_school",
+      "city": "Melbourne",
+      "country": "au",
+      "summaryEn": "A campus of the ILSC language-school group in Melbourne, with General English, IELTS and university-pathway English in full-time (20 hours a week) and part-time timetables, plus homestay.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "ILSC's accreditation page says ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia.",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 41500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Residence fees set by providers; not published on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/melbourne",
+        "https://www.ilsc.com/accreditation"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "NEAS endorsement not stated by ILSC for this campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page.",
+        "Social programme not read for this campus."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-perth",
+      "name": "ILSC Perth",
+      "type": "language_school",
+      "city": "Perth",
+      "country": "au",
+      "summaryEn": "A campus of the ILSC language-school group in Perth, with General English, IELTS and university-pathway English in full-time (20 hours a week) and part-time timetables, plus homestay.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week. Perth/Adelaide evening line only (no afternoon).",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 38500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Residence fees set by providers; not published on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/perth",
+        "https://www.ilsc.com/accreditation"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "ILSC's accreditation page does not list the Perth campus among its English Australia members; no accreditation claim recorded for Perth.",
+        "NEAS endorsement not stated by ILSC for this campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page.",
+        "Social programme not read for this campus."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-sydney",
+      "name": "ILSC Sydney",
+      "type": "language_school",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "A language school on George Street in the Sydney CBD, part of the ILSC group, offering General English, IELTS, Cambridge and university-pathway English in full-time and part-time timetables, with homestay and student-residence options and a job club.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "ILSC's accreditation page says ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia.",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Stored the lowest tier as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning timetable 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time afternoon/evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Afternoon 1:15-5:15 or evening 5:30-9:30, 24 lessons (50 min) = 20 hours/week.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Mastery, full-time morning (20 hours/week)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+).",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 24 lessons/20 hours; evening option also listed.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, part-time morning (12 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 12,
+          "lessonsPerWeek": 14,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 40000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Mon-Wed 8:30-1:00, 14.5 lessons (50 min) = 12 hours/week.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 41500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Separate: accommodation administration fee AUD 370. Valid for registrations received 1 Jan-31 Dec 2026.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "ILSC says residence fees are set by the providers; no price on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Campus in the Sydney CBD with a cafe and student lounges; free Job Club; activity calendar and volunteer opportunities listed.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/destinations/australia/city/sydney",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked on the CRICOS register",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/sydney",
+        "https://www.ilsc.com/accreditation",
+        "https://www.ilsc.com/language-schools/destinations/australia/city/sydney"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "NEAS endorsement not stated by ILSC for the Sydney campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only; price-list page used is not on that path.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "langports-brisbane",
+      "name": "Langports English Language College (Brisbane)",
+      "type": "language_school",
+      "city": "Brisbane",
+      "country": "au",
+      "summaryEn": "A private English college with campuses in Brisbane and on the Gold Coast (five minutes' walk from Surfers Paradise Beach), offering general, IELTS and other English courses plus homestay and student-apartment options.",
+      "websiteUrl": "https://www.langports.com/",
+      "yearFounded": 2004,
+      "yearFoundedNote": "Home page says 'Since 2004'; About page says the college opened in Brisbane in 2004.",
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Offered through the school's accommodation officer; no price on the page read.",
+          "sourceUrl": "https://www.langports.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student apartment / student house",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Brisbane and Gold Coast availability listed; no price on the page read.",
+          "sourceUrl": "https://www.langports.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Social posts and events shown on the school's Instagram feed embed; no social-programme page was read.",
+          "sourceUrl": "https://www.langports.com/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.langports.com/",
+        "https://www.langports.com/accommodation/",
+        "https://www.langports.com/about-us/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "UNVERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "Course prices not read (the course page lists names without prices).",
+        "Accreditations are shown as logos on the home page without text or alt text; none could be read. Left empty.",
+        "Gold Coast campus not stored as a separate row."
+      ],
+      "media": [],
+      "cityNote": "Same college also has a Gold Coast campus.",
+      "robotsAndTerms": {
+        "robots": "No restrictions (empty Disallow).",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "mcgill-institute-australia",
+      "name": "McGill Institute Australia",
+      "type": "language_school",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "A private college in Parramatta, about five minutes' walk from the train stations, whose ELICOS General English course (4 to 72 weeks, starter to upper-intermediate) sits alongside vocational and business qualifications.",
+      "websiteUrl": "https://mcgill.edu.au/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 72,
+          "priceAmountMinor": 30000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Tuition AUD 300 per week as shown on the course page; 4 to 72 weeks; 18+; placement test on arrival; CRICOS course code 097104A. Other fees were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://mcgill.edu.au/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS course code (General English)",
+          "code": "097104A",
+          "statedBy": "school course page",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://mcgill.edu.au/",
+        "https://mcgill.edu.au/general-english/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "No NEAS / English Australia statement found on the pages read.",
+        "Accommodation: site only says it helps students find accommodation; no options or prices.",
+        "Founding year not found.",
+        "Hours per week not stated on the page read."
+      ],
+      "media": [],
+      "cityNote": "Located in Parramatta (Greater Sydney), not the Sydney CBD.",
+      "robotsAndTerms": {
+        "robots": "robots.txt returned no restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "melbourne-english-college",
+      "name": "Melbourne English College",
+      "type": "language_school",
+      "city": "Melbourne",
+      "country": "au",
+      "summaryEn": "A small private English college on Queen Street in central Melbourne offering one General English course (Elementary to Advanced, 2 to 60 weeks) with a placement test on entry.",
+      "websiteUrl": "https://mec.melbourne/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": 60,
+          "priceAmountMinor": 22000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": "Materials fee AUD 15/week listed beside a statement that fees include materials: unresolved on the page.",
+          "priceCovers": "Tuition per week. Separate: application fee AUD 300 (non-refundable) and materials AUD 15 per week; the page also says fees include all material costs, which conflicts with the separate materials line, so confirm with the school. Weekly tuition is shown as '$220' beside AUD-labelled fees; AUD assumed.",
+          "enrolmentFeeMinor": 30000,
+          "sourceUrl": "https://mec.melbourne/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [
+        {
+          "fact": "Page mentions practical group activities as part of the course; no social programme or accommodation details published on the page read.",
+          "sourceUrl": "https://mec.melbourne/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [
+        {
+          "type": "CRICOS provider/program code (registration to enrol international students, not a quality accreditation)",
+          "code": "03934G (provider), 112271A (program)",
+          "statedBy": "school's own page (provider code reported by a search snippet only, program code on the page)",
+          "registerUrl": null,
+          "registerShows": "Not checked on the CRICOS register",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": ["https://mec.melbourne/"],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "No accreditation statement (NEAS / English Australia) found on the home page.",
+        "No accommodation information found on the pages read.",
+        "Founding year not found.",
+        "Lesson hours per week not stated on the page read."
+      ],
+      "media": []
+    },
+    {
+      "slug": "navitas-english-sydney",
+      "name": "Navitas English Sydney (Hyde Park)",
+      "type": "language_school",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "Navitas English's Sydney campus beside Hyde Park, teaching General English, Academic English, IELTS and Cambridge preparation, with university-pathway agreements, homestay and an airport-transfer service.",
+      "websiteUrl": "https://www.navitasenglish.edu.au/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "Navitas English says it has been a member of English Australia since 1990.",
+          "sourceUrl": "https://www.navitasenglish.edu.au/courses/accreditation/",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Sydney and Perth fee lists are published as downloadable files that were not read; no price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.navitasenglish.edu.au/apply/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Homestay and accommodation service fees are in a separate downloadable list that was not read.",
+          "sourceUrl": "https://www.navitasenglish.edu.au/support/accommodation-welcome/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "School's Sydney page describes the city location (Hyde Park campus, Opera House 15 minutes' walk, Bondi 25 minutes by bus).",
+          "sourceUrl": "https://www.navitasenglish.edu.au/school/tour-2/sydney/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.navitasenglish.edu.au/courses/accreditation/",
+        "https://www.navitasenglish.edu.au/apply/fees/",
+        "https://www.navitasenglish.edu.au/school/tour-2/sydney/",
+        "https://www.navitasenglish.edu.au/support/accommodation-welcome/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Sydney fee list is a download that was not read.",
+        "NEAS not stated.",
+        "Navitas English's own website shows the campus; founding year not read."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "navitasenglish.edu.au/robots.txt allows all.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "university-of-sydney-centre-for-english-teaching",
+      "name": "Centre for English Teaching, University of Sydney",
+      "type": "university_pathway_language_centre",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "The University of Sydney's own English language centre. Its Direct Entry Course (20 class hours a week, 5 to 36 teaching weeks depending on the IELTS gap) prepares students to enter a degree, and it also runs academic-skills, group-study and teacher-training programmes.",
+      "websiteUrl": "https://www.sydney.edu.au/cet/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "Direct Entry Course (DEC)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 5,
+          "maxWeeks": 36,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Fee not read; 20 hours of classes per week; 5, 10, 15, 25 or 36 teaching weeks; CRICOS course code 083314F.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.sydney.edu.au/cet/programs/direct-entry-course.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider number (registration to enrol international students, not a quality accreditation)",
+          "code": "00026A",
+          "statedBy": "school's About page ('fully accredited (CRICOS provider number 00026A)')",
+          "registerUrl": null,
+          "registerShows": "Not checked on the CRICOS register",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.sydney.edu.au/cet/about.html",
+        "https://www.sydney.edu.au/cet/programs.html",
+        "https://www.sydney.edu.au/cet/programs/direct-entry-course.html"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Course fees not read on the pages fetched.",
+        "No accommodation information read.",
+        "NEAS / English Australia not checked."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "sydney.edu.au/robots.txt disallows only internal paths; /cet/ not affected.",
+        "checkedOn": "2026-10-28"
+      }
+    }
+  ]
+}
