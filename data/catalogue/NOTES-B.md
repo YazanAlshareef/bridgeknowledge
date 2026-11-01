@@ -40,3 +40,9 @@ Kensington Academy (courses + accommodation, GBP), The London School of English 
 ## Rules followed
 
 Own-words summaries; no ratings, reviews, success rates or student counts; no visa or approval wording; no ELS; no images downloaded.
+
+## Second pass (2026-11-01)
+
+New blocked or empty sites: ul.ac.cy, auc.ac.cy, ctleurocollege, cbs.ac.cy, freshart, limassolcollege, americancollege, atlantis and cyprusacademyofart (no connection); globalcollege.ac.cy and ledra.ac.cy (403); ukla.co.uk, ucl.ac.uk language centre and ox.ac.uk (403); kingsoxford.com and oxfordhouse.com answered with no readable text; studiocambridge, cambridgeacademy, Bell, Hampstead, Wimbledon, Frances King and several others did not connect.
+LSI was not used (named as a non-source in the v0 brief). Oxford School of English accommodation weekly prices are in its PDF price list but the labels did not extract, so none are recorded. Casa College's EUR 5,000 has no stated unit or inclusions.
+Cyprus CYQAA list still holds institutions not recorded: European University, University of Limassol, American University of Cyprus, CDA, Larnaca College, Philips, KES, Global, Ledra, City Unity (recorded), and others whose pages were unreachable or did not show programme details.

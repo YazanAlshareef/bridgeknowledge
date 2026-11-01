@@ -1116,6 +1116,223 @@
       "notes": "Year 1955 is when the St Giles group was established, not this campus. A 2027 prices page exists on the school site but its figures did not render in the text read, so no prices are recorded."
     },
     {
+      "slug": "oxford-school-of-english",
+      "name": "Oxford School of English",
+      "type": "language_school",
+      "city": "Oxford",
+      "country": "gb",
+      "websiteUrl": "https://www.oxfordschoolofenglish.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Language school in central Oxford offering General English at several weekly intensities, IELTS and Cambridge exam preparation, business English and private lessons. Students can stay in homestay (the school says it has about 400 host families) or residential accommodation. A 2026 price list is published as a PDF.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.oxfordschoolofenglish.com/",
+          "registerUrl": null,
+          "registerShows": "Stated on the school's site; the British Council's own accredited-centres list could not be fetched (HTTP 403).",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, Morning 15",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 35500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £337; 9-12 £322; 13-19 £306; 20-27 £288; 28-35 £272; 36+ £245). No course includes an exam fee. Enrolment fee £85 (separate).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, Morning 20",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 42100,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £399; 9-12 £381; 13-19 £361; 20-27 £342; 28-35 £321; 36+ £290). No course includes an exam fee. Enrolment fee £85 (separate).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, Intensive 30",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 30,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 52600,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £501; 9-12 £476; 13-19 £450; 20-27 £425; 28-35 £400; 36+ £363). No course includes an exam fee. Enrolment fee £85 (separate).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Standard IELTS, 20 hours per week",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 75000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "2026 price list: £750 per week (15 hours General English + 5 hours one-to-one). IELTS exam fee not included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Weekly prices appear in the 2026 price list PDF, but the room-type labels did not extract as text, so no price is recorded here.",
+          "sourceUrl": "https://oxfordschoolofenglish.com/homestay-accommodation",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Residential accommodation (university residence / school residence)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price list shows a refundable deposit (£360 university residences, £389 school residence) but labels did not extract, so no weekly price is recorded.",
+          "sourceUrl": "https://oxfordschoolofenglish.com/residential-accommodation",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://oxfordschoolofenglish.com/about-us",
+        "https://oxfordschoolofenglish.com/homestay-accommodation",
+        "https://oxfordschoolofenglish.com/residential-accommodation",
+        "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (BC claim on school site)",
+        "courses": "VERIFIED (2026 PDF price list)",
+        "accommodation": "VERIFIED types; no weekly prices",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Price list is dated 2026; a 2027 list may exist. Address on About page: Oxford OX1 2BZ."
+    },
+    {
+      "slug": "university-of-edinburgh-english-language-education",
+      "name": "University of Edinburgh, English Language Education (pre-sessional)",
+      "type": "university_pathway_language_centre",
+      "city": "Edinburgh",
+      "country": "gb",
+      "websiteUrl": "https://ele.ed.ac.uk/pre-sessional-english",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "The University of Edinburgh's own English language centre. Its pre-sessional English pages list a Postgraduate Pre-sessional English Programme (PGPEP) starting in January and a summer programme (6- and 10-week options) for students heading to postgraduate degrees at Edinburgh. Applicants can request university accommodation through the programme application.",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Postgraduate Pre-sessional English Programme (PGPEP)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Starts in January. Page said applications for January 2027 close on 9 November 2026. Fee not read. Meant as a route into Edinburgh postgraduate study.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ele.ed.ac.uk/pre-sessional-english",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Pre-sessional English Language Programme 2026 (6- and 10-week)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Page said applications for 2026 were closed at the time read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ele.ed.ac.uk/pre-sessional-english",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "University accommodation (requested via application)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "The centre passes the request to the university accommodation team; rates are listed on the page but did not extract as text, so none recorded.",
+          "sourceUrl": "https://ele.ed.ac.uk/pre-sessional-english/pgpep/age-accommodation",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://ele.ed.ac.uk/pre-sessional-english",
+        "https://ele.ed.ac.uk/pre-sessional-english/pgpep",
+        "https://ele.ed.ac.uk/pre-sessional-english/pgpep/age-accommodation"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (none recorded)",
+        "courses": "VERIFIED existence/dates",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Programmes are tied to a University of Edinburgh degree offer. Nothing here is an admission or immigration promise."
+    },
+    {
       "slug": "ec-english-malta",
       "ref": "schools.v0.json#ec-english-malta",
       "note": "Already researched in v0 (FELTOM-listed, from-prices). Included by reference; not duplicated."
@@ -2660,6 +2877,234 @@
       },
       "media": [],
       "notes": "Aggregator sites quote prices and accommodation names; they are not sources and none are recorded. The page has an Arabic version at bayswater.ac/ar/country/cyprus. The school says students must arrange their own visa/documents."
+    },
+    {
+      "slug": "mesoyios-college-english-foundation",
+      "name": "Mesoyios College, English Language Foundation Program",
+      "type": "university_pathway_language_centre",
+      "city": "Limassol",
+      "country": "cy",
+      "websiteUrl": "https://www.mesoyios.ac.cy/programs/english-language-foundation-program/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "One-year (two semesters) English foundation programme at Mesoyios College in Limassol. The page says it targets B1+ level, with IELTS-style preparation, academic English and communication skills, and mentions accommodation support.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.mesoyios.ac.cy/programs/english-language-foundation-program/",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.002, accreditation expiring Fall Semester 2028. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Fee not read on the page opened.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.mesoyios.ac.cy/programs/english-language-foundation-program/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.mesoyios.ac.cy/programs/english-language-foundation-program/",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; no fee read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Fees not read. The page's '26 weeks each' semester length is the college's wording."
+    },
+    {
+      "slug": "intercollege-nicosia-english-foundation",
+      "name": "Intercollege Nicosia, English Language Foundation Programme",
+      "type": "university_pathway_language_centre",
+      "city": "Nicosia",
+      "country": "cy",
+      "websiteUrl": "https://www.intercollege.ac.cy/english-language-foundation-programme/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "One-year, two-semester English foundation programme at Intercollege in Nicosia. Entry asks for IELTS 4.0 or equivalent and completion needs a set exam result by the end of semester 2.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.intercollege.ac.cy/english-language-foundation-programme/",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.010, accreditation expiring Fall Semester 2029. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Fee not read on the page opened.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.intercollege.ac.cy/english-language-foundation-programme/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.intercollege.ac.cy/english-language-foundation-programme/",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; no fee read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "The site menu has a Tuition and Fees page that was not opened."
+    },
+    {
+      "slug": "casa-college-english-foundation",
+      "name": "Casa College, English Language Foundation Program",
+      "type": "university_pathway_language_centre",
+      "city": "Nicosia",
+      "country": "cy",
+      "websiteUrl": "https://www.casacollege.ac.cy/english-language-foundation-program/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Two-semester English foundation programme at Casa College in Nicosia. The programme page shows a tuition figure of €5,000 and an IELTS B1 entry level.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.casacollege.ac.cy/english-language-foundation-program/",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.002, accreditation expiring Fall Semester 2028. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 500000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition figure on the programme page; unit and inclusions not stated (programme runs 2 semesters).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.casacollege.ac.cy/english-language-foundation-program/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.casacollege.ac.cy/english-language-foundation-program/",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; tuition read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "The €5,000 'Tuition' on the page carries no unit or inclusions; recorded as the programme (two-semester) total, UNVERIFIED as to what it covers. The page also lists document requirements for non-EU applicants, which are not recorded."
+    },
+    {
+      "slug": "internapa-college-english-foundation",
+      "name": "InterNapa College, English Language Foundation",
+      "type": "university_pathway_language_centre",
+      "city": "Ayia Napa",
+      "country": "cy",
+      "websiteUrl": "https://internapa.ac.cy/english-language-foundation/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "One-year English foundation certificate at InterNapa College in Ayia Napa, normally two semesters. Fees not read.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://internapa.ac.cy/english-language-foundation/",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.002, accreditation expiring Fall Semester 2028. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Fee not read on the page opened.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://internapa.ac.cy/english-language-foundation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://internapa.ac.cy/english-language-foundation/",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; no fee read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Page mentions an external exam (IELTS 5 or equivalent) as a completion route."
     }
   ]
 }
