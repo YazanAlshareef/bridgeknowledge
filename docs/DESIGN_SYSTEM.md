@@ -193,6 +193,8 @@ Two only, both for things that float above the page: `--bk-shadow-overlay` →
 `shadow-overlay` (popover, dropdown, dialog) and `--bk-shadow-sheet` →
 `shadow-sheet` (bottom sheet). A static card gets a border, not a shadow.
 
+**v2 (proposal, `docs/design/V2_DIRECTION.md`):** cards also take `shadow-card`, a soft tinted lift (`--bk-shadow-card`), and bands may use `bg-grad-hero` / `bg-grad-tile-1..3`, whose every stop keeps band text at 4.5:1 (`tests/unit/theme-v2-contrast.test.ts`). `accent-2` (a warm second accent) is for highlights that are not actions.
+
 ### Type
 
 IBM Plex Sans with IBM Plex Sans Arabic, self-hosted through `@fontsource`

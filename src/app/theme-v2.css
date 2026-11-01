@@ -35,12 +35,15 @@ html[data-bk-theme="a"] {
   --bk-grad-hero: linear-gradient(
     135deg,
     #0a2e2c 0%,
-    #0b6b64 62%,
-    #1a8f7f 100%
+    #0b3f3b 55%,
+    #0d514c 100%
   );
   --bk-grad-warm: linear-gradient(135deg, #fdebc8 0%, #f9d58f 100%);
   --bk-grad-cool: linear-gradient(135deg, #ddf1ee 0%, #b8e3dc 100%);
   --bk-grad-soft: linear-gradient(180deg, #fbf6ec 0%, #f3ebda 100%);
+  --bk-grad-tile-1: linear-gradient(135deg, #0a2e2c 0%, #0b3f3b 100%);
+  --bk-grad-tile-2: linear-gradient(135deg, #2b1c04 0%, #4a2f07 100%);
+  --bk-grad-tile-3: linear-gradient(135deg, #0a2e2c 0%, #0c3f4d 100%);
   --bk-shadow-card:
     0 1px 2px rgb(18 32 31 / 0.06), 0 8px 20px -10px rgb(11 107 100 / 0.22);
 }
@@ -73,8 +76,8 @@ html[data-bk-theme="a"] {
     --bk-grad-hero: linear-gradient(
       135deg,
       #0f3532 0%,
-      #0f5a54 62%,
-      #17766b 100%
+      #10443f 55%,
+      #12544e 100%
     );
     --bk-grad-warm: linear-gradient(135deg, #3a2808 0%, #54390c 100%);
     --bk-grad-cool: linear-gradient(135deg, #0f3a37 0%, #14524d 100%);
@@ -113,12 +116,15 @@ html[data-bk-theme="b"] {
   --bk-grad-hero: linear-gradient(
     135deg,
     #1b1442 0%,
-    #4c2fd6 60%,
-    #8a4fe0 100%
+    #2a1d78 55%,
+    #35258e 100%
   );
   --bk-grad-warm: linear-gradient(135deg, #ffe3de 0%, #ffc4b9 100%);
   --bk-grad-cool: linear-gradient(135deg, #ece8ff 0%, #cfc6ff 100%);
   --bk-grad-soft: linear-gradient(180deg, #f7f5ff 0%, #edeafb 100%);
+  --bk-grad-tile-1: linear-gradient(135deg, #1b1442 0%, #35258e 100%);
+  --bk-grad-tile-2: linear-gradient(135deg, #3a1410 0%, #55231c 100%);
+  --bk-grad-tile-3: linear-gradient(135deg, #1b1442 0%, #103a52 100%);
   --bk-shadow-card:
     0 1px 2px rgb(20 17 43 / 0.06), 0 8px 20px -10px rgb(76 47 214 / 0.28);
 }
@@ -151,8 +157,8 @@ html[data-bk-theme="b"] {
     --bk-grad-hero: linear-gradient(
       135deg,
       #2a2160 0%,
-      #3b2e94 60%,
-      #5b3fb8 100%
+      #33297a 55%,
+      #3b3190 100%
     );
     --bk-grad-warm: linear-gradient(135deg, #3d1612 0%, #55201a 100%);
     --bk-grad-cool: linear-gradient(135deg, #271f5c 0%, #352b80 100%);

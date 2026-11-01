@@ -95,3 +95,55 @@ for (const theme of ["a", "b"] as const) {
     });
   }
 }
+
+/** Every stop of a gradient a band text sits on must keep band text at 4.5:1. */
+function gradientStops(theme: "a" | "b" | "base", mode: "light" | "dark") {
+  const src =
+    theme === "base"
+      ? mode === "light"
+        ? GLOBAL.slice(GLOBAL.indexOf("v2 additions"))
+        : GLOBAL.slice(GLOBAL.lastIndexOf("prefers-color-scheme: dark"))
+      : CSS;
+  const sel =
+    theme === "base"
+      ? ""
+      : mode === "light"
+        ? `html\\[data-bk-theme="${theme}"\\]\\s*\\{`
+        : `prefers-color-scheme:\\s*dark\\)\\s*\\{\\s*html\\[data-bk-theme="${theme}"\\]\\s*\\{`;
+  const start = sel ? src.search(new RegExp(sel)) : 0;
+  const end = src.indexOf(mode === "light" ? "\n}" : "\n  }", start);
+  const body = src.slice(start, end);
+  const out: Record<string, string[]> = {};
+  for (const [, name, value] of body.matchAll(
+    /(--bk-grad-(?:hero|tile-\d))\s*:\s*([^;]+);/g,
+  )) {
+    out[name] = [...value.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0]);
+  }
+  return out;
+}
+
+for (const theme of ["base", "a", "b"] as const) {
+  for (const mode of ["light", "dark"] as const) {
+    describe(`band gradients, ${theme} ${mode}`, () => {
+      const t = theme === "base" ? null : palette(theme, mode);
+      const baseBand = {
+        light: { ink: "#f6f4ef", muted: "#a3a8b2" },
+        dark: { ink: "#f1efea", muted: "#a3a8b2" },
+      }[mode];
+      const ink = t ? t["--bk-band-ink"] : baseBand.ink;
+      const muted = t ? t["--bk-band-muted"] : baseBand.muted;
+      const stops = gradientStops(theme, mode);
+      it("declares the hero gradient", () => {
+        expect(stops["--bk-grad-hero"]?.length).toBeGreaterThanOrEqual(2);
+      });
+      for (const [name, colours] of Object.entries(stops)) {
+        for (const colour of colours) {
+          it(`${name} ${colour} keeps band text readable`, () => {
+            expect(contrast(ink, colour)).toBeGreaterThanOrEqual(TEXT);
+            expect(contrast(muted, colour)).toBeGreaterThanOrEqual(TEXT);
+          });
+        }
+      }
+    });
+  }
+}

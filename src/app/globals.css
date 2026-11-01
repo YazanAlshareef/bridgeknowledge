@@ -971,12 +971,15 @@ html.bk-vt-results::view-transition-new(root) {
   --bk-grad-hero: linear-gradient(
     135deg,
     #0e1116 0%,
-    #2743e3 70%,
-    #5a6cf0 100%
+    #141c5a 55%,
+    #1b2886 100%
   );
   --bk-grad-warm: linear-gradient(135deg, #fdebc8 0%, #f9d58f 100%);
   --bk-grad-cool: linear-gradient(135deg, #e8ecff 0%, #c9d2ff 100%);
   --bk-grad-soft: linear-gradient(180deg, #f6f4ef 0%, #efece5 100%);
+  --bk-grad-tile-1: linear-gradient(135deg, #0e1116 0%, #1b2886 100%);
+  --bk-grad-tile-2: linear-gradient(135deg, #2a1a05 0%, #4a2f07 100%);
+  --bk-grad-tile-3: linear-gradient(135deg, #0e1116 0%, #0c3f4d 100%);
   --bk-shadow-card:
     0 1px 2px rgb(14 17 22 / 0.06), 0 8px 20px -10px rgb(39 67 227 / 0.2);
 }
@@ -988,8 +991,8 @@ html.bk-vt-results::view-transition-new(root) {
     --bk-grad-hero: linear-gradient(
       135deg,
       #242b39 0%,
-      #2f3f9e 70%,
-      #4a5cc8 100%
+      #1f2a70 55%,
+      #27328c 100%
     );
     --bk-grad-warm: linear-gradient(135deg, #3a2808 0%, #54390c 100%);
     --bk-grad-cool: linear-gradient(135deg, #1a2150 0%, #26307a 100%);
@@ -1016,4 +1019,13 @@ html.bk-vt-results::view-transition-new(root) {
 }
 @utility bg-grad-soft {
   background-image: var(--bk-grad-soft);
+}
+@utility bg-grad-tile-1 {
+  background-image: var(--bk-grad-tile-1);
+}
+@utility bg-grad-tile-2 {
+  background-image: var(--bk-grad-tile-2);
+}
+@utility bg-grad-tile-3 {
+  background-image: var(--bk-grad-tile-3);
 }

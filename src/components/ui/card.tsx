@@ -58,8 +58,8 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "border-line bg-surface rounded-card relative border",
-        interactive && "hover:border-line-strong",
+        "border-line bg-surface rounded-card shadow-card relative border",
+        interactive && "hover:border-accent",
         className,
       )}
       {...rest}
