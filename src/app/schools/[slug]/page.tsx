@@ -188,10 +188,16 @@ export default async function SchoolDetailPage({ params }: Props) {
       <AnchorTabs
         label={copy.nav.label}
         items={[
-          ...sections.map((id) => ({ id, label: copy.nav[id] })),
+          // The order of the sections on the page.
+          ...sections
+            .filter((id) => id !== "about")
+            .map((id) => ({ id, label: copy.nav[id] })),
           { id: "requirements", label: extra.nav.requirements },
           { id: "accreditation", label: extra.nav.accreditation },
           { id: "city", label: extra.nav.city },
+          ...(sections.includes("about")
+            ? [{ id: "about", label: copy.nav.about }]
+            : []),
           { id: "faq", label: extra.nav.faq },
         ]}
         offset="top-16"

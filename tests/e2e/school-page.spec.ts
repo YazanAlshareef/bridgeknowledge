@@ -296,8 +296,11 @@ test.describe("imagery", () => {
       "alt",
       "The school's emblem on a dark ground",
     );
+    // No banner in the media slot; the city section further down may carry its own.
     await expect(
-      page.getByRole("img", { name: /^(Illustration|Photo): / }),
+      page
+        .locator("[data-vt-target='media']")
+        .getByRole("img", { name: /^(Illustration|Photo): / }),
     ).toHaveCount(0);
 
     // A 3:2 box: the picture's frame has that shape before it loads.
@@ -328,13 +331,21 @@ test.describe("the tabs", () => {
       "Overview",
       "Courses",
       "Accommodation",
+      "Requirements",
+      "Accreditation",
+      "The city",
       "About the school",
+      "Questions",
     ]);
 
     await visit(page, BARE);
     await expect(tabs(page).getByRole("link")).toHaveText([
       "Overview",
       "Courses",
+      "Requirements",
+      "Accreditation",
+      "The city",
+      "Questions",
     ]);
     await expect(page.locator("#accommodation")).toHaveCount(0);
     await expect(page.locator("#about")).toHaveCount(0);
@@ -345,7 +356,11 @@ test.describe("the tabs", () => {
       "Overview",
       "Courses",
       "Accommodation",
+      "Requirements",
+      "Accreditation",
+      "The city",
       "About the school",
+      "Questions",
     ]);
   });
 
@@ -1963,7 +1978,11 @@ test.describe("school page layout", () => {
       "نظرة عامة",
       "الدورات",
       "السكن",
+      "الشروط",
+      "الاعتمادات",
+      "المدينة",
       "عن المعهد",
+      "أسئلة",
     ]);
     const facts = await heroFacts(page);
     expect(Object.keys(facts)).toContain("تبدأ من");
@@ -2086,7 +2105,7 @@ test.describe("the tab strip on a phone", () => {
     await visit(page, RICH);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(
-      tabs(page).getByRole("link", { name: "About the school" }),
+      tabs(page).getByRole("link", { name: "Questions" }),
     ).toHaveAttribute("aria-current", "true");
     const fits = await tabs(page).evaluate((nav) => {
       const link = nav.querySelector('a[aria-current="true"]')!;
@@ -2108,13 +2127,13 @@ test.describe("the tab strip on a phone, back at the top", () => {
     const page = await newPage(browser, baseURL, PHONE);
     await visit(page, SEED);
     const list = tabs(page).locator("ul");
-    // The seeded school's four tabs do not fit 390px: the strip scrolls.
+    // The seeded school's eight tabs do not fit 390px: the strip scrolls.
     expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
       true,
     );
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(
-      tabs(page).getByRole("link", { name: "About the school" }),
+      tabs(page).getByRole("link", { name: "Questions" }),
     ).toHaveAttribute("aria-current", "true");
     expect(await list.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 
