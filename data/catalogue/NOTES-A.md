@@ -6,17 +6,26 @@ carries its own `checkedOn`. Nothing here is for import before a reviewer reads 
 
 ## Counts (real, not padded; target was up to 20 each)
 
-| Country       | Schools | With a published price | Accreditation shown on an accreditor's own register |
-| ------------- | ------: | ---------------------: | --------------------------------------------------- |
-| United States |       9 |                      6 | 0 (CEA directory could not be read, see below)      |
-| Canada        |       7 |                      6 | 7 (Languages Canada member list)                    |
-| Ireland       |       5 |                      4 | 0                                                   |
-| **Total**     |  **21** |                 **16** | 7                                                   |
+| Country       | Schools | With a published course price | Accreditation shown on an accreditor's own register |
+| ------------- | ------: | ----------------------------: | --------------------------------------------------- |
+| United States |      15 |                             9 | 0 (CEA directory could not be read, see below)      |
+| Canada        |       9 |                             8 | 9 (Languages Canada member list)                    |
+| Ireland       |      11 |                             9 | 4 (QQI TrustEd Ireland announcement, 5 Aug 2026)    |
+| **Total**     |  **35** |                        **26** | 13                                                  |
 
-Without a course price: US Georgia State, SFSU, Rennert; Canada Bayswater Vancouver (accommodation "from" prices only);
-Ireland UCD pre-sessional.
+First pass (2026-10-28 / 2026-11-01): 21 schools. Second pass (2026-11-01): 14 more (US 6, Canada 2, Ireland 6).
+
+Without a course price: US Georgia State, SFSU, Rennert, Toledo, Kansas (per credit hour only), LSI Boston; Canada
+Bayswater Vancouver (accommodation "from" prices only); Ireland UCD pre-sessional, UCC Language Centre (price tables
+not readable in the page text; housing prices are stored).
 
 ## Sources used
+
+- QQI news item of 5 Aug 2026 naming the first five TrustEd Ireland authorised English providers (Bridge Mills Galway
+  Language Centre, Emerald Cultural Institute, International House Dublin, Liffey College, Patrick's English Academy):
+  https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland
+  Four of the five are in the file (VERIFIED). Bridge Mills Galway Language Centre is not: its own site was not found
+  (search returned only aggregators; guessed domains did not respond).
 
 - Official school sites and their own price-list PDFs (URLs on every row).
 - Languages Canada member list, the accreditor's own PDF:
@@ -29,7 +38,7 @@ Ireland UCD pre-sessional.
 - **CEA (US)**: the accredited-sites directory is an Airtable embed, and Airtable's robots.txt disallows `/embed/*`,
   so I did not fetch it. US accreditation entries are the schools' own claims, UNVERIFIED. Penn's own page shows a CEA
   period that ended in August 2026; Georgia State's shows a period to 2034, Arizona's to 2029.
-- **Ireland**: no ACELS/QQI/Eaquals/IALC register page was opened. Galway and Dorset claim ACELS (QQI) and Eaquals; per
+- **Ireland**: ACELS, Eaquals and IALC registers were not opened; only the QQI TrustEd announcement was. Galway and Dorset claim ACELS (QQI) and Eaquals; per
   this folder's README, ACELS recognition has been replaced by QQI's voluntary TrustEd Ireland scheme, so do not show
   these as official. DCU and Everest show ILEP, which is the list of programmes eligible for the study-and-work visa,
   not a quality accreditation. The English Education Ireland member directory is script-loaded; not read.
@@ -41,6 +50,13 @@ Ireland UCD pre-sessional.
 - Global Village: one fee booklet covers Victoria and Calgary; I applied the same tuition ladder to both rows.
 - Penn minimum weeks (7) is read off published session dates, not stated.
 - Gulf-student suitability is not claimed for any row: no source I opened says so.
+
+- **Second pass specifics**: Delfin's weekly prices already include a 20% promotion (valid to 30 Nov 2026), so they are not
+  list prices. Emerald's prices are from its 2025 adult list (no later list found). Ole Miss and Ohio University housing
+  figures are the schools' own estimates. Renison's Winter 2027 tuition (CAD 5,300) is a sum of a deposit and a remaining
+  amount. `brocku.ca` returned a 403 challenge page; `ecu.edu` 403; UT Tyler, Minnesota State Mankato and Iowa did not give
+  readable pages; Colorado State and Oregon cost pages were not usable. Kaplan's own price list is JavaScript-driven.
+- The KU Applied English Center states fees per credit hour only, which the schema cannot hold.
 
 ## Unreachable or refused hosts (not worked around)
 

@@ -680,6 +680,392 @@
       "notes": "No accreditation statement found on the pages read. Fees page showed no amounts to my reader (they may be loaded by script); price left null. robots.txt allows the pages read."
     },
     {
+      "slug": "cu-boulder-international-english-center",
+      "name": "University of Colorado Boulder International English Center",
+      "type": "university_pathway_language_centre",
+      "city": "Boulder",
+      "region": "Colorado",
+      "country": "us",
+      "summaryEn": "University English centre at CU Boulder. The Intensive English Program runs 4- and 8-week sessions at 20 hours a week, with levels aligned to CEFR; the page says only Level 3 and higher is currently offered.",
+      "websiteUrl": "https://www.colorado.edu/center/iec/intensive-english-program",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Accredited by CEA for the period April 2026 through April 2036",
+          "claimSourceUrl": "https://www.colorado.edu/center/iec/about/accreditation-and-memberships",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English Program (8-week session)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 8,
+          "priceAmountMinor": 427000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "2026-27 tuition for one 8-week full-time session; mandatory charges USD 130 are extra (page total USD 4,400). Tuition may rise about 3% at the start of the academic year. 4-week sessions also exist; their price was not recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.colorado.edu/center/iec/dates-prices-2026-2027",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Housing and meals (school's estimate only)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "The page estimates housing and meals at USD 4,671 for an 8-week session as part of a cost-of-attendance estimate; it is not a price list, so no price is stored.",
+          "sourceUrl": "https://www.colorado.edu/center/iec/dates-prices-2026-2027",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.colorado.edu/center/iec/intensive-english-program",
+        "https://www.colorado.edu/center/iec/dates-prices-2026-2027",
+        "https://www.colorado.edu/center/iec/about/accreditation-and-memberships"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Founding year not read. Estimated living costs on the page (personal expenses USD 1,350; total USD 10,421) are estimates, not stored."
+    },
+    {
+      "slug": "ohio-university-opie",
+      "name": "Ohio Program of Intensive English (Ohio University)",
+      "type": "university_pathway_language_centre",
+      "city": "Athens",
+      "region": "Ohio",
+      "country": "us",
+      "summaryEn": "Ohio University's intensive English programme in Athens, Ohio, offering 15-week terms and 4-week short programmes. The school's cost page lists instruction fees and estimated dorm and meal costs.",
+      "websiteUrl": "https://www.ohio.edu/cas/opie/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Programme accredited by CEA, as stated on its Accreditations page",
+          "claimSourceUrl": "https://www.ohio.edu/cas/opie/about/accreditations",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Full-time English-only programme (15 weeks)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 15,
+          "maxWeeks": 15,
+          "priceAmountMinor": 675000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Class tuition for English per 15-week term. Also listed: university fees USD 718, application fee USD 45, orientation fee USD 150 (page total USD 7,468).",
+          "enrolmentFeeMinor": 4500,
+          "sourceUrl": "https://www.ohio.edu/cas/opie/programs-courses/english-only/costs",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Full-time English-only programme (4 weeks)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 4,
+          "priceAmountMinor": 180000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Class tuition for a 4-week session. Also listed: university fees USD 192, application fee USD 45, orientation fee USD 40 (page total USD 1,992). Described as a short-term programme for casual learners.",
+          "enrolmentFeeMinor": 4500,
+          "sourceUrl": "https://www.ohio.edu/cas/opie/programs-courses/english-only/costs",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Double room in a dorm (school's estimated living expense)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 383700,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Estimate on the cost page for 15 weeks (4 weeks: USD 1,023); 20 meals a week estimated at USD 2,451 for 15 weeks. Estimates, not a booked price.",
+          "sourceUrl": "https://www.ohio.edu/cas/opie/programs-courses/english-only/costs",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ohio.edu/cas/opie/",
+        "https://www.ohio.edu/cas/opie/programs-courses/english-only/costs",
+        "https://www.ohio.edu/cas/opie/about/accreditations"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Hours per week and founding year not read. Ohio University itself is also stated to be accredited by the Higher Learning Commission (not stored)."
+    },
+    {
+      "slug": "university-of-mississippi-intensive-english-program",
+      "name": "University of Mississippi Intensive English Program",
+      "type": "university_pathway_language_centre",
+      "city": "Oxford",
+      "region": "Mississippi",
+      "country": "us",
+      "summaryEn": "Intensive English programme of the University of Mississippi's Office of Global Engagement, in Oxford, Mississippi, with semester, 8-week and 4-week options and levels from basic to advanced.",
+      "websiteUrl": "https://olemiss.edu/global/intensive-english/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Intensive Program (semester, 4 months)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 16,
+          "maxWeeks": null,
+          "priceAmountMinor": 560000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "2026-27 tuition per Fall or Spring semester ('4 months'). Also listed: application fee USD 75, tuition deposit USD 200, textbooks USD 200, mandatory fees USD 186, health insurance USD 1,170 to 1,620.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://olemiss.edu/global/intensive-english/cost/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Short-term programme (8 weeks)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 8,
+          "maxWeeks": 8,
+          "priceAmountMinor": 320000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition; mandatory fees USD 186 and health insurance USD 525 extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://olemiss.edu/global/intensive-english/cost/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Short-term programme (4 weeks)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 4,
+          "priceAmountMinor": 255000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition; mandatory fees USD 55 (summer) or 186 and health insurance USD 270 extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://olemiss.edu/global/intensive-english/cost/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "On-campus housing (semester)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 528400,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Listed with an asterisk in the cost chart for a Fall or Spring semester ('Housing*'); housing application fee USD 100. Optional meal plan USD 2,598. The asterisk note was not captured, so the price is marked unverified.",
+          "sourceUrl": "https://olemiss.edu/global/intensive-english/cost/",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://olemiss.edu/global/intensive-english/",
+        "https://olemiss.edu/global/intensive-english/cost/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "'4 months' is the page's wording; minWeeks 16 is my reading and flagged. No accreditation statement found on the two pages read. Hours/week and founding year not read."
+    },
+    {
+      "slug": "university-of-toledo-american-language-institute",
+      "name": "University of Toledo American Language Institute",
+      "type": "university_pathway_language_centre",
+      "city": "Toledo",
+      "region": "Ohio",
+      "country": "us",
+      "summaryEn": "University English institute with five start dates a year and six starting levels across four language skills, offering a pathway to University of Toledo programmes. No fees were found on the page read.",
+      "websiteUrl": "https://www.utoledo.edu/cisp/ali/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Page says 'Nationally accredited by CEA, English USA, and UCIEP'",
+          "claimSourceUrl": "https://www.utoledo.edu/cisp/ali/",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": ["https://www.utoledo.edu/cisp/ali/"],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Identity and accreditation claim only; price, hours and housing not found. Founding year not stated."
+    },
+    {
+      "slug": "university-of-kansas-applied-english-center",
+      "name": "University of Kansas Applied English Center",
+      "type": "university_pathway_language_centre",
+      "city": "Lawrence",
+      "region": "Kansas",
+      "country": "us",
+      "summaryEn": "English centre at the University of Kansas in Lawrence, offering Intensive English Program classes charged by the credit hour, with a tuition table for resident and non-resident students.",
+      "websiteUrl": "https://aec.ku.edu/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": ["https://aec.ku.edu/", "https://aec.ku.edu/IEP-costs"],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Cost page lists AEC rates per credit hour for 2025-26 style terms: resident USD 394.80, non-resident USD 910.60 (international undergraduates). 'Per credit hour' is not a schema price unit and the credit load per level was not read, so no course price is stored. The home page says 'AEC programs are nationally accredited' without naming a body, so no accreditation entry is made."
+    },
+    {
+      "slug": "lsi-boston",
+      "name": "Language Studies International (LSI) Boston",
+      "type": "language_school",
+      "city": "Boston",
+      "region": "Massachusetts",
+      "country": "us",
+      "summaryEn": "Boston school of the LSI group. General English runs at 20 lessons a week (50 minutes each) for ages 16+, for 1 to 50 weeks, with a social programme led by LSI staff and homestays from LSI's own host pool.",
+      "websiteUrl": "https://www.lsi.edu/en/schools/usa/learn-english-in-boston",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "General English 20",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 16.7,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": 50,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "No price on the page read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.lsi.edu/en/schools/usa/learn-english-in-boston",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "LSI says it manages its own pool of homestays; no price on the page read.",
+          "sourceUrl": "https://www.lsi.edu/en/schools/usa/learn-english-in-boston",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.lsi.edu/en/schools/usa/learn-english-in-boston",
+        "https://www.lsi.edu/en/accreditation.php",
+        "https://www.lsi.edu/en/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "The group's homepage says LSI has taught since 1965; that is the group, not necessarily the Boston school, so yearFounded is null. The accreditation page shows accreditor names as images (not readable here), so no accreditation entry. Prices not on the pages read."
+    },
+    {
       "slug": "uvic-english-language-centre",
       "name": "English Language Centre, University of Victoria",
       "type": "university_pathway_language_centre",
@@ -692,7 +1078,7 @@
       "accreditations": [
         {
           "body": "Languages Canada",
-          "claimedBySchool": "Accredited by Languages Canada",
+          "claimedBySchool": "English Language Centre page: accredited by Languages Canada",
           "claimSourceUrl": "https://continuingstudies.uvic.ca/elc",
           "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
           "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): University of Victoria, Victoria BC. List dated 21 October 2026.",
@@ -814,7 +1200,7 @@
       "accreditations": [
         {
           "body": "Languages Canada",
-          "claimedBySchool": "Accredited by Languages Canada",
+          "claimedBySchool": "Home page: programmes accredited by Languages Canada",
           "claimSourceUrl": "https://gvenglish.com/",
           "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
           "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Global Village English Centres - Victoria. List dated 21 October 2026.",
@@ -934,7 +1320,7 @@
       "accreditations": [
         {
           "body": "Languages Canada",
-          "claimedBySchool": "Accredited by Languages Canada",
+          "claimedBySchool": "Home page: programmes accredited by Languages Canada",
           "claimSourceUrl": "https://gvenglish.com/",
           "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
           "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Global Village English Centre - Calgary. List dated 21 October 2026.",
@@ -1054,8 +1440,8 @@
       "accreditations": [
         {
           "body": "Languages Canada",
-          "claimedBySchool": "Accredited by Languages Canada",
-          "claimSourceUrl": "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
           "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
           "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Dalhousie University, Halifax NS. List dated 21 October 2026.",
           "checkedOn": "2026-10-28",
@@ -1125,7 +1511,7 @@
       "accreditations": [
         {
           "body": "Languages Canada",
-          "claimedBySchool": "Accredited by Languages Canada",
+          "claimedBySchool": "Vancouver page: Accredited by Languages Canada",
           "claimSourceUrl": "https://www.bayswater.ac/en/destination/vancouver",
           "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
           "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Bayswater Vancouver, Vancouver BC. List dated 21 October 2026.",
@@ -1189,8 +1575,8 @@
       "accreditations": [
         {
           "body": "Languages Canada",
-          "claimedBySchool": "Accredited by Languages Canada",
-          "claimSourceUrl": "https://www.uottawa.ca/about-us/official-languages-bilingualism-institute/centre-language-learning/english-intensive-program",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
           "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
           "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): University of Ottawa, Ottawa ON. List dated 21 October 2026.",
           "checkedOn": "2026-10-28",
@@ -1248,8 +1634,8 @@
       "accreditations": [
         {
           "body": "Languages Canada",
-          "claimedBySchool": "Accredited by Languages Canada",
-          "claimSourceUrl": "https://esl.ucalgary.ca/",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
           "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
           "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): University of Calgary, Calgary AB. List dated 21 October 2026.",
           "checkedOn": "2026-10-28",
