@@ -1373,3 +1373,8 @@ Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed
 - [ ] **Arabic native read** of the Agent Race Track strings reworded the same way in
       `src/components/admin/agents/track/track-copy.ts` (`lead`, the demo notice, `noneReported`,
       `driving`, `finish`, `carLabel`).
+- [ ] **Arabic native read** of the school page v2 copy in
+      `src/components/discovery/school-extra-copy.ts` (requirements, accreditation, the city,
+      questions, related schools), of `src/components/photo-credits/credits-copy.ts`, the footer
+      label «حقوق الصور», and the Arabic alt text and credit line of the 15 city photos
+      (`src/lib/city-photos.ts`, `src/components/ui/city-card.tsx`).
