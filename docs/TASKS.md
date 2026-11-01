@@ -1361,3 +1361,12 @@ Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed
       real run. Not yet seen on a screen.
 - [ ] If a blocker is ever linked to an agent in the data, map it to the red flag (today the red
       flag means "paused by an administrator").
+
+## Awaiting native Arabic read — design-v2 merge fixes
+
+- [ ] **Arabic native read** of two Control Room strings reworded on `claude/design-v2` so they
+      pass the Wave 3 style rules (Najdi-only words replaced by neutral wording, variable names
+      isolated): `src/components/admin/agents/agents-copy.ts` (the "none" state `body`, the
+      planned-registry sentence ending in `AI_AGENTS_ENABLED`) and
+      `src/components/admin/runtime/runtime-copy.ts` (the daily token limit note,
+      `GEMINI_DAILY_TOKEN_LIMIT`).
