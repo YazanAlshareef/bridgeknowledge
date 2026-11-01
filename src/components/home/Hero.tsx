@@ -39,11 +39,11 @@ export function Hero({
       {/* Decorative glows from the second accent and the accent (v2): faint, behind the words. */}
       <div
         aria-hidden="true"
-        className="bg-accent-2/20 pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full blur-3xl"
+        className="bg-accent-2/20 pointer-events-none absolute -end-24 -top-24 -z-10 hidden size-96 rounded-full blur-3xl md:block"
       />
       <div
         aria-hidden="true"
-        className="bg-accent/25 pointer-events-none absolute -start-32 -bottom-40 -z-10 size-96 rounded-full blur-3xl"
+        className="bg-accent/25 pointer-events-none absolute -start-32 -bottom-40 -z-10 hidden size-96 rounded-full blur-3xl md:block"
       />
       <ContourPattern
         seed="bridge-knowledge-hero"
