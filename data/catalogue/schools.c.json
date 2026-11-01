@@ -10,7 +10,7 @@
   },
   "counts": {
     "au": 13,
-    "nz": 0,
+    "nz": 7,
     "sg": 0
   },
   "schools": [
@@ -1309,6 +1309,898 @@
       "media": [],
       "robotsAndTerms": {
         "robots": "sydney.edu.au/robots.txt disallows only internal paths; /cet/ not affected.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "auckland-english-academy",
+      "name": "Auckland English Academy",
+      "type": "language_school",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "An Auckland city-centre English school (ICL Education Centre, Lorne Street) running Communication English, IELTS, PTE and Business English at 20 hours a week with Monday starts and homestay arranged on request.",
+      "websiteUrl": "https://english.co.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Auckland English Academy (1988) Limited: first registered 17 Feb 2010; signatory to the Code of Practice for the Pastoral Care of International Students; 20 Sep 2022: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=794096001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=794096001",
+          "registerShows": "20 Sep 2022: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Auckland English Academy appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "Communication English (General English)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 48500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026 fee sheet: NZD 485/week, 20h/week morning or evening; enrolment NZD 260 once; materials NZD 15/week (min 60, cap 300). Applies equally to IELTS and PTE preparation.",
+          "enrolmentFeeMinor": 26000,
+          "sourceUrl": "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 48500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Same NZD 485/week sheet; 20h/week morning or evening.",
+          "enrolmentFeeMinor": 26000,
+          "sourceUrl": "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, lunch at weekends; minimum four weeks when arranged by the school; price not read.",
+          "sourceUrl": "https://english.co.nz/student-life/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://english.co.nz/courses/",
+        "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
+        "https://english.co.nz/student-life/accommodation/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=794096001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Homestay price not read.",
+        "Founding year: company name suggests 1988 but not stated as a founding year; left null."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/ disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "bridge-international-college",
+      "name": "Bridge International College",
+      "type": "pathway_college",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "An Auckland city-centre college (same ICL Education Centre as Auckland English Academy) offering 16-week New Zealand Certificate in English Language (Academic) programmes at levels 4 and 5 for students preparing for tertiary study.",
+      "websiteUrl": "https://bridge.ac.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page: first registered 21 Dec 2000; signatory to the Code of Practice for the Pastoral Care of International Students; 20 Sep 2022: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=737569001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=737569001",
+          "registerShows": "Highly Confident (Sep 2022)",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Bridge International College appears in English New Zealand's June 2026 schools leaflet.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school (listing only).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "NZ Certificate in English Language (Academic) Level 4",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": 25,
+          "lessonsPerWeek": null,
+          "minWeeks": 16,
+          "maxWeeks": 16,
+          "priceAmountMinor": 780000,
+          "currency": "NZD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026-27 fee sheet: NZD 7,800 for the 16-week programme, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650.",
+          "enrolmentFeeMinor": 26000,
+          "sourceUrl": "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "NZ Certificate in English Language (Academic) Level 5",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": 25,
+          "lessonsPerWeek": null,
+          "minWeeks": 16,
+          "maxWeeks": 16,
+          "priceAmountMinor": 840000,
+          "currency": "NZD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026-27 fee sheet: NZD 8,400 for 16 weeks, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650.",
+          "enrolmentFeeMinor": 26000,
+          "sourceUrl": "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://bridge.ac.nz/programmes/",
+        "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=737569001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation page exists (bridge.ac.nz/student-life/accommodation/) but not read.",
+        "Founding year not stated."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/ disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ccel-christchurch",
+      "name": "Christchurch College of English (CCEL)",
+      "type": "language_school",
+      "city": "Christchurch",
+      "country": "nz",
+      "summaryEn": "An English college on the University of Canterbury campus in Ilam, under 10 km from central Christchurch, teaching General English, IELTS, high-school preparation and English for Academic Purposes.",
+      "websiteUrl": "https://www.ccel.co.nz/",
+      "yearFounded": 1991,
+      "yearFoundedNote": "Home page: 'Since 1991'.",
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Christchurch College of English Limited: first registered 1 Apr 1992; signatory to the Code of Practice for the Pastoral Care of International Students; 23 Nov 2023: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=896653001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=896653001",
+          "registerShows": "23 Nov 2023: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "CCEL Christchurch appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, full-time day",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 44400,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered by length; unit for 2026 inferred from the 2027 table.",
+          "priceCovers": "2026 list: NZD 466 per week for 2-12 weeks, 444 for 13+ weeks (lowest stored as 'from'); the 2026 table does not print the unit, the 2027 table says per week. 2027: 480 / 455. Separate: enrolment NZD 265; materials NZD 100 (2026).",
+          "enrolmentFeeMinor": 26500,
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Exam Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 44400,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered by length.",
+          "priceCovers": "Same tiers as General English (466 / 444 in 2026).",
+          "enrolmentFeeMinor": 26500,
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "English for Academic Purposes 1 (EAP 1)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 12,
+          "maxWeeks": 12,
+          "priceAmountMinor": 559200,
+          "currency": "NZD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: NZD 5,592 per 12-week course.",
+          "enrolmentFeeMinor": 26500,
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "English for Academic Purposes 2 (EAP 2)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 12,
+          "maxWeeks": 12,
+          "priceAmountMinor": 626200,
+          "currency": "NZD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: NZD 6,262 per 12-week course.",
+          "enrolmentFeeMinor": 26500,
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 38500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026. Accommodation placement fee NZD 250 separate; winter supplement NZD 21/week 1 May-31 Aug 2026.",
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence (shared)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 35700,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": null,
+          "priceCovers": "2026 'from NZD 357'; residence placement fee NZD 355 separate.",
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, shared double room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 65800,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026; listed as couples only for 2027.",
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Campus is shared with the University of Canterbury in Ilam; students are part of the campus community (school's home page).",
+          "sourceUrl": "https://www.ccel.co.nz/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.ccel.co.nz/",
+        "https://www.ccel.co.nz/courses/fees/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=896653001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "Social programme not read.",
+        "2026 price unit not printed (inferred per week)."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "languages-international-auckland",
+      "name": "Languages International",
+      "type": "language_school",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "A private English school in central Auckland, run since 1978, with General English (full-time 23 hours a week), IELTS, Cambridge and work-placement options, plus homestay and nearby student residences.",
+      "websiteUrl": "https://www.languages.ac.nz/",
+      "yearFounded": 1978,
+      "yearFoundedNote": "About page: 'since 1978', the oldest private English language school in New Zealand (school's claim).",
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Languages International Limited: first registered 1 Apr 1991; signatory to the Code of Practice for the Pastoral Care of International Students; 3 Oct 2023: NZQA Highly Confident in educational performance and in capability in self-assessment; Provider Category 1 per the school.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=854458001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=854458001",
+          "registerShows": "3 Oct 2023: NZQA Highly Confident in educational performance and in capability in self-assessment; Provider Category 1 per the school",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Languages International appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, full-time (23 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 23,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": null,
+          "priceAmountMinor": 49500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026 price NZD 495 per week (2027: 510). 23 hours/week = 20 class hours + 3 supervised independent study; 2+ weeks. Separate: registration NZD 275 once; materials NZD 140 once (2026).",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://www.languages.ac.nz/courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, part-time (13 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 13,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": null,
+          "priceAmountMinor": 39500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026 price NZD 395 per week (2027: 410). 13 hours/week = 10 class + 3 supervised study. Registration NZD 275 once; materials NZD 140 once.",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://www.languages.ac.nz/courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, standard (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 40000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: breakfast and dinner on weekdays, all meals at weekends. Separate placement fee NZD 385.",
+          "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, private bathroom",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 42500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026; same meals; placement fee NZD 385 separate.",
+          "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Serviced hotel apartments, Quest on Eden",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": 127000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": null,
+          "priceCovers": "Price list says 'from NZD 1,270 per week'; apartment sharing/occupancy not stated.",
+          "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences (Park Tower, Ibis Budget, YMCA)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Short walk from school, no meals; prices on external pages not read.",
+          "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.languages.ac.nz/how-to-enrol/prices/",
+        "https://www.languages.ac.nz/courses/general-english/",
+        "https://www.languages.ac.nz/about-us/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=854458001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "NZQA 'Category 1' is the school's wording; the register page read shows the Highly Confident ratings (Oct 2023).",
+        "Social programme not read."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions found on languages.ac.nz that affect these pages (robots read).",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "mount-maunganui-language-centre",
+      "name": "Mount Maunganui Language Centre",
+      "type": "language_school",
+      "city": "Mount Maunganui",
+      "country": "nz",
+      "summaryEn": "A private English school in the beach town of Mount Maunganui offering full-time General English (23 hours a week, including two free after-school activities), part-time classes, IELTS preparation and add-on surf and activity packages.",
+      "websiteUrl": "https://mmlc.co.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Mount Maunganui Language Centre (NZ) Limited: first registered 1 Apr 1991; signatory to the Code of Practice for the Pastoral Care of International Students; 20 Feb 2024: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=858239001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=858239001",
+          "registerShows": "20 Feb 2024: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Mount Maunganui Language Centre appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, full-time (23 hours/week), standard season",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 23,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 45500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Seasonal: 455 standard / 495 peak (2027 prices).",
+          "priceCovers": "2027 list (the page is titled 2027): standard rate NZD 455/week 30 Mar-3 Sep 2027; peak rate NZD 495/week 5 Jan-26 Mar and 6 Sep-24 Dec 2027. Includes two free after-school activities. Separate: registration NZD 275 once; materials base NZD 75 plus NZD 5/week after 12 weeks.",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, part-time (15 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 39500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2027 list, morning class only.",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": 12,
+          "priceAmountMinor": 49500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2027 list: NZD 495/week for a 12-week programme starting 5 Apr 2027; join at any time.",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [
+        {
+          "fact": "Afternoon activity add-on (NZD 810) and surf lessons (NZD 80 for two hours) are listed on the 2027 price page.",
+          "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://mmlc.co.nz/course-fees-2026",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=858239001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Page read lists 2027 prices only; 2026 prices not read.",
+        "Accommodation not read.",
+        "Founding year not read (NZQA first registered 1 Apr 1991)."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "nzlc-auckland",
+      "name": "New Zealand Language Centres (NZLC)",
+      "type": "language_school",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "An Auckland English school on Queen Street whose full-time morning General English runs 20 hours a week with optional afternoon electives; it also offers IELTS, Business English, Cambridge preparation and teacher training.",
+      "websiteUrl": "https://nzlc.ac.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for New Zealand Language Centres Limited: first registered 1 Apr 1991; signatory to the Code of Practice for the Pastoral Care of International Students; 23 Jan 2024: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=853215001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=853215001",
+          "registerShows": "23 Jan 2024: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "NZLC appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, morning full-time (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 52,
+          "priceAmountMinor": 45000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered by length: 480 / 470 / 460 / 450.",
+          "priceCovers": "2026 fee sheet: NZD 480/week for 1-11 weeks, 470 for 12-23, 460 for 24-35, 450 for 36+ (lowest stored as 'from'). 8:30-13:30 Mon-Fri; 1-52 weeks; adults 18+ (16+ by approval). Textbook/material fee per the school's 2026 policy (not stored).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS preparation, morning full-time (20 hours/week)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 6,
+          "maxWeeks": 48,
+          "priceAmountMinor": 45000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered by length.",
+          "priceCovers": "Same tiers as General English; 6-48 weeks; IELTS exam fee about NZD 490 not included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Homestay handbook published; price not read.",
+          "sourceUrl": "https://nzlc.ac.nz/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "City accommodation",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Page exists; price not read.",
+          "sourceUrl": "https://nzlc.ac.nz/accommodation/city-accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Optional electives, activities and workshops run every weekday 2pm-3pm after the morning timetable; a monthly calendar is published as a download.",
+          "sourceUrl": "https://nzlc.ac.nz/activities/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://nzlc.ac.nz/downloads/",
+        "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=853215001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation prices not read.",
+        "Activities programme page exists (nzlc.ac.nz/activities/) but not read."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "seafield-school-of-english",
+      "name": "Seafield School of English",
+      "type": "language_school",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "An Auckland English school (campuses at New Lynn and the city) whose General English course is 20 class hours a week with weekly starts, plus academic English certificates at levels 4 and 5; fees are held in a Public Trust account.",
+      "websiteUrl": "https://seafield.ac.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Seafield School of English Limited: first registered 1 Feb 1991; signatory to the Code of Practice for the Pastoral Care of International Students; 27 Jan 2026: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=855217001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=855217001",
+          "registerShows": "27 Jan 2026: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Seafield School of English appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English (daytime)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 60,
+          "priceAmountMinor": 39000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Page shows '$390 per week ($250 Admin Fees)'; currency symbol only, NZD inferred (New Zealand school). 20 class hours a week; 1-60 weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://seafield.ac.nz/courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://seafield.ac.nz/courses/general-english/",
+        "https://seafield.ac.nz/enrolment/course-fees/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=855217001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation and social programme not read.",
+        "Currency shown as '$' only (NZD inferred)."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
         "checkedOn": "2026-10-28"
       }
     }
