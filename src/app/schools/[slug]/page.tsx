@@ -21,6 +21,15 @@ import {
   safeAssetUrl,
   schoolSections,
 } from "@/components/discovery/school-sections";
+import {
+  AccreditationContent,
+  CityContent,
+  FaqContent,
+  LinksContent,
+  RequirementsContent,
+} from "@/components/discovery/SchoolExtraSections";
+import { SCHOOL_EXTRA_COPY } from "@/components/discovery/school-extra-copy";
+import { SchoolCard } from "@/components/discovery/SchoolCard";
 import { CityCard } from "@/components/ui/city-card";
 import { Container } from "@/components/ui/container";
 import { Icon } from "@/components/ui/icon";
@@ -125,6 +134,7 @@ export default async function SchoolDetailPage({ params }: Props) {
   const school = await loadSchool(slug);
   const [actor, locale] = await Promise.all([currentActor(), currentLocale()]);
   const copy = SCHOOL_COPY[locale];
+  const extra = SCHOOL_EXTRA_COPY[locale];
   const signedIn = actor.kind === "user";
 
   // Only a signed-in visitor's own shortlist is ever read here — never
@@ -136,6 +146,17 @@ export default async function SchoolDetailPage({ params }: Props) {
         .filter((entry) => entry.school.id === school.id)
         .map((entry) => entry.id)
     : [];
+
+  // Other schools in the same country (the city when it has more than one),
+  // so a student can compare without going back to the search.
+  const related = (
+    await schoolSearch.search(anonymousActor, {
+      country: school.country.code,
+      pageSize: 4,
+    })
+  ).data
+    .filter((other) => other.id !== school.id)
+    .slice(0, 3);
 
   const sections = schoolSections(school);
   const images = galleryImages(school);
@@ -166,7 +187,13 @@ export default async function SchoolDetailPage({ params }: Props) {
 
       <AnchorTabs
         label={copy.nav.label}
-        items={sections.map((id) => ({ id, label: copy.nav[id] }))}
+        items={[
+          ...sections.map((id) => ({ id, label: copy.nav[id] })),
+          { id: "requirements", label: extra.nav.requirements },
+          { id: "accreditation", label: extra.nav.accreditation },
+          { id: "city", label: extra.nav.city },
+          { id: "faq", label: extra.nav.faq },
+        ]}
         offset="top-16"
         contained
       />
@@ -239,11 +266,50 @@ export default async function SchoolDetailPage({ params }: Props) {
             </SchoolSection>
           )}
 
+          <SchoolSection id="requirements" title={extra.requirements.heading}>
+            <RequirementsContent courses={school.courses} locale={locale} />
+          </SchoolSection>
+
+          <SchoolSection id="accreditation" title={extra.accreditation.heading}>
+            <AccreditationContent
+              accreditations={school.accreditations}
+              locale={locale}
+            />
+          </SchoolSection>
+
+          <SchoolSection id="city" title={extra.city.heading}>
+            {images.length > 0 && (
+              <div className="rounded-card mb-4">
+                <CityCard
+                  variant="banner"
+                  cityName={cityName ?? school.name}
+                  countryName={countryName ?? ""}
+                  locale={locale}
+                  seed={school.city.slug}
+                />
+              </div>
+            )}
+            <CityContent
+              cityName={cityName ?? school.name}
+              countryName={countryName ?? ""}
+              countryCode={school.country.code}
+              citySlug={school.city.slug}
+              locale={locale}
+            />
+          </SchoolSection>
+
           {sections.includes("about") && (
             <SchoolSection id="about" title={copy.about.heading}>
               <AboutContent school={school} locale={locale} />
+              <div className="mt-6">
+                <LinksContent websiteUrl={school.websiteUrl} locale={locale} />
+              </div>
             </SchoolSection>
           )}
+
+          <SchoolSection id="faq" title={extra.faq.heading}>
+            <FaqContent locale={locale} />
+          </SchoolSection>
         </div>
 
         {/* Sticky from `lg`, and scrollable inside: a long course list is
@@ -259,6 +325,29 @@ export default async function SchoolDetailPage({ params }: Props) {
           </div>
         )}
       </Container>
+
+      {related.length > 0 && (
+        <Container className="pb-12">
+          <section aria-labelledby="related-heading">
+            <h2
+              id="related-heading"
+              className="text-h2 text-ink font-semibold rtl:tracking-normal"
+            >
+              {extra.related.heading}
+            </h2>
+            <p className="text-ink-muted mt-2 max-w-prose text-sm">
+              {extra.related.lead(countryName ?? "")}
+            </p>
+            <ul className="mt-6 grid gap-4">
+              {related.map((other) => (
+                <li key={other.id}>
+                  <SchoolCard school={other} locale={locale} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </Container>
+      )}
 
       <Container className="pb-12">
         <p className="bg-surface-sunken text-ink-muted rounded-card p-4 text-sm">
