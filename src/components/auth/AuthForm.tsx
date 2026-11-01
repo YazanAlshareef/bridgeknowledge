@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import {
   useEffect,
+  useRef,
   useId,
   useState,
   type FormEvent,
@@ -21,6 +22,9 @@ import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
 import { PUBLIC_SIGN_IN_REFUSALS } from "@/components/admin/auth/admin-auth-copy";
 
 import { AUTH_COPY } from "./auth-copy";
+
+/** The trap input's DOM name: neutral, so no heuristic reads it as a field to fill. */
+const TRAP_FIELD = "bk_c9";
 import {
   AUTH_FIELD_ORDER,
   PASSWORD_MIN_LENGTH,
@@ -92,6 +96,11 @@ export function AuthForm({
 
   // Focus the control after the message that describes it has rendered, so a
   // screen reader reads the message with the field.
+  // When the form appeared, for the trap's time check (src/server/domain/bot-trap.ts).
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = performance.now();
+  }, []);
   useEffect(() => {
     if (focusRequest) {
       document.getElementById(FIELD_ID[focusRequest.field])?.focus();
@@ -118,7 +127,7 @@ export function AuthForm({
       password: String(form.get("password") ?? ""),
       role: String(form.get("role") ?? "student"),
       schoolId: String(form.get("schoolId") ?? ""),
-      bkTrap: String(form.get("bkTrap") ?? ""),
+      bkTrap: String(form.get(TRAP_FIELD) ?? ""),
       acceptTerms: form.get("acceptTerms") === "on",
     };
 
@@ -140,7 +149,12 @@ export function AuthForm({
           ...(role === "school" ? { schoolId: values.schoolId } : {}),
           acceptTerms: true,
           // Empty for a person; see the honeypot field below.
-          ...(values.bkTrap !== "" ? { bkTrap: values.bkTrap } : {}),
+          ...(values.bkTrap !== ""
+            ? {
+                bkTrap: values.bkTrap,
+                bkElapsedMs: Math.round(performance.now() - openedAt.current),
+              }
+            : {}),
         }
       : { email: values.email, password: values.password };
 
@@ -240,9 +254,13 @@ export function AuthForm({
         >
           <input
             type="text"
-            name="bkTrap"
+            name={TRAP_FIELD}
             tabIndex={-1}
             autoComplete="off"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-bwignore="true"
+            data-form-type="other"
             defaultValue=""
           />
         </div>
