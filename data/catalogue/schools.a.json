@@ -1,0 +1,683 @@
+{
+  "version": "a",
+  "batch": "A",
+  "generatedOn": "2026-11-01",
+  "countries": ["us", "ca", "ie"],
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "status": "READY_FOR_REVIEW_NOT_FOR_IMPORT",
+  "statusNote": "Research batch A. Every fact has a source URL and check date. Nothing may be imported before a reviewer reads it. Accreditations are claims by the school unless the register line says otherwise. Unknown is null or empty.",
+  "schools": [
+    {
+      "slug": "ucf-global-intensive-english-program",
+      "name": "UCF Global Intensive English Program",
+      "type": "university_pathway_language_centre",
+      "city": "Orlando",
+      "region": "Florida",
+      "country": "us",
+      "summaryEn": "University-run intensive English programme at the University of Central Florida. Full-time students attend 24 class hours a week across nine levels, and the page offers English for specialised purposes electives.",
+      "websiteUrl": "https://global.ucf.edu/programs/intensive-english-program/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Intensive English Program",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 24,
+          "lessonsPerWeek": null,
+          "minWeeks": 6,
+          "maxWeeks": null,
+          "priceAmountMinor": 265705,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Price for one full level (one session) with full-time enrolment in five classes. Sessions are 8 weeks in fall and spring and 6 weeks in summer. Housing and insurance are not included.",
+          "enrolmentFeeMinor": 12000,
+          "sourceUrl": "https://global.ucf.edu/programs/intensive-english-program/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://global.ucf.edu/programs/intensive-english-program/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Page says 'over 30 years of experience', which is not a founding year, so yearFounded is null. No CEA or other accreditation statement was found on the page read, so accreditations is empty. The same page lists estimated expenses for two sessions (tuition and fees USD 5,254, living USD 9,921, health insurance USD 1,778) as estimates, not stored here."
+    },
+    {
+      "slug": "upenn-english-language-programs",
+      "name": "University of Pennsylvania English Language Programs",
+      "type": "university_pathway_language_centre",
+      "city": "Philadelphia",
+      "region": "Pennsylvania",
+      "country": "us",
+      "summaryEn": "English programmes run within the University of Pennsylvania's liberal and professional studies college. The Intensive Program is sold in two-month sessions, with a lower rate for students who pay for two or more sessions.",
+      "websiteUrl": "https://www.elp.upenn.edu/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Intensive Program accredited by CEA for the period August 2016 through August 2026; also a member of EnglishUSA",
+          "claimSourceUrl": "https://www.elp.upenn.edu/about/accreditation",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive Program (20 academic hours/week)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 7,
+          "maxWeeks": null,
+          "priceAmountMinor": 542600,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition for one session ('2 months' on the page; published session dates run about 7 weeks). Multi-session rate for 2+ sessions is USD 5,044. University fees USD 726 and major medical insurance USD 296 are extra (page total USD 6,538 for one session). Prices valid Summer 2 2026 to Summer 1 2027 and subject to change.",
+          "enrolmentFeeMinor": 9000,
+          "sourceUrl": "https://www.elp.upenn.edu/programs/intensive-program/dates-prices",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Part-time Intensive Program (15 academic hours/week)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 7,
+          "maxWeeks": null,
+          "priceAmountMinor": 461200,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition for one session; multi-session rate USD 4,230. University fees USD 726 extra.",
+          "enrolmentFeeMinor": 9000,
+          "sourceUrl": "https://www.elp.upenn.edu/programs/intensive-program/dates-prices",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Part-time Intensive Program (10 academic hours/week)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 10,
+          "lessonsPerWeek": null,
+          "minWeeks": 7,
+          "maxWeeks": null,
+          "priceAmountMinor": 340700,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition for one session; multi-session rate USD 3,025. University fees USD 583 extra.",
+          "enrolmentFeeMinor": 9000,
+          "sourceUrl": "https://www.elp.upenn.edu/programs/intensive-program/dates-prices",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Right at Home Homestay (example listed by the school)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 87500,
+          "currency": "USD",
+          "priceUnit": "per_month",
+          "priceIsFrom": true,
+          "priceCovers": "Furnished bedroom with some meals; the school lists USD 875 to 925 a month. This is a third-party option the school points to, not a school-run service. 'per_month' is not in the schema's price_unit list.",
+          "sourceUrl": "https://www.elp.upenn.edu/student-life/housing-dining",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.elp.upenn.edu/",
+        "https://www.elp.upenn.edu/about/accreditation",
+        "https://www.elp.upenn.edu/programs/intensive-program/dates-prices",
+        "https://www.elp.upenn.edu/student-life/housing-dining"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "The CEA period shown on the school's own page (to August 2026) had ended by the check date; the page may be out of date. Founding year of the programme not stated (1740 on the page is the university). Minimum weeks 7 is read off the published session dates (e.g. 29 Oct to 18 Dec 2026), not a stated figure."
+    },
+    {
+      "slug": "georgia-state-intensive-english-program",
+      "name": "Georgia State University Intensive English Program",
+      "type": "university_pathway_language_centre",
+      "city": "Atlanta",
+      "region": "Georgia",
+      "country": "us",
+      "summaryEn": "University intensive English programme in downtown Atlanta. The school's page states a CEA accreditation period and membership of EnglishUSA. A tuition page was not located, so no price is recorded.",
+      "websiteUrl": "https://iep.gsu.edu/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Accredited by CEA from August 2014 to August 2034, as stated on the school's About page",
+          "claimSourceUrl": "https://iep.gsu.edu/about/",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://iep.gsu.edu/",
+        "https://iep.gsu.edu/about/",
+        "https://iep.gsu.edu/intensive-english-program/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "No tuition, hours or session length found on the pages read; courses left empty rather than guessed. Programme founding year not stated."
+    },
+    {
+      "slug": "suu-american-language-and-culture-center",
+      "name": "Southern Utah University American Language and Culture Center",
+      "type": "university_pathway_language_centre",
+      "city": "Cedar City",
+      "region": "Utah",
+      "country": "us",
+      "summaryEn": "Intensive English programme at Southern Utah University with six-week terms and six annual online start dates. Completion is described as proof of English for direct entry, and levels from 3 up give undergraduate credit.",
+      "websiteUrl": "https://www.suu.edu/alcc/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Intensive English Program (full-time, on campus)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 18,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 460000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per semester (two six-week levels). Fees are included in IEP tuition per the school's cost page; course materials USD 0.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.suu.edu/alcc/tuition.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Intensive English Program (part-time, on campus)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 230000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per semester, part-time.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.suu.edu/alcc/tuition.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Online IEP",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 90000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per semester, asynchronous online.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.suu.edu/alcc/tuition.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "University Housing, off-campus housing and HomeStay (no prices published on the page read)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Three options named on the housing page: university housing, off-campus student housing, and homestay. No prices read.",
+          "sourceUrl": "https://www.suu.edu/international/housing.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.suu.edu/alcc/",
+        "https://www.suu.edu/alcc/iep.html",
+        "https://www.suu.edu/alcc/tuition.html",
+        "https://www.suu.edu/international/housing.html"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "No CEA or other accreditation statement found on the pages read (the pages' 'university-accredited' wording refers to credit-bearing courses, not an accreditor), so accreditations is empty. The school recommends budgeting about USD 7,500 to 8,800 per semester for living costs; not stored. Homestay price not found."
+    },
+    {
+      "slug": "university-of-arizona-cesl",
+      "name": "University of Arizona Center for English as a Second Language (CESL)",
+      "type": "university_pathway_language_centre",
+      "city": "Tucson",
+      "region": "Arizona",
+      "country": "us",
+      "summaryEn": "Full-time intensive English programme at the University of Arizona. Eight-week sessions, classes between 9:00 and 15:30 Monday to Friday, with housing options including residence halls for conditionally admitted students.",
+      "websiteUrl": "https://cesl.arizona.edu/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Accredited by CEA for the period August 2019 through August 2029",
+          "claimSourceUrl": "https://cesl.arizona.edu/about/about-cesl",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English Program",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 21.3,
+          "lessonsPerWeek": null,
+          "minWeeks": 8,
+          "maxWeeks": null,
+          "priceAmountMinor": 371000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition and fees for each 8-week session: tuition USD 2,800, student services 300, technology 230, campus health 190, student health insurance 190. About USD 250 more for class materials. Hours are the sum of four published subject hours (6.67+5.33+5.33+4).",
+          "enrolmentFeeMinor": 12000,
+          "sourceUrl": "https://cesl.arizona.edu/learn-english/intensive-english-program",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Residence halls (conditionally admitted students)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "No price on the page.",
+          "sourceUrl": "https://cesl.arizona.edu/student-services/housing",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay via an independent company the school names (not endorsed)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "No price on the page.",
+          "sourceUrl": "https://cesl.arizona.edu/student-services/housing",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://cesl.arizona.edu/",
+        "https://cesl.arizona.edu/about/about-cesl",
+        "https://cesl.arizona.edu/learn-english/intensive-english-program",
+        "https://cesl.arizona.edu/student-services/housing"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Founding year not stated on the pages read. Hours/week 21.3 is arithmetic on published figures."
+    },
+    {
+      "slug": "wilkes-university-english-language-center",
+      "name": "Wilkes University English Language Center",
+      "type": "university_pathway_language_centre",
+      "city": "Wilkes-Barre",
+      "region": "Pennsylvania",
+      "country": "us",
+      "summaryEn": "University English centre offering an intensive programme and a one-semester university preparatory programme that carries undergraduate credit. The school says it is accredited by CEA and belongs to UCIEP.",
+      "websiteUrl": "https://www.wilkes.edu/admissions/international/english-language-center/our-programs.aspx",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Intensive English Program accredited by CEA and member of University and College Intensive English Programs (UCIEP)",
+          "claimSourceUrl": "https://www.wilkes.edu/admissions/international/english-language-center/our-programs.aspx",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English Program",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 23,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 15,
+          "priceAmountMinor": 520000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per semester, plus fees (amount of fees not read). 15 weeks in fall and spring, 10 weeks in summer; beginner to advanced.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.wilkes.edu/admissions/international/english-language-center/our-programs.aspx",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "University Preparatory Program",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 15,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "12 to 15 undergraduate credits; the page lists entry as IELTS 4.5 or TOEFL iBT 53. No price read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.wilkes.edu/admissions/international/english-language-center/our-programs.aspx",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.wilkes.edu/admissions/international/english-language-center/our-programs.aspx"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Housing and founding year not found on the page read. Price is 'plus fees', so the real cost is higher."
+    },
+    {
+      "slug": "sfsu-american-language-institute",
+      "name": "San Francisco State University American Language Institute",
+      "type": "university_pathway_language_centre",
+      "city": "San Francisco",
+      "region": "California",
+      "country": "us",
+      "summaryEn": "English language institute at San Francisco State University. The page says it has been helping students since 1961; no courses, fees or accreditation were stated on the page read.",
+      "websiteUrl": "https://cpage.sfsu.edu/ali",
+      "yearFounded": 1961,
+      "accreditations": [],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": ["https://cpage.sfsu.edu/ali"],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Identity only: no price, hours, housing or accreditation on the single page read. Redirected from ali.sfsu.edu to cpage.sfsu.edu/ali."
+    },
+    {
+      "slug": "pitt-english-language-institute",
+      "name": "University of Pittsburgh English Language Institute",
+      "type": "university_pathway_language_centre",
+      "city": "Pittsburgh",
+      "region": "Pennsylvania",
+      "country": "us",
+      "summaryEn": "University of Pittsburgh's English institute, teaching since 1964 per its homepage. The Intensive English Program has five proficiency levels, 13-week terms and about 20 class hours a week for full-time students.",
+      "websiteUrl": "https://eli.pitt.edu/",
+      "yearFounded": 1964,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Described on the school's programme page as a CEA-accredited Intensive English Program (no accreditation period given)",
+          "claimSourceUrl": "https://eli.pitt.edu/programs/intensive-english-program",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English Program (full-time)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 13,
+          "maxWeeks": 13,
+          "priceAmountMinor": 664000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 13-week term, tuition. Required university fees USD 605 per term, exam fee USD 30 and application fee USD 150 are extra. The page says fees are subject to change.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://eli.pitt.edu/tuition-and-fees",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Intensive English Program (part-time)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 13,
+          "maxWeeks": 13,
+          "priceAmountMinor": 132800,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 13-week term, tuition only.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://eli.pitt.edu/tuition-and-fees",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://eli.pitt.edu/",
+        "https://eli.pitt.edu/programs/intensive-english-program",
+        "https://eli.pitt.edu/tuition-and-fees"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Housing page exists (estimated living costs) but was not read. Terms begin in September, January and May per the programme page."
+    },
+    {
+      "slug": "rennert-international-new-york",
+      "name": "Rennert International New York",
+      "type": "language_school",
+      "city": "New York",
+      "region": "New York",
+      "country": "us",
+      "summaryEn": "Private English school in midtown Manhattan, founded in 1973 per its history page. Courses named on its site include Vacation English 16 and 20, Intensive English 22 and 30, academic English, TOEFL and business English.",
+      "websiteUrl": "https://rennert.com/",
+      "yearFounded": 1973,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Intensive English 22",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 22,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "The school's fees page read gave no amounts.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://rennert.com/american-english-courses/intensive-22-english.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Intensive English 30",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Lessons per week taken from the course menu label; that course page was not opened. No price read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://rennert.com/american-english-courses/intensive-30-english.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Families across the five boroughs; no price read.",
+          "sourceUrl": "https://rennert.com/student-life/accommodation.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Residence",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "No price read.",
+          "sourceUrl": "https://rennert.com/student-life/accommodation.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Executive apartment",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "No price read.",
+          "sourceUrl": "https://rennert.com/student-life/accommodation.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://rennert.com/",
+        "https://rennert.com/why-rennert/history.html",
+        "https://rennert.com/fees-and-dates/our-fees-and-dates.html",
+        "https://rennert.com/student-life/accommodation.html",
+        "https://rennert.com/american-english-courses/intensive-22-english.html"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "No accreditation statement found on the pages read. Fees page showed no amounts to my reader (they may be loaded by script); price left null. robots.txt allows the pages read."
+    }
+  ]
+}
