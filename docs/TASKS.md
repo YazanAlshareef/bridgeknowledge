@@ -1370,3 +1370,6 @@ Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed
       planned-registry sentence ending in `AI_AGENTS_ENABLED`) and
       `src/components/admin/runtime/runtime-copy.ts` (the daily token limit note,
       `GEMINI_DAILY_TOKEN_LIMIT`).
+- [ ] **Arabic native read** of the Agent Race Track strings reworded the same way in
+      `src/components/admin/agents/track/track-copy.ts` (`lead`, the demo notice, `noneReported`,
+      `driving`, `finish`, `carLabel`).
