@@ -2443,6 +2443,558 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "Homepage says a '40-year tradition'; no founding year, so null. Price list does not state a validity date range beyond 2026 holidays and a learner-protection fee from Nov 2026."
+    },
+    {
+      "slug": "delfin-english-school-dublin",
+      "name": "Delfin English School",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "Private English school in central Dublin offering morning and afternoon General English, a 30-lesson intensive option, business English and a 25-week work-and-study programme. Student housing ranges from host families to a residence five minutes' walk away.",
+      "websiteUrl": "https://delfinschool.com/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "General English / Exam Prep (morning, 15 hrs/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 15500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "EUR 155 a week for 1 to 5 weeks, falling to EUR 135 for 25+ weeks. The page says a 20% discount is already applied to these weekly prices and that the list is valid until 30 Nov 2026; the undiscounted price is not shown. Non-EU registration fee EUR 70, course book EUR 50.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://delfinschool.com/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English Plus (morning, 20 hrs/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 18000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "EUR 180 a week for 1 to 5 weeks down to EUR 160 for 25+ weeks, after the same 20% discount; valid to 30 Nov 2026.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://delfinschool.com/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English Intensive 30 (morning + afternoon)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 27000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "EUR 270 a week for 1 to 5 weeks down to EUR 230 for 25+ weeks, after the same 20% discount; valid to 30 Nov 2026. Intensive course book EUR 75.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://delfinschool.com/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Study & Work programme (morning, 25 weeks + 8 weeks holiday)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 25,
+          "maxWeeks": 25,
+          "priceAmountMinor": 295000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 2,950 tuition after a 20% promotion from EUR 3,690 (page text); non-EEA learners, 15 hours a week.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://delfinschool.com/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Host family, single room, breakfast and dinner",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 26000,
+          "currency": "EUR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Twin/double EUR 250. The unit (per week) is not labelled in the extract I read, so priceUnit is left null.",
+          "sourceUrl": "https://delfinschool.com/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "City host, single room, self-catering",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 26000,
+          "currency": "EUR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Twin/double EUR 250; unit not labelled in the extract.",
+          "sourceUrl": "https://delfinschool.com/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Premium residence, single en-suite, self-catering",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 34000,
+          "currency": "EUR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "EUR 340 off-peak, EUR 390 summer; unit not labelled in the extract. 5 minutes' walk from the school, with gym and games area.",
+          "sourceUrl": "https://delfinschool.com/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://delfinschool.com/",
+        "https://delfinschool.com/price-list/",
+        "https://delfinschool.com/accommodation/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Homepage says 'internationally accredited' without naming a body, and the QQI first-five list does not include Delfin, so accreditations is empty. Prices are promotional (20% off already applied); do not present them as list prices. Founding year not stated."
+    },
+    {
+      "slug": "emerald-cultural-institute-dublin",
+      "name": "Emerald Cultural Institute",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "Dublin English school founded in 1986, with adult courses from group Intensive classes to one-to-one programmes, and residence and host-family accommodation. Classes are held in Palmerston Park.",
+      "websiteUrl": "https://www.eci.ie/",
+      "yearFounded": 1986,
+      "accreditations": [
+        {
+          "body": "QQI TrustEd Ireland quality mark",
+          "claimedBySchool": "School site says it was awarded the TrustEd Ireland quality mark",
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
+          "registerShows": "Emerald Cultural Institute is named among the first five English language providers authorised to use the mark (QQI news item dated 5 Aug 2026). QQI says further decisions are expected by the end of 2026.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "IALC, Quality English, Eaquals, British Council, QQI (ACELS)",
+          "claimedBySchool": "About page: member of IALC and Quality English, accredited by Eaquals and British Council, recognised by QQI for English language teaching",
+          "claimSourceUrl": "https://www.eci.ie/about-us/",
+          "registerUrl": null,
+          "registerShows": null,
+          "registerNote": "Not checked on the accreditor's own register.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive Course (GEN1)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 36000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "2025 price list: EUR 360 a week for 2 to 4 weeks, EUR 335 for 5 to 11, EUR 310 for 12 to 24. 20 x 60-minute group lessons a week, CEFR A1 to C1. This is a 2025 list; a current list was not found, so treat as dated.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.eci.ie/wp-content/uploads/2025/02/Emerald-Price-List-2025-Adult.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Academic Year Programme 1 (25 weeks)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 25,
+          "maxWeeks": 25,
+          "priceAmountMinor": 624500,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "2025 price list; 35-week version EUR 8,580.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.eci.ie/wp-content/uploads/2025/02/Emerald-Price-List-2025-Adult.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Residence (Cork Street, Canvas Point; Trinity Hall in summer) and host family",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Options named on the accommodation page; no prices read.",
+          "sourceUrl": "https://www.eci.ie/accommodation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.eci.ie/",
+        "https://www.eci.ie/about-us/",
+        "https://www.eci.ie/courses/intensive-course/",
+        "https://www.eci.ie/wp-content/uploads/2025/02/Emerald-Price-List-2025-Adult.pdf",
+        "https://www.eci.ie/accommodation/",
+        "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Prices are from the school's 2025 adult price list; a later list was not located. TrustEd mark verified on QQI's own announcement; the other bodies are the school's claims."
+    },
+    {
+      "slug": "international-house-dublin",
+      "name": "International House Dublin",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "City-centre Dublin English school, in business since 1998 per its own pages, part of the International House network. General English runs from 16 to 31 hours a week with an average class size of 12.",
+      "websiteUrl": "https://ihdublin.com/",
+      "yearFounded": 1998,
+      "accreditations": [
+        {
+          "body": "QQI TrustEd Ireland quality mark",
+          "claimedBySchool": "School site says it was awarded the TrustEd Ireland quality mark",
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
+          "registerShows": "International House Dublin is named among the first five English language providers authorised to use the mark (QQI news item dated 5 Aug 2026). QQI says further decisions are expected by the end of 2026.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "ACELS, Eaquals",
+          "claimedBySchool": "Site says it holds accreditations with Eaquals and ACELS",
+          "claimSourceUrl": "https://ihdublin.com/about-us-2/our-story/",
+          "registerUrl": null,
+          "registerShows": null,
+          "registerNote": "Not checked on the accreditor's own register.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 16,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 17000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "'Prices from EUR 170 per week' on the page. Schedule options: Morning Standard 16 hours (Mon-Thu), Morning Intensive 20 hours, Super-Intensive 31 hours. Class average 12, maximum 15.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ihdublin.com/courses/adult-courses/general-english/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://ihdublin.com/",
+        "https://ihdublin.com/about-us-2/our-story/",
+        "https://ihdublin.com/courses/adult-courses/general-english/",
+        "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Accommodation not read. Which hours option the EUR 170 'from' price applies to is not stated; hoursPerWeek 16 is the smallest option."
+    },
+    {
+      "slug": "liffey-college-dublin",
+      "name": "Liffey College",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "Family-run private English college on Harcourt Street in Dublin, founded in 2009. Offers part-time General English with TIE preparation in morning and afternoon slots and 25-week work-and-study packages.",
+      "websiteUrl": "https://www.liffeycollege.ie/",
+      "yearFounded": 2009,
+      "accreditations": [
+        {
+          "body": "QQI TrustEd Ireland quality mark",
+          "claimedBySchool": "School site says it was awarded the TrustEd Ireland quality mark",
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
+          "registerShows": "Liffey College is named among the first five English language providers authorised to use the mark (QQI news item dated 5 Aug 2026). QQI says further decisions are expected by the end of 2026.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English with TIE preparation, part-time morning (15 hrs/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 12,
+          "priceAmountMinor": 15000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 150 a week, Mon-Thu 09:00-13:00, 1 to 12 weeks. Full-time 25 weeks plus 8 weeks of holiday is shown as 'EUR 4,410 EUR 3,500 package price' for mornings; which figure is the current price is unclear, so not stored. Medical insurance EUR 100 for 25-week learners.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liffeycollege.ie/general-english-with-tie-preparation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English with TIE preparation, part-time afternoon (15 hrs/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 12,
+          "priceAmountMinor": 12000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 120 a week, Mon-Fri 13:45-17:00, 1 to 12 weeks.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liffeycollege.ie/general-english-with-tie-preparation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Leevin Hostel, shared rooms (arranged through the college)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 19600,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "2027 weekly prices run from EUR 196-210 for a 14-bed shared room up to higher prices for smaller rooms; hostel, not family or private housing. One printed range (EUR 1203 - 217) looks like a typo and was ignored.",
+          "sourceUrl": "https://www.liffeycollege.ie/accommodation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.liffeycollege.ie/",
+        "https://www.liffeycollege.ie/about-us/",
+        "https://www.liffeycollege.ie/general-english-with-tie-preparation/",
+        "https://www.liffeycollege.ie/accommodation/",
+        "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Only the TrustEd mark is recorded; no ACELS/Eaquals claim was seen on the pages read."
+    },
+    {
+      "slug": "patricks-english-academy-cork",
+      "name": "Patrick's English Academy",
+      "type": "language_school",
+      "city": "Cork",
+      "region": "Cork",
+      "country": "ie",
+      "summaryEn": "Family-run English school at South Terrace in central Cork. Intensive General English runs 15 hours a week in morning or afternoon groups, with night classes twice a week.",
+      "websiteUrl": "https://patricksenglish.ie/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "QQI TrustEd Ireland quality mark",
+          "claimedBySchool": "School site says it was awarded the TrustEd Ireland quality mark",
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
+          "registerShows": "Patrick's English Academy is named among the first five English language providers authorised to use the mark (QQI news item dated 5 Aug 2026). QQI says further decisions are expected by the end of 2026.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English, morning (15 hrs/week)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 20000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "Published as totals by length: 1 week EUR 200, 4 weeks EUR 600, 12 weeks EUR 1,400, then EUR 100 a week for 13 to 24 weeks. The 1-week total is stored. 09:15-12:30.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://patricksenglish.ie/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Intensive English, afternoon (15 hrs/week)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 16000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "1 week EUR 160, 4 weeks EUR 470, 12 weeks EUR 900, then EUR 75 a week for 13 to 24 weeks. 13:15-16:30.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://patricksenglish.ie/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Help finding accommodation (no school-run housing priced)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "The school helps arrange temporary and long-term housing; no prices published.",
+          "sourceUrl": "https://patricksenglish.ie/accommodation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://patricksenglish.ie/",
+        "https://patricksenglish.ie/price-list/",
+        "https://patricksenglish.ie/accommodation/",
+        "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Founding year not stated on the pages read."
+    },
+    {
+      "slug": "ucc-language-centre",
+      "name": "UCC Language Centre (University College Cork)",
+      "type": "university_pathway_language_centre",
+      "city": "Cork",
+      "region": "Cork",
+      "country": "ie",
+      "summaryEn": "University College Cork's language centre, offering General English, Academic English, a Study and Work programme and pre-sessional courses, with host-family and apartment housing. Its website marks 25 years of the Language Centre.",
+      "websiteUrl": "https://www.ucc.ie/en/esol/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 31000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 310 a week plus EUR 60 per extra night, for all dates/stays as stated on the page.",
+          "sourceUrl": "https://www.ucc.ie/en/esol/accommodation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "En-suite apartment (summer 2026)",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": 27000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Available 24 May to 22 Aug 2026 only; EUR 45 per extra night. A non-en-suite Castlewhite apartment option is also listed.",
+          "sourceUrl": "https://www.ucc.ie/en/esol/accommodation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ucc.ie/en/esol/",
+        "https://www.ucc.ie/en/esol/courses/",
+        "https://www.ucc.ie/en/esol/courses/pricelist/",
+        "https://www.ucc.ie/en/esol/accommodation/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Course prices could not be read from the price page text (tables not in the extract), so courses is empty. The courses page has a heading 'Our English Courses and TrustEd (previously ILEP)' but UCC is not among QQI's first five authorised English providers, so no accreditation is recorded."
     }
   ]
 }
