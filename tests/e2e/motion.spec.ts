@@ -848,8 +848,8 @@ test.describe("hover cues and press feedback", () => {
     await page.goto("/schools");
     const elsewhere = await background();
     expect(onHome).not.toBe(elsewhere);
-    // Light scheme: the solid one is cobalt, the outlined one is the surface.
-    expect(elsewhere).toBe("rgb(39, 67, 227)");
+    // Light scheme: the solid one is the teal accent, the outlined one is the surface.
+    expect(elsewhere).toBe("rgb(11, 107, 100)");
     expect(onHome).toBe("rgb(255, 255, 255)");
     await page.context().close();
   });

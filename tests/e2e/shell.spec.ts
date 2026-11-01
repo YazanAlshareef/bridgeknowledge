@@ -446,10 +446,10 @@ test.describe("footer", () => {
       exact: true,
     });
     await link.focus();
-    // The light band ring (#8FA0FF), not cobalt, read at once: the link
+    // The light band ring (#F2B84B), not the teal accent, read at once: the link
     // transitions colour and background only, so the ring does not fade in.
     expect(await link.evaluate((el) => getComputedStyle(el).outlineColor)).toBe(
-      "rgb(143, 160, 255)",
+      "rgb(242, 184, 75)",
     );
     await page.context().close();
   });
