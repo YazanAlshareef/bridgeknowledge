@@ -841,7 +841,9 @@ test.describe("public homepage", () => {
           name: `${city.nameEn}, ${first.nameEn}, ${plural(city.schoolCount)}`,
         }),
     ).toHaveCount(1);
-    await expect(page.getByText("Illustration").first()).toBeVisible();
+    await expect(
+      page.getByText(/Illustration|Photo of the city by/).first(),
+    ).toBeVisible();
     await context.close();
   });
 

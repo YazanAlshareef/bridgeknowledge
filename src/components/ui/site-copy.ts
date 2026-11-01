@@ -50,6 +50,7 @@ export interface SiteCopy {
   privacyNotice: string;
   termsOfUse: string;
   cookieNotice: string;
+  photoCredits: string;
   privacyRequests: string;
   copyright: (year: number) => string;
   notFoundTitle: string;
@@ -101,6 +102,7 @@ export const SITE_COPY = {
     privacyNotice: "Privacy notice",
     termsOfUse: "Terms of use",
     cookieNotice: "Cookie notice",
+    photoCredits: "Photo credits",
     privacyRequests: "Privacy requests",
     copyright: (year) => `© ${year} Bridge Knowledge`,
     notFoundTitle: "We couldn't find that page",
@@ -152,6 +154,7 @@ export const SITE_COPY = {
     privacyNotice: "إشعار الخصوصية",
     termsOfUse: "شروط الاستخدام",
     cookieNotice: "إشعار الكوكيز",
+    photoCredits: "حقوق الصور",
     privacyRequests: "طلبات الخصوصية",
     copyright: (year) => `© ${year} بريدج نولدج`,
     notFoundTitle: "ما لقينا هالصفحة",

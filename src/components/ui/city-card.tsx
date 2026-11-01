@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { cityPhoto } from "@/lib/city-photos";
 import type { Locale } from "@/lib/locale";
 
 import { ContourPattern } from "./contour-pattern";
@@ -7,15 +8,26 @@ export { contourPaths } from "./contour-pattern";
 
 const COPY: Record<
   Locale,
-  { illustration: string; label: (city: string, country: string) => string }
+  {
+    illustration: string;
+    label: (city: string, country: string) => string;
+    photoLabel: (city: string, country: string, alt: string) => string;
+    credit: (author: string, licence: string) => string;
+  }
 > = {
   en: {
     illustration: "Illustration",
     label: (city, country) => `Illustration: ${city}, ${country}`,
+    photoLabel: (city, country, alt) => `Photo: ${city}, ${country}. ${alt}`,
+    credit: (author, licence) => `Photo of the city by ${author}, ${licence}`,
   },
   ar: {
     illustration: "رسم توضيحي",
     label: (city, country) => `رسم توضيحي: ${city}، ${country}`,
+    photoLabel: (city, country, alt) => `صورة: ${city}، ${country}. ${alt}`,
+    // The author and licence are names, kept in Latin letters and isolated.
+    credit: (author, licence) =>
+      `صورة للمدينة: \u2066${author}\u2069، \u2066${licence}\u2069`,
   },
 };
 
@@ -63,10 +75,15 @@ export function CityCard({
   className?: string;
 }) {
   const copy = COPY[locale];
+  const photo = cityPhoto(seed);
   return (
     <div
       role="img"
-      aria-label={copy.label(cityName, countryName)}
+      aria-label={
+        photo
+          ? copy.photoLabel(cityName, countryName, photo.alt[locale])
+          : copy.label(cityName, countryName)
+      }
       data-band
       className={cn(
         "bg-band border-band-line rounded-card shadow-card relative isolate grid w-full grid-cols-[minmax(0,1fr)] overflow-hidden border",
@@ -74,10 +91,26 @@ export function CityCard({
         className,
       )}
     >
-      <ContourPattern
-        seed={seed}
-        variant={variant === "card" ? "banner" : variant}
-      />
+      {photo ? (
+        // Decorative: the role="img" box carries the description. Lazy, because a
+        // list of cards is mostly below the fold.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photo.file}
+          width={photo.width}
+          height={photo.height}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 -z-10 size-full object-cover"
+        />
+      ) : (
+        <ContourPattern
+          seed={seed}
+          variant={variant === "card" ? "banner" : variant}
+        />
+      )}
       {/* The shape, as an empty box in the same grid cell as the text: the
           cell is as tall as the taller of the two, so the tile is at least
           4:3 (or 21:9) and GROWS when a long or Arabic name wraps. An
@@ -105,7 +138,11 @@ export function CityCard({
         </p>
         <div className="text-band-muted mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
           <p className="min-w-0 break-words">{countryName}</p>
-          <p className="text-xs">{copy.illustration}</p>
+          <p className="text-xs">
+            {photo
+              ? copy.credit(photo.author, photo.licence)
+              : copy.illustration}
+          </p>
         </div>
       </div>
     </div>

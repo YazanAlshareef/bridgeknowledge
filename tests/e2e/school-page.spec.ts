@@ -278,9 +278,12 @@ test.describe("imagery", () => {
   }) => {
     await visit(page, SEED);
     await expect(
-      page.getByRole("img", { name: /^Illustration: London, United Kingdom$/ }),
+      page.getByRole("img", {
+        name: /^(Illustration|Photo): London, United Kingdom/,
+      }),
     ).toBeVisible();
-    await expect(page.locator("main img")).toHaveCount(0);
+    // The city banner may carry a decorative city photo (aria-hidden); no school picture.
+    await expect(page.locator("main img:not([aria-hidden])")).toHaveCount(0);
     await expect(page.locator("#photos")).toHaveCount(0);
   });
 
@@ -294,7 +297,7 @@ test.describe("imagery", () => {
       "The school's emblem on a dark ground",
     );
     await expect(
-      page.getByRole("img", { name: /^Illustration: / }),
+      page.getByRole("img", { name: /^(Illustration|Photo): / }),
     ).toHaveCount(0);
 
     // A 3:2 box: the picture's frame has that shape before it loads.

@@ -906,7 +906,7 @@ test.describe("review fixes", () => {
     await expect(
       page
         .locator("main article")
-        .getByRole("img", { name: /^Illustration: / }),
+        .getByRole("img", { name: /^(Illustration|Photo): / }),
     ).toHaveCount(cards);
   });
 

@@ -103,8 +103,10 @@ describe("ComparisonTable layouts", () => {
     const { table } = layouts(html);
     for (const school of schools) {
       expect(table).toContain(`href="/schools/${school.slug}"`);
-      expect(table).toContain(
-        `aria-label="Illustration: ${school.city.nameEn}, ${school.country.nameEn}"`,
+      expect(table).toMatch(
+        new RegExp(
+          `aria-label="(Illustration|Photo): ${school.city.nameEn}, ${school.country.nameEn}`,
+        ),
       );
       expect(table).toContain(
         `aria-label="Remove ${school.name} from saved schools"`,
