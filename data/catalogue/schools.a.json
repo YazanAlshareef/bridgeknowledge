@@ -1730,6 +1730,148 @@
       "notes": "Prices are under a '2027-2028' heading, which is ahead of the check date; confirm the applicable year. Founding year not read."
     },
     {
+      "slug": "renison-english-for-academic-success",
+      "name": "Renison University College (University of Waterloo): English for Academic Success",
+      "type": "university_pathway_language_centre",
+      "city": "Waterloo",
+      "region": "Ontario",
+      "country": "ca",
+      "summaryEn": "Renison International Programs, an English-language and academic bridging unit affiliated with the University of Waterloo. English for Academic Success (EFAS) is sold per term, with a separate student services fee and mandatory health insurance.",
+      "websiteUrl": "https://uwaterloo.ca/renison-international-programs/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Renison University College, University of Waterloo, Waterloo ON. List dated 21 October 2026.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English for Academic Success (EFAS), Winter 2027",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 14,
+          "maxWeeks": 14,
+          "priceAmountMinor": 530000,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Winter 2027 (Jan 7 to Apr 16): CAD 300 tuition deposit plus CAD 5,000 remaining tuition, summed by me to CAD 5,300. Extra: application fee CAD 200 (new students), student services fee CAD 275, UHIP CAD 316. Spring 2027 (May 3 to Jun 25) remaining tuition CAD 3,450; Fall 2027 CAD 5,000. Weeks are counted from the dates.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://uwaterloo.ca/renison-international-programs/tuition-fees",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://uwaterloo.ca/renison-international-programs/",
+        "https://uwaterloo.ca/renison-international-programs/tuition-fees",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Tuition 5,300 is a sum of two published lines, not a single stated figure. Housing not priced on the page read. Founding year not read."
+    },
+    {
+      "slug": "lakehead-visiting-international-student-program",
+      "name": "Lakehead University Visiting International Student Program (Academic English Program)",
+      "type": "university_pathway_language_centre",
+      "city": "Thunder Bay",
+      "region": "Ontario",
+      "country": "ca",
+      "summaryEn": "Lakehead University programme combining the Academic English Program with university credit classes, for learners with IELTS 5.5 or 6.0 equivalents. Options run four to six months; campuses include Thunder Bay and Orillia.",
+      "websiteUrl": "https://communityzone.lakeheadu.ca/visiting-international",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Lakehead University, Thunder Bay ON. List dated 21 October 2026.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Academic English Program (per semester)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 540000,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "CAD 5,400 per semester for English language classes. Academic credit courses are billed separately (CAD 2,500 to 3,200 per class per semester). A July and August Level 4 intensive runs 36 hours a week, Monday to Saturday.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://communityzone.lakeheadu.ca/visiting-international",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "On-campus residence (apartments and townhouses at Thunder Bay)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Offered, with a full meal plan available; no price on the page read.",
+          "sourceUrl": "https://communityzone.lakeheadu.ca/visiting-international",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Offered; no price on the page read.",
+          "sourceUrl": "https://communityzone.lakeheadu.ca/visiting-international",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://communityzone.lakeheadu.ca/visiting-international",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Which semester length 'per semester' means was not read. Founding year not read."
+    },
+    {
       "slug": "galway-cultural-institute",
       "name": "Galway Cultural Institute (GBS & English School)",
       "type": "language_school",
