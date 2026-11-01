@@ -1146,6 +1146,413 @@
       },
       "media": [],
       "notes": "Official site blocked; identity and FELTOM membership only."
+    },
+    {
+      "slug": "university-of-nicosia-english-foundation",
+      "name": "University of Nicosia (UNIC), English Language Foundation Programme",
+      "type": "university_pathway_language_centre",
+      "city": "Nicosia",
+      "country": "cy",
+      "websiteUrl": "https://www.unic.ac.cy/english-language-foundation-programme/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "One-year, two-semester full-time foundation programme on the University of Nicosia's campus that builds listening, speaking, reading and writing and academic language for entry to degree study. The page asks for a recognised school-leaving certificate and IELTS 4.0 or equivalent to enter, and sets a B2-level exam result by the end of semester 2 to complete.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.unic.ac.cy/english-language-foundation-programme/",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.010, accreditation expiring Fall Semester 2029. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Fee not read on the page opened.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.unic.ac.cy/english-language-foundation-programme/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.unic.ac.cy/english-language-foundation-programme/",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; no fee read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "No fee on the page opened. The CYQAA entry covers the programme only."
+    },
+    {
+      "slug": "neapolis-university-pafos-english-foundation",
+      "name": "Neapolis University Pafos, English Language Foundation Programme",
+      "type": "university_pathway_language_centre",
+      "city": "Pafos (Paphos)",
+      "country": "cy",
+      "websiteUrl": "https://www.nup.ac.cy/english-language-foundation-programme/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "One-year full-time English foundation programme awarded by Neapolis University in Pafos, with two semesters of listening and speaking, reading, writing and academic vocabulary modules, to prepare for higher education study.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.nup.ac.cy/english-language-foundation-programme/",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.011, accreditation expiring Fall Semester 2029. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Fee not read on the page opened.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.nup.ac.cy/english-language-foundation-programme/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.nup.ac.cy/english-language-foundation-programme/",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; no fee read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "The page links separate admission and fees pages that were not opened."
+    },
+    {
+      "slug": "alexander-college-english-foundation",
+      "name": "Alexander College, English Language Foundation Program",
+      "type": "university_pathway_language_centre",
+      "city": "Larnaca",
+      "country": "cy",
+      "websiteUrl": "https://ac.ac.cy/programs-of-study/english-language-foundation/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "One-year English foundation certificate for international students, with external exam sittings (e.g. Cambridge PET/FCE, IELTS) at the end of each semester; students who pass the required mark after semester 1 may move on to a diploma, bachelor's or master's programme. The college lists intakes in June, October and February.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://ac.ac.cy/programs-of-study/english-language-foundation/",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.003, accreditation expiring Fall Semester 2028. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Fee not read on the page opened.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ac.ac.cy/programs-of-study/english-language-foundation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://ac.ac.cy/programs-of-study/english-language-foundation/",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; no fee read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "The college states CYQAA accreditation on its own page. Fees not read. City 'Larnaca' is as given in CYQAA's list; the college page also shows Nicosia addresses."
+    },
+    {
+      "slug": "city-unity-college-nicosia-english-foundation",
+      "name": "City Unity College Nicosia, English Language Foundation Course",
+      "type": "university_pathway_language_centre",
+      "city": "Nicosia",
+      "country": "cy",
+      "websiteUrl": "https://cityu.ac.cy/english-language-foundation-course-cityu/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "One-year English foundation course at City Unity College in Nicosia (Engomi). The college page shows annual tuition for international students and says it excludes other expenses.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://cityu.ac.cy/english-language-foundation-course-cityu/",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.002, accreditation expiring Fall Semester 2028. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 420000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Annual tuition for international students; the school states it does not include other expenses.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://cityu.ac.cy/english-language-foundation-course-cityu/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://cityu.ac.cy/english-language-foundation-course-cityu/",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; tuition read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "The page's €4,200 carries an asterisk 'does not include other expenses'; a separate list of fees (application, registration, orientation, arrival) appears on the page and was not recorded as part of the price. International students are told to submit documents required by the Cyprus migration department; that is not a promise of any permit."
+    },
+    {
+      "slug": "uclan-cyprus-english-foundation",
+      "name": "University of Central Lancashire Cyprus (UCLan Cyprus), English Language Foundation Programme",
+      "type": "university_pathway_language_centre",
+      "city": "Pyla (Larnaca district)",
+      "country": "cy",
+      "websiteUrl": "https://www.uclancyprus.ac.cy/undergraduate-course/english-language-foundation-programme/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "One-year English foundation programme for non-EU students run through UCLan Cyprus's Language Academy. The page lists B1-level English (IELTS 4.0 or equivalent) as an entry requirement and a non-refundable €50 application fee; a student accommodation page is linked from the site menu.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.uclancyprus.ac.cy/undergraduate-course/english-language-foundation-programme/",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.009, accreditation expiring Fall Semester 2029. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Fee not read on the page opened.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.uclancyprus.ac.cy/undergraduate-course/english-language-foundation-programme/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.uclancyprus.ac.cy/undergraduate-course/english-language-foundation-programme/",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; no fee read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "A search-engine snippet mentioned a €6,500 fee after a €1,500 bursary; this was not found on the page opened and is NOT recorded. Address on the page: University Avenue, Pyla, 7080 Larnaka."
+    },
+    {
+      "slug": "frederick-university-english-foundation",
+      "name": "Frederick University, English Language Foundation Program",
+      "type": "university_pathway_language_centre",
+      "city": "Nicosia / Limassol",
+      "country": "cy",
+      "websiteUrl": "https://www.frederick.ac.cy/en/study-with-us/international-students",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Frederick University's international-students page lists an English Language Foundation Program to prepare international students for admission; structure and fees are on a linked page that was not opened.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "CYQAA (Cyprus Agency of Quality Assurance and Accreditation in Higher Education)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.frederick.ac.cy/en/study-with-us/international-students",
+          "registerUrl": "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en",
+          "registerShows": "CYQAA's public list of accredited English Language Foundation Programmes shows this institution's 1-academic-year programme, ref 07.14.674.012, accreditation expiring Fall Semester 2030. This accredits the programme, not a visa or admission.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Language Foundation Programme (1 academic year, full time)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Fee not read on the page opened.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.frederick.ac.cy/en/study-with-us/international-students",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.frederick.ac.cy/en/study-with-us/international-students",
+        "https://dipae.ac.cy/index.php/en/accreditation-en/accredited-programmes-englishlang-en"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (CYQAA public list)",
+        "courses": "VERIFIED programme exists; no fee read",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "CYQAA lists the programme under Frederick University and Frederick Institute of Technology (Limassol and Nicosia). Details beyond existence not read."
+    },
+    {
+      "slug": "bayswater-cyprus-limassol",
+      "name": "Bayswater Cyprus",
+      "type": "language_school",
+      "city": "Limassol",
+      "country": "cy",
+      "websiteUrl": "https://www.bayswater.ac/en/country/cyprus",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Language school in central Limassol, a short walk from the beach, per the school's page. Its page lists General English, IELTS preparation, Erasmus+ teacher training and junior summer programmes.",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Course listed on school page; no price or lesson count read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://bayswater.ac/cyprus",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "IELTS Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Course listed on school page; no price or lesson count read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://bayswater.ac/cyprus",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://bayswater.ac/cyprus",
+        "https://www.bayswater.ac/en/country/cyprus"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (page has an 'accredited by' section whose logos could not be read as text)",
+        "courses": "UNVERIFIED (names only)",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Aggregator sites quote prices and accommodation names; they are not sources and none are recorded. The page has an Arabic version at bayswater.ac/ar/country/cyprus. The school says students must arrange their own visa/documents."
     }
   ]
 }
