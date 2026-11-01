@@ -1,91 +1,10 @@
 /*
- * v2 palette options for the owner to choose between by looking
- * (docs/design/V2_DIRECTION.md). Active only under <html data-bk-theme="a|b">,
- * which the layout sets from the preview cookie. With no attribute this file
- * does nothing. Every colour has a deliberate light and dark value and is
- * measured in tests/unit/theme-v2-contrast.test.ts. Remove with theme-preview.ts.
+ * Palette B "Horizon", kept behind ?theme=b only. The owner chose palette A
+ * "Majlis", which is now the base in globals.css and tokens.ts. Active only
+ * under <html data-bk-theme="b">, set by the layout from the preview cookie.
+ * Measured in tests/unit/theme-v2-contrast.test.ts. Remove with theme-preview.ts
+ * (steps in docs/design/V2_DIRECTION.md).
  */
-
-/* ---- A "Majlis": deep teal, saffron, warm sand ---- */
-html[data-bk-theme="a"] {
-  --bk-paper: #fbf6ec;
-  --bk-surface: #ffffff;
-  --bk-surface-sunken: #f3ebda;
-  --bk-ink: #12201f;
-  --bk-ink-muted: #4d5c59;
-  --bk-line: #e6dcc6;
-  --bk-line-strong: #d3c6a8;
-  --bk-control-border: #7a7f70;
-  --bk-accent: #0b6b64;
-  --bk-accent-hover: #08524d;
-  --bk-accent-ink: #ffffff;
-  --bk-accent-subtle: #ddf1ee;
-  --bk-selection: #bfe6df;
-  --bk-selection-ink: #12201f;
-  --bk-tap-highlight: #0b6b642e;
-  --bk-band: #0a2e2c;
-  --bk-band-ink: #fbf6ec;
-  --bk-band-muted: #a9c4c0;
-  --bk-band-line: #1f4744;
-  --bk-band-accent: #f2b84b;
-  --bk-accent-2: #f2a93b;
-  --bk-accent-2-ink: #2a1700;
-  --bk-accent-2-strong: #8a4b00;
-  --bk-accent-2-subtle: #fdebc8;
-  --bk-grad-hero: linear-gradient(
-    135deg,
-    #0a2e2c 0%,
-    #0b3f3b 55%,
-    #0d514c 100%
-  );
-  --bk-grad-warm: linear-gradient(135deg, #fdebc8 0%, #f9d58f 100%);
-  --bk-grad-cool: linear-gradient(135deg, #ddf1ee 0%, #b8e3dc 100%);
-  --bk-grad-soft: linear-gradient(180deg, #fbf6ec 0%, #f3ebda 100%);
-  --bk-grad-tile-1: linear-gradient(135deg, #0a2e2c 0%, #0b3f3b 100%);
-  --bk-grad-tile-2: linear-gradient(135deg, #2b1c04 0%, #4a2f07 100%);
-  --bk-grad-tile-3: linear-gradient(135deg, #0a2e2c 0%, #0c3f4d 100%);
-  --bk-shadow-card:
-    0 1px 2px rgb(18 32 31 / 0.06), 0 8px 20px -10px rgb(11 107 100 / 0.22);
-}
-@media (prefers-color-scheme: dark) {
-  html[data-bk-theme="a"] {
-    --bk-paper: #0a1413;
-    --bk-surface: #12201f;
-    --bk-surface-sunken: #0d1918;
-    --bk-ink: #f3eee2;
-    --bk-ink-muted: #a8b8b4;
-    --bk-line: #213432;
-    --bk-line-strong: #2f4744;
-    --bk-control-border: #667a75;
-    --bk-accent: #5cd6c9;
-    --bk-accent-hover: #7fe3d8;
-    --bk-accent-ink: #06201e;
-    --bk-accent-subtle: #0f3a37;
-    --bk-selection: #1f5a54;
-    --bk-selection-ink: #f3eee2;
-    --bk-tap-highlight: #5cd6c92e;
-    --bk-band: #0f3532;
-    --bk-band-ink: #f3eee2;
-    --bk-band-muted: #a9c4c0;
-    --bk-band-line: #2b5652;
-    --bk-band-accent: #f2b84b;
-    --bk-accent-2: #f2b84b;
-    --bk-accent-2-ink: #2a1700;
-    --bk-accent-2-strong: #f2b84b;
-    --bk-accent-2-subtle: #3a2808;
-    --bk-grad-hero: linear-gradient(
-      135deg,
-      #0f3532 0%,
-      #10443f 55%,
-      #12544e 100%
-    );
-    --bk-grad-warm: linear-gradient(135deg, #3a2808 0%, #54390c 100%);
-    --bk-grad-cool: linear-gradient(135deg, #0f3a37 0%, #14524d 100%);
-    --bk-grad-soft: linear-gradient(180deg, #0a1413 0%, #0d1918 100%);
-    --bk-shadow-card:
-      0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -10px rgb(0 0 0 / 0.6);
-  }
-}
 
 /* ---- B "Horizon": indigo, coral, cool lilac ---- */
 html[data-bk-theme="b"] {

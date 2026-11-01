@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { color } from "@/design/tokens";
+
 import { colourTokens } from "./css-tokens";
 
 /** Both v2 preview palettes, in light and dark, measured against WCAG 2.2 AA. */
@@ -26,7 +28,7 @@ function contrast(a: string, b: string): number {
 }
 
 /** Colour tokens of one palette and mode, with the unset ones filled from globals. */
-function palette(theme: "a" | "b", mode: "light" | "dark") {
+function palette(theme: "b", mode: "light" | "dark") {
   const sel = `html\\[data-bk-theme="${theme}"\\]\\s*\\{([\\s\\S]*?)\\n\\s*\\}`;
   const pattern =
     mode === "light"
@@ -54,7 +56,7 @@ function palette(theme: "a" | "b", mode: "light" | "dark") {
 const TEXT = 4.5;
 const NON_TEXT = 3;
 
-for (const theme of ["a", "b"] as const) {
+for (const theme of ["b"] as const) {
   for (const mode of ["light", "dark"] as const) {
     describe(`theme ${theme} ${mode}`, () => {
       const t = palette(theme, mode);
@@ -97,7 +99,7 @@ for (const theme of ["a", "b"] as const) {
 }
 
 /** Every stop of a gradient a band text sits on must keep band text at 4.5:1. */
-function gradientStops(theme: "a" | "b" | "base", mode: "light" | "dark") {
+function gradientStops(theme: "b" | "base", mode: "light" | "dark") {
   const src =
     theme === "base"
       ? mode === "light"
@@ -122,16 +124,16 @@ function gradientStops(theme: "a" | "b" | "base", mode: "light" | "dark") {
   return out;
 }
 
-for (const theme of ["base", "a", "b"] as const) {
+for (const theme of ["base", "b"] as const) {
   for (const mode of ["light", "dark"] as const) {
     describe(`band gradients, ${theme} ${mode}`, () => {
       const t = theme === "base" ? null : palette(theme, mode);
-      const baseBand = {
-        light: { ink: "#f6f4ef", muted: "#a3a8b2" },
-        dark: { ink: "#f1efea", muted: "#a3a8b2" },
-      }[mode];
-      const ink = t ? t["--bk-band-ink"] : baseBand.ink;
-      const muted = t ? t["--bk-band-muted"] : baseBand.muted;
+      const ink = t
+        ? t["--bk-band-ink"]
+        : color["band-ink"][mode].toLowerCase();
+      const muted = t
+        ? t["--bk-band-muted"]
+        : color["band-muted"][mode].toLowerCase();
       const stops = gradientStops(theme, mode);
       it("declares the hero gradient", () => {
         expect(stops["--bk-grad-hero"]?.length).toBeGreaterThanOrEqual(2);

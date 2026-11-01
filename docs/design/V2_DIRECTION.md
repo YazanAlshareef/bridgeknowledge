@@ -1,6 +1,8 @@
 # Design v2 direction (branch `claude/design-v2`)
 
-Status: **proposal for the owner to choose by looking.** Not a decision record;
+Status: **the owner chose palette A "Majlis" (1 Nov).** A is now the base look in `globals.css` and `src/design/tokens.ts`, with its contrast measured by `design-tokens-contrast.test.ts`; B survives only behind `?theme=b` until the owner says they never want it.
+
+Original status: proposal for the owner to choose by looking. Not a decision record;
 once chosen, the winner is written up as a new D-number and the loser and the
 switch are removed.
 
@@ -12,7 +14,7 @@ the token mechanism, and adds warmth, a second accent, gradients and card depth.
 
 ## Look at the two options
 
-Open any page with `?theme=a` or `?theme=b`. The choice is kept in a cookie for
+Open any page with `?theme=b` (A is the default; `?theme=a` is ignored). The choice is kept in a cookie for
 30 days. `?theme=off` returns to the current look. Light and dark both work
 (they follow the device).
 
@@ -81,7 +83,5 @@ Recommendation: **A**, for the audience and because the second accent separates
 - Without the cookie the page is exactly the base theme. The cookie is only
   ever written by the `?theme=` request.
 
-**Removal after the owner chooses:** copy the winner's values into `globals.css`
-and `src/design/tokens.ts` (keeping the sync and contrast tests green), then
-delete `theme-v2.css`, `theme-preview.ts`, the `theme` block in `proxy.ts` and
+**Removal (later cleanup commit, when the owner confirms B is never wanted):** the winner (A) is already in `globals.css` and `tokens.ts`; delete `theme-v2.css`, `theme-preview.ts`, the `theme` block in `proxy.ts` and
 the cookie read in `layout.tsx`, and their two tests.

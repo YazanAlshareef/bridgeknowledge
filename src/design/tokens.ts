@@ -19,44 +19,44 @@
 /** Every colour has a deliberately chosen value in both modes. */
 export const color = {
   // Surfaces
-  paper: { light: "#F6F4EF", dark: "#0B0D11" }, // page background
-  surface: { light: "#FFFFFF", dark: "#171B23" }, // cards
-  "surface-sunken": { light: "#EFECE5", dark: "#10141A" },
+  paper: { light: "#FBF6EC", dark: "#0A1413" }, // page background
+  surface: { light: "#FFFFFF", dark: "#182B29" }, // cards
+  "surface-sunken": { light: "#F3EBDA", dark: "#111F1E" },
 
   // Text
-  ink: { light: "#0E1116", dark: "#F1EFEA" },
-  "ink-muted": { light: "#5A606B", dark: "#A3A8B2" },
+  ink: { light: "#12201F", dark: "#F3EEE2" },
+  "ink-muted": { light: "#4D5C59", dark: "#A8B8B4" },
 
   // Hairlines. `line` and `line-strong` are DECORATIVE separators (a divider,
   // a card edge, a table rule) and are not measured. The boundary of a form
   // control is not decorative: it is the only thing that says "type here", so
   // it has its own token, `control-border`, held to 3:1 against paper, surface
   // and surface-sunken in both modes (WCAG 1.4.11).
-  line: { light: "#E2DED5", dark: "#262A33" },
-  "line-strong": { light: "#CFCAC0", dark: "#3A3F4A" },
-  "control-border": { light: "#87837A", dark: "#6B7180" },
+  line: { light: "#E6DCC6", dark: "#213432" },
+  "line-strong": { light: "#D3C6A8", dark: "#2F4744" },
+  "control-border": { light: "#7A7F70", dark: "#667A75" },
 
   // Cobalt: primary action, selection, focus and links. One per screen.
-  accent: { light: "#2743E3", dark: "#8FA0FF" },
-  "accent-hover": { light: "#1E36C4", dark: "#A9B6FF" },
-  "accent-ink": { light: "#FFFFFF", dark: "#0B0D11" }, // text on accent
-  "accent-subtle": { light: "#E8ECFF", dark: "#1A2150" },
+  accent: { light: "#0B6B64", dark: "#5CD6C9" },
+  "accent-hover": { light: "#08524D", dark: "#7FE3D8" },
+  "accent-ink": { light: "#FFFFFF", dark: "#06201E" }, // text on accent
+  "accent-subtle": { light: "#DDF1EE", dark: "#0F3A37" },
   // Selected text (::selection): a mid cobalt tint, seen against paper, a card
   // and a sunken area, with `ink` text AA on it (D-0055). On an ink band the
   // selection is band-accent with band text, wired in globals.css.
-  selection: { light: "#BFCBFF", dark: "#33428F" },
-  "selection-ink": { light: "#0E1116", dark: "#F1EFEA" }, // text while selected
+  selection: { light: "#9BD3C9", dark: "#1F5A54" },
+  "selection-ink": { light: "#12201F", dark: "#F3EEE2" }, // text while selected
   // The accent at 18% alpha (0x2E): the flash of a tap on a phone. Not text.
-  "tap-highlight": { light: "#2743E32E", dark: "#8FA0FF2E" },
+  "tap-highlight": { light: "#0B6B642E", dark: "#5CD6C92E" },
 
   // Ink bands (hero, journey, footer) are dark in BOTH modes. In dark mode the
   // band is LIFTED above the page (1.37:1 against paper, D-0033): the page is
   // already near-black, and a band darker than it (1.04:1) vanished.
-  band: { light: "#0E1116", dark: "#242B39" },
-  "band-ink": { light: "#F6F4EF", dark: "#F1EFEA" }, // text on band
-  "band-muted": { light: "#A3A8B2", dark: "#A3A8B2" },
-  "band-line": { light: "#262A33", dark: "#333C4B" },
-  "band-accent": { light: "#8FA0FF", dark: "#8FA0FF" }, // links and focus ring on a band
+  band: { light: "#0A2E2C", dark: "#144640" },
+  "band-ink": { light: "#FBF6EC", dark: "#F3EEE2" }, // text on band
+  "band-muted": { light: "#A9C4C0", dark: "#A9C4C0" },
+  "band-line": { light: "#1F4744", dark: "#2B5652" },
+  "band-accent": { light: "#F2B84B", dark: "#F2B84B" }, // links and focus ring on a band
 
   // Status. The -subtle tints are backgrounds; `ink` must be AA on them.
   success: { light: "#157347", dark: "#5BD08F" },

@@ -8,7 +8,7 @@
  * attribute in layout.tsx and the `theme` block in proxy.ts.
  */
 export const THEME_COOKIE = "bk_theme";
-export const THEMES = ["a", "b"] as const;
+export const THEMES = ["b"] as const;
 export type PreviewTheme = (typeof THEMES)[number];
 
 /** A stored cookie value, or null when it is absent or not a known palette. */

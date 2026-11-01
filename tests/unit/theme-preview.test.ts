@@ -4,9 +4,8 @@ import { themeFromCookie, themeFromQuery } from "@/lib/theme-preview";
 
 describe("theme preview switch", () => {
   it("accepts only the two palettes from a cookie", () => {
-    expect(themeFromCookie("a")).toBe("a");
     expect(themeFromCookie("b")).toBe("b");
-    for (const bad of ["off", "A", "c", "", "a b", undefined, null]) {
+    for (const bad of ["a", "off", "A", "c", "", "a b", undefined, null]) {
       expect(themeFromCookie(bad)).toBeNull();
     }
   });
