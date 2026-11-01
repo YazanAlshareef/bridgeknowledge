@@ -1123,6 +1123,321 @@
         "terms": "Terms of use not read.",
         "checkedOn": "2026-11-01"
       }
+    },
+    {
+      "slug": "cambright-kuala-lumpur",
+      "name": "Cambright International Language Centre",
+      "type": "language_school",
+      "city": "Kuala Lumpur",
+      "country": "my",
+      "summaryEn": "English language centre on the 21st floor of Wisma MCA in Kuala Lumpur, using Cambridge coursebooks. Offers intensive English (4 hours a day, 6 levels), a speaking course and IELTS preparation; about 12 four-week terms a year. No fees found.",
+      "websiteUrl": "https://cambright.edu.my/",
+      "yearFounded": 2022,
+      "accreditations": [
+        {
+          "body": "Ministry of Education Malaysia (private language institution registration, per the school)",
+          "registerUrl": null,
+          "registerShows": "School says it is registered with the Ministry of Education and licensed by the Ministry of Home Affairs; no registration number or register link shown.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "MYR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "4 hours per day, 6 levels (Cambridge Evolve). Price not published on pages read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://cambright.edu.my/courses/",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "IELTS Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "MYR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "4 hours per day. Price not published on pages read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://cambright.edu.my/courses/",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://cambright.edu.my/",
+        "https://cambright.edu.my/about/",
+        "https://cambright.edu.my/courses/",
+        "https://cambright.edu.my/visa-guide/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Site has an Arabic language option. Site says it handles EMGS submissions for students; Bridge Knowledge makes no visa statement. No accommodation information read.",
+      "robotsAndTerms": {
+        "robots": "robots.txt read: Allow /.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "nottingham-malaysia-foundation",
+      "name": "University of Nottingham Malaysia, Nottingham Foundation Programme",
+      "type": "pathway_college",
+      "city": null,
+      "country": "my",
+      "summaryEn": "One-year university foundation (two semesters, April and September starts) open to international students, with core academic English modules and a free in-sessional English course for those below the English requirement.",
+      "websiteUrl": "https://www.nottingham.edu.my/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+          "registerUrl": null,
+          "registerShows": "School page shows programme code UNM/JPT-N/0011/3/0189(12/29) MQA/SWA 18302; MQA register entry not opened.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Nottingham Foundation Programme (2027 entry)",
+          "courseType": null,
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 52,
+          "maxWeeks": 52,
+          "priceAmountMinor": 3950000,
+          "currency": "MYR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "International fee RM39,500 for 2027 entry (asterisk on page not read in full); Malaysian fee RM36,500. Fee shown for the 1-year programme.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://nottingham.edu.my/ugstudy/course/nottingham-foundation-programme",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://nottingham.edu.my/ugstudy/course/nottingham-foundation-programme"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Page quoted for 2027 entry. Weeks (52) is my reading of '1 year (2 semesters)', not a stated figure. Campus city not read.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "heriot-watt-malaysia-foundation-business",
+      "name": "Heriot-Watt University Malaysia, Foundation in Business",
+      "type": "pathway_college",
+      "city": null,
+      "country": "my",
+      "summaryEn": "One-year foundation (certificate of higher education) delivered on campus in Malaysia, with September, January, May and July starts, leading to Heriot-Watt degrees.",
+      "websiteUrl": "https://www.hw.ac.uk/malaysia",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+          "registerUrl": null,
+          "registerShows": "School page shows programme code KPT/JPS (R2/0410/3/0019) (MQA/FA4351) 03/29; MQA register entry not opened.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Foundation in Business",
+          "courseType": null,
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 52,
+          "maxWeeks": 52,
+          "priceAmountMinor": 3625200,
+          "currency": "MYR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "International fee RM36,252 and local fee RM26,490, as shown on the programme page.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.hw.ac.uk/malaysia/study/foundation/foundation-business",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.hw.ac.uk/malaysia/study/foundation/foundation-business"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Weeks (52) is my reading of '1 year', not a stated figure. Campus city not read.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "unitar-foundation-arts",
+      "name": "UNITAR International University, Foundation in Arts",
+      "type": "pathway_college",
+      "city": null,
+      "country": "my",
+      "summaryEn": "Foundation programmes offered with January, May and September intakes at several UNITAR campuses; the page describes a sizeable international student body.",
+      "websiteUrl": "https://www.unitar.my/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+          "registerUrl": null,
+          "registerShows": "School page shows programme code Foundation in Arts (R/0011/3/0188) (06/31) (MQA/FA 14660); MQA register entry not opened.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Foundation in Arts",
+          "courseType": null,
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "No fee read on the foundation listing page.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.unitar.my/programmes/undergraduate/foundation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.unitar.my/programmes/undergraduate/foundation/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Only the Foundation in Arts listing was read; other foundations on the page not itemised; campus for this programme not read.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "inti-english-language-programmes",
+      "name": "INTI International University & Colleges, English Language Programmes",
+      "type": "university_pathway_language_centre",
+      "city": null,
+      "country": "my",
+      "summaryEn": "INTI offers English language programmes alongside its foundations and degrees; the page states aims (employability, university prospects) but no course details were read.",
+      "websiteUrl": "https://newinti.edu.my/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://newinti.edu.my/academic-programmes/inti-english-language-programs/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Page confirmed to exist; no courses, hours, fees or campus read. Weakest record in the file.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "apu-aplc-english-programmes",
+      "name": "Asia Pacific University (APU), APLC English Package Programmes",
+      "type": "university_pathway_language_centre",
+      "city": null,
+      "country": "my",
+      "summaryEn": "APU's language centre lists English package programmes, a TESOL programme and holiday camps; no course details, fees or campus were read.",
+      "websiteUrl": "https://www.apu.edu.my/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.apu.edu.my/course/english-language-study/aplc-english-package-programmes"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Page confirmed to exist; course content is behind navigation noise and was not extracted. Weakest record in the file.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
     }
   ]
 }
