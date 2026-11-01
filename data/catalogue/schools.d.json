@@ -467,6 +467,662 @@
         "terms": "Terms of use not read.",
         "checkedOn": "2026-11-01"
       }
+    },
+    {
+      "slug": "uct-english-language-centre",
+      "name": "UCT English Language Centre",
+      "type": "university_pathway_language_centre",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "English language centre of the University of Cape Town, in the city centre. Offers general, academic and business English, IELTS and Cambridge preparation, and a student house, studio apartments and homestay. Fees per week are published in rand.",
+      "websiteUrl": "https://uctlanguagecentre.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/uct-english-language-centre/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English South Africa (ESA) accredited centre, per the centre's own page",
+          "registerUrl": "https://uctlanguagecentre.com/discover/news/accreditations",
+          "registerShows": "School says it is ESA-accredited and an ALTO member.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Group English course, 20 lessons per week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 439000,
+          "currency": "ZAR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Per week; price falls with length: 1-3 weeks R5 950; 4-7 weeks R5 660; 8-11 weeks R5 380; 12-23 weeks R4 810; 24+ weeks R4 390. Registration fee extra (amount not read). Materials included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Group English course, 25 lessons per week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 510000,
+          "currency": "ZAR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Per week; price falls with length: 1-3 weeks R7 080; 4-7 weeks R6 800; 8-11 weeks R6 380; 12-23 weeks R5 660; 24+ weeks R5 100. Registration fee extra (amount not read). Materials included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Group English course, 30 lessons per week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 595000,
+          "currency": "ZAR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Per week; price falls with length: 1-3 weeks R8 080; 4-7 weeks R7 650; 8-11 weeks R7 230; 12-23 weeks R6 510; 24+ weeks R5 950. Registration fee extra (amount not read). Materials included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "The Yellow House (student house)",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "ZAR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Prices are in the school's price list; not extracted.",
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Adderley Studios",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": null,
+          "currency": "ZAR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Prices are in the school's price list; not extracted.",
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "ZAR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Prices are in the school's price list; not extracted.",
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Hotels and aparthotels (independent)",
+          "accommodationType": "hotel",
+          "priceAmountMinor": null,
+          "currency": "ZAR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Prices are in the school's price list; not extracted.",
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://uctlanguagecentre.com/",
+        "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+        "https://uctlanguagecentre.com/discover/news/accreditations",
+        "https://englishsouthafrica.com/in_instituitions/uct-english-language-centre/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Course price table read for group courses only; accommodation prices not extracted; DHET registration not shown on pages read. Site offers an Arabic language version.",
+      "robotsAndTerms": {
+        "robots": "robots.txt read: only HubSpot preview paths disallowed.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "avenue-english-johannesburg",
+      "name": "Avenue English Johannesburg",
+      "type": "language_school",
+      "city": "Johannesburg",
+      "country": "za",
+      "summaryEn": "Language school in the northern suburbs of Johannesburg; classes of up to 12, courses start on Mondays, 15 to 30 lessons per week.",
+      "websiteUrl": "https://avenueenglish.co.za/",
+      "yearFounded": 2011,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/avenue-english/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/avenue-english/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://avenueenglish.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Own site says founded June 2011 in one place and opened July 2011 in another; year 2011 consistent. Site says 'fully accredited' without naming a body.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "avenue-english-cape-town",
+      "name": "Avenue English Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Sister school of Avenue English at 5 Hudson Street, De Waterkant, near the V&A Waterfront and Sea Point.",
+      "websiteUrl": "https://avenueenglish.co.za/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/avenue-english-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/avenue-english-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://avenueenglish.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Founded year not stated for this campus.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "bayswater-cape-town",
+      "name": "Bayswater Cape Town (formerly Eurocentres Cape Town)",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Language school by Greenmarket Square in central Cape Town, with homestay and two student residences per its ESA listing.",
+      "websiteUrl": "https://www.bayswater.ac/en/country/south-africa",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/bayswater-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/bayswater-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://www.bayswater.ac/en/country/south-africa"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Bayswater site reached; details taken from ESA listing.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "cape-town-school-of-english",
+      "name": "Cape Town School of English",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "South African-owned school teaching English since 1991 per ESA listing; general, business, intensive and exam preparation.",
+      "websiteUrl": "https://ctenglish.co.za/",
+      "yearFounded": 1991,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/cape-town-school-of-english/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/cape-town-school-of-english/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://ctenglish.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Founding year from ESA listing (school's wording 'since 1991'); school homepage was thin.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "easy-english-centre-pretoria",
+      "name": "Easy English Centre",
+      "type": "language_school",
+      "city": "Pretoria",
+      "country": "za",
+      "summaryEn": "Pretoria English school established 2004 per ESA listing, which says it is the only fully accredited language school in Pretoria (ESA's wording of the school's claim).",
+      "websiteUrl": "http://www.easyenglishint.co.za/",
+      "yearFounded": 2004,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/easy-english-centre-cc/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/easy-english-centre-cc/",
+        "https://englishsouthafrica.com/about-esa/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "School's own site did not answer (connection failed) so only the ESA listing was read.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "ec-english-cape-town",
+      "name": "EC English Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Cape Town centre of the EC English chain, in a heritage building in the Foreshore a short walk from the Waterfront.",
+      "websiteUrl": "https://ecenglish.com/en/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/ec-english-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/ec-english-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://ecenglish.com/en/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "EC Cape Town page itself returned 404 at the guessed URL; details from ESA listing.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "english-access-gauteng",
+      "name": "English Access Gauteng",
+      "type": "language_school",
+      "city": "Sandton (Johannesburg)",
+      "country": "za",
+      "summaryEn": "School at the Field and Study Centre in Parkmore, Sandton; courses use Oxford Headway books.",
+      "websiteUrl": "https://englishaccess.co.za/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/english-access-gauteng/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "QCTO / DHET / EduSA / SATSA (as listed by ESA)",
+          "registerUrl": null,
+          "registerShows": "ESA listing says 'Accredited Educational Institution (QCTO, DHET, EduSA & SATSA)'; school claim, not checked at those registers.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/english-access-gauteng/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://englishaccess.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "ESA listing says QCTO, DHET, EduSA and SATSA accredited (school claim); not checked at QCTO or DHET registers.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "english-plus-academy-cape-town",
+      "name": "English Plus Academy of Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Cape Town school with general, business, exam preparation and English-plus-activities courses.",
+      "websiteUrl": "https://englishplusacademy.co.za/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/english-plus-academy-of-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/english-plus-academy-of-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://englishplusacademy.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Details from ESA listing; school homepage fetched but no facts extracted.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "good-hope-studies",
+      "name": "Good Hope Studies",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Privately owned Cape Town school with two locations (City Centre and Newlands), operating since 1995 per ESA listing; says it is accredited by IALC and Eaquals.",
+      "websiteUrl": "http://www.ghs.co.za",
+      "yearFounded": 1995,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/good-hope-studies/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "IALC and Eaquals (as listed by ESA)",
+          "registerUrl": null,
+          "registerShows": "ESA listing says 'accredited by IALC and Eaquals'; school claim, not checked.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/good-hope-studies/",
+        "https://englishsouthafrica.com/about-esa/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "School's own site reset the connection; only the ESA listing was read. IALC and Eaquals claims not checked at those bodies.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "ih-cape-town",
+      "name": "International House Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Owner-managed Cape Town school affiliated with the International House World Organisation (founded 1953); site says QE accredited.",
+      "websiteUrl": "https://ihcapetown.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/international-house-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/international-house-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://ihcapetown.com/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "'QE accredited' is a claim on the school site; the accreditor is not named.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "ih-johannesburg",
+      "name": "International House Johannesburg",
+      "type": "language_school",
+      "city": "Johannesburg",
+      "country": "za",
+      "summaryEn": "Johannesburg IH school established 1995 per ESA listing (legally The Language Lab); also runs CELTA and administers OET and Cambridge tests.",
+      "websiteUrl": "http://www.ihjoburg.co.za/",
+      "yearFounded": 1995,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/international-house-johannesburg/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/international-house-johannesburg/",
+        "https://englishsouthafrica.com/about-esa/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "School's own site returned 503.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "lal-cape-town",
+      "name": "LAL Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Language school in Sea Point, two minutes' walk from the ocean per ESA listing; offers courses for young learners too.",
+      "websiteUrl": "https://lalschools.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/https-lalschools-com/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/https-lalschools-com/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://lalschools.com/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Details from ESA listing.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
     }
   ]
 }
