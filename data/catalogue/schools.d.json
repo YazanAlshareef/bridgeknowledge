@@ -1,0 +1,472 @@
+{
+  "version": "d",
+  "generatedOn": "2026-11-01",
+  "status": "READY_FOR_REVIEW_NOT_FOR_IMPORT",
+  "statusNote": "Batch D (Philippines, South Africa, Malaysia). Short on purpose: only facts read on pages opened on 2026-11-01. See NOTES-D.md.",
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "schools": [
+    {
+      "slug": "3d-academy-cebu",
+      "name": "3D Academy (3D Universal English Institute Inc.)",
+      "type": "language_school",
+      "city": "Cebu City",
+      "country": "ph",
+      "summaryEn": "Residential English language school in the Cebu City business district, run by a Japanese-managed company. Courses combine one-to-one and group classes; room and meals are bundled in the published fees. Its site lists Saudi Arabia among student nationalities and says its cafeteria includes halal-friendly meals.",
+      "websiteUrl": "https://3d-universal.com/en/",
+      "yearFounded": 2002,
+      "accreditations": [
+        {
+          "body": "Philippine government accreditation (body not named on the page)",
+          "registerUrl": null,
+          "registerShows": "School says it was the second language school accredited by the Philippine government; no accreditor or register named, claim only.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Practical ESL (4 one-to-one + 3 group + 1 optional class per day)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 24,
+          "priceAmountMinor": 115600,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "Package price for 4 weeks in the cheapest room (sextuple, USD 1,156); same table lists 1 to 24 weeks and single/double/triple/quad rooms and two partner hotels (4 weeks single room USD 1,736). Includes tuition, accommodation, 3 meals a day, laundry, room cleaning, gym and wifi. Enrolment fee USD 100 and airport pick-up USD 30 one way are extra.",
+          "enrolmentFeeMinor": 10000,
+          "sourceUrl": "https://3d-universal.com/en/courses/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Dormitory rooms (single to sextuple) and partner hotels",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Bundled into the course package price above; no separate accommodation price published on the page read.",
+          "sourceUrl": "https://3d-universal.com/en/courses/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://3d-universal.com/en/about/",
+        "https://3d-universal.com/en/courses/",
+        "https://3d-universal.com/en/faq/why-3d-academy-is-a-great-choice-for-non-japanese-students"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Fees are published in the school's own currency symbol; check currency wording on the page before loading. Intensive ESL and other tables on the same page were not loaded. Search results said the school is not halal-certified; this was not confirmed on a page we read.",
+      "robotsAndTerms": {
+        "robots": "robots.txt read 2026-11-01: only /wp-admin/ disallowed.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "cebu-international-academy",
+      "name": "Cebu International Academy (CIA)",
+      "type": "language_school",
+      "city": "Lapu-Lapu City (Mactan), Cebu",
+      "country": "ph",
+      "summaryEn": "Residential English academy on Mactan Island with a Cebu City campus too. The English pages list ESL, IELTS, TOEIC and Business English tracks, single to quad dorm rooms and an IDP IELTS test centre. No fees were found on the pages read.",
+      "websiteUrl": "https://cebucia.com/en/",
+      "yearFounded": 2003,
+      "accreditations": [
+        {
+          "body": "IDP Education (IELTS test centre)",
+          "registerUrl": null,
+          "registerShows": "School says it is accredited by IDP as an IELTS test centre; not a school-quality accreditation.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "Cambridge English (exam centre)",
+          "registerUrl": null,
+          "registerShows": "School mentions Cambridge accreditation; not verified at Cambridge.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "Dormitory: single, twin, triple and quad rooms",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Room types listed on campus page; no price on page read.",
+          "sourceUrl": "https://www.cebucia.com/en/campus/campus.php",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://cebucia.com/en/",
+        "https://www.cebucia.com/en/about_us/about_us.php",
+        "https://www.cebucia.com/en/campus/campus.php"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "No fees on the English pages read; courses not itemised with hours or levels. The site has an Arab-student agency portal link; no Gulf-specific facts were verified.",
+      "robotsAndTerms": {
+        "robots": "robots.txt read 2026-11-01: Allow /.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "help-english-academy-clark",
+      "name": "HELP English Academy (Clark campus)",
+      "type": "language_school",
+      "city": "Clark, Philippines",
+      "country": "ph",
+      "summaryEn": "Residential English academy with campuses in Baguio and in the Clark zone, founded 1996 by its own account. Fees are published per 4 weeks with dormitory price listed separately; strict-schedule 'Sparta' format. The site offers an Arabic language page.",
+      "websiteUrl": "https://www.helpenglish.org/",
+      "yearFounded": 1996,
+      "accreditations": [
+        {
+          "body": "TESDA (Technical Education and Skills Development Authority)",
+          "registerUrl": "https://car.tesda.gov.ph/tesdacar/institutions-in-benguet/",
+          "registerShows": "TESDA-CAR page lists 'HELP English Language Program' among TVIs offering language programs in Baguio/Benguet. Site itself says it is recognised by TESDA.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "ESL (everyday English speaking)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 90000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "ESL Intensive",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 104000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Business English",
+          "courseType": "business_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 105000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS or TOEIC (basic levels 1-3)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 105000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Quad room (4 students)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 60000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Triple room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 68000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Double room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 78000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Single room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 103000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.helpenglish.org/",
+        "https://www.helpenglish.org/p/tuition-and-fees.html",
+        "https://car.tesda.gov.ph/tesdacar/institutions-in-benguet/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Prices are shared by both campuses on the page read; the page states '$' and a worked example in USD. TESDA-CAR listing is a regional page for Benguet/Baguio; Clark campus is not on it, so Clark is only a school claim. Local-fee table is in pesos and not itemised here.",
+      "robotsAndTerms": {
+        "robots": "blogspot robots.txt read: /search disallowed.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "help-english-academy-baguio",
+      "name": "HELP English Academy (Baguio campus)",
+      "type": "language_school",
+      "city": "Baguio, Philippines",
+      "country": "ph",
+      "summaryEn": "Residential English academy with campuses in Baguio and in the Clark zone, founded 1996 by its own account. Fees are published per 4 weeks with dormitory price listed separately; strict-schedule 'Sparta' format. The site offers an Arabic language page.",
+      "websiteUrl": "https://www.helpenglish.org/",
+      "yearFounded": 1996,
+      "accreditations": [
+        {
+          "body": "TESDA (Technical Education and Skills Development Authority)",
+          "registerUrl": "https://car.tesda.gov.ph/tesdacar/institutions-in-benguet/",
+          "registerShows": "TESDA-CAR page lists 'HELP English Language Program' among TVIs offering language programs in Baguio/Benguet. Site itself says it is recognised by TESDA.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "ESL (everyday English speaking)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 90000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "ESL Intensive",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 104000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Business English",
+          "courseType": "business_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 105000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS or TOEIC (basic levels 1-3)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 105000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Quad room (4 students)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 60000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Triple room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 68000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Double room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 78000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Single room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 103000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.helpenglish.org/",
+        "https://www.helpenglish.org/p/tuition-and-fees.html",
+        "https://car.tesda.gov.ph/tesdacar/institutions-in-benguet/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Prices are shared by both campuses on the page read; the page states '$' and a worked example in USD. TESDA-CAR listing is a regional page for Benguet/Baguio; Clark campus is not on it, so Clark is only a school claim. Local-fee table is in pesos and not itemised here.",
+      "robotsAndTerms": {
+        "robots": "blogspot robots.txt read: /search disallowed.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    }
+  ]
+}
