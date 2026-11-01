@@ -9,6 +9,1113 @@
   },
   "schools": [
     {
+      "slug": "kensington-academy-of-english-london",
+      "name": "Kensington Academy of English",
+      "type": "language_school",
+      "city": "London (City of London, EC3)",
+      "country": "gb",
+      "websiteUrl": "https://www.kensingtonacademy.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Language school in the City of London, part of David Game College, with a social programme and a choice of residences and homestay. Its price page lists General English at several weekly intensities, business and exam courses and one-to-one tuition, with prices that fall for longer stays.",
+      "yearFounded": 1978,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.kensingtonacademy.com/",
+          "registerUrl": null,
+          "registerShows": "Claimed on the school's site; the British Council's own accredited-centres list could not be fetched (HTTP 403) so not checked there.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "English UK (course finder listing)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.kensingtonacademy.com/",
+          "registerUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=1372",
+          "registerShows": "\"Kensington Academy of English\" has a profile in English UK's course finder, which English UK describes as covering its accredited centres. The profile page itself does not state a British Council inspection result or date.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English (GE15)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 29000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Published weekly price by course length: 1-3 weeks £290; 4-11 weeks £275; 12+ weeks £260. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English Plus 5 (GE15+5)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 55000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Published weekly price by course length: 1-3 weeks £550; 4-11 weeks £530; 12+ weeks £520. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Semi-Intensive General English (GE21)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 36500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Published weekly price by course length: 1-3 weeks £365; 4-11 weeks £345; 12+ weeks £335. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Intensive General English (GE25)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 40500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Published weekly price by course length: 1-3 weeks £405; 4-11 weeks £390; 12+ weeks £380. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS course (SELT) + GE15",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 37500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Published weekly price by course length: 1-3 weeks £375; 4-11 weeks £360; 12+ weeks £345. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Business English plus General English",
+          "courseType": "business_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 37500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Published weekly price by course length: 1-3 weeks £375; 4-11 weeks £360; 12+ weeks £345. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Urbanest City: single standard, self-catering",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 37500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Table header 'Price from'; unit not printed for this residence (weekly assumed); £100 kitchen and bedding pack fee. Age 18+. Summer supplement £20/week.",
+          "sourceUrl": "https://www.kensingtonacademy.com/accommodation-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Penywern House: standard single, self-catering",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 20000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week.",
+          "sourceUrl": "https://www.kensingtonacademy.com/accommodation-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Fairholme House: standard single, self-catering",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 20000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week.",
+          "sourceUrl": "https://www.kensingtonacademy.com/accommodation-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay: standard single, half-board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 28500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Per week, 'Price from'; breakfast and dinner. Age 16+. £30/week dietary supplement; summer supplement £20/week.",
+          "sourceUrl": "https://www.kensingtonacademy.com/accommodation-fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.kensingtonacademy.com/",
+        "https://www.kensingtonacademy.com/course-fees/",
+        "https://www.kensingtonacademy.com/accommodation-fees/",
+        "https://www.kensingtonacademy.com/about-kensington-academy-of-english/",
+        "https://www.englishuk.com/en/course-finder/course-finder-results?id=1372"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (BC claim); English UK listing VERIFIED",
+        "courses": "VERIFIED (own price page)",
+        "accommodation": "VERIFIED (own price page; Urbanest unit assumed)",
+        "yearFounded": "VERIFIED (school: teaching since 1978 as part of David Game College)"
+      },
+      "media": [],
+      "notes": "Other residence room types and transfer fees (£100-£200) exist on the pages but are not recorded. School site says ‘Accredited by the British Council’; not recorded as verified."
+    },
+    {
+      "slug": "london-school-of-english",
+      "name": "The London School of English",
+      "type": "language_school",
+      "city": "London (Holland Park)",
+      "country": "gb",
+      "websiteUrl": "https://www.londonschool.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Adult-focused school in Holland Park. Its fees page lists General English at 24 or 12 hours a week, individual tuition combinations, business, legal and exam courses; prices fall as the booking gets longer. Homestays and student residences are offered.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.londonschool.com/",
+          "registerUrl": null,
+          "registerShows": "School says its adult courses got top marks in two consecutive British Council inspections; the British Council's own list could not be fetched (HTTP 403) so this is not checked.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "English UK (course finder listing)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.londonschool.com/",
+          "registerUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=340",
+          "registerShows": "\"The London School of English\" has a profile in English UK's course finder, which English UK describes as covering its accredited centres. The profile page itself does not state a British Council inspection result or date.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, 24 hours per week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 24,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 72000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "2027 weekly fee for 1-4 week bookings: £720 (5-12 weeks £685; 13+ weeks £649; 26+ weeks £595). The 2026 fee for 1-4 weeks was £695. Includes study materials, three months of the school's online platform and a certificate. Starts every Monday.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.londonschool.com/information/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, 12 hours per week (mornings)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 12,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 49500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "2027 weekly fee for 1-4 weeks, mornings: £495 (afternoons £375). Longer bookings cost less (5-12 weeks £455 mornings; 13+ weeks £430 mornings). Same inclusions as above.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.londonschool.com/information/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Described as vetted host families; price not read.",
+          "sourceUrl": "https://www.londonschool.com/experience/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Student residences",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Described as premium student residences near the school; price not read.",
+          "sourceUrl": "https://www.londonschool.com/experience/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.londonschool.com/",
+        "https://www.londonschool.com/information/fees/",
+        "https://www.londonschool.com/experience/accommodation/",
+        "https://www.englishuk.com/en/course-finder/course-finder-results?id=340"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (BC claim); English UK listing VERIFIED",
+        "courses": "VERIFIED for two courses",
+        "accommodation": "UNVERIFIED (types only)",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "The school's own site and the 2027 price table were read on 2026-11-01. The fees page also lists business, legal, exam and one-to-one prices, not recorded here."
+    },
+    {
+      "slug": "international-house-london",
+      "name": "International House London",
+      "type": "language_school",
+      "city": "London (Central London)",
+      "country": "gb",
+      "websiteUrl": "https://www.ihlondon.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Central London language school, a member of English UK and of the Eaquals network (per Eaquals' public list). Its price list gives weekly fees for 15-, 20- and 24-lesson General English courses that start every Monday, with student residences in Kings Cross, Islington and Tufnell Park and a homestay network.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Eaquals",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.eaquals.org/accredited-members/",
+          "registerUrl": "https://www.eaquals.org/accredited-members/",
+          "registerShows": "\"International House London\" appears under United Kingdom on Eaquals' public accredited-members page. No expiry date shown.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English UK (member)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.ihlondon.com/",
+          "registerUrl": null,
+          "registerShows": "Site says IH London is an English UK member; English UK's directory profile was not opened.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "British Council (Accreditation UK)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.ihlondon.com/",
+          "registerUrl": null,
+          "registerShows": "Site says it was judged no. 1 in Central London in the latest British Council inspections; the British Council list could not be fetched (HTTP 403).",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Learn English 24",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 24,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 55500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "2027 weekly fee for 1-5 weeks: £555 (6-11 weeks £532; 12-19 weeks £458; 20+ weeks £430). Levels A2-C1. Lessons are 55 minutes. Fees for 2027 start dates booked on or after 1 Nov 2026.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.ihlondon.com/new-price-list/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Learn English 20",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 46300,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "2027 weekly fee for 1-5 weeks: £463 (6-11 weeks £444; 12-19 weeks £382; 20+ weeks £359). Levels A2-C1. Lessons are 55 minutes. Fees for 2027 start dates booked on or after 1 Nov 2026.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.ihlondon.com/new-price-list/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Learn English 15",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 15,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 39600,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "2027 weekly fee for 1-5 weeks: £396 (6-11 weeks £376; 12-19 weeks £348; 20+ weeks £330). Levels A2-C1. Lessons are 55 minutes. Fees for 2027 start dates booked on or after 1 Nov 2026.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.ihlondon.com/new-price-list/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Student residences (Kings Cross, Islington, Tufnell Park)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Price not read.",
+          "sourceUrl": "https://www.ihlondon.com/why-us/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Network of homestay providers; price not read.",
+          "sourceUrl": "https://www.ihlondon.com/why-us/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ihlondon.com/",
+        "https://www.ihlondon.com/new-price-list/",
+        "https://www.ihlondon.com/why-us/accommodation/",
+        "https://www.eaquals.org/accredited-members/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (Eaquals list); BC/English UK UNVERIFIED",
+        "courses": "VERIFIED for three courses",
+        "accommodation": "UNVERIFIED (types only)",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Site says 'over 65 years' of teaching but no founding year. The page also holds a 2026 table and evening, teacher-training and young-learner prices, not recorded."
+    },
+    {
+      "slug": "nacel-english-school-london",
+      "name": "Nacel English School London",
+      "type": "language_school",
+      "city": "London (Finchley)",
+      "country": "gb",
+      "websiteUrl": "https://nacelesl.co.uk/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Boutique school in a residential part of north London. The site lists homestay, hotels and serviced apartments, shared houses and Nacel's own house as accommodation, added to any course separately.",
+      "yearFounded": 1990,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://nacelesl.co.uk/",
+          "registerUrl": null,
+          "registerShows": "Claimed on the school's site; the British Council list could not be fetched (HTTP 403).",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "English UK (course finder listing)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://nacelesl.co.uk/",
+          "registerUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=350",
+          "registerShows": "\"Nacel English School London\" has a profile in English UK's course finder, which English UK describes as covering its accredited centres. The profile page itself does not state a British Council inspection result or date.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English & exam courses",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed in English UK's course finder (profile date not shown). Class size 15. Ages 16+ per profile. No price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://nacelesl.co.uk/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "English for Professionals",
+          "courseType": "business_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed in English UK's course finder (profile date not shown). Class size 15. Ages 18+ per profile. No price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://nacelesl.co.uk/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the school's home page; price not read.",
+          "sourceUrl": "https://nacelesl.co.uk/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Hotels & serviced apartments",
+          "accommodationType": "hotel",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the school's home page; price not read.",
+          "sourceUrl": "https://nacelesl.co.uk/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Shared houses",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the school's home page; price not read.",
+          "sourceUrl": "https://nacelesl.co.uk/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://nacelesl.co.uk/",
+        "https://www.englishuk.com/en/course-finder/course-finder-results?id=350"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (BC claim); English UK listing VERIFIED",
+        "courses": "UNVERIFIED (names/class size from English UK profile)",
+        "accommodation": "UNVERIFIED (types only)",
+        "yearFounded": "VERIFIED (school home page: established 1990)"
+      },
+      "media": [],
+      "notes": "A price list page exists at nacelesl.co.uk/pricelist/ but its figures did not render in the text read, so no prices are recorded. The site also says it is a UKVI student sponsor; that is a licensing fact the school asserts, not recorded as verified."
+    },
+    {
+      "slug": "cavendish-school-bournemouth",
+      "name": "Cavendish School of English (Bournemouth)",
+      "type": "language_school",
+      "city": "Bournemouth",
+      "country": "gb",
+      "websiteUrl": "https://www.cavendishschool.com/adult-courses-in-england/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Family-run school in three Victorian buildings in a residential part of Bournemouth, about five minutes' walk from the town centre. Lessons are in the mornings, with afternoon excursions and a conversation club offered. Students can stay in university residence rooms in summer or with local host families.",
+      "yearFounded": 1983,
+      "accreditations": [
+        {
+          "body": "FDSV",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.cavendishschool.com/about-us/",
+          "registerUrl": null,
+          "registerShows": "Claimed by the school; FDSV's own list not opened.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "DIN CERTCO",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.cavendishschool.com/about-us/",
+          "registerUrl": null,
+          "registerShows": "Claimed by the school; not checked.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "RALSA (member)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.cavendishschool.com/about-us/",
+          "registerUrl": null,
+          "registerShows": "Claimed by the school; not checked.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "Residence (AUB House / Purbeck House)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Summer only; en-suite rooms in flats of 6-8 bedrooms, about 7 minutes' walk from school; price not read.",
+          "sourceUrl": "https://www.cavendishschool.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Hosts in Bournemouth, Poole, Ferndown and Christchurch; price not read.",
+          "sourceUrl": "https://www.cavendishschool.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.cavendishschool.com/about-us/",
+        "https://www.cavendishschool.com/adult-courses-in-england/",
+        "https://www.cavendishschool.com/accommodation/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims)",
+        "courses": "UNVERIFIED (prices not read)",
+        "accommodation": "VERIFIED types",
+        "yearFounded": "VERIFIED (school: established 1983)"
+      },
+      "media": [],
+      "notes": "Cavendish does not state British Council accreditation on the pages read; accreditors it names are German/UK travel-quality bodies. Same group runs the Valletta school. Course prices were not found."
+    },
+    {
+      "slug": "regents-school-of-english-london",
+      "name": "Regent's University London (English language courses)",
+      "type": "university_pathway_language_centre",
+      "city": "London (Regent's Park)",
+      "country": "gb",
+      "websiteUrl": "https://www.regents.ac.uk/english",
+      "officialSiteFetch": "BLOCKED: HTTP 403 to automated fetch; not worked around",
+      "summaryEn": "University-based English programme in Regent's Park. English UK's profile lists Intensive and General English, English plus IELTS, pre-sessional (EAP) and business courses, with a class size of 16.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English UK (course finder listing)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": null,
+          "registerUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=180",
+          "registerShows": "\"Regent's University London\" has a profile in English UK's course finder, which English UK describes as covering its accredited centres. The profile page itself does not state a British Council inspection result or date.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed in English UK's course finder (profile date not shown). Class size 16. Ages 16+ per profile. No price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=180",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Pre-Sessional (EAP)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed in English UK's course finder (profile date not shown). Class size 16. Ages 16+ per profile. No price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=180",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.englishuk.com/en/course-finder/course-finder-results?id=180"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "English UK listing VERIFIED; nothing else checked",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Official site blocked. Identity and course names from English UK's profile only."
+    },
+    {
+      "slug": "twin-english-centre-london",
+      "name": "Twin English Centre London",
+      "type": "language_school",
+      "city": "London (Greenwich)",
+      "country": "gb",
+      "websiteUrl": "https://www.englishcentres.co.uk",
+      "officialSiteFetch": "UNREACHABLE: connection failed from the research sandbox",
+      "summaryEn": "Greenwich centre. English UK's profile lists General English (mornings or afternoons), intensive, English Plus and IELTS preparation, with a class size of 15.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English UK (course finder listing)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": null,
+          "registerUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=348",
+          "registerShows": "\"Twin English Centre London\" has a profile in English UK's course finder, which English UK describes as covering its accredited centres. The profile page itself does not state a British Council inspection result or date.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English (morning or afternoon)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed in English UK's course finder (profile date not shown). Class size 15. Ages 16+ per profile. No price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=348",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Intensive English",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed in English UK's course finder (profile date not shown). Class size 15. Ages 16+ per profile. No price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=348",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.englishuk.com/en/course-finder/course-finder-results?id=348"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "English UK listing VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Own site unreachable; identity from English UK profile only."
+    },
+    {
+      "slug": "ilc-colchester",
+      "name": "ILC Colchester",
+      "type": "language_school",
+      "city": "Colchester",
+      "country": "gb",
+      "websiteUrl": "https://ilcentres.com/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "English centre in Colchester, Essex. English UK's profile lists a 20-lesson Main Course, a 30-lesson Intensive, IELTS courses, one-to-one tuition and work-experience options, with a class size of 14.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English UK (course finder listing)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": null,
+          "registerUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=5371",
+          "registerShows": "\"ILC Colchester\" has a profile in English UK's course finder, which English UK describes as covering its accredited centres. The profile page itself does not state a British Council inspection result or date.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Main Course (20 lessons)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Per English UK profile; class size 14; no price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=5371",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Main Course Intensive (30 lessons)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Per English UK profile; class size 14; no price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.englishuk.com/en/course-finder/course-finder-results?id=5371",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Homestay pages exist on the school's site; details not read.",
+          "sourceUrl": "https://ilcentres.com/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.englishuk.com/en/course-finder/course-finder-results?id=5371",
+        "https://ilcentres.com/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "English UK listing VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "School site was reachable but only headings were read."
+    },
+    {
+      "slug": "st-giles-london-central",
+      "name": "St Giles London Central",
+      "type": "language_school",
+      "city": "London (Central)",
+      "country": "gb",
+      "websiteUrl": "https://www.stgiles-international.com/english-language-schools/london-central/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Central London campus of the St Giles group. The school page lists General English, exam preparation, university-study and business courses; on-site residences and homestay are listed as accommodation.",
+      "yearFounded": 1955,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.stgiles-international.com/about/",
+          "registerUrl": null,
+          "registerShows": "The St Giles group page says its schools are accredited and regularly assessed by the British Council and links a report per school; the British Council's own list could not be fetched (HTTP 403).",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed as a course on the school page; hours, level and price not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.stgiles-international.com/english-language-schools/london-central/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Examination preparation courses",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the school page; exams, hours and price not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.stgiles-international.com/english-language-schools/london-central/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "General English Plus University Studies",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the school page; details not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.stgiles-international.com/english-language-schools/london-central/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "On-site residences",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Page lists residences on-site or about 25 minutes by public transport; price not read.",
+          "sourceUrl": "https://www.stgiles-international.com/english-language-schools/london-central/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Page gives about 45-60 minutes by bus/tube; price not read.",
+          "sourceUrl": "https://www.stgiles-international.com/english-language-schools/london-central/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.stgiles-international.com/english-language-schools/london-central/",
+        "https://www.stgiles-international.com/about/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claim)",
+        "courses": "UNVERIFIED (names only)",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED (group page: established 1955)"
+      },
+      "media": [],
+      "notes": "Year 1955 is when the St Giles group was established, not this campus. A 2027 prices page exists on the school site but its figures did not render in the text read, so no prices are recorded."
+    },
+    {
+      "slug": "st-giles-brighton",
+      "name": "St Giles Brighton",
+      "type": "language_school",
+      "city": "Brighton",
+      "country": "gb",
+      "websiteUrl": "https://www.stgiles-international.com/english-language-schools/brighton/",
+      "officialSiteFetch": "reachable",
+      "summaryEn": "Seaside campus of the St Giles group in Brighton. The school page lists General English, exam preparation, university-study and business courses, plus junior and family programmes.",
+      "yearFounded": 1955,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "claimedBySchool": true,
+          "schoolClaimUrl": "https://www.stgiles-international.com/about/",
+          "registerUrl": null,
+          "registerShows": "The St Giles group page says its schools are accredited and regularly assessed by the British Council and links a report per school; the British Council's own list could not be fetched (HTTP 403).",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed as a course on the school page; hours, level and price not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.stgiles-international.com/english-language-schools/brighton/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Examination preparation courses",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the school page; exams, hours and price not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.stgiles-international.com/english-language-schools/brighton/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "General English Plus University Studies",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "Listed on the school page; details not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.stgiles-international.com/english-language-schools/brighton/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.stgiles-international.com/english-language-schools/brighton/",
+        "https://www.stgiles-international.com/about/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claim)",
+        "courses": "UNVERIFIED (names only)",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED (group page: established 1955)"
+      },
+      "media": [],
+      "notes": "Year 1955 is when the St Giles group was established, not this campus. A 2027 prices page exists on the school site but its figures did not render in the text read, so no prices are recorded."
+    },
+    {
       "slug": "ec-english-malta",
       "ref": "schools.v0.json#ec-english-malta",
       "note": "Already researched in v0 (FELTOM-listed, from-prices). Included by reference; not duplicated."
