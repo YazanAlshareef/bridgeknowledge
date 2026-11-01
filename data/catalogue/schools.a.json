@@ -678,6 +678,670 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "No accreditation statement found on the pages read. Fees page showed no amounts to my reader (they may be loaded by script); price left null. robots.txt allows the pages read."
+    },
+    {
+      "slug": "uvic-english-language-centre",
+      "name": "English Language Centre, University of Victoria",
+      "type": "university_pathway_language_centre",
+      "city": "Victoria",
+      "region": "British Columbia",
+      "country": "ca",
+      "summaryEn": "Continuing Studies unit of the University of Victoria teaching English to international students. The 12-week Intensive English programme runs January, April and September, with six class levels including university preparation.",
+      "websiteUrl": "https://continuingstudies.uvic.ca/elc",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": "Accredited by Languages Canada",
+          "claimSourceUrl": "https://continuingstudies.uvic.ca/elc",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): University of Victoria, Victoria BC. List dated 21 October 2026.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English (ELPI), 12 weeks",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 12,
+          "maxWeeks": 12,
+          "priceAmountMinor": 468000,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "2027 programme fee for tuition and activities (12-week intakes: January, April, September). Student services fee CAD 532 and application fee CAD 150 are extra. The programme page states 342 total programme hours over 12 weeks.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Summer Intensive English (ELPI), 10 weeks",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 10,
+          "priceAmountMinor": 390000,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "2027 summer programme, tuition and activities; student services fee CAD 406 extra.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Language and Culture, 4 weeks (January 2027)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 4,
+          "priceAmountMinor": 192500,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition and activities; student services fee CAD 232 extra.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay with meals, 12-week programme (April 2027 intake)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 400500,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Housing and meals for the 12-week April ELPI as listed (January CAD 4,050; September CAD 3,960). Homestay application fee CAD 300 extra.",
+          "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Dormitory, 4-week Language and Culture (July 2027)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 249500,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Housing and meals for the July 4-week programme as listed.",
+          "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://continuingstudies.uvic.ca/elc",
+        "https://continuingstudies.uvic.ca/elc/fees-dates",
+        "https://continuingstudies.uvic.ca/elc/programs",
+        "https://continuingstudies.uvic.ca/elc/programs/elpi-intensive-english",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Prices are labelled 2027 programme year on the page; all fees in CAD and subject to change. Homestay amounts differ by intake. Founding year not stated on pages read. Accreditation: the Languages Canada list names the University of Victoria as a Full member; the ELC page says the ELC is accredited by Languages Canada."
+    },
+    {
+      "slug": "global-village-victoria",
+      "name": "Global Village English Centre, Victoria",
+      "type": "language_school",
+      "city": "Victoria",
+      "region": "British Columbia",
+      "country": "ca",
+      "summaryEn": "Private English school with campuses in Victoria and Calgary. Adult General English runs at 20, 25 or 30 lessons a week (50-minute lessons) with weekly intakes, and prices fall for longer bookings.",
+      "websiteUrl": "https://gvenglish.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": "Accredited by Languages Canada",
+          "claimSourceUrl": "https://gvenglish.com/",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Global Village English Centres - Victoria. List dated 21 October 2026.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, 20 lessons/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 16.7,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 39500,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "CAD 395 a week for 1 to 11 weeks, 375 for 12 to 23 weeks, 355 for 24+ weeks (2026 booklet, 'Victoria & Calgary'). Registration fee CAD 175 once; materials and technology CAD 15 a week.",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, 25 lessons/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 21,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 41500,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "CAD 415 a week for 1 to 11 weeks, 390 for 12 to 23, 375 for 24+ (2026 booklet).",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, 30 lessons/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 25.3,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 44000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "CAD 440 a week for 1 to 11 weeks, 415 for 12 to 23, 395 for 24+ (2026 booklet).",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Adult homestay, single room, full board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 32000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Full-board column of the 2026 booklet (half-board, double rooms and a summer supplement are listed separately). Registration for 2027 studies received by 31 Oct 2026 is charged 2026 fees.",
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Adult homestay, single room, half board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 30500,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Breakfast and dinner, 7 days; 2026 booklet.",
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://gvenglish.com/",
+        "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Booklet title covers Victoria and Calgary; I treated the tuition ladder as applying to both. Hours/week are the booklet's own conversion of lessons (16 h 40 min, 21 h, 25 h 20 min). The home page also claims PTRIU and EQA (BC) accreditation and DLI status; not checked on those registers. Victoria offers IELTS preparation per the booklet; its price was not separately recorded. Founding year not read."
+    },
+    {
+      "slug": "global-village-calgary",
+      "name": "Global Village English Centre, Calgary",
+      "type": "language_school",
+      "city": "Calgary",
+      "region": "Alberta",
+      "country": "ca",
+      "summaryEn": "Private English school with campuses in Victoria and Calgary. Adult General English runs at 20, 25 or 30 lessons a week (50-minute lessons) with weekly intakes, and prices fall for longer bookings.",
+      "websiteUrl": "https://gvenglish.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": "Accredited by Languages Canada",
+          "claimSourceUrl": "https://gvenglish.com/",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Global Village English Centre - Calgary. List dated 21 October 2026.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, 20 lessons/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 16.7,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 39500,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "CAD 395 a week for 1 to 11 weeks, 375 for 12 to 23 weeks, 355 for 24+ weeks (2026 booklet, 'Victoria & Calgary'). Registration fee CAD 175 once; materials and technology CAD 15 a week.",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, 25 lessons/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 21,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 41500,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "CAD 415 a week for 1 to 11 weeks, 390 for 12 to 23, 375 for 24+ (2026 booklet).",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, 30 lessons/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 25.3,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 44000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "CAD 440 a week for 1 to 11 weeks, 415 for 12 to 23, 395 for 24+ (2026 booklet).",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Adult homestay, single room, full board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 30500,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Full-board column of the 2026 booklet (half-board, double rooms and a summer supplement are listed separately). Registration for 2027 studies received by 31 Oct 2026 is charged 2026 fees.",
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Adult homestay, single room, half board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 29000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Breakfast and dinner, 7 days; 2026 booklet.",
+          "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://gvenglish.com/",
+        "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Booklet title covers Victoria and Calgary; I treated the tuition ladder as applying to both. Hours/week are the booklet's own conversion of lessons. Founding year not read."
+    },
+    {
+      "slug": "dalhousie-english-in-canada",
+      "name": "Dalhousie University English in Canada (English Language Studies)",
+      "type": "university_pathway_language_centre",
+      "city": "Halifax",
+      "region": "Nova Scotia",
+      "country": "ca",
+      "summaryEn": "Four-week summer immersion programme of Dalhousie's English Language Studies in Halifax, with morning communication-skills classes and afternoon community-based tasks. Participants must be at least 19.",
+      "websiteUrl": "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": "Accredited by Languages Canada",
+          "claimSourceUrl": "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Dalhousie University, Halifax NS. List dated 21 October 2026.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English in Canada (4-week immersion)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 4,
+          "priceAmountMinor": 495000,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition and materials, accommodation (university residence or homestay), 3 meals a day, activities and excursions, airport transfers, local bus tickets and health insurance. Summer 2027 dates: 12 Jul to 6 Aug and 9 Aug to 3 Sep.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "University residence or homestay (included in programme fee)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Included in the CAD 4,950 programme fee; not sold separately on this page.",
+          "sourceUrl": "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Short summer programme only; Dalhousie's longer English for Academic Purposes pages were not opened. Founding year not read."
+    },
+    {
+      "slug": "bayswater-vancouver",
+      "name": "Bayswater Vancouver",
+      "type": "language_school",
+      "city": "Vancouver",
+      "region": "British Columbia",
+      "country": "ca",
+      "summaryEn": "Downtown Vancouver school of the Bayswater group, formerly ELS Vancouver; it joined Bayswater in 2022 per its page. Offers General English, IELTS preparation and certificate/diploma programmes.",
+      "websiteUrl": "https://www.bayswater.ac/en/destination/vancouver",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": "Accredited by Languages Canada",
+          "claimSourceUrl": "https://www.bayswater.ac/en/destination/vancouver",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Bayswater Vancouver, Vancouver BC. List dated 21 October 2026.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "Homestay, Vancouver",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 30500,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "'From $305 per week' on the school page; the page does not name the currency, CAD assumed from location.",
+          "sourceUrl": "https://www.bayswater.ac/en/destination/vancouver",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "name": "Student residence (GEC King Edward)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 48000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "'Regular price from $480 per week' for this listing; the other residences listed (Burnaby Heights, Kingsway, Marine Gateway, Pearson, Viva) have their own prices not recorded. Currency assumed CAD.",
+          "sourceUrl": "https://www.bayswater.ac/en/destination/vancouver",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.bayswater.ac/en/destination/vancouver",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "General English weekly price not found on the page read (the group has a separate price list linked from the footer, not opened). The page also claims PTRIU accreditation and BC EQA designation; not checked. Founding year of the Vancouver school not stated."
+    },
+    {
+      "slug": "uottawa-english-intensive-program",
+      "name": "University of Ottawa English Intensive Program (Centre for Language Learning)",
+      "type": "university_pathway_language_centre",
+      "city": "Ottawa",
+      "region": "Ontario",
+      "country": "ca",
+      "summaryEn": "English Intensive Program of the University of Ottawa's Official Languages and Bilingualism Institute: five levels from beginner to intermediate-advanced, 14 weeks per term, three terms a year, taught in person.",
+      "websiteUrl": "https://www.uottawa.ca/about-us/official-languages-bilingualism-institute/centre-language-learning/english-intensive-program",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": "Accredited by Languages Canada",
+          "claimSourceUrl": "https://www.uottawa.ca/about-us/official-languages-bilingualism-institute/centre-language-learning/english-intensive-program",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): University of Ottawa, Ottawa ON. List dated 21 October 2026.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Intensive Program",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 14,
+          "maxWeeks": 14,
+          "priceAmountMinor": 698500,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Course fee per session (Fall 2026 to Fall 2027 all CAD 6,985). A second table on the page shows a 10% discounted CAD 6,286.50 and a CAD 100 admission fee for a student category whose conditions I did not capture. Extra: UHIP health insurance CAD 316 per session, U-Pass CAD 240.67, ancillary fees. Students also have about 6 hours a week of self-directed study. Dates and fees may change without notice.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.uottawa.ca/about-us/official-languages-bilingualism-institute/centre-language-learning/session-dates-fees",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.uottawa.ca/about-us/official-languages-bilingualism-institute/centre-language-learning/english-intensive-program",
+        "https://www.uottawa.ca/about-us/official-languages-bilingualism-institute/centre-language-learning/session-dates-fees",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "No accommodation prices on the pages read. Founding year not read. Class hours per week not recorded."
+    },
+    {
+      "slug": "ucalgary-english-language-program",
+      "name": "University of Calgary English Language Program",
+      "type": "university_pathway_language_centre",
+      "city": "Calgary",
+      "region": "Alberta",
+      "country": "ca",
+      "summaryEn": "English Language Program run through University of Calgary continuing education: a 12/13-week Semester Program, a 13-week Academic Communication Certificate and 4 to 5 week intensive courses. Homestay is offered.",
+      "websiteUrl": "https://esl.ucalgary.ca/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": "Accredited by Languages Canada",
+          "claimSourceUrl": "https://esl.ucalgary.ca/",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): University of Calgary, Calgary AB. List dated 21 October 2026.",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Semester Program",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 12,
+          "maxWeeks": 13,
+          "priceAmountMinor": 465000,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Listed under '2027-2028 English Language Programs'; 275 hours. CAD 200 one-time application fee and a deposit also apply.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://esl.ucalgary.ca/programs/compare-programs",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Academic Communication Certificate (ACC)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 13,
+          "maxWeeks": 13,
+          "priceAmountMinor": 497500,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "250 hours; 2027-2028 listing; application fee CAD 200 once.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://esl.ucalgary.ca/programs/compare-programs",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Intensive Program (4 weeks)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 5,
+          "priceAmountMinor": 202500,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "4 weeks CAD 2,025 (100 hours); 5 weeks CAD 2,125 (120 hours); 2027-2028 listing.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://esl.ucalgary.ca/programs/compare-programs",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay with Canadian families",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Homestay is offered; no price read on the pages opened.",
+          "sourceUrl": "https://esl.ucalgary.ca/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://esl.ucalgary.ca/",
+        "https://esl.ucalgary.ca/programs/compare-programs",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Prices are under a '2027-2028' heading, which is ahead of the check date; confirm the applicable year. Founding year not read."
     }
   ]
 }
