@@ -11,7 +11,7 @@
   "counts": {
     "au": 13,
     "nz": 7,
-    "sg": 0
+    "sg": 4
   },
   "schools": [
     {
@@ -2201,6 +2201,349 @@
       "media": [],
       "robotsAndTerms": {
         "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ef-international-language-campus-singapore",
+      "name": "EF Singapore (EF International Language Schools PTE Ltd)",
+      "type": "language_school",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A language school in central Singapore selling 2-52 week English (and Mandarin) courses at Basic, General and Intensive pace, with homestay included in its course price list and long-term and foundation-year options.",
+      "websiteUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/overview/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "EduTrust (SkillsFuture Singapore / Skills and Workforce Development Agency)",
+          "claimedBy": "school",
+          "claim": "EF's own page gives EduTrust Cert No. EDU-02-2088, valid 27 January 2025 to 26 January 2029.",
+          "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/edutrust-information/",
+          "registerUrl": null,
+          "registerShows": "SSG/SWDA EduTrust listing is a JavaScript page not readable by this fetch; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Certificate in English (2-4 weeks, General)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 26,
+          "minWeeks": 2,
+          "maxWeeks": 4,
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": "Only a 2024-25 form was found; current prices not verified.",
+          "priceCovers": "Price list read is an enrolment form dated 1 Aug 2024 for 2024-2025 (e.g. General 2 weeks S$1,860 including homestay, twin room); it is not shown as current for 2026-27, so no price is recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/overview/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Certificate in English (Long Term, 5+ weeks)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 5,
+          "maxWeeks": 52,
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Course exists (5-12 weeks on the 2024-25 form); prices not recorded because the form is outdated.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/overview/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, twin room (included in course price on the 2024-25 form)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Form says course price includes twin-room homestay (breakfast, dinner weekdays; all meals weekends) and a deduction of S$145/week if no accommodation is needed; form is from 2024, so not current.",
+          "sourceUrl": "https://a.storyblok.com/f/103729/x/005a5f2a55/enrolment-form-2024-2025.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "Enhanced Registration Framework (registration to operate as a private education institution)",
+          "code": "200817960G (as shown by EF; the number label could not be read, so treat as unconfirmed)",
+          "statedBy": "EF student-information page",
+          "registerUrl": null,
+          "registerShows": "Not checked on the register",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ef.com/wwen/campaign/ilsd/singapore/overview/",
+        "https://www.ef.com/wwen/campaign/ilsd/singapore/edutrust-information/",
+        "https://www.ef.com/wwen/campaign/ilsd/singapore/student-information/",
+        "https://a.storyblok.com/f/103729/x/005a5f2a55/enrolment-form-2024-2025.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Current course prices not verified (only a 2024-25 form was found).",
+        "EduTrust status not checked on the SSG/SWDA register.",
+        "Programmes are 'organized and sold by EF Education First Ltd, Switzerland' per EF's EduTrust page.",
+        "Founding year of the Singapore school not found."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "EF robots.txt blocks some paths (blog search, cc, central-api); campaign pages used are not affected.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "kaplan-higher-education-academy-singapore",
+      "name": "Kaplan Higher Education Academy (Diploma in Professional Business English)",
+      "type": "pathway_college",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A private institution in central Singapore whose full-time Diploma in Professional Business English (five 2-month levels, about 10 months, six intakes a year) prepares non-native speakers for Kaplan's foundation and diploma programmes.",
+      "websiteUrl": "https://www.kaplan.com.sg/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "EduTrust (SkillsFuture Singapore / Skills and Workforce Development Agency)",
+          "claimedBy": "school",
+          "claim": "Kaplan's page shows the wording '4-Year EduTrust Certified'; no certificate number or dates on the pages read.",
+          "sourceUrl": "https://www.kaplan.com.sg/academic-levels/preparatory-courses",
+          "registerUrl": null,
+          "registerShows": "SSG/SWDA EduTrust listing is a JavaScript page not readable by this fetch; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Diploma in Professional Business English (full-time, 10 months)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 1547800,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Tuition S$15,478 payable in full (incl. 9% GST) for international applicants. Separate: non-refundable application fee S$523.20 and administration fee S$1,253.50 (marked with an asterisk, conditions not read). Intakes Feb/Apr/Jun/Aug/Oct/Dec. Entry needs IELTS, TOEFL iBT, TOEIC or Kaplan's own English test; minimum age 15.",
+          "enrolmentFeeMinor": 52320,
+          "sourceUrl": "https://www.kaplan.com.sg/academic-levels/preparatory-courses/diploma-professional-business-english",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.kaplan.com.sg/academic-levels/preparatory-courses/diploma-professional-business-english",
+        "https://www.kaplan.com.sg/academic-levels/preparatory-courses"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation not read.",
+        "EduTrust certificate number/dates not found on the pages read.",
+        "Duration published in months (10 / 12), so minWeeks/maxWeeks left null."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Disallows image file types only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "psb-academy-singapore",
+      "name": "PSB Academy (Certificate in English Proficiency)",
+      "type": "pathway_college",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A private education institution in Singapore whose full-time, 12-month Certificate in English Proficiency (five levels, blended City Campus and online) leads into PSB diploma and degree routes.",
+      "websiteUrl": "https://www.psb-academy.edu.sg/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "EduTrust (SkillsFuture Singapore / Skills and Workforce Development Agency)",
+          "claimedBy": "school",
+          "claim": "PSB Academy says it was awarded EduTrust on 20 May 2010 and has renewed for the 4th consecutive 4-year term till 13 May 2030.",
+          "sourceUrl": "https://www.psb-academy.edu.sg/prospective-students/edutrust-student-insurance",
+          "registerUrl": null,
+          "registerShows": "SSG/SWDA EduTrust listing is a JavaScript page not readable by this fetch; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Certificate in English Proficiency (full-time, 12 months)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 1498750,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Estimated course fee for international students S$14,987.50 for the 12-month programme. Separate: application fee S$490 and student development and administration fee S$1,280. Intakes Jan/Mar/May/Jul/Sep/Nov (the overview box lists five of them).",
+          "enrolmentFeeMinor": 49000,
+          "sourceUrl": "https://www.psb-academy.edu.sg/psb-academy/certificate-in-english-proficiency",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.psb-academy.edu.sg/psb-academy/certificate-in-english-proficiency",
+        "https://www.psb-academy.edu.sg/prospective-students/edutrust-student-insurance"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation not read.",
+        "EduTrust not checked on the register.",
+        "Whether S$14,987.50 includes GST was not stated.",
+        "Founding year not read.",
+        "Duration published in months (10 / 12), so minWeeks/maxWeeks left null."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /search disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "school-of-language-international",
+      "name": "School of Language International (SLI)",
+      "type": "language_school",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A private language school at International Plaza, Anson Road, with small-group English courses for adults: General, conversational, business and IELTS, plus a 13-hours-a-week intensive course sold by the week.",
+      "websiteUrl": "https://www.language-int.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "Intensive English for Adults (13 hours/week)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 13,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 12,
+          "priceAmountMinor": 64000,
+          "currency": "SGD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Block prices by length: 1 wk 640, 2 wks 980, 4 wks 1,280, 12 wks 2,980 (SGD, incl. GST).",
+          "priceCovers": "Fee page: S$640 for 1 week, 980 for 2 weeks, 1,280 for 4 weeks, 2,980 for 12 weeks (inclusive of 9% GST); Mon-Fri, 13 hours a week, flexible start. Stored the 1-week price as 'from'.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.language-int.com/our-fee-and-schedule/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Practical General English for Adults (3 hours x 3 days)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 17,
+          "priceAmountMinor": 98000,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceNote": "Per-course prices by length: 4 wks 980, 8 wks 1,680, 12 wks 2,280, 17 wks 2,780.",
+          "priceCovers": "Mon, Wed, Fri 9:30-12:30: 4 weeks S$980; 8 weeks 1,680; 12 weeks 2,280; 17 weeks 2,780 (incl. 9% GST). 4-week price stored as 'from'.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.language-int.com/our-fee-and-schedule/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [
+        {
+          "fact": "Site has pages for social clubs and student life (not read).",
+          "sourceUrl": "https://www.language-int.com/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.language-int.com/our-fee-and-schedule/",
+        "https://www.language-int.com/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "No accreditation, EduTrust or Private Education Act registration statement found on the pages read.",
+        "Whether the school can enrol students who need a student pass was not stated on the pages read.",
+        "No accommodation offered/described on the pages read.",
+        "Founding year not found; 'About' page URL tried returned 404."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/, /cart, /my-account disallowed.",
         "checkedOn": "2026-10-28"
       }
     }
