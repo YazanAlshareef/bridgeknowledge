@@ -1342,6 +1342,579 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "Prices are under a '2027-2028' heading, which is ahead of the check date; confirm the applicable year. Founding year not read."
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "name": "Galway Cultural Institute (GBS & English School)",
+      "type": "language_school",
+      "city": "Galway",
+      "region": "Galway",
+      "country": "ie",
+      "summaryEn": "Private English school in Salthill, Galway, which also runs a business school. Offers General English, Cambridge and IELTS preparation, a 25-week study-and-work programme and academic English.",
+      "websiteUrl": "https://www.gci.ie/",
+      "yearFounded": 1989,
+      "accreditations": [
+        {
+          "body": "QQI/ACELS, Irish Department of Education, IALC, Eaquals, Cambridge English",
+          "claimedBySchool": "Accredited by QQI/ACELS, the Irish Department of Education, IALC and Eaquals; school says Eaquals inspected it in 2022",
+          "claimSourceUrl": "https://www.gci.ie/about-us/quality-standards/",
+          "registerUrl": null,
+          "registerShows": null,
+          "registerNote": "No accreditor register page opened for this school. The README of this folder notes QQI's TrustEd Ireland scheme replacing ACELS recognition; treat the ACELS claim as a claim only.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English 20 (morning)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": 24,
+          "priceAmountMinor": 29000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "EUR 290 a week for 1 to 11 weeks, EUR 270 for 12 to 24 weeks. Enrolment fee EUR 70. Price list says prices valid until 31 October 2026, so it had expired at the check date.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English 26 (morning)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 26,
+          "minWeeks": 1,
+          "maxWeeks": 24,
+          "priceAmountMinor": 36000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "EUR 360 a week for 1 to 11 weeks, EUR 345 for 12 to 24 weeks. Prices valid until 31 October 2026.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English 20 PM (afternoon)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": 24,
+          "priceAmountMinor": 22000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "EUR 220 a week for 1 to 11 weeks, EUR 200 for 12 to 24 weeks. Prices valid until 31 October 2026.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Study & Work Programme (SAY20, morning)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 25,
+          "maxWeeks": 25,
+          "priceAmountMinor": 420000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "25 weeks of tuition plus 8 weeks holidays; afternoon version EUR 3,550. Prices valid until 31 October 2026.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Host family, single room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 36000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Half board Monday to Friday, full board at weekends.",
+          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Residence, single room (self-catering)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 33000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Self-catering, 18+ only. Taxi transfer from Galway Coach Station is compulsory and charged separately; refundable deposit EUR 150 (2 to 11 weeks) or 300 (12+ weeks).",
+          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.gci.ie/",
+        "https://www.gci.ie/about-us/",
+        "https://www.gci.ie/about-us/quality-standards/",
+        "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Founded 1989 per the About page ('Since 1989 ... has provided English language programmes'). The PDF text extraction mixed up some accommodation blocks (a EUR 270 'Homestay' figure sits beside the residence supplements); only the clearly labelled host-family and single-residence rows are stored."
+    },
+    {
+      "slug": "dcu-international-academy",
+      "name": "DCU International Academy",
+      "type": "university_pathway_language_centre",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "International Academy at Dublin City University's Glasnevin campus in north Dublin. Offers short-term General English, IELTS preparation, a 25-week work-and-study programme, pre-sessional and foundation-year courses.",
+      "websiteUrl": "https://english.dcu.ie/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "ILEP (Interim List of Eligible Programmes)",
+          "claimedBySchool": "Work and Study Programme described as 'ILEP-accredited'",
+          "claimSourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
+          "registerUrl": null,
+          "registerShows": null,
+          "registerNote": "ILEP is a list of programmes eligible for the Irish study-and-work visa, not a quality accreditation. Not checked on the official list.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Short Term General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": 8,
+          "priceAmountMinor": 31000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 310 a week plus registration and materials fee EUR 165 (price list effective 1 October 2026 until further notice). 2 to 8 weeks, adults 18+. Weekly hours not stated in the price list.",
+          "enrolmentFeeMinor": 16500,
+          "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Exam Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 8,
+          "maxWeeks": 8,
+          "priceAmountMinor": 248000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 2,480 plus registration and materials EUR 165.",
+          "enrolmentFeeMinor": 16500,
+          "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Pre-Sessional (10 week, June 2027)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 10,
+          "priceAmountMinor": 380000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 3,800 plus registration fee; for entry to DCU undergraduate or postgraduate study.",
+          "enrolmentFeeMinor": 16500,
+          "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Work and Study Programme (25 weeks)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 25,
+          "maxWeeks": 25,
+          "priceAmountMinor": 575000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 5,750 plus registration, exam and materials fees (registration and materials EUR 165, exam fee EUR 230). 33-week visa period.",
+          "enrolmentFeeMinor": 16500,
+          "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Host family, half board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 29400,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "1 Oct 2026 to 10 May 2027; EUR 350 a week in the summer peak (10 May to 28 Aug 2027). Placement fee EUR 110 on all accommodation.",
+          "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "DCU residence, self-catering",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 32200,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Available 9 May to 28 Aug 2027 only, plus EUR 110 placement fee.",
+          "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "The PDF says the Academy was established in 1992; that is the Academy, not necessarily its English courses, so yearFounded is null. Weekly class hours are not in the price list and the school's course pages were not opened, so hoursPerWeek is null. No QQI/ACELS/Eaquals statement found in the price list."
+    },
+    {
+      "slug": "ucd-cegl-pre-sessional-eap",
+      "name": "UCD Centre for English and Global Languages: Pre-Sessional EAP",
+      "type": "university_pathway_language_centre",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "University College Dublin's pre-sessional English for Academic Purposes courses. Open only to students who already hold a conditional or unconditional UCD offer; on-campus accommodation is mentioned.",
+      "websiteUrl": "https://www.ucd.ie/cegl/programmes/pathways/pathways-presessional/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "On-campus accommodation for pre-sessional students",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Mentioned on the page; no price read.",
+          "sourceUrl": "https://www.ucd.ie/cegl/programmes/pathways/pathways-presessional/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ucd.ie/cegl/programmes/pathways/pathways-presessional/",
+        "https://www.ucd.ie/cegl/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Identity only: dates, fees and booking details are on a separate page not opened. Not a route for students without a UCD offer."
+    },
+    {
+      "slug": "everest-language-school-dublin",
+      "name": "Everest Language School",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "Small private English school at Merrion Square in central Dublin, described on its site as run by teachers since 2015. Morning, afternoon and evening General English plus exam and 25-week work-and-study courses.",
+      "websiteUrl": "https://everestlanguageschool.com/",
+      "yearFounded": 2015,
+      "accreditations": [
+        {
+          "body": "ILEP (Interim List of Eligible Programmes)",
+          "claimedBySchool": "Price list shows the ILEP logo",
+          "claimSourceUrl": "https://everestlanguageschool.com/wp-content/uploads/2025/09/Everest-Course-Price-List-2026.pdf",
+          "registerUrl": null,
+          "registerShows": null,
+          "registerNote": "ILEP lists programmes eligible for the Irish study-and-work visa; it is not a quality accreditation. Not checked on the official list. No ACELS/Eaquals claim seen.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Morning General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 20500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 205 for 1 week, 410 for 2, 615 for 3, 820 for 4, 995 for 5 (so about EUR 199 a week from 5 weeks); 09:00 to 13:10; the weekly-load column reads 20 but its unit (lessons or hours) is not labelled. Registration fee EUR 35, accommodation fee EUR 50.",
+          "enrolmentFeeMinor": 3500,
+          "sourceUrl": "https://everestlanguageschool.com/wp-content/uploads/2025/09/Everest-Course-Price-List-2026.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Intensive Exam / General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 24500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 245 for 1 week, 490 for 2, 735 for 3, 980 for 4; morning plus 2 afternoons; column reads 26.",
+          "enrolmentFeeMinor": 3500,
+          "sourceUrl": "https://everestlanguageschool.com/wp-content/uploads/2025/09/Everest-Course-Price-List-2026.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Work & Study (visa) programme, 25 weeks morning",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 25,
+          "maxWeeks": 25,
+          "priceAmountMinor": 398000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 3,980; includes IELTS exam fee, medical insurance and learner protection insurance. Afternoon (15 hrs) version EUR 2,790.",
+          "enrolmentFeeMinor": 3500,
+          "sourceUrl": "https://everestlanguageschool.com/wp-content/uploads/2025/09/Everest-Course-Price-List-2026.pdf",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Host family, single room, half board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 27500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "'Weekly, single from EUR 275' on the accommodation page; accommodation booking fee EUR 50.",
+          "sourceUrl": "https://everestlanguageschool.com/accommodation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Premium residence, private en-suite",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 32500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "'Weekly, single from EUR 325'. Gym on site.",
+          "sourceUrl": "https://everestlanguageschool.com/accommodation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Shared apartment",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Listed; price not recorded.",
+          "sourceUrl": "https://everestlanguageschool.com/accommodation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://everestlanguageschool.com/",
+        "https://everestlanguageschool.com/wp-content/uploads/2025/09/Everest-Course-Price-List-2026.pdf",
+        "https://everestlanguageschool.com/accommodation/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "'Run by teachers since 2015' is wording, so 2015 is the stated start of ownership, treated as founding year with UNVERIFIED confidence. Price list column for the weekly load is unlabelled so lessons/hours were not stored."
+    },
+    {
+      "slug": "dorset-college-dublin",
+      "name": "Dorset College Dublin",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "Dublin city-centre college (Belvedere Place, Dublin 1) running General and Business English in 15-hour weekly morning or afternoon timetables, with host family, residence and apartment accommodation arranged by the school.",
+      "websiteUrl": "https://english.dorset.ie/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "ACELS (a service of QQI) and Eaquals",
+          "claimedBySchool": "Recognised by ACELS (QQI) for ELT; homepage also says accredited by Eaquals",
+          "claimSourceUrl": "https://english.dorset.ie/price-list/",
+          "registerUrl": null,
+          "registerShows": null,
+          "registerNote": "Not checked on the QQI or Eaquals registers. Treat ACELS as a claim only (TrustEd Ireland is the current QQI scheme per this folder's README).",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English Morning (15 hrs/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 25,
+          "priceAmountMinor": 18500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "EUR 185 a week for 1 to 4 weeks, 167 for 5 to 13, 158 for 14 to 24; 25 weeks EUR 3,500. Mon-Fri 09:00-12:15. Extra: registration EUR 65, textbook and materials EUR 65, medical insurance EUR 150, learner protection EUR 150 from Nov 2026.",
+          "enrolmentFeeMinor": 6500,
+          "sourceUrl": "https://english.dorset.ie/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English Afternoon (15 hrs/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 25,
+          "priceAmountMinor": 16500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "EUR 165 a week for 1 to 4 weeks, 149 for 5 to 13, 140 for 14 to 24; 25 weeks EUR 3,250. Mon-Thu 13:00-17:00.",
+          "enrolmentFeeMinor": 6500,
+          "sourceUrl": "https://english.dorset.ie/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Business English Morning (15 hrs/week)",
+          "courseType": "business_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 25,
+          "priceAmountMinor": 21000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "EUR 210 a week for 1 to 4 weeks, 189 for 5 to 13, 179 for 14 to 24; 25 weeks EUR 3,855. Mon-Thu 09:00-13:00.",
+          "enrolmentFeeMinor": 6500,
+          "sourceUrl": "https://english.dorset.ie/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Host family, single room, half board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 29500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 295 a week Sept to May, EUR 305 Jun to Aug. Placement fee EUR 65.",
+          "sourceUrl": "https://english.dorset.ie/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Residence, single room en-suite",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 27500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 275 a week Sept to May, EUR 300 Jun to Aug; shared-bathroom single EUR 265 / 290. Placement fee EUR 65.",
+          "sourceUrl": "https://english.dorset.ie/price-list/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://english.dorset.ie/",
+        "https://english.dorset.ie/price-list/",
+        "https://english.dorset.ie/accommodation/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Homepage says a '40-year tradition'; no founding year, so null. Price list does not state a validity date range beyond 2026 holidays and a learner-protection fee from Nov 2026."
     }
   ]
 }
