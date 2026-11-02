@@ -23,6 +23,8 @@ const school: CourseDetailResult["school"] = {
     nameAr: "المملكة المتحدة",
     slug: "united-kingdom",
   },
+  partnerStatus: "public_information",
+  checkedOn: null,
   accreditations: ["British Council"],
   coverImageUrl: null,
   coverImageAlt: null,

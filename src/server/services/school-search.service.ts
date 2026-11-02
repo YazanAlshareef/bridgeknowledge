@@ -18,8 +18,19 @@ import {
   cities,
   countries,
   accommodations,
+  courseIntakes,
+  coursePriceTiers,
+  schoolAccreditations,
+  schoolFaqs,
   schoolImages,
+  schoolSources,
 } from "@/server/db/schema";
+import type {
+  AccreditationKind,
+  ConfidenceLevel,
+  PartnerStatus,
+  PriceBasis,
+} from "@/server/domain/catalogue";
 import type {
   CefrLevel,
   CourseType,
@@ -212,6 +223,7 @@ export function lowestPerCurrencyAndUnit(
     priceCurrency: string;
     priceUnit: string;
     priceAmountMinor: number;
+    priceBasis: PriceBasis | null;
   }[],
 ): SchoolPriceEntry[] {
   const lowest = new Map<string, SchoolPriceEntry>();
@@ -227,6 +239,7 @@ export function lowestPerCurrencyAndUnit(
         currency: row.priceCurrency,
         unit: row.priceUnit as PriceUnit,
         lowestPriceMinor: row.priceAmountMinor,
+        basis: row.priceBasis,
       });
     }
   }
@@ -522,6 +535,9 @@ async function fetchPricesBySchool(
       lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(
         Number,
       ),
+      // The basis of the course that IS the lowest price (ties: lowest id),
+      // so a "from" price is never presented as exact.
+      basis: sql<PriceBasis | null>`(array_agg(${courses.priceBasis} order by ${courses.priceAmountMinor} asc, ${courses.id} asc))[1]`,
     })
     .from(courses)
     .where(
@@ -539,6 +555,7 @@ async function fetchPricesBySchool(
       currency: row.currency,
       unit: row.unit,
       lowestPriceMinor: row.lowestPriceMinor,
+      basis: row.basis,
     });
     pricesBySchool.set(row.schoolId, list);
   }
@@ -654,6 +671,8 @@ async function selectSchoolResults(
       summary: schools.summary,
       accreditations: schools.accreditations,
       yearFounded: schools.yearFounded,
+      partnerStatus: schools.partnerStatus,
+      checkedOn: schools.checkedOn,
       coverImageUrl: schools.coverImageUrl,
       coverImageAlt: schools.coverImageAlt,
       cityId: schools.cityId,
@@ -704,6 +723,8 @@ async function selectSchoolResults(
       summary: row.summary,
       accreditations: row.accreditations ?? [],
       yearFounded: row.yearFounded,
+      partnerStatus: row.partnerStatus as PartnerStatus,
+      checkedOn: row.checkedOn,
       // A check constraint guarantees url and alt are both set or both null,
       // so a card can never render an image a screen reader cannot describe.
       coverImageUrl: row.coverImageUrl,
@@ -738,6 +759,20 @@ const COURSE_SUMMARY_COLUMNS = {
   priceCurrency: courses.priceCurrency,
   priceUnit: courses.priceUnit,
   enrolmentFeeMinor: courses.enrolmentFeeMinor,
+  priceBasis: courses.priceBasis,
+  priceNote: courses.priceNote,
+  priceSourceUrl: courses.priceSourceUrl,
+  priceCheckedOn: courses.priceCheckedOn,
+  priceConfidence: courses.priceConfidence,
+  hoursPerWeek: courses.hoursPerWeek,
+  promoPriceMinor: courses.promoPriceMinor,
+  promoEndsOn: courses.promoEndsOn,
+  promoNote: courses.promoNote,
+  intakeNote: courses.intakeNote,
+  requirementsNoteEn: courses.requirementsNoteEn,
+  requirementsNoteAr: courses.requirementsNoteAr,
+  requiresPlacementTest: courses.requiresPlacementTest,
+  requiredDocuments: courses.requiredDocuments,
 };
 
 const ACCOMMODATION_SUMMARY_COLUMNS = {
@@ -750,6 +785,11 @@ const ACCOMMODATION_SUMMARY_COLUMNS = {
   priceUnit: accommodations.priceUnit,
   isFemaleOnly: accommodations.isFemaleOnly,
   isMaleOnly: accommodations.isMaleOnly,
+  priceBasis: accommodations.priceBasis,
+  priceNote: accommodations.priceNote,
+  priceSourceUrl: accommodations.priceSourceUrl,
+  priceCheckedOn: accommodations.priceCheckedOn,
+  priceConfidence: accommodations.priceConfidence,
 };
 
 /**
@@ -770,6 +810,19 @@ async function selectPublishedSchoolBySlug(slug: string) {
       yearFounded: schools.yearFounded,
       coverImageUrl: schools.coverImageUrl,
       coverImageAlt: schools.coverImageAlt,
+      summaryAr: schools.summaryAr,
+      descriptionAr: schools.descriptionAr,
+      partnerStatus: schools.partnerStatus,
+      sourceUrl: schools.sourceUrl,
+      checkedOn: schools.checkedOn,
+      confidence: schools.confidence,
+      addressText: schools.addressText,
+      mapUrl: schools.mapUrl,
+      latitude: schools.latitude,
+      longitude: schools.longitude,
+      contactEmail: schools.contactEmail,
+      contactPhone: schools.contactPhone,
+      contactNote: schools.contactNote,
       cityId: schools.cityId,
       countryCode: cities.countryCode,
       cityNameEn: cities.nameEn,
@@ -803,7 +856,68 @@ async function selectPublishedCourses(
     // nothing stops a school naming two courses the same.
     .orderBy(courses.name, courses.id);
 
-  return rows satisfies CourseSummary[];
+  const ids = rows.map((r) => r.id);
+  const [tierRows, intakeRows] =
+    ids.length === 0
+      ? [[], []]
+      : await Promise.all([
+          db()
+            .select()
+            .from(coursePriceTiers)
+            .where(inArray(coursePriceTiers.courseId, ids))
+            .orderBy(coursePriceTiers.fromWeeks),
+          db()
+            .select()
+            .from(courseIntakes)
+            .where(inArray(courseIntakes.courseId, ids))
+            .orderBy(courseIntakes.startsOn),
+        ]);
+
+  // A promotion that has ended is not a price: hidden here, once, for every
+  // client. Dates are YYYY-MM-DD, so string comparison is date comparison.
+  const today = new Date().toISOString().slice(0, 10);
+
+  return rows.map((row) => {
+    const {
+      promoPriceMinor,
+      promoEndsOn,
+      promoNote,
+      requirementsNoteEn,
+      requirementsNoteAr,
+      requiresPlacementTest,
+      requiredDocuments,
+      ...rest
+    } = row;
+    return {
+      ...rest,
+      priceBasis: row.priceBasis as PriceBasis | null,
+      priceConfidence: row.priceConfidence as ConfidenceLevel | null,
+      promo:
+        promoPriceMinor !== null && promoEndsOn !== null && promoEndsOn >= today
+          ? {
+              priceMinor: promoPriceMinor,
+              endsOn: promoEndsOn,
+              note: promoNote,
+            }
+          : null,
+      priceTiers: tierRows
+        .filter((t) => t.courseId === row.id)
+        .map((t) => ({ fromWeeks: t.fromWeeks, priceMinor: t.priceMinor })),
+      intakes: intakeRows
+        .filter((i) => i.courseId === row.id)
+        .map((i) => ({
+          startsOn: i.startsOn,
+          endsOn: i.endsOn,
+          placesNote: i.placesNote,
+        })),
+      requirements: {
+        noteEn: requirementsNoteEn,
+        noteAr: requirementsNoteAr,
+        requiresPlacementTest,
+        documents: requiredDocuments,
+      },
+    } satisfies CourseSummary;
+  });
 }
 
 /** A school's published accommodation, in a stable display order. */
@@ -821,7 +935,11 @@ async function selectPublishedAccommodations(
     )
     .orderBy(accommodations.name, accommodations.id);
 
-  return rows satisfies AccommodationSummary[];
+  return rows.map((row) => ({
+    ...row,
+    priceBasis: row.priceBasis as PriceBasis | null,
+    priceConfidence: row.priceConfidence as ConfidenceLevel | null,
+  })) satisfies AccommodationSummary[];
 }
 
 /**
@@ -999,6 +1117,24 @@ export class SchoolSearchService {
       .where(eq(schoolImages.schoolId, school.id))
       .orderBy(schoolImages.position, schoolImages.id);
 
+    const [accreditationRows, faqRows, sourceRows] = await Promise.all([
+      db()
+        .select()
+        .from(schoolAccreditations)
+        .where(eq(schoolAccreditations.schoolId, school.id))
+        .orderBy(schoolAccreditations.body, schoolAccreditations.kind),
+      db()
+        .select()
+        .from(schoolFaqs)
+        .where(eq(schoolFaqs.schoolId, school.id))
+        .orderBy(schoolFaqs.position, schoolFaqs.id),
+      db()
+        .select()
+        .from(schoolSources)
+        .where(eq(schoolSources.schoolId, school.id))
+        .orderBy(schoolSources.label, schoolSources.url),
+    ]);
+
     return {
       id: school.id,
       slug: school.slug,
@@ -1012,6 +1148,42 @@ export class SchoolSearchService {
       yearFounded: school.yearFounded,
       coverImageUrl: school.coverImageUrl,
       coverImageAlt: school.coverImageAlt,
+      summaryAr: school.summaryAr,
+      descriptionAr: school.descriptionAr,
+      partnerStatus: school.partnerStatus as PartnerStatus,
+      sourceUrl: school.sourceUrl,
+      checkedOn: school.checkedOn,
+      confidence: school.confidence as ConfidenceLevel | null,
+      address: {
+        text: school.addressText,
+        mapUrl: school.mapUrl,
+        latitude: school.latitude === null ? null : Number(school.latitude),
+        longitude: school.longitude === null ? null : Number(school.longitude),
+      },
+      contact: {
+        email: school.contactEmail,
+        phone: school.contactPhone,
+        note: school.contactNote,
+      },
+      accreditationRecords: accreditationRows.map((a) => ({
+        body: a.body,
+        kind: a.kind as AccreditationKind,
+        registrationNumber: a.registrationNumber,
+        registerUrl: a.registerUrl,
+        registerShows: a.registerShows,
+        checkedOn: a.checkedOn,
+        confidence: a.confidence as ConfidenceLevel,
+      })),
+      faqs: faqRows.map((f) => ({
+        question: { en: f.questionEn, ar: f.questionAr },
+        answer: { en: f.answerEn, ar: f.answerAr },
+      })),
+      sources: sourceRows.map((x) => ({
+        label: x.label,
+        url: x.url,
+        kind: x.kind,
+        retrievedOn: x.retrievedOn,
+      })),
       // Derived from the courses already fetched above — no second query, and
       // the same rule as search: one entry per currency and unit, never a
       // comparison between them.
@@ -1081,6 +1253,8 @@ export class SchoolSearchService {
         accreditations: school.accreditations ?? [],
         coverImageUrl: school.coverImageUrl,
         coverImageAlt: school.coverImageAlt,
+        partnerStatus: school.partnerStatus as PartnerStatus,
+        checkedOn: school.checkedOn,
       },
       accommodations: accommodationResults,
       // Whole summaries, so the course page can draw a sibling as a card with

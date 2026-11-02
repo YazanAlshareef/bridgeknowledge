@@ -8,6 +8,43 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0064 — Catalogue provenance schema (migration 0024) and a dry-run-by-default importer
+
+**Status:** Proposed on 2 Nov 2026 by Builder 4, branch `claude/catalogue-0024`. Needs the fresh-session review in
+`AGENTS.md` section 13 before it merges. (Number chosen to avoid D-0063 on another branch; renumber the unmerged one on collision.)
+
+**Decided.**
+
+- Migration 0024 is **additive only**: nullable columns, defaulted columns and new tables. Nothing is dropped, renamed,
+  retyped or made NOT NULL on a populated table (a test reads the SQL file and fails if it ever is).
+- A price that declares what it means (`price_basis`: `exact`, `from`, `estimate`) must also carry `price_source_url`
+  and `price_checked_on` (CHECK). Legacy rows have a null basis and are untouched. All URLs are https (CHECK).
+- Accreditation is three kinds in `school_accreditations`: `quality`, `registration` (needs its number) and
+  `claim_unverified` (can never be `verified`). The legacy `schools.accreditations text[]` is filled only from verified
+  `quality` rows, so no claim and no government registration reads as accredited.
+- Weekly price tiers store only `from_weeks`; a tier runs to the next tier, so tiers cannot overlap or leave a gap.
+  Search never reads tiers: `courses.price_amount_minor` stays the list price.
+- `partner_status` defaults to `public_information`; the importer never changes it on an existing school.
+- `accommodations.price_amount_minor` stays NOT NULL (making it nullable would break API consumers). The importer
+  skips unpriced accommodation with a warning. **Open for the owner**: show "price on request" later via a new migration.
+- The API adds fields to `SchoolSearchResult`, `SchoolDetailResult`, `CourseSummary`, `AccommodationSummary` and the
+  course page's school. A promotion that has ended is not returned. Existing fields did not change.
+- The importer (`pnpm db:import-catalogue`): zod-validates, dry run by default (same writes, then rollback), `--apply`
+  to keep them, one transaction, idempotent by slug, only `loadStatus: "ready"` loads, a hard denylist (ELS), demo
+  schools archived by a fixed slug list and **never deleted**. A local database needs no ceremony; any other host needs
+  `--allow-remote-host` AND `CATALOGUE_IMPORT_ALLOW_REMOTE=1` AND `CATALOGUE_PRODUCTION_HOST` naming the live host; the
+  live host also needs the owner's exact words `APPROVE CATALOGUE LOAD` even for a dry run.
+
+**Why.** Real schools replace invented ones, and the page must say where each fact came from, when it was checked, and
+what it means, without inventing any of it. Deleting the demo schools would fail on applications (RESTRICT) or silently
+destroy shortlists and messages (CASCADE).
+
+**Costs.** More columns and five tables; fixtures that build API types gained default fields. A student's own
+shortlist _list_ still shows an archived school (only search, sitemap, compare and the API hide it): decide whether to
+filter it.
+
+---
+
 ## D-0062 — Accepted for the one-administrator MVP: one administrator can propose, approve and apply a price change
 
 **Status:** Accepted by the owner on 24 Oct 2026 (relayed, REPORTED). Not a code change.

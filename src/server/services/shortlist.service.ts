@@ -10,6 +10,7 @@ import {
   schools,
   shortlistItems,
 } from "@/server/db/schema";
+import type { PriceBasis } from "@/server/domain/catalogue";
 import type { PublicationStatus } from "@/server/domain/enums";
 import { canKeepShortlist } from "@/server/domain/shortlist";
 import { notFound, validationFailed } from "@/server/errors";
@@ -101,6 +102,7 @@ export class ShortlistService {
         currency: courses.priceCurrency,
         priceUnit: courses.priceUnit,
         amount: courses.priceAmountMinor,
+        basis: courses.priceBasis,
       })
       .from(courses)
       .where(
@@ -150,6 +152,7 @@ export class ShortlistService {
           priceCurrency: price.currency,
           priceUnit: price.priceUnit,
           priceAmountMinor: price.amount,
+          priceBasis: price.basis as PriceBasis | null,
         })),
       ),
     }));

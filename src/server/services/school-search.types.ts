@@ -34,6 +34,12 @@
  * them optional would ship school pages with no photographs.
  */
 
+import type {
+  AccreditationKind,
+  ConfidenceLevel,
+  PartnerStatus,
+  PriceBasis,
+} from "@/server/domain/catalogue";
 import type { CefrLevel, CourseType, PriceUnit } from "@/server/domain/enums";
 
 /** A school's city, as returned by the discovery endpoints. */
@@ -90,6 +96,11 @@ export interface SchoolPriceEntry {
   currency: string;
   unit: PriceUnit;
   lowestPriceMinor: number;
+  /**
+   * What the lowest price means: `from` and `estimate` must never be shown as
+   * an exact price. Null for catalogue rows that predate provenance (D-0072).
+   */
+  basis?: PriceBasis | null;
 }
 
 /**
@@ -117,6 +128,14 @@ export interface SchoolSearchResult {
    */
   accreditations: string[];
   yearFounded: number | null;
+  /**
+   * Bridge Knowledge's relationship to the school. `public_information` means
+   * the page was built from what the school publishes and the school has agreed
+   * to nothing; a UI must say so and must not imply endorsement.
+   */
+  partnerStatus: PartnerStatus;
+  /** The date the school's information was last checked (YYYY-MM-DD), or null. */
+  checkedOn: string | null;
   /**
    * Lowest published-course price, one entry per currency the school prices
    * in, sorted by currency code.
@@ -191,6 +210,34 @@ export interface CourseSummary {
   priceCurrency: string;
   priceUnit: string;
   enrolmentFeeMinor: number;
+  /** What `priceAmountMinor` means; null on rows that predate provenance. */
+  priceBasis: PriceBasis | null;
+  priceNote: string | null;
+  priceSourceUrl: string | null;
+  /** When the price was last checked against its source (YYYY-MM-DD). */
+  priceCheckedOn: string | null;
+  priceConfidence: ConfidenceLevel | null;
+  hoursPerWeek: number | null;
+  /**
+   * A reduced price that is still running. Absent (null) once `endsOn` has
+   * passed: the server applies that rule so no client has to.
+   */
+  promo: { priceMinor: number; endsOn: string; note: string | null } | null;
+  /** Weekly ladder, ascending. A tier runs until the next tier's `fromWeeks`. */
+  priceTiers: { fromWeeks: number; priceMinor: number }[];
+  intakes: {
+    startsOn: string;
+    endsOn: string | null;
+    placesNote: string | null;
+  }[];
+  intakeNote: string | null;
+  requirements: {
+    noteEn: string | null;
+    noteAr: string | null;
+    /** Null = the school does not say. */
+    requiresPlacementTest: boolean | null;
+    documents: string[];
+  };
 }
 
 /** One published accommodation option. */
@@ -204,6 +251,39 @@ export interface AccommodationSummary {
   priceUnit: string;
   isFemaleOnly: boolean;
   isMaleOnly: boolean;
+  priceBasis: PriceBasis | null;
+  priceNote: string | null;
+  priceSourceUrl: string | null;
+  priceCheckedOn: string | null;
+  priceConfidence: ConfidenceLevel | null;
+}
+
+/**
+ * What a school is accredited by, registered with, or merely claims. Three
+ * kinds on purpose: only `quality` with `confidence: "verified"` may be shown
+ * as accreditation; `registration` is a government register entry (with its
+ * number); `claim_unverified` is the school's own word.
+ */
+export interface AccreditationRecord {
+  body: string;
+  kind: AccreditationKind;
+  registrationNumber: string | null;
+  registerUrl: string | null;
+  registerShows: string | null;
+  checkedOn: string | null;
+  confidence: ConfidenceLevel;
+}
+
+export interface SchoolFaq {
+  question: { en: string; ar: string | null };
+  answer: { en: string; ar: string | null };
+}
+
+export interface SchoolSource {
+  label: string;
+  url: string;
+  kind: string;
+  retrievedOn: string;
 }
 
 /** A school detail page: everything in the list view plus its catalogue. */
@@ -220,6 +300,24 @@ export interface SchoolDetailResult {
   yearFounded: number | null;
   coverImageUrl: string | null;
   coverImageAlt: string | null;
+  summaryAr: string | null;
+  descriptionAr: string | null;
+  partnerStatus: PartnerStatus;
+  sourceUrl: string | null;
+  checkedOn: string | null;
+  confidence: ConfidenceLevel | null;
+  address: {
+    text: string | null;
+    mapUrl: string | null;
+    latitude: number | null;
+    longitude: number | null;
+  };
+  /** Only what the school agreed to publish; all null otherwise. */
+  contact: { email: string | null; phone: string | null; note: string | null };
+  /** See `AccreditationRecord`. `accreditations` above stays the legacy list. */
+  accreditationRecords: AccreditationRecord[];
+  faqs: SchoolFaq[];
+  sources: SchoolSource[];
   /**
    * Lowest published-course price per currency AND price unit, sorted by
    * currency code then unit: the same shape and the same rule as
@@ -281,6 +379,8 @@ export interface CourseDetailResult {
     accreditations: string[];
     coverImageUrl: string | null;
     coverImageAlt: string | null;
+    partnerStatus: PartnerStatus;
+    checkedOn: string | null;
   };
   /** The school's published accommodation, ordered as on the school page. */
   accommodations: AccommodationSummary[];

@@ -202,8 +202,18 @@ describe("price lines carry their unit", () => {
   it("is one line per currency AND unit, never one lowest across units", async () => {
     const mixed = bySlug(await find({}), "mixed")!;
     expect(mixed.prices).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 40000 },
-      { currency: "GBP", unit: "per_course", lowestPriceMinor: 10000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 40000,
+        basis: null,
+      },
+      {
+        currency: "GBP",
+        unit: "per_course",
+        lowestPriceMinor: 10000,
+        basis: null,
+      },
     ]);
   });
 
@@ -218,15 +228,30 @@ describe("price lines carry their unit", () => {
 
   it("ignores a draft course when taking the lowest", async () => {
     expect(bySlug(await find({}), "draft-cheap")!.prices).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 70000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 70000,
+        basis: null,
+      },
     ]);
   });
 
   it("is the same on the school page, with the unit", async () => {
     const detail = await service.getBySlug(actor, "mixed");
     expect(detail.prices).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 40000 },
-      { currency: "GBP", unit: "per_course", lowestPriceMinor: 10000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 40000,
+        basis: null,
+      },
+      {
+        currency: "GBP",
+        unit: "per_course",
+        lowestPriceMinor: 10000,
+        basis: null,
+      },
     ]);
   });
 
@@ -234,8 +259,18 @@ describe("price lines carry their unit", () => {
     await shortlist.add(userActor(), { schoolId: ids.mixed });
     const [entry] = await shortlist.list(userActor());
     expect(entry!.prices).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 40000 },
-      { currency: "GBP", unit: "per_course", lowestPriceMinor: 10000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 40000,
+        basis: null,
+      },
+      {
+        currency: "GBP",
+        unit: "per_course",
+        lowestPriceMinor: 10000,
+        basis: null,
+      },
     ]);
     const [compared] = await shortlist.compare(userActor());
     expect(compared!.prices).toEqual(entry!.prices);
@@ -247,11 +282,21 @@ describe("price lines agree with the priceUnit filter", () => {
     const mixed = bySlug(await find({ priceUnit: "per_week" }), "mixed")!;
     // Without this, "from 100.00 / week" would be a package price.
     expect(mixed.prices).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 40000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 40000,
+        basis: null,
+      },
     ]);
     const packaged = bySlug(await find({ priceUnit: "per_course" }), "mixed")!;
     expect(packaged.prices).toEqual([
-      { currency: "GBP", unit: "per_course", lowestPriceMinor: 10000 },
+      {
+        currency: "GBP",
+        unit: "per_course",
+        lowestPriceMinor: 10000,
+        basis: null,
+      },
     ]);
   });
 
@@ -274,18 +319,38 @@ describe("price lines agree with the priceUnit filter", () => {
       )!.prices;
     // 200.00 and 500.00 a week.
     expect(await at({})).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 20000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 20000,
+        basis: null,
+      },
     ]);
     // A floor of 300.00 is met only by the 500.00 course: that is the price
     // the card must show, not the 200.00 that does not match.
     expect(await at({ minPrice: "30000" })).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 50000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 50000,
+        basis: null,
+      },
     ]);
     expect(await at({ maxPrice: "30000" })).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 20000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 20000,
+        basis: null,
+      },
     ]);
     expect(await at({ minPrice: "10000", maxPrice: "60000" })).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 20000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 20000,
+        basis: null,
+      },
     ]);
   });
 
@@ -299,7 +364,12 @@ describe("price lines agree with the priceUnit filter", () => {
       "two-currencies",
     )!.prices;
     expect(lines).toEqual([
-      { currency: "SAR", unit: "per_week", lowestPriceMinor: 90000 },
+      {
+        currency: "SAR",
+        unit: "per_week",
+        lowestPriceMinor: 90000,
+        basis: null,
+      },
     ]);
   });
 

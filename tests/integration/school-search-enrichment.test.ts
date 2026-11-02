@@ -508,8 +508,18 @@ describe("getBySlug enrichment", () => {
   it("keeps the unit-carrying price lines beside the derived fields", async () => {
     const page = await service.getBySlug(actor, "detail");
     expect(page.prices).toEqual([
-      { currency: "GBP", unit: "per_week", lowestPriceMinor: 25000 },
-      { currency: "SAR", unit: "per_course", lowestPriceMinor: 90000 },
+      {
+        currency: "GBP",
+        unit: "per_week",
+        lowestPriceMinor: 25000,
+        basis: null,
+      },
+      {
+        currency: "SAR",
+        unit: "per_course",
+        lowestPriceMinor: 90000,
+        basis: null,
+      },
     ]);
     // Alpha leaves the maximum age open, beta sets nothing at all.
     expect(page.ageRange).toBeNull();
