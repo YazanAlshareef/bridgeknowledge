@@ -1378,3 +1378,6 @@ Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed
       questions, related schools), of `src/components/photo-credits/credits-copy.ts`, the footer
       label «حقوق الصور», and the Arabic alt text and credit line of the 15 city photos
       (`src/lib/city-photos.ts`, `src/components/ui/city-card.tsx`).
+- [ ] **Arabic native read** of the journey strings added on design-v2: the six steps in
+      `src/components/how-it-works/journey-steps-copy.ts` and the progress track and
+      "what happens next" lines in `src/components/application/progress-copy.ts`.

@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { QuoteBlock } from "@/components/application/QuotedTotal";
 import { StatusBadge } from "@/components/application/StatusBadge";
 import { COURSE_COPY } from "@/components/discovery/course-copy";
+import { ApplicationProgress } from "@/components/application/ApplicationProgress";
+import { PROGRESS_COPY } from "@/components/application/progress-copy";
 import { JourneyTimeline } from "@/components/journey/JourneyTimeline";
 import { MessageThread } from "@/components/journey/MessageThread";
 import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
@@ -182,6 +184,19 @@ export default async function ApplicationDetailPage({ params }: Props) {
               {isSchool ? copy.quoteNoteSchool : copy.quoteNoteApplicant}
             </span>
           </p>
+
+          <section aria-labelledby="progress-heading" className="mt-12">
+            <Heading level={2} size="h3" id="progress-heading">
+              {PROGRESS_COPY[locale].heading}
+            </Heading>
+            <div className="mt-5">
+              <ApplicationProgress
+                status={application.status}
+                locale={locale}
+                showNext={!isSchool}
+              />
+            </div>
+          </section>
 
           <section aria-labelledby="journey-heading" className="mt-12">
             <Heading level={2} size="h3" id="journey-heading">
