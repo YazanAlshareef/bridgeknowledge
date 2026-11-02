@@ -199,6 +199,17 @@ const fileSchema = z.object({
   version: z.number(),
   generatedOn: isoDate.nullish(),
   status: z.string().nullish(),
+  /** Countries to create if absent. Existing countries are never modified. */
+  countries: z
+    .array(
+      z.object({
+        code: z.string().regex(/^[a-z]{2}$/, "must be a lower-case ISO code"),
+        slug,
+        nameEn: text,
+        nameAr: z.string().nullish(),
+      }),
+    )
+    .nullish(),
   /** Cities to create if absent. Existing cities are never modified. */
   cities: z
     .array(
@@ -334,6 +345,12 @@ export interface InvalidRow {
 
 export interface ParsedCatalogue {
   generatedOn: string | null;
+  countries: {
+    code: string;
+    slug: string;
+    nameEn: string;
+    nameAr: string | null;
+  }[];
   cities: {
     countryCode: string;
     slug: string;
@@ -660,6 +677,7 @@ function normaliseRow(row: z.infer<typeof schoolRowSchema>): {
 export function parseCatalogueFile(input: unknown): ParsedCatalogue {
   const result: ParsedCatalogue = {
     generatedOn: null,
+    countries: [],
     cities: [],
     rows: [],
     skipped: [],
@@ -681,6 +699,14 @@ export function parseCatalogueFile(input: unknown): ParsedCatalogue {
     return result;
   }
   result.generatedOn = file.generatedOn ?? null;
+  result.countries = (file.countries ?? []).map((c) => ({
+    ...c,
+    nameAr: c.nameAr ?? null,
+  }));
+  const codes = result.countries.map((c) => c.code);
+  for (const dup of codes.filter((c, i) => codes.indexOf(c) !== i)) {
+    result.fileProblems.push(`countries: code "${dup}" is listed twice`);
+  }
   result.cities = (file.cities ?? []).map((c) => ({
     ...c,
     nameAr: c.nameAr ?? null,

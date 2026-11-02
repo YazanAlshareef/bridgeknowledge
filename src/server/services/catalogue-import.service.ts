@@ -64,6 +64,7 @@ export interface ImportReport {
     | "sources",
     Counts
   >;
+  countriesCreated: string[];
   citiesCreated: string[];
   demoArchived: { schools: number; courses: number; accommodations: number };
   skipped: SkippedRow[];
@@ -218,6 +219,7 @@ export class CatalogueImportService {
         faqs: emptyCounts(),
         sources: emptyCounts(),
       },
+      countriesCreated: [],
       citiesCreated: [],
       demoArchived: { schools: 0, courses: 0, accommodations: 0 },
       skipped: parsed.skipped,
@@ -228,6 +230,7 @@ export class CatalogueImportService {
     };
     const status = options.publish ? "published" : "draft";
 
+    await this.syncCountries(tx, parsed, report);
     for (const row of parsed.rows) {
       await this.loadSchool(tx, parsed, row, status, options, report);
     }
@@ -240,6 +243,44 @@ export class CatalogueImportService {
       );
     }
     return report;
+  }
+
+  /**
+   * Create countries the file lists and the database lacks; an existing
+   * country is never touched. Every country a ready row names must exist or be
+   * listed, and that is checked BEFORE the first write.
+   */
+  private async syncCountries(
+    tx: Tx,
+    parsed: ParsedCatalogue,
+    report: ImportReport,
+  ) {
+    const existing = new Set(
+      (await tx.select({ code: countries.code }).from(countries)).map(
+        (c) => c.code,
+      ),
+    );
+    const offered = new Set(parsed.countries.map((c) => c.code));
+    const missing = [
+      ...new Set(
+        parsed.rows
+          .filter(
+            (r) => !existing.has(r.countryCode) && !offered.has(r.countryCode),
+          )
+          .map((r) => `${r.countryCode} (${r.slug})`),
+      ),
+    ];
+    if (missing.length) {
+      throw validationFailed(
+        `country "${missing[0]!.split(" ")[0]}" does not exist and the file does not list it under "countries": ${missing.join(", ")}. Nothing was written.`,
+      );
+    }
+    for (const c of parsed.countries) {
+      if (existing.has(c.code)) continue;
+      await tx.insert(countries).values(c);
+      report.countriesCreated.push(c.code);
+      report.lines.push(`CREATE country ${c.code}`);
+    }
   }
 
   private async resolveCity(

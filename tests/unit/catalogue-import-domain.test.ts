@@ -260,3 +260,53 @@ describe("pure helpers", () => {
     });
   });
 });
+
+describe("countries block", () => {
+  const withCountries = (countries: unknown) =>
+    parseCatalogueFile({ ...fixture(), countries });
+
+  it("is optional and parsed when present", () => {
+    expect(parseCatalogueFile(fixture()).countries).toEqual([]);
+    const parsed = withCountries([
+      {
+        code: "sg",
+        slug: "singapore",
+        nameEn: "Singapore",
+        nameAr: "سنغافورة",
+      },
+      { code: "ph", slug: "philippines", nameEn: "Philippines" },
+    ]);
+    expect(parsed.fileProblems).toEqual([]);
+    expect(parsed.countries).toEqual([
+      {
+        code: "sg",
+        slug: "singapore",
+        nameEn: "Singapore",
+        nameAr: "سنغافورة",
+      },
+      { code: "ph", slug: "philippines", nameEn: "Philippines", nameAr: null },
+    ]);
+  });
+
+  it.each([
+    [
+      "an upper-case code",
+      [{ code: "SG", slug: "singapore", nameEn: "Singapore" }],
+    ],
+    [
+      "a three-letter code",
+      [{ code: "sgp", slug: "singapore", nameEn: "Singapore" }],
+    ],
+    ["a bad slug", [{ code: "sg", slug: "Singa pore", nameEn: "Singapore" }]],
+    ["a blank name", [{ code: "sg", slug: "singapore", nameEn: " " }]],
+    [
+      "a repeated code",
+      [
+        { code: "sg", slug: "singapore", nameEn: "Singapore" },
+        { code: "sg", slug: "singapore-2", nameEn: "Singapore" },
+      ],
+    ],
+  ])("rejects %s", (_name, countries) => {
+    expect(withCountries(countries).fileProblems.length).toBeGreaterThan(0);
+  });
+});

@@ -42,6 +42,9 @@ function print(report: ImportReport, host: string, approvalGiven: boolean) {
     );
   }
   out.push(
+    `Countries created: ${report.countriesCreated.length ? report.countriesCreated.join(", ") : "none"}`,
+  );
+  out.push(
     `Cities created: ${report.citiesCreated.length ? report.citiesCreated.join(", ") : "none"}`,
   );
   const d = report.demoArchived;

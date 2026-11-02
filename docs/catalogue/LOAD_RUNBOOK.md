@@ -36,6 +36,10 @@ price). Expect: new schools `CREATE ... (draft)`, 20 `ARCHIVE demo school` lines
 schools (0 on one that never loaded them), and **no** `REMOVE school` or deletes of any kind. If anything surprises
 you, stop.
 
+**Countries.** If the file lists countries the database lacks (for example `sg`, `ph`, `za`), they appear as
+`CREATE country xx`. An existing country is never renamed or changed. A ready school whose country is neither in the
+database nor in the file's `countries` block stops the run with a clear error before any write.
+
 ## 3. Apply on the backup branch or Preview, and check
 
 Add `--apply` (and `--publish` if the schools should be visible at once; without it they load as drafts):
