@@ -43,6 +43,7 @@ export interface DashboardCopy {
   emptyAgent: string;
   saved: string;
   savedCount: (n: number) => string;
+  noLongerListed: string;
   savedEmptyTitle: string;
   savedEmpty: string;
   family: string;
@@ -89,6 +90,7 @@ const EN: DashboardCopy = {
     "Once a student agrees to let you represent them, open a school's page and choose them under “Applying for”.",
   saved: "Saved schools",
   savedCount: (n) => `${n} ${n === 1 ? "school" : "schools"}`,
+  noLongerListed: "No longer listed",
   savedEmptyTitle: "Nothing saved yet",
   savedEmpty:
     "Use the save button on a school’s page to keep track of it here.",
@@ -246,6 +248,7 @@ const AR: DashboardCopy = {
     "أول ما يوافق الطالب إنك تمثّله، افتح صفحة أي معهد واختاره من «التقديم عن».",
   saved: "المعاهد المحفوظة",
   savedCount: (n) => arabicCount(n, ARABIC_NOUNS.school),
+  noLongerListed: "لم يعد مدرجًا",
   savedEmptyTitle: "ما حفظت شي للحين",
   savedEmpty: "استخدم زر الحفظ في صفحة المعهد عشان يظهر هنا.",
   family: "العائلة",
