@@ -31,6 +31,10 @@ import {
   type Issue,
   type LoadStatus,
 } from "./validate-catalogue";
+import {
+  parseCatalogueFile,
+  slugify,
+} from "./vendor/importer-0024/catalogue-import";
 
 type Loose = Record<string, unknown>;
 
@@ -57,6 +61,8 @@ export interface AccreditationEntry {
   registerUrl: string | null;
   registerShows: string | null;
   claimText: string | null;
+  /** A register's own number for the school (CRICOS provider code), when there is one. */
+  registrationNumber: string | null;
   confidence: "VERIFIED" | "UNVERIFIED" | "REPORTED";
   /** Which field of the original row this came from. */
   origin: string;
@@ -120,9 +126,47 @@ function typed(
     registerUrl,
     registerShows,
     claimText,
+    registrationNumber: kind === "registration" ? str(raw.code) : null,
     confidence,
     origin,
   };
+}
+
+/**
+ * The importer's accreditation vocabulary (quality | registration |
+ * claim_unverified). A register-verified entry is `quality` (this includes a
+ * verified regulator listing that carries no number, e.g. NZQA); a numbered
+ * registration stays `registration`; everything else is a school's claim.
+ */
+export function toImporterAccreditation(e: AccreditationEntry): Loose {
+  const kind =
+    e.kind === "verified" ||
+    (e.kind === "registration" && e.confidence === "VERIFIED" && e.registerUrl)
+      ? "quality"
+      : e.kind === "registration" && e.registrationNumber
+        ? "registration"
+        : "claim_unverified";
+  return {
+    body: e.body,
+    kind,
+    registrationNumber: e.registrationNumber,
+    registerUrl: e.registerUrl,
+    registerShows: e.registerShows,
+    checkedOn: e.checkedOn,
+    confidence: e.confidence,
+  };
+}
+
+/** "London (Holland Park)" -> "London"; "Clark, Philippines" -> "Clark". Display only; `city` is untouched. */
+export function cleanCityName(city: string): string {
+  return city
+    .replace(/\(.*?\)/g, "")
+    .replace(/,.*$/, "")
+    .trim();
+}
+
+export function citySlugOf(city: string): string {
+  return slugify(cleanCityName(city).replace(/['’]/g, ""));
 }
 
 export function normalizeAccreditations(row: Loose): AccreditationEntry[] {
@@ -250,6 +294,46 @@ function decide(
 }
 
 // ---------------------------------------------------------------------------
+// Importer shape
+// ---------------------------------------------------------------------------
+
+/** Additive only: adds the importer's names for facts the batch already holds. */
+function importerCourse(c: unknown): Loose {
+  const course = rec(c);
+  const out: Loose = { ...course };
+  if (course.priceUnitInferred !== undefined && out.unitInferred === undefined)
+    out.unitInferred = course.priceUnitInferred;
+  const promotion = rec(course.promotion);
+  const firstSale = list(promotion.salePriceTiers)[0];
+  if (
+    firstSale &&
+    typeof firstSale.priceMinor === "number" &&
+    typeof promotion.validUntil === "string"
+  ) {
+    out.promo = {
+      priceMinor: firstSale.priceMinor,
+      endsOn: promotion.validUntil,
+      note: str(promotion.description),
+    };
+  }
+  return out;
+}
+
+const hasPrice = (c: Loose): boolean => Number.isInteger(c.priceAmountMinor);
+
+/** The importer needs a price on every course, so unpriced ones are listed apart, not dropped. */
+function splitCourses(row: Loose): Loose {
+  const courses = list(row.courses);
+  const priced = courses.filter(hasPrice);
+  if (priced.length === courses.length) return row;
+  return {
+    ...row,
+    courses: priced,
+    unpricedCourses: courses.filter((c) => !hasPrice(c)),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Merge
 // ---------------------------------------------------------------------------
 
@@ -316,6 +400,15 @@ export function mergeSources(
         ...original,
         slug,
         id: slug,
+        ...(typeof original.city === "string" && original.city.trim() !== ""
+          ? { citySlug: citySlugOf(original.city) }
+          : {}),
+        courses: Array.isArray(original.courses)
+          ? original.courses.map(importerCourse)
+          : original.courses,
+        // The batch's own array stays verbatim; `accreditations` is the importer's view of it.
+        originalAccreditations: original.accreditations,
+        accreditations: entries.map(toImporterAccreditation),
         accreditationEntries: entries,
         provenance,
         loadStatus: "needs-review",
@@ -335,6 +428,24 @@ export function mergeSources(
       throw new Error(
         `override names "${slug}", which is not a school in the merged dataset`,
       );
+  }
+
+  // A city slug is unique across countries ("oxford" is Oxford, UK, a seeded city;
+  // Oxford, Mississippi becomes "oxford-us"). The first country by code keeps the plain slug.
+  const countriesBySlug = new Map<string, Set<string>>();
+  for (const r of rows) {
+    if (typeof r.citySlug !== "string") continue;
+    const set = countriesBySlug.get(r.citySlug) ?? new Set<string>();
+    set.add(String(r.country));
+    countriesBySlug.set(r.citySlug, set);
+  }
+  for (const r of rows) {
+    const countries = [
+      ...(countriesBySlug.get(String(r.citySlug)) ?? []),
+    ].sort();
+    if (countries.length > 1 && countries[0] !== r.country) {
+      r.citySlug = `${String(r.citySlug)}-${String(r.country)}`;
+    }
   }
 
   const issuesBySlug = collectIssues(rows);
@@ -366,6 +477,32 @@ export function mergeSources(
     row.loadStatus = status;
     row.loadStatusReason = reason;
     row.issues = issues;
+  }
+
+  // The importer's own parser has the last word on every ready row.
+  const bySlug = new Map(rows.map((r) => [String(r.slug), r]));
+  const parsed = parseCatalogueFile({
+    version: 1,
+    schools: rows.filter((r) => r.loadStatus === "ready").map(splitCourses),
+  });
+  for (const bad of parsed.invalid) {
+    const row = bySlug.get(bad.slug);
+    if (!row) continue;
+    (row.issues as Issue[]).push(
+      ...bad.problems.map((message) => ({
+        severity: "error" as const,
+        code: "importer-contract",
+        path: "(importer)",
+        message,
+      })),
+    );
+    const more =
+      bad.problems.length > 3 ? `; +${bad.problems.length - 3} more` : "";
+    row.loadStatus = "needs-review";
+    row.loadStatusReason = `Fails the importer's own validation: ${bad.problems.slice(0, 3).join("; ")}${more}`;
+  }
+  for (const row of rows) {
+    if (row.loadStatus === "ready") Object.assign(row, splitCourses(row));
   }
   return { rows, skipped };
 }
@@ -408,16 +545,64 @@ export function buildMerged(root = "."): MergeResult {
   return mergeSources(sources, overrides);
 }
 
+export interface CatalogueFile {
+  version: 1;
+  generatedOn: string;
+  status: string;
+  cities: { countryCode: string; slug: string; nameEn: string; nameAr: null }[];
+  schools: Loose[];
+}
+
+/** The file the importer reads: `{ version: 1, cities, schools }`. */
+export function buildFile(root = "."): {
+  file: CatalogueFile;
+  skipped: MergeResult["skipped"];
+} {
+  const { rows, skipped } = buildMerged(root);
+  const cities = new Map<string, CatalogueFile["cities"][number]>();
+  for (const r of rows) {
+    if (r.loadStatus !== "ready") continue;
+    const slug = String(r.citySlug);
+    const city = {
+      countryCode: String(r.country),
+      slug,
+      nameEn: cleanCityName(String(r.city)),
+      nameAr: null,
+    };
+    const prev = cities.get(slug);
+    if (prev && prev.countryCode !== city.countryCode)
+      throw new Error(
+        `city slug "${slug}" is used in ${prev.countryCode} and ${city.countryCode}`,
+      );
+    cities.set(slug, city);
+  }
+  // The newest research date in the data: deterministic, so the file only changes when the data does.
+  const generatedOn = rows
+    .map((r) => String(r.checkedOn))
+    .sort()
+    .at(-1)!;
+  const file: CatalogueFile = {
+    version: 1,
+    generatedOn,
+    status:
+      "MERGED_NOT_LOADED. Only loadStatus ready rows are loadable; see docs/catalogue/VALIDATION_REPORT.md.",
+    cities: [...cities.values()].sort((a, b) => a.slug.localeCompare(b.slug)),
+    schools: rows,
+  };
+  return { file, skipped };
+}
+
 const say = (message: string): void => {
   process.stdout.write(`${message}\n`);
 };
 
 function main(): void {
-  const { rows, skipped } = buildMerged();
+  const { file, skipped } = buildFile();
+  const rows = file.schools;
   const report = validateDataset(rows);
   writeFileSync(
     "data/catalogue/schools.merged.json",
-    `${JSON.stringify(rows, null, 2)}\n`,
+    `${JSON.stringify(file, null, 2)}\n`,
   );
   say(
     `wrote data/catalogue/schools.merged.json: ${rows.length} rows (${skipped.length} reference row(s) resolved, not duplicated)`,

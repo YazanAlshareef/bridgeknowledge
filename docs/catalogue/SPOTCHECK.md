@@ -8,6 +8,8 @@ Batch D has only three `ready` schools, so all three were checked.
 
 **Result: 15 MATCH, 0 MISMATCH, 0 NOT RE-CHECKABLE.** No school was moved to `needs-review` by this step.
 
+After this check the importer's own parser was run over the merged file and demoted three of these 15 (University of Arizona CESL and both Global Village campuses) to `needs-review` because their `hoursPerWeek` is a decimal. That is about the importer's format, not a price mismatch; their MATCH results below stand.
+
 ## How it was done
 
 - `robots.txt` of each host was fetched first and the page path was tested against the `*` rules.

@@ -5,6 +5,7 @@ import {
   collectIssues,
   countByCountry,
   validateDataset,
+  validateImporterContract,
   validateRow,
   type Issue,
 } from "../../scripts/validate-catalogue";
@@ -617,5 +618,81 @@ describe("validateDataset", () => {
     const counts = countByCountry(rows as never[]);
     expect(counts.ie).toMatchObject({ total: 2, ready: 1, "needs-review": 1 });
     expect(counts.ca).toMatchObject({ total: 1, "waiting-for-price-list": 1 });
+  });
+});
+
+describe("validateImporterContract", () => {
+  const importerReady = (over: Row = {}) =>
+    row({
+      accreditations: [],
+      citySlug: "dublin",
+      loadStatus: "ready",
+      ...over,
+    });
+  const file = (schools: Row[], over: Row = {}) => ({
+    version: 1,
+    cities: [
+      { countryCode: "ie", slug: "dublin", nameEn: "Dublin", nameAr: null },
+    ],
+    schools,
+    ...over,
+  });
+
+  it("accepts a ready row the importer can load", () => {
+    expect(validateImporterContract(file([importerReady()]))).toEqual([]);
+  });
+
+  it("rejects a version the importer does not read", () => {
+    expect(
+      validateImporterContract(file([importerReady()], { version: 2 })).join(
+        "\n",
+      ),
+    ).toMatch(/version 2/);
+  });
+
+  it("rejects a bare array, which is not the importer's file", () => {
+    expect(validateImporterContract([importerReady()]).length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("rejects a ready row with an unpriced course", () => {
+    const unpriced = course({
+      priceAmountMinor: null,
+      currency: null,
+      priceUnit: null,
+      priceIsFrom: null,
+    });
+    const problems = validateImporterContract(
+      file([importerReady({ courses: [course(), unpriced] })]),
+    );
+    expect(problems.join("\n")).toMatch(/example-school-dublin.*courses\.1/);
+  });
+
+  it("rejects a numbered-registration claim without its number", () => {
+    const bad = importerReady({
+      accreditations: [
+        { body: "CRICOS", kind: "registration", confidence: "REPORTED" },
+      ],
+    });
+    expect(validateImporterContract(file([bad])).join("\n")).toMatch(
+      /registration needs its number/,
+    );
+  });
+
+  it("rejects a city the file does not declare", () => {
+    expect(
+      validateImporterContract(
+        file([importerReady({ citySlug: "galway" })]),
+      ).join("\n"),
+    ).toMatch(/galway.*cities/);
+  });
+
+  it("does not look at rows that are not ready", () => {
+    const notReady = importerReady({
+      loadStatus: "needs-review",
+      courses: [{ nonsense: true }],
+    });
+    expect(validateImporterContract(file([notReady]))).toEqual([]);
   });
 });

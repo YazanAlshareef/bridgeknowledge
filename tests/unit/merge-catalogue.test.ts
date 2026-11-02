@@ -3,13 +3,18 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
-  buildMerged,
+  buildFile,
   mergeSources,
   normalizeAccreditations,
+  toImporterAccreditation,
   type Override,
   type SourceInput,
 } from "../../scripts/merge-catalogue";
-import { validateDataset } from "../../scripts/validate-catalogue";
+import {
+  validateDataset,
+  validateImporterContract,
+} from "../../scripts/validate-catalogue";
+import { parseCatalogueFile } from "../../scripts/vendor/importer-0024/catalogue-import";
 
 type Row = Record<string, unknown>;
 
@@ -444,11 +449,187 @@ describe("mergeSources", () => {
   });
 });
 
+describe("importer shape", () => {
+  const entry = (over: Row = {}) =>
+    normalizeAccreditations(
+      school({
+        accreditations: [],
+        registrations: [
+          {
+            type: "CRICOS provider code",
+            code: "02995B",
+            registerUrl: "https://cricos.example/x",
+            registerShows: "not re-checkable",
+            checkedOn: "2026-10-25",
+            confidence: "REPORTED",
+            ...over,
+          },
+        ],
+      }),
+    )[0]!;
+
+  it("maps a register-verified entry to quality, a numbered registration to registration, and the rest to claim_unverified", () => {
+    const verified = normalizeAccreditations(
+      school({
+        accreditations: [
+          {
+            body: "Eaquals",
+            registerUrl: "https://eaquals.example/",
+            registerShows: "Listed",
+            checkedOn: "2026-10-28",
+            confidence: "VERIFIED",
+          },
+        ],
+      }),
+    )[0]!;
+    expect(toImporterAccreditation(verified)).toMatchObject({
+      kind: "quality",
+      confidence: "VERIFIED",
+    });
+    expect(toImporterAccreditation(entry())).toMatchObject({
+      kind: "registration",
+      registrationNumber: "02995B",
+      confidence: "REPORTED",
+    });
+    const noNumber = normalizeAccreditations(
+      school({
+        accreditations: [
+          {
+            body: "ILEP (Interim List)",
+            registerUrl: null,
+            claimSourceUrl: "https://s.ie/x",
+            checkedOn: "2026-10-28",
+            confidence: "UNVERIFIED",
+          },
+        ],
+      }),
+    )[0]!;
+    expect(toImporterAccreditation(noNumber).kind).toBe("claim_unverified");
+  });
+
+  it("keeps the batch's own accreditations array and adds the importer's view beside it", () => {
+    const original = [
+      {
+        body: "ACELS",
+        registerUrl: null,
+        claimSourceUrl: "https://s.ie/a",
+        checkedOn: "2026-10-28",
+        confidence: "UNVERIFIED",
+      },
+    ];
+    const { rows } = mergeSources(
+      [source("a", [school({ accreditations: original })])],
+      {},
+    );
+    expect(rows[0]?.originalAccreditations).toEqual(original);
+    expect(rows[0]?.accreditations).toEqual([
+      expect.objectContaining({ body: "ACELS", kind: "claim_unverified" }),
+    ]);
+  });
+
+  it("adds a city slug without touching the school's own city text", () => {
+    const { rows } = mergeSources(
+      [
+        source("a", [
+          school({ city: "London (Holland Park)" }),
+          school({
+            slug: "b",
+            websiteUrl: "https://b.ie/",
+            city: "St Julian's",
+            country: "mt",
+          }),
+        ]),
+      ],
+      {},
+    );
+    expect(rows.map((r) => [r.city, r.citySlug])).toEqual([
+      ["London (Holland Park)", "london"],
+      ["St Julian's", "st-julians"],
+    ]);
+  });
+
+  it("gives a city name used in two countries a distinct slug (Oxford, UK keeps the seeded one)", () => {
+    const { rows } = mergeSources(
+      [
+        source("a", [
+          school({
+            slug: "uk",
+            websiteUrl: "https://uk.ie/",
+            city: "Oxford",
+            country: "gb",
+          }),
+          school({
+            slug: "ms",
+            websiteUrl: "https://ms.ie/",
+            city: "Oxford",
+            country: "us",
+          }),
+        ]),
+      ],
+      {},
+    );
+    expect(rows.map((r) => r.citySlug)).toEqual(["oxford", "oxford-us"]);
+  });
+
+  it("lists an unpriced course apart on a ready row instead of dropping it", () => {
+    const unpriced = course({
+      title: "Unpriced",
+      priceAmountMinor: null,
+      currency: null,
+      priceUnit: null,
+      priceIsFrom: null,
+    });
+    const { rows } = mergeSources(
+      [source("a", [school({ courses: [course(), unpriced] })])],
+      {},
+    );
+    expect(rows[0]?.loadStatus).toBe("ready");
+    expect((rows[0]?.courses as Row[]).map((c) => c.title)).toEqual([
+      "General English",
+    ]);
+    expect((rows[0]?.unpricedCourses as Row[]).map((c) => c.title)).toEqual([
+      "Unpriced",
+    ]);
+  });
+
+  it("demotes a ready row the importer rejects, in the importer's words", () => {
+    const { rows } = mergeSources(
+      [source("a", [school({ courses: [course({ hoursPerWeek: 16.7 })] })])],
+      {},
+    );
+    expect(rows[0]?.loadStatus).toBe("needs-review");
+    expect(String(rows[0]?.loadStatusReason)).toMatch(
+      /importer.*hoursPerWeek/i,
+    );
+    expect(
+      (rows[0]?.issues as Row[]).some((i) => i.code === "importer-contract"),
+    ).toBe(true);
+  });
+
+  it("maps a batch promotion onto the importer's promo field", () => {
+    const promotion = {
+      description: "10% off",
+      salePriceTiers: [{ weeks: "1-8", priceMinor: 26000 }],
+      validUntil: "2026-12-31",
+    };
+    const { rows } = mergeSources(
+      [source("a", [school({ courses: [course({ promotion })] })])],
+      {},
+    );
+    expect((rows[0]?.courses as Row[])[0]?.promo).toEqual({
+      priceMinor: 26000,
+      endsOn: "2026-12-31",
+      note: "10% off",
+    });
+  });
+});
+
 describe("the committed dataset", () => {
   const manifest = JSON.parse(
     readFileSync("data/catalogue/sources/MANIFEST.json", "utf8"),
   ) as { files: { key: string }[] };
-  const built = buildMerged();
+  const built = buildFile();
+  const rows = built.file.schools;
 
   it("has one row per source school (the EC Malta reference row is resolved, not duplicated)", () => {
     const expected = manifest.files.reduce((n, f) => {
@@ -457,22 +638,22 @@ describe("the committed dataset", () => {
       ) as { schools: Row[] };
       return n + json.schools.length;
     }, 0);
-    expect(built.rows.length + built.skipped.length).toBe(expected);
+    expect(rows.length + built.skipped.length).toBe(expected);
     expect(built.skipped.map((s) => s.slug)).toEqual(["ec-english-malta"]);
   });
 
   it("passes the validator with no dataset violations", () => {
-    expect(validateDataset(built.rows).violations).toEqual([]);
+    expect(validateDataset(rows).violations).toEqual([]);
   });
 
-  it("changes no fact: every source field survives unchanged, apart from the load status", () => {
+  it("changes no fact: every source field survives, apart from load status and the importer-shape changes", () => {
     for (const f of manifest.files) {
       const json = JSON.parse(
         readFileSync(`data/catalogue/sources/schools.${f.key}.json`, "utf8"),
       ) as { schools: Row[] };
       json.schools.forEach((orig, i) => {
         if ("ref" in orig) return;
-        const merged = built.rows.find(
+        const merged = rows.find(
           (r) =>
             String((r.provenance as Row).file).endsWith(
               `schools.${f.key}.json`,
@@ -481,7 +662,25 @@ describe("the committed dataset", () => {
         expect(merged, `${f.key}[${i}] ${String(orig.slug)}`).toBeDefined();
         for (const [k, v] of Object.entries(orig)) {
           if (k === "loadStatus" || k === "loadStatusReason") continue;
-          expect(merged![k], `${String(orig.slug)}.${k}`).toEqual(v);
+          if (k === "accreditations") {
+            expect(
+              merged!.originalAccreditations,
+              `${String(orig.slug)}.accreditations`,
+            ).toEqual(v);
+          } else if (k === "courses") {
+            const all = [
+              ...(merged!.courses as Row[]),
+              ...((merged!.unpricedCourses as Row[] | undefined) ?? []),
+            ];
+            expect(all).toHaveLength((v as Row[]).length);
+            for (const c of v as Row[])
+              expect(
+                all,
+                `${String(orig.slug)} course ${String(c.title)}`,
+              ).toContainEqual(expect.objectContaining(c));
+          } else {
+            expect(merged![k], `${String(orig.slug)}.${k}`).toEqual(v);
+          }
         }
       });
     }
@@ -494,16 +693,34 @@ describe("the committed dataset", () => {
       "bellerbys",
       "embassy-english",
     ]) {
-      const r = built.rows.find((x) => x.slug === slug);
+      const r = rows.find((x) => x.slug === slug);
       expect(r, slug).toBeDefined();
       expect(r?.loadStatus).not.toBe("ready");
     }
+  });
+
+  it("is the file the importer reads: version 1, and every ready row accepted by the importer's own parser", () => {
+    expect(built.file.version).toBe(1);
+    expect(validateImporterContract(built.file)).toEqual([]);
+    const parsed = parseCatalogueFile(built.file);
+    expect(parsed.fileProblems).toEqual([]);
+    expect(parsed.invalid).toEqual([]);
+    expect(parsed.rows.length).toBe(
+      rows.filter((r) => r.loadStatus === "ready").length,
+    );
+    expect(parsed.rows.length).toBeGreaterThan(30);
+  });
+
+  it("declares every city a loadable row needs", () => {
+    const declared = new Set(built.file.cities.map((c) => c.slug));
+    for (const r of rows.filter((x) => x.loadStatus === "ready"))
+      expect(declared.has(String(r.citySlug)), String(r.slug)).toBe(true);
   });
 
   it("matches the file on disk, so the committed dataset is never stale", () => {
     const onDisk = JSON.parse(
       readFileSync("data/catalogue/schools.merged.json", "utf8"),
     ) as unknown;
-    expect(onDisk).toEqual(JSON.parse(JSON.stringify(built.rows)));
+    expect(onDisk).toEqual(JSON.parse(JSON.stringify(built.file)));
   });
 });

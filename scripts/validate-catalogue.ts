@@ -20,6 +20,8 @@ import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
+import { parseCatalogueFile } from "./vendor/importer-0024/catalogue-import";
+
 // ---------------------------------------------------------------------------
 // Vocabulary
 // ---------------------------------------------------------------------------
@@ -788,6 +790,50 @@ export function validateDataset(rows: unknown[]): DatasetReport {
 }
 
 // ---------------------------------------------------------------------------
+// The importer's contract
+// ---------------------------------------------------------------------------
+
+/**
+ * Run the importer's own parser (vendored, see scripts/vendor/importer-0024)
+ * over the whole file. Returns what would stop the importer: a wrong version, a
+ * `ready` row it rejects, a `ready` row it would not load, or a city the file
+ * does not declare.
+ */
+export function validateImporterContract(file: unknown): string[] {
+  const parsed = parseCatalogueFile(file);
+  const out = parsed.fileProblems.map((p) => `importer: file: ${p}`);
+  for (const bad of parsed.invalid) {
+    out.push(
+      `${bad.slug}: importer rejects the row: ${bad.problems.join("; ")}`,
+    );
+  }
+  const schools = asArray(asRecord(file).schools);
+  const ready = schools.filter((r) => r.loadStatus === "ready");
+  if (
+    parsed.fileProblems.length === 0 &&
+    parsed.rows.length + parsed.invalid.length !== ready.length
+  ) {
+    const loaded = new Set(parsed.rows.map((r) => r.slug));
+    for (const r of ready) {
+      if (
+        !loaded.has(String(r.slug)) &&
+        !parsed.invalid.some((i) => i.slug === r.slug)
+      ) {
+        out.push(`${String(r.slug)}: ready, but the importer would skip it`);
+      }
+    }
+  }
+  const declared = new Set(asArray(asRecord(file).cities).map((c) => c.slug));
+  for (const row of parsed.rows) {
+    if (!declared.has(row.citySlug))
+      out.push(
+        `${row.slug}: city "${row.citySlug}" is not in the file's cities block`,
+      );
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
 
@@ -825,13 +871,15 @@ const say = (message: string): void => {
 };
 
 function main(): void {
-  const file = process.argv[2] ?? "data/catalogue/schools.merged.json";
-  const rows = JSON.parse(readFileSync(file, "utf8")) as unknown;
+  const path = process.argv[2] ?? "data/catalogue/schools.merged.json";
+  const file = JSON.parse(readFileSync(path, "utf8")) as unknown;
+  const rows = (file as { schools?: unknown })?.schools;
   if (!Array.isArray(rows)) {
-    console.error(`${file}: expected a JSON array of schools`);
+    console.error(`${path}: expected { "version": 1, "schools": [...] }`);
     process.exit(1);
   }
   const report = validateDataset(rows);
+  report.violations.push(...validateImporterContract(file));
   printReport(report, rows.length);
   if (report.violations.length > 0) process.exit(1);
 }
