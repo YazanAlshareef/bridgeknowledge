@@ -513,12 +513,14 @@ describe("getBySlug enrichment", () => {
         unit: "per_week",
         lowestPriceMinor: 25000,
         basis: null,
+        tierRange: null,
       },
       {
         currency: "SAR",
         unit: "per_course",
         lowestPriceMinor: 90000,
         basis: null,
+        tierRange: null,
       },
     ]);
     // Alpha leaves the maximum age open, beta sets nothing at all.

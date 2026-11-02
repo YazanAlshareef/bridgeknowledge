@@ -145,7 +145,14 @@ export function QuoteSummary({
                 {perWeek && weeksText ? (
                   <>
                     <span className="text-ink-muted block">
-                      <bdi>{money(course.priceAmountMinor)}</bdi> × {weeksText}
+                      <bdi>
+                        {money(
+                          quote.weeks
+                            ? quote.tuitionMinor / quote.weeks
+                            : course.priceAmountMinor,
+                        )}
+                      </bdi>{" "}
+                      × {weeksText}
                     </span>
                     <span>
                       <bdi>{money(quote.tuitionMinor)}</bdi>

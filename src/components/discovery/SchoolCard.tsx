@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { CityCard } from "@/components/ui/city-card";
 import { FactList } from "@/components/ui/fact-list";
 import { Icon } from "@/components/ui/icon";
+import { PriceLine } from "@/components/school/PriceLine";
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
 import { direction, type Locale } from "@/lib/locale";
@@ -13,7 +14,6 @@ import type { SchoolSearchResult } from "@/server/services/school-search.types";
 import { accreditationList } from "./accreditation-list";
 import { courseTypeLabel } from "./catalog-labels";
 import { MetaLine } from "./meta-line";
-import { priceTagUnit } from "./price-list";
 import { SaveSchoolButton } from "./SaveSchoolButton";
 import { SchoolLink } from "./SchoolLink";
 import { localisedName, schoolFacts } from "./school-facts";
@@ -236,11 +236,14 @@ export function SchoolCard({
             ) : (
               school.prices.map((price) => (
                 <p key={`${price.currency}-${price.unit}`}>
-                  <PriceTag
+                  <PriceLine
                     amountMinor={price.lowestPriceMinor}
                     currency={price.currency}
+                    unit={price.unit}
+                    basis={price.basis}
+                    tierRange={price.tierRange}
+                    showFrom={false}
                     locale={locale}
-                    unit={priceTagUnit(price.unit)}
                     className="text-lg"
                   />
                 </p>

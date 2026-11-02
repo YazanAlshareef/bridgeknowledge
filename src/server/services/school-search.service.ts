@@ -210,6 +210,17 @@ function comparePriceEntries(a: SchoolPriceEntry, b: SchoolPriceEntry): number {
   );
 }
 
+/** Cheapest and dearest rate of a ladder; null when there is no spread to show. */
+function tierRangeOf(
+  tiers: readonly { priceMinor: number }[] | undefined,
+): { minMinor: number; maxMinor: number } | null {
+  if (!tiers || tiers.length < 2) return null;
+  const rates = tiers.map((t) => t.priceMinor);
+  const minMinor = Math.min(...rates);
+  const maxMinor = Math.max(...rates);
+  return minMinor < maxMinor ? { minMinor, maxMinor } : null;
+}
+
 /**
  * Lowest amount per currency AND price unit, sorted by currency code then unit.
  *
@@ -224,6 +235,7 @@ export function lowestPerCurrencyAndUnit(
     priceUnit: string;
     priceAmountMinor: number;
     priceBasis: PriceBasis | null;
+    priceTiers?: readonly { priceMinor: number }[];
   }[],
 ): SchoolPriceEntry[] {
   const lowest = new Map<string, SchoolPriceEntry>();
@@ -240,6 +252,7 @@ export function lowestPerCurrencyAndUnit(
         unit: row.priceUnit as PriceUnit,
         lowestPriceMinor: row.priceAmountMinor,
         basis: row.priceBasis,
+        tierRange: tierRangeOf(row.priceTiers),
       });
     }
   }
@@ -538,6 +551,7 @@ async function fetchPricesBySchool(
       // The basis of the course that IS the lowest price (ties: lowest id),
       // so a "from" price is never presented as exact.
       basis: sql<PriceBasis | null>`(array_agg(${courses.priceBasis} order by ${courses.priceAmountMinor} asc, ${courses.id} asc))[1]`,
+      lowestCourseId: sql<string>`(array_agg(${courses.id} order by ${courses.priceAmountMinor} asc, ${courses.id} asc))[1]`,
     })
     .from(courses)
     .where(
@@ -549,6 +563,21 @@ async function fetchPricesBySchool(
     )
     .groupBy(courses.schoolId, courses.priceCurrency, courses.priceUnit);
 
+  const tierRows = priceRows.length
+    ? await db()
+        .select({
+          courseId: coursePriceTiers.courseId,
+          priceMinor: coursePriceTiers.priceMinor,
+        })
+        .from(coursePriceTiers)
+        .where(
+          inArray(
+            coursePriceTiers.courseId,
+            priceRows.map((r) => r.lowestCourseId),
+          ),
+        )
+    : [];
+
   for (const row of priceRows) {
     const list = pricesBySchool.get(row.schoolId) ?? [];
     list.push({
@@ -556,6 +585,9 @@ async function fetchPricesBySchool(
       unit: row.unit,
       lowestPriceMinor: row.lowestPriceMinor,
       basis: row.basis,
+      tierRange: tierRangeOf(
+        tierRows.filter((t) => t.courseId === row.lowestCourseId),
+      ),
     });
     pricesBySchool.set(row.schoolId, list);
   }

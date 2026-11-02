@@ -207,12 +207,14 @@ describe("price lines carry their unit", () => {
         unit: "per_week",
         lowestPriceMinor: 40000,
         basis: null,
+        tierRange: null,
       },
       {
         currency: "GBP",
         unit: "per_course",
         lowestPriceMinor: 10000,
         basis: null,
+        tierRange: null,
       },
     ]);
   });
@@ -233,6 +235,7 @@ describe("price lines carry their unit", () => {
         unit: "per_week",
         lowestPriceMinor: 70000,
         basis: null,
+        tierRange: null,
       },
     ]);
   });
@@ -245,12 +248,14 @@ describe("price lines carry their unit", () => {
         unit: "per_week",
         lowestPriceMinor: 40000,
         basis: null,
+        tierRange: null,
       },
       {
         currency: "GBP",
         unit: "per_course",
         lowestPriceMinor: 10000,
         basis: null,
+        tierRange: null,
       },
     ]);
   });
@@ -264,12 +269,14 @@ describe("price lines carry their unit", () => {
         unit: "per_week",
         lowestPriceMinor: 40000,
         basis: null,
+        tierRange: null,
       },
       {
         currency: "GBP",
         unit: "per_course",
         lowestPriceMinor: 10000,
         basis: null,
+        tierRange: null,
       },
     ]);
     const [compared] = await shortlist.compare(userActor());
@@ -287,6 +294,7 @@ describe("price lines agree with the priceUnit filter", () => {
         unit: "per_week",
         lowestPriceMinor: 40000,
         basis: null,
+        tierRange: null,
       },
     ]);
     const packaged = bySlug(await find({ priceUnit: "per_course" }), "mixed")!;
@@ -296,6 +304,7 @@ describe("price lines agree with the priceUnit filter", () => {
         unit: "per_course",
         lowestPriceMinor: 10000,
         basis: null,
+        tierRange: null,
       },
     ]);
   });
@@ -324,6 +333,7 @@ describe("price lines agree with the priceUnit filter", () => {
         unit: "per_week",
         lowestPriceMinor: 20000,
         basis: null,
+        tierRange: null,
       },
     ]);
     // A floor of 300.00 is met only by the 500.00 course: that is the price
@@ -334,6 +344,7 @@ describe("price lines agree with the priceUnit filter", () => {
         unit: "per_week",
         lowestPriceMinor: 50000,
         basis: null,
+        tierRange: null,
       },
     ]);
     expect(await at({ maxPrice: "30000" })).toEqual([
@@ -342,6 +353,7 @@ describe("price lines agree with the priceUnit filter", () => {
         unit: "per_week",
         lowestPriceMinor: 20000,
         basis: null,
+        tierRange: null,
       },
     ]);
     expect(await at({ minPrice: "10000", maxPrice: "60000" })).toEqual([
@@ -350,6 +362,7 @@ describe("price lines agree with the priceUnit filter", () => {
         unit: "per_week",
         lowestPriceMinor: 20000,
         basis: null,
+        tierRange: null,
       },
     ]);
   });
@@ -369,6 +382,7 @@ describe("price lines agree with the priceUnit filter", () => {
         unit: "per_week",
         lowestPriceMinor: 90000,
         basis: null,
+        tierRange: null,
       },
     ]);
   });

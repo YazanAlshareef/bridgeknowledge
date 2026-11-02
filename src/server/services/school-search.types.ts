@@ -101,6 +101,12 @@ export interface SchoolPriceEntry {
    * an exact price. Null for catalogue rows that predate provenance (D-0072).
    */
   basis?: PriceBasis | null;
+  /**
+   * Cheapest and dearest weekly rate of the LOWEST-priced course's ladder, in
+   * the same currency; null when that course has no ladder. Filters and sorts
+   * still use `lowestPriceMinor` (the list price): this is for display only.
+   */
+  tierRange?: { minMinor: number; maxMinor: number } | null;
 }
 
 /**

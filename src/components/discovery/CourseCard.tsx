@@ -6,14 +6,13 @@ import { Card } from "@/components/ui/card";
 import { FactList, type Fact } from "@/components/ui/fact-list";
 import { Icon } from "@/components/ui/icon";
 import { Heading, type HeadingLevel } from "@/components/ui/heading";
-import { PriceTag } from "@/components/ui/price-tag";
+import { courseTierRange, PriceLine } from "@/components/school/PriceLine";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
 import { courseTypeLabel } from "./catalog-labels";
-import { priceTagUnit } from "./price-list";
 import { SCHOOL_COPY } from "./school-copy";
 import { DISCOVERY_COPY } from "./search-copy";
 
@@ -105,11 +104,15 @@ export function CourseCard({
       <div className="border-line mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t pt-4">
         <div>
           <p>
-            <PriceTag
+            <PriceLine
               amountMinor={course.priceAmountMinor}
               currency={course.priceCurrency}
+              unit={course.priceUnit}
+              basis={course.priceBasis}
+              tierRange={courseTierRange(course.priceTiers)}
+              promo={course.promo}
+              checkedOn={course.priceCheckedOn}
               locale={locale}
-              unit={priceTagUnit(course.priceUnit)}
               className="text-xl"
             />
           </p>

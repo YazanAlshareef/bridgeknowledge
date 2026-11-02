@@ -364,12 +364,14 @@ describe("SchoolSearchService - Integration", () => {
             unit: "per_week",
             lowestPriceMinor: 45000,
             basis: null,
+            tierRange: null,
           },
           {
             currency: "SAR",
             unit: "per_week",
             lowestPriceMinor: 11111,
             basis: null,
+            tierRange: null,
           },
         ]);
         // Counted once across all currencies.

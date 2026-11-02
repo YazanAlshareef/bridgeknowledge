@@ -5,7 +5,7 @@ import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/breadcrumbs";
 import { Container } from "@/components/ui/container";
 import { FactList, type Fact } from "@/components/ui/fact-list";
 import { Heading } from "@/components/ui/heading";
-import { PriceTag } from "@/components/ui/price-tag";
+import { courseTierRange, PriceLine } from "@/components/school/PriceLine";
 import { formatMoney } from "@/lib/format-money";
 import { direction, type Locale } from "@/lib/locale";
 import type {
@@ -18,7 +18,6 @@ import { courseTypeLabel } from "./catalog-labels";
 import { courseFacts } from "./CourseCard";
 import { COURSE_COPY } from "./course-copy";
 import { MetaLine } from "./meta-line";
-import { priceTagUnit } from "./price-list";
 import { SaveSchoolButton } from "./SaveSchoolButton";
 import { localisedName } from "./school-facts";
 import { SCHOOL_COPY } from "./school-copy";
@@ -98,11 +97,15 @@ export function CourseDetailHeader({
       label: copy.facts.price,
       wide: true,
       value: (
-        <PriceTag
+        <PriceLine
           amountMinor={course.priceAmountMinor}
           currency={course.priceCurrency}
+          unit={course.priceUnit}
+          basis={course.priceBasis}
+          tierRange={courseTierRange(course.priceTiers)}
+          promo={course.promo}
+          checkedOn={course.priceCheckedOn}
           locale={locale}
-          unit={priceTagUnit(course.priceUnit)}
           tone="band"
         />
       ),

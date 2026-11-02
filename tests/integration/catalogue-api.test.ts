@@ -159,6 +159,7 @@ describe("GET /api/v1/schools/[slug]", () => {
         unit: "per_week",
         lowestPriceMinor: 29500,
         basis: "from",
+        tierRange: { minMinor: 23000, maxMinor: 29500 },
       },
     ]);
   });
@@ -254,5 +255,22 @@ describe("existing contracts are intact", () => {
       priceTiers: [],
     });
     expect(beta.prices[0]!.basis).toBeNull();
+  });
+});
+
+describe("tierRange on a school's price line", () => {
+  it("carries the cheapest and dearest weekly rate of the lowest course's ladder", async () => {
+    const result = await search.search(anonymousActor, { name: "Fixture" });
+    const byslug = new Map(result.data.map((s) => [s.slug, s]));
+    expect(byslug.get(ALPHA)!.prices[0]).toMatchObject({
+      lowestPriceMinor: 29500,
+      tierRange: { minMinor: 23000, maxMinor: 29500 },
+    });
+    expect(byslug.get(BETA)!.prices[0]!.tierRange).toBeNull();
+    const detail = await search.getBySlug(anonymousActor, ALPHA);
+    expect(detail.prices[0]!.tierRange).toEqual({
+      minMinor: 23000,
+      maxMinor: 29500,
+    });
   });
 });
