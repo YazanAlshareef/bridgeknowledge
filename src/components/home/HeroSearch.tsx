@@ -77,6 +77,8 @@ export function HeroSearch({
             label={copy.searchLabel}
             placeholder={copy.searchPlaceholder}
             autoComplete="off"
+            enterKeyHint="search"
+            dir="auto"
             wrapperClassName="md:col-span-2 lg:col-span-1"
           />
 

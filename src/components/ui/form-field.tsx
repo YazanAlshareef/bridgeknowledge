@@ -43,6 +43,7 @@ export function fieldAria(
 export function FormField({
   id,
   label,
+  optional,
   hint,
   error,
   className,
@@ -50,6 +51,12 @@ export function FormField({
 }: {
   id: string;
   label: string;
+  /**
+   * The localised word "optional" (`FORM_COPY[locale].optional`). Present, it is
+   * shown after the label, inside it, so it is part of the field's name; absent,
+   * the field is required (D-0058).
+   */
+  optional?: string;
   hint?: string;
   error?: string;
   className?: string;
@@ -61,6 +68,9 @@ export function FormField({
     <div className={cn("w-full", className)}>
       <label htmlFor={id} className={LABEL_CLASS}>
         {label}
+        {optional && (
+          <span className="text-ink-muted font-normal"> ({optional})</span>
+        )}
       </label>
       {children}
       {hint && (

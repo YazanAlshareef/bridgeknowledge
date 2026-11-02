@@ -9,6 +9,7 @@ import {
   ConsentNotice,
 } from "@/components/links/consent-ui";
 import { Button } from "@/components/ui/button";
+import { FormNote } from "@/components/ui/form-note";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/lib/locale";
 import type { AgentLink } from "@/server/services/agent-links.service";
@@ -121,34 +122,40 @@ export function AgentLinks({
       </p>
 
       {viewerRole === "agent" && (
-        <form
-          className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const sentTo = email.trim();
-            void call("/api/v1/agent-links", { studentEmail: sentTo }, () => {
-              setNotice(sentTo);
-              setEmail("");
-            });
-          }}
-        >
-          <Input
-            id="agent-student-email"
-            type="email"
-            label={copy.emailLabel}
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            dir="ltr"
-            className="rtl:text-end"
-          />
-          <Button type="submit" disabled={pending}>
-            {pending ? copy.sending : copy.send}
-          </Button>
-        </form>
+        <>
+          <FormNote locale={locale} className="mt-5" />
+          <form
+            className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const sentTo = email.trim();
+              void call("/api/v1/agent-links", { studentEmail: sentTo }, () => {
+                setNotice(sentTo);
+                setEmail("");
+              });
+            }}
+          >
+            <Input
+              id="agent-student-email"
+              type="email"
+              label={copy.emailLabel}
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              // Someone else's address, not the visitor's own: nothing to fill in.
+              autoComplete="off"
+              inputMode="email"
+              enterKeyHint="go"
+              autoCapitalize="none"
+              spellCheck={false}
+              dir="ltr"
+              className="rtl:text-end"
+            />
+            <Button type="submit" disabled={pending}>
+              {pending ? copy.sending : copy.send}
+            </Button>
+          </form>
+        </>
       )}
 
       {notice && (

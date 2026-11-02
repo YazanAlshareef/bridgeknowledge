@@ -229,6 +229,71 @@ and is injected through the `provider` option. There is no canned-draft mode.
   The cost is that an outage can use the day's allowance without answering anyone.
 - **L4.** `AuthService.actorFromToken` takes the carrier as a required argument (D-0061).
 
+## D-0058 — Forms say what is required, show passwords on request, and report mistakes in one place
+
+**Status:** Accepted (builder's decision; the owner may veto). Wave 4 of the front-end polish pass.
+Amends nothing; completes D-0035's form rules. Front end only: no schema, API or server rule changed.
+
+**1. Required and optional: one pattern.** Every field in a data-entry form is either required or
+marked optional, in words. Optional fields carry a visible, muted "(optional)" / «(اختياري)» after
+the label, inside the `<label>`, so it is part of the field's accessible name and not colour. Required
+fields carry the native `required` attribute (which a browser and a screen reader already announce;
+no redundant `aria-required`) and no mark, and each form opens with one line, `FormNote`: "All fields
+are required unless marked optional." This is the "mark the minority" pattern, chosen over an
+asterisk because a `*` is a symbol a screen reader may skip or read as "star", means nothing to
+someone who has not met the legend, and would have changed every required label that tests and
+password managers already find by name. `Input`, `Textarea` and `Select` take `optional={word}`
+(the localised word; the ui components have no locale of their own). A unit test reads the source of
+every in-scope form and fails when an `Input`/`Textarea`/`Select` has neither `required` nor
+`optional`. Search and filter forms (`HeroSearch`, `FilterForm`, `GuidedFinder`, sort) are not
+data entry, every control in them is optional by nature, and they carry no marker. Staff tools
+under `src/components/admin/` other than admin sign-in and set-up (marketing, pricing, knowledge,
+case updates, agent history, the admissions agent) are out of scope for now (follow-up in
+`docs/TASKS.md`).
+
+**2. Show password.** `PasswordInput` (client) is an `Input` of `type="password"` with a real
+`<button type="button">` at the logical end of the field: `aria-pressed`, a constant accessible name
+("Show password", built from the visible word plus the field's own label, never an `aria-label`, so a
+test or a person looking a field up by label still finds one control), 44px tall and at least 44px
+wide, an eye / eye-off icon that changes shape (not only colour), and the field reserves the room, so
+toggling moves nothing. The field is a password until pressed; the value is never in the DOM as text
+otherwise. The button is drawn only after hydration (`useHydrated`): with scripts off there is no
+dead button and the field is an ordinary password field. Used for sign-in, sign-up, administrator
+sign-in and the set-up token. There is no change-password form in the product.
+
+**3. Input hints.** Every `<input>` in a scoped form states `autoComplete` and, for text-like types,
+`enterKeyHint`. `next` on a field that is followed by another, `go` on the field that submits, `search`
+on a search box. Email: `autoComplete="email"` (`username` on the two sign-in forms, so a password
+manager pairs the address with the password, which the HTML standard allows in place of `email`)
+and `inputMode="email"`. Passwords: `new-password` on sign-up, `current-password` on sign-in.
+Authenticator code: `one-time-code`; `inputMode="numeric"` only where the field takes the six digits
+and nothing else (the enrolment confirmation), not on the sign-in code field, which also accepts a
+recovery code with letters, and not on the one-time enrolment code or the set-up token (both
+`autoComplete="off"`, correct: they are secrets the browser should not store or offer).
+
+**4. One error summary.** When a form refuses to submit because of what was typed, an `ErrorSummary`
+appears at the top of the form and takes focus: a `role="alert"`, `tabIndex={-1}` region with a heading
+and a list of links, one per invalid field. A link is a real `#field-id` link (it works without a
+script) and, with scripts, focuses the field. Each field keeps its own message, `aria-invalid` and
+`aria-describedby`. A refusal that is not about one field (wrong password, rate limit, network) stays
+in its existing alert and does not take the summary's place. Focus used to go to the first invalid
+field; it now goes to the summary, as the owner asked. Forms in scope: sign-up and sign-in,
+administrator sign-in and set-up, course application, complaint, support, visa and advisor.
+
+**Not claimed.** No form in the product has a server-rendered error state: every submit is a `fetch`
+from a client component, and without scripts a submit does nothing. So the summary is verified without
+scripts only as markup (it renders on the server and its links work), not as a no-script error flow;
+making one would need a server action or a form-post route, which is a new feature and out of scope.
+Real screen readers, Safari, Firefox and real touch devices were not run.
+
+**Costs.** One more block of text above every form. A required field carries no mark of its own, so a
+form that mixes the two relies on the "(optional)" being seen. The Arabic strings are proposed, not
+approved (`docs/TASKS.md`, native-read list).
+
+---
+
+---
+
 ## D-0056 — Arabic voice, glossary and checks
 
 **Status:** Proposed. Not accepted until the owner chooses the voice and a native Saudi reader

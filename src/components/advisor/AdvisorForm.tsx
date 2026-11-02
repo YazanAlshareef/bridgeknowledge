@@ -7,6 +7,9 @@ import { courseTypeLabel } from "@/components/discovery/catalog-labels";
 import { DISCOVERY_COPY } from "@/components/discovery/search-copy";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
+import { ErrorSummary } from "@/components/ui/error-summary";
+import { FORM_COPY } from "@/components/ui/form-copy";
+import { FormNote } from "@/components/ui/form-note";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,10 +44,13 @@ export function AdvisorForm({
   const copy = ADVISOR_COPY[locale];
   const f = copy.form;
   const levelNames = DISCOVERY_COPY[locale].levelNames;
+  const ui = FORM_COPY[locale];
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<{ country?: string; budget?: string }>(
     {},
   );
+  // Raised on every refused submit, so the summary takes focus each time.
+  const [summaryKey, setSummaryKey] = useState(0);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [result, setResult] = useState<AdvisorResult | null>(null);
   const [goals, setGoals] = useState("");
@@ -75,7 +81,10 @@ export function AdvisorForm({
       budgetText || currency ? budgetToMinorUnits(budgetText, currency) : null;
     if ((budgetText || currency) && budget === null) next.budget = f.badBudget;
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) {
+      setSummaryKey((n) => n + 1);
+      return;
+    }
 
     const body = {
       locale,
@@ -130,9 +139,27 @@ export function AdvisorForm({
         noValidate
         className="border-line bg-surface rounded-card mt-8 grid gap-5 border p-5 sm:grid-cols-2"
       >
+        <ErrorSummary
+          className="sm:col-span-2"
+          title={ui.summaryTitle}
+          errors={[
+            ...(errors.country
+              ? [{ id: "advisor-country", message: errors.country }]
+              : []),
+            ...(errors.budget
+              ? [{ id: "advisor-budget", message: errors.budget }]
+              : []),
+          ]}
+          focusKey={summaryKey}
+        />
+        <FormNote locale={locale} className="sm:col-span-2" />
         <Select
+          id="advisor-country"
           label={f.country}
           name="country"
+          required
+          // The country to study in, not the visitor's own: nothing to fill in.
+          autoComplete="off"
           defaultValue=""
           error={errors.country}
           wrapperClassName="sm:col-span-2"
@@ -146,7 +173,13 @@ export function AdvisorForm({
             </option>
           ))}
         </Select>
-        <Select label={f.courseType} name="courseType" defaultValue="">
+        <Select
+          label={f.courseType}
+          optional={ui.optional}
+          name="courseType"
+          autoComplete="off"
+          defaultValue=""
+        >
           <option value="">{f.anyCourse}</option>
           {courseTypes.map((type) => (
             <option key={type} value={type}>
@@ -154,7 +187,13 @@ export function AdvisorForm({
             </option>
           ))}
         </Select>
-        <Select label={f.level} name="level" defaultValue="">
+        <Select
+          label={f.level}
+          optional={ui.optional}
+          name="level"
+          autoComplete="off"
+          defaultValue=""
+        >
           <option value="">{f.anyLevel}</option>
           {CEFR_LEVELS.map((level) => (
             <option key={level} value={level}>
@@ -163,14 +202,23 @@ export function AdvisorForm({
           ))}
         </Select>
         <Input
+          id="advisor-budget"
           label={f.budget}
+          optional={ui.optional}
           hint={f.budgetHint}
           name="budget"
           inputMode="numeric"
           autoComplete="off"
+          enterKeyHint="next"
           error={errors.budget}
         />
-        <Select label={f.currency} name="currency" defaultValue="">
+        <Select
+          label={f.currency}
+          optional={ui.optional}
+          name="currency"
+          autoComplete="off"
+          defaultValue=""
+        >
           <option value="">{f.anyCurrency}</option>
           {currencies.map((code) => (
             <option key={code} value={code}>
@@ -180,31 +228,41 @@ export function AdvisorForm({
         </Select>
         <Input
           label={f.weeks}
+          optional={ui.optional}
           hint={f.weeksHint}
           name="weeks"
           type="number"
           min={1}
           max={104}
           inputMode="numeric"
+          autoComplete="off"
+          enterKeyHint="next"
         />
         <Input
           label={f.age}
+          optional={ui.optional}
           hint={f.ageHint}
           name="age"
           type="number"
           min={4}
           max={100}
           inputMode="numeric"
+          autoComplete="off"
+          enterKeyHint="next"
         />
         <Input
           label={f.start}
+          optional={ui.optional}
           hint={f.startHint}
           name="start"
           type="month"
+          autoComplete="off"
+          enterKeyHint="next"
           wrapperClassName="sm:col-span-2"
         />
         <Textarea
           label={f.goals}
+          optional={ui.optional}
           hint={f.goalsHint}
           name="goals"
           maxLength={500}

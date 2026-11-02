@@ -3,17 +3,21 @@
 import { useRouter } from "next/navigation";
 import {
   useEffect,
-  useRef,
   useId,
+  useRef,
   useState,
   type FormEvent,
   type ReactNode,
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ErrorSummary } from "@/components/ui/error-summary";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { CHOICE_ROW_CLASS, LABEL_CLASS } from "@/components/ui/field";
+import { FORM_COPY } from "@/components/ui/form-copy";
+import { FormNote } from "@/components/ui/form-note";
+import { PasswordInput } from "@/components/ui/password-input";
 import { TextLink } from "@/components/ui/text-link";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
@@ -60,7 +64,8 @@ const FIELD_ID: Record<AuthField, string> = {
  * signed-in actor rather than from a cache that still says anonymous.
  *
  * Mistakes are reported beside the field they belong to (`aria-invalid` and a
- * message the control is described by), and focus goes to the first one. The
+ * message the control is described by) and together in an error summary that
+ * takes focus, with a link to each field (D-0058). The
  * browser's own validation bubbles are off (`noValidate`) because they are in
  * the browser's language, not the page's. The server validates again and has
  * the last word: an error it sends that is not about one field (a wrong
@@ -83,10 +88,8 @@ export function AuthForm({
     linkText: string;
   } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<AuthErrors>({});
-  const [focusRequest, setFocusRequest] = useState<{
-    field: AuthField;
-    n: number;
-  } | null>(null);
+  // Raised on every refused submit, so the summary takes focus each time.
+  const [summaryKey, setSummaryKey] = useState(0);
   const [pending, setPending] = useState(false);
   const [role, setRole] =
     useState<(typeof PUBLIC_REGISTRATION_ROLES)[number]>("student");
@@ -94,23 +97,19 @@ export function AuthForm({
 
   const isRegister = mode === "register";
 
-  // Focus the control after the message that describes it has rendered, so a
-  // screen reader reads the message with the field.
   // When the form appeared, for the trap's time check (src/server/domain/bot-trap.ts).
   const openedAt = useRef(0);
   useEffect(() => {
     openedAt.current = performance.now();
   }, []);
-  useEffect(() => {
-    if (focusRequest) {
-      document.getElementById(FIELD_ID[focusRequest.field])?.focus();
-    }
-  }, [focusRequest]);
+  const ui = FORM_COPY[locale];
+  const summary = AUTH_FIELD_ORDER.filter((field) => fieldErrors[field]).map(
+    (field) => ({ id: FIELD_ID[field], message: fieldErrors[field] as string }),
+  );
 
   function fail(errors: AuthErrors) {
     setFieldErrors(errors);
-    const first = AUTH_FIELD_ORDER.find((field) => errors[field]);
-    if (first) setFocusRequest({ field: first, n: Date.now() });
+    setSummaryKey((n) => n + 1);
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -180,6 +179,13 @@ export function AuthForm({
           setPending(false);
           return;
         }
+        // A duplicate email is about one field: it is said there and in the
+        // summary, not a third time in the alert.
+        if (isRegister && payload?.error?.code === "conflict") {
+          fail({ email: copy.emailTaken });
+          setPending(false);
+          return;
+        }
         // The server's messages are English. The common ones are translated
         // by code; anything else falls back to the server's own wording.
         setError(
@@ -189,10 +195,6 @@ export function AuthForm({
                 payload?.error?.message ??
                 copy.genericError),
         );
-        // A duplicate email is about one field; say so there too.
-        if (isRegister && payload?.error?.code === "conflict") {
-          fail({ email: copy.emailTaken });
-        }
         setPending(false);
         return;
       }
@@ -216,7 +218,22 @@ export function AuthForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      // Never a GET: before a script has run (or with none) a plain submit would
+      // put the password in the address. A post keeps it out of the URL.
+      method="post"
+      className="space-y-5"
+    >
+      <ErrorSummary
+        title={ui.summaryTitle}
+        errors={summary}
+        focusKey={summaryKey}
+      />
+
+      <FormNote locale={locale} />
+
       {error && (
         <p
           role="alert"
@@ -257,6 +274,7 @@ export function AuthForm({
             name={TRAP_FIELD}
             tabIndex={-1}
             autoComplete="off"
+            enterKeyHint="next"
             data-lpignore="true"
             data-1p-ignore="true"
             data-bwignore="true"
@@ -309,6 +327,8 @@ export function AuthForm({
               required
               maxLength={100}
               autoComplete="given-name"
+              enterKeyHint="next"
+              dir="auto"
               error={fieldErrors.firstName}
             />
             <Input
@@ -318,6 +338,8 @@ export function AuthForm({
               required
               maxLength={100}
               autoComplete="family-name"
+              enterKeyHint="next"
+              dir="auto"
               error={fieldErrors.lastName}
             />
           </div>
@@ -333,6 +355,8 @@ export function AuthForm({
         // `username` on sign-in lets a password manager pair it with the
         // password; `email` on sign-up is what the field is.
         autoComplete={isRegister ? "email" : "username"}
+        inputMode="email"
+        enterKeyHint="next"
         autoCapitalize="none"
         spellCheck={false}
         // An address is left to right whatever the page's language: in a
@@ -343,15 +367,17 @@ export function AuthForm({
         error={fieldErrors.email}
       />
 
-      <Input
+      <PasswordInput
         id={FIELD_ID.password}
         name="password"
-        type="password"
+        locale={locale}
         label={copy.password}
         required
         // `new-password` on sign-up tells a password manager to offer to
         // generate one; `current-password` on sign-in tells it to fill.
         autoComplete={isRegister ? "new-password" : "current-password"}
+        // The field that submits the form on Enter.
+        enterKeyHint="go"
         minLength={isRegister ? PASSWORD_MIN_LENGTH : undefined}
         hint={isRegister ? copy.passwordHint : undefined}
         error={fieldErrors.password}
@@ -364,6 +390,7 @@ export function AuthForm({
               id={FIELD_ID.terms}
               type="checkbox"
               name="acceptTerms"
+              required
               className="accent-accent size-5 shrink-0"
               aria-invalid={fieldErrors.terms ? true : undefined}
               aria-describedby={`${FIELD_ID.terms}-note${fieldErrors.terms ? ` ${FIELD_ID.terms}-error` : ""}`}
@@ -447,6 +474,7 @@ function RoleCard({
         type="radio"
         name="role"
         value={value}
+        required
         defaultChecked={defaultChecked}
         onChange={onSelect}
         className="accent-accent size-5 shrink-0 focus-visible:outline-none"
