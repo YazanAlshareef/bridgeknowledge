@@ -1,5 +1,6 @@
 import { Icon } from "@/components/ui/icon";
-import { Stepper } from "@/components/ui/stepper";
+import { VisuallyHidden } from "@/components/ui/visually-hidden";
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 import type { ApplicationStatus } from "@/server/domain/enums";
 
@@ -33,13 +34,46 @@ export function ApplicationProgress({
           <p className="text-accent-2-strong text-sm font-semibold tabular-nums">
             {copy.stepOf(current + 1, PROGRESS_STAGES.length)}
           </p>
-          <Stepper
-            locale={locale}
-            steps={track.map((step) => ({
-              label: copy.stages[step.stage],
-              state: step.state,
-            }))}
-          />
+          {/* Not the shared Stepper: it marks the current step aria-current, and the
+              journey rail below is already the page's one "current step". */}
+          <ol className="flex flex-col gap-4 sm:flex-row sm:gap-3">
+            {track.map((step, index) => (
+              <li
+                key={step.stage}
+                className={cn(
+                  "flex flex-1 items-start gap-3 border-s-2 ps-4 sm:border-s-0 sm:border-t-2 sm:ps-0 sm:pt-3",
+                  step.state === "upcoming" ? "border-line" : "border-accent",
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-medium tabular-nums",
+                    step.state === "done" && "bg-accent text-accent-ink",
+                    step.state === "current" &&
+                      "border-accent bg-surface text-accent border-2",
+                    step.state === "upcoming" &&
+                      "border-line-strong text-ink-muted border",
+                  )}
+                >
+                  {step.state === "done" ? (
+                    <Icon name="check" size={14} />
+                  ) : (
+                    index + 1
+                  )}
+                </span>
+                <span
+                  className={cn(
+                    "text-sm font-medium",
+                    step.state === "upcoming" ? "text-ink-muted" : "text-ink",
+                  )}
+                >
+                  {copy.stages[step.stage]}
+                  <VisuallyHidden>. {copy.state[step.state]}</VisuallyHidden>
+                </span>
+              </li>
+            ))}
+          </ol>
         </>
       )}
       {showNext && (

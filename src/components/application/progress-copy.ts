@@ -13,6 +13,7 @@ export type ProgressCopy = {
   heading: string;
   stepOf: (n: number, total: number) => string;
   stages: Record<ProgressStage, string>;
+  state: { done: string; current: string; upcoming: string };
   nextEyebrow: string;
   next: Record<ApplicationStatus, string>;
 };
@@ -28,6 +29,7 @@ const en: ProgressCopy = {
     accepted: "Accepted and paid",
     confirmed: "Confirmed",
   },
+  state: { done: "Done", current: "You are here", upcoming: "Not yet" },
   nextEyebrow: "What happens next",
   next: {
     draft:
@@ -70,6 +72,7 @@ const ar: ProgressCopy = {
     accepted: "القبول والدفع",
     confirmed: "مؤكد",
   },
+  state: { done: "تمت", current: "أنت هنا", upcoming: "لم تبدأ بعد" },
   nextEyebrow: "ماذا يحدث بعد ذلك",
   next: {
     draft:

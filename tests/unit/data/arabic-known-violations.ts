@@ -153,11 +153,11 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ["src/components/advisor/advisor-copy.ts", "أي نوع دورة تبي؟"],
   [
     "src/components/advisor/advisor-copy.ts",
-    "اختياري. مواعيد البدء مو في الكتالوج، فما نقدر نطابقها.",
+    "مواعيد البدء مو في الكتالوج، فما نقدر نطابقها.",
   ],
   [
     "src/components/advisor/advisor-copy.ts",
-    "اختياري. نقرأه بس عشان نعرف إذا تحتاج شخص يساعدك. ما ينحفظ.",
+    "نقرأه بس عشان نعرف إذا تحتاج شخص يساعدك. ما ينحفظ.",
   ],
   ["src/components/advisor/advisor-copy.ts", "المساعد الذكي مو متاح للحين."],
   [

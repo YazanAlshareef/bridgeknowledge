@@ -135,6 +135,9 @@ test.describe("sign-up errors, field by field", () => {
       await expect(field).toHaveAttribute("aria-invalid", "true");
       expect(await description(page, label)).toContain(message);
     }
+    // Focus goes to the error summary (D-0058), whose first link is the first field.
+    await expect(page.locator("[data-error-summary]")).toBeFocused();
+    await page.getByRole("link", { name: "Enter your first name." }).click();
     await expect(page.getByLabel("First name")).toBeFocused();
     // Caught before the network: nothing was sent.
     expect(requests).toBe(0);
@@ -160,7 +163,7 @@ test.describe("sign-up errors, field by field", () => {
     expect(await description(page, "Password")).toContain(
       "At least 10 characters",
     );
-    await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
+    await expect(page.locator("[data-error-summary]")).toBeFocused();
 
     await page.getByLabel("Email", { exact: true }).fill(uniqueEmail("fixed"));
     await page.getByLabel("Password").fill(PASSWORD);
@@ -203,7 +206,7 @@ test.describe("sign-up errors, field by field", () => {
     expect(await description(page, "Email")).toContain(
       "An account with that email already exists.",
     );
-    await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
+    await expect(page.locator("[data-error-summary]")).toBeFocused();
   });
 
   test("the same errors, in Arabic", async ({ browser, baseURL }) => {
@@ -218,6 +221,8 @@ test.describe("sign-up errors, field by field", () => {
     );
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "أنشئ الحساب" }).click();
+    await expect(page.locator("[data-error-summary]")).toBeFocused();
+    await page.getByRole("link", { name: "اكتب اسمك الأول." }).click();
     await expect(page.getByLabel("الاسم الأول")).toBeFocused();
     expect(await description(page, "الاسم الأول")).toContain(
       "اكتب اسمك الأول.",
@@ -304,6 +309,10 @@ test.describe("roles", () => {
     await page.getByRole("button", { name: "Create account" }).click();
 
     await expect(search).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("[data-error-summary]")).toBeFocused();
+    await page
+      .getByRole("link", { name: "Choose the school you represent." })
+      .click();
     await expect(search).toBeFocused();
     expect(
       await search.evaluate((el) =>
@@ -334,7 +343,7 @@ test.describe("sign in", () => {
   test("an empty form is told, in place, what to type", async ({ page }) => {
     await page.goto("/login");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByLabel("Email")).toBeFocused();
+    await expect(page.locator("[data-error-summary]")).toBeFocused();
     expect(await description(page, "Email")).toContain(
       "Enter your email address.",
     );

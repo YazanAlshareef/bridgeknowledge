@@ -94,7 +94,8 @@ test.describe("Sales Advisor page", () => {
       if (request.url().includes("/api/v1/advisor")) sent = true;
     });
     await page.getByRole("button", { name: "Shortlist schools" }).click();
-    await expect(page.getByText("Choose a country first.")).toBeVisible();
+    // Said twice on purpose: in the error summary and beside the field.
+    await expect(page.getByText("Choose a country first.")).toHaveCount(2);
     expect(sent).toBe(false);
   });
 
@@ -105,7 +106,7 @@ test.describe("Sales Advisor page", () => {
     await openAdvisor(page, baseURL, "en");
     // An error written in English, then the switch.
     await page.getByRole("button", { name: "Shortlist schools" }).click();
-    await expect(page.getByText("Choose a country first.")).toBeVisible();
+    await expect(page.getByText("Choose a country first.")).toHaveCount(2);
     await page.locator("header").getByRole("button", { name: "عربي" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.getByText("Choose a country first.")).toHaveCount(0);
