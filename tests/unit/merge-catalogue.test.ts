@@ -919,6 +919,20 @@ describe("the committed dataset", () => {
     expect(parsed.rows.length).toBeGreaterThan(30);
   });
 
+  it("declares every country a loadable row needs, so a fresh database can take the file", () => {
+    const declared = new Set(built.file.countries.map((c) => c.code));
+    for (const r of rows.filter((x) => x.loadStatus === "ready"))
+      expect(declared.has(String(r.country)), String(r.slug)).toBe(true);
+    for (const c of built.file.countries) {
+      expect(c.code).toMatch(/^[a-z]{2}$/);
+      expect(c.slug).toMatch(/^[a-z]+(?:-[a-z]+)*$/);
+      expect(c.nameEn.trim()).not.toBe("");
+    }
+    expect(new Set(built.file.countries.map((c) => c.code)).size).toBe(
+      built.file.countries.length,
+    );
+  });
+
   it("declares every city a loadable row needs", () => {
     const declared = new Set(built.file.cities.map((c) => c.slug));
     for (const r of rows.filter((x) => x.loadStatus === "ready"))

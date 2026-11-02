@@ -823,6 +823,15 @@ export function validateImporterContract(file: unknown): string[] {
       }
     }
   }
+  const countries = new Set(
+    asArray(asRecord(file).countries).map((c) => c.code),
+  );
+  for (const row of parsed.rows) {
+    if (!countries.has(row.countryCode))
+      out.push(
+        `${row.slug}: country "${row.countryCode}" is not in the file's countries block`,
+      );
+  }
   const declared = new Set(asArray(asRecord(file).cities).map((c) => c.slug));
   for (const row of parsed.rows) {
     if (!declared.has(row.citySlug))

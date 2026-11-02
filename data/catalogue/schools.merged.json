@@ -2,6 +2,58 @@
   "version": 1,
   "generatedOn": "2026-11-01",
   "status": "MERGED_NOT_LOADED. Only loadStatus ready rows are loadable; see docs/catalogue/VALIDATION_REPORT.md.",
+  "countries": [
+    {
+      "code": "au",
+      "slug": "australia",
+      "nameEn": "Australia"
+    },
+    {
+      "code": "ca",
+      "slug": "canada",
+      "nameEn": "Canada"
+    },
+    {
+      "code": "gb",
+      "slug": "united-kingdom",
+      "nameEn": "United Kingdom"
+    },
+    {
+      "code": "ie",
+      "slug": "ireland",
+      "nameEn": "Ireland"
+    },
+    {
+      "code": "mt",
+      "slug": "malta",
+      "nameEn": "Malta"
+    },
+    {
+      "code": "nz",
+      "slug": "new-zealand",
+      "nameEn": "New Zealand"
+    },
+    {
+      "code": "ph",
+      "slug": "philippines",
+      "nameEn": "Philippines"
+    },
+    {
+      "code": "sg",
+      "slug": "singapore",
+      "nameEn": "Singapore"
+    },
+    {
+      "code": "us",
+      "slug": "united-states",
+      "nameEn": "United States"
+    },
+    {
+      "code": "za",
+      "slug": "south-africa",
+      "nameEn": "South Africa"
+    }
+  ],
   "cities": [
     {
       "countryCode": "au",

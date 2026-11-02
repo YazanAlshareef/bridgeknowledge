@@ -701,10 +701,27 @@ export function buildMerged(root = "."): MergeResult {
   return mergeSources(sources, overrides, fixes);
 }
 
+/** Names and slugs as the database seed spells them; an existing country is never altered by the importer. */
+const COUNTRIES: Record<string, { slug: string; nameEn: string }> = {
+  au: { slug: "australia", nameEn: "Australia" },
+  ca: { slug: "canada", nameEn: "Canada" },
+  cy: { slug: "cyprus", nameEn: "Cyprus" },
+  gb: { slug: "united-kingdom", nameEn: "United Kingdom" },
+  ie: { slug: "ireland", nameEn: "Ireland" },
+  mt: { slug: "malta", nameEn: "Malta" },
+  my: { slug: "malaysia", nameEn: "Malaysia" },
+  nz: { slug: "new-zealand", nameEn: "New Zealand" },
+  ph: { slug: "philippines", nameEn: "Philippines" },
+  sg: { slug: "singapore", nameEn: "Singapore" },
+  us: { slug: "united-states", nameEn: "United States" },
+  za: { slug: "south-africa", nameEn: "South Africa" },
+};
+
 export interface CatalogueFile {
   version: 1;
   generatedOn: string;
   status: string;
+  countries: { code: string; slug: string; nameEn: string }[];
   cities: { countryCode: string; slug: string; nameEn: string; nameAr: null }[];
   schools: Loose[];
 }
@@ -737,11 +754,26 @@ export function buildFile(root = "."): {
     .map((r) => String(r.checkedOn))
     .sort()
     .at(-1)!;
+  const countries = [
+    ...new Set(
+      rows
+        .filter((r) => r.loadStatus === "ready")
+        .map((r) => String(r.country)),
+    ),
+  ]
+    .sort()
+    .map((code) => {
+      const known = COUNTRIES[code];
+      if (!known)
+        throw new Error(`no name and slug known for country "${code}"`);
+      return { code, ...known };
+    });
   const file: CatalogueFile = {
     version: 1,
     generatedOn,
     status:
       "MERGED_NOT_LOADED. Only loadStatus ready rows are loadable; see docs/catalogue/VALIDATION_REPORT.md.",
+    countries,
     cities: [...cities.values()].sort((a, b) => a.slug.localeCompare(b.slug)),
     schools: rows,
   };

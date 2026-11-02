@@ -631,6 +631,7 @@ describe("validateImporterContract", () => {
     });
   const file = (schools: Row[], over: Row = {}) => ({
     version: 1,
+    countries: [{ code: "ie", slug: "ireland", nameEn: "Ireland" }],
     cities: [
       { countryCode: "ie", slug: "dublin", nameEn: "Dublin", nameAr: null },
     ],
@@ -686,6 +687,19 @@ describe("validateImporterContract", () => {
         file([importerReady({ citySlug: "galway" })]),
       ).join("\n"),
     ).toMatch(/galway.*cities/);
+  });
+
+  it("rejects a ready row whose country the file does not declare", () => {
+    const noCountries = file([importerReady()], {
+      countries: [{ code: "au", slug: "australia", nameEn: "Australia" }],
+    });
+    expect(validateImporterContract(noCountries).join("\n")).toMatch(
+      /country "ie".*countries block/,
+    );
+    const declared = file([importerReady()], {
+      countries: [{ code: "ie", slug: "ireland", nameEn: "Ireland" }],
+    });
+    expect(validateImporterContract(declared)).toEqual([]);
   });
 
   it("does not look at rows that are not ready", () => {
