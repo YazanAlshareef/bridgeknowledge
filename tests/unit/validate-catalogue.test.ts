@@ -309,6 +309,29 @@ describe("validateRow: prices", () => {
     );
   });
 
+  it("warns when a 'from' price is not the lowest of its own recorded tiers", () => {
+    const tiers = [
+      { weeks: "1-4", priceMinor: 29500 },
+      { weeks: "36+", priceMinor: 19500 },
+    ];
+    const notLowest = course({ priceIsFrom: true, priceTiers: tiers });
+    expect(
+      codes(validateRow(row({ courses: [notLowest] })), "warning"),
+    ).toContain("from-price-not-lowest");
+    const lowest = course({
+      priceIsFrom: true,
+      priceAmountMinor: 19500,
+      priceTiers: tiers,
+    });
+    expect(
+      codes(validateRow(row({ courses: [lowest] })), "warning"),
+    ).not.toContain("from-price-not-lowest");
+    const exact = course({ priceIsFrom: false, priceTiers: tiers });
+    expect(
+      codes(validateRow(row({ courses: [exact] })), "warning"),
+    ).not.toContain("from-price-not-lowest");
+  });
+
   it("warns when the currency is unusual for the country", () => {
     expect(
       codes(

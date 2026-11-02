@@ -689,7 +689,20 @@
       "originalLoadStatus": "ready",
       "originalLoadStatusReason": "Priced from the school's own 2026 price list; Eaquals listing verified. ACELS claim must not be shown as official recognition."
     },
-    "issues": []
+    "issues": [
+      {
+        "severity": "warning",
+        "code": "from-price-not-lowest",
+        "path": "courses.0.priceAmountMinor",
+        "message": "Marked \"from\" but 29500 is not the lowest of its own tiers (19500); a \"from\" display would overstate the minimum."
+      },
+      {
+        "severity": "warning",
+        "code": "from-price-not-lowest",
+        "path": "courses.1.priceAmountMinor",
+        "message": "Marked \"from\" but 36000 is not the lowest of its own tiers (26000); a \"from\" display would overstate the minimum."
+      }
+    ]
   },
   {
     "slug": "ec-english-malta",
@@ -1463,6 +1476,24 @@
         "code": "blocked-school",
         "path": "(row)",
         "message": "ELS: owner decision to leave out; no-reuse and no-linking terms"
+      },
+      {
+        "severity": "warning",
+        "code": "from-price-not-lowest",
+        "path": "courses.0.priceAmountMinor",
+        "message": "Marked \"from\" but 57000 is not the lowest of its own tiers (50000); a \"from\" display would overstate the minimum."
+      },
+      {
+        "severity": "warning",
+        "code": "from-price-not-lowest",
+        "path": "courses.1.priceAmountMinor",
+        "message": "Marked \"from\" but 51000 is not the lowest of its own tiers (44000); a \"from\" display would overstate the minimum."
+      },
+      {
+        "severity": "warning",
+        "code": "from-price-not-lowest",
+        "path": "courses.2.priceAmountMinor",
+        "message": "Marked \"from\" but 45000 is not the lowest of its own tiers (42000); a \"from\" display would overstate the minimum."
       },
       {
         "severity": "warning",

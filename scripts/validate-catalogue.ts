@@ -408,6 +408,21 @@ function checkPrice(
       ),
     );
   }
+  if (item.priceIsFrom === true && Array.isArray(item.priceTiers)) {
+    const tiers = item.priceTiers
+      .map((x) => (x as Loose).priceMinor)
+      .filter((x): x is number => typeof x === "number");
+    if (tiers.length > 0 && amount > Math.min(...tiers)) {
+      out.push(
+        issue(
+          "warning",
+          "from-price-not-lowest",
+          `${path}.priceAmountMinor`,
+          `Marked "from" but ${amount} is not the lowest of its own tiers (${Math.min(...tiers)}); a "from" display would overstate the minimum.`,
+        ),
+      );
+    }
+  }
   const currency = item.currency;
   if (typeof currency === "string" && country && LOCAL_CURRENCY[country]) {
     if (currency !== LOCAL_CURRENCY[country] && currency !== "USD") {
