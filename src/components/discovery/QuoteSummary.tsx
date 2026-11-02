@@ -55,9 +55,11 @@ export function QuoteTotal({
       {quote ? (
         <>
           <span className="text-ink text-sm font-medium">
-            {perWeek && quote.weeks !== null
-              ? copy.quote.totalFor(quote.weeks)
-              : copy.quote.total}
+            {quote.indicative
+              ? copy.quote.indicative
+              : perWeek && quote.weeks !== null
+                ? copy.quote.totalFor(quote.weeks)
+                : copy.quote.total}
           </span>
           <span className="text-ink text-2xl font-semibold">
             <bdi>{formatMoney(quote.totalMinor, quote.currency, locale)}</bdi>

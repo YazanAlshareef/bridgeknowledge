@@ -61,6 +61,8 @@ export interface CourseCopy {
     /** "Total for N weeks"; the Arabic dual takes the oblique case after لمدة. */
     totalFor: (weeks: number) => string;
     noQuote: string;
+    /** A guide price ("from" / estimate, no ladder): never worded as a total. */
+    indicative: string;
     /** Weeks were typed, but outside the course's limits: the range is on the field above. */
     chooseInRange: string;
     /** The weeks were fine but no figure can be given (too large, or not quotable). */
@@ -119,6 +121,7 @@ const EN: CourseCopy = {
     total: "Total",
     totalFor: (weeks) => `Total for ${weeks} ${weeks === 1 ? "week" : "weeks"}`,
     noQuote: "Enter the weeks to see the total.",
+    indicative: "Guide only: price to be confirmed by the school",
     chooseInRange: "Choose weeks within the range above to see the total.",
     unavailable:
       "A quote is not available for this course yet. Choose another course.",
@@ -177,6 +180,7 @@ const AR: CourseCopy = {
     totalFor: (weeks) =>
       `الإجمالي لمدة ${arabicCount(weeks, ARABIC_NOUNS.week, { oblique: true })}`,
     noQuote: "اكتب عدد الأسابيع عشان يظهر الإجمالي.",
+    indicative: "تقدير فقط: السعر تؤكده المدرسة",
     chooseInRange: "اختر عدد أسابيع ضمن المدة اللي فوق عشان يظهر الإجمالي.",
     unavailable: "ما نقدر نعرض سعر لهذي الدورة حاليًا. اختر دورة ثانية.",
     accommodationHeading: "السكن، غير داخل في هذا العرض",

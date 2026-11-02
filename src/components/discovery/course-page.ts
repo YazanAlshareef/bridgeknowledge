@@ -41,6 +41,9 @@ type CourseQuoteFields = Pick<
   | "enrolmentFeeMinor"
   | "minWeeks"
   | "maxWeeks"
+  | "priceBasis"
+  | "priceTiers"
+  | "promo"
 >;
 
 export type QuoteForInput =
@@ -71,6 +74,10 @@ export function quoteForInput(
         weeks,
         minWeeks: course.minWeeks,
         maxWeeks: course.maxWeeks,
+        priceBasis: course.priceBasis,
+        priceTiers: course.priceTiers,
+        promoPriceMinor: course.promo?.priceMinor ?? null,
+        promoEndsOn: course.promo?.endsOn ?? null,
       }),
     };
   } catch (error) {
