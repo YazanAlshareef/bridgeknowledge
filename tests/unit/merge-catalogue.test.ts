@@ -595,16 +595,40 @@ describe("importer shape", () => {
 
   it("demotes a ready row the importer rejects, in the importer's words", () => {
     const { rows } = mergeSources(
-      [source("a", [school({ courses: [course({ hoursPerWeek: 16.7 })] })])],
+      [source("a", [school({ courses: [course({ cefrLevel: "A2-C1" })] })])],
       {},
     );
     expect(rows[0]?.loadStatus).toBe("needs-review");
-    expect(String(rows[0]?.loadStatusReason)).toMatch(
-      /importer.*hoursPerWeek/i,
-    );
+    expect(String(rows[0]?.loadStatusReason)).toMatch(/importer.*cefrLevel/i);
     expect(
       (rows[0]?.issues as Row[]).some((i) => i.code === "importer-contract"),
     ).toBe(true);
+  });
+
+  it("stores a decimal hoursPerWeek as null (never rounded), keeps the number, and the row stays ready", () => {
+    const withLessons = course({ hoursPerWeek: 16.7, lessonsPerWeek: 20 });
+    const noLessons = course({
+      title: "No lessons",
+      hoursPerWeek: 21.3,
+      priceCovers: "Tuition per session.",
+    });
+    const { rows } = mergeSources(
+      [source("a", [school({ courses: [withLessons, noLessons] })])],
+      {},
+    );
+    expect(rows[0]?.loadStatus).toBe("ready");
+    const [a, b] = rows[0]?.courses as Row[];
+    expect(a).toMatchObject({
+      hoursPerWeek: null,
+      hoursPerWeekOriginal: 16.7,
+      lessonsPerWeek: 20,
+    });
+    expect(a?.priceCovers).toBe(withLessons.priceCovers);
+    expect(b).toMatchObject({ hoursPerWeek: null, hoursPerWeekOriginal: 21.3 });
+    expect(String(b?.priceCovers)).toMatch(
+      /Tuition per session\..*21\.3 hours per week/,
+    );
+    expect(b?.priceCoversOriginal).toBe("Tuition per session.");
   });
 
   it("maps a batch promotion onto the importer's promo field", () => {
@@ -841,9 +865,15 @@ describe("the committed dataset", () => {
               ...((merged!.unpricedCourses as Row[] | undefined) ?? []),
             ];
             expect(all).toHaveLength((v as Row[]).length);
-            const restored = all.map((m) =>
-              m.priceIsFromOriginal === true ? { ...m, priceIsFrom: true } : m,
-            );
+            const restored = all.map((m) => {
+              const out: Row = { ...m };
+              if (m.priceIsFromOriginal === true) out.priceIsFrom = true;
+              if ("hoursPerWeekOriginal" in m)
+                out.hoursPerWeek = m.hoursPerWeekOriginal;
+              if ("priceCoversOriginal" in m)
+                out.priceCovers = m.priceCoversOriginal;
+              return out;
+            });
             for (const c of v as Row[])
               expect(
                 restored,

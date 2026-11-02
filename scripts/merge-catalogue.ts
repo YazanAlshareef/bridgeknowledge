@@ -378,6 +378,20 @@ function importerCourse(c: unknown): Loose {
   }
   if (course.priceUnitInferred !== undefined && out.unitInferred === undefined)
     out.unitInferred = course.priceUnitInferred;
+  // The importer stores whole hours. A decimal (20 lessons x 50 min = 16.7) is never rounded: it is kept
+  // beside the course, and written into the notes text when no lessons figure carries the same fact.
+  if (
+    typeof course.hoursPerWeek === "number" &&
+    !Number.isInteger(course.hoursPerWeek)
+  ) {
+    out.hoursPerWeekOriginal = course.hoursPerWeek;
+    out.hoursPerWeek = null;
+    if (course.lessonsPerWeek == null) {
+      out.priceCoversOriginal = course.priceCovers ?? null;
+      out.priceCovers =
+        `${String(course.priceCovers ?? "").trim()} The research recorded ${course.hoursPerWeek} hours per week.`.trim();
+    }
+  }
   const promotion = rec(course.promotion);
   const firstSale = list(promotion.salePriceTiers)[0];
   if (

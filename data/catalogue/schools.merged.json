@@ -160,6 +160,12 @@
       "nameAr": null
     },
     {
+      "countryCode": "us",
+      "slug": "tucson",
+      "nameEn": "Tucson",
+      "nameAr": null
+    },
+    {
       "countryCode": "ca",
       "slug": "victoria",
       "nameEn": "Victoria",
@@ -2537,7 +2543,7 @@
           "title": "Intensive English Program",
           "courseType": "intensive_english",
           "cefrLevel": null,
-          "hoursPerWeek": 21.3,
+          "hoursPerWeek": null,
           "lessonsPerWeek": null,
           "minWeeks": 8,
           "maxWeeks": null,
@@ -2545,11 +2551,13 @@
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Tuition and fees for each 8-week session: tuition USD 2,800, student services 300, technology 230, campus health 190, student health insurance 190. About USD 250 more for class materials. Hours are the sum of four published subject hours (6.67+5.33+5.33+4).",
+          "priceCovers": "Tuition and fees for each 8-week session: tuition USD 2,800, student services 300, technology 230, campus health 190, student health insurance 190. About USD 250 more for class materials. Hours are the sum of four published subject hours (6.67+5.33+5.33+4). The research recorded 21.3 hours per week.",
           "enrolmentFeeMinor": 12000,
           "sourceUrl": "https://cesl.arizona.edu/learn-english/intensive-english-program",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "hoursPerWeekOriginal": 21.3,
+          "priceCoversOriginal": "Tuition and fees for each 8-week session: tuition USD 2,800, student services 300, technology 230, campus health 190, student health insurance 190. About USD 250 more for class materials. Hours are the sum of four published subject hours (6.67+5.33+5.33+4)."
         }
       ],
       "accommodation": [
@@ -2631,20 +2639,14 @@
         "originalSlug": "university-of-arizona-cesl",
         "originalIndex": 4
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails the importer's own validation: courses.0.hoursPerWeek: Invalid input: expected int, received number",
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
       "issues": [
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
           "path": "accreditationEntries",
           "message": "No accreditation or registration is evidenced on an accreditor's register; only school claims, if any."
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.hoursPerWeek: Invalid input: expected int, received number"
         }
       ]
     },
@@ -3589,7 +3591,7 @@
           "title": "General English 20",
           "courseType": "general_english",
           "cefrLevel": null,
-          "hoursPerWeek": 16.7,
+          "hoursPerWeek": null,
           "lessonsPerWeek": 20,
           "minWeeks": 1,
           "maxWeeks": 50,
@@ -3601,7 +3603,8 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.lsi.edu/en/schools/usa/learn-english-in-boston",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "hoursPerWeekOriginal": 16.7
         }
       ],
       "accommodation": [
@@ -3843,7 +3846,7 @@
           "title": "General English, 20 lessons/week",
           "courseType": "general_english",
           "cefrLevel": null,
-          "hoursPerWeek": 16.7,
+          "hoursPerWeek": null,
           "lessonsPerWeek": 20,
           "minWeeks": 1,
           "maxWeeks": null,
@@ -3855,7 +3858,8 @@
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "hoursPerWeekOriginal": 16.7
         },
         {
           "title": "General English, 25 lessons/week",
@@ -3879,7 +3883,7 @@
           "title": "General English, 30 lessons/week",
           "courseType": "general_english",
           "cefrLevel": null,
-          "hoursPerWeek": 25.3,
+          "hoursPerWeek": null,
           "lessonsPerWeek": 30,
           "minWeeks": 1,
           "maxWeeks": null,
@@ -3891,7 +3895,8 @@
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "hoursPerWeekOriginal": 25.3
         }
       ],
       "accommodation": [
@@ -3971,22 +3976,9 @@
         "originalSlug": "global-village-victoria",
         "originalIndex": 16
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails the importer's own validation: courses.0.hoursPerWeek: Invalid input: expected int, received number; courses.2.hoursPerWeek: Invalid input: expected int, received number",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.hoursPerWeek: Invalid input: expected int, received number"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.2.hoursPerWeek: Invalid input: expected int, received number"
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
+      "issues": []
     },
     {
       "slug": "global-village-calgary",
@@ -4014,7 +4006,7 @@
           "title": "General English, 20 lessons/week",
           "courseType": "general_english",
           "cefrLevel": null,
-          "hoursPerWeek": 16.7,
+          "hoursPerWeek": null,
           "lessonsPerWeek": 20,
           "minWeeks": 1,
           "maxWeeks": null,
@@ -4026,7 +4018,8 @@
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "hoursPerWeekOriginal": 16.7
         },
         {
           "title": "General English, 25 lessons/week",
@@ -4050,7 +4043,7 @@
           "title": "General English, 30 lessons/week",
           "courseType": "general_english",
           "cefrLevel": null,
-          "hoursPerWeek": 25.3,
+          "hoursPerWeek": null,
           "lessonsPerWeek": 30,
           "minWeeks": 1,
           "maxWeeks": null,
@@ -4062,7 +4055,8 @@
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "hoursPerWeekOriginal": 25.3
         }
       ],
       "accommodation": [
@@ -4142,22 +4136,9 @@
         "originalSlug": "global-village-calgary",
         "originalIndex": 17
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails the importer's own validation: courses.0.hoursPerWeek: Invalid input: expected int, received number; courses.2.hoursPerWeek: Invalid input: expected int, received number",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.hoursPerWeek: Invalid input: expected int, received number"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.2.hoursPerWeek: Invalid input: expected int, received number"
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
+      "issues": []
     },
     {
       "slug": "dalhousie-english-in-canada",
@@ -8841,7 +8822,7 @@
           "title": "Intensive English (G2)",
           "courseType": "intensive_english",
           "cefrLevel": null,
-          "hoursPerWeek": 18.8,
+          "hoursPerWeek": null,
           "lessonsPerWeek": 25,
           "minWeeks": 1,
           "maxWeeks": 50,
@@ -8854,13 +8835,14 @@
           "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)"
+          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)",
+          "hoursPerWeekOriginal": 18.8
         },
         {
           "title": "Super Intensive English (G3)",
           "courseType": "intensive_english",
           "cefrLevel": null,
-          "hoursPerWeek": 22.5,
+          "hoursPerWeek": null,
           "lessonsPerWeek": 30,
           "minWeeks": 1,
           "maxWeeks": 50,
@@ -8873,13 +8855,14 @@
           "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)"
+          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)",
+          "hoursPerWeekOriginal": 22.5
         },
         {
           "title": "IELTS exam preparation (C3)",
           "courseType": "ielts_preparation",
           "cefrLevel": null,
-          "hoursPerWeek": 18.8,
+          "hoursPerWeek": null,
           "lessonsPerWeek": 25,
           "minWeeks": 4,
           "maxWeeks": 12,
@@ -8892,13 +8875,14 @@
           "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)"
+          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)",
+          "hoursPerWeekOriginal": 18.8
         },
         {
           "title": "Business English (B1)",
           "courseType": "business_english",
           "cefrLevel": null,
-          "hoursPerWeek": 18.8,
+          "hoursPerWeek": null,
           "lessonsPerWeek": 25,
           "minWeeks": 1,
           "maxWeeks": 50,
@@ -8911,7 +8895,8 @@
           "sourceUrl": "https://www.cavendishschool.com/adult-courses-in-malta/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)"
+          "lessonLengthNote": "hours per week as published by the school (e.g. 20 lessons shown as 15 hours)",
+          "hoursPerWeekOriginal": 18.8
         }
       ],
       "accommodation": [
