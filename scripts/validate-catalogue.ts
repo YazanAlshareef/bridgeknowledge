@@ -817,8 +817,12 @@ function printReport(report: DatasetReport, total: number): void {
       : `VIOLATIONS (${report.violations.length}):`,
   );
   for (const v of report.violations) lines.push(`  - ${v}`);
-  console.log(lines.join("\n"));
+  say(lines.join("\n"));
 }
+
+const say = (message: string): void => {
+  process.stdout.write(`${message}\n`);
+};
 
 function main(): void {
   const file = process.argv[2] ?? "data/catalogue/schools.merged.json";

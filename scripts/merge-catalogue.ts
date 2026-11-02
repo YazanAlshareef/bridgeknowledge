@@ -408,6 +408,10 @@ export function buildMerged(root = "."): MergeResult {
   return mergeSources(sources, overrides);
 }
 
+const say = (message: string): void => {
+  process.stdout.write(`${message}\n`);
+};
+
 function main(): void {
   const { rows, skipped } = buildMerged();
   const report = validateDataset(rows);
@@ -415,11 +419,11 @@ function main(): void {
     "data/catalogue/schools.merged.json",
     `${JSON.stringify(rows, null, 2)}\n`,
   );
-  console.log(
+  say(
     `wrote data/catalogue/schools.merged.json: ${rows.length} rows (${skipped.length} reference row(s) resolved, not duplicated)`,
   );
   for (const s of skipped)
-    console.log(`  skipped ${s.slug} (${s.source}): ${s.reason}`);
+    say(`  skipped ${s.slug} (${s.source}): ${s.reason}`);
   if (report.violations.length > 0) {
     console.error(`\nVIOLATIONS (${report.violations.length}):`);
     for (const v of report.violations) console.error(`  - ${v}`);
