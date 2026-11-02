@@ -4,6 +4,12 @@
   "status": "MERGED_NOT_LOADED. Only loadStatus ready rows are loadable; see docs/catalogue/VALIDATION_REPORT.md.",
   "cities": [
     {
+      "countryCode": "au",
+      "slug": "adelaide",
+      "nameEn": "Adelaide",
+      "nameAr": null
+    },
+    {
       "countryCode": "us",
       "slug": "athens",
       "nameEn": "Athens",
@@ -115,6 +121,12 @@
       "countryCode": "us",
       "slug": "oxford-us",
       "nameEn": "Oxford",
+      "nameAr": null
+    },
+    {
+      "countryCode": "au",
+      "slug": "perth",
+      "nameEn": "Perth",
       "nameAr": null
     },
     {
@@ -666,7 +678,7 @@
           "priceAmountMinor": 29500,
           "currency": "EUR",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -694,7 +706,8 @@
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
           "pageUrl": "https://corkenglishcollege.com/adult/general-english/english-standard/",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceIsFromOriginal": true
         },
         {
           "title": "Intensive General English (26 hours per week)",
@@ -705,7 +718,7 @@
           "priceAmountMinor": 36000,
           "currency": "EUR",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -732,7 +745,8 @@
           "enrolmentFeeMinor": 7500,
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceIsFromOriginal": true
         },
         {
           "title": "IELTS Exam Preparation (20 hours per week)",
@@ -927,20 +941,7 @@
         "originalLoadStatus": "ready",
         "originalLoadStatusReason": "Priced from the school's own 2026 price list; Eaquals listing verified. ACELS claim must not be shown as official recognition."
       },
-      "issues": [
-        {
-          "severity": "warning",
-          "code": "from-price-not-lowest",
-          "path": "courses.0.priceAmountMinor",
-          "message": "Marked \"from\" but 29500 is not the lowest of its own tiers (19500); a \"from\" display would overstate the minimum."
-        },
-        {
-          "severity": "warning",
-          "code": "from-price-not-lowest",
-          "path": "courses.1.priceAmountMinor",
-          "message": "Marked \"from\" but 36000 is not the lowest of its own tiers (26000); a \"from\" display would overstate the minimum."
-        }
-      ]
+      "issues": []
     },
     {
       "slug": "ec-english-malta",
@@ -1382,7 +1383,7 @@
           "priceAmountMinor": 57000,
           "currency": "USD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceTiers": [
             {
               "weeks": "1-11",
@@ -1401,7 +1402,8 @@
           "enrolmentFeeMinor": 20000,
           "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceIsFromOriginal": true
         },
         {
           "title": "Semi-Intensive English (20 lessons per week)",
@@ -1414,7 +1416,7 @@
           "priceAmountMinor": 51000,
           "currency": "USD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceTiers": [
             {
               "weeks": "1-11",
@@ -1433,7 +1435,8 @@
           "enrolmentFeeMinor": 20000,
           "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceIsFromOriginal": true
         },
         {
           "title": "American Explorer",
@@ -1446,7 +1449,7 @@
           "priceAmountMinor": 45000,
           "currency": "USD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceTiers": [
             {
               "weeks": "1-11",
@@ -1461,7 +1464,8 @@
           "enrolmentFeeMinor": 20000,
           "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceIsFromOriginal": true
         }
       ],
       "accommodation": [
@@ -1777,24 +1781,6 @@
           "code": "blocked-school",
           "path": "(row)",
           "message": "ELS: owner decision to leave out; no-reuse and no-linking terms"
-        },
-        {
-          "severity": "warning",
-          "code": "from-price-not-lowest",
-          "path": "courses.0.priceAmountMinor",
-          "message": "Marked \"from\" but 57000 is not the lowest of its own tiers (50000); a \"from\" display would overstate the minimum."
-        },
-        {
-          "severity": "warning",
-          "code": "from-price-not-lowest",
-          "path": "courses.1.priceAmountMinor",
-          "message": "Marked \"from\" but 51000 is not the lowest of its own tiers (44000); a \"from\" display would overstate the minimum."
-        },
-        {
-          "severity": "warning",
-          "code": "from-price-not-lowest",
-          "path": "courses.2.priceAmountMinor",
-          "message": "Marked \"from\" but 45000 is not the lowest of its own tiers (42000); a \"from\" display would overstate the minimum."
         },
         {
           "severity": "warning",
@@ -5487,12 +5473,27 @@
           "priceAmountMinor": 18500,
           "currency": "EUR",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceCovers": "EUR 185 a week for 1 to 4 weeks, 167 for 5 to 13, 158 for 14 to 24; 25 weeks EUR 3,500. Mon-Fri 09:00-12:15. Extra: registration EUR 65, textbook and materials EUR 65, medical insurance EUR 150, learner protection EUR 150 from Nov 2026.",
           "enrolmentFeeMinor": 6500,
           "sourceUrl": "https://english.dorset.ie/price-list/",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 18500
+            },
+            {
+              "weeks": "5-13",
+              "priceMinor": 16700
+            },
+            {
+              "weeks": "14-24",
+              "priceMinor": 15800
+            }
+          ],
+          "priceIsFromOriginal": true
         },
         {
           "title": "General English Afternoon (15 hrs/week)",
@@ -5505,12 +5506,27 @@
           "priceAmountMinor": 16500,
           "currency": "EUR",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceCovers": "EUR 165 a week for 1 to 4 weeks, 149 for 5 to 13, 140 for 14 to 24; 25 weeks EUR 3,250. Mon-Thu 13:00-17:00.",
           "enrolmentFeeMinor": 6500,
           "sourceUrl": "https://english.dorset.ie/price-list/",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 16500
+            },
+            {
+              "weeks": "5-13",
+              "priceMinor": 14900
+            },
+            {
+              "weeks": "14-24",
+              "priceMinor": 14000
+            }
+          ],
+          "priceIsFromOriginal": true
         },
         {
           "title": "Business English Morning (15 hrs/week)",
@@ -5523,12 +5539,27 @@
           "priceAmountMinor": 21000,
           "currency": "EUR",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceCovers": "EUR 210 a week for 1 to 4 weeks, 189 for 5 to 13, 179 for 14 to 24; 25 weeks EUR 3,855. Mon-Thu 09:00-13:00.",
           "enrolmentFeeMinor": 6500,
           "sourceUrl": "https://english.dorset.ie/price-list/",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 21000
+            },
+            {
+              "weeks": "5-13",
+              "priceMinor": 18900
+            },
+            {
+              "weeks": "14-24",
+              "priceMinor": 17900
+            }
+          ],
+          "priceIsFromOriginal": true
         }
       ],
       "accommodation": [
@@ -6370,8 +6401,8 @@
         "originalSlug": "patricks-english-academy-cork",
         "originalIndex": 33
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: QQI TrustEd Ireland quality mark.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Prices are published as totals by length (1 week EUR 200, 4 weeks 600, 12 weeks 1,400, then EUR 100 a week); the stored EUR 200 is the 1-week total flagged 'from', which is not the lowest per-week price. The ladder needs a human decision on how to store it (data/catalogue/sources/schools.a.json priceCovers)",
       "issues": []
     },
     {
@@ -11410,7 +11441,7 @@
         {
           "kind": "registration",
           "body": "CRICOS course code (General English) 074238K",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.academia21.com/english-courses/english-for-general-purposes",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -11426,17 +11457,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "academia-international-melbourne",
-        "originalIndex": 0
+        "originalIndex": 0,
+        "fixes": [
+          "accreditation \"CRICOS course code (General English) 074238K\": source https://www.academia21.com/english-courses/english-for-general-purposes; page text contains '074238K': \"…pport CHC52025 Diploma of Community Services English for General Purposes Code: 074238K General English course…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
+      "loadStatusReason": "The stored AUD 250 a week is a 2026 promotion shown on the page (reduced from the list price of AUD 270), not the list price (data/catalogue/sources/NOTES-C.md, second pass)",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "promotional-price",
@@ -11564,7 +11592,7 @@
         {
           "kind": "registration",
           "body": "CRICOS course code (General English) 109422F",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.ail.edu.au/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -11580,18 +11608,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "australian-institute-of-language",
-        "originalIndex": 1
+        "originalIndex": 1,
+        "fixes": [
+          "accreditation \"CRICOS course code (General English) 109422F\": source https://www.ail.edu.au/; page text contains '109422F': \"…397H – Primary School Preparation (PSP) 119396J – High School Preparation (HSP) 109422F – General English 1094…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (1 course recorded, none with a VERIFIED integer price); needs a written price list from the school.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        }
-      ]
+      "issues": []
     },
     {
       "slug": "charlton-brown-brisbane",
@@ -11710,7 +11734,7 @@
         {
           "kind": "registration",
           "body": "CRICOS course code (General English) 0102132",
-          "sourceUrl": null,
+          "sourceUrl": "https://charltonbrown.edu.au/course/general-english/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -11726,17 +11750,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "charlton-brown-brisbane",
-        "originalIndex": 2
+        "originalIndex": 2,
+        "fixes": [
+          "accreditation \"CRICOS course code (General English) 0102132\": source https://charltonbrown.edu.au/course/general-english/; page text contains '0102132': \"…oad INTAKES Weekly DURATION 12 week blocks International FEES $280 CRICOS CODES 0102132 NUMBER OF UNITS INTERN…\" [2026-11-02]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -11859,7 +11880,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02644C",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.elsis.edu.au/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -11875,18 +11896,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "elsis-sydney",
-        "originalIndex": 3
+        "originalIndex": 3,
+        "fixes": [
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02644C\": source https://www.elsis.edu.au/; page text contains '02644C': \"…ourney with #EnglishForLife 📍 Sydney • Melbourne • Brisbane • Adelaide 🔗 CRICOS 02644C Life at ECA College: BB…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (2 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        }
-      ]
+      "issues": []
     },
     {
       "slug": "griffith-english-language-institute",
@@ -11939,7 +11956,17 @@
           "enrolmentFeeMinor": 23000,
           "sourceUrl": "https://www.navitasenglish.edu.au/apply/fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-25",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "26+",
+              "priceMinor": 44000
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -12170,7 +12197,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.ilsc.com/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -12186,17 +12213,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "ilsc-adelaide",
-        "originalIndex": 5
+        "originalIndex": 5,
+        "fixes": [
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -12375,7 +12399,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.ilsc.com/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -12391,17 +12415,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "ilsc-brisbane",
-        "originalIndex": 6
+        "originalIndex": 6,
+        "fixes": [
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -12580,7 +12601,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.ilsc.com/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -12596,17 +12617,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "ilsc-melbourne",
-        "originalIndex": 7
+        "originalIndex": 7,
+        "fixes": [
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -12754,7 +12772,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.ilsc.com/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -12770,17 +12788,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "ilsc-perth",
-        "originalIndex": 8
+        "originalIndex": 8,
+        "fixes": [
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.0.sourceUrl)",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -13003,7 +13018,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.ilsc.com/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked on the CRICOS register",
@@ -13019,17 +13034,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "ilsc-sydney",
-        "originalIndex": 9
+        "originalIndex": 9,
+        "fixes": [
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
+      "loadStatus": "ready",
+      "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -13319,7 +13331,7 @@
         {
           "kind": "registration",
           "body": "CRICOS course code (General English) 097104A",
-          "sourceUrl": null,
+          "sourceUrl": "https://mcgill.edu.au/general-english/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -13335,18 +13347,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "mcgill-institute-australia",
-        "originalIndex": 12
+        "originalIndex": 12,
+        "fixes": [
+          "accreditation \"CRICOS course code (General English) 097104A\": source https://mcgill.edu.au/general-english/; page text contains '097104A': \"…udies. Duration in weeks: 4 – 72 Tuition Fee: AUD $300/week CRICOS Course Code: 097104A DOWNLOAD FLYER Entry R…\" [2026-11-02]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.0.sourceUrl)",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "issues": []
     },
     {
       "slug": "melbourne-english-college",
@@ -13433,7 +13441,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider/program code (registration to enrol international students, not a quality accreditation) 03934G (provider), 112271A (program)",
-          "sourceUrl": null,
+          "sourceUrl": "https://mec.melbourne/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked on the CRICOS register",
@@ -13449,18 +13457,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "melbourne-english-college",
-        "originalIndex": 13
+        "originalIndex": 13,
+        "fixes": [
+          "accreditation \"CRICOS provider/program code (registration to enrol international students, not a quality accreditation) 03934G (provider), 112271A (program)\": source https://mec.melbourne/; page text contains 'CRICOS': \"…and convenient MELBOURNE... and study! General English (Elementary To Advanced) CRICOS PROGRAM CODE: 112271A G…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.0.sourceUrl)",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        }
-      ]
+      "loadStatusReason": "The page says fees include all materials yet also lists a separate weekly materials fee, so what the tuition price covers is contradictory (data/catalogue/sources/NOTES-C.md, 'Unit/season caveats')",
+      "issues": []
     },
     {
       "slug": "navitas-english-sydney",
@@ -13685,7 +13689,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider number (registration to enrol international students, not a quality accreditation) 00026A",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.sydney.edu.au/cet/about.html",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked on the CRICOS register",
@@ -13701,18 +13705,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "university-of-sydney-centre-for-english-teaching",
-        "originalIndex": 15
+        "originalIndex": 15,
+        "fixes": [
+          "accreditation \"CRICOS provider number (registration to enrol international students, not a quality accreditation) 00026A\": source https://www.sydney.edu.au/cet/about.html; page text contains '00026A': \"…professional English journeys. We are fully accredited (CRICOS provider number 00026A) and our teachers are hi…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (1 course recorded, none with a VERIFIED integer price); needs a written price list from the school.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        }
-      ]
+      "issues": []
     },
     {
       "slug": "uts-college-academic-english",
@@ -14224,7 +14224,17 @@
           "enrolmentFeeMinor": 26500,
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "2-12",
+              "priceMinor": 46600
+            },
+            {
+              "weeks": "13+",
+              "priceMinor": 44400
+            }
+          ]
         },
         {
           "title": "IELTS Exam Preparation",
@@ -15023,7 +15033,25 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 48000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 46000
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 45000
+            }
+          ]
         },
         {
           "title": "IELTS preparation, morning full-time (20 hours/week)",
@@ -15215,7 +15243,21 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "2-12",
+              "priceMinor": 46000
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 44000
+            },
+            {
+              "weeks": "25+",
+              "priceMinor": 41000
+            }
+          ]
         },
         {
           "title": "General English, Monday-Thursday (20 hours/week)",
@@ -15234,7 +15276,21 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "2-12",
+              "priceMinor": 43000
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 41000
+            },
+            {
+              "weeks": "25+",
+              "priceMinor": 39000
+            }
+          ]
         },
         {
           "title": "General English, part-time mornings (15 hours/week)",
@@ -15577,13 +15633,24 @@
           "priceAmountMinor": 51500,
           "currency": "NZD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceNote": "Tiered: 515 (2-11 wks) / 505 (12+).",
           "priceCovers": "2026 fee sheet: NZD 515/week for 2-11 weeks, 505/week for 12+ weeks (lowest stored as 'from'); '$' printed, NZD inferred. Separate: registration NZD 320, resource fee NZD 110.",
           "enrolmentFeeMinor": 32000,
           "sourceUrl": "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "2-11",
+              "priceMinor": 51500
+            },
+            {
+              "weeks": "12+",
+              "priceMinor": 50500
+            }
+          ],
+          "priceIsFromOriginal": true
         },
         {
           "title": "Academic English (AE), 10-week block",
@@ -15969,7 +16036,7 @@
         },
         {
           "body": "Enhanced Registration Framework (registration to operate as a private education institution) 200817960G (as shown by EF; the number label could not be read, so treat as unconfirmed)",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "200817960G (as shown by EF; the number label could not be read, so treat as unconfirmed)",
           "registerUrl": null,
           "registerShows": "Not checked on the register",
@@ -16098,9 +16165,9 @@
           "origin": "accreditationClaims"
         },
         {
-          "kind": "registration",
+          "kind": "claim",
           "body": "Enhanced Registration Framework (registration to operate as a private education institution) 200817960G (as shown by EF; the number label could not be read, so treat as unconfirmed)",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/student-information/",
           "checkedOn": "2026-10-28",
           "registerUrl": null,
           "registerShows": "Not checked on the register",
@@ -16116,16 +16183,19 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "ef-international-language-campus-singapore",
-        "originalIndex": 29
+        "originalIndex": 29,
+        "fixes": [
+          "accreditation \"Enhanced Registration Framework (registration to operate as a private education institution) 200817960G (as shown by EF; the number label could not be read, so treat as unconfirmed)\": source https://www.ef.com/wwen/campaign/ilsd/singapore/student-information/ (downgraded to claim); page only mentions the Enhanced Registration Framework in passing (\"…EduTrust, and the Enhanced Registration Framework please visit…\"); the school's registration is not stated, so recorded as a claim [2026-11-02]"
+        ]
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (2 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
       "issues": [
         {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
+          "severity": "warning",
+          "code": "no-accreditation-evidence",
+          "path": "accreditationEntries",
+          "message": "No accreditation or registration is evidenced on an accreditor's register; only school claims, if any."
         }
       ]
     },
@@ -16469,8 +16539,8 @@
         "originalSlug": "school-of-language-international",
         "originalIndex": 32
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Prices are published as totals by length (S$640 for 1 week, 980 for 2, 1,280 for 4, 2,980 for 12); the stored figures are the shortest booking flagged 'from', which is not the lowest per-week price. The ladder needs a human decision on how to store it (data/catalogue/sources/schools.c.json priceCovers)",
       "issues": [
         {
           "severity": "warning",
@@ -16685,7 +16755,7 @@
         {
           "kind": "claim",
           "body": "Philippine government accreditation (body not named on the page)",
-          "sourceUrl": null,
+          "sourceUrl": "https://3d-universal.com/en/about/",
           "checkedOn": "2026-11-01",
           "registerUrl": null,
           "registerShows": "School says it was the second language school accredited by the Philippine government; no accreditor or register named, claim only.",
@@ -16701,17 +16771,14 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "3d-academy-cebu",
-        "originalIndex": 0
+        "originalIndex": 0,
+        "fixes": [
+          "accreditation \"Philippine government accreditation (body not named on the page)\": source https://3d-universal.com/en/about/; page text contains 'second language school': \"…y with the school. History 3D ACADEMY was established in April 2002. It was the second language school that ha…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.0.sourceUrl)",
+      "loadStatusReason": "The stored USD 1,156 is an all-in 4-week package (tuition, room, three meals a day, laundry, gym) in the cheapest sextuple room, not a tuition price, and minWeeks 1 does not match a 4-week figure (price text of the row itself)",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -16806,7 +16873,7 @@
         {
           "kind": "claim",
           "body": "IDP Education (IELTS test centre)",
-          "sourceUrl": null,
+          "sourceUrl": "https://cebucia.com/en/",
           "checkedOn": "2026-11-01",
           "registerUrl": null,
           "registerShows": "School says it is accredited by IDP as an IELTS test centre; not a school-quality accreditation.",
@@ -16818,7 +16885,7 @@
         {
           "kind": "claim",
           "body": "Cambridge English (exam centre)",
-          "sourceUrl": null,
+          "sourceUrl": "https://cebucia.com/en/",
           "checkedOn": "2026-11-01",
           "registerUrl": null,
           "registerShows": "School mentions Cambridge accreditation; not verified at Cambridge.",
@@ -16834,23 +16901,15 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "cebu-international-academy",
-        "originalIndex": 1
+        "originalIndex": 1,
+        "fixes": [
+          "accreditation \"IDP Education (IELTS test centre)\": source https://cebucia.com/en/; page text contains 'IDP': \"…MATION CEBU RESTAURANTS Contact us Tel +63-32-255-4493 E-mail admin@cebucia.com IDP IELTS Center CIA is accred…\" [2026-11-02]",
+          "accreditation \"Cambridge English (exam centre)\": source https://cebucia.com/en/ (downgraded to claim); page mentions Cambridge exam preparation (\"…Cambridge CIA is a preparation venue…\"); accreditation wording not found, so recorded as a claim [2026-11-02]"
+        ]
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (0 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -17314,7 +17373,29 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-3",
+              "priceMinor": 595000
+            },
+            {
+              "weeks": "4-7",
+              "priceMinor": 566000
+            },
+            {
+              "weeks": "8-11",
+              "priceMinor": 538000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 481000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 439000
+            }
+          ]
         },
         {
           "title": "Group English course, 25 lessons per week",
@@ -17332,7 +17413,29 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-3",
+              "priceMinor": 708000
+            },
+            {
+              "weeks": "4-7",
+              "priceMinor": 680000
+            },
+            {
+              "weeks": "8-11",
+              "priceMinor": 638000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 566000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 510000
+            }
+          ]
         },
         {
           "title": "Group English course, 30 lessons per week",
@@ -17350,7 +17453,29 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-3",
+              "priceMinor": 808000
+            },
+            {
+              "weeks": "4-7",
+              "priceMinor": 765000
+            },
+            {
+              "weeks": "8-11",
+              "priceMinor": 723000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 651000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 595000
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -17803,7 +17928,7 @@
       "city": "Pretoria",
       "country": "za",
       "summaryEn": "Pretoria English school established 2004 per ESA listing, which says it is the only fully accredited language school in Pretoria (ESA's wording of the school's claim).",
-      "websiteUrl": "http://www.easyenglishint.co.za/",
+      "websiteUrl": "https://easyenglishint.co.za/",
       "yearFounded": 2004,
       "accreditations": [
         {
@@ -17868,18 +17993,14 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "easy-english-centre-pretoria",
-        "originalIndex": 9
+        "originalIndex": 9,
+        "fixes": [
+          "url http://www.easyenglishint.co.za/ -> https://easyenglishint.co.za/; https answered HTTP 200 (www redirects to this address); robots.txt read first [2026-11-02]"
+        ]
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (0 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "source-not-https",
-          "path": "websiteUrl",
-          "message": "Website is not https: http://www.easyenglishint.co.za/"
-        }
-      ]
+      "issues": []
     },
     {
       "slug": "ec-english-cape-town",
@@ -18045,7 +18166,7 @@
         {
           "kind": "claim",
           "body": "QCTO / DHET / EduSA / SATSA (as listed by ESA)",
-          "sourceUrl": null,
+          "sourceUrl": "https://englishsouthafrica.com/in_instituitions/english-access-gauteng/",
           "checkedOn": "2026-11-01",
           "registerUrl": null,
           "registerShows": "ESA listing says 'Accredited Educational Institution (QCTO, DHET, EduSA & SATSA)'; school claim, not checked at those registers.",
@@ -18061,18 +18182,14 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "english-access-gauteng",
-        "originalIndex": 11
+        "originalIndex": 11,
+        "fixes": [
+          "accreditation \"QCTO / DHET / EduSA / SATSA (as listed by ESA)\": source https://englishsouthafrica.com/in_instituitions/english-access-gauteng/; page text contains 'QCTO': \"…ching experience. Recognized and Accredited Accredited Educational Institution (QCTO, DHET, EduSA & SATSA) TES…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (0 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        }
-      ]
+      "issues": []
     },
     {
       "slug": "english-plus-academy-cape-town",
@@ -18160,7 +18277,7 @@
       "city": "Cape Town",
       "country": "za",
       "summaryEn": "Privately owned Cape Town school with two locations (City Centre and Newlands), operating since 1995 per ESA listing; says it is accredited by IALC and Eaquals.",
-      "websiteUrl": "http://www.ghs.co.za",
+      "websiteUrl": "https://www.ghs.co.za",
       "yearFounded": 1995,
       "accreditations": [
         {
@@ -18237,7 +18354,7 @@
         {
           "kind": "claim",
           "body": "IALC and Eaquals (as listed by ESA)",
-          "sourceUrl": null,
+          "sourceUrl": "https://englishsouthafrica.com/in_instituitions/good-hope-studies/",
           "checkedOn": "2026-11-01",
           "registerUrl": null,
           "registerShows": "ESA listing says 'accredited by IALC and Eaquals'; school claim, not checked.",
@@ -18253,24 +18370,15 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "good-hope-studies",
-        "originalIndex": 13
+        "originalIndex": 13,
+        "fixes": [
+          "accreditation \"IALC and Eaquals (as listed by ESA)\": source https://englishsouthafrica.com/in_instituitions/good-hope-studies/; page text contains 'IALC': \"…any. We have been providing first class service since 1995. Being accredited by IALC and Eaquals, we offer our…\" [2026-11-02]",
+          "url http://www.ghs.co.za -> https://www.ghs.co.za; https answered HTTP 200; robots.txt read first [2026-11-02]"
+        ]
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (0 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
-        {
-          "severity": "error",
-          "code": "source-not-https",
-          "path": "websiteUrl",
-          "message": "Website is not https: http://www.ghs.co.za"
-        }
-      ]
+      "issues": []
     },
     {
       "slug": "ih-cape-town",
@@ -18425,8 +18533,8 @@
         "originalSlug": "ih-johannesburg",
         "originalIndex": 15
       },
-      "loadStatus": "waiting-for-price-list",
-      "loadStatusReason": "No verified published price in the research (0 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The school's website is http-only as recorded and https did not connect on 2026-11-02 (HTTP code 000), so the address cannot be used as a secure source (fetch test 2026-11-02)",
       "issues": [
         {
           "severity": "error",
@@ -18610,7 +18718,7 @@
         {
           "kind": "registration",
           "body": "Ministry of Education Malaysia (private language institution registration, per the school)",
-          "sourceUrl": null,
+          "sourceUrl": "https://cambright.edu.my/about/",
           "checkedOn": "2026-11-01",
           "registerUrl": null,
           "registerShows": "School says it is registered with the Ministry of Education and licensed by the Ministry of Home Affairs; no registration number or register link shown.",
@@ -18626,18 +18734,14 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "cambright-kuala-lumpur",
-        "originalIndex": 17
+        "originalIndex": 17,
+        "fixes": [
+          "accreditation \"Ministry of Education Malaysia (private language institution registration, per the school)\": source https://cambright.edu.my/about/; page text contains 'Ministry of Education': \"…2022 Cambridge excellence, Kuala Lumpur heart. MOE Licensed Registered with the Ministry of Education Malaysia…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (2 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        }
-      ]
+      "issues": []
     },
     {
       "slug": "nottingham-malaysia-foundation",
@@ -18712,7 +18816,7 @@
         {
           "kind": "claim",
           "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
-          "sourceUrl": null,
+          "sourceUrl": "https://nottingham.edu.my/ugstudy/course/nottingham-foundation-programme",
           "checkedOn": "2026-11-01",
           "registerUrl": null,
           "registerShows": "School page shows programme code UNM/JPT-N/0011/3/0189(12/29) MQA/SWA 18302; MQA register entry not opened.",
@@ -18728,17 +18832,14 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "nottingham-malaysia-foundation",
-        "originalIndex": 18
+        "originalIndex": 18,
+        "fixes": [
+          "accreditation \"Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page\": source https://nottingham.edu.my/ugstudy/course/nottingham-foundation-programme; page text contains 'UNM/JPT-N/0011/3/0189(12/29)': \"…rses > Nottingham's Foundation Programme 2027 Nottingham's Foundation Programme UNM/JPT-N/0011/3/0189(12/29)MQ…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 3 errors: accreditation-source-missing (accreditationEntries.0.sourceUrl); unplaceable (city/country); course-type-missing (courses.0.courseType)",
+      "loadStatusReason": "Fails validation: 2 errors: unplaceable (city/country); course-type-missing (courses.0.courseType)",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "error",
           "code": "unplaceable",
@@ -18832,7 +18933,7 @@
         {
           "kind": "claim",
           "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.hw.ac.uk/malaysia/study/foundation/foundation-business",
           "checkedOn": "2026-11-01",
           "registerUrl": null,
           "registerShows": "School page shows programme code KPT/JPS (R2/0410/3/0019) (MQA/FA4351) 03/29; MQA register entry not opened.",
@@ -18848,17 +18949,14 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "heriot-watt-malaysia-foundation-business",
-        "originalIndex": 19
+        "originalIndex": 19,
+        "fixes": [
+          "accreditation \"Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page\": source https://www.hw.ac.uk/malaysia/study/foundation/foundation-business; page text contains 'KPT/JPS': \"…ch to provide students with an enhanced and engaging experience. Programme code KPT/JPS (R2/0410/3/0019) (MQA/…\" [2026-11-02]"
+        ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 3 errors: accreditation-source-missing (accreditationEntries.0.sourceUrl); unplaceable (city/country); course-type-missing (courses.0.courseType)",
+      "loadStatusReason": "Fails validation: 2 errors: unplaceable (city/country); course-type-missing (courses.0.courseType)",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "error",
           "code": "unplaceable",
@@ -18952,7 +19050,7 @@
         {
           "kind": "claim",
           "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.unitar.my/programmes/undergraduate/foundation/",
           "checkedOn": "2026-11-01",
           "registerUrl": null,
           "registerShows": "School page shows programme code Foundation in Arts (R/0011/3/0188) (06/31) (MQA/FA 14660); MQA register entry not opened.",
@@ -18968,17 +19066,14 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "unitar-foundation-arts",
-        "originalIndex": 20
+        "originalIndex": 20,
+        "fixes": [
+          "accreditation \"Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page\": source https://www.unitar.my/programmes/undergraduate/foundation/; page text lists 'Foundation in Arts (R/0011/3/0188) (06/31) (MQA/FA 14660)' [2026-11-02]"
+        ]
       },
       "loadStatus": "needs-review",
       "loadStatusReason": "Not placed or not verified at the school's own site; 1 error: unplaceable (city/country)",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "error",
           "code": "unplaceable",

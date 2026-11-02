@@ -53,6 +53,43 @@ export interface Override {
   source: string;
 }
 
+/**
+ * Documented corrections kept apart from the batches (data/catalogue/merge-fixes.json).
+ * Each names a school, says what it adds and why, and the merge throws if it
+ * does not apply exactly, so a stale or mistyped fix cannot pass silently.
+ */
+export interface Fixes {
+  /** Length tiers copied from the course's own price text. Every amount must appear in that text. */
+  courseTiers: {
+    slug: string;
+    title: string;
+    tiers: { weeks: string; priceMinor: number }[];
+  }[];
+  /** An http address replaced by its https form, only where https was seen to answer. */
+  urlUpgrades: {
+    slug: string;
+    was: string;
+    now: string;
+    evidence: string;
+    checkedOn: string;
+  }[];
+  /** The page where a source-less accreditation entry is stated, or a downgrade to a claim. */
+  accreditationSources: {
+    slug: string;
+    body: string;
+    sourceUrl: string;
+    evidence: string;
+    checkedOn: string;
+    kind?: "claim";
+  }[];
+}
+
+const NO_FIXES: Fixes = {
+  courseTiers: [],
+  accreditationSources: [],
+  urlUpgrades: [],
+};
+
 export interface AccreditationEntry {
   kind: "claim" | "verified" | "registration";
   body: string;
@@ -297,10 +334,48 @@ function decide(
 // Importer shape
 // ---------------------------------------------------------------------------
 
+/** Add documented tiers, refusing any amount the course's own price text does not contain. */
+function withTiers(
+  course: Loose,
+  slug: string,
+  fixes: Fixes,
+  used: Set<object>,
+): Loose {
+  const fix = fixes.courseTiers.find(
+    (f) => f.slug === slug && f.title === course.title,
+  );
+  if (!fix) return course;
+  used.add(fix);
+  const text = String(course.priceCovers ?? "").replace(
+    /(\d)[ ,](\d{3})(?!\d)/g,
+    "$1$2",
+  );
+  for (const tier of fix.tiers) {
+    const amount = String(tier.priceMinor / 100);
+    if (!new RegExp(`(?<![\\d.])${amount}(?!\\d)`).test(text)) {
+      throw new Error(
+        `${slug} "${fix.title}": tier ${tier.weeks} amount ${amount} is not in the course's price text`,
+      );
+    }
+  }
+  return { ...course, priceTiers: fix.tiers };
+}
+
 /** Additive only: adds the importer's names for facts the batch already holds. */
 function importerCourse(c: unknown): Loose {
   const course = rec(c);
   const out: Loose = { ...course };
+  // A stored price that is only the shortest-booking rate of a published ladder is exact for that
+  // length, not a "from" price; the batch's own flag is kept beside it.
+  const ladder = list(course.priceTiers);
+  if (
+    course.priceIsFrom === true &&
+    ladder.length >= 2 &&
+    ladder[0]!.priceMinor === course.priceAmountMinor
+  ) {
+    out.priceIsFrom = false;
+    out.priceIsFromOriginal = true;
+  }
   if (course.priceUnitInferred !== undefined && out.unitInferred === undefined)
     out.unitInferred = course.priceUnitInferred;
   const promotion = rec(course.promotion);
@@ -340,7 +415,9 @@ function splitCourses(row: Loose): Loose {
 export function mergeSources(
   sources: SourceInput[],
   overrides: Record<string, Override>,
+  fixes: Fixes = NO_FIXES,
 ): MergeResult {
+  const usedFixes = new Set<object>();
   const rows: Loose[] = [];
   const skipped: MergeResult["skipped"] = [];
   const usedSlugs = new Set<string>();
@@ -383,6 +460,41 @@ export function mergeSources(
       }
       usedSlugs.add(slug);
       const entries = normalizeAccreditations(original);
+      const applied: string[] = [];
+      for (const fx of fixes.accreditationSources.filter(
+        (f) => f.slug === slug,
+      )) {
+        const entry = entries.find((e) => e.body === fx.body && !e.sourceUrl);
+        if (!entry) continue;
+        usedFixes.add(fx);
+        entry.sourceUrl = fx.sourceUrl;
+        if (fx.kind) entry.kind = fx.kind;
+        applied.push(
+          `accreditation "${fx.body}": source ${fx.sourceUrl}${fx.kind ? ` (downgraded to ${fx.kind})` : ""}; ${fx.evidence} [${fx.checkedOn}]`,
+        );
+      }
+      let websiteUrl = original.websiteUrl;
+      let sourceUrls = original.sourceUrls;
+      for (const u of fixes.urlUpgrades.filter((f) => f.slug === slug)) {
+        let hit = false;
+        if (websiteUrl === u.was) {
+          websiteUrl = u.now;
+          hit = true;
+        }
+        if (Array.isArray(sourceUrls)) {
+          sourceUrls = sourceUrls.map((x) => {
+            if (x !== u.was) return x;
+            hit = true;
+            return u.now;
+          });
+        }
+        if (hit) {
+          usedFixes.add(u);
+          applied.push(
+            `url ${u.was} -> ${u.now}; ${u.evidence} [${u.checkedOn}]`,
+          );
+        }
+      }
       entriesBySlug.set(slug, entries);
       const provenance: Loose = {
         batch: src.key,
@@ -392,19 +504,24 @@ export function mergeSources(
         originalSlug,
         originalIndex: index,
       };
+      if (applied.length > 0) provenance.fixes = applied;
       if ("loadStatus" in original)
         provenance.originalLoadStatus = original.loadStatus;
       if ("loadStatusReason" in original)
         provenance.originalLoadStatusReason = original.loadStatusReason;
       rows.push({
         ...original,
+        ...(websiteUrl !== undefined ? { websiteUrl } : {}),
+        ...(sourceUrls !== undefined ? { sourceUrls } : {}),
         slug,
         id: slug,
         ...(typeof original.city === "string" && original.city.trim() !== ""
           ? { citySlug: citySlugOf(original.city) }
           : {}),
         courses: Array.isArray(original.courses)
-          ? original.courses.map(importerCourse)
+          ? original.courses.map((c) =>
+              importerCourse(withTiers(rec(c), slug, fixes, usedFixes)),
+            )
           : original.courses,
         // The batch's own array stays verbatim; `accreditations` is the importer's view of it.
         originalAccreditations: original.accreditations,
@@ -423,6 +540,23 @@ export function mergeSources(
     });
   }
 
+  for (const fx of [
+    ...fixes.courseTiers,
+    ...fixes.accreditationSources,
+    ...fixes.urlUpgrades,
+  ]) {
+    if (!usedFixes.has(fx)) {
+      const what =
+        "title" in fx
+          ? `course "${fx.title}"`
+          : "body" in fx
+            ? `accreditation "${fx.body}"`
+            : `address ${fx.was}`;
+      throw new Error(
+        `fix for ${fx.slug} ${what} matches nothing in the merged dataset`,
+      );
+    }
+  }
   for (const slug of Object.keys(overrides)) {
     if (!usedSlugs.has(slug))
       throw new Error(
@@ -542,7 +676,15 @@ export function buildMerged(root = "."): MergeResult {
   } catch {
     overrides = {};
   }
-  return mergeSources(sources, overrides);
+  let fixes: Fixes = NO_FIXES;
+  try {
+    fixes = JSON.parse(
+      readFileSync(`${root}/data/catalogue/merge-fixes.json`, "utf8"),
+    ) as Fixes;
+  } catch {
+    fixes = NO_FIXES;
+  }
+  return mergeSources(sources, overrides, fixes);
 }
 
 export interface CatalogueFile {

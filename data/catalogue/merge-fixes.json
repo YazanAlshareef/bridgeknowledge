@@ -1,0 +1,410 @@
+{
+  "courseTiers": [
+    {
+      "slug": "dorset-college-dublin",
+      "title": "General English Morning (15 hrs/week)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 18500
+        },
+        {
+          "weeks": "5-13",
+          "priceMinor": 16700
+        },
+        {
+          "weeks": "14-24",
+          "priceMinor": 15800
+        }
+      ]
+    },
+    {
+      "slug": "dorset-college-dublin",
+      "title": "General English Afternoon (15 hrs/week)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 16500
+        },
+        {
+          "weeks": "5-13",
+          "priceMinor": 14900
+        },
+        {
+          "weeks": "14-24",
+          "priceMinor": 14000
+        }
+      ]
+    },
+    {
+      "slug": "dorset-college-dublin",
+      "title": "Business English Morning (15 hrs/week)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 21000
+        },
+        {
+          "weeks": "5-13",
+          "priceMinor": 18900
+        },
+        {
+          "weeks": "14-24",
+          "priceMinor": 17900
+        }
+      ]
+    },
+    {
+      "slug": "uct-english-language-centre",
+      "title": "Group English course, 20 lessons per week",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 595000
+        },
+        {
+          "weeks": "4-7",
+          "priceMinor": 566000
+        },
+        {
+          "weeks": "8-11",
+          "priceMinor": 538000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 481000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 439000
+        }
+      ]
+    },
+    {
+      "slug": "uct-english-language-centre",
+      "title": "Group English course, 25 lessons per week",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 708000
+        },
+        {
+          "weeks": "4-7",
+          "priceMinor": 680000
+        },
+        {
+          "weeks": "8-11",
+          "priceMinor": 638000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 566000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 510000
+        }
+      ]
+    },
+    {
+      "slug": "uct-english-language-centre",
+      "title": "Group English course, 30 lessons per week",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 808000
+        },
+        {
+          "weeks": "4-7",
+          "priceMinor": 765000
+        },
+        {
+          "weeks": "8-11",
+          "priceMinor": 723000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 651000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 595000
+        }
+      ]
+    },
+    {
+      "slug": "nzlc-auckland",
+      "title": "General English, morning full-time (20 hours/week)",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 48000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "24-35",
+          "priceMinor": 46000
+        },
+        {
+          "weeks": "36+",
+          "priceMinor": 45000
+        }
+      ]
+    },
+    {
+      "slug": "rotorua-english-language-academy",
+      "title": "General English, full-time intensive (25 hours/week)",
+      "tiers": [
+        {
+          "weeks": "2-12",
+          "priceMinor": 46000
+        },
+        {
+          "weeks": "13-24",
+          "priceMinor": 44000
+        },
+        {
+          "weeks": "25+",
+          "priceMinor": 41000
+        }
+      ]
+    },
+    {
+      "slug": "rotorua-english-language-academy",
+      "title": "General English, Monday-Thursday (20 hours/week)",
+      "tiers": [
+        {
+          "weeks": "2-12",
+          "priceMinor": 43000
+        },
+        {
+          "weeks": "13-24",
+          "priceMinor": 41000
+        },
+        {
+          "weeks": "25+",
+          "priceMinor": 39000
+        }
+      ]
+    },
+    {
+      "slug": "university-of-auckland-english-language-academy",
+      "title": "General English",
+      "tiers": [
+        {
+          "weeks": "2-11",
+          "priceMinor": 51500
+        },
+        {
+          "weeks": "12+",
+          "priceMinor": 50500
+        }
+      ]
+    },
+    {
+      "slug": "griffith-english-language-institute",
+      "title": "General English",
+      "tiers": [
+        {
+          "weeks": "1-25",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "26+",
+          "priceMinor": 44000
+        }
+      ]
+    },
+    {
+      "slug": "ccel-christchurch",
+      "title": "General English, full-time day",
+      "tiers": [
+        {
+          "weeks": "2-12",
+          "priceMinor": 46600
+        },
+        {
+          "weeks": "13+",
+          "priceMinor": 44400
+        }
+      ]
+    }
+  ],
+  "accreditationSources": [
+    {
+      "slug": "academia-international-melbourne",
+      "body": "CRICOS course code (General English) 074238K",
+      "sourceUrl": "https://www.academia21.com/english-courses/english-for-general-purposes",
+      "evidence": "page text contains '074238K': \"\u2026pport CHC52025 Diploma of Community Services English for General Purposes Code: 074238K General English course\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "australian-institute-of-language",
+      "body": "CRICOS course code (General English) 109422F",
+      "sourceUrl": "https://www.ail.edu.au/",
+      "evidence": "page text contains '109422F': \"\u2026397H \u2013 Primary School Preparation (PSP) 119396J \u2013 High School Preparation (HSP) 109422F \u2013 General English 1094\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "charlton-brown-brisbane",
+      "body": "CRICOS course code (General English) 0102132",
+      "sourceUrl": "https://charltonbrown.edu.au/course/general-english/",
+      "evidence": "page text contains '0102132': \"\u2026oad INTAKES Weekly DURATION 12 week blocks International FEES $280 CRICOS CODES 0102132 NUMBER OF UNITS INTERN\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "elsis-sydney",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02644C",
+      "sourceUrl": "https://www.elsis.edu.au/",
+      "evidence": "page text contains '02644C': \"\u2026ourney with #EnglishForLife \ud83d\udccd Sydney \u2022 Melbourne \u2022 Brisbane \u2022 Adelaide \ud83d\udd17 CRICOS 02644C Life at ECA College: BB\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-adelaide",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"\u2026ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-brisbane",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"\u2026ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-melbourne",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"\u2026ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-perth",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"\u2026ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-sydney",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"\u2026ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "mcgill-institute-australia",
+      "body": "CRICOS course code (General English) 097104A",
+      "sourceUrl": "https://mcgill.edu.au/general-english/",
+      "evidence": "page text contains '097104A': \"\u2026udies. Duration in weeks: 4 \u2013 72 Tuition Fee: AUD $300/week CRICOS Course Code: 097104A DOWNLOAD FLYER Entry R\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "melbourne-english-college",
+      "body": "CRICOS provider/program code (registration to enrol international students, not a quality accreditation) 03934G (provider), 112271A (program)",
+      "sourceUrl": "https://mec.melbourne/",
+      "evidence": "page text contains 'CRICOS': \"\u2026and convenient MELBOURNE... and study! General English (Elementary To Advanced) CRICOS PROGRAM CODE: 112271A G\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "university-of-sydney-centre-for-english-teaching",
+      "body": "CRICOS provider number (registration to enrol international students, not a quality accreditation) 00026A",
+      "sourceUrl": "https://www.sydney.edu.au/cet/about.html",
+      "evidence": "page text contains '00026A': \"\u2026professional English journeys. We are fully accredited (CRICOS provider number 00026A) and our teachers are hi\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ef-international-language-campus-singapore",
+      "body": "Enhanced Registration Framework (registration to operate as a private education institution) 200817960G (as shown by EF; the number label could not be read, so treat as unconfirmed)",
+      "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/student-information/",
+      "evidence": "page only mentions the Enhanced Registration Framework in passing (\"\u2026EduTrust, and the Enhanced Registration Framework please visit\u2026\"); the school's registration is not stated, so recorded as a claim",
+      "checkedOn": "2026-11-02",
+      "kind": "claim"
+    },
+    {
+      "slug": "3d-academy-cebu",
+      "body": "Philippine government accreditation (body not named on the page)",
+      "sourceUrl": "https://3d-universal.com/en/about/",
+      "evidence": "page text contains 'second language school': \"\u2026y with the school. History 3D ACADEMY was established in April 2002. It was the second language school that ha\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "cebu-international-academy",
+      "body": "IDP Education (IELTS test centre)",
+      "sourceUrl": "https://cebucia.com/en/",
+      "evidence": "page text contains 'IDP': \"\u2026MATION CEBU RESTAURANTS Contact us Tel +63-32-255-4493 E-mail admin@cebucia.com IDP IELTS Center CIA is accred\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "cebu-international-academy",
+      "body": "Cambridge English (exam centre)",
+      "sourceUrl": "https://cebucia.com/en/",
+      "evidence": "page mentions Cambridge exam preparation (\"\u2026Cambridge CIA is a preparation venue\u2026\"); accreditation wording not found, so recorded as a claim",
+      "checkedOn": "2026-11-02",
+      "kind": "claim"
+    },
+    {
+      "slug": "english-access-gauteng",
+      "body": "QCTO / DHET / EduSA / SATSA (as listed by ESA)",
+      "sourceUrl": "https://englishsouthafrica.com/in_instituitions/english-access-gauteng/",
+      "evidence": "page text contains 'QCTO': \"\u2026ching experience. Recognized and Accredited Accredited Educational Institution (QCTO, DHET, EduSA & SATSA) TES\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "good-hope-studies",
+      "body": "IALC and Eaquals (as listed by ESA)",
+      "sourceUrl": "https://englishsouthafrica.com/in_instituitions/good-hope-studies/",
+      "evidence": "page text contains 'IALC': \"\u2026any. We have been providing first class service since 1995. Being accredited by IALC and Eaquals, we offer our\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "cambright-kuala-lumpur",
+      "body": "Ministry of Education Malaysia (private language institution registration, per the school)",
+      "sourceUrl": "https://cambright.edu.my/about/",
+      "evidence": "page text contains 'Ministry of Education': \"\u20262022 Cambridge excellence, Kuala Lumpur heart. MOE Licensed Registered with the Ministry of Education Malaysia\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "nottingham-malaysia-foundation",
+      "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+      "sourceUrl": "https://nottingham.edu.my/ugstudy/course/nottingham-foundation-programme",
+      "evidence": "page text contains 'UNM/JPT-N/0011/3/0189(12/29)': \"\u2026rses > Nottingham's Foundation Programme 2027 Nottingham's Foundation Programme UNM/JPT-N/0011/3/0189(12/29)MQ\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "heriot-watt-malaysia-foundation-business",
+      "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+      "sourceUrl": "https://www.hw.ac.uk/malaysia/study/foundation/foundation-business",
+      "evidence": "page text contains 'KPT/JPS': \"\u2026ch to provide students with an enhanced and engaging experience. Programme code KPT/JPS (R2/0410/3/0019) (MQA/\u2026\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "unitar-foundation-arts",
+      "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+      "sourceUrl": "https://www.unitar.my/programmes/undergraduate/foundation/",
+      "evidence": "page text lists 'Foundation in Arts (R/0011/3/0188) (06/31) (MQA/FA 14660)'",
+      "checkedOn": "2026-11-02"
+    }
+  ],
+  "urlUpgrades": [
+    {
+      "slug": "easy-english-centre-pretoria",
+      "was": "http://www.easyenglishint.co.za/",
+      "now": "https://easyenglishint.co.za/",
+      "evidence": "https answered HTTP 200 (www redirects to this address); robots.txt read first",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "good-hope-studies",
+      "was": "http://www.ghs.co.za",
+      "now": "https://www.ghs.co.za",
+      "evidence": "https answered HTTP 200; robots.txt read first",
+      "checkedOn": "2026-11-02"
+    }
+  ]
+}

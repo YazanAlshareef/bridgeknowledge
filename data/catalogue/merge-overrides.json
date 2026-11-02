@@ -8,5 +8,35 @@
     "loadStatus": "needs-review",
     "reason": "The stored CAD 5,300 is a sum the research session computed (CAD 300 deposit + CAD 5,000 remaining tuition), not a figure the school publishes as one price",
     "source": "NOTES-A.md, second pass"
+  },
+  "patricks-english-academy-cork": {
+    "loadStatus": "needs-review",
+    "reason": "Prices are published as totals by length (1 week EUR 200, 4 weeks 600, 12 weeks 1,400, then EUR 100 a week); the stored EUR 200 is the 1-week total flagged 'from', which is not the lowest per-week price. The ladder needs a human decision on how to store it",
+    "source": "data/catalogue/sources/schools.a.json priceCovers"
+  },
+  "school-of-language-international": {
+    "loadStatus": "needs-review",
+    "reason": "Prices are published as totals by length (S$640 for 1 week, 980 for 2, 1,280 for 4, 2,980 for 12); the stored figures are the shortest booking flagged 'from', which is not the lowest per-week price. The ladder needs a human decision on how to store it",
+    "source": "data/catalogue/sources/schools.c.json priceCovers"
+  },
+  "ih-johannesburg": {
+    "loadStatus": "needs-review",
+    "reason": "The school's website is http-only as recorded and https did not connect on 2026-11-02 (HTTP code 000), so the address cannot be used as a secure source",
+    "source": "fetch test 2026-11-02"
+  },
+  "academia-international-melbourne": {
+    "loadStatus": "needs-review",
+    "reason": "The stored AUD 250 a week is a 2026 promotion shown on the page (reduced from the list price of AUD 270), not the list price",
+    "source": "data/catalogue/sources/NOTES-C.md, second pass"
+  },
+  "melbourne-english-college": {
+    "loadStatus": "needs-review",
+    "reason": "The page says fees include all materials yet also lists a separate weekly materials fee, so what the tuition price covers is contradictory",
+    "source": "data/catalogue/sources/NOTES-C.md, 'Unit/season caveats'"
+  },
+  "3d-academy-cebu": {
+    "loadStatus": "needs-review",
+    "reason": "The stored USD 1,156 is an all-in 4-week package (tuition, room, three meals a day, laundry, gym) in the cheapest sextuple room, not a tuition price, and minWeeks 1 does not match a 4-week figure",
+    "source": "price text of the row itself"
   }
 }

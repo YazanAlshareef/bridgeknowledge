@@ -7,6 +7,7 @@ import {
   mergeSources,
   normalizeAccreditations,
   toImporterAccreditation,
+  type Fixes,
   type Override,
   type SourceInput,
 } from "../../scripts/merge-catalogue";
@@ -624,12 +625,179 @@ describe("importer shape", () => {
   });
 });
 
+describe("documented fixes", () => {
+  const tieredCourse = (over: Row = {}) =>
+    course({
+      title: "Tiered",
+      priceIsFrom: true,
+      priceCovers:
+        "EUR 185 a week for 1 to 4 weeks, 167 for 5 to 13, 158 for 14 to 24.",
+      priceAmountMinor: 18500,
+      ...over,
+    });
+  const tiers = [
+    { weeks: "1-4", priceMinor: 18500 },
+    { weeks: "5-13", priceMinor: 16700 },
+    { weeks: "14-24", priceMinor: 15800 },
+  ];
+  const fixes = (over: Partial<Fixes> = {}): Fixes => ({
+    courseTiers: [{ slug: "example-school", title: "Tiered", tiers }],
+    accreditationSources: [],
+    urlUpgrades: [],
+    ...over,
+  });
+  const run = (c: Row, f: Fixes) =>
+    mergeSources([source("a", [school({ courses: [c] })])], {}, f).rows[0]!;
+
+  it("adds the tiers and, when the stored price is the shortest-booking rate, makes the basis exact", () => {
+    const course0 = (run(tieredCourse(), fixes()).courses as Row[])[0]!;
+    expect(course0.priceTiers).toEqual(tiers);
+    expect(course0.priceIsFrom).toBe(false);
+    expect(course0.priceIsFromOriginal).toBe(true);
+  });
+
+  it("keeps 'from' when the stored price is already the lowest tier", () => {
+    const lowest = tieredCourse({
+      priceAmountMinor: 15800,
+      priceCovers:
+        "EUR 185 a week for 1 to 4 weeks, 167 for 5 to 13, 158 for 14 to 24 (lowest stored).",
+    });
+    const course0 = (run(lowest, fixes()).courses as Row[])[0]!;
+    expect(course0.priceIsFrom).toBe(true);
+    expect(course0.priceTiers).toEqual(tiers);
+  });
+
+  it("refuses a tier whose amount is not in the course's own price text", () => {
+    const wrong = fixes({
+      courseTiers: [
+        {
+          slug: "example-school",
+          title: "Tiered",
+          tiers: [
+            { weeks: "1-4", priceMinor: 18500 },
+            { weeks: "5+", priceMinor: 12300 },
+          ],
+        },
+      ],
+    });
+    expect(() => run(tieredCourse(), wrong)).toThrow(/123/);
+  });
+
+  it("refuses a fix for a school, course or accreditation that does not exist", () => {
+    expect(() =>
+      run(
+        tieredCourse(),
+        fixes({ courseTiers: [{ slug: "nope", title: "Tiered", tiers }] }),
+      ),
+    ).toThrow(/nope/);
+    expect(() =>
+      run(
+        tieredCourse(),
+        fixes({
+          courseTiers: [{ slug: "example-school", title: "Missing", tiers }],
+        }),
+      ),
+    ).toThrow(/Missing/);
+    const acc = {
+      slug: "example-school",
+      body: "Nothing",
+      sourceUrl: "https://x.ie/",
+      evidence: "e",
+      checkedOn: "2026-11-02",
+    };
+    expect(() =>
+      run(tieredCourse(), fixes({ accreditationSources: [acc] })),
+    ).toThrow(/Nothing/);
+  });
+
+  it("upgrades an http address to https where it was shown to answer, in the website and the sources, and says so", () => {
+    const http = school({
+      websiteUrl: "http://www.example-school.ie/",
+      sourceUrls: ["http://www.example-school.ie/", SRC],
+    });
+    const upgrade = {
+      slug: "example-school",
+      was: "http://www.example-school.ie/",
+      now: "https://www.example-school.ie/",
+      evidence: "https answered 200",
+      checkedOn: "2026-11-02",
+    };
+    const row0 = mergeSources(
+      [source("a", [http])],
+      {},
+      fixes({ courseTiers: [], urlUpgrades: [upgrade] }),
+    ).rows[0]!;
+    expect(row0.websiteUrl).toBe("https://www.example-school.ie/");
+    expect(row0.sourceUrls).toEqual(["https://www.example-school.ie/", SRC]);
+    expect((row0.provenance as Row).fixes).toEqual([
+      expect.stringContaining("https answered 200"),
+    ]);
+    expect(() =>
+      mergeSources(
+        [source("a", [school()])],
+        {},
+        fixes({ courseTiers: [], urlUpgrades: [upgrade] }),
+      ),
+    ).toThrow(/matches nothing/);
+  });
+
+  it("gives a source-less accreditation entry the page where the school states it, or downgrades it to a claim", () => {
+    const base = school({
+      registrations: [
+        {
+          type: "CRICOS course code",
+          code: "074238K",
+          statedBy: "school course page",
+          registerUrl: null,
+          registerShows: "Not checked",
+          checkedOn: "2026-10-28",
+          confidence: "UNVERIFIED",
+        },
+      ],
+    });
+    const fixed = (extra: Row) =>
+      mergeSources(
+        [source("a", [base])],
+        {},
+        fixes({
+          courseTiers: [],
+          urlUpgrades: [],
+          accreditationSources: [
+            {
+              slug: "example-school",
+              body: "CRICOS course code 074238K",
+              sourceUrl: "https://www.example-school.ie/courses/ge",
+              evidence: "page text contains 074238K",
+              checkedOn: "2026-11-02",
+              ...extra,
+            },
+          ],
+        }),
+      ).rows[0]!;
+    const withPage = (fixed({}).accreditationEntries as Row[])[0]!;
+    expect(withPage).toMatchObject({
+      kind: "registration",
+      sourceUrl: "https://www.example-school.ie/courses/ge",
+    });
+    const downgraded = (
+      fixed({ kind: "claim" }).accreditationEntries as Row[]
+    )[0]!;
+    expect(downgraded).toMatchObject({ kind: "claim" });
+    expect((fixed({}).provenance as Row).fixes).toEqual([
+      expect.stringContaining("074238K"),
+    ]);
+  });
+});
+
 describe("the committed dataset", () => {
   const manifest = JSON.parse(
     readFileSync("data/catalogue/sources/MANIFEST.json", "utf8"),
   ) as { files: { key: string }[] };
   const built = buildFile();
   const rows = built.file.schools;
+  const fileFixes = JSON.parse(
+    readFileSync("data/catalogue/merge-fixes.json", "utf8"),
+  ) as Fixes;
 
   it("has one row per source school (the EC Malta reference row is resolved, not duplicated)", () => {
     const expected = manifest.files.reduce((n, f) => {
@@ -673,11 +841,21 @@ describe("the committed dataset", () => {
               ...((merged!.unpricedCourses as Row[] | undefined) ?? []),
             ];
             expect(all).toHaveLength((v as Row[]).length);
+            const restored = all.map((m) =>
+              m.priceIsFromOriginal === true ? { ...m, priceIsFrom: true } : m,
+            );
             for (const c of v as Row[])
               expect(
-                all,
+                restored,
                 `${String(orig.slug)} course ${String(c.title)}`,
               ).toContainEqual(expect.objectContaining(c));
+          } else if (k === "websiteUrl" || k === "sourceUrls") {
+            let got = JSON.stringify(merged![k]);
+            for (const u of fileFixes.urlUpgrades.filter(
+              (x) => x.slug === merged!.slug,
+            ))
+              got = got.replaceAll(u.now, u.was);
+            expect(JSON.parse(got), `${String(orig.slug)}.${k}`).toEqual(v);
           } else {
             expect(merged![k], `${String(orig.slug)}.${k}`).toEqual(v);
           }
