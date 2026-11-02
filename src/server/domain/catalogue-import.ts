@@ -726,3 +726,32 @@ export function parseCatalogueFile(input: unknown): ParsedCatalogue {
   }
   return result;
 }
+
+/**
+ * The 20 invented demo schools from `scripts/seed-catalogue.ts`. Identified by
+ * this fixed list, never by "everything not in the file", so a school a real
+ * partner created later is never archived by accident. A unit test keeps this
+ * list equal to the seed.
+ */
+export const DEMO_SCHOOL_SLUGS: readonly string[] = [
+  "thames-language-institute",
+  "northgate-english-academy",
+  "seacliff-school-of-english",
+  "castlerock-english-school",
+  "meadowbridge-study-centre",
+  "liffey-college-of-english",
+  "harbour-lane-language-school",
+  "westwater-english-institute",
+  "maple-ridge-language-centre",
+  "pacific-gate-english-college",
+  "riverbend-language-academy",
+  "harbourline-english-college",
+  "southbank-english-institute",
+  "sunport-language-school",
+  "bayfront-school-of-english",
+  "stonebay-english-centre",
+  "charles-river-english-academy",
+  "sunset-coast-language-institute",
+  "midtown-english-college",
+  "kauri-park-english-school",
+];

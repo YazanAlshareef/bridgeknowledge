@@ -118,7 +118,11 @@ describe("importProblem", () => {
     const messages = [
       importProblem(NEON, remote, {}),
       importProblem(NEON, remote, { CATALOGUE_IMPORT_ALLOW_REMOTE: "1" }),
-      importProblem(`postgresql://dbuser9:secretpw@${PROD_HOST}/db`, remote, env),
+      importProblem(
+        `postgresql://dbuser9:secretpw@${PROD_HOST}/db`,
+        remote,
+        env,
+      ),
     ].join("\n");
     expect(messages).not.toContain("secretpw");
     expect(messages).not.toContain("dbuser9");
