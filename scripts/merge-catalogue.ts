@@ -1,0 +1,431 @@
+/**
+ * Merge the five catalogue research batches into one reviewed dataset.
+ *
+ *   pnpm catalogue:merge        # writes data/catalogue/schools.merged.json
+ *
+ * Reads only committed files under data/catalogue/ (no network, no database):
+ *
+ *   sources/MANIFEST.json       which branch and commit each batch came from
+ *   sources/schools.*.json      the batches, byte-identical to their branches
+ *   merge-overrides.json        documented, per-school status decisions
+ *
+ * What it does to a row:
+ *
+ *   - keeps every original field exactly as the batch wrote it (no fact is
+ *     rewritten, rounded, converted or "fixed");
+ *   - adds `id`, `provenance`, `accreditationEntries` (the same accreditation
+ *     facts, typed claim | verified | registration), `issues`, `loadStatus`
+ *     and `loadStatusReason`.
+ *
+ * A row that fails validation is kept and set to `needs-review` with the
+ * reason. Nothing is dropped.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+import {
+  blockedReason,
+  collectIssues,
+  hasPricedVerifiedCourse,
+  validateDataset,
+  type Issue,
+  type LoadStatus,
+} from "./validate-catalogue";
+
+type Loose = Record<string, unknown>;
+
+export interface SourceInput {
+  key: string;
+  branch: string;
+  commit: string;
+  /** Path of the file on its own branch, e.g. data/catalogue/schools.a.json. */
+  originalPath: string;
+  json: { schools: Loose[] };
+}
+
+export interface Override {
+  loadStatus: LoadStatus;
+  reason: string;
+  source: string;
+}
+
+export interface AccreditationEntry {
+  kind: "claim" | "verified" | "registration";
+  body: string;
+  sourceUrl: string | null;
+  checkedOn: string | null;
+  registerUrl: string | null;
+  registerShows: string | null;
+  claimText: string | null;
+  confidence: "VERIFIED" | "UNVERIFIED" | "REPORTED";
+  /** Which field of the original row this came from. */
+  origin: string;
+}
+
+export interface MergeResult {
+  rows: Loose[];
+  skipped: { slug: string; source: string; reason: string }[];
+}
+
+// ---------------------------------------------------------------------------
+// Accreditation typing
+// ---------------------------------------------------------------------------
+
+const str = (v: unknown): string | null =>
+  typeof v === "string" && v.trim() !== "" ? v : null;
+const rec = (v: unknown): Loose =>
+  v && typeof v === "object" ? (v as Loose) : {};
+const list = (v: unknown): Loose[] => (Array.isArray(v) ? v.map(rec) : []);
+
+function normConfidence(v: unknown): AccreditationEntry["confidence"] {
+  const s = String(v ?? "");
+  if (s.startsWith("VERIFIED")) return "VERIFIED";
+  if (s.startsWith("REPORTED")) return "REPORTED";
+  return "UNVERIFIED";
+}
+
+/** A legal registration or eligibility listing, not a quality accreditation. */
+const REGISTRATION_BODY =
+  /\b(ILEP|CRICOS)\b|private language institution registration|registered private training|\bregistration\b/i;
+
+function typed(
+  raw: Loose,
+  origin: string,
+  rowCheckedOn: unknown,
+  fixed?: { body?: string; kind?: AccreditationEntry["kind"] },
+): AccreditationEntry {
+  const confidence = normConfidence(raw.confidence);
+  const registerUrl = str(raw.registerUrl);
+  const registerShows = str(raw.registerShows);
+  const claimUrl =
+    str(raw.claimSourceUrl) ?? str(raw.schoolClaimUrl) ?? str(raw.sourceUrl);
+  const body = fixed?.body ?? str(raw.body) ?? str(raw.claim) ?? "(unnamed)";
+  const kind: AccreditationEntry["kind"] =
+    fixed?.kind ??
+    (REGISTRATION_BODY.test(body)
+      ? "registration"
+      : confidence === "VERIFIED" && registerUrl && registerShows
+        ? "verified"
+        : "claim");
+  // Evidence from a register points at the register; a claim points at the page where the school made it.
+  // When neither exists the source stays null: a source is never invented.
+  const sourceUrl =
+    kind === "claim" ? (claimUrl ?? registerUrl) : (registerUrl ?? claimUrl);
+  const claimText = str(raw.claimedBySchool) ?? str(raw.claim);
+  return {
+    kind,
+    body,
+    sourceUrl,
+    checkedOn: str(raw.checkedOn) ?? str(rowCheckedOn),
+    registerUrl,
+    registerShows,
+    claimText,
+    confidence,
+    origin,
+  };
+}
+
+export function normalizeAccreditations(row: Loose): AccreditationEntry[] {
+  const out: AccreditationEntry[] = [];
+  for (const a of list(row.accreditations))
+    out.push(typed(a, "accreditations", row.checkedOn));
+  for (const a of list(row.accreditationClaims))
+    out.push(typed(a, "accreditationClaims", row.checkedOn, { kind: "claim" }));
+  for (const a of list(row.accreditationClaimsNotVerified)) {
+    out.push(
+      typed(a, "accreditationClaimsNotVerified", row.checkedOn, {
+        kind: "claim",
+        body: str(a.claim) ?? "(unnamed claim)",
+      }),
+    );
+  }
+  for (const a of list(row.registrations)) {
+    const body =
+      [str(a.type), str(a.code)].filter(Boolean).join(" ") ||
+      "(unnamed registration)";
+    out.push(
+      typed(a, "registrations", row.checkedOn, { kind: "registration", body }),
+    );
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Status
+// ---------------------------------------------------------------------------
+
+/** Problems with who the school is, as opposed to what it charges. */
+const IDENTITY_CODES = new Set([
+  "identity-unverified",
+  "unplaceable",
+  "website-is-registry",
+  "own-site-unverified",
+]);
+
+function summarise(errors: Issue[]): string {
+  const shown = errors.slice(0, 4).map((e) => `${e.code} (${e.path})`);
+  const more =
+    errors.length > shown.length
+      ? `; +${errors.length - shown.length} more`
+      : "";
+  return `${errors.length} error${errors.length === 1 ? "" : "s"}: ${shown.join("; ")}${more}`;
+}
+
+function accreditationSummary(entries: AccreditationEntry[]): string {
+  const verified = entries
+    .filter((e) => e.kind === "verified")
+    .map((e) => e.body.split(" (")[0]);
+  if (verified.length > 0)
+    return `accreditation verified on the register: ${[...new Set(verified)].join(", ")}`;
+  if (entries.some((e) => e.kind === "registration"))
+    return "registration recorded; no quality accreditation verified";
+  return "no accreditation verified (school claims, if any, are labelled as claims)";
+}
+
+function decide(
+  row: Loose,
+  issues: Issue[],
+  override: Override | undefined,
+  entries: AccreditationEntry[],
+): { status: LoadStatus; reason: string } {
+  const originalStatus = row.loadStatus as LoadStatus | undefined;
+  const originalReason = str(row.loadStatusReason);
+
+  const blocked = blockedReason(row);
+  if (blocked) {
+    if (override?.loadStatus === "ready")
+      throw new Error(
+        `${String(row.slug)}: override cannot make a blocked school ready (${blocked})`,
+      );
+    if (
+      originalStatus === "excluded" ||
+      originalStatus === "waiting-for-price-list"
+    ) {
+      return { status: originalStatus, reason: originalReason ?? blocked };
+    }
+    return { status: "excluded", reason: blocked };
+  }
+  if (override)
+    return {
+      status: override.loadStatus,
+      reason: `${override.reason} (${override.source})`,
+    };
+
+  const errors = issues.filter((i) => i.severity === "error");
+  const wasReady = originalStatus === "ready";
+  if (!hasPricedVerifiedCourse(row)) {
+    const identity = errors.filter((e) => IDENTITY_CODES.has(e.code));
+    if (identity.length > 0)
+      return {
+        status: "needs-review",
+        reason: `Not placed or not verified at the school's own site; ${summarise(identity)}`,
+      };
+    const courses = list(row.courses);
+    return {
+      status: "waiting-for-price-list",
+      reason:
+        originalStatus === "waiting-for-price-list" && originalReason
+          ? originalReason
+          : `No verified published price in the research (${courses.length} course${courses.length === 1 ? "" : "s"} recorded, none with a VERIFIED integer price); needs a written price list from the school.`,
+    };
+  }
+  if (errors.length > 0) {
+    return {
+      status: "needs-review",
+      reason: `${wasReady ? "Research marked it ready, but it fails validation: " : "Fails validation: "}${summarise(errors)}`,
+    };
+  }
+  const n = list(row.courses).filter(
+    (c) =>
+      Number.isInteger(c.priceAmountMinor) &&
+      String(c.confidence ?? "").startsWith("VERIFIED"),
+  ).length;
+  return {
+    status: "ready",
+    reason:
+      wasReady && originalReason
+        ? originalReason
+        : `${n} course price${n === 1 ? "" : "s"} read from the school's own pages and marked VERIFIED; identity VERIFIED; ${accreditationSummary(entries)}.`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Merge
+// ---------------------------------------------------------------------------
+
+export function mergeSources(
+  sources: SourceInput[],
+  overrides: Record<string, Override>,
+): MergeResult {
+  const rows: Loose[] = [];
+  const skipped: MergeResult["skipped"] = [];
+  const usedSlugs = new Set<string>();
+  const collisions = new Map<string, string>();
+  const entriesBySlug = new Map<string, AccreditationEntry[]>();
+
+  for (const src of sources) {
+    src.json.schools.forEach((original, index) => {
+      if (
+        typeof original.ref === "string" &&
+        !Array.isArray(original.courses)
+      ) {
+        // A pointer to a row that lives in another batch, not a school.
+        const target = String(original.ref).split("#")[1] ?? "";
+        const resolved = sources.some(
+          (s) =>
+            s.key === "v0" && s.json.schools.some((x) => x.slug === target),
+        );
+        if (!resolved)
+          throw new Error(
+            `${src.key}[${index}]: reference ${String(original.ref)} does not resolve to a v0 row`,
+          );
+        skipped.push({
+          slug: String(original.slug),
+          source: src.key,
+          reason: `Reference to the v0 row "${target}"; included once, from v0.`,
+        });
+        return;
+      }
+      const originalSlug = String(original.slug);
+      let slug = originalSlug;
+      if (usedSlugs.has(slug)) {
+        slug = `${originalSlug}-${src.key}`;
+        for (let n = 2; usedSlugs.has(slug); n += 1)
+          slug = `${originalSlug}-${src.key}${n}`;
+        collisions.set(
+          slug,
+          `Slug "${originalSlug}" is already used by an earlier batch; this row was renamed "${slug}" and needs a human decision.`,
+        );
+      }
+      usedSlugs.add(slug);
+      const entries = normalizeAccreditations(original);
+      entriesBySlug.set(slug, entries);
+      const provenance: Loose = {
+        batch: src.key,
+        branch: src.branch,
+        commit: src.commit,
+        file: src.originalPath,
+        originalSlug,
+        originalIndex: index,
+      };
+      if ("loadStatus" in original)
+        provenance.originalLoadStatus = original.loadStatus;
+      if ("loadStatusReason" in original)
+        provenance.originalLoadStatusReason = original.loadStatusReason;
+      rows.push({
+        ...original,
+        slug,
+        id: slug,
+        accreditationEntries: entries,
+        provenance,
+        loadStatus: "needs-review",
+        loadStatusReason: "(pending validation)",
+        issues: [],
+        // Kept for decide(), removed below: the batch's own status.
+        __original: {
+          loadStatus: original.loadStatus,
+          loadStatusReason: original.loadStatusReason,
+        },
+      });
+    });
+  }
+
+  for (const slug of Object.keys(overrides)) {
+    if (!usedSlugs.has(slug))
+      throw new Error(
+        `override names "${slug}", which is not a school in the merged dataset`,
+      );
+  }
+
+  const issuesBySlug = collectIssues(rows);
+  for (const row of rows) {
+    const slug = String(row.slug);
+    const issues = [...(issuesBySlug.get(slug) ?? [])];
+    const collision = collisions.get(slug);
+    if (collision)
+      issues.push({
+        severity: "error",
+        code: "slug-collision",
+        path: "slug",
+        message: collision,
+      });
+
+    const original = rec(row.__original);
+    delete row.__original;
+    const view: Loose = {
+      ...row,
+      loadStatus: original.loadStatus,
+      loadStatusReason: original.loadStatusReason,
+    };
+    const { status, reason } = decide(
+      view,
+      issues,
+      overrides[slug],
+      entriesBySlug.get(slug) ?? [],
+    );
+    row.loadStatus = status;
+    row.loadStatusReason = reason;
+    row.issues = issues;
+  }
+  return { rows, skipped };
+}
+
+// ---------------------------------------------------------------------------
+// Files
+// ---------------------------------------------------------------------------
+
+interface Manifest {
+  files: {
+    key: string;
+    file: string;
+    branch: string;
+    commit: string;
+    originalPath: string;
+  }[];
+}
+
+export function buildMerged(root = "."): MergeResult {
+  const manifest = JSON.parse(
+    readFileSync(`${root}/data/catalogue/sources/MANIFEST.json`, "utf8"),
+  ) as Manifest;
+  const sources: SourceInput[] = manifest.files.map((f) => ({
+    key: f.key,
+    branch: f.branch,
+    commit: f.commit,
+    originalPath: f.originalPath,
+    json: JSON.parse(readFileSync(`${root}/${f.file}`, "utf8")) as {
+      schools: Loose[];
+    },
+  }));
+  let overrides: Record<string, Override> = {};
+  try {
+    overrides = JSON.parse(
+      readFileSync(`${root}/data/catalogue/merge-overrides.json`, "utf8"),
+    ) as Record<string, Override>;
+  } catch {
+    overrides = {};
+  }
+  return mergeSources(sources, overrides);
+}
+
+function main(): void {
+  const { rows, skipped } = buildMerged();
+  const report = validateDataset(rows);
+  writeFileSync(
+    "data/catalogue/schools.merged.json",
+    `${JSON.stringify(rows, null, 2)}\n`,
+  );
+  console.log(
+    `wrote data/catalogue/schools.merged.json: ${rows.length} rows (${skipped.length} reference row(s) resolved, not duplicated)`,
+  );
+  for (const s of skipped)
+    console.log(`  skipped ${s.slug} (${s.source}): ${s.reason}`);
+  if (report.violations.length > 0) {
+    console.error(`\nVIOLATIONS (${report.violations.length}):`);
+    for (const v of report.violations) console.error(`  - ${v}`);
+    process.exit(1);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  main();

@@ -378,10 +378,10 @@ function checkPrice(
   if (typeof unit === "string" && !IMPORTABLE_UNITS.has(unit)) {
     out.push(
       issue(
-        "warning",
+        "error",
         "unit-not-importable",
         `${path}.priceUnit`,
-        `${unit} has no value in the database price-unit enum today.`,
+        `${unit} has no value in the database price-unit enum (per_week, per_course, per_night), so this price cannot be stored as published.`,
       ),
     );
   }

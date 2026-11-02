@@ -99,35 +99,59 @@ describe("validateRow: required fields", () => {
   );
 
   it("flags a missing reason for the load status", () => {
-    expect(codes(validateRow(row({ loadStatusReason: "" })), "error")).toContain("schema");
+    expect(
+      codes(validateRow(row({ loadStatusReason: "" })), "error"),
+    ).toContain("schema");
   });
 
   it("flags an upper-case or long country code", () => {
-    expect(codes(validateRow(row({ country: "IE" })), "error")).toContain("schema");
-    expect(codes(validateRow(row({ country: "irl" })), "error")).toContain("schema");
+    expect(codes(validateRow(row({ country: "IE" })), "error")).toContain(
+      "schema",
+    );
+    expect(codes(validateRow(row({ country: "irl" })), "error")).toContain(
+      "schema",
+    );
   });
 
   it("flags a row with no city or country as unplaceable", () => {
-    expect(codes(validateRow(row({ city: null })), "error")).toContain("unplaceable");
-    expect(codes(validateRow(row({ country: null })), "error")).toContain("unplaceable");
+    expect(codes(validateRow(row({ city: null })), "error")).toContain(
+      "unplaceable",
+    );
+    expect(codes(validateRow(row({ country: null })), "error")).toContain(
+      "unplaceable",
+    );
   });
 
   it("flags an unknown load status", () => {
-    expect(codes(validateRow(row({ loadStatus: "approved" })), "error")).toContain("schema");
+    expect(
+      codes(validateRow(row({ loadStatus: "approved" })), "error"),
+    ).toContain("schema");
   });
 });
 
 describe("validateRow: sources and dates on every fact group", () => {
   it("requires an https sourceUrl on a course", () => {
-    const http = row({ courses: [course({ sourceUrl: "http://www.example-school.ie/fees" })] });
+    const http = row({
+      courses: [course({ sourceUrl: "http://www.example-school.ie/fees" })],
+    });
     expect(codes(validateRow(http), "error")).toContain("source-not-https");
     const none = row({ courses: [course({ sourceUrl: null })] });
     expect(codes(validateRow(none), "error")).toContain("schema");
   });
 
   it("requires a real checkedOn date on a course", () => {
-    expect(codes(validateRow(row({ courses: [course({ checkedOn: "yesterday" })] })), "error")).toContain("schema");
-    expect(codes(validateRow(row({ courses: [course({ checkedOn: "2026-13-40" })] })), "error")).toContain("schema");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ checkedOn: "yesterday" })] })),
+        "error",
+      ),
+    ).toContain("schema");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ checkedOn: "2026-13-40" })] })),
+        "error",
+      ),
+    ).toContain("schema");
   });
 
   it("requires sourceUrl and checkedOn on accommodation", () => {
@@ -143,46 +167,99 @@ describe("validateRow: sources and dates on every fact group", () => {
       checkedOn: null,
       confidence: "VERIFIED",
     };
-    expect(codes(validateRow(row({ accommodation: [acc] })), "error")).toContain("schema");
+    expect(
+      codes(validateRow(row({ accommodation: [acc] })), "error"),
+    ).toContain("schema");
   });
 
   it("flags an http website and an http row source", () => {
-    expect(codes(validateRow(row({ websiteUrl: "http://www.example-school.ie/" })), "error")).toContain("source-not-https");
-    expect(codes(validateRow(row({ sourceUrls: ["http://x.ie/"] })), "error")).toContain("source-not-https");
+    expect(
+      codes(
+        validateRow(row({ websiteUrl: "http://www.example-school.ie/" })),
+        "error",
+      ),
+    ).toContain("source-not-https");
+    expect(
+      codes(validateRow(row({ sourceUrls: ["http://x.ie/"] })), "error"),
+    ).toContain("source-not-https");
   });
 
   it("flags a website that is an accreditor's register page, not the school's site", () => {
-    expect(codes(validateRow(row({ websiteUrl: "https://www.feltom.com/members/x" })), "error")).toContain("website-is-registry");
+    expect(
+      codes(
+        validateRow(row({ websiteUrl: "https://www.feltom.com/members/x" })),
+        "error",
+      ),
+    ).toContain("website-is-registry");
   });
 });
 
 describe("validateRow: prices", () => {
   it("accepts a null price (unpriced course)", () => {
-    const unpriced = course({ priceAmountMinor: null, currency: null, priceUnit: null, priceIsFrom: null });
-    expect(codes(validateRow(row({ courses: [unpriced] })), "error")).toEqual([]);
+    const unpriced = course({
+      priceAmountMinor: null,
+      currency: null,
+      priceUnit: null,
+      priceIsFrom: null,
+    });
+    expect(codes(validateRow(row({ courses: [unpriced] })), "error")).toEqual(
+      [],
+    );
   });
 
   it("rejects a decimal amount", () => {
-    expect(codes(validateRow(row({ courses: [course({ priceAmountMinor: 290.5 })] })), "error")).toContain("schema");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ priceAmountMinor: 290.5 })] })),
+        "error",
+      ),
+    ).toContain("schema");
   });
 
   it("rejects a string amount", () => {
-    expect(codes(validateRow(row({ courses: [course({ priceAmountMinor: "29000" })] })), "error")).toContain("schema");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ priceAmountMinor: "29000" })] })),
+        "error",
+      ),
+    ).toContain("schema");
   });
 
   it("requires a currency, a unit and a from flag once an amount is present", () => {
-    expect(codes(validateRow(row({ courses: [course({ currency: null })] })), "error")).toContain("price-basis-incomplete");
-    expect(codes(validateRow(row({ courses: [course({ priceUnit: null })] })), "error")).toContain("price-basis-incomplete");
-    expect(codes(validateRow(row({ courses: [course({ priceIsFrom: null })] })), "error")).toContain("price-basis-incomplete");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ currency: null })] })),
+        "error",
+      ),
+    ).toContain("price-basis-incomplete");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ priceUnit: null })] })),
+        "error",
+      ),
+    ).toContain("price-basis-incomplete");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ priceIsFrom: null })] })),
+        "error",
+      ),
+    ).toContain("price-basis-incomplete");
   });
 
   it("rejects a malformed currency", () => {
-    expect(codes(validateRow(row({ courses: [course({ currency: "euro" })] })), "error")).toContain("schema");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ currency: "euro" })] })),
+        "error",
+      ),
+    ).toContain("schema");
   });
 
   it("requires minimum weeks for a whole-course price, warns for a weekly one", () => {
     const total = course({ priceUnit: "per_course", minWeeks: null });
-    expect(codes(validateRow(row({ courses: [total] })), "error")).toContain("price-basis-incomplete");
+    expect(codes(validateRow(row({ courses: [total] })), "error")).toContain(
+      "price-basis-incomplete",
+    );
     const weekly = course({ minWeeks: null });
     const issues = validateRow(row({ courses: [weekly] }));
     expect(codes(issues, "error")).toEqual([]);
@@ -190,20 +267,55 @@ describe("validateRow: prices", () => {
   });
 
   it("flags an amount that looks like major units (EUR 290 stored as 290)", () => {
-    expect(codes(validateRow(row({ courses: [course({ priceAmountMinor: 290 })] })), "error")).toContain("price-looks-like-major-units");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ priceAmountMinor: 290 })] })),
+        "error",
+      ),
+    ).toContain("price-looks-like-major-units");
+  });
+
+  it("flags a unit the database cannot store (per_month)", () => {
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ priceUnit: "per_month" })] })),
+        "error",
+      ),
+    ).toContain("unit-not-importable");
   });
 
   it("flags a course with no course type", () => {
-    expect(codes(validateRow(row({ courses: [course({ courseType: null })] })), "error")).toContain("course-type-missing");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ courseType: null })] })),
+        "error",
+      ),
+    ).toContain("course-type-missing");
   });
 
   it("warns about an inferred basis and about promotional wording", () => {
-    const issues = validateRow(row({ courses: [course({ currencyInferred: true, priceCovers: "2026 promotion price" })] }));
-    expect(codes(issues, "warning")).toEqual(expect.arrayContaining(["inferred-price-basis", "promotional-price"]));
+    const issues = validateRow(
+      row({
+        courses: [
+          course({
+            currencyInferred: true,
+            priceCovers: "2026 promotion price",
+          }),
+        ],
+      }),
+    );
+    expect(codes(issues, "warning")).toEqual(
+      expect.arrayContaining(["inferred-price-basis", "promotional-price"]),
+    );
   });
 
   it("warns when the currency is unusual for the country", () => {
-    expect(codes(validateRow(row({ courses: [course({ currency: "AUD" })] })), "warning")).toContain("currency-unexpected");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ currency: "AUD" })] })),
+        "warning",
+      ),
+    ).toContain("currency-unexpected");
   });
 });
 
@@ -211,38 +323,117 @@ describe("validateRow: accreditation typing", () => {
   it("accepts claim, verified and registration entries", () => {
     const entries = [
       accred(),
-      accred({ kind: "claim", body: "ACELS", registerUrl: null, registerShows: null, claimText: "School says so", confidence: "UNVERIFIED" }),
-      accred({ kind: "registration", body: "CRICOS provider code", confidence: "REPORTED", registerUrl: null, registerShows: null }),
+      accred({
+        kind: "claim",
+        body: "ACELS",
+        registerUrl: null,
+        registerShows: null,
+        claimText: "School says so",
+        confidence: "UNVERIFIED",
+      }),
+      accred({
+        kind: "registration",
+        body: "CRICOS provider code",
+        confidence: "REPORTED",
+        registerUrl: null,
+        registerShows: null,
+      }),
     ];
-    expect(codes(validateRow(row({ accreditationEntries: entries })), "error")).toEqual([]);
+    expect(
+      codes(validateRow(row({ accreditationEntries: entries })), "error"),
+    ).toEqual([]);
   });
 
   it("rejects an unknown kind such as 'state-recognised' or 'official'", () => {
-    expect(codes(validateRow(row({ accreditationEntries: [accred({ kind: "state-recognised" })] })), "error")).toContain("schema");
-    expect(codes(validateRow(row({ accreditationEntries: [accred({ kind: "official" })] })), "error")).toContain("schema");
+    expect(
+      codes(
+        validateRow(
+          row({ accreditationEntries: [accred({ kind: "state-recognised" })] }),
+        ),
+        "error",
+      ),
+    ).toContain("schema");
+    expect(
+      codes(
+        validateRow(
+          row({ accreditationEntries: [accred({ kind: "official" })] }),
+        ),
+        "error",
+      ),
+    ).toContain("schema");
   });
 
   it("rejects 'official' or 'state-recognised' wording on a claim", () => {
-    for (const body of ["State-recognised by ACELS", "Official accreditation (ACELS)", "Government-approved accreditation", "Officially recognised"]) {
-      const claim = accred({ kind: "claim", body, registerUrl: null, registerShows: null, confidence: "UNVERIFIED" });
-      expect(codes(validateRow(row({ accreditationEntries: [claim] })), "error")).toContain("claim-labelled-official");
+    for (const body of [
+      "State-recognised by ACELS",
+      "Official accreditation (ACELS)",
+      "Government-approved accreditation",
+      "Officially recognised",
+    ]) {
+      const claim = accred({
+        kind: "claim",
+        body,
+        registerUrl: null,
+        registerShows: null,
+        confidence: "UNVERIFIED",
+      });
+      expect(
+        codes(validateRow(row({ accreditationEntries: [claim] })), "error"),
+      ).toContain("claim-labelled-official");
     }
   });
 
   it("requires register evidence on a verified entry", () => {
-    expect(codes(validateRow(row({ accreditationEntries: [accred({ registerUrl: null })] })), "error")).toContain("verified-without-evidence");
-    expect(codes(validateRow(row({ accreditationEntries: [accred({ registerShows: "" })] })), "error")).toContain("verified-without-evidence");
-    expect(codes(validateRow(row({ accreditationEntries: [accred({ confidence: "UNVERIFIED" })] })), "error")).toContain("verified-without-evidence");
+    expect(
+      codes(
+        validateRow(
+          row({ accreditationEntries: [accred({ registerUrl: null })] }),
+        ),
+        "error",
+      ),
+    ).toContain("verified-without-evidence");
+    expect(
+      codes(
+        validateRow(
+          row({ accreditationEntries: [accred({ registerShows: "" })] }),
+        ),
+        "error",
+      ),
+    ).toContain("verified-without-evidence");
+    expect(
+      codes(
+        validateRow(
+          row({ accreditationEntries: [accred({ confidence: "UNVERIFIED" })] }),
+        ),
+        "error",
+      ),
+    ).toContain("verified-without-evidence");
   });
 
   it("does not let a claim carry VERIFIED confidence", () => {
     const claim = accred({ kind: "claim", confidence: "VERIFIED" });
-    expect(codes(validateRow(row({ accreditationEntries: [claim] })), "error")).toContain("claim-marked-verified");
+    expect(
+      codes(validateRow(row({ accreditationEntries: [claim] })), "error"),
+    ).toContain("claim-marked-verified");
   });
 
   it("requires a source and date on every entry", () => {
-    expect(codes(validateRow(row({ accreditationEntries: [accred({ sourceUrl: null })] })), "error")).toContain("schema");
-    expect(codes(validateRow(row({ accreditationEntries: [accred({ checkedOn: null })] })), "error")).toContain("schema");
+    expect(
+      codes(
+        validateRow(
+          row({ accreditationEntries: [accred({ sourceUrl: null })] }),
+        ),
+        "error",
+      ),
+    ).toContain("schema");
+    expect(
+      codes(
+        validateRow(
+          row({ accreditationEntries: [accred({ checkedOn: null })] }),
+        ),
+        "error",
+      ),
+    ).toContain("schema");
   });
 });
 
@@ -266,26 +457,56 @@ describe("blocked and excluded schools", () => {
   });
 
   it("can never be loadStatus ready", () => {
-    const rows = [row({ slug: "ilac", id: "ilac", websiteUrl: "https://www.ilac.com/", city: "Toronto", country: "ca" })];
+    const rows = [
+      row({
+        slug: "ilac",
+        id: "ilac",
+        websiteUrl: "https://www.ilac.com/",
+        city: "Toronto",
+        country: "ca",
+      }),
+    ];
     const report = validateDataset(rows as never[]);
     expect(report.violations.join("\n")).toMatch(/ilac.*blocked|excluded/i);
   });
 
   it("allows them as excluded or waiting-for-price-list", () => {
     const rows = [
-      row({ slug: "ilac", id: "ilac", websiteUrl: "https://www.ilac.com/", loadStatus: "excluded", loadStatusReason: "Ceased operations." }),
-      row({ slug: "embassy-english", id: "embassy-english", websiteUrl: "https://www.embassyenglish.com/", city: "London", country: "gb", loadStatus: "waiting-for-price-list", loadStatusReason: "Site blocks automated fetch." }),
+      row({
+        slug: "ilac",
+        id: "ilac",
+        websiteUrl: "https://www.ilac.com/",
+        loadStatus: "excluded",
+        loadStatusReason: "Ceased operations.",
+      }),
+      row({
+        slug: "embassy-english",
+        id: "embassy-english",
+        websiteUrl: "https://www.embassyenglish.com/",
+        city: "London",
+        country: "gb",
+        loadStatus: "waiting-for-price-list",
+        loadStatusReason: "Site blocks automated fetch.",
+      }),
     ];
     expect(validateDataset(rows as never[]).violations).toEqual([]);
   });
 
   it("treats a site that could not be fetched as unverified, so it cannot be ready", () => {
-    const r = row({ officialSiteFetch: "BLOCKED: HTTP 403 to automated fetch; not worked around" });
+    const r = row({
+      officialSiteFetch:
+        "BLOCKED: HTTP 403 to automated fetch; not worked around",
+    });
     expect(codes(validateRow(r), "error")).toContain("own-site-unverified");
   });
 
   it("requires VERIFIED identity", () => {
-    expect(codes(validateRow(row({ confidence: { identity: "UNVERIFIED" } })), "error")).toContain("identity-unverified");
+    expect(
+      codes(
+        validateRow(row({ confidence: { identity: "UNVERIFIED" } })),
+        "error",
+      ),
+    ).toContain("identity-unverified");
   });
 });
 
@@ -296,8 +517,19 @@ describe("validateDataset", () => {
   });
 
   it("flags the same website host in the same city as a duplicate school", () => {
-    const a = row({ slug: "a", id: "a", loadStatus: "needs-review", loadStatusReason: "dup" });
-    const b = row({ slug: "b", id: "b", websiteUrl: "https://example-school.ie/about", loadStatus: "needs-review", loadStatusReason: "dup" });
+    const a = row({
+      slug: "a",
+      id: "a",
+      loadStatus: "needs-review",
+      loadStatusReason: "dup",
+    });
+    const b = row({
+      slug: "b",
+      id: "b",
+      websiteUrl: "https://example-school.ie/about",
+      loadStatus: "needs-review",
+      loadStatusReason: "dup",
+    });
     const issues = collectIssues([a, b] as never[]);
     expect(codes(issues.get("a") ?? [], "error")).toContain("duplicate-school");
     expect(codes(issues.get("b") ?? [], "error")).toContain("duplicate-school");
@@ -307,7 +539,9 @@ describe("validateDataset", () => {
     const a = row({ slug: "a", id: "a", city: "Dublin" });
     const b = row({ slug: "b", id: "b", city: "Cork" });
     const issues = collectIssues([a, b] as never[]);
-    expect(codes(issues.get("a") ?? [], "error")).not.toContain("duplicate-school");
+    expect(codes(issues.get("a") ?? [], "error")).not.toContain(
+      "duplicate-school",
+    );
   });
 
   it("flags rows of one chain that disagree on the founding year", () => {
@@ -324,7 +558,12 @@ describe("validateDataset", () => {
   });
 
   it("rejects a ready row with no priced, verified course", () => {
-    const unpriced = course({ priceAmountMinor: null, currency: null, priceUnit: null, priceIsFrom: null });
+    const unpriced = course({
+      priceAmountMinor: null,
+      currency: null,
+      priceUnit: null,
+      priceIsFrom: null,
+    });
     const report = validateDataset([row({ courses: [unpriced] })] as never[]);
     expect(report.violations.join("\n")).toMatch(/ready.*priced/i);
   });
@@ -336,8 +575,21 @@ describe("validateDataset", () => {
   it("counts rows per country and status", () => {
     const rows = [
       row(),
-      row({ slug: "b", id: "b", city: "Cork", loadStatus: "needs-review", loadStatusReason: "x" }),
-      row({ slug: "c", id: "c", city: "Toronto", country: "ca", loadStatus: "waiting-for-price-list", loadStatusReason: "x" }),
+      row({
+        slug: "b",
+        id: "b",
+        city: "Cork",
+        loadStatus: "needs-review",
+        loadStatusReason: "x",
+      }),
+      row({
+        slug: "c",
+        id: "c",
+        city: "Toronto",
+        country: "ca",
+        loadStatus: "waiting-for-price-list",
+        loadStatusReason: "x",
+      }),
     ];
     const counts = countByCountry(rows as never[]);
     expect(counts.ie).toMatchObject({ total: 2, ready: 1, "needs-review": 1 });
