@@ -4,6 +4,7 @@
  * so a break (a field with no `required` / `optional`, an input with no
  * `autoComplete` or `enterKeyHint`) is found without rendering anything.
  */
+import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -138,8 +139,6 @@ export function isLabelled(control: Control): boolean {
 
 /** Every `type="password"` written as a literal in `src/` outside the design-system page. */
 export function rawPasswordFields(): string[] {
-  const { execSync } =
-    require("node:child_process") as typeof import("node:child_process");
   const hits = execSync(
     String.raw`grep -rnE "type=\"password\"|type: \"password\"" src --include=*.tsx || true`,
     { cwd: ROOT, encoding: "utf8" },
