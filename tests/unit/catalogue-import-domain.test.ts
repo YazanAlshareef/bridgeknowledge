@@ -310,3 +310,68 @@ describe("countries block", () => {
     expect(withCountries(countries).fileProblems.length).toBeGreaterThan(0);
   });
 });
+
+describe("denylist: ELS, ILAC, Bellerbys, Embassy", () => {
+  const row = (over: Loose) => ({
+    ...fixture().schools[0],
+    slug: "totally-ordinary-slug",
+    name: "Ordinary Language School",
+    websiteUrl: "https://ordinary.example/",
+    ...over,
+  });
+  const parse = (over: Loose) =>
+    parseCatalogueFile({ ...fixture(), schools: [row(over)] });
+
+  it("lets an ordinary ready row through", () => {
+    expect(parse({}).rows).toHaveLength(1);
+  });
+
+  it.each([
+    ["ELS by name", { name: "ELS Language Centers" }],
+    ["ELS by name, lower case", { name: "els language centres, boston" }],
+    ["ILAC by name", { name: "ILAC International College" }],
+    ["Bellerbys by name", { name: "Bellerbys Global" }],
+    [
+      "Bellerbys inside a longer name",
+      { name: "The Bellerbys College London" },
+    ],
+    ["Embassy by name", { name: "Embassy English Brighton" }],
+    ["Embassy, upper case", { name: "EMBASSY CES" }],
+    ["ELS by slug", { slug: "els-language-centers" }],
+    ["ILAC by slug", { slug: "ilac-toronto" }],
+    ["Bellerbys by slug", { slug: "bellerbys-global" }],
+    ["Embassy by slug", { slug: "embassy-english-brighton" }],
+    ["ELS by website", { websiteUrl: "https://www.els.edu/en/" }],
+    ["ILAC by website", { websiteUrl: "https://ilac.com/toronto" }],
+    [
+      "Bellerbys by website",
+      { websiteUrl: "https://www.bellerbysglobal.com/" },
+    ],
+    ["Embassy by website", { websiteUrl: "https://www.embassyenglish.com/" }],
+    [
+      "a denylisted host only in sourceUrls",
+      { sourceUrls: ["https://bellerbys.com/x"] },
+    ],
+  ])("rejects %s even though loadStatus is ready", (_label, over) => {
+    const parsed = parse(over);
+    expect(parsed.rows).toEqual([]);
+    expect(parsed.skipped).toHaveLength(1);
+    expect(parsed.skipped[0]!.reason).toMatch(/denylist/);
+  });
+
+  it("does not catch innocent names that merely contain the letters", () => {
+    for (const name of [
+      "Excels English",
+      "Angels Language Centre",
+      "Wells College of English",
+      "Pilacy Institute",
+    ]) {
+      expect(parse({ name }).rows, name).toHaveLength(1);
+    }
+  });
+
+  it("does not catch a host that merely ends in the same letters", () => {
+    expect(parse({ websiteUrl: "https://notels.edu/" }).rows).toHaveLength(1);
+    expect(parse({ websiteUrl: "https://pels.edu/" }).rows).toHaveLength(1);
+  });
+});
