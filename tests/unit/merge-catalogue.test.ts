@@ -6,6 +6,7 @@ import {
   buildMerged,
   mergeSources,
   normalizeAccreditations,
+  type Override,
   type SourceInput,
 } from "../../scripts/merge-catalogue";
 import { validateDataset } from "../../scripts/validate-catalogue";
@@ -341,7 +342,7 @@ describe("mergeSources", () => {
   });
 
   it("applies a documented override and refuses an override for an unknown slug", () => {
-    const overrides = {
+    const overrides: Record<string, Override> = {
       "example-school": {
         loadStatus: "needs-review",
         reason: "Price list expired 31 Oct 2026.",
@@ -366,7 +367,7 @@ describe("mergeSources", () => {
       websiteUrl: "https://www.els.edu/",
       excluded: true,
     });
-    const overrides = {
+    const overrides: Record<string, Override> = {
       "els-language-centers": { loadStatus: "ready", reason: "x", source: "y" },
     };
     expect(() => mergeSources([source("v0", [els])], overrides)).toThrow(
