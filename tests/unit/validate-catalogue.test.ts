@@ -448,7 +448,7 @@ describe("validateRow: accreditation typing", () => {
         ),
         "error",
       ),
-    ).toContain("schema");
+    ).toContain("accreditation-source-missing");
     expect(
       codes(
         validateRow(

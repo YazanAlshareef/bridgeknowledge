@@ -10093,13 +10093,13 @@
       "originalIndex": 0
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.1.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "warning",
@@ -10228,9 +10228,9 @@
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       }
     ]
   },
@@ -10347,13 +10347,13 @@
       "originalIndex": 2
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.1.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "warning",
@@ -10487,9 +10487,9 @@
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       }
     ]
   },
@@ -10758,13 +10758,13 @@
       "originalIndex": 5
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.1.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "warning",
@@ -10940,13 +10940,13 @@
       "originalIndex": 6
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.1.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "warning",
@@ -11122,13 +11122,13 @@
       "originalIndex": 7
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.1.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "warning",
@@ -11283,13 +11283,13 @@
       "originalIndex": 8
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.0.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.0.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "warning",
@@ -11509,13 +11509,13 @@
       "originalIndex": 9
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.1.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.1.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "warning",
@@ -11808,13 +11808,13 @@
       "originalIndex": 12
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.0.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.0.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       }
     ]
   },
@@ -11909,13 +11909,13 @@
       "originalIndex": 13
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.0.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.0.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       }
     ]
   },
@@ -12139,9 +12139,9 @@
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       }
     ]
   },
@@ -14281,9 +14281,9 @@
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       }
     ]
   },
@@ -14808,13 +14808,13 @@
       "originalIndex": 0
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 1 error: schema (accreditationEntries.0.sourceUrl)",
+    "loadStatusReason": "Fails validation: 1 error: accreditation-source-missing (accreditationEntries.0.sourceUrl)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "warning",
@@ -14922,15 +14922,15 @@
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "warning",
@@ -15999,9 +15999,9 @@
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       }
     ]
   },
@@ -16155,9 +16155,9 @@
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.1.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "error",
@@ -16476,9 +16476,9 @@
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       }
     ]
   },
@@ -16562,13 +16562,13 @@
       "originalIndex": 18
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 3 errors: schema (accreditationEntries.0.sourceUrl); unplaceable (city/country); course-type-missing (courses.0.courseType)",
+    "loadStatusReason": "Fails validation: 3 errors: accreditation-source-missing (accreditationEntries.0.sourceUrl); unplaceable (city/country); course-type-missing (courses.0.courseType)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "error",
@@ -16670,13 +16670,13 @@
       "originalIndex": 19
     },
     "loadStatus": "needs-review",
-    "loadStatusReason": "Fails validation: 3 errors: schema (accreditationEntries.0.sourceUrl); unplaceable (city/country); course-type-missing (courses.0.courseType)",
+    "loadStatusReason": "Fails validation: 3 errors: accreditation-source-missing (accreditationEntries.0.sourceUrl); unplaceable (city/country); course-type-missing (courses.0.courseType)",
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "error",
@@ -16782,9 +16782,9 @@
     "issues": [
       {
         "severity": "error",
-        "code": "schema",
+        "code": "accreditation-source-missing",
         "path": "accreditationEntries.0.sourceUrl",
-        "message": "Invalid input: expected string, received null"
+        "message": "This accreditation or registration entry has no source page; the merge never invents one."
       },
       {
         "severity": "error",

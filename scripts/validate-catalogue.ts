@@ -443,9 +443,19 @@ export function validateRow(row: unknown): Issue[] {
   const parsed = RowSchema.safeParse(row);
   if (!parsed.success) {
     for (const z of parsed.error.issues) {
-      out.push(
-        issue("error", "schema", z.path.join(".") || "(row)", z.message),
-      );
+      const path = z.path.join(".") || "(row)";
+      if (/^accreditationEntries\.\d+\.sourceUrl$/.test(path)) {
+        out.push(
+          issue(
+            "error",
+            "accreditation-source-missing",
+            path,
+            "This accreditation or registration entry has no source page; the merge never invents one.",
+          ),
+        );
+      } else {
+        out.push(issue("error", "schema", path, z.message));
+      }
     }
   }
   const r = asRecord(row);
