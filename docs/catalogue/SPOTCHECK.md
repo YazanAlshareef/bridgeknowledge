@@ -8,7 +8,7 @@ Batch D has only three `ready` schools, so all three were checked.
 
 **Result: 15 MATCH, 0 MISMATCH, 0 NOT RE-CHECKABLE.** No school was moved to `needs-review` by this step.
 
-After this check the importer's own parser was run over the merged file and demoted three of these 15 (University of Arizona CESL and both Global Village campuses) to `needs-review` because their `hoursPerWeek` is a decimal. That is about the importer's format, not a price mismatch; their MATCH results below stand.
+After this check the importer's own parser was run over the merged file and briefly demoted three of these 15 (University of Arizona CESL and both Global Village campuses) because their `hoursPerWeek` is a decimal. That concerned the importer's format, not a price mismatch; they are `ready` again (hours stored as null, nothing rounded) and their MATCH results below stand.
 
 ## How it was done
 
@@ -67,3 +67,45 @@ After this check the importer's own parser was run over the merged file and demo
 3. **Atlas shows a promotion beside the list price** (10% to 31 Dec 2026). The row stores the list price and keeps the
    sale tiers; the page agrees with both.
 4. **IH London and LSE pages carry two years.** Both rows use the 2027 table, which the page confirms.
+
+# Round 2 — the rest of the first-load set (2026-11-02)
+
+**Status: VERIFIED** (each page fetched and read on 2026-11-02, after the round-1 pages above).
+
+The first-load set in [VALIDATION_REPORT.md](./VALIDATION_REPORT.md) was re-picked after the importer check and the
+source fixes. Of its 35 schools, 17 had been checked in round 1 (including Arizona CESL and both Global Village campuses, which rejoined the set once their decimal hours were handled); the other **18** were checked here, same rules
+(robots.txt first, `curl -sS -L -m 30 -A 'Mozilla/5.0 (compatible; fact-check)'`, 3 s apart, every response HTTP 200,
+no refusal to work around). Together with round 1, **all 35 first-load schools have been compared with a live page.**
+
+**Result: 18 MATCH, 0 MISMATCH.** No school was moved to `needs-review` by this step.
+
+Four stored figures first matched a neighbouring row and were re-read in their own row before being accepted:
+Languages International homestay with private bathroom, Mount Maunganui IELTS course, Rotorua IELTS, and NZLC's
+upper tiers.
+
+| Batch | School (slug)                                                                  | Numbers compared (stored → page)                                                                                                                                    | Result |
+| ----- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| A     | International House Dublin (`international-house-dublin`)                      | General English EUR 170 per week, "Prices from"                                                                                                                     | MATCH  |
+| A     | Liffey College (`liffey-college-dublin`)                                       | Part-time mornings EUR 150/week, afternoons 120; Leevin Hostel shared room EUR 196 (2027, range 196–210)                                                            | MATCH  |
+| A     | Dalhousie English in Canada (`dalhousie-english-in-canada`)                    | 4-week immersion CAD 4,950 (tuition and materials)                                                                                                                  | MATCH  |
+| A     | University of Calgary ELP (`ucalgary-english-language-program`)                | Semester CAD 4,650; Academic Communication Certificate 4,975; 4-week intensive 2,025; application fee 200                                                           | MATCH  |
+| A     | University of Ottawa (`uottawa-english-intensive-program`)                     | Fall 2026 session CAD 6,985                                                                                                                                         | MATCH  |
+| A     | Pitt ELI (`pitt-english-language-institute`)                                   | Full-time USD 6,640 per term; part-time 1,328; fee 150                                                                                                              | MATCH  |
+| A     | DCU International Academy (`dcu-international-academy`)                        | Short-term EUR 310/week; IELTS prep 2,480; pre-sessional (June 2027) 3,800; Work & Study 5,750; registration/materials 165; host family 294/week; DCU residence 322 | MATCH  |
+| B     | Oxford School of English (`oxford-school-of-english`)                          | Morning 15 GBP 355/week; Morning 20 421; Intensive 30 526; Standard IELTS 750/week                                                                                  | MATCH  |
+| v0/B  | EC Malta (`ec-english-malta`)                                                  | "Prices start at" EUR 300 / 410 / 495, and 5,760 for the Academic Year                                                                                              | MATCH  |
+| B     | ESE Malta (`ese-european-school-of-english-malta`)                             | EUR 250 "starting price per week"                                                                                                                                   | MATCH  |
+| C     | Bridge International College (`bridge-international-college`)                  | NZD 7,800 and 8,400 per course (25 h/week); enrolment 260                                                                                                           | MATCH  |
+| C     | Languages International Auckland (`languages-international-auckland`)          | NZD 495/week full-time and 395 part-time (2026); registration 275; homestay 400 and 425 (private bathroom); Quest on Eden "from" 1,270                              | MATCH  |
+| C     | Mount Maunganui Language Centre (`mount-maunganui-language-centre`)            | NZD 455/week (standard season); part-time 395; IELTS preparation 495/week; registration 275                                                                         | MATCH  |
+| C     | NZLC Auckland (`nzlc-auckland`)                                                | NZD 480 (1–11 wk) / 470 (12–23) / 460 (24–35) / 450 (36+) per week                                                                                                  | MATCH  |
+| C     | Rotorua English Language Academy (`rotorua-english-language-academy`)          | NZD 460 / 440 / 410 (intensive) and 430 / 410 / 390 (Mon–Thu); part-time mornings 345; enrolment 250; homestay 320                                                  | MATCH  |
+| C     | Seafield School of English (`seafield-school-of-english`)                      | NZD 390/week daytime; admin fee 250 (page prints "$"; NZD inferred, as the row says)                                                                                | MATCH  |
+| C     | University of Auckland ELA (`university-of-auckland-english-language-academy`) | NZD 515/week (2–11 wk); registration 320; Academic English 10 weeks 6,200; homestay 406                                                                             | MATCH  |
+| C     | ILSC Sydney (`ilsc-sydney`)                                                    | AUD 460 / 440 / 420 per week by length; afternoon 380; part-time 400; registration 250; homestay half board 415                                                     | MATCH  |
+
+The length tiers added to the merged dataset (`merge-fixes.json`) were read against the pages as follows. Every tier
+was seen for Dorset, CCEL, NZLC and Rotorua. For UCT only the first and last tiers were seen on the page; the three
+middle tiers come from the row's own text. For the University of Auckland only the first tier (NZD 515, 2–11 weeks) was
+seen; its 12+ week tier (505) comes from the row's own text. Griffith's two tiers (AUD 470 up to 25 weeks, 440 from 26)
+also come from the row's own text and were not re-fetched; Griffith is not in the first-load set.
