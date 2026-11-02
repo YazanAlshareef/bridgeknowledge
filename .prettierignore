@@ -6,3 +6,4 @@ drizzle/**/*.sql
 drizzle/meta
 playwright-report
 test-results
+data/catalogue/sources

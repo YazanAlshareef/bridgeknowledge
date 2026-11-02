@@ -1,0 +1,40 @@
+{
+  "note": "Verbatim copies of the research files, read with git show from the named commits. Do not edit; schools.merged.json is built from these by scripts/merge-catalogue.ts.",
+  "files": [
+    {
+      "key": "v0",
+      "file": "data/catalogue/sources/schools.v0.json",
+      "branch": "claude/catalogue-v0-research",
+      "commit": "db18eada7fc3e4b4cc4e52307bd1be2246daa42b",
+      "originalPath": "data/catalogue/schools.v0.json"
+    },
+    {
+      "key": "a",
+      "file": "data/catalogue/sources/schools.a.json",
+      "branch": "claude/catalogue-research-a",
+      "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
+      "originalPath": "data/catalogue/schools.a.json"
+    },
+    {
+      "key": "b",
+      "file": "data/catalogue/sources/schools.b.json",
+      "branch": "claude/catalogue-research-b",
+      "commit": "9e39aa72a5a8b8b61ab740fdda93e5c88ec0891a",
+      "originalPath": "data/catalogue/schools.b.json"
+    },
+    {
+      "key": "c",
+      "file": "data/catalogue/sources/schools.c.json",
+      "branch": "claude/catalogue-research-c",
+      "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
+      "originalPath": "data/catalogue/schools.c.json"
+    },
+    {
+      "key": "d",
+      "file": "data/catalogue/sources/schools.d.json",
+      "branch": "claude/catalogue-research-d",
+      "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
+      "originalPath": "data/catalogue/schools.d.json"
+    }
+  ]
+}

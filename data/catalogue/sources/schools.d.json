@@ -1,0 +1,1443 @@
+{
+  "version": "d",
+  "generatedOn": "2026-11-01",
+  "status": "READY_FOR_REVIEW_NOT_FOR_IMPORT",
+  "statusNote": "Batch D (Philippines, South Africa, Malaysia). Short on purpose: only facts read on pages opened on 2026-11-01. See NOTES-D.md.",
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "schools": [
+    {
+      "slug": "3d-academy-cebu",
+      "name": "3D Academy (3D Universal English Institute Inc.)",
+      "type": "language_school",
+      "city": "Cebu City",
+      "country": "ph",
+      "summaryEn": "Residential English language school in the Cebu City business district, run by a Japanese-managed company. Courses combine one-to-one and group classes; room and meals are bundled in the published fees. Its site lists Saudi Arabia among student nationalities and says its cafeteria includes halal-friendly meals.",
+      "websiteUrl": "https://3d-universal.com/en/",
+      "yearFounded": 2002,
+      "accreditations": [
+        {
+          "body": "Philippine government accreditation (body not named on the page)",
+          "registerUrl": null,
+          "registerShows": "School says it was the second language school accredited by the Philippine government; no accreditor or register named, claim only.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Practical ESL (4 one-to-one + 3 group + 1 optional class per day)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 24,
+          "priceAmountMinor": 115600,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "Package price for 4 weeks in the cheapest room (sextuple, USD 1,156); same table lists 1 to 24 weeks and single/double/triple/quad rooms and two partner hotels (4 weeks single room USD 1,736). Includes tuition, accommodation, 3 meals a day, laundry, room cleaning, gym and wifi. Enrolment fee USD 100 and airport pick-up USD 30 one way are extra.",
+          "enrolmentFeeMinor": 10000,
+          "sourceUrl": "https://3d-universal.com/en/courses/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Dormitory rooms (single to sextuple) and partner hotels",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Bundled into the course package price above; no separate accommodation price published on the page read.",
+          "sourceUrl": "https://3d-universal.com/en/courses/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://3d-universal.com/en/about/",
+        "https://3d-universal.com/en/courses/",
+        "https://3d-universal.com/en/faq/why-3d-academy-is-a-great-choice-for-non-japanese-students"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Fees are published in the school's own currency symbol; check currency wording on the page before loading. Intensive ESL and other tables on the same page were not loaded. Search results said the school is not halal-certified; this was not confirmed on a page we read.",
+      "robotsAndTerms": {
+        "robots": "robots.txt read 2026-11-01: only /wp-admin/ disallowed.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "cebu-international-academy",
+      "name": "Cebu International Academy (CIA)",
+      "type": "language_school",
+      "city": "Lapu-Lapu City (Mactan), Cebu",
+      "country": "ph",
+      "summaryEn": "Residential English academy on Mactan Island with a Cebu City campus too. The English pages list ESL, IELTS, TOEIC and Business English tracks, single to quad dorm rooms and an IDP IELTS test centre. No fees were found on the pages read.",
+      "websiteUrl": "https://cebucia.com/en/",
+      "yearFounded": 2003,
+      "accreditations": [
+        {
+          "body": "IDP Education (IELTS test centre)",
+          "registerUrl": null,
+          "registerShows": "School says it is accredited by IDP as an IELTS test centre; not a school-quality accreditation.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "Cambridge English (exam centre)",
+          "registerUrl": null,
+          "registerShows": "School mentions Cambridge accreditation; not verified at Cambridge.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "Dormitory: single, twin, triple and quad rooms",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Room types listed on campus page; no price on page read.",
+          "sourceUrl": "https://www.cebucia.com/en/campus/campus.php",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://cebucia.com/en/",
+        "https://www.cebucia.com/en/about_us/about_us.php",
+        "https://www.cebucia.com/en/campus/campus.php"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "No fees on the English pages read; courses not itemised with hours or levels. The site has an Arab-student agency portal link; no Gulf-specific facts were verified.",
+      "robotsAndTerms": {
+        "robots": "robots.txt read 2026-11-01: Allow /.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "help-english-academy-clark",
+      "name": "HELP English Academy (Clark campus)",
+      "type": "language_school",
+      "city": "Clark, Philippines",
+      "country": "ph",
+      "summaryEn": "Residential English academy with campuses in Baguio and in the Clark zone, founded 1996 by its own account. Fees are published per 4 weeks with dormitory price listed separately; strict-schedule 'Sparta' format. The site offers an Arabic language page.",
+      "websiteUrl": "https://www.helpenglish.org/",
+      "yearFounded": 1996,
+      "accreditations": [
+        {
+          "body": "TESDA (Technical Education and Skills Development Authority)",
+          "registerUrl": "https://car.tesda.gov.ph/tesdacar/institutions-in-benguet/",
+          "registerShows": "TESDA-CAR page lists 'HELP English Language Program' among TVIs offering language programs in Baguio/Benguet. Site itself says it is recognised by TESDA.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "ESL (everyday English speaking)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 90000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "ESL Intensive",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 104000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Business English",
+          "courseType": "business_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 105000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS or TOEIC (basic levels 1-3)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 105000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Quad room (4 students)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 60000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Triple room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 68000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Double room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 78000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Single room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 103000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.helpenglish.org/",
+        "https://www.helpenglish.org/p/tuition-and-fees.html",
+        "https://car.tesda.gov.ph/tesdacar/institutions-in-benguet/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Prices are shared by both campuses on the page read; the page states '$' and a worked example in USD. TESDA-CAR listing is a regional page for Benguet/Baguio; Clark campus is not on it, so Clark is only a school claim. Local-fee table is in pesos and not itemised here.",
+      "robotsAndTerms": {
+        "robots": "blogspot robots.txt read: /search disallowed.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "help-english-academy-baguio",
+      "name": "HELP English Academy (Baguio campus)",
+      "type": "language_school",
+      "city": "Baguio, Philippines",
+      "country": "ph",
+      "summaryEn": "Residential English academy with campuses in Baguio and in the Clark zone, founded 1996 by its own account. Fees are published per 4 weeks with dormitory price listed separately; strict-schedule 'Sparta' format. The site offers an Arabic language page.",
+      "websiteUrl": "https://www.helpenglish.org/",
+      "yearFounded": 1996,
+      "accreditations": [
+        {
+          "body": "TESDA (Technical Education and Skills Development Authority)",
+          "registerUrl": "https://car.tesda.gov.ph/tesdacar/institutions-in-benguet/",
+          "registerShows": "TESDA-CAR page lists 'HELP English Language Program' among TVIs offering language programs in Baguio/Benguet. Site itself says it is recognised by TESDA.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "ESL (everyday English speaking)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 90000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "ESL Intensive",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 104000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Business English",
+          "courseType": "business_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 105000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS or TOEIC (basic levels 1-3)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": 105000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Quad room (4 students)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 60000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Triple room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 68000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Double room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 78000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Single room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 103000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Per 4 weeks; includes daily buffet meals and drinking water.",
+          "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.helpenglish.org/",
+        "https://www.helpenglish.org/p/tuition-and-fees.html",
+        "https://car.tesda.gov.ph/tesdacar/institutions-in-benguet/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Prices are shared by both campuses on the page read; the page states '$' and a worked example in USD. TESDA-CAR listing is a regional page for Benguet/Baguio; Clark campus is not on it, so Clark is only a school claim. Local-fee table is in pesos and not itemised here.",
+      "robotsAndTerms": {
+        "robots": "blogspot robots.txt read: /search disallowed.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "uct-english-language-centre",
+      "name": "UCT English Language Centre",
+      "type": "university_pathway_language_centre",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "English language centre of the University of Cape Town, in the city centre. Offers general, academic and business English, IELTS and Cambridge preparation, and a student house, studio apartments and homestay. Fees per week are published in rand.",
+      "websiteUrl": "https://uctlanguagecentre.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/uct-english-language-centre/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English South Africa (ESA) accredited centre, per the centre's own page",
+          "registerUrl": "https://uctlanguagecentre.com/discover/news/accreditations",
+          "registerShows": "School says it is ESA-accredited and an ALTO member.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Group English course, 20 lessons per week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 439000,
+          "currency": "ZAR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Per week; price falls with length: 1-3 weeks R5 950; 4-7 weeks R5 660; 8-11 weeks R5 380; 12-23 weeks R4 810; 24+ weeks R4 390. Registration fee extra (amount not read). Materials included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Group English course, 25 lessons per week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 510000,
+          "currency": "ZAR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Per week; price falls with length: 1-3 weeks R7 080; 4-7 weeks R6 800; 8-11 weeks R6 380; 12-23 weeks R5 660; 24+ weeks R5 100. Registration fee extra (amount not read). Materials included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Group English course, 30 lessons per week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 595000,
+          "currency": "ZAR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Per week; price falls with length: 1-3 weeks R8 080; 4-7 weeks R7 650; 8-11 weeks R7 230; 12-23 weeks R6 510; 24+ weeks R5 950. Registration fee extra (amount not read). Materials included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "The Yellow House (student house)",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "ZAR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Prices are in the school's price list; not extracted.",
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Adderley Studios",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": null,
+          "currency": "ZAR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Prices are in the school's price list; not extracted.",
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "ZAR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Prices are in the school's price list; not extracted.",
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Hotels and aparthotels (independent)",
+          "accommodationType": "hotel",
+          "priceAmountMinor": null,
+          "currency": "ZAR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "Prices are in the school's price list; not extracted.",
+          "sourceUrl": "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://uctlanguagecentre.com/",
+        "https://uctlanguagecentre.com/enroll/booking-and-payment/price-list",
+        "https://uctlanguagecentre.com/discover/news/accreditations",
+        "https://englishsouthafrica.com/in_instituitions/uct-english-language-centre/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Course price table read for group courses only; accommodation prices not extracted; DHET registration not shown on pages read. Site offers an Arabic language version.",
+      "robotsAndTerms": {
+        "robots": "robots.txt read: only HubSpot preview paths disallowed.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "avenue-english-johannesburg",
+      "name": "Avenue English Johannesburg",
+      "type": "language_school",
+      "city": "Johannesburg",
+      "country": "za",
+      "summaryEn": "Language school in the northern suburbs of Johannesburg; classes of up to 12, courses start on Mondays, 15 to 30 lessons per week.",
+      "websiteUrl": "https://avenueenglish.co.za/",
+      "yearFounded": 2011,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/avenue-english/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/avenue-english/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://avenueenglish.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Own site says founded June 2011 in one place and opened July 2011 in another; year 2011 consistent. Site says 'fully accredited' without naming a body.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "avenue-english-cape-town",
+      "name": "Avenue English Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Sister school of Avenue English at 5 Hudson Street, De Waterkant, near the V&A Waterfront and Sea Point.",
+      "websiteUrl": "https://avenueenglish.co.za/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/avenue-english-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/avenue-english-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://avenueenglish.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Founded year not stated for this campus.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "bayswater-cape-town",
+      "name": "Bayswater Cape Town (formerly Eurocentres Cape Town)",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Language school by Greenmarket Square in central Cape Town, with homestay and two student residences per its ESA listing.",
+      "websiteUrl": "https://www.bayswater.ac/en/country/south-africa",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/bayswater-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/bayswater-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://www.bayswater.ac/en/country/south-africa"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Bayswater site reached; details taken from ESA listing.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "cape-town-school-of-english",
+      "name": "Cape Town School of English",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "South African-owned school teaching English since 1991 per ESA listing; general, business, intensive and exam preparation.",
+      "websiteUrl": "https://ctenglish.co.za/",
+      "yearFounded": 1991,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/cape-town-school-of-english/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/cape-town-school-of-english/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://ctenglish.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Founding year from ESA listing (school's wording 'since 1991'); school homepage was thin.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "easy-english-centre-pretoria",
+      "name": "Easy English Centre",
+      "type": "language_school",
+      "city": "Pretoria",
+      "country": "za",
+      "summaryEn": "Pretoria English school established 2004 per ESA listing, which says it is the only fully accredited language school in Pretoria (ESA's wording of the school's claim).",
+      "websiteUrl": "http://www.easyenglishint.co.za/",
+      "yearFounded": 2004,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/easy-english-centre-cc/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/easy-english-centre-cc/",
+        "https://englishsouthafrica.com/about-esa/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "School's own site did not answer (connection failed) so only the ESA listing was read.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "ec-english-cape-town",
+      "name": "EC English Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Cape Town centre of the EC English chain, in a heritage building in the Foreshore a short walk from the Waterfront.",
+      "websiteUrl": "https://ecenglish.com/en/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/ec-english-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/ec-english-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://ecenglish.com/en/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "EC Cape Town page itself returned 404 at the guessed URL; details from ESA listing.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "english-access-gauteng",
+      "name": "English Access Gauteng",
+      "type": "language_school",
+      "city": "Sandton (Johannesburg)",
+      "country": "za",
+      "summaryEn": "School at the Field and Study Centre in Parkmore, Sandton; courses use Oxford Headway books.",
+      "websiteUrl": "https://englishaccess.co.za/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/english-access-gauteng/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "QCTO / DHET / EduSA / SATSA (as listed by ESA)",
+          "registerUrl": null,
+          "registerShows": "ESA listing says 'Accredited Educational Institution (QCTO, DHET, EduSA & SATSA)'; school claim, not checked at those registers.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/english-access-gauteng/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://englishaccess.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "ESA listing says QCTO, DHET, EduSA and SATSA accredited (school claim); not checked at QCTO or DHET registers.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "english-plus-academy-cape-town",
+      "name": "English Plus Academy of Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Cape Town school with general, business, exam preparation and English-plus-activities courses.",
+      "websiteUrl": "https://englishplusacademy.co.za/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/english-plus-academy-of-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/english-plus-academy-of-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://englishplusacademy.co.za/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Details from ESA listing; school homepage fetched but no facts extracted.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "good-hope-studies",
+      "name": "Good Hope Studies",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Privately owned Cape Town school with two locations (City Centre and Newlands), operating since 1995 per ESA listing; says it is accredited by IALC and Eaquals.",
+      "websiteUrl": "http://www.ghs.co.za",
+      "yearFounded": 1995,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/good-hope-studies/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "IALC and Eaquals (as listed by ESA)",
+          "registerUrl": null,
+          "registerShows": "ESA listing says 'accredited by IALC and Eaquals'; school claim, not checked.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/good-hope-studies/",
+        "https://englishsouthafrica.com/about-esa/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "School's own site reset the connection; only the ESA listing was read. IALC and Eaquals claims not checked at those bodies.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "ih-cape-town",
+      "name": "International House Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Owner-managed Cape Town school affiliated with the International House World Organisation (founded 1953); site says QE accredited.",
+      "websiteUrl": "https://ihcapetown.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/international-house-cape-town/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/international-house-cape-town/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://ihcapetown.com/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "'QE accredited' is a claim on the school site; the accreditor is not named.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "ih-johannesburg",
+      "name": "International House Johannesburg",
+      "type": "language_school",
+      "city": "Johannesburg",
+      "country": "za",
+      "summaryEn": "Johannesburg IH school established 1995 per ESA listing (legally The Language Lab); also runs CELTA and administers OET and Cambridge tests.",
+      "websiteUrl": "http://www.ihjoburg.co.za/",
+      "yearFounded": 1995,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/international-house-johannesburg/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/international-house-johannesburg/",
+        "https://englishsouthafrica.com/about-esa/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "School's own site returned 503.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "lal-cape-town",
+      "name": "LAL Cape Town",
+      "type": "language_school",
+      "city": "Cape Town",
+      "country": "za",
+      "summaryEn": "Language school in Sea Point, two minutes' walk from the ocean per ESA listing; offers courses for young learners too.",
+      "websiteUrl": "https://lalschools.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "English South Africa (ESA) member listing",
+          "registerUrl": "https://englishsouthafrica.com/in_instituitions/https-lalschools-com/",
+          "registerShows": "Listed in ESA's own member directory (ESA describes itself as the national association of quality language centres). Listing is not an inspection report.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://englishsouthafrica.com/in_instituitions/https-lalschools-com/",
+        "https://englishsouthafrica.com/about-esa/",
+        "https://lalschools.com/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Details from ESA listing.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "cambright-kuala-lumpur",
+      "name": "Cambright International Language Centre",
+      "type": "language_school",
+      "city": "Kuala Lumpur",
+      "country": "my",
+      "summaryEn": "English language centre on the 21st floor of Wisma MCA in Kuala Lumpur, using Cambridge coursebooks. Offers intensive English (4 hours a day, 6 levels), a speaking course and IELTS preparation; about 12 four-week terms a year. No fees found.",
+      "websiteUrl": "https://cambright.edu.my/",
+      "yearFounded": 2022,
+      "accreditations": [
+        {
+          "body": "Ministry of Education Malaysia (private language institution registration, per the school)",
+          "registerUrl": null,
+          "registerShows": "School says it is registered with the Ministry of Education and licensed by the Ministry of Home Affairs; no registration number or register link shown.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "MYR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "4 hours per day, 6 levels (Cambridge Evolve). Price not published on pages read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://cambright.edu.my/courses/",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "IELTS Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "MYR",
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "4 hours per day. Price not published on pages read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://cambright.edu.my/courses/",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://cambright.edu.my/",
+        "https://cambright.edu.my/about/",
+        "https://cambright.edu.my/courses/",
+        "https://cambright.edu.my/visa-guide/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Site has an Arabic language option. Site says it handles EMGS submissions for students; Bridge Knowledge makes no visa statement. No accommodation information read.",
+      "robotsAndTerms": {
+        "robots": "robots.txt read: Allow /.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "nottingham-malaysia-foundation",
+      "name": "University of Nottingham Malaysia, Nottingham Foundation Programme",
+      "type": "pathway_college",
+      "city": null,
+      "country": "my",
+      "summaryEn": "One-year university foundation (two semesters, April and September starts) open to international students, with core academic English modules and a free in-sessional English course for those below the English requirement.",
+      "websiteUrl": "https://www.nottingham.edu.my/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+          "registerUrl": null,
+          "registerShows": "School page shows programme code UNM/JPT-N/0011/3/0189(12/29) MQA/SWA 18302; MQA register entry not opened.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Nottingham Foundation Programme (2027 entry)",
+          "courseType": null,
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 52,
+          "maxWeeks": 52,
+          "priceAmountMinor": 3950000,
+          "currency": "MYR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "International fee RM39,500 for 2027 entry (asterisk on page not read in full); Malaysian fee RM36,500. Fee shown for the 1-year programme.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://nottingham.edu.my/ugstudy/course/nottingham-foundation-programme",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://nottingham.edu.my/ugstudy/course/nottingham-foundation-programme"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Page quoted for 2027 entry. Weeks (52) is my reading of '1 year (2 semesters)', not a stated figure. Campus city not read.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "heriot-watt-malaysia-foundation-business",
+      "name": "Heriot-Watt University Malaysia, Foundation in Business",
+      "type": "pathway_college",
+      "city": null,
+      "country": "my",
+      "summaryEn": "One-year foundation (certificate of higher education) delivered on campus in Malaysia, with September, January, May and July starts, leading to Heriot-Watt degrees.",
+      "websiteUrl": "https://www.hw.ac.uk/malaysia",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+          "registerUrl": null,
+          "registerShows": "School page shows programme code KPT/JPS (R2/0410/3/0019) (MQA/FA4351) 03/29; MQA register entry not opened.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Foundation in Business",
+          "courseType": null,
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 52,
+          "maxWeeks": 52,
+          "priceAmountMinor": 3625200,
+          "currency": "MYR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "International fee RM36,252 and local fee RM26,490, as shown on the programme page.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.hw.ac.uk/malaysia/study/foundation/foundation-business",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.hw.ac.uk/malaysia/study/foundation/foundation-business"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Weeks (52) is my reading of '1 year', not a stated figure. Campus city not read.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "unitar-foundation-arts",
+      "name": "UNITAR International University, Foundation in Arts",
+      "type": "pathway_college",
+      "city": null,
+      "country": "my",
+      "summaryEn": "Foundation programmes offered with January, May and September intakes at several UNITAR campuses; the page describes a sizeable international student body.",
+      "websiteUrl": "https://www.unitar.my/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+          "registerUrl": null,
+          "registerShows": "School page shows programme code Foundation in Arts (R/0011/3/0188) (06/31) (MQA/FA 14660); MQA register entry not opened.",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Foundation in Arts",
+          "courseType": null,
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "No fee read on the foundation listing page.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.unitar.my/programmes/undergraduate/foundation/",
+          "checkedOn": "2026-11-01",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.unitar.my/programmes/undergraduate/foundation/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Only the Foundation in Arts listing was read; other foundations on the page not itemised; campus for this programme not read.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "inti-english-language-programmes",
+      "name": "INTI International University & Colleges, English Language Programmes",
+      "type": "university_pathway_language_centre",
+      "city": null,
+      "country": "my",
+      "summaryEn": "INTI offers English language programmes alongside its foundations and degrees; the page states aims (employability, university prospects) but no course details were read.",
+      "websiteUrl": "https://newinti.edu.my/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://newinti.edu.my/academic-programmes/inti-english-language-programs/"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Page confirmed to exist; no courses, hours, fees or campus read. Weakest record in the file.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    },
+    {
+      "slug": "apu-aplc-english-programmes",
+      "name": "Asia Pacific University (APU), APLC English Package Programmes",
+      "type": "university_pathway_language_centre",
+      "city": null,
+      "country": "my",
+      "summaryEn": "APU's language centre lists English package programmes, a TESOL programme and holiday camps; no course details, fees or campus were read.",
+      "websiteUrl": "https://www.apu.edu.my/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.apu.edu.my/course/english-language-study/aplc-english-package-programmes"
+      ],
+      "checkedOn": "2026-11-01",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "fetchNotes": "Page confirmed to exist; course content is behind navigation noise and was not extracted. Weakest record in the file.",
+      "robotsAndTerms": {
+        "robots": "Not read.",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-11-01"
+      }
+    }
+  ]
+}

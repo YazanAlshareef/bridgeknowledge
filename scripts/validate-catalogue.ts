@@ -1,0 +1,811 @@
+/**
+ * Validate the merged school catalogue dataset. No network, no database.
+ *
+ *   pnpm catalogue:validate                       # data/catalogue/schools.merged.json
+ *   pnpm catalogue:validate path/to/file.json
+ *
+ * Two kinds of finding, never mixed up:
+ *
+ *  - ISSUES belong to a row. An `error` issue means "this row must not be
+ *    loaded as it stands" and is the reason a row is `needs-review`. A
+ *    `warning` is worth a human's attention but does not block.
+ *  - VIOLATIONS belong to the dataset. A violation means the file itself is
+ *    inconsistent (a blocked school marked ready, a ready row that has errors,
+ *    a duplicate slug). The command exits 1 on any violation.
+ *
+ * Facts are never altered here. The validator only reads.
+ */
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+import { z } from "zod";
+
+// ---------------------------------------------------------------------------
+// Vocabulary
+// ---------------------------------------------------------------------------
+
+export const LOAD_STATUSES = [
+  "ready",
+  "needs-review",
+  "waiting-for-price-list",
+  "excluded",
+] as const;
+export type LoadStatus = (typeof LOAD_STATUSES)[number];
+
+/** Never `state-recognised` or `official`: those are labels a register earns, not a school. */
+export const ACCREDITATION_KINDS = [
+  "claim",
+  "verified",
+  "registration",
+] as const;
+
+export const SCHOOL_TYPES = [
+  "language_school",
+  "pathway_college",
+  "university_pathway_language_centre",
+  "other",
+] as const;
+
+export const COURSE_TYPES = [
+  "general_english",
+  "intensive_english",
+  "business_english",
+  "english_for_academic_purposes",
+  "ielts_preparation",
+  "toefl_preparation",
+  "junior_programme",
+  "private_tuition",
+] as const;
+
+export const ACCOMMODATION_TYPES = [
+  "homestay",
+  "student_residence",
+  "shared_apartment",
+  "private_apartment",
+  "hotel",
+] as const;
+
+export const PRICE_UNITS = [
+  "per_week",
+  "per_course",
+  "per_night",
+  "per_month",
+] as const;
+/** What the database enum can hold today (see src/server/db/schema/catalog.ts). */
+const IMPORTABLE_UNITS = new Set(["per_week", "per_course", "per_night"]);
+
+export type Severity = "error" | "warning";
+export interface Issue {
+  severity: Severity;
+  code: string;
+  path: string;
+  message: string;
+}
+
+/** Schools that may never be loaded, whatever else a row says. */
+const BLOCKED_HOSTS: Record<string, string> = {
+  "els.edu": "ELS: owner decision to leave out; no-reuse and no-linking terms",
+  "ilac.com": "ILAC: its own site says it ceased operations",
+  "bellerbys.com":
+    "Bellerbys: now a foundation-programme provider with no fees",
+  "embassyenglish.com":
+    "Embassy English: site refuses automated access, nothing could be collected",
+};
+const BLOCKED_SLUG_PREFIXES: Record<string, string> = {
+  els: BLOCKED_HOSTS["els.edu"]!,
+  ilac: BLOCKED_HOSTS["ilac.com"]!,
+  bellerbys: BLOCKED_HOSTS["bellerbys.com"]!,
+  embassy: BLOCKED_HOSTS["embassyenglish.com"]!,
+};
+
+/** Accreditor, association and register hosts: a school's website is never one of these. */
+const REGISTRY_HOSTS = [
+  "feltom.com",
+  "eaquals.org",
+  "englishuk.com",
+  "languagescanada.ca",
+  "qqi.ie",
+  "nzqa.govt.nz",
+  "englishnewzealand.co.nz",
+  "englishsouthafrica.com",
+  "cea-accredit.org",
+  "dipae.ac.cy",
+  "britishcouncil.org",
+  "ialc.org",
+  "tesda.gov.ph",
+  "cricos.education.gov.au",
+];
+
+const LOCAL_CURRENCY: Record<string, string> = {
+  ie: "EUR",
+  mt: "EUR",
+  cy: "EUR",
+  gb: "GBP",
+  us: "USD",
+  ca: "CAD",
+  au: "AUD",
+  nz: "NZD",
+  sg: "SGD",
+  ph: "PHP",
+  za: "ZAR",
+  my: "MYR",
+};
+
+const OFFICIAL_LABEL =
+  /state[- ]recogni[sz]ed|\bofficial(ly)?\b|government[- ](approved|accredited|recogni[sz]ed)|nationally recogni[sz]ed/i;
+const PROMOTION_WORDS =
+  /\bpromo(tion|tional)?\b|\bdiscount|reduced from|special offer|early.?bird/i;
+
+// ---------------------------------------------------------------------------
+// Zod schemas (structure only; business rules follow in code)
+// ---------------------------------------------------------------------------
+
+function isRealDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+function isUrl(value: string): boolean {
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const isoDate = z
+  .string()
+  .refine(isRealDate, "must be a real date, YYYY-MM-DD");
+const urlString = z.string().refine(isUrl, "must be an absolute URL");
+const moneyMinor = z.number().int().nonnegative();
+const currencyCode = z
+  .string()
+  .regex(/^[A-Z]{3}$/, "ISO 4217 code, upper case");
+
+const priceFields = {
+  priceAmountMinor: moneyMinor.nullish(),
+  currency: currencyCode.nullish(),
+  priceUnit: z.enum(PRICE_UNITS).nullish(),
+  priceIsFrom: z.boolean().nullish(),
+  sourceUrl: urlString,
+  checkedOn: isoDate,
+  confidence: z.string().min(1),
+};
+
+const CourseSchema = z.looseObject({
+  title: z.string().min(1),
+  courseType: z.enum(COURSE_TYPES).nullish(),
+  minWeeks: z.number().int().positive().nullish(),
+  maxWeeks: z.number().int().positive().nullish(),
+  enrolmentFeeMinor: moneyMinor.nullish(),
+  ...priceFields,
+});
+
+const AccommodationSchema = z.looseObject({
+  name: z.string().min(1),
+  accommodationType: z.enum(ACCOMMODATION_TYPES).nullish(),
+  ...priceFields,
+});
+
+const AccreditationEntrySchema = z.looseObject({
+  kind: z.enum(ACCREDITATION_KINDS),
+  body: z.string().min(1),
+  sourceUrl: urlString,
+  checkedOn: isoDate,
+  registerUrl: urlString.nullish(),
+  registerShows: z.string().nullish(),
+  claimText: z.string().nullish(),
+  confidence: z.enum(["VERIFIED", "UNVERIFIED", "REPORTED"]),
+});
+
+const RowSchema = z.looseObject({
+  id: z.string().min(1),
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "kebab-case"),
+  name: z.string().min(1),
+  type: z.enum(SCHOOL_TYPES),
+  city: z.string().min(1).nullish(),
+  country: z
+    .string()
+    .regex(/^[a-z]{2}$/, "ISO 3166-1 alpha-2, lower case")
+    .nullish(),
+  websiteUrl: urlString,
+  summaryEn: z.string().nullish(),
+  yearFounded: z.number().int().min(1700).max(2100).nullish(),
+  courses: z.array(CourseSchema),
+  accommodation: z.array(AccommodationSchema),
+  accreditationEntries: z.array(AccreditationEntrySchema),
+  sourceUrls: z.array(urlString).min(1),
+  checkedOn: isoDate,
+  provenance: z.looseObject({
+    branch: z.string().min(1),
+    commit: z.string().min(1),
+    file: z.string().min(1),
+    originalSlug: z.string().min(1),
+    originalIndex: z.number().int().nonnegative(),
+  }),
+  loadStatus: z.enum(LOAD_STATUSES),
+  loadStatusReason: z.string().min(1),
+});
+
+export type CatalogueRow = z.infer<typeof RowSchema>;
+type Loose = Record<string, unknown>;
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+const asRecord = (v: unknown): Loose =>
+  v && typeof v === "object" ? (v as Loose) : {};
+const asArray = (v: unknown): Loose[] =>
+  Array.isArray(v) ? v.map(asRecord) : [];
+
+export function hostOf(url: unknown): string | null {
+  if (typeof url !== "string") return null;
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+const isHttps = (url: unknown): boolean =>
+  typeof url === "string" && url.startsWith("https://");
+
+function normaliseCity(city: unknown): string {
+  return String(city ?? "")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\(.*?\)/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function issue(
+  severity: Severity,
+  code: string,
+  path: string,
+  message: string,
+): Issue {
+  return { severity, code, path, message };
+}
+
+/** Why this school may never be loaded, or null. */
+export function blockedReason(row: unknown): string | null {
+  const r = asRecord(row);
+  if (r.excluded === true)
+    return String(
+      r.exclusionReason ?? "marked excluded by the research session",
+    );
+  if (r.blocked === true) return "marked blocked by the research session";
+  const host = hostOf(r.websiteUrl);
+  if (host) {
+    for (const [h, reason] of Object.entries(BLOCKED_HOSTS)) {
+      if (host === h || host.endsWith(`.${h}`)) return reason;
+    }
+  }
+  const slug = String(r.slug ?? "");
+  for (const [prefix, reason] of Object.entries(BLOCKED_SLUG_PREFIXES)) {
+    if (slug === prefix || slug.startsWith(`${prefix}-`)) return reason;
+  }
+  const conf = asRecord(r.confidence);
+  if (/school closed/i.test(String(conf.courses ?? "")))
+    return "research session recorded the school as closed";
+  return null;
+}
+
+/** At least one course with an integer price that the research marked VERIFIED. */
+export function hasPricedVerifiedCourse(row: unknown): boolean {
+  return asArray(asRecord(row).courses).some(
+    (c) =>
+      Number.isInteger(c.priceAmountMinor) &&
+      String(c.confidence ?? "").startsWith("VERIFIED"),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Row validation
+// ---------------------------------------------------------------------------
+
+function checkPrice(
+  item: Loose,
+  path: string,
+  country: string | null,
+  isCourse: boolean,
+  out: Issue[],
+): void {
+  if (item.priceAmountMinor === null || item.priceAmountMinor === undefined)
+    return;
+  const missing = ["currency", "priceUnit", "priceIsFrom"].filter(
+    (f) => item[f] === null || item[f] === undefined,
+  );
+  for (const f of missing) {
+    out.push(
+      issue(
+        "error",
+        "price-basis-incomplete",
+        `${path}.${f}`,
+        `A price needs a ${f}; none is recorded, so it cannot be loaded.`,
+      ),
+    );
+  }
+  const unit = item.priceUnit;
+  if (
+    isCourse &&
+    unit === "per_course" &&
+    (item.minWeeks === null || item.minWeeks === undefined)
+  ) {
+    out.push(
+      issue(
+        "error",
+        "price-basis-incomplete",
+        `${path}.minWeeks`,
+        "A whole-course price needs the number of weeks it covers; minWeeks is empty.",
+      ),
+    );
+  }
+  if (
+    isCourse &&
+    unit === "per_week" &&
+    (item.minWeeks === null || item.minWeeks === undefined)
+  ) {
+    out.push(
+      issue(
+        "warning",
+        "min-weeks-missing",
+        `${path}.minWeeks`,
+        "Weekly price without a minimum number of weeks; the importer would default to 1.",
+      ),
+    );
+  }
+  const amount = item.priceAmountMinor as number;
+  if (
+    isCourse &&
+    unit === "per_week" &&
+    Number.isInteger(amount) &&
+    amount < 2000
+  ) {
+    out.push(
+      issue(
+        "error",
+        "price-looks-like-major-units",
+        `${path}.priceAmountMinor`,
+        `${amount} minor units per week is under 20 in major units; is this a price in major units, not minor?`,
+      ),
+    );
+  }
+  if (typeof unit === "string" && !IMPORTABLE_UNITS.has(unit)) {
+    out.push(
+      issue(
+        "warning",
+        "unit-not-importable",
+        `${path}.priceUnit`,
+        `${unit} has no value in the database price-unit enum today.`,
+      ),
+    );
+  }
+  if (item.currencyInferred === true || item.priceUnitInferred === true) {
+    out.push(
+      issue(
+        "warning",
+        "inferred-price-basis",
+        path,
+        "The currency or unit was inferred by the researcher, not printed on the page.",
+      ),
+    );
+  }
+  const text = [item.priceCovers, item.priceNote, item.promotion]
+    .filter((x) => typeof x === "string")
+    .join(" ");
+  if (PROMOTION_WORDS.test(text)) {
+    out.push(
+      issue(
+        "warning",
+        "promotional-price",
+        path,
+        "The price text mentions a promotion or discount; confirm the stored figure is the list price.",
+      ),
+    );
+  }
+  const currency = item.currency;
+  if (typeof currency === "string" && country && LOCAL_CURRENCY[country]) {
+    if (currency !== LOCAL_CURRENCY[country] && currency !== "USD") {
+      out.push(
+        issue(
+          "warning",
+          "currency-unexpected",
+          `${path}.currency`,
+          `${currency} is unusual for a school in ${country.toUpperCase()} (expected ${LOCAL_CURRENCY[country]} or USD).`,
+        ),
+      );
+    }
+  }
+}
+
+export function validateRow(row: unknown): Issue[] {
+  const out: Issue[] = [];
+  const parsed = RowSchema.safeParse(row);
+  if (!parsed.success) {
+    for (const z of parsed.error.issues) {
+      out.push(
+        issue("error", "schema", z.path.join(".") || "(row)", z.message),
+      );
+    }
+  }
+  const r = asRecord(row);
+  const country = typeof r.country === "string" ? r.country : null;
+
+  if (!r.city || !r.country) {
+    out.push(
+      issue(
+        "error",
+        "unplaceable",
+        "city/country",
+        "Needs a city and a country before it can be placed on a map or in a search.",
+      ),
+    );
+  }
+
+  if (typeof r.websiteUrl === "string" && !isHttps(r.websiteUrl)) {
+    out.push(
+      issue(
+        "error",
+        "source-not-https",
+        "websiteUrl",
+        `Website is not https: ${r.websiteUrl}`,
+      ),
+    );
+  }
+  const host = hostOf(r.websiteUrl);
+  if (
+    host &&
+    REGISTRY_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))
+  ) {
+    out.push(
+      issue(
+        "error",
+        "website-is-registry",
+        "websiteUrl",
+        `${host} is an accreditor or register, not the school's own site.`,
+      ),
+    );
+  }
+  (Array.isArray(r.sourceUrls) ? r.sourceUrls : []).forEach((u, i) => {
+    if (typeof u === "string" && !isHttps(u))
+      out.push(
+        issue(
+          "error",
+          "source-not-https",
+          `sourceUrls.${i}`,
+          `Not https: ${u}`,
+        ),
+      );
+  });
+
+  const conf = asRecord(r.confidence);
+  if (!String(conf.identity ?? "").startsWith("VERIFIED")) {
+    out.push(
+      issue(
+        "error",
+        "identity-unverified",
+        "confidence.identity",
+        "The school's identity was not marked VERIFIED.",
+      ),
+    );
+  }
+  const fetchNote = String(r.officialSiteFetch ?? "");
+  if (/^(BLOCKED|UNREACHABLE)|not opened/i.test(fetchNote)) {
+    out.push(
+      issue(
+        "error",
+        "own-site-unverified",
+        "officialSiteFetch",
+        `The school's own site could not be read, so its facts are not checked against it: ${fetchNote.slice(0, 120)}`,
+      ),
+    );
+  }
+  const blocked = blockedReason(r);
+  if (blocked) out.push(issue("error", "blocked-school", "(row)", blocked));
+
+  asArray(r.courses).forEach((c, i) => {
+    const path = `courses.${i}`;
+    if (c.courseType === null || c.courseType === undefined) {
+      out.push(
+        issue(
+          "error",
+          "course-type-missing",
+          `${path}.courseType`,
+          `"${String(c.title ?? "")}" has no course type; the database requires one.`,
+        ),
+      );
+    }
+    if (typeof c.sourceUrl === "string" && !isHttps(c.sourceUrl)) {
+      out.push(
+        issue(
+          "error",
+          "source-not-https",
+          `${path}.sourceUrl`,
+          `Not https: ${c.sourceUrl}`,
+        ),
+      );
+    }
+    checkPrice(c, path, country, true, out);
+  });
+  asArray(r.accommodation).forEach((a, i) => {
+    const path = `accommodation.${i}`;
+    if (typeof a.sourceUrl === "string" && !isHttps(a.sourceUrl)) {
+      out.push(
+        issue(
+          "error",
+          "source-not-https",
+          `${path}.sourceUrl`,
+          `Not https: ${a.sourceUrl}`,
+        ),
+      );
+    }
+    checkPrice(a, path, country, false, out);
+  });
+
+  const entries = asArray(r.accreditationEntries);
+  entries.forEach((e, i) => {
+    const path = `accreditationEntries.${i}`;
+    for (const f of ["sourceUrl", "registerUrl"] as const) {
+      if (typeof e[f] === "string" && !isHttps(e[f]))
+        out.push(
+          issue(
+            "error",
+            "source-not-https",
+            `${path}.${f}`,
+            `Not https: ${e[f]}`,
+          ),
+        );
+    }
+    if (e.kind === "claim") {
+      if (
+        OFFICIAL_LABEL.test(String(e.body ?? "")) ||
+        OFFICIAL_LABEL.test(String(e.label ?? ""))
+      ) {
+        out.push(
+          issue(
+            "error",
+            "claim-labelled-official",
+            path,
+            `A school's claim must not be labelled official or state-recognised: "${String(e.body)}"`,
+          ),
+        );
+      }
+      if (e.confidence === "VERIFIED") {
+        out.push(
+          issue(
+            "error",
+            "claim-marked-verified",
+            path,
+            "A claim that was checked on the accreditor's register is a `verified` entry, not a `claim`.",
+          ),
+        );
+      }
+    }
+    if (e.kind === "verified") {
+      const shows =
+        typeof e.registerShows === "string" &&
+        e.registerShows.trim().length > 0;
+      if (!isHttps(e.registerUrl) || !shows || e.confidence !== "VERIFIED") {
+        out.push(
+          issue(
+            "error",
+            "verified-without-evidence",
+            path,
+            "A `verified` entry needs the register URL, what the register shows, and VERIFIED confidence.",
+          ),
+        );
+      }
+    }
+  });
+  if (
+    !entries.some((e) => e.kind === "verified" || e.kind === "registration")
+  ) {
+    out.push(
+      issue(
+        "warning",
+        "no-accreditation-evidence",
+        "accreditationEntries",
+        "No accreditation or registration is evidenced on an accreditor's register; only school claims, if any.",
+      ),
+    );
+  }
+
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Dataset validation
+// ---------------------------------------------------------------------------
+
+/** Per-row issues (own rules plus the rules that need to see other rows), keyed by slug. */
+export function collectIssues(rows: unknown[]): Map<string, Issue[]> {
+  const result = new Map<string, Issue[]>();
+  const records = rows.map(asRecord);
+  for (const r of records) result.set(String(r.slug), validateRow(r));
+
+  const byHostCity = new Map<string, Loose[]>();
+  const byHost = new Map<string, Loose[]>();
+  for (const r of records) {
+    const host = hostOf(r.websiteUrl);
+    if (!host) continue;
+    const key = `${host}|${String(r.country ?? "")}|${normaliseCity(r.city)}`;
+    byHostCity.set(key, [...(byHostCity.get(key) ?? []), r]);
+    byHost.set(host, [...(byHost.get(host) ?? []), r]);
+  }
+  for (const group of byHostCity.values()) {
+    if (group.length < 2) continue;
+    for (const r of group) {
+      const others = group.filter((o) => o !== r).map((o) => String(o.slug));
+      result
+        .get(String(r.slug))
+        ?.push(
+          issue(
+            "error",
+            "duplicate-school",
+            "websiteUrl",
+            `Same website and city as ${others.join(", ")}.`,
+          ),
+        );
+    }
+  }
+  for (const [host, group] of byHost) {
+    if (
+      group.length < 2 ||
+      REGISTRY_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))
+    )
+      continue;
+    const years = new Set(
+      group.map((r) => r.yearFounded).filter((y) => typeof y === "number"),
+    );
+    if (years.size < 2) continue;
+    for (const r of group) {
+      if (typeof r.yearFounded !== "number") continue;
+      result
+        .get(String(r.slug))
+        ?.push(
+          issue(
+            "error",
+            "batches-disagree",
+            "yearFounded",
+            `Rows sharing ${host} give different founding years (${[...years].sort().join(" vs ")}); check which is stated on the school's site.`,
+          ),
+        );
+    }
+  }
+  return result;
+}
+
+export type CountryCounts = Record<
+  string,
+  Record<LoadStatus | "total", number>
+>;
+
+export function countByCountry(rows: unknown[]): CountryCounts {
+  const counts: CountryCounts = {};
+  for (const raw of rows) {
+    const r = asRecord(raw);
+    const country = typeof r.country === "string" ? r.country : "(none)";
+    counts[country] ??= {
+      total: 0,
+      ready: 0,
+      "needs-review": 0,
+      "waiting-for-price-list": 0,
+      excluded: 0,
+    };
+    counts[country].total += 1;
+    const status = r.loadStatus as LoadStatus;
+    if (LOAD_STATUSES.includes(status)) counts[country][status] += 1;
+  }
+  return counts;
+}
+
+export interface DatasetReport {
+  issues: Map<string, Issue[]>;
+  violations: string[];
+  counts: CountryCounts;
+}
+
+export function validateDataset(rows: unknown[]): DatasetReport {
+  const issues = collectIssues(rows);
+  const violations: string[] = [];
+  const slugs = new Set<string>();
+  const ids = new Set<string>();
+
+  for (const raw of rows) {
+    const r = asRecord(raw);
+    const slug = String(r.slug);
+    if (slugs.has(slug)) violations.push(`duplicate slug: ${slug}`);
+    slugs.add(slug);
+    if (ids.has(String(r.id))) violations.push(`duplicate id: ${String(r.id)}`);
+    ids.add(String(r.id));
+
+    const status = r.loadStatus;
+    if (!LOAD_STATUSES.includes(status as LoadStatus)) {
+      violations.push(
+        `${slug}: loadStatus is missing or not one of ${LOAD_STATUSES.join(", ")}`,
+      );
+      continue;
+    }
+    if (
+      typeof r.loadStatusReason !== "string" ||
+      r.loadStatusReason.trim() === ""
+    ) {
+      violations.push(
+        `${slug}: loadStatus ${String(status)} has no loadStatusReason`,
+      );
+    }
+    if (status !== "ready") continue;
+
+    const blocked = blockedReason(r);
+    if (blocked)
+      violations.push(
+        `${slug}: loadStatus ready but the school is blocked/excluded (${blocked})`,
+      );
+    const errors = (issues.get(slug) ?? []).filter(
+      (i) => i.severity === "error" && i.code !== "blocked-school",
+    );
+    if (errors.length > 0) {
+      violations.push(
+        `${slug}: loadStatus ready but the row has ${errors.length} error(s): ${[...new Set(errors.map((e) => e.code))].join(", ")}`,
+      );
+    }
+    if (!hasPricedVerifiedCourse(r))
+      violations.push(
+        `${slug}: loadStatus ready but no priced, verified course`,
+      );
+  }
+  return { issues, violations, counts: countByCountry(rows) };
+}
+
+// ---------------------------------------------------------------------------
+// CLI
+// ---------------------------------------------------------------------------
+
+function printReport(report: DatasetReport, total: number): void {
+  const lines: string[] = [`${total} rows`, ""];
+  lines.push("country  total  ready  needs-review  waiting  excluded");
+  for (const [country, c] of Object.entries(report.counts).sort()) {
+    lines.push(
+      `${country.padEnd(8)} ${String(c.total).padStart(5)} ${String(c.ready).padStart(6)} ${String(c["needs-review"]).padStart(13)} ${String(c["waiting-for-price-list"]).padStart(8)} ${String(c.excluded).padStart(9)}`,
+    );
+  }
+  const tally = new Map<string, number>();
+  for (const list of report.issues.values()) {
+    for (const i of list)
+      tally.set(
+        `${i.severity}:${i.code}`,
+        (tally.get(`${i.severity}:${i.code}`) ?? 0) + 1,
+      );
+  }
+  lines.push("", "issues by code:");
+  for (const [k, n] of [...tally].sort((a, b) => b[1] - a[1]))
+    lines.push(`  ${String(n).padStart(4)}  ${k}`);
+  lines.push(
+    "",
+    report.violations.length === 0
+      ? "VIOLATIONS: none"
+      : `VIOLATIONS (${report.violations.length}):`,
+  );
+  for (const v of report.violations) lines.push(`  - ${v}`);
+  console.log(lines.join("\n"));
+}
+
+function main(): void {
+  const file = process.argv[2] ?? "data/catalogue/schools.merged.json";
+  const rows = JSON.parse(readFileSync(file, "utf8")) as unknown;
+  if (!Array.isArray(rows)) {
+    console.error(`${file}: expected a JSON array of schools`);
+    process.exit(1);
+  }
+  const report = validateDataset(rows);
+  printReport(report, rows.length);
+  if (report.violations.length > 0) process.exit(1);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  main();
