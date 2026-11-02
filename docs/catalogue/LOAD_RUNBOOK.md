@@ -6,69 +6,80 @@ Replaces the 20 invented demo schools with real ones. Nothing here loads anythin
 Read first: `docs/DECISIONS.md` D-0064. The importer is `pnpm db:import-catalogue`; it is a **dry run unless `--apply`
 is given**.
 
+## What a dry run really is (read this)
+
+A dry run is not a read-only check. It executes every write inside one transaction and then **rolls back**, so the
+database's own constraints are exercised. That means it **needs write permissions and takes locks while it runs**.
+Therefore:
+
+- the dry run is run **first, on the Neon BACKUP BRANCH** (a copy of Production), never on Production;
+- the tool **refuses a dry run on the live database**;
+- only after the dry run has been read and approved is `--apply` run on Production.
+
+## Rules the tool enforces
+
+- A local database (`localhost`, `127.0.0.1`, `::1`) needs no ceremony.
+- **Any other host** (the backup branch included) needs all of: `--allow-remote-host`, the environment variable
+  `CATALOGUE_IMPORT_ALLOW_REMOTE=1`, `CATALOGUE_PRODUCTION_HOST` naming the live host (host only), **and**
+  `--approval "APPROVE CATALOGUE LOAD"` (exact words; near-misses such as lower case or a trailing full stop are refused).
+- `--archive-demo` is refused unless the same run also has `--publish` and the file has at least `--min-published`
+  ready rows (default 10). A file with no ready rows is refused.
+- ELS, ILAC, Bellerbys and Embassy are never loaded (by slug, by name or by website host), whatever the file says.
+- It never prints a password.
+
 ## 0. Before anything
 
 - The pull request that adds migration 0024 and the importer is merged, and its reviewer was a fresh session.
-- `data/catalogue/schools.merged.json` is the file a reviewer has read and signed off. Only rows with
-  `loadStatus: "ready"` load; ELS never loads.
-- The migration has been applied to **Preview** first (Preview database, never Production first). 0024 only adds
-  things, so it is safe on a populated table.
+- `data/catalogue/schools.merged.json` is the file a reviewer has read and signed off.
+- The migration has been applied to **Preview** first (never Production first). 0024 only adds things, so it is safe on
+  a populated table.
 
 ## 1. Back up (Neon backup branch)
 
 In the Neon console, make a branch of the Production database named `before-catalogue-<date>`. Write down its
-connection host (host only). **Do not continue until the branch exists.** This is the rollback.
+connection host (host only). **Do not continue until the branch exists.** This is the rollback, and it is where the
+dry run happens.
 
-## 2. Dry run on the backup branch, then on Preview
-
-Point `DATABASE_URL` at the backup branch (or Preview). The tool refuses a non-local host unless you say so out loud:
+## 2. Dry run, on the BACKUP BRANCH only
 
 ```bash
 export DATABASE_URL="<connection string of the BACKUP BRANCH>"
 export CATALOGUE_IMPORT_ALLOW_REMOTE=1
 export CATALOGUE_PRODUCTION_HOST="<host only of the LIVE database>"
-pnpm db:import-catalogue --file data/catalogue/schools.merged.json --archive-demo --allow-remote-host
+pnpm db:import-catalogue --file data/catalogue/schools.merged.json \
+  --publish --archive-demo --allow-remote-host --approval "APPROVE CATALOGUE LOAD"
 ```
 
 Read the output. It prints `MODE: DRY-RUN (nothing was written)`, every `CREATE` / `UPDATE` / `ARCHIVE` line, totals,
-skipped rows with reasons, and warnings (inferred currencies and units, missing enrolment fees, accommodation with no
-price). Expect: new schools `CREATE ... (draft)`, 20 `ARCHIVE demo school` lines on a database that holds the demo
-schools (0 on one that never loaded them), and **no** `REMOVE school` or deletes of any kind. If anything surprises
-you, stop.
+skipped rows with reasons, schools from an earlier import that the file no longer lists (left untouched), and warnings
+(inferred currencies and units, missing enrolment fees, accommodation with no price). Countries the database lacks
+appear as `CREATE country xx`; an existing country is never renamed or changed, and a school whose country is neither
+in the database nor in the file's `countries` block stops the run before any write. Expect: new schools
+`CREATE ... (published)`, 20 `ARCHIVE demo school` lines on a database that holds the demo schools (0 on one that never
+loaded them), and **no** deletes of any kind. If anything surprises you, stop.
 
-**Countries.** If the file lists countries the database lacks (for example `sg`, `ph`, `za`), they appear as
-`CREATE country xx`. An existing country is never renamed or changed. A ready school whose country is neither in the
-database nor in the file's `countries` block stops the run with a clear error before any write.
+## 3. Check on the backup branch (optional but recommended)
 
-## 3. Apply on the backup branch or Preview, and check
-
-Add `--apply` (and `--publish` if the schools should be visible at once; without it they load as drafts):
-
-```bash
-pnpm db:import-catalogue --file data/catalogue/schools.merged.json --archive-demo --allow-remote-host --apply --publish
-```
-
-Run it a second time: it must print `Changes: (none)` (idempotent). Then check in the Preview site:
+Run the same command with `--apply` added, then run it a second time: it must print `Changes: (none)` (idempotent).
+Point a Preview at the branch and check:
 
 - `/api/v1/schools` lists the real schools and none of the 20 demo schools.
-- A school page shows its checked date, source, accreditation kinds (a registration number is not "accredited"), and
-  the label "public information, not a partner".
-- Applications and shortlists that referenced a demo school still exist.
+- A school page shows its checked date, source, accreditation kinds (a registration number is not "accredited"), a
+  price ladder as "From X to Y / week", and the label "public information, not a partner".
+- Applications and shortlists that referenced a demo school still exist (a saved demo school shows "No longer listed").
 
 ## 4. Production (only after the owner's exact words)
 
-The owner writes, in these words: **`APPROVE CATALOGUE LOAD`**. Then, with the Production `DATABASE_URL`:
+The owner writes, in these words: **`APPROVE CATALOGUE LOAD`**. Then, with the Production `DATABASE_URL`, ONE command:
 
 ```bash
 export CATALOGUE_IMPORT_ALLOW_REMOTE=1
 export CATALOGUE_PRODUCTION_HOST="<host only of the LIVE database>"
-pnpm db:import-catalogue --file data/catalogue/schools.merged.json --archive-demo --allow-remote-host \
-  --approval "APPROVE CATALOGUE LOAD"           # dry run on Production first
-pnpm db:import-catalogue ... --approval "APPROVE CATALOGUE LOAD" --apply --publish
+pnpm db:import-catalogue --file data/catalogue/schools.merged.json \
+  --apply --publish --archive-demo --allow-remote-host --approval "APPROVE CATALOGUE LOAD"
 ```
 
-The tool refuses the live host without that exact phrase, even for a dry run (near-misses such as lower case or a
-trailing full stop are refused). It never prints a password.
+Do not run a dry run here; the tool refuses it. The dry run was step 2.
 
 ## 5. Rollback
 
@@ -83,4 +94,6 @@ trailing full stop are refused). It never prints a password.
 ## What this does not do
 
 No images, no personal data, no emails, no network calls: it reads one local file and one database. It does not make
-anyone a partner (`partner_status` stays `public_information`). Arabic wording needs a native read before it ships.
+anyone a partner (`partner_status` stays `public_information`). A school that an earlier import created and a later
+file omits is **left untouched** and named in the summary; a human decides. A promotion's end date is compared as a UTC
+calendar date. Arabic wording needs a native read before it ships.

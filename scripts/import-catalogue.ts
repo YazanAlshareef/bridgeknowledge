@@ -19,7 +19,12 @@ import {
   type ImportReport,
 } from "@/server/services/catalogue-import.service";
 
-import { importProblem, maskHost, parseArgs } from "./catalogue-import-guard";
+import {
+  importProblem,
+  loadPlanProblem,
+  maskHost,
+  parseArgs,
+} from "./catalogue-import-guard";
 
 function print(report: ImportReport, host: string, approvalGiven: boolean) {
   const out: string[] = [];
@@ -54,6 +59,9 @@ function print(report: ImportReport, host: string, approvalGiven: boolean) {
   out.push("");
   out.push(`Skipped (${report.skipped.length}):`);
   for (const s of report.skipped) out.push(`  ${s.slug}: ${s.reason}`);
+  out.push(
+    `Schools from an earlier import that this file no longer lists (left untouched): ${report.untouchedSchools.length ? report.untouchedSchools.join(", ") : "none"}`,
+  );
   out.push(`Warnings (${report.warnings.length}):`);
   for (const w of report.warnings) out.push(`  ${w}`);
   process.stdout.write(`${out.join("\n")}\n`);
@@ -92,6 +100,12 @@ async function main(): Promise<number> {
       console.error(`  ${row.slug}:`);
       for (const p of row.problems) console.error(`    - ${p}`);
     }
+    return 1;
+  }
+
+  const planProblem = loadPlanProblem(args, parsed.rows.length);
+  if (planProblem) {
+    console.error(planProblem);
     return 1;
   }
 

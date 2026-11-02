@@ -29,11 +29,21 @@ entry that says so rather than editing history.
   skips unpriced accommodation with a warning. **Open for the owner**: show "price on request" later via a new migration.
 - The API adds fields to `SchoolSearchResult`, `SchoolDetailResult`, `CourseSummary`, `AccommodationSummary` and the
   course page's school. A promotion that has ended is not returned. Existing fields did not change.
-- The importer (`pnpm db:import-catalogue`): zod-validates, dry run by default (same writes, then rollback), `--apply`
-  to keep them, one transaction, idempotent by slug, only `loadStatus: "ready"` loads, a hard denylist (ELS), demo
-  schools archived by a fixed slug list and **never deleted**. A local database needs no ceremony; any other host needs
-  `--allow-remote-host` AND `CATALOGUE_IMPORT_ALLOW_REMOTE=1` AND `CATALOGUE_PRODUCTION_HOST` naming the live host; the
-  live host also needs the owner's exact words `APPROVE CATALOGUE LOAD` even for a dry run.
+- The importer (`pnpm db:import-catalogue`): zod-validates, dry run by default (the same writes, then rollback), `--apply`
+  to keep them, one transaction, idempotent by slug, only `loadStatus: "ready"` loads. ELS, ILAC, Bellerbys and Embassy
+  never load (by slug, name or website host). Demo schools are archived by a fixed slug list and **never deleted**.
+  A school an earlier import created and a later file omits is left untouched and named in the summary.
+- **Guard.** A local database (`localhost`, `127.0.0.1`, `::1`) needs no ceremony. Any other host needs
+  `--allow-remote-host`, `CATALOGUE_IMPORT_ALLOW_REMOTE=1`, `CATALOGUE_PRODUCTION_HOST` naming the live host AND
+  `--approval "APPROVE CATALOGUE LOAD"`. A dry run on the live host is refused: it executes writes inside a transaction
+  and rolls back, so it needs write grants and takes locks, and is run on the Neon backup branch first.
+  `--archive-demo` needs `--publish` and at least `--min-published` (default 10) ready rows.
+- **Countries.** The file may carry a `countries` block; missing countries are created, existing ones never altered.
+- **Quotes (HIGH finding in review).** `computeQuote` uses the tier ladder when one exists (the tier with the largest
+  `from_weeks` at or below the weeks); a running promotion replaces the list price only when there is no ladder; a
+  `from` price with no ladder, or an `estimate`, is indicative: it is stored with no total and worded "price to be
+  confirmed by the school". Promotion end dates compare as UTC calendar dates, inclusive.
+- **One price component.** `PriceLine` renders exact, from, estimate, ladder range, running offer and checked date.
 
 **Why.** Real schools replace invented ones, and the page must say where each fact came from, when it was checked, and
 what it means, without inventing any of it. Deleting the demo schools would fail on applications (RESTRICT) or silently

@@ -317,6 +317,38 @@ describe("idempotence", () => {
   });
 });
 
+describe("schools that leave the file", () => {
+  it("are left untouched, and named in the report", async () => {
+    await apply({ publish: true });
+    const onlyAlpha = parsed();
+    onlyAlpha.rows = onlyAlpha.rows.filter(
+      (r) => r.slug === `${PREFIX}fixture-alpha`,
+    );
+    const report = await service.run(actor, onlyAlpha, {
+      apply: true,
+      publish: false,
+      archiveDemo: false,
+    });
+    expect(report.untouchedSchools).toEqual([`${PREFIX}fixture-beta`]);
+    const beta = await one<{ status: string }>(
+      sql`select status from schools where slug = ${PREFIX + "fixture-beta"}`,
+    );
+    expect(beta.status).toBe("published");
+  });
+
+  it("an empty file is refused before anything is read or written", async () => {
+    const empty = parsed();
+    empty.rows = [];
+    await expect(
+      service.run(actor, empty, {
+        apply: true,
+        publish: false,
+        archiveDemo: true,
+      }),
+    ).rejects.toMatchObject({ code: "validation_failed" });
+  });
+});
+
 describe("one transaction", () => {
   it("rolls back the first school when the second fails a database constraint", async () => {
     const bad = parsed();

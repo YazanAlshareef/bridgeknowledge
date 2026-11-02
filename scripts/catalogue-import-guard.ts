@@ -3,24 +3,23 @@
  * is passed in, nothing is read from `process` here, and no message ever
  * contains a password or user name.
  *
- * - A local database is allowed without ceremony (dry-run is the default).
- * - Any other host needs BOTH `--allow-remote-host` and
- *   `CATALOGUE_IMPORT_ALLOW_REMOTE=1`, and the live database's host named in
- *   `CATALOGUE_PRODUCTION_HOST` so the script can recognise and refuse it.
- * - The live database additionally needs the owner's exact words, passed as
- *   `--approval "APPROVE CATALOGUE LOAD"`, even for a dry run.
+ * - A local database (localhost, 127.0.0.1, ::1) needs no ceremony; dry run is
+ *   the default.
+ * - ANY other host needs `--allow-remote-host`, `CATALOGUE_IMPORT_ALLOW_REMOTE=1`,
+ *   the live database's host named in `CATALOGUE_PRODUCTION_HOST`, AND the
+ *   owner's exact words as `--approval "APPROVE CATALOGUE LOAD"`: a backup
+ *   branch is a real database too.
+ * - The live host can only be loaded with `--apply`. A dry run executes the
+ *   writes inside a transaction and rolls back, so it needs write grants and
+ *   takes locks: it runs on the Neon BACKUP BRANCH (a copy), never on live.
  */
 
 export const APPROVAL_PHRASE = "APPROVE CATALOGUE LOAD";
 
-const LOCAL_HOSTS = new Set([
-  "localhost",
-  "127.0.0.1",
-  "[::1]",
-  "::1",
-  "postgres",
-  "db",
-]);
+// WHATWG URL reports an IPv6 host with its brackets, so both spellings count.
+// The compose service names ("postgres", "db") are NOT local: they could be
+// anything on a shared network.
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
 export interface ImportArgs {
   file: string;
@@ -29,6 +28,8 @@ export interface ImportArgs {
   archiveDemo: boolean;
   allowRemoteHost: boolean;
   approval: string | null;
+  /** Refuse to publish fewer than this many rows together with --archive-demo. */
+  minPublished: number;
 }
 
 /** Parse flags. Unknown flags are errors; no `--apply` means dry-run. */
@@ -42,6 +43,7 @@ export function parseArgs(
     archiveDemo: false,
     allowRemoteHost: false,
     approval: null,
+    minPublished: 10,
   };
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i]!;
@@ -58,6 +60,14 @@ export function parseArgs(
       case "--allow-remote-host":
         args.allowRemoteHost = true;
         break;
+      case "--min-published": {
+        const value = argv[++i];
+        if (value === undefined || !/^\d+$/.test(value)) {
+          return { problem: "--min-published needs a whole number." };
+        }
+        args.minPublished = Number(value);
+        break;
+      }
       case "--file":
       case "--approval": {
         const value = argv[++i];
@@ -99,7 +109,7 @@ export function isLocalHost(host: string): boolean {
 /** Why this run may NOT go ahead against `databaseUrl`, or null when it may. */
 export function importProblem(
   databaseUrl: string,
-  args: Pick<ImportArgs, "allowRemoteHost" | "approval">,
+  args: Pick<ImportArgs, "allowRemoteHost" | "approval" | "apply">,
   env: Record<string, string | undefined>,
 ): string | null {
   let host: string;
@@ -129,14 +139,41 @@ export function importProblem(
   if (liveHost === null) {
     return "Refusing to run: CATALOGUE_PRODUCTION_HOST must be only a host (no user, password, scheme, path or query).";
   }
-  if (
-    endpointKey(liveHost) === endpointKey(host) &&
-    args.approval !== APPROVAL_PHRASE
-  ) {
+  if (args.approval !== APPROVAL_PHRASE) {
     return (
-      `Refusing to run against ${shown}: that is the live database. ` +
-      `It needs the owner's exact words, passed as --approval "${APPROVAL_PHRASE}". See docs/catalogue/LOAD_RUNBOOK.md.`
+      `Refusing to run against ${shown}: a remote database needs the owner's exact words, ` +
+      `passed as --approval "${APPROVAL_PHRASE}". See docs/catalogue/LOAD_RUNBOOK.md.`
     );
+  }
+  if (endpointKey(liveHost) === endpointKey(host) && !args.apply) {
+    return (
+      `Refusing a dry run on ${shown}: that is the live database. A dry run executes the writes and rolls back, ` +
+      "so it needs write grants and takes locks. Run the dry run on the Neon backup branch, then --apply here."
+    );
+  }
+  return null;
+}
+
+/**
+ * Whether the plan makes sense given how many rows the file will load. Refuses
+ * an empty load, and refuses `--archive-demo` unless the same run also
+ * publishes at least `minPublished` rows (archiving the demo schools while
+ * publishing nothing would leave the site empty).
+ */
+export function loadPlanProblem(
+  args: Pick<ImportArgs, "archiveDemo" | "publish" | "minPublished">,
+  readyRows: number,
+): string | null {
+  if (readyRows === 0) {
+    return "The file has no ready rows, so there is nothing to load. Nothing was written.";
+  }
+  if (args.archiveDemo) {
+    if (!args.publish) {
+      return "Refusing --archive-demo without --publish: archiving the demo schools while the new ones stay drafts would leave the site empty.";
+    }
+    if (readyRows < args.minPublished) {
+      return `Refusing --archive-demo: only ${readyRows} ready rows would be published and at least ${args.minPublished} are required (--min-published).`;
+    }
   }
   return null;
 }

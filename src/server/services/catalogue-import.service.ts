@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 
 import type { Actor } from "@/server/auth/context";
@@ -66,6 +66,12 @@ export interface ImportReport {
   >;
   countriesCreated: string[];
   citiesCreated: string[];
+  /**
+   * Schools earlier imports created (they carry a source URL) that this file no
+   * longer lists. They are left exactly as they are, never archived or deleted;
+   * a human decides.
+   */
+  untouchedSchools: string[];
   demoArchived: { schools: number; courses: number; accommodations: number };
   skipped: SkippedRow[];
   warnings: string[];
@@ -165,12 +171,18 @@ function courseValues(
  *
  * Everything runs in ONE transaction. A dry run executes the very same writes
  * and then rolls back, so the database's own constraints are exercised without
- * leaving a row. Idempotent: schools upsert by slug, courses by
+ * leaving a row. That also means a dry run NEEDS WRITE GRANTS and takes row and
+ * table locks while it runs: it is not a read-only check. Run it on a copy (the
+ * Neon backup branch), never on the live database, and only then `--apply`. Idempotent: schools upsert by slug, courses by
  * (school, slug), and a second run reports everything `unchanged`.
  *
- * Never deletes a school, course or accommodation: ones that leave the file,
- * and the demo schools, are ARCHIVED (applications.school_id is RESTRICT and
- * shortlists cascade, so a delete would fail or silently destroy saved data).
+ * Never deletes a school, course or accommodation (applications.school_id is
+ * RESTRICT and shortlists cascade, so a delete would fail or silently destroy
+ * saved data). A COURSE or ACCOMMODATION that leaves a school's entry in the
+ * file is archived, and the demo schools are archived by their fixed slug
+ * list. A SCHOOL that an earlier import created and the file no longer lists is
+ * left untouched and named in `untouchedSchools`. Promotion end dates are
+ * compared as UTC calendar dates.
  */
 export class CatalogueImportService {
   async run(
@@ -186,6 +198,12 @@ export class CatalogueImportService {
       throw validationFailed(
         "The catalogue file has problems; nothing was written.",
         { fileProblems: parsed.fileProblems, invalid: parsed.invalid },
+      );
+    }
+
+    if (parsed.rows.length === 0) {
+      throw validationFailed(
+        "The file has no ready rows, so there is nothing to load. Nothing was written.",
       );
     }
 
@@ -221,6 +239,7 @@ export class CatalogueImportService {
       },
       countriesCreated: [],
       citiesCreated: [],
+      untouchedSchools: [],
       demoArchived: { schools: 0, courses: 0, accommodations: 0 },
       skipped: parsed.skipped,
       warnings: parsed.rows.flatMap((r) =>
@@ -234,6 +253,19 @@ export class CatalogueImportService {
     for (const row of parsed.rows) {
       await this.loadSchool(tx, parsed, row, status, options, report);
     }
+    const inFile = new Set(parsed.rows.map((r) => r.slug));
+    const demo = new Set(options.demoSlugs ?? DEMO_SCHOOL_SLUGS);
+    report.untouchedSchools = (
+      await tx
+        .select({ slug: schools.slug })
+        .from(schools)
+        .where(
+          and(isNotNull(schools.sourceUrl), ne(schools.status, "archived")),
+        )
+        .orderBy(schools.slug)
+    )
+      .map((r) => r.slug)
+      .filter((slug) => !inFile.has(slug) && !demo.has(slug));
     if (options.archiveDemo) {
       await this.archiveDemo(
         tx,
