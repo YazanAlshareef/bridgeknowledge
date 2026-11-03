@@ -113,21 +113,20 @@ export function CourseDetailHeader({
     ...courseFacts(course, locale),
     {
       label: copy.facts.enrolmentFee,
-      value:
-        course.enrolmentFeeMinor > 0 ? (
-          <>
-            {formatMoney(
-              course.enrolmentFeeMinor,
-              course.priceCurrency,
-              locale,
-            )}{" "}
-            <span className="text-band-muted text-sm font-normal">
-              {copy.facts.oneOff}
-            </span>
-          </>
-        ) : (
-          <span className="text-band-muted">{copy.facts.noEnrolmentFee}</span>
-        ),
+      value: !course.enrolmentFeePublished ? (
+        <span className="text-band-muted">
+          {copy.facts.enrolmentFeeNotPublished}
+        </span>
+      ) : course.enrolmentFeeMinor > 0 ? (
+        <>
+          {formatMoney(course.enrolmentFeeMinor, course.priceCurrency, locale)}{" "}
+          <span className="text-band-muted text-sm font-normal">
+            {copy.facts.oneOff}
+          </span>
+        </>
+      ) : (
+        <span className="text-band-muted">{copy.facts.noEnrolmentFee}</span>
+      ),
     },
   ];
 

@@ -221,11 +221,17 @@ describe("apply", () => {
       ),
     ).toBe(1);
     expect(report.warnings.join("\n")).toMatch(/no price published/);
-    const beta = await one<{ price_basis: string; price_note: string }>(
-      sql`select price_basis, price_note from courses where school_id = (select id from schools where slug = ${PREFIX + "fixture-beta"})`,
+    const beta = await one<{
+      price_basis: string;
+      enrolment_fee_minor: number;
+      enrolment_fee_published: boolean;
+    }>(
+      sql`select price_basis, enrolment_fee_minor, enrolment_fee_published from courses where school_id = (select id from schools where slug = ${PREFIX + "fixture-beta"})`,
     );
     expect(beta.price_basis).toBe("estimate");
-    expect(beta.price_note).toMatch(/Enrolment fee not published/);
+    // A missing fee is not a free one: 0 stored, flagged not published.
+    expect(beta.enrolment_fee_minor).toBe(0);
+    expect(beta.enrolment_fee_published).toBe(false);
   });
 
   it("publishes only when asked", async () => {

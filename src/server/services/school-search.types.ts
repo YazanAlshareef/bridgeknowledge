@@ -216,6 +216,11 @@ export interface CourseSummary {
   priceCurrency: string;
   priceUnit: string;
   enrolmentFeeMinor: number;
+  /**
+   * False when the school has not published an enrolment fee: `enrolmentFeeMinor`
+   * is then 0 meaning "unknown", NOT free. Show "not published", never "no fee".
+   */
+  enrolmentFeePublished: boolean;
   /** What `priceAmountMinor` means; null on rows that predate provenance. */
   priceBasis: PriceBasis | null;
   priceNote: string | null;

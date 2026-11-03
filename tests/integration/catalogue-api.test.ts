@@ -274,3 +274,16 @@ describe("tierRange on a school's price line", () => {
     });
   });
 });
+
+describe("enrolment fee: absent is not free", () => {
+  it("the API says published for a stated fee and not published for a missing one", async () => {
+    const alpha = await search.getBySlug(anonymousActor, ALPHA);
+    expect(alpha.courses.every((c) => c.enrolmentFeePublished)).toBe(true);
+    expect(alpha.courses[0]!.enrolmentFeeMinor).toBe(7500);
+    const beta = await search.getBySlug(anonymousActor, BETA);
+    expect(beta.courses[0]).toMatchObject({
+      enrolmentFeeMinor: 0,
+      enrolmentFeePublished: false,
+    });
+  });
+});

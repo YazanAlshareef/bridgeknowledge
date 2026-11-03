@@ -176,6 +176,13 @@
       "when": 1793602701125,
       "tag": "0024_catalogue_provenance",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1793698875946,
+      "tag": "0025_enrolment_fee_published",
+      "breakpoints": true
     }
   ]
 }

@@ -328,6 +328,14 @@ export const courses = pgTable(
     /** One-off enrolment fee, charged in the same currency. */
     enrolmentFeeMinor: integer("enrolment_fee_minor").notNull().default(0),
     /**
+     * False when the school has not published an enrolment fee. The fee is then
+     * stored as 0 (so old arithmetic still works) but it is NOT "free": every
+     * display and every quote must say "not published" (see the check).
+     */
+    enrolmentFeePublished: boolean("enrolment_fee_published")
+      .notNull()
+      .default(true),
+    /**
      * What the stored price means (`exact`, `from`, `estimate`); null on rows
      * that predate provenance. A row that declares a basis must also say where
      * the price came from and when it was checked (see the check).
@@ -369,6 +377,10 @@ export const courses = pgTable(
     check(
       "courses_week_range_valid",
       sql`${table.minWeeks} >= 1 and (${table.maxWeeks} is null or ${table.maxWeeks} >= ${table.minWeeks})`,
+    ),
+    check(
+      "courses_unpublished_fee_is_zero",
+      sql`${table.enrolmentFeePublished} or ${table.enrolmentFeeMinor} = 0`,
     ),
     check(
       "courses_price_basis_valid",

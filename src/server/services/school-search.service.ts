@@ -791,6 +791,7 @@ const COURSE_SUMMARY_COLUMNS = {
   priceCurrency: courses.priceCurrency,
   priceUnit: courses.priceUnit,
   enrolmentFeeMinor: courses.enrolmentFeeMinor,
+  enrolmentFeePublished: courses.enrolmentFeePublished,
   priceBasis: courses.priceBasis,
   priceNote: courses.priceNote,
   priceSourceUrl: courses.priceSourceUrl,

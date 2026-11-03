@@ -13,6 +13,7 @@ const guide: Quote = {
   weeks: 4,
   priceUnit: "per_week",
   indicative: true,
+  enrolmentFeePublished: true,
 };
 
 describe("QuoteTotal with a guide price", () => {
@@ -54,6 +55,7 @@ describe("quoteForInput uses the ladder", () => {
         priceCurrency: "EUR",
         priceUnit: "per_week",
         enrolmentFeeMinor: 7500,
+        enrolmentFeePublished: true,
         minWeeks: 1,
         maxWeeks: null,
         priceBasis: "from",

@@ -149,6 +149,7 @@ function courseValues(
     priceCurrency: c.priceCurrency,
     priceUnit: c.priceUnit,
     enrolmentFeeMinor: c.enrolmentFeeMinor,
+    enrolmentFeePublished: c.enrolmentFeePublished,
     priceBasis: c.priceBasis,
     priceNote: c.priceNote,
     priceSourceUrl: c.priceSourceUrl,

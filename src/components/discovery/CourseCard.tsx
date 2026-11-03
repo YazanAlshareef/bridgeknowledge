@@ -116,7 +116,12 @@ export function CourseCard({
               className="text-xl"
             />
           </p>
-          {course.enrolmentFeeMinor > 0 && (
+          {!course.enrolmentFeePublished && (
+            <p className="text-ink-muted mt-1 text-sm">
+              {copy.enrolmentFeeNotPublished}
+            </p>
+          )}
+          {course.enrolmentFeePublished && course.enrolmentFeeMinor > 0 && (
             <p className="text-ink-muted mt-1 text-sm tabular-nums">
               {copy.enrolmentFee(
                 formatMoney(

@@ -84,7 +84,7 @@ describe("parseCatalogueFile on the fixture", () => {
     expect(beta.warnings.join(" ")).toMatch(/currency inferred/);
     expect(beta.warnings.join(" ")).toMatch(/enrolment fee not published/);
     expect(beta.courses[0]!.enrolmentFeeMinor).toBe(0);
-    expect(beta.courses[0]!.priceNote).toMatch(/Enrolment fee not published/);
+    expect(beta.courses[0]!.enrolmentFeePublished).toBe(false);
   });
 
   it("skips accommodation with no published price and warns", () => {
@@ -373,5 +373,42 @@ describe("denylist: ELS, ILAC, Bellerbys, Embassy", () => {
   it("does not catch a host that merely ends in the same letters", () => {
     expect(parse({ websiteUrl: "https://notels.edu/" }).rows).toHaveLength(1);
     expect(parse({ websiteUrl: "https://pels.edu/" }).rows).toHaveLength(1);
+  });
+});
+
+describe("enrolment fee: absent is not free", () => {
+  const course = (over: Loose) =>
+    parseCatalogueFile({
+      ...fixture(),
+      schools: [
+        {
+          ...fixture().schools[0],
+          courses: [{ ...fixture().schools[0].courses[1], ...over }],
+        },
+      ],
+    }).rows[0]!.courses[0]!;
+
+  it("an absent or null fee is stored as 0 but flagged not published", () => {
+    for (const over of [
+      { enrolmentFeeMinor: null },
+      { enrolmentFeeMinor: undefined },
+    ]) {
+      const c = course(over);
+      expect(c.enrolmentFeeMinor).toBe(0);
+      expect(c.enrolmentFeePublished).toBe(false);
+    }
+  });
+
+  it("a genuine 0 stays 0 and is published (a free enrolment)", () => {
+    const c = course({ enrolmentFeeMinor: 0 });
+    expect(c.enrolmentFeeMinor).toBe(0);
+    expect(c.enrolmentFeePublished).toBe(true);
+    expect(c.priceNote ?? "").not.toMatch(/not published/i);
+  });
+
+  it("a stated fee is published", () => {
+    const c = course({ enrolmentFeeMinor: 7500 });
+    expect(c.enrolmentFeeMinor).toBe(7500);
+    expect(c.enrolmentFeePublished).toBe(true);
   });
 });

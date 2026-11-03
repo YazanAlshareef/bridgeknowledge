@@ -22,6 +22,7 @@ export function course(overrides: Partial<CourseSummary> = {}): CourseSummary {
     priceCurrency: "GBP",
     priceUnit: "per_week",
     enrolmentFeeMinor: 0,
+    enrolmentFeePublished: true,
     priceBasis: null,
     priceNote: null,
     priceSourceUrl: null,

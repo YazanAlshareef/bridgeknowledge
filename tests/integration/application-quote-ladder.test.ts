@@ -33,6 +33,7 @@ const ids = {
   estimate: randomUUID(),
   promoOn: randomUUID(),
   promoOff: randomUUID(),
+  noFee: randomUUID(),
 };
 const student: Actor = {
   kind: "user",
@@ -125,6 +126,16 @@ beforeAll(async () => {
       },
       {
         ...base,
+        id: ids.noFee,
+        slug: "no-fee",
+        name: "Fee not published",
+        priceBasis: "exact",
+        ...provenance,
+        enrolmentFeeMinor: 0,
+        enrolmentFeePublished: false,
+      },
+      {
+        ...base,
         id: ids.promoOff,
         slug: "promo-off",
         name: "Promo off",
@@ -157,6 +168,7 @@ afterAll(async () => {
         ids.estimate,
         ids.promoOn,
         ids.promoOff,
+        ids.noFee,
       ]),
     );
   await db().delete(schools).where(eq(schools.id, ids.school));
@@ -198,6 +210,12 @@ describe("the stored quote", () => {
   it("a running promotion sets the rate; an ended one does not", async () => {
     expect((await stored(ids.promoOn, 2)).total).toBe(27000 * 2 + 7500);
     expect((await stored(ids.promoOff, 2)).total).toBe(30000 * 2 + 7500);
+  });
+
+  it("a course whose enrolment fee is not published is not stored as an exact total", async () => {
+    const row = await stored(ids.noFee, 2);
+    expect(row.total).toBeNull();
+    expect(row.currency).toBeNull();
   });
 
   it("keeps the 409 quote_changed contract for an exact total", async () => {

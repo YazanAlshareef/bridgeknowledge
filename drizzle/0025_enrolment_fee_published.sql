@@ -1,0 +1,2 @@
+ALTER TABLE "courses" ADD COLUMN "enrolment_fee_published" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+ALTER TABLE "courses" ADD CONSTRAINT "courses_unpublished_fee_is_zero" CHECK ("courses"."enrolment_fee_published" or "courses"."enrolment_fee_minor" = 0);

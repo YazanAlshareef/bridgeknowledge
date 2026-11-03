@@ -165,7 +165,15 @@ export function QuoteSummary({
                 )}
               </dd>
             </div>
-            {quote.enrolmentFeeMinor > 0 && (
+            {!quote.enrolmentFeePublished && (
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-ink-muted">{copy.quote.enrolmentFee}</dt>
+                <dd className="text-end">
+                  {copy.quote.enrolmentFeeNotPublished}
+                </dd>
+              </div>
+            )}
+            {quote.enrolmentFeePublished && quote.enrolmentFeeMinor > 0 && (
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-ink-muted">{copy.quote.enrolmentFee}</dt>
                 <dd className="text-end">

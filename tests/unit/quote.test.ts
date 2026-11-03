@@ -38,6 +38,7 @@ describe("computeQuote", () => {
       weeks: 4,
       priceUnit: "per_week",
       indicative: false,
+      enrolmentFeePublished: true,
     });
   });
 
@@ -356,5 +357,24 @@ describe("computeQuote with the school's price ladder, basis and promotion", () 
       weeks: 12,
     });
     expect(quote.tuitionMinor).toBe(276000);
+  });
+});
+
+describe("computeQuote with an unpublished enrolment fee", () => {
+  it("is indicative: the total leaves the fee out and must not be stored as exact", () => {
+    const quote = computeQuote({
+      ...base,
+      enrolmentFeeMinor: 0,
+      enrolmentFeePublished: false,
+    });
+    expect(quote.enrolmentFeePublished).toBe(false);
+    expect(quote.indicative).toBe(true);
+    expect(quote.totalMinor).toBe(96000);
+  });
+
+  it("a genuine 0 fee is an ordinary exact quote", () => {
+    const quote = computeQuote({ ...base, enrolmentFeeMinor: 0 });
+    expect(quote.enrolmentFeePublished).toBe(true);
+    expect(quote.indicative).toBe(false);
   });
 });

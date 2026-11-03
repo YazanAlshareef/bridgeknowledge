@@ -43,6 +43,10 @@ entry that says so rather than editing history.
   `from_weeks` at or below the weeks); a running promotion replaces the list price only when there is no ladder; a
   `from` price with no ladder, or an `estimate`, is indicative: it is stored with no total and worded "price to be
   confirmed by the school". Promotion end dates compare as UTC calendar dates, inclusive.
+- **A missing enrolment fee is not a free one.** Migration 0025 adds `courses.enrolment_fee_published` (default true; a
+  CHECK requires the stored fee to be 0 when it is false). The importer sets it false when the file has no fee; a genuine
+  `0` stays published. The API carries `enrolmentFeePublished`; the course card, course page and quote say "not
+  published" in English and Arabic, and a quote that leaves the fee out is indicative (stored with no total).
 - **One price component.** `PriceLine` renders exact, from, estimate, ladder range, running offer and checked date.
 
 **Why.** Real schools replace invented ones, and the page must say where each fact came from, when it was checked, and

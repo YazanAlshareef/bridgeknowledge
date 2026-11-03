@@ -75,6 +75,8 @@ export interface QuoteInput {
   priceCurrency: string;
   priceUnit: PriceUnit;
   enrolmentFeeMinor: number;
+  /** False = the school has not published a fee; `enrolmentFeeMinor` is then 0 and means "unknown". Absent = published. */
+  enrolmentFeePublished?: boolean;
   /** Null only for a price that is not per week. */
   weeks: number | null;
   minWeeks: number;
@@ -113,6 +115,8 @@ export interface Quote {
    * never be stored or shown as an exact total.
    */
   indicative: boolean;
+  /** False: the total leaves out an enrolment fee the school has not published. */
+  enrolmentFeePublished: boolean;
 }
 
 const isAmount = (value: number): boolean =>
@@ -250,7 +254,9 @@ export function computeQuote(input: QuoteInput): Quote {
     currency: priceCurrency,
     weeks,
     priceUnit,
+    enrolmentFeePublished: input.enrolmentFeePublished !== false,
     indicative:
+      input.enrolmentFeePublished === false ||
       input.priceBasis === "estimate" ||
       (input.priceBasis === "from" && tier === undefined),
   };

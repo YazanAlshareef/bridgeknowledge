@@ -224,6 +224,7 @@ export class ApplicationService {
           priceAmountMinor: courses.priceAmountMinor,
           priceCurrency: courses.priceCurrency,
           enrolmentFeeMinor: courses.enrolmentFeeMinor,
+          enrolmentFeePublished: courses.enrolmentFeePublished,
           priceUnit: courses.priceUnit,
           minWeeks: courses.minWeeks,
           maxWeeks: courses.maxWeeks,

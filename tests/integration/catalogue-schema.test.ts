@@ -167,6 +167,11 @@ describe("courses price provenance", () => {
       sql`promo_price_minor = -1, promo_ends_on = '2026-12-31'`,
     ],
     ["courses_price_non_negative", sql`price_amount_minor = -5`],
+    // An unpublished fee is stored as 0: a nonzero fee cannot be "not published".
+    [
+      "courses_unpublished_fee_is_zero",
+      sql`enrolment_fee_published = false, enrolment_fee_minor = 7500`,
+    ],
   ])("%s refuses an update", async (constraint, set) => {
     await expectRejected(upd(set), constraint);
   });
@@ -389,12 +394,18 @@ describe("school_images permission record", () => {
   });
 });
 
-describe("migration 0024 is additive", () => {
-  it("never deletes, drops, renames or tightens anything on a populated table", () => {
-    const text = readFileSync("drizzle/0024_catalogue_provenance.sql", "utf8");
-    const withoutFkActions = text.replace(/ON DELETE cascade/gi, "");
-    expect(withoutFkActions).not.toMatch(
-      /\b(drop|rename|truncate|delete\s+from|alter\s+column|set\s+not\s+null)\b/i,
-    );
-  });
+describe("migrations 0024 and 0025 are additive", () => {
+  it.each([
+    "drizzle/0024_catalogue_provenance.sql",
+    "drizzle/0025_enrolment_fee_published.sql",
+  ])(
+    "%s never deletes, drops, renames or tightens anything on a populated table",
+    (file) => {
+      const text = readFileSync(file, "utf8");
+      const withoutFkActions = text.replace(/ON DELETE cascade/gi, "");
+      expect(withoutFkActions).not.toMatch(
+        /\b(drop|rename|truncate|delete\s+from|alter\s+column|set\s+not\s+null)\b/i,
+      );
+    },
+  );
 });

@@ -25,6 +25,8 @@ export interface CourseCopy {
     price: string;
     enrolmentFee: string;
     noEnrolmentFee: string;
+    /** Not the same as none: the school has not published it. */
+    enrolmentFeeNotPublished: string;
     /** After the fee: it is charged once, not per week. */
     oneOff: string;
   };
@@ -61,6 +63,7 @@ export interface CourseCopy {
     /** "Total for N weeks"; the Arabic dual takes the oblique case after لمدة. */
     totalFor: (weeks: number) => string;
     noQuote: string;
+    enrolmentFeeNotPublished: string;
     /** A guide price ("from" / estimate, no ladder): never worded as a total. */
     indicative: string;
     /** Weeks were typed, but outside the course's limits: the range is on the field above. */
@@ -82,6 +85,7 @@ const EN: CourseCopy = {
     price: "Price",
     enrolmentFee: "Enrolment fee",
     noEnrolmentFee: "None listed",
+    enrolmentFeeNotPublished: "Not published by the school",
     oneOff: "paid once",
   },
   about: { heading: "About this course" },
@@ -121,6 +125,7 @@ const EN: CourseCopy = {
     total: "Total",
     totalFor: (weeks) => `Total for ${weeks} ${weeks === 1 ? "week" : "weeks"}`,
     noQuote: "Enter the weeks to see the total.",
+    enrolmentFeeNotPublished: "Enrolment fee not published",
     indicative: "Guide only: price to be confirmed by the school",
     chooseInRange: "Choose weeks within the range above to see the total.",
     unavailable:
@@ -140,6 +145,7 @@ const AR: CourseCopy = {
     price: "السعر",
     enrolmentFee: "رسوم التسجيل",
     noEnrolmentFee: "غير معلنة",
+    enrolmentFeeNotPublished: "غير منشورة",
     oneOff: "تُدفع مرة وحدة",
   },
   about: { heading: "عن الدورة" },
@@ -180,6 +186,7 @@ const AR: CourseCopy = {
     totalFor: (weeks) =>
       `الإجمالي لمدة ${arabicCount(weeks, ARABIC_NOUNS.week, { oblique: true })}`,
     noQuote: "اكتب عدد الأسابيع عشان يظهر الإجمالي.",
+    enrolmentFeeNotPublished: "رسوم التسجيل غير منشورة",
     indicative: "تقدير فقط: السعر تؤكده المدرسة",
     chooseInRange: "اختر عدد أسابيع ضمن المدة اللي فوق عشان يظهر الإجمالي.",
     unavailable: "ما نقدر نعرض سعر لهذي الدورة حاليًا. اختر دورة ثانية.",
