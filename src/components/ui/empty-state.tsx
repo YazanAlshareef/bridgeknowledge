@@ -32,12 +32,14 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "border-line bg-surface-sunken rounded-card border p-8 text-center sm:p-12",
+        "border-line-strong bg-surface-sunken rounded-card border border-dashed p-8 text-center sm:p-12",
         className,
       )}
     >
       {icon && (
-        <Icon name={icon} size={28} className="text-ink-muted mx-auto mb-4" />
+        <span className="bg-accent-subtle text-accent mx-auto mb-4 grid size-14 place-items-center rounded-full">
+          <Icon name={icon} size={28} />
+        </span>
       )}
       <Heading level={headingLevel} size="h3">
         {title}

@@ -1029,3 +1029,36 @@ html.bk-vt-results::view-transition-new(root) {
 @utility bg-grad-tile-3 {
   background-image: var(--bk-grad-tile-3);
 }
+
+/*
+ * Department colours for the admin pages (v2, P4): one dot or edge per
+ * department, never the only way to tell them apart (the name is always
+ * written beside it). Measured at 3:1 against paper, surface and sunken in
+ * tests/unit/theme-v2-contrast.test.ts.
+ */
+:root {
+  --bk-dept-sales: #0b6b64;
+  --bk-dept-marketing: #c2570c;
+  --bk-dept-finance: #1f7a3a;
+  --bk-dept-support: #7a3fb0;
+  --bk-dept-operations: #2b5fb8;
+  --bk-dept-engineering: #b3263e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bk-dept-sales: #5cd6c9;
+    --bk-dept-marketing: #f2a25b;
+    --bk-dept-finance: #6fd48a;
+    --bk-dept-support: #c79bf0;
+    --bk-dept-operations: #7aa7f0;
+    --bk-dept-engineering: #f28b9b;
+  }
+}
+@theme inline {
+  --color-dept-sales: var(--bk-dept-sales);
+  --color-dept-marketing: var(--bk-dept-marketing);
+  --color-dept-finance: var(--bk-dept-finance);
+  --color-dept-support: var(--bk-dept-support);
+  --color-dept-operations: var(--bk-dept-operations);
+  --color-dept-engineering: var(--bk-dept-engineering);
+}

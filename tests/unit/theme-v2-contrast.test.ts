@@ -104,7 +104,12 @@ function gradientStops(theme: "b" | "base", mode: "light" | "dark") {
     theme === "base"
       ? mode === "light"
         ? GLOBAL.slice(GLOBAL.indexOf("v2 additions"))
-        : GLOBAL.slice(GLOBAL.lastIndexOf("prefers-color-scheme: dark"))
+        : GLOBAL.slice(
+            GLOBAL.indexOf(
+              "prefers-color-scheme: dark",
+              GLOBAL.indexOf("v2 additions"),
+            ),
+          )
       : CSS;
   const sel =
     theme === "base"
@@ -149,3 +154,37 @@ for (const theme of ["base", "b"] as const) {
     });
   }
 }
+
+describe("department colours", () => {
+  const DEPTS = [
+    "sales",
+    "marketing",
+    "finance",
+    "support",
+    "operations",
+    "engineering",
+  ];
+  const block = (mode: "light" | "dark") => {
+    const from = GLOBAL.indexOf("Department colours for the admin pages");
+    const rest = GLOBAL.slice(from);
+    const start =
+      mode === "light"
+        ? rest.indexOf(":root {")
+        : rest.indexOf("prefers-color-scheme: dark");
+    const end = rest.indexOf("\n}", mode === "light" ? start : start + 40);
+    return colourTokens(rest.slice(start, end));
+  };
+  for (const mode of ["light", "dark"] as const) {
+    const dept = block(mode);
+    for (const surfaceName of ["paper", "surface", "surface-sunken"]) {
+      const bg = color[surfaceName as "paper"][mode].toLowerCase();
+      for (const d of DEPTS) {
+        it(`${d} is 3:1 on ${surfaceName}, ${mode}`, () => {
+          expect(contrast(dept[`--bk-dept-${d}`], bg)).toBeGreaterThanOrEqual(
+            3,
+          );
+        });
+      }
+    }
+  }
+});
