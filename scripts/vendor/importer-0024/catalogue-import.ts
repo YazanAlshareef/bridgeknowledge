@@ -1,6 +1,6 @@
 /*
  * VENDORED, UNMODIFIED except the import path of "./catalogue" below.
- * Source: branch claude/catalogue-0024 (draft PR #45), commit 227dea3,
+ * Source: branch claude/catalogue-0024 (draft PR #45), commit f6802af,
  * src/server/domain/catalogue-import.ts. This is the importer's own parser, so
  * `pnpm catalogue:validate` fails on exactly what the importer would reject.
  * Delete scripts/vendor/importer-0024/ and import "@/server/domain/catalogue-import"
@@ -34,13 +34,72 @@ import { ACCREDITATION_KINDS, SOURCE_KINDS } from "./catalogue";
 export const SUPPORTED_FILE_VERSIONS = [1] as const;
 
 /**
- * Schools that must never load, whatever the file says. A mistaken edit of
- * `loadStatus` cannot override this list (ELS: no written permission).
+ * Schools that must never load, whatever the file says (ELS: no written
+ * permission; ILAC, Bellerbys, Embassy: not in this load). Matched three ways,
+ * because a mistaken edit of `loadStatus` or a renamed slug must not get one
+ * through:
+ *
+ * - by slug (exact list, plus any slug that starts with a listed group's key);
+ * - by name, case-insensitive: "ELS" and "ILAC" as whole words (a substring
+ *   would catch "Excels" and "Wells"), "bellerbys" and "embassy" anywhere;
+ * - by website host: the group's domains and their subdomains, checked on the
+ *   school's website and its source URLs.
  */
 export const IMPORT_DENYLIST: readonly string[] = [
   "els-language-centers",
   "els-language-centres",
 ];
+
+const DENY_NAME_PATTERNS: readonly RegExp[] = [
+  /\bels\b/i,
+  /\bilac\b/i,
+  /bellerbys/i,
+  /embassy/i,
+];
+const DENY_SLUG_PREFIXES: readonly string[] = [
+  "els-",
+  "ilac",
+  "bellerbys",
+  "embassy",
+];
+const DENY_HOSTS: readonly string[] = [
+  "els.edu",
+  "ilac.com",
+  "bellerbys.com",
+  "bellerbysglobal.com",
+  "embassyenglish.com",
+  "embassyces.com",
+];
+
+function hostDenied(url: unknown): boolean {
+  if (typeof url !== "string") return false;
+  let host: string;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  return DENY_HOSTS.some((d) => host === d || host.endsWith(`.${d}`));
+}
+
+/** Why a raw row is on the denylist, or null. Looks only at slug, name and URLs. */
+export function denylistReason(raw: Record<string, unknown>): string | null {
+  const slug = typeof raw.slug === "string" ? raw.slug.toLowerCase() : "";
+  const name = typeof raw.name === "string" ? raw.name : "";
+  if (IMPORT_DENYLIST.includes(slug)) return "slug is on the import denylist";
+  if (DENY_SLUG_PREFIXES.some((p) => slug.startsWith(p))) {
+    return "slug is on the import denylist (group prefix)";
+  }
+  if (DENY_NAME_PATTERNS.some((re) => re.test(name))) {
+    return "name is on the import denylist";
+  }
+  const urls = [
+    raw.websiteUrl,
+    ...(Array.isArray(raw.sourceUrls) ? raw.sourceUrls : []),
+  ];
+  if (urls.some(hostDenied)) return "website host is on the import denylist";
+  return null;
+}
 
 const https = z
   .string()
@@ -730,10 +789,11 @@ export function parseCatalogueFile(input: unknown): ParsedCatalogue {
       continue;
     }
     seen.add(raw.slug);
-    if (IMPORT_DENYLIST.includes(raw.slug)) {
+    const denied = denylistReason(raw as Record<string, unknown>);
+    if (denied) {
       result.skipped.push({
         slug: raw.slug,
-        reason: "on the import denylist (no written permission)",
+        reason: `${denied}: never loaded, whatever its loadStatus`,
       });
       continue;
     }
