@@ -30,6 +30,7 @@ function course(over: Row = {}): Row {
     priceCovers: "Tuition per week",
     enrolmentFeeMinor: 7000,
     sourceUrl: SRC,
+    feeYear: 2026,
     checkedOn: "2026-10-28",
     confidence: "VERIFIED",
     ...over,
@@ -310,14 +311,14 @@ describe("validateRow: prices", () => {
     );
   });
 
-  it("warns when a 'from' price is not the lowest of its own recorded tiers", () => {
+  it("fails when a 'from' price is not the lowest of its own recorded tiers", () => {
     const tiers = [
       { weeks: "1-4", priceMinor: 29500 },
       { weeks: "36+", priceMinor: 19500 },
     ];
     const notLowest = course({ priceIsFrom: true, priceTiers: tiers });
     expect(
-      codes(validateRow(row({ courses: [notLowest] })), "warning"),
+      codes(validateRow(row({ courses: [notLowest] })), "error"),
     ).toContain("from-price-not-lowest");
     const lowest = course({
       priceIsFrom: true,
@@ -325,11 +326,11 @@ describe("validateRow: prices", () => {
       priceTiers: tiers,
     });
     expect(
-      codes(validateRow(row({ courses: [lowest] })), "warning"),
+      codes(validateRow(row({ courses: [lowest] })), "error"),
     ).not.toContain("from-price-not-lowest");
     const exact = course({ priceIsFrom: false, priceTiers: tiers });
     expect(
-      codes(validateRow(row({ courses: [exact] })), "warning"),
+      codes(validateRow(row({ courses: [exact] })), "error"),
     ).not.toContain("from-price-not-lowest");
   });
 
@@ -823,5 +824,327 @@ describe("validateImporterContract", () => {
       courses: [{ nonsense: true }],
     });
     expect(validateImporterContract(file([notReady]))).toEqual([]);
+  });
+});
+
+describe("fresh-review rules", () => {
+  const claimRow = (over: Row) =>
+    row({
+      accreditations: [
+        { body: "British Council", kind: "claim_unverified", ...over },
+      ],
+    });
+
+  it("fails ranking wording in any exported string of a claim", () => {
+    for (const text of [
+      "Site says it was judged no. 1 in Central London",
+      "School says it is the number 1 school",
+      "School calls itself top-rated by students",
+      "The school says it is the best in town",
+    ]) {
+      expect(
+        codes(validateRow(claimRow({ registerShows: text })), "error"),
+      ).toContain("ranking-claim");
+    }
+    expect(
+      codes(
+        validateRow(claimRow({ claimText: "judged no. 1 in London" })),
+        "error",
+      ),
+    ).toContain("ranking-claim");
+    expect(
+      codes(
+        validateRow(claimRow({ body: "Award-winning British Council" })),
+        "error",
+      ),
+    ).toContain("ranking-claim");
+  });
+
+  it("fails a stray ranking boast kept in the importer view's original-text field", () => {
+    expect(
+      codes(
+        validateRow(
+          claimRow({
+            registerShows: "Not checked.",
+            registerShowsOriginal: "top marks",
+          }),
+        ),
+        "error",
+      ),
+    ).toContain("ranking-claim");
+  });
+
+  it("fails a priced course whose text publishes a ladder it does not store", () => {
+    const text =
+      "Weekly price: 1-3 weeks £290; 4-11 weeks £275; 12+ weeks £260.";
+    const flat = course({ priceCovers: text });
+    expect(codes(validateRow(row({ courses: [flat] })), "error")).toContain(
+      "ladder-not-structured",
+    );
+    const tiered = course({
+      priceCovers: text,
+      priceTiers: [
+        { weeks: "1-3", priceMinor: 29000 },
+        { weeks: "4-11", priceMinor: 27500 },
+        { weeks: "12+", priceMinor: 26000 },
+      ],
+    });
+    expect(
+      codes(validateRow(row({ courses: [tiered] })), "error"),
+    ).not.toContain("ladder-not-structured");
+    const from = course({
+      priceCovers: text,
+      priceIsFrom: true,
+      priceAmountMinor: 26000,
+    });
+    expect(codes(validateRow(row({ courses: [from] })), "error")).not.toContain(
+      "ladder-not-structured",
+    );
+  });
+
+  it("fails an enrolment fee that the course's own text states but the row stores as null", () => {
+    const text = "Tuition per week. Registration fee £100 is separate.";
+    expect(
+      codes(
+        validateRow(
+          row({
+            courses: [course({ priceCovers: text, enrolmentFeeMinor: null })],
+          }),
+        ),
+        "error",
+      ),
+    ).toContain("enrolment-fee-in-text-not-stored");
+    expect(
+      codes(
+        validateRow(
+          row({
+            courses: [course({ priceCovers: text, enrolmentFeeMinor: 10000 })],
+          }),
+        ),
+        "error",
+      ),
+    ).not.toContain("enrolment-fee-in-text-not-stored");
+    expect(
+      codes(
+        validateRow(
+          row({
+            courses: [
+              course({
+                priceCovers: "Tuition per week. No enrolment fee text.",
+                enrolmentFeeMinor: null,
+              }),
+            ],
+          }),
+        ),
+        "error",
+      ),
+    ).not.toContain("enrolment-fee-in-text-not-stored");
+  });
+
+  describe("importer-view accreditation evidence", () => {
+    it("fails a registration with no register URL", () => {
+      const r = row({
+        accreditations: [
+          {
+            body: "CRICOS",
+            kind: "registration",
+            registrationNumber: "03030K",
+            registerUrl: null,
+            checkedOn: "2026-10-28",
+          },
+        ],
+      });
+      expect(codes(validateRow(r), "error")).toContain(
+        "registration-without-register",
+      );
+    });
+    it("fails a quality entry with no register URL or check date", () => {
+      for (const over of [{ registerUrl: null }, { checkedOn: null }]) {
+        const r = row({
+          accreditations: [
+            {
+              body: "Eaquals",
+              kind: "quality",
+              registerUrl: "https://www.eaquals.org/members/",
+              registerShows: "Listed",
+              checkedOn: "2026-10-28",
+              confidence: "VERIFIED",
+              ...over,
+            },
+          ],
+        });
+        expect(codes(validateRow(r), "error")).toContain(
+          "quality-without-evidence",
+        );
+      }
+    });
+    it("fails an official-sounding label on a claim in the importer view", () => {
+      expect(
+        codes(
+          validateRow(
+            claimRow({
+              body: "State-recognised school",
+              registerShows: "x",
+            }),
+          ),
+          "error",
+        ),
+      ).toContain("claim-labelled-official");
+    });
+    it("accepts a register-backed quality entry and registration", () => {
+      const r = row({
+        accreditations: [
+          {
+            body: "Eaquals",
+            kind: "quality",
+            registerUrl: "https://www.eaquals.org/members/",
+            registerShows: "Listed",
+            checkedOn: "2026-10-28",
+            confidence: "VERIFIED",
+          },
+          {
+            body: "CRICOS",
+            kind: "registration",
+            registrationNumber: "03030K",
+            registerUrl: "https://cricos.education.gov.au/x",
+            checkedOn: "2026-10-28",
+          },
+        ],
+      });
+      const errs = codes(validateRow(r), "error");
+      expect(errs).not.toContain("quality-without-evidence");
+      expect(errs).not.toContain("registration-without-register");
+    });
+  });
+
+  describe("fee year and dates", () => {
+    it("fails a priced course with no fee year", () => {
+      expect(
+        codes(
+          validateRow(row({ courses: [course({ feeYear: null })] })),
+          "error",
+        ),
+      ).toContain("fee-year-missing");
+      expect(
+        codes(
+          validateRow(
+            row({
+              courses: [course({ feeYear: undefined, priceAmountMinor: null })],
+            }),
+          ),
+          "error",
+        ),
+      ).not.toContain("fee-year-missing");
+    });
+    it("fails a newer fee year with no fee year", () => {
+      const r = row({
+        courses: [course({ feeYear: null, newerFeeYear: 2027 })],
+      });
+      expect(codes(validateRow(r), "error")).toContain(
+        "newer-fee-year-without-fee-year",
+      );
+    });
+    it("fails a fee year written as a string", () => {
+      expect(
+        codes(
+          validateRow(row({ courses: [course({ feeYear: "2026" })] })),
+          "error",
+        ),
+      ).toContain("schema");
+    });
+    it("fails a check date in the future, on the row, a course or an accreditation", () => {
+      expect(
+        codes(validateRow(row({ checkedOn: "2999-01-01" })), "error"),
+      ).toContain("checked-on-future");
+      expect(
+        codes(
+          validateRow(row({ courses: [course({ checkedOn: "2999-01-01" })] })),
+          "error",
+        ),
+      ).toContain("checked-on-future");
+      expect(
+        codes(
+          validateRow(
+            row({
+              accreditationEntries: [accred({ checkedOn: "2999-01-01" })],
+            }),
+          ),
+          "error",
+        ),
+      ).toContain("checked-on-future");
+    });
+  });
+
+  describe("denylist", () => {
+    it.each([
+      ["a name", { name: "ELS Language Centers Toronto", slug: "toronto-1" }],
+      ["a slug substring", { slug: "study-at-embassy-london" }],
+      ["an els slug segment", { slug: "toronto-els-centre" }],
+      ["a host label", { websiteUrl: "https://toronto.els.example.org/" }],
+      ["a source URL host", { sourceUrls: ["https://www.bellerbys.com/fees"] }],
+    ])("blocks %s", (_label, over) => {
+      expect(blockedReason(row(over))).toBeTruthy();
+    });
+    it("does not block look-alikes", () => {
+      expect(
+        blockedReason(
+          row({ name: "Excels Academy", websiteUrl: "https://excels.ie/" }),
+        ),
+      ).toBeNull();
+    });
+  });
+
+  describe("price sanity", () => {
+    it("fails a zero price", () => {
+      expect(
+        codes(
+          validateRow(row({ courses: [course({ priceAmountMinor: 0 })] })),
+          "error",
+        ),
+      ).toContain("price-zero");
+    });
+    it("fails implausibly small whole-course, nightly and accommodation prices", () => {
+      expect(
+        codes(
+          validateRow(
+            row({
+              courses: [
+                course({ priceUnit: "per_course", priceAmountMinor: 900 }),
+              ],
+            }),
+          ),
+          "error",
+        ),
+      ).toContain("price-looks-like-major-units");
+      const acc = (over: Row) =>
+        row({
+          accommodation: [
+            {
+              name: "Homestay",
+              accommodationType: "homestay",
+              priceAmountMinor: 250,
+              currency: "EUR",
+              priceUnit: "per_week",
+              priceIsFrom: false,
+              sourceUrl: SRC,
+              checkedOn: "2026-10-28",
+              confidence: "VERIFIED",
+              ...over,
+            },
+          ],
+        });
+      expect(codes(validateRow(acc({})), "error")).toContain(
+        "price-looks-like-major-units",
+      );
+      expect(
+        codes(
+          validateRow(acc({ priceUnit: "per_night", priceAmountMinor: 90 })),
+          "error",
+        ),
+      ).toContain("price-looks-like-major-units");
+      expect(
+        codes(validateRow(acc({ priceAmountMinor: 25000 })), "error"),
+      ).not.toContain("price-looks-like-major-units");
+    });
   });
 });

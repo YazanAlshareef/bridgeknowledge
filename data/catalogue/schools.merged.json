@@ -24,29 +24,14 @@
       "nameEn": "Ireland"
     },
     {
-      "code": "mt",
-      "slug": "malta",
-      "nameEn": "Malta"
-    },
-    {
       "code": "nz",
       "slug": "new-zealand",
       "nameEn": "New Zealand"
     },
     {
-      "code": "ph",
-      "slug": "philippines",
-      "nameEn": "Philippines"
-    },
-    {
       "code": "us",
       "slug": "united-states",
       "nameEn": "United States"
-    },
-    {
-      "code": "za",
-      "slug": "south-africa",
-      "nameEn": "South Africa"
     }
   ],
   "cities": [
@@ -57,39 +42,15 @@
       "nameAr": null
     },
     {
-      "countryCode": "ph",
-      "slug": "baguio",
-      "nameEn": "Baguio",
-      "nameAr": null
-    },
-    {
       "countryCode": "us",
       "slug": "boulder",
       "nameEn": "Boulder",
       "nameAr": null
     },
     {
-      "countryCode": "au",
-      "slug": "brisbane",
-      "nameEn": "Brisbane",
-      "nameAr": null
-    },
-    {
       "countryCode": "ca",
       "slug": "calgary",
       "nameEn": "Calgary",
-      "nameAr": null
-    },
-    {
-      "countryCode": "za",
-      "slug": "cape-town",
-      "nameEn": "Cape Town",
-      "nameAr": null
-    },
-    {
-      "countryCode": "ph",
-      "slug": "clark",
-      "nameEn": "Clark",
       "nameAr": null
     },
     {
@@ -102,12 +63,6 @@
       "countryCode": "ie",
       "slug": "dublin",
       "nameEn": "Dublin",
-      "nameAr": null
-    },
-    {
-      "countryCode": "ca",
-      "slug": "halifax",
-      "nameEn": "Halifax",
       "nameAr": null
     },
     {
@@ -129,12 +84,6 @@
       "nameAr": null
     },
     {
-      "countryCode": "us",
-      "slug": "orlando",
-      "nameEn": "Orlando",
-      "nameAr": null
-    },
-    {
       "countryCode": "ca",
       "slug": "ottawa",
       "nameEn": "Ottawa",
@@ -147,39 +96,9 @@
       "nameAr": null
     },
     {
-      "countryCode": "us",
-      "slug": "oxford-us",
-      "nameEn": "Oxford",
-      "nameAr": null
-    },
-    {
-      "countryCode": "us",
-      "slug": "pittsburgh",
-      "nameEn": "Pittsburgh",
-      "nameAr": null
-    },
-    {
       "countryCode": "nz",
       "slug": "rotorua",
       "nameEn": "Rotorua",
-      "nameAr": null
-    },
-    {
-      "countryCode": "mt",
-      "slug": "st-julians",
-      "nameEn": "St Julian's",
-      "nameAr": null
-    },
-    {
-      "countryCode": "au",
-      "slug": "sydney",
-      "nameEn": "Sydney",
-      "nameAr": null
-    },
-    {
-      "countryCode": "us",
-      "slug": "tucson",
-      "nameEn": "Tucson",
       "nameAr": null
     },
     {
@@ -254,7 +173,7 @@
           "severity": "error",
           "code": "blocked-school",
           "path": "(row)",
-          "message": "Bellerbys: now a foundation-programme provider with no fees"
+          "message": "importer denylist: slug is on the import denylist (group prefix)"
         },
         {
           "severity": "warning",
@@ -585,8 +504,8 @@
         "terms": "Terms page (atlaslanguageschool.com/atlas-terms-and-conditions/) fetched; searched for copyright/reproduction/scraping wording and found none. The page text was very large, so only keyword-searched, not read in full.",
         "checkedOn": "2026-10-25"
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "General English list prices read from the school's fees page; Eaquals listing verified. No accommodation prices; ACELS claim not shown as official.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Research marked it ready, but it fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
       "ilepStatus": {
         "value": "UNVERIFIED",
         "note": "Presence on QQI's Interim List of Eligible Programmes (ILEP) was not checked.",
@@ -639,7 +558,14 @@
         "originalLoadStatus": "ready",
         "originalLoadStatusReason": "General English list prices read from the school's fees page; Eaquals listing verified. No accommodation prices; ACELS claim not shown as official."
       },
-      "issues": []
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "cork-english-college",
@@ -724,6 +650,7 @@
           "pageUrl": "https://corkenglishcollege.com/adult/general-english/english-standard/",
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
           "priceIsFromOriginal": true
         },
         {
@@ -763,6 +690,7 @@
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
           "priceIsFromOriginal": true
         },
         {
@@ -779,7 +707,8 @@
           "enrolmentFeeMinor": 7500,
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "title": "Business English (20 hours per week)",
@@ -795,7 +724,8 @@
           "enrolmentFeeMinor": 7500,
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
           "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -955,6 +885,12 @@
         "file": "data/catalogue/schools.v0.json",
         "originalSlug": "cork-english-college",
         "originalIndex": 4,
+        "fixes": [
+          "course \"General English (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
+          "course \"Intensive General English (26 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
+          "course \"IELTS Exam Preparation (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
+          "course \"Business English (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]"
+        ],
         "originalLoadStatus": "ready",
         "originalLoadStatusReason": "Priced from the school's own 2026 price list; Eaquals listing verified. ACELS claim must not be shown as official recognition."
       },
@@ -1159,10 +1095,22 @@
       },
       "issues": [
         {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
           "severity": "warning",
           "code": "inferred-price-basis",
           "path": "courses.0",
           "message": "The currency or unit was inferred by the researcher, not printed on the page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         },
         {
           "severity": "warning",
@@ -1171,10 +1119,22 @@
           "message": "The currency or unit was inferred by the researcher, not printed on the page."
         },
         {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
           "severity": "warning",
           "code": "inferred-price-basis",
           "path": "courses.2",
           "message": "The currency or unit was inferred by the researcher, not printed on the page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.3.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         },
         {
           "severity": "warning",
@@ -1797,7 +1757,25 @@
           "severity": "error",
           "code": "blocked-school",
           "path": "(row)",
-          "message": "ELS: owner decision to leave out; no-reuse and no-linking terms"
+          "message": "importer denylist: slug is on the import denylist"
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         },
         {
           "severity": "warning",
@@ -1864,7 +1842,8 @@
           "pageUrl": "https://www.impactenglish.edu.au/general-english.html",
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
-          "currencyInferred": true
+          "currencyInferred": true,
+          "feeYear": 2026
         },
         {
           "title": "Business English",
@@ -1882,7 +1861,8 @@
           "pageUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
-          "currencyInferred": true
+          "currencyInferred": true,
+          "feeYear": 2026
         },
         {
           "title": "IELTS/EAP",
@@ -1900,7 +1880,8 @@
           "pageUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
-          "currencyInferred": true
+          "currencyInferred": true,
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -2025,6 +2006,11 @@
         "file": "data/catalogue/schools.v0.json",
         "originalSlug": "impact-english-college",
         "originalIndex": 9,
+        "fixes": [
+          "course \"General English\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]",
+          "course \"Business English\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]",
+          "course \"IELTS/EAP\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]"
+        ],
         "originalLoadStatus": "ready",
         "originalLoadStatusReason": "AUD prices from its own 2026 list; CRICOS provider code REPORTED (school pages only). Not in the owner's named first set (Cork, Atlas, EC Malta): owner to confirm it may load. NEAS unverified."
       },
@@ -2131,9 +2117,15 @@
         "originalSlug": "ucf-global-intensive-english-program",
         "originalIndex": 0
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -2287,8 +2279,26 @@
         "originalIndex": 1
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × unit-not-importable: per_month has no value in the database price-unit enum (per_week, per_course, per_night), so this price cannot be stored as published.",
+      "loadStatusReason": "Fails validation: 4 errors: fee-year-missing (courses.0.feeYear); fee-year-missing (courses.1.feeYear); fee-year-missing (courses.2.feeYear); unit-not-importable (accommodation.0.priceUnit)",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "error",
           "code": "unit-not-importable",
@@ -2500,8 +2510,14 @@
         "originalIndex": 3
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 3 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
+      "loadStatusReason": "Fails validation: 6 errors: fee-year-missing (courses.0.feeYear); price-basis-incomplete (courses.0.minWeeks); fee-year-missing (courses.1.feeYear); price-basis-incomplete (courses.1.minWeeks); +2 more",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "error",
           "code": "price-basis-incomplete",
@@ -2510,9 +2526,21 @@
         },
         {
           "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
           "code": "price-basis-incomplete",
           "path": "courses.1.minWeeks",
           "message": "A whole-course price needs the number of weeks it covers; minWeeks is empty."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         },
         {
           "severity": "error",
@@ -2650,9 +2678,15 @@
         "originalSlug": "university-of-arizona-cesl",
         "originalIndex": 4
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -2774,6 +2808,12 @@
       "loadStatus": "needs-review",
       "loadStatusReason": "The price is 'USD 5,200 per semester, plus fees' with the fees not read, and a semester is 15 weeks (fall, spring) or 10 (summer), so the stored minWeeks 10 does not describe the price; the second course is unpriced (wilkes.edu programme page read 2026-11-03; data audit (M7))",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -2942,9 +2982,21 @@
         "originalSlug": "pitt-english-language-institute",
         "originalIndex": 7
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 2 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -3119,7 +3171,8 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.colorado.edu/center/iec/dates-prices-2026-2027",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -3188,7 +3241,8 @@
         "originalSlug": "cu-boulder-international-english-center",
         "originalIndex": 9,
         "fixes": [
-          "course \"Intensive English Program (8-week session)\": minWeeks; colorado.edu/center/iec/dates-prices-2026-2027 labels the USD 4,270 tuition '8-week session'; the 4-week sessions are priced separately and not stored [2026-11-03]"
+          "course \"Intensive English Program (8-week session)\": minWeeks; colorado.edu/center/iec/dates-prices-2026-2027 labels the USD 4,270 tuition '8-week session'; the 4-week sessions are priced separately and not stored [2026-11-03]",
+          "course \"Intensive English Program (8-week session)\": feeYear; course text '2026-27 tuition'; page colorado.edu/center/iec/dates-prices-2026-2027 is the 2026-2027 list [2026-11-03]"
         ]
       },
       "loadStatus": "ready",
@@ -3331,6 +3385,18 @@
       "loadStatusReason": "The cited cost page is the 2025-26 'Estimated Instruction Fees' ('check OPIE by July 15 for the latest information for 2025-2026'), so the figures are stale at 2026-11-03 (ohio.edu/cas/opie/programs-courses/english-only/costs read 2026-11-03; data audit (M7))",
       "issues": [
         {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
           "severity": "warning",
           "code": "no-accreditation-evidence",
           "path": "accreditationEntries",
@@ -3446,9 +3512,27 @@
         "originalSlug": "university-of-mississippi-intensive-english-program",
         "originalIndex": 11
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 3 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -3710,7 +3794,8 @@
           "enrolmentFeeMinor": 15000,
           "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "title": "Summer Intensive English (ELPI), 10 weeks",
@@ -3728,7 +3813,8 @@
           "enrolmentFeeMinor": 15000,
           "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "title": "Language and Culture, 4 weeks (January 2027)",
@@ -3746,7 +3832,8 @@
           "enrolmentFeeMinor": 15000,
           "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         }
       ],
       "accommodation": [
@@ -3826,7 +3913,12 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "uvic-english-language-centre",
-        "originalIndex": 15
+        "originalIndex": 15,
+        "fixes": [
+          "course \"Intensive English (ELPI), 12 weeks\": feeYear; course price text: '2027 programme fee' [2026-11-03]",
+          "course \"Summer Intensive English (ELPI), 10 weeks\": feeYear; course price text: '2027 programme fee' [2026-11-03]",
+          "course \"Language and Culture, 4 weeks (January 2027)\": feeYear; course price text: '2027 programme fee' [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
@@ -4036,6 +4128,24 @@
       "loadStatus": "needs-review",
       "loadStatusReason": "The booklet is the 2026 list (updated 14 Apr 2026). Its price-validity clause says registrations for 2027 studies received on or before 31 Oct 2026 are charged 2026 fees; that date has passed and no 2027 list is on the page (gvenglish.com fee booklet read 2026-11-03; data audit (H2))",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "campus-clone",
@@ -4249,6 +4359,24 @@
       "loadStatusReason": "The booklet is the 2026 list (updated 14 Apr 2026). Its price-validity clause says registrations for 2027 studies received on or before 31 Oct 2026 are charged 2026 fees; that date has passed and no 2027 list is on the page (gvenglish.com fee booklet read 2026-11-03; data audit (H2))",
       "issues": [
         {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
           "severity": "warning",
           "code": "campus-clone",
           "path": "courses",
@@ -4361,9 +4489,16 @@
         "originalSlug": "dalhousie-english-in-canada",
         "originalIndex": 18
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "bayswater-vancouver",
@@ -4505,7 +4640,8 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.uottawa.ca/about-us/official-languages-bilingualism-institute/centre-language-learning/session-dates-fees",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [],
@@ -4558,7 +4694,10 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "uottawa-english-intensive-program",
-        "originalIndex": 20
+        "originalIndex": 20,
+        "fixes": [
+          "course \"English Intensive Program\": feeYear; course price text: 'Fall 2026 to Fall 2027 all CAD 6,985'; the fee does not change over the span [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
@@ -4609,7 +4748,8 @@
           "enrolmentFeeMinor": 20000,
           "sourceUrl": "https://esl.ucalgary.ca/programs/compare-programs",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "title": "Academic Communication Certificate (ACC)",
@@ -4627,7 +4767,8 @@
           "enrolmentFeeMinor": 20000,
           "sourceUrl": "https://esl.ucalgary.ca/programs/compare-programs",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "title": "Intensive Program (4 weeks)",
@@ -4645,7 +4786,8 @@
           "enrolmentFeeMinor": 20000,
           "sourceUrl": "https://esl.ucalgary.ca/programs/compare-programs",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         }
       ],
       "accommodation": [
@@ -4711,7 +4853,12 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "ucalgary-english-language-program",
-        "originalIndex": 21
+        "originalIndex": 21,
+        "fixes": [
+          "course \"Semester Program\": feeYear; course price text: listed under '2027-2028 English Language Programs' [2026-11-03]",
+          "course \"Academic Communication Certificate (ACC)\": feeYear; course price text: listed under '2027-2028 English Language Programs' [2026-11-03]",
+          "course \"Intensive Program (4 weeks)\": feeYear; course price text: listed under '2027-2028 English Language Programs' [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
@@ -4812,7 +4959,14 @@
       },
       "loadStatus": "needs-review",
       "loadStatusReason": "The stored CAD 5,300 is a sum the research session computed (CAD 300 deposit + CAD 5,000 remaining tuition), not a figure the school publishes as one price (NOTES-A.md, second pass)",
-      "issues": []
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "lakehead-visiting-international-student-program",
@@ -4932,8 +5086,14 @@
         "originalIndex": 23
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
+      "loadStatusReason": "Fails validation: 2 errors: fee-year-missing (courses.0.feeYear); price-basis-incomplete (courses.0.minWeeks)",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "error",
           "code": "price-basis-incomplete",
@@ -5120,6 +5280,30 @@
       "loadStatusReason": "The price list the figures come from says prices were valid until 31 October 2026, so it had expired by 2026-11-02; a current list is needed before loading (NOTES-A.md, 'Expired or forward-dated prices')",
       "issues": [
         {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.3.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
           "severity": "warning",
           "code": "no-accreditation-evidence",
           "path": "accreditationEntries",
@@ -5165,7 +5349,8 @@
           "enrolmentFeeMinor": 16500,
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "title": "IELTS Exam Preparation",
@@ -5183,7 +5368,8 @@
           "enrolmentFeeMinor": 16500,
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "title": "Pre-Sessional (10 week, June 2027)",
@@ -5201,7 +5387,8 @@
           "enrolmentFeeMinor": 16500,
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "title": "Work and Study Programme (25 weeks)",
@@ -5219,7 +5406,8 @@
           "enrolmentFeeMinor": 16500,
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -5296,7 +5484,13 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "dcu-international-academy",
-        "originalIndex": 25
+        "originalIndex": 25,
+        "fixes": [
+          "course \"Short Term General English\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
+          "course \"IELTS Exam Preparation\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
+          "course \"Pre-Sessional (10 week, June 2027)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
+          "course \"Work and Study Programme (25 weeks)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
@@ -5404,7 +5598,8 @@
           "enrolmentFeeMinor": 3500,
           "sourceUrl": "https://everestlanguageschool.com/wp-content/uploads/2025/09/Everest-Course-Price-List-2026.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "title": "Intensive Exam / General English",
@@ -5422,7 +5617,8 @@
           "enrolmentFeeMinor": 3500,
           "sourceUrl": "https://everestlanguageschool.com/wp-content/uploads/2025/09/Everest-Course-Price-List-2026.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "title": "Work & Study (visa) programme, 25 weeks morning",
@@ -5440,7 +5636,8 @@
           "enrolmentFeeMinor": 3500,
           "sourceUrl": "https://everestlanguageschool.com/wp-content/uploads/2025/09/Everest-Course-Price-List-2026.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -5531,10 +5728,15 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "everest-language-school-dublin",
-        "originalIndex": 27
+        "originalIndex": 27,
+        "fixes": [
+          "course \"Morning General English\": feeYear; price-list PDF is titled 'Everest Course Price List 2026' (its address) [2026-11-03]",
+          "course \"Intensive Exam / General English\": feeYear; price-list PDF is titled 'Everest Course Price List 2026' (its address) [2026-11-03]",
+          "course \"Work & Study (visa) programme, 25 weeks morning\": feeYear; price-list PDF is titled 'Everest Course Price List 2026' (its address) [2026-11-03]"
+        ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The price list publishes cumulative totals that fall per week with length (EUR 205 for 1 week, 995 for 5, then EUR 190 for each week after 12), so the stored flat EUR 205 a week is only the 1-4 week rate and the ladder is not stored as weekly tiers; decide how to store it (read against the PDF on 2026-11-03) (Everest-Course-Price-List-2026.pdf, re-read 2026-11-03)",
       "issues": []
     },
     {
@@ -5576,6 +5778,7 @@
           "sourceUrl": "https://english.dorset.ie/price-list/",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -5609,6 +5812,7 @@
           "sourceUrl": "https://english.dorset.ie/price-list/",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -5642,6 +5846,7 @@
           "sourceUrl": "https://english.dorset.ie/price-list/",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -5735,7 +5940,12 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "dorset-college-dublin",
-        "originalIndex": 28
+        "originalIndex": 28,
+        "fixes": [
+          "course \"General English Morning (15 hrs/week)\": feeYear; english.dorset.ie/price-list/ is headed 'Price List October 2026' (read 2026-11-03) [2026-11-03]",
+          "course \"General English Afternoon (15 hrs/week)\": feeYear; english.dorset.ie/price-list/ is headed 'Price List October 2026' (read 2026-11-03) [2026-11-03]",
+          "course \"Business English Morning (15 hrs/week)\": feeYear; english.dorset.ie/price-list/ is headed 'Price List October 2026' (read 2026-11-03) [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
@@ -5900,13 +6110,25 @@
         "originalIndex": 29
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 3 × price-basis-incomplete: A price needs a priceUnit; none is recorded, so it cannot be loaded.",
+      "loadStatusReason": "Fails validation: 7 errors: fee-year-missing (courses.0.feeYear); fee-year-missing (courses.1.feeYear); fee-year-missing (courses.2.feeYear); fee-year-missing (courses.3.feeYear); +3 more",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "promotional-price",
           "path": "courses.0",
           "message": "The price text mentions a promotion or discount; confirm the stored figure is the list price."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         },
         {
           "severity": "warning",
@@ -5915,10 +6137,22 @@
           "message": "The price text mentions a promotion or discount; confirm the stored figure is the list price."
         },
         {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
           "severity": "warning",
           "code": "promotional-price",
           "path": "courses.2",
           "message": "The price text mentions a promotion or discount; confirm the stored figure is the list price."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.3.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         },
         {
           "severity": "warning",
@@ -6112,7 +6346,20 @@
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (2 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
-      "issues": []
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "international-house-dublin",
@@ -6239,9 +6486,16 @@
         "originalSlug": "international-house-dublin",
         "originalIndex": 31
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: QQI TrustEd Ireland quality mark.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "liffey-college-dublin",
@@ -6369,9 +6623,22 @@
         "originalSlug": "liffey-college-dublin",
         "originalIndex": 32
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: QQI TrustEd Ireland quality mark.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 2 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "patricks-english-academy-cork",
@@ -6500,7 +6767,20 @@
       },
       "loadStatus": "needs-review",
       "loadStatusReason": "Prices are published as totals by length (1 week EUR 200, 4 weeks 600, 12 weeks 1,400, then EUR 100 a week); the stored EUR 200 is the 1-week total flagged 'from', which is not the lowest per-week price. The ladder needs a human decision on how to store it (data/catalogue/sources/schools.a.json priceCovers)",
-      "issues": []
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "ucc-language-centre",
@@ -6624,10 +6904,25 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Published weekly price by course length: 1-3 weeks £290; 4-11 weeks £275; 12+ weeks £260. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 10000,
           "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-3",
+              "priceMinor": 29000
+            },
+            {
+              "weeks": "4-11",
+              "priceMinor": 27500
+            },
+            {
+              "weeks": "12+",
+              "priceMinor": 26000
+            }
+          ]
         },
         {
           "title": "General English Plus 5 (GE15+5)",
@@ -6642,10 +6937,25 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Published weekly price by course length: 1-3 weeks £550; 4-11 weeks £530; 12+ weeks £520. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 10000,
           "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-3",
+              "priceMinor": 55000
+            },
+            {
+              "weeks": "4-11",
+              "priceMinor": 53000
+            },
+            {
+              "weeks": "12+",
+              "priceMinor": 52000
+            }
+          ]
         },
         {
           "title": "Semi-Intensive General English (GE21)",
@@ -6660,10 +6970,25 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Published weekly price by course length: 1-3 weeks £365; 4-11 weeks £345; 12+ weeks £335. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 10000,
           "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-3",
+              "priceMinor": 36500
+            },
+            {
+              "weeks": "4-11",
+              "priceMinor": 34500
+            },
+            {
+              "weeks": "12+",
+              "priceMinor": 33500
+            }
+          ]
         },
         {
           "title": "Intensive General English (GE25)",
@@ -6678,10 +7003,25 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Published weekly price by course length: 1-3 weeks £405; 4-11 weeks £390; 12+ weeks £380. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 10000,
           "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-3",
+              "priceMinor": 40500
+            },
+            {
+              "weeks": "4-11",
+              "priceMinor": 39000
+            },
+            {
+              "weeks": "12+",
+              "priceMinor": 38000
+            }
+          ]
         },
         {
           "title": "IELTS course (SELT) + GE15",
@@ -6696,10 +7036,25 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Published weekly price by course length: 1-3 weeks £375; 4-11 weeks £360; 12+ weeks £345. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 10000,
           "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-3",
+              "priceMinor": 37500
+            },
+            {
+              "weeks": "4-11",
+              "priceMinor": 36000
+            },
+            {
+              "weeks": "12+",
+              "priceMinor": 34500
+            }
+          ]
         },
         {
           "title": "Business English plus General English",
@@ -6714,10 +7069,25 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Published weekly price by course length: 1-3 weeks £375; 4-11 weeks £360; 12+ weeks £345. Price list stated valid from 1 January 2026. Registration fee £100 (also stated on the page) is separate.",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 10000,
           "sourceUrl": "https://www.kensingtonacademy.com/course-fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-3",
+              "priceMinor": 37500
+            },
+            {
+              "weeks": "4-11",
+              "priceMinor": 36000
+            },
+            {
+              "weeks": "12+",
+              "priceMinor": 34500
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -6841,7 +7211,15 @@
         "commit": "9e39aa72a5a8b8b61ab740fdda93e5c88ec0891a",
         "file": "data/catalogue/schools.b.json",
         "originalSlug": "kensington-academy-of-english-london",
-        "originalIndex": 0
+        "originalIndex": 0,
+        "fixes": [
+          "course \"General English (GE15)\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]",
+          "course \"General English Plus 5 (GE15+5)\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]",
+          "course \"Semi-Intensive General English (GE21)\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]",
+          "course \"Intensive General English (GE25)\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]",
+          "course \"IELTS course (SELT) + GE15\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]",
+          "course \"Business English plus General English\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "6 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English UK.",
@@ -6865,8 +7243,7 @@
           "registerUrl": null,
           "registerShows": "The school states this on its own site; not checked against a register.",
           "checkedOn": "2026-10-28",
-          "confidence": "UNVERIFIED",
-          "registerShowsOriginal": "School says its adult courses got top marks in two consecutive British Council inspections; the British Council's own list could not be fetched (HTTP 403) so this is not checked."
+          "confidence": "UNVERIFIED"
         },
         {
           "body": "English UK (course finder listing)",
@@ -6895,7 +7272,26 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.londonschool.com/information/fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 72000
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 68500
+            },
+            {
+              "weeks": "13-25",
+              "priceMinor": 64900
+            },
+            {
+              "weeks": "26+",
+              "priceMinor": 59500
+            }
+          ]
         },
         {
           "title": "General English, 12 hours per week (mornings)",
@@ -6913,7 +7309,22 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.londonschool.com/information/fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 49500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 45500
+            },
+            {
+              "weeks": "13+",
+              "priceMinor": 43000
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -7012,7 +7423,11 @@
         "commit": "9e39aa72a5a8b8b61ab740fdda93e5c88ec0891a",
         "file": "data/catalogue/schools.b.json",
         "originalSlug": "london-school-of-english",
-        "originalIndex": 1
+        "originalIndex": 1,
+        "fixes": [
+          "course \"General English, 24 hours per week\": feeYear; course price text: '2027 weekly fee' (the 2026 fee is quoted beside it) [2026-11-03]",
+          "course \"General English, 12 hours per week (mornings)\": feeYear; course price text: '2027 weekly fee' (the 2026 fee is quoted beside it) [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English UK.",
@@ -7052,7 +7467,7 @@
           "kind": "claim_unverified",
           "registrationNumber": null,
           "registerUrl": null,
-          "registerShows": "Site says it was judged no. 1 in Central London in the latest British Council inspections; the British Council list could not be fetched (HTTP 403).",
+          "registerShows": "The school states this on its own site; not checked against a register.",
           "checkedOn": "2026-10-28",
           "confidence": "UNVERIFIED"
         }
@@ -7074,7 +7489,26 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.ihlondon.com/new-price-list/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-5",
+              "priceMinor": 55500
+            },
+            {
+              "weeks": "6-11",
+              "priceMinor": 53200
+            },
+            {
+              "weeks": "12-19",
+              "priceMinor": 45800
+            },
+            {
+              "weeks": "20+",
+              "priceMinor": 43000
+            }
+          ]
         },
         {
           "title": "Learn English 20",
@@ -7092,7 +7526,26 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.ihlondon.com/new-price-list/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-5",
+              "priceMinor": 46300
+            },
+            {
+              "weeks": "6-11",
+              "priceMinor": 44400
+            },
+            {
+              "weeks": "12-19",
+              "priceMinor": 38200
+            },
+            {
+              "weeks": "20+",
+              "priceMinor": 35900
+            }
+          ]
         },
         {
           "title": "Learn English 15",
@@ -7110,7 +7563,26 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.ihlondon.com/new-price-list/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-5",
+              "priceMinor": 39600
+            },
+            {
+              "weeks": "6-11",
+              "priceMinor": 37600
+            },
+            {
+              "weeks": "12-19",
+              "priceMinor": 34800
+            },
+            {
+              "weeks": "20+",
+              "priceMinor": 33000
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -7230,7 +7702,12 @@
         "commit": "9e39aa72a5a8b8b61ab740fdda93e5c88ec0891a",
         "file": "data/catalogue/schools.b.json",
         "originalSlug": "international-house-london",
-        "originalIndex": 2
+        "originalIndex": 2,
+        "fixes": [
+          "course \"Learn English 24\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]",
+          "course \"Learn English 20\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]",
+          "course \"Learn English 15\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Eaquals.",
@@ -8285,10 +8762,41 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £337; 9-12 £322; 13-19 £306; 20-27 £288; 28-35 £272; 36+ £245). No course includes an exam fee. Enrolment fee £85 (separate).",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 8500,
           "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 35500
+            },
+            {
+              "weeks": "5-8",
+              "priceMinor": 33700
+            },
+            {
+              "weeks": "9-12",
+              "priceMinor": 32200
+            },
+            {
+              "weeks": "13-19",
+              "priceMinor": 30600
+            },
+            {
+              "weeks": "20-27",
+              "priceMinor": 28800
+            },
+            {
+              "weeks": "28-35",
+              "priceMinor": 27200
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 24500
+            }
+          ]
         },
         {
           "title": "General English, Morning 20",
@@ -8303,10 +8811,41 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £399; 9-12 £381; 13-19 £361; 20-27 £342; 28-35 £321; 36+ £290). No course includes an exam fee. Enrolment fee £85 (separate).",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 8500,
           "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 42100
+            },
+            {
+              "weeks": "5-8",
+              "priceMinor": 39900
+            },
+            {
+              "weeks": "9-12",
+              "priceMinor": 38100
+            },
+            {
+              "weeks": "13-19",
+              "priceMinor": 36100
+            },
+            {
+              "weeks": "20-27",
+              "priceMinor": 34200
+            },
+            {
+              "weeks": "28-35",
+              "priceMinor": 32100
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 29000
+            }
+          ]
         },
         {
           "title": "General English, Intensive 30",
@@ -8321,10 +8860,41 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £501; 9-12 £476; 13-19 £450; 20-27 £425; 28-35 £400; 36+ £363). No course includes an exam fee. Enrolment fee £85 (separate).",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 8500,
           "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 52600
+            },
+            {
+              "weeks": "5-8",
+              "priceMinor": 50100
+            },
+            {
+              "weeks": "9-12",
+              "priceMinor": 47600
+            },
+            {
+              "weeks": "13-19",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "20-27",
+              "priceMinor": 42500
+            },
+            {
+              "weeks": "28-35",
+              "priceMinor": 40000
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 36300
+            }
+          ]
         },
         {
           "title": "Standard IELTS, 20 hours per week",
@@ -8342,7 +8912,8 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -8420,7 +8991,16 @@
         "commit": "9e39aa72a5a8b8b61ab740fdda93e5c88ec0891a",
         "file": "data/catalogue/schools.b.json",
         "originalSlug": "oxford-school-of-english",
-        "originalIndex": 10
+        "originalIndex": 10,
+        "fixes": [
+          "course \"General English, Morning 15\": feeYear; course price text: '2026 price list' [2026-11-03]",
+          "course \"General English, Morning 15\": enrolmentFeeMinor; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03 [2026-11-03]",
+          "course \"General English, Morning 20\": feeYear; course price text: '2026 price list' [2026-11-03]",
+          "course \"General English, Morning 20\": enrolmentFeeMinor; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03 [2026-11-03]",
+          "course \"General English, Intensive 30\": feeYear; course price text: '2026 price list' [2026-11-03]",
+          "course \"General English, Intensive 30\": enrolmentFeeMinor; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03 [2026-11-03]",
+          "course \"Standard IELTS, 20 hours per week\": feeYear; course price text: '2026 price list' [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
@@ -9199,6 +9779,24 @@
           "sourceUrl": "https://ese-edu.com/english-courses/general-english/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
+        },
+        {
+          "title": "Academic Year Course",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 8,
+          "maxWeeks": 52,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "30 lessons per week; minimum 8 weeks, maximum 52 weeks as stated for the long-term course. No price read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ese-edu.com/english-courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
         }
       ],
       "accommodation": [
@@ -9367,34 +9965,20 @@
         "originalSlug": "ese-european-school-of-english-malta",
         "originalIndex": 16
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Eaquals, FELTOM.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.0.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
-        }
-      ],
-      "unpricedCourses": [
-        {
-          "title": "Academic Year Course",
-          "courseType": "intensive_english",
-          "cefrLevel": null,
-          "hoursPerWeek": null,
-          "lessonsPerWeek": 30,
-          "minWeeks": 8,
-          "maxWeeks": 52,
-          "priceAmountMinor": null,
-          "currency": null,
-          "priceUnit": null,
-          "priceIsFrom": null,
-          "priceCovers": "30 lessons per week; minimum 8 weeks, maximum 52 weeks as stated for the long-term course. No price read.",
-          "enrolmentFeeMinor": null,
-          "sourceUrl": "https://ese-edu.com/english-courses/general-english/",
-          "checkedOn": "2026-10-28",
-          "confidence": "UNVERIFIED"
         }
       ]
     },
@@ -10752,8 +11336,14 @@
         "originalIndex": 29
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
+      "loadStatusReason": "Fails validation: 2 errors: fee-year-missing (courses.0.feeYear); price-basis-incomplete (courses.0.minWeeks)",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "error",
           "code": "price-basis-incomplete",
@@ -11325,6 +11915,12 @@
       "issues": [
         {
           "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
           "code": "price-basis-incomplete",
           "path": "courses.0.minWeeks",
           "message": "A whole-course price needs the number of weeks it covers; minWeeks is empty."
@@ -11448,7 +12044,7 @@
         },
         {
           "body": "CRICOS course code (General English) 074238K",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "074238K",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -11568,6 +12164,12 @@
       "loadStatusReason": "The stored AUD 250 a week is a 2026 promotion shown on the page (reduced from the list price of AUD 270), not the list price (data/catalogue/sources/NOTES-C.md, second pass)",
       "issues": [
         {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
           "severity": "warning",
           "code": "promotional-price",
           "path": "courses.0",
@@ -11597,7 +12199,7 @@
         },
         {
           "body": "CRICOS course code (General English) 109422F",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "109422F",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -11741,7 +12343,7 @@
         },
         {
           "body": "CRICOS course code (General English) 0102132",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "0102132",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -11858,9 +12460,15 @@
           "course \"General English (ELICOS)\": enrolmentFeeMinor; charltonbrown.edu.au/course/general-english/ lists 'Additional Fees: Enrolment Fee: $250' in the Brisbane Campus (Adelaide Street 1) fee table, beside the international tuition of $280; currency printed as '$', AUD inferred as for the tuition figure [2026-11-03]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -11882,7 +12490,7 @@
       "accreditations": [
         {
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02644C",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "02644C",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -12060,6 +12668,8 @@
           "sourceUrl": "https://www.navitasenglish.edu.au/apply/fees/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027,
           "priceTiers": [
             {
               "weeks": "1-25",
@@ -12123,11 +12733,20 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "griffith-english-language-institute",
-        "originalIndex": 4
+        "originalIndex": 4,
+        "fixes": [
+          "course \"General English\": feeYear, newerFeeYear; course price text: 'Navitas English fee page, GELI section, 2026'; navitasenglish.edu.au/apply/fees/ (read 2026-11-03) has 2026 and 2027 tabs, and the 2027 table (enrolment AUD 250, tuition 512/490/480) is published beside the stored 2026 one; the page does not say that the 2027 table is the GELI one, so the row is held for a decision [2026-11-03]"
+        ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.0.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -12158,7 +12777,7 @@
         },
         {
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "02137M",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -12384,7 +13003,7 @@
         },
         {
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "02137M",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -12610,7 +13229,7 @@
         },
         {
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "02137M",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -12827,7 +13446,7 @@
       "accreditations": [
         {
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "02137M",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -13031,7 +13650,7 @@
         },
         {
           "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "02137M",
           "registerUrl": null,
           "registerShows": "Not checked on the CRICOS register",
@@ -13333,7 +13952,8 @@
           "enrolmentFeeMinor": 22000,
           "sourceUrl": "https://www.latrobecollegeaustralia.edu.au/study-options/english/general-english/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [],
@@ -13370,7 +13990,10 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "la-trobe-college-australia",
-        "originalIndex": 10
+        "originalIndex": 10,
+        "fixes": [
+          "course \"General English\": feeYear; course price text: 'General English 2026 fees' [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
@@ -13492,7 +14115,7 @@
       "accreditations": [
         {
           "body": "CRICOS course code (General English) 097104A",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "097104A",
           "registerUrl": null,
           "registerShows": "Not checked",
@@ -13587,9 +14210,16 @@
           "accreditation \"CRICOS course code (General English) 097104A\": source https://mcgill.edu.au/general-english/; page text contains '097104A': \"…udies. Duration in weeks: 4 – 72 Tuition Fee: AUD $300/week CRICOS Course Code: 097104A DOWNLOAD FLYER Entry R…\" [2026-11-02]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "melbourne-english-college",
@@ -13604,7 +14234,7 @@
       "accreditations": [
         {
           "body": "CRICOS provider/program code (registration to enrol international students, not a quality accreditation) 03934G (provider), 112271A (program)",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "03934G (provider), 112271A (program)",
           "registerUrl": null,
           "registerShows": "Not checked on the CRICOS register",
@@ -13699,7 +14329,14 @@
       },
       "loadStatus": "needs-review",
       "loadStatusReason": "The page says fees include all materials yet also lists a separate weekly materials fee, so what the tuition price covers is contradictory (data/catalogue/sources/NOTES-C.md, 'Unit/season caveats')",
-      "issues": []
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "navitas-english-sydney",
@@ -13851,7 +14488,7 @@
       "accreditations": [
         {
           "body": "CRICOS provider number (registration to enrol international students, not a quality accreditation) 00026A",
-          "kind": "registration",
+          "kind": "claim_unverified",
           "registrationNumber": "00026A",
           "registerUrl": null,
           "registerShows": "Not checked on the CRICOS register",
@@ -14124,7 +14761,8 @@
           "enrolmentFeeMinor": 26000,
           "sourceUrl": "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "title": "IELTS Preparation",
@@ -14143,7 +14781,8 @@
           "enrolmentFeeMinor": 26000,
           "sourceUrl": "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -14243,7 +14882,11 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "auckland-english-academy",
-        "originalIndex": 17
+        "originalIndex": 17,
+        "fixes": [
+          "course \"Communication English (General English)\": feeYear; fee sheet is 'AEA 2026 Course Fees' (its address); course text '2026 fee sheet' [2026-11-03]",
+          "course \"IELTS Preparation\": feeYear; fee sheet is 'AEA 2026 Course Fees' (its address); course text '2026 fee sheet' [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
@@ -14306,12 +14949,13 @@
           "currency": "NZD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceNote": null,
+          "priceNote": "Fee table layout: the NZD 260 one-off enrolment fee is printed on this Level 4 row and the NZD 650 materials fee only on the Level 5 row; the page does not say whether the materials fee also applies to Level 4.",
           "priceCovers": "2026-27 fee sheet: NZD 7,800 for the 16-week programme, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650.",
           "enrolmentFeeMinor": 26000,
           "sourceUrl": "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "title": "NZ Certificate in English Language (Academic) Level 5",
@@ -14325,12 +14969,13 @@
           "currency": "NZD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceNote": null,
+          "priceNote": "Fee table layout: the NZD 650 materials fee is printed on this Level 5 row and the NZD 260 one-off enrolment fee only on the Level 4 row; the page does not say whether the enrolment fee also applies to Level 5.",
           "priceCovers": "2026-27 fee sheet: NZD 8,400 for 16 weeks, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650.",
           "enrolmentFeeMinor": 26000,
           "sourceUrl": "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [],
@@ -14415,7 +15060,13 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "bridge-international-college",
-        "originalIndex": 18
+        "originalIndex": 18,
+        "fixes": [
+          "course \"NZ Certificate in English Language (Academic) Level 4\": feeYear; course price text: '2026-27 fee sheet' [2026-11-03]",
+          "course \"NZ Certificate in English Language (Academic) Level 4\": priceNote; bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5 [2026-11-03]",
+          "course \"NZ Certificate in English Language (Academic) Level 5\": feeYear; course price text: '2026-27 fee sheet' [2026-11-03]",
+          "course \"NZ Certificate in English Language (Academic) Level 5\": priceNote; bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5 [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
@@ -14679,7 +15330,7 @@
         ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
+      "loadStatusReason": "Fails validation: 4 errors: newer-fees-published (courses.0.feeYear); newer-fees-published (courses.1.feeYear); fee-year-missing (courses.2.feeYear); fee-year-missing (courses.3.feeYear)",
       "issues": [
         {
           "severity": "error",
@@ -14704,6 +15355,18 @@
           "code": "min-weeks-missing",
           "path": "courses.1.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.3.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         }
       ]
     },
@@ -15117,7 +15780,8 @@
           "enrolmentFeeMinor": 27500,
           "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "title": "General English, part-time (15 hours/week)",
@@ -15136,7 +15800,8 @@
           "enrolmentFeeMinor": 27500,
           "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "title": "IELTS Preparation",
@@ -15155,7 +15820,8 @@
           "enrolmentFeeMinor": 27500,
           "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         }
       ],
       "accommodation": [],
@@ -15246,7 +15912,12 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "mount-maunganui-language-centre",
-        "originalIndex": 22
+        "originalIndex": 22,
+        "fixes": [
+          "course \"General English, full-time (23 hours/week), standard season\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]",
+          "course \"General English, part-time (15 hours/week)\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]",
+          "course \"IELTS Preparation\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
@@ -15321,6 +15992,7 @@
           "sourceUrl": "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
           "priceTiers": [
             {
               "weeks": "1-11",
@@ -15357,7 +16029,8 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -15475,7 +16148,11 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "nzlc-auckland",
-        "originalIndex": 23
+        "originalIndex": 23,
+        "fixes": [
+          "course \"General English, morning full-time (20 hours/week)\": feeYear; fee sheet is 'NZLC Fees and Courses 2026' (its address); course text '2026 fee sheet' [2026-11-03]",
+          "course \"IELTS preparation, morning full-time (20 hours/week)\": feeYear; fee sheet is 'NZLC Fees and Courses 2026' (its address); course text '2026 fee sheet' [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
@@ -15531,6 +16208,7 @@
           "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
           "priceTiers": [
             {
               "weeks": "2-12",
@@ -15564,6 +16242,7 @@
           "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
           "priceTiers": [
             {
               "weeks": "2-12",
@@ -15596,7 +16275,8 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "title": "IELTS preparation (25 hours/week)",
@@ -15611,11 +16291,26 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included.",
+          "priceCovers": "2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included. Derived: this course has the same NZD 460 base as the General English course above, so the same discounts give NZD 440 for 13-24 weeks and NZD 410 for 25+ weeks.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 46000
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 44000
+            },
+            {
+              "weeks": "25+",
+              "priceMinor": 41000
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -15721,7 +16416,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "rotorua-english-language-academy",
-        "originalIndex": 24
+        "originalIndex": 24,
+        "fixes": [
+          "course \"General English, full-time intensive (25 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
+          "course \"General English, Monday-Thursday (20 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
+          "course \"General English, part-time mornings (15 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
+          "course \"IELTS preparation (25 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
+          "course \"IELTS preparation (25 hours/week)\": priceCovers; the course's own text says 'same discounts as General English'; General English at the same NZD 460 base steps to 440 (13-24 weeks) and 410 (25+), so the same discounts give the same amounts whether they are fixed or a percentage [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
@@ -15882,9 +16584,16 @@
         "originalSlug": "seafield-school-of-english",
         "originalIndex": 25
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "university-of-auckland-english-language-academy",
@@ -15927,6 +16636,7 @@
           "sourceUrl": "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
           "priceTiers": [
             {
               "weeks": "2-11",
@@ -15956,7 +16666,8 @@
           "enrolmentFeeMinor": 32000,
           "sourceUrl": "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -16040,7 +16751,11 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "university-of-auckland-english-language-academy",
-        "originalIndex": 26
+        "originalIndex": 26,
+        "fixes": [
+          "course \"General English\": feeYear; course price text: '2026 fee sheet' [2026-11-03]",
+          "course \"Academic English (AE), 10-week block\": feeYear; course price text: '2026 fee sheet' [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
@@ -16291,6 +17006,12 @@
       "loadStatus": "needs-review",
       "loadStatusReason": "The stored SGD 4,100 is the price of one 13-week unit before 9% GST, not of the diploma (the row's own text: 'the price is per unit, not for the whole diploma'); stored as a per-course price it misleads (row price text; data audit of PR #46 (H3))",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -16589,8 +17310,14 @@
         "originalIndex": 30
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
+      "loadStatusReason": "Fails validation: 2 errors: fee-year-missing (courses.0.feeYear); price-basis-incomplete (courses.0.minWeeks)",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "error",
           "code": "price-basis-incomplete",
@@ -16712,8 +17439,14 @@
         "originalIndex": 31
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
+      "loadStatusReason": "Fails validation: 2 errors: fee-year-missing (courses.0.feeYear); price-basis-incomplete (courses.0.minWeeks)",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "error",
           "code": "price-basis-incomplete",
@@ -16827,6 +17560,18 @@
       "loadStatus": "needs-review",
       "loadStatusReason": "Prices are published as totals by length (S$640 for 1 week, 980 for 2, 1,280 for 4, 2,980 for 12); the stored figures are the shortest booking flagged 'from', which is not the lowest per-week price. The ladder needs a human decision on how to store it (data/catalogue/sources/schools.c.json priceCovers)",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -16968,8 +17713,7 @@
           "registerUrl": null,
           "registerShows": "The school states this on its own site; not checked against a register.",
           "checkedOn": "2026-11-01",
-          "confidence": "UNVERIFIED",
-          "registerShowsOriginal": "School says it was the second language school accredited by the Philippine government; no accreditor or register named, claim only."
+          "confidence": "UNVERIFIED"
         }
       ],
       "courses": [
@@ -17065,6 +17809,12 @@
       "loadStatus": "needs-review",
       "loadStatusReason": "The stored USD 1,156 is an all-in 4-week package (tuition, room, three meals a day, laundry, gym) in the cheapest sextuple room, not a tuition price, and minWeeks 1 does not match a 4-week figure (price text of the row itself)",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -17407,9 +18157,33 @@
           "course \"IELTS or TOEIC (basic levels 1-3)\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 4 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.3.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -17627,9 +18401,33 @@
           "course \"IELTS or TOEIC (basic levels 1-3)\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: TESDA.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 4 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.3.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
         {
           "severity": "warning",
           "code": "campus-clone",
@@ -17912,9 +18710,28 @@
         "originalSlug": "uct-english-language-centre",
         "originalIndex": 4
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English South Africa.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 3 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.1.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.2.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "avenue-english-johannesburg",
@@ -19149,13 +19966,19 @@
         ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 errors: unplaceable (city/country); course-type-missing (courses.0.courseType)",
+      "loadStatusReason": "Fails validation: 3 errors: unplaceable (city/country); fee-year-missing (courses.0.feeYear); course-type-missing (courses.0.courseType)",
       "issues": [
         {
           "severity": "error",
           "code": "unplaceable",
           "path": "city/country",
           "message": "Needs a city and a country before it can be placed on a map or in a search."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         },
         {
           "severity": "error",
@@ -19266,13 +20089,19 @@
         ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 errors: unplaceable (city/country); course-type-missing (courses.0.courseType)",
+      "loadStatusReason": "Fails validation: 3 errors: unplaceable (city/country); fee-year-missing (courses.0.feeYear); course-type-missing (courses.0.courseType)",
       "issues": [
         {
           "severity": "error",
           "code": "unplaceable",
           "path": "city/country",
           "message": "Needs a city and a country before it can be placed on a map or in a search."
+        },
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         },
         {
           "severity": "error",

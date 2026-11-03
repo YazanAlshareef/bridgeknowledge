@@ -1,4 +1,4 @@
-/* VENDORED, UNMODIFIED. Source: claude/catalogue-0024 @ 7c1a533, src/server/domain/catalogue.ts. See catalogue-import.ts. */
+/* VENDORED, UNMODIFIED. Source: claude/catalogue-0024 @ 687bd9f (unchanged since 7c1a533), src/server/domain/catalogue.ts. See catalogue-import.ts. */
 /**
  * Vocabularies for the catalogue's provenance fields (migration 0024).
  *

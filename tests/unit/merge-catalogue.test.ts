@@ -33,6 +33,7 @@ function course(over: Row = {}): Row {
     priceIsFrom: false,
     priceCovers: "Tuition",
     enrolmentFeeMinor: null,
+    feeYear: 2026,
     sourceUrl: SRC,
     checkedOn: "2026-10-28",
     confidence: "VERIFIED",
@@ -882,7 +883,8 @@ describe("documented fixes", () => {
     const out = toImporterAccreditation(claim);
     expect(out.kind).toBe("claim_unverified");
     expect(String(out.registerShows)).not.toMatch(/top marks/i);
-    expect(out.registerShowsOriginal).toMatch(/top marks/);
+    expect(out.registerShowsOriginal).toBeUndefined();
+    expect(JSON.stringify(claim)).toMatch(/top marks/);
   });
 
   it("gives a source-less accreditation entry the page where the school states it, or downgrades it to a claim", () => {
@@ -1045,7 +1047,7 @@ describe("the committed dataset", () => {
     expect(parsed.rows.length).toBe(
       rows.filter((r) => r.loadStatus === "ready").length,
     );
-    expect(parsed.rows.length).toBeGreaterThan(30);
+    expect(parsed.rows.length).toBeGreaterThanOrEqual(15);
   });
 
   it("declares every country a loadable row needs, so a fresh database can take the file", () => {

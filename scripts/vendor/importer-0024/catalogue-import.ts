@@ -1,6 +1,6 @@
 /*
  * VENDORED, UNMODIFIED except the import path of "./catalogue" below.
- * Source: branch claude/catalogue-0024 (draft PR #45), commit f6802af,
+ * Source: branch claude/catalogue-0024 (draft PR #45), commit 687bd9f,
  * src/server/domain/catalogue-import.ts. This is the importer's own parser, so
  * `pnpm catalogue:validate` fails on exactly what the importer would reject.
  * Delete scripts/vendor/importer-0024/ and import "@/server/domain/catalogue-import"
@@ -321,6 +321,8 @@ export interface NormalisedCourse {
   priceCheckedOn: string;
   priceConfidence: ConfidenceLevel;
   enrolmentFeeMinor: number;
+  /** False when the file has no fee: the 0 above then means "unknown", not free. */
+  enrolmentFeePublished: boolean;
   promoPriceMinor: number | null;
   promoEndsOn: string | null;
   promoNote: string | null;
@@ -509,10 +511,11 @@ function normaliseRow(row: z.infer<typeof schoolRowSchema>): {
         ? "estimate"
         : "exact";
     const notes = [c.priceCovers?.trim()].filter(Boolean) as string[];
+    // Absent is not free: stored as 0 with enrolmentFeePublished false, so
+    // every display and quote says "not published" rather than "no fee".
     if (c.enrolmentFeeMinor == null) {
-      notes.push("Enrolment fee not published by the school.");
       warnings.push(
-        `${label}: enrolment fee not published, stored as 0 with a note`,
+        `${label}: enrolment fee not published, flagged as not published (not free)`,
       );
     }
     if (c.currencyInferred)
@@ -566,6 +569,7 @@ function normaliseRow(row: z.infer<typeof schoolRowSchema>): {
       priceCheckedOn: c.checkedOn,
       priceConfidence: normaliseConfidence(c.confidence),
       enrolmentFeeMinor: c.enrolmentFeeMinor ?? 0,
+      enrolmentFeePublished: c.enrolmentFeeMinor != null,
       promoPriceMinor: c.promo?.priceMinor ?? null,
       promoEndsOn: c.promo?.endsOn ?? null,
       promoNote: c.promo?.note ?? null,

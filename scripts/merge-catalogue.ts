@@ -195,7 +195,7 @@ export function toImporterAccreditation(e: AccreditationEntry): Loose {
     e.kind === "verified" ||
     (e.kind === "registration" && e.confidence === "VERIFIED" && e.registerUrl)
       ? "quality"
-      : e.kind === "registration" && e.registrationNumber
+      : e.kind === "registration" && e.registrationNumber && e.registerUrl
         ? "registration"
         : "claim_unverified";
   const out: Loose = {
@@ -207,13 +207,13 @@ export function toImporterAccreditation(e: AccreditationEntry): Loose {
     checkedOn: e.checkedOn,
     confidence: e.confidence,
   };
-  // A school's own boast (ranking, "top marks") is not carried into the catalogue; the original stays beside it.
+  // A school's own boast ("top marks", "no. 1") is not carried into the catalogue; the batch's
+  // wording stays in accreditationEntries and originalAccreditations, not in the importer view.
   if (
     kind === "claim_unverified" &&
     e.registerShows &&
     RANKING_WORDS.test(e.registerShows)
   ) {
-    out.registerShowsOriginal = e.registerShows;
     out.registerShows =
       "The school states this on its own site; not checked against a register.";
   }
@@ -381,6 +381,8 @@ function withTiers(
     "$1$2",
   );
   for (const tier of fix.tiers) {
+    // The course's own stored price is the first rung of its ladder.
+    if (tier.priceMinor === course.priceAmountMinor) continue;
     const amount = String(tier.priceMinor / 100);
     if (!new RegExp(`(?<![\\d.])${amount}(?!\\d)`).test(text)) {
       throw new Error(

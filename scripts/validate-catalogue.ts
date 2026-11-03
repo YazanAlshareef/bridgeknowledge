@@ -20,7 +20,10 @@ import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
-import { parseCatalogueFile } from "./vendor/importer-0024/catalogue-import";
+import {
+  denylistReason,
+  parseCatalogueFile,
+} from "./vendor/importer-0024/catalogue-import";
 
 // ---------------------------------------------------------------------------
 // Vocabulary
@@ -137,7 +140,15 @@ const OFFICIAL_LABEL =
   /state[- ]recogni[sz]ed|\bofficial(ly)?\b|government[- ](approved|accredited|recogni[sz]ed)|nationally recogni[sz]ed/i;
 /** Ranking or superlative wording that a school's own claim must not carry into the catalogue. */
 export const RANKING_WORDS =
-  /\b(top marks|highest possible|second [a-z ]{0,30}school|among the first|first batch|ranked|ranking|number one|best|leading|award[- ]winning)\b/i;
+  /(\b(top marks|top[- ](rated|ranked|tier|performing)|highest( possible|[- ]rated)?|second [a-z ]{0,30}school|among the first|first batch|ranked|ranking|rated|number (one|1)|no\.? ?1|best|leading|judged|world[- ]class|award[- ]winning|outstanding)\b|#1)/i;
+/** "1-3 weeks", "12+ weeks", "5-8 wks", "weeks 1-4". */
+const WEEK_RANGE =
+  /\b\d+\s*(?:-|–|to)\s*\d+\s*(?:\+\s*)?(?:weeks?|wks?)\b|\b\d+\s*\+\s*(?:weeks?|wks?)\b|\b(?:weeks?|wks?)\s*\d+\s*(?:-|–|to)\s*\d+/gi;
+const MONEY_IN_TEXT =
+  /(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\d[\d,]*/g;
+/** "Enrolment fee £85", "Registration fee GBP 100", "$250 Admin Fees". */
+const ENROLMENT_FEE_IN_TEXT =
+  /\b(?:enrol(?:l)?ment|registration|application|admission|admin(?:istration)?)\s+fees?\b[^.;)]{0,25}?(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*|(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*\s*(?:\([^)]*\)\s*)?(?:admin(?:istration)?|enrol(?:l)?ment|registration)\s+fees?\b/i;
 const PROMOTION_WORDS =
   /\bpromo(tion|tional)?\b|\bdiscount|reduced from|special offer|early.?bird/i;
 
@@ -280,6 +291,33 @@ function issue(
   return { severity, code, path, message };
 }
 
+/**
+ * Wider than the importer's list on purpose: group names inside a slug, a
+ * hyphen-delimited "els" segment, and a group name used as a host label
+ * (toronto.els.example.org), on the website or any source URL.
+ */
+function denylistWidened(r: Loose): string | null {
+  const slug = String(r.slug ?? "").toLowerCase();
+  if (/(bellerbys|embassy|ilac)/.test(slug) || /(^|-)els(-|$)/.test(slug))
+    return "slug names a school that may never be loaded (ELS, ILAC, Bellerbys, Embassy)";
+  const urls = [
+    r.websiteUrl,
+    ...(Array.isArray(r.sourceUrls) ? r.sourceUrls : []),
+  ];
+  for (const u of urls) {
+    const host = hostOf(u);
+    if (!host) continue;
+    const labels = host.split(".");
+    if (
+      labels.some(
+        (l) => l === "els" || l === "ilac" || /bellerbys|embassy/.test(l),
+      )
+    )
+      return `host ${host} names a school that may never be loaded (ELS, ILAC, Bellerbys, Embassy)`;
+  }
+  return null;
+}
+
 /** Why this school may never be loaded, or null. */
 export function blockedReason(row: unknown): string | null {
   const r = asRecord(row);
@@ -288,6 +326,10 @@ export function blockedReason(row: unknown): string | null {
       r.exclusionReason ?? "marked excluded by the research session",
     );
   if (r.blocked === true) return "marked blocked by the research session";
+  const shared = denylistReason(r);
+  if (shared) return `importer denylist: ${shared}`;
+  const labelled = denylistWidened(r);
+  if (labelled) return labelled;
   const host = hostOf(r.websiteUrl);
   if (host) {
     for (const [h, reason] of Object.entries(BLOCKED_HOSTS)) {
@@ -369,20 +411,76 @@ function checkPrice(
     );
   }
   const amount = item.priceAmountMinor as number;
+  if (amount === 0) {
+    out.push(
+      issue(
+        "error",
+        "price-zero",
+        `${path}.priceAmountMinor`,
+        "A price of 0 is not a price; a figure the page does not show must be null.",
+      ),
+    );
+  }
+  const floor: Record<string, number> = {
+    per_week: 2000,
+    per_night: 500,
+    per_course: 5000,
+  };
   if (
-    isCourse &&
-    unit === "per_week" &&
+    typeof unit === "string" &&
+    unit in floor &&
     Number.isInteger(amount) &&
-    amount < 2000
+    amount > 0 &&
+    amount < floor[unit]!
   ) {
     out.push(
       issue(
         "error",
         "price-looks-like-major-units",
         `${path}.priceAmountMinor`,
-        `${amount} minor units per week is under 20 in major units; is this a price in major units, not minor?`,
+        `${amount} minor units ${unit.replace("_", " ")} is under ${floor[unit]! / 100} in major units; is this a price in major units, not minor?`,
       ),
     );
+  }
+  const text0 = [item.priceCovers, item.priceNote]
+    .filter((x) => typeof x === "string")
+    .join(" ");
+  if (isCourse && Number.isInteger(amount)) {
+    const ranges = text0.match(WEEK_RANGE) ?? [];
+    const amounts = text0.match(MONEY_IN_TEXT) ?? [];
+    const hasTiers =
+      Array.isArray(item.priceTiers) && item.priceTiers.length > 0;
+    if (
+      ranges.length >= 2 &&
+      amounts.length >= 2 &&
+      !hasTiers &&
+      item.priceIsFrom !== true
+    ) {
+      out.push(
+        issue(
+          "error",
+          "ladder-not-structured",
+          `${path}.priceTiers`,
+          `The price text publishes a price ladder (${ranges.slice(0, 3).join(", ")}...) but the course stores one exact price and no tiers; store the tiers or mark the price "from".`,
+        ),
+      );
+    }
+    if (
+      item.enrolmentFeeMinor === null ||
+      item.enrolmentFeeMinor === undefined
+    ) {
+      const m = text0.match(ENROLMENT_FEE_IN_TEXT);
+      if (m) {
+        out.push(
+          issue(
+            "error",
+            "enrolment-fee-in-text-not-stored",
+            `${path}.enrolmentFeeMinor`,
+            `The course's own text states a fee ("${m[0].trim().slice(0, 70)}") but enrolmentFeeMinor is empty.`,
+          ),
+        );
+      }
+    }
   }
   if (typeof unit === "string" && !IMPORTABLE_UNITS.has(unit)) {
     out.push(
@@ -424,7 +522,7 @@ function checkPrice(
     if (tiers.length > 0 && amount > Math.min(...tiers)) {
       out.push(
         issue(
-          "warning",
+          "error",
           "from-price-not-lowest",
           `${path}.priceAmountMinor`,
           `Marked "from" but ${amount} is not the lowest of its own tiers (${Math.min(...tiers)}); a "from" display would overstate the minimum.`,
@@ -452,9 +550,32 @@ function checkFeeYear(
   path: string,
   rowYear: number | null,
   out: Issue[],
+  isCourse = false,
 ): void {
   const year = item.feeYear;
-  if (typeof year !== "number") return;
+  if (typeof year !== "number") {
+    if (typeof item.newerFeeYear === "number") {
+      out.push(
+        issue(
+          "error",
+          "newer-fee-year-without-fee-year",
+          `${path}.feeYear`,
+          "A newer fee year is recorded but the year of the stored fee is not.",
+        ),
+      );
+    }
+    if (isCourse && Number.isInteger(item.priceAmountMinor)) {
+      out.push(
+        issue(
+          "error",
+          "fee-year-missing",
+          `${path}.feeYear`,
+          "A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+        ),
+      );
+    }
+    return;
+  }
   if (typeof item.newerFeeYear === "number" && item.newerFeeYear > year) {
     out.push(
       issue(
@@ -503,6 +624,32 @@ export function validateRow(row: unknown): Issue[] {
     typeof r.checkedOn === "string" && /^\d{4}/.test(r.checkedOn)
       ? Number(r.checkedOn.slice(0, 4))
       : null;
+
+  const today = new Date().toISOString().slice(0, 10);
+  const future = (path: string, value: unknown): void => {
+    if (typeof value === "string" && isRealDate(value) && value > today)
+      out.push(
+        issue(
+          "error",
+          "checked-on-future",
+          path,
+          `${value} is after today (${today}); a check date cannot be in the future.`,
+        ),
+      );
+  };
+  future("checkedOn", r.checkedOn);
+  asArray(r.courses).forEach((c, i) =>
+    future(`courses.${i}.checkedOn`, c.checkedOn),
+  );
+  asArray(r.accommodation).forEach((a, i) =>
+    future(`accommodation.${i}.checkedOn`, a.checkedOn),
+  );
+  asArray(r.accreditationEntries).forEach((e, i) =>
+    future(`accreditationEntries.${i}.checkedOn`, e.checkedOn),
+  );
+  asArray(r.accreditations).forEach((e, i) =>
+    future(`accreditations.${i}.checkedOn`, e.checkedOn),
+  );
 
   if (!r.city || !r.country) {
     out.push(
@@ -588,7 +735,7 @@ export function validateRow(row: unknown): Issue[] {
         ),
       );
     }
-    checkFeeYear(c, path, rowYear, out);
+    checkFeeYear(c, path, rowYear, out, true);
     if (c.courseType === null || c.courseType === undefined) {
       out.push(
         issue(
@@ -683,17 +830,60 @@ export function validateRow(row: unknown): Issue[] {
     }
   });
   asArray(r.accreditations).forEach((a, i) => {
+    const path = `accreditations.${i}`;
+    if (a.kind === "claim_unverified") {
+      for (const f of [
+        "body",
+        "registerShows",
+        "registerShowsOriginal",
+        "claimText",
+        "label",
+      ]) {
+        const v = a[f];
+        if (typeof v === "string" && RANKING_WORDS.test(v)) {
+          out.push(
+            issue(
+              "error",
+              "ranking-claim",
+              `${path}.${f}`,
+              `A school's claim must not carry ranking or superlative wording into the catalogue: "${v.slice(0, 90)}"`,
+            ),
+          );
+        }
+        if (typeof v === "string" && OFFICIAL_LABEL.test(v)) {
+          out.push(
+            issue(
+              "error",
+              "claim-labelled-official",
+              `${path}.${f}`,
+              `A school's claim must not be labelled official or state-recognised: "${v.slice(0, 90)}"`,
+            ),
+          );
+        }
+      }
+    }
+    if (a.kind === "registration" && !isHttps(a.registerUrl)) {
+      out.push(
+        issue(
+          "error",
+          "registration-without-register",
+          `${path}.registerUrl`,
+          "A registration is only a registration where the register it was read on is cited; without that URL it is a claim.",
+        ),
+      );
+    }
     if (
-      a.kind === "claim_unverified" &&
-      typeof a.registerShows === "string" &&
-      RANKING_WORDS.test(a.registerShows)
+      a.kind === "quality" &&
+      (!isHttps(a.registerUrl) ||
+        typeof a.checkedOn !== "string" ||
+        a.checkedOn === "")
     ) {
       out.push(
         issue(
           "error",
-          "ranking-claim",
-          `accreditations.${i}.registerShows`,
-          `A school's claim must not carry ranking or superlative wording into the catalogue: "${a.registerShows.slice(0, 90)}"`,
+          "quality-without-evidence",
+          path,
+          "A quality accreditation needs the register URL and the date it was checked.",
         ),
       );
     }
