@@ -17,7 +17,8 @@ const COPY = {
     to: "to",
     per: { week: "/ week", course: "per course", night: "per night" },
     estimate: "(estimate)",
-    offer: (price: string, date: string) => `Offer ${price} until ${date}`,
+    offer: (price: string, date: string) =>
+      `Offer ${price} until ${date}, confirm with the school`,
     checked: (date: string) => `Price checked on ${date}`,
   },
   ar: {
@@ -25,7 +26,8 @@ const COPY = {
     to: "إلى",
     per: { week: "/ أسبوع", course: "لكل دورة", night: "لكل ليلة" },
     estimate: "(تقديري)",
-    offer: (price: string, date: string) => `عرض ${price} حتى ${date}`,
+    offer: (price: string, date: string) =>
+      `عرض ${price} حتى ${date}، أكّد مع المدرسة`,
     checked: (date: string) => `تم التحقق من السعر في ${date}`,
   },
 } as const;
@@ -119,6 +121,9 @@ export function PriceLine({
             <bdi>{formatMoney(range.maxMinor, currency, locale)}</bdi>
           </span>
           {per && <span className={cn(muted, "text-sm")}> {per}</span>}
+          {basis === "estimate" && (
+            <span className={cn(muted, "text-sm")}> {copy.estimate}</span>
+          )}
         </span>
       ) : (
         <span>

@@ -90,15 +90,6 @@ export interface QuoteInput {
    * weekly rate.
    */
   priceTiers?: readonly { fromWeeks: number; priceMinor: number }[];
-  /**
-   * A reduced weekly price that replaces the list price while it runs (the end
-   * date is inclusive). Ignored when a ladder applies: how a promotion
-   * combines with tiers is not recorded, so it is not guessed.
-   */
-  promoPriceMinor?: number | null;
-  promoEndsOn?: string | null;
-  /** Today as YYYY-MM-DD, UTC. Injectable for tests; defaults to the clock. */
-  today?: string;
 }
 
 export interface Quote {
@@ -202,8 +193,10 @@ export function computeQuote(input: QuoteInput): Quote {
     }
   }
 
-  // The weekly rate: the ladder's tier for these weeks, else a running
-  // promotion, else the list price.
+  // The weekly rate: the ladder's tier for these weeks, else the list price.
+  // A promotion NEVER changes the quote: the data does not say how it applies
+  // ("book by" vs "weeks before" the end date), so it is shown as information
+  // only (PriceLine) and the school confirms it.
   const tiers = [...(input.priceTiers ?? [])].sort(
     (a, b) => a.fromWeeks - b.fromWeeks,
   );
@@ -211,16 +204,7 @@ export function computeQuote(input: QuoteInput): Quote {
     priceUnit === "per_week" && weeks !== null
       ? tiers.filter((t) => t.fromWeeks <= weeks).at(-1)
       : undefined;
-  const today = input.today ?? new Date().toISOString().slice(0, 10);
-  const promoRunning =
-    input.promoPriceMinor != null &&
-    input.promoEndsOn != null &&
-    input.promoEndsOn >= today;
-  const rateMinor = tier
-    ? tier.priceMinor
-    : promoRunning && tiers.length === 0
-      ? (input.promoPriceMinor as number)
-      : priceAmountMinor;
+  const rateMinor = tier ? tier.priceMinor : priceAmountMinor;
   if (!isAmount(rateMinor)) {
     throw new QuoteError(
       "amount_invalid",

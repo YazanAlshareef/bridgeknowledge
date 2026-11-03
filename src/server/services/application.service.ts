@@ -229,8 +229,6 @@ export class ApplicationService {
           minWeeks: courses.minWeeks,
           maxWeeks: courses.maxWeeks,
           priceBasis: courses.priceBasis,
-          promoPriceMinor: courses.promoPriceMinor,
-          promoEndsOn: courses.promoEndsOn,
         })
         .from(courses)
         .innerJoin(schools, eq(schools.id, courses.schoolId))

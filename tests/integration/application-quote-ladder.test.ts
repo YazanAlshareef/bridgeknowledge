@@ -207,8 +207,8 @@ describe("the stored quote", () => {
     expect((await stored(ids.estimate, 4)).total).toBeNull();
   });
 
-  it("a running promotion sets the rate; an ended one does not", async () => {
-    expect((await stored(ids.promoOn, 2)).total).toBe(27000 * 2 + 7500);
+  it("a promotion, running or ended, does not change the stored total", async () => {
+    expect((await stored(ids.promoOn, 2)).total).toBe(30000 * 2 + 7500);
     expect((await stored(ids.promoOff, 2)).total).toBe(30000 * 2 + 7500);
   });
 

@@ -267,7 +267,6 @@ describe("computeQuote with the school's price ladder, basis and promotion", () 
       { fromWeeks: 24, priceMinor: 20500 },
       { fromWeeks: 36, priceMinor: 19500 },
     ],
-    today: "2026-11-02",
   };
 
   it.each([
@@ -323,40 +322,28 @@ describe("computeQuote with the school's price ladder, basis and promotion", () 
     expect(quote.tuitionMinor).toBe(29500);
   });
 
-  const promo = {
-    ...base,
-    priceAmountMinor: 30000,
-    priceBasis: "exact" as const,
-    promoPriceMinor: 27000,
-    today: "2026-11-02",
-  };
-
-  it("a running promotion replaces the list price (the end date itself still runs)", () => {
+  it("a promotion never changes the quote: its terms (book by / weeks before) are not recorded", () => {
+    const withPromo = {
+      ...base,
+      priceAmountMinor: 30000,
+      priceBasis: "exact" as const,
+      promoPriceMinor: 27000,
+      promoEndsOn: "2999-12-31",
+      today: "2026-11-02",
+      weeks: 2,
+    };
+    expect(computeQuote(withPromo as QuoteInput).tuitionMinor).toBe(60000);
     expect(
-      computeQuote({ ...promo, promoEndsOn: "2026-12-31", weeks: 2 })
-        .tuitionMinor,
-    ).toBe(54000);
-    expect(
-      computeQuote({ ...promo, promoEndsOn: "2026-11-02", weeks: 2 })
-        .tuitionMinor,
-    ).toBe(54000);
-  });
-
-  it("an ended promotion is ignored", () => {
-    expect(
-      computeQuote({ ...promo, promoEndsOn: "2026-11-01", weeks: 2 })
+      computeQuote({ ...withPromo, promoEndsOn: "2020-01-01" } as QuoteInput)
         .tuitionMinor,
     ).toBe(60000);
-  });
-
-  it("a promotion does not change a ladder price", () => {
-    const quote = computeQuote({
+    const laddered = computeQuote({
       ...cork,
       promoPriceMinor: 100,
-      promoEndsOn: "2026-12-31",
+      promoEndsOn: "2999-12-31",
       weeks: 12,
-    });
-    expect(quote.tuitionMinor).toBe(276000);
+    } as QuoteInput);
+    expect(laddered.tuitionMinor).toBe(276000);
   });
 });
 

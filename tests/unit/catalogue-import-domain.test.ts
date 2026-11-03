@@ -348,6 +348,18 @@ describe("denylist: ELS, ILAC, Bellerbys, Embassy", () => {
       { websiteUrl: "https://www.bellerbysglobal.com/" },
     ],
     ["Embassy by website", { websiteUrl: "https://www.embassyenglish.com/" }],
+    ["ELS by name with dots (E.L.S.)", { name: "E.L.S. Language Centers" }],
+    ["ELS by name with spaced letters", { name: "E L S Language Centers" }],
+    ["ILAC by name with dots", { name: "I.L.A.C. Toronto" }],
+    ["ILAC as a slug segment anywhere", { slug: "toronto-ilac" }],
+    ["ELS as a slug segment anywhere", { slug: "boston-els-centre" }],
+    ["Embassy as a slug segment", { slug: "brighton-embassy-english" }],
+    ["Bellerbys as a slug segment", { slug: "london-bellerbys-college" }],
+    ["a host with a trailing dot", { websiteUrl: "https://www.els.edu./en/" }],
+    [
+      "a host with a trailing dot, upper case",
+      { websiteUrl: "https://WWW.ILAC.COM./" },
+    ],
     [
       "a denylisted host only in sourceUrls",
       { sourceUrls: ["https://bellerbys.com/x"] },
@@ -359,7 +371,26 @@ describe("denylist: ELS, ILAC, Bellerbys, Embassy", () => {
     expect(parsed.skipped[0]!.reason).toMatch(/denylist/);
   });
 
+  it("does not catch innocent slugs that merely contain the letters", () => {
+    for (const slug of [
+      "angels-school",
+      "wells-college",
+      "excels-english",
+      "pilacy-institute",
+    ]) {
+      expect(parse({ slug }).rows, slug).toHaveLength(1);
+    }
+  });
+
   it("does not catch innocent names that merely contain the letters", () => {
+    for (const slug of [
+      "angels-school",
+      "wells-college",
+      "excels-english",
+      "pilacy-institute",
+    ]) {
+      expect(parse({ slug }).rows, slug).toHaveLength(1);
+    }
     for (const name of [
       "Excels English",
       "Angels Language Centre",

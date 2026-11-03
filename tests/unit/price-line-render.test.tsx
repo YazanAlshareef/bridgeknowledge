@@ -183,3 +183,45 @@ describe("PriceLine", () => {
     expect(out).toBe(norm(formatMoney(null, null, "en")));
   });
 });
+
+describe("PriceLine: an estimate with a ladder keeps its label", () => {
+  const props = {
+    ...base,
+    basis: "estimate" as const,
+    tierRange: { minMinor: 19500, maxMinor: 29500 },
+  };
+  it.each([
+    ["en", "(estimate)"],
+    ["ar", "(تقديري)"],
+  ] as const)("says it in %s", (locale, label) => {
+    const out = text(
+      renderToStaticMarkup(<PriceLine {...props} locale={locale} />),
+    );
+    expect(out).toContain(label);
+    expect(out).toContain(locale === "en" ? " to " : "إلى");
+  });
+  it("a plain from-ladder has no estimate label", () => {
+    const out = text(
+      renderToStaticMarkup(<PriceLine {...props} basis="from" locale="en" />),
+    );
+    expect(out).not.toContain("estimate");
+  });
+});
+
+describe("PriceLine: a promotion is information, to be confirmed", () => {
+  it.each([
+    ["en", "confirm with the school"],
+    ["ar", "أكّد مع المدرسة"],
+  ] as const)("says so in %s", (locale, phrase) => {
+    const out = text(
+      renderToStaticMarkup(
+        <PriceLine
+          {...base}
+          promo={{ priceMinor: 26550, endsOn: "2026-12-31" }}
+          locale={locale}
+        />,
+      ),
+    );
+    expect(out).toContain(phrase);
+  });
+});

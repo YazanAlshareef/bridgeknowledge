@@ -63,7 +63,6 @@ describe("quoteForInput uses the ladder", () => {
           { fromWeeks: 1, priceMinor: 29500 },
           { fromWeeks: 12, priceMinor: 23000 },
         ],
-        promo: null,
       },
       "12",
     );

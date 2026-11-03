@@ -40,9 +40,17 @@ entry that says so rather than editing history.
   `--archive-demo` needs `--publish` and at least `--min-published` (default 10) ready rows.
 - **Countries.** The file may carry a `countries` block; missing countries are created, existing ones never altered.
 - **Quotes (HIGH finding in review).** `computeQuote` uses the tier ladder when one exists (the tier with the largest
-  `from_weeks` at or below the weeks); a running promotion replaces the list price only when there is no ladder; a
-  `from` price with no ladder, or an `estimate`, is indicative: it is stored with no total and worded "price to be
-  confirmed by the school". Promotion end dates compare as UTC calendar dates, inclusive.
+  `from_weeks` at or below the weeks); otherwise the list price. A `from` price with no ladder, or an `estimate`, is
+  indicative: it is stored with no total and worded "price to be confirmed by the school".
+- **A promotion never changes a quote (owner-approved).** The data does not say how an offer applies: "book by the end
+  date" and "for weeks before the end date" are different prices, and the file cannot tell them apart. So the quote uses
+  the list price or the ladder rate, and the offer is shown only as information ("offer ... until <date>, confirm with
+  the school"). Revisit when the school's data states the rule. Promotion end dates are shown as UTC calendar dates.
+- **Known limitation: search price filters and sorts use the list price.** `min_price`/`max_price` filters and the
+  price sort read `courses.price_amount_minor`, not the cheapest ladder rate. A "max 250 a week" filter therefore hides
+  a school whose list price is 295 but whose long-stay rate is 195, and the card shows the range ("From 195 to 295 /
+  week") while the school sits where its list price puts it. Changing this touches every price condition in the search
+  service (filter, focus, sort, price lines) and is left for its own change.
 - **A missing enrolment fee is not a free one.** Migration 0025 adds `courses.enrolment_fee_published` (default true; a
   CHECK requires the stored fee to be 0 when it is false). The importer sets it false when the file has no fee; a genuine
   `0` stays published. The API carries `enrolmentFeePublished`; the course card, course page and quote say "not

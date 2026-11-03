@@ -44,7 +44,6 @@ type CourseQuoteFields = Pick<
   | "maxWeeks"
   | "priceBasis"
   | "priceTiers"
-  | "promo"
 >;
 
 export type QuoteForInput =
@@ -78,8 +77,6 @@ export function quoteForInput(
         maxWeeks: course.maxWeeks,
         priceBasis: course.priceBasis,
         priceTiers: course.priceTiers,
-        promoPriceMinor: course.promo?.priceMinor ?? null,
-        promoEndsOn: course.promo?.endsOn ?? null,
       }),
     };
   } catch (error) {

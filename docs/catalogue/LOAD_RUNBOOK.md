@@ -31,16 +31,22 @@ Therefore:
 
 - The pull request that adds migration 0024 and the importer is merged, and its reviewer was a fresh session.
 - `data/catalogue/schools.merged.json` is the file a reviewer has read and signed off.
-- The migration has been applied to **Preview** first (never Production first). 0024 only adds things, so it is safe on
-  a populated table.
+- Migrations 0024 and 0025 have been applied to **Preview** first (never Production first); they only add things.
 
-## 1. Back up (Neon backup branch)
+## 1. Apply migrations 0024 AND 0025 to Production first
 
-In the Neon console, make a branch of the Production database named `before-catalogue-<date>`. Write down its
+Both only add columns and tables (nothing is dropped, renamed or tightened), so they are safe on the populated database.
+Apply them by the normal deployment procedure and confirm both are recorded (`0024_catalogue_provenance` and
+`0025_enrolment_fee_published`). **Do this before the backup**, so the backup branch is a copy that already has the new
+tables and the dry run in step 3 tests the real schema.
+
+## 2. Back up (Neon backup branch)
+
+After step 1, in the Neon console, make a branch of the Production database named `before-catalogue-<date>`. Write down its
 connection host (host only). **Do not continue until the branch exists.** This is the rollback, and it is where the
 dry run happens.
 
-## 2. Dry run, on the BACKUP BRANCH only
+## 3. Dry run, on the BACKUP BRANCH only
 
 ```bash
 export DATABASE_URL="<connection string of the BACKUP BRANCH>"
@@ -58,7 +64,7 @@ in the database nor in the file's `countries` block stops the run before any wri
 `CREATE ... (published)`, 20 `ARCHIVE demo school` lines on a database that holds the demo schools (0 on one that never
 loaded them), and **no** deletes of any kind. If anything surprises you, stop.
 
-## 3. Check on the backup branch (optional but recommended)
+## 4. Check on the backup branch (optional but recommended)
 
 Run the same command with `--apply` added, then run it a second time: it must print `Changes: (none)` (idempotent).
 Point a Preview at the branch and check:
@@ -68,7 +74,7 @@ Point a Preview at the branch and check:
   price ladder as "From X to Y / week", and the label "public information, not a partner".
 - Applications and shortlists that referenced a demo school still exist (a saved demo school shows "No longer listed").
 
-## 4. Production (only after the owner's exact words)
+## 5. Production (only after the owner's exact words)
 
 The owner writes, in these words: **`APPROVE CATALOGUE LOAD`**. Then, with the Production `DATABASE_URL`, ONE command:
 
@@ -81,7 +87,7 @@ pnpm db:import-catalogue --file data/catalogue/schools.merged.json \
 
 Do not run a dry run here; the tool refuses it. The dry run was step 2.
 
-## 5. Rollback
+## 6. Rollback
 
 - **Whole load:** restore from the Neon backup branch made in step 1 (reset the Production branch to it, or point the
   app at it). This is the only full undo.

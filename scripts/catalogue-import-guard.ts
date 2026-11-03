@@ -131,13 +131,13 @@ export function importProblem(
   const named = env.CATALOGUE_PRODUCTION_HOST;
   if (!named || named.trim() === "") {
     return (
-      "Refusing to run against a remote database: CATALOGUE_PRODUCTION_HOST is not set. " +
+      `Refusing to run against ${shown}: CATALOGUE_PRODUCTION_HOST is not set. ` +
       "Set it to the HOST of the live database (host only, no user or password) so this script can recognise and refuse it."
     );
   }
   const liveHost = hostFromHostOnly(named);
   if (liveHost === null) {
-    return "Refusing to run: CATALOGUE_PRODUCTION_HOST must be only a host (no user, password, scheme, path or query).";
+    return `Refusing to run against ${shown}: CATALOGUE_PRODUCTION_HOST must be only a host (no user, password, scheme, path or query).`;
   }
   if (args.approval !== APPROVAL_PHRASE) {
     return (
