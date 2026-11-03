@@ -289,6 +289,18 @@ describe("mergeSources", () => {
     expect(rows[0]).toMatchObject({ loadStatus: "waiting-for-price-list" });
   });
 
+  it("says in words what is wrong when every error on a row is of one kind", () => {
+    const stale = course({ feeYear: 2026, newerFeeYear: 2027 });
+    const { rows } = mergeSources(
+      [source("a", [school({ courses: [stale] })])],
+      {},
+    );
+    expect(rows[0]?.loadStatus).toBe("needs-review");
+    expect(String(rows[0]?.loadStatusReason)).toMatch(
+      /newer-fees-published: .*2027 fees/,
+    );
+  });
+
   it("keeps a failing row but sets needs-review with the reason", () => {
     const bad = course({ currency: null });
     const { rows } = mergeSources(
@@ -668,6 +680,7 @@ describe("documented fixes", () => {
     courseTiers: [{ slug: "example-school", title: "Tiered", tiers }],
     accreditationSources: [],
     urlUpgrades: [],
+    courseFields: [],
     ...over,
   });
   const run = (c: Row, f: Fixes) =>
@@ -763,6 +776,113 @@ describe("documented fixes", () => {
         fixes({ courseTiers: [], urlUpgrades: [upgrade] }),
       ),
     ).toThrow(/matches nothing/);
+  });
+
+  it("sets a named course field only where it is empty, and says so", () => {
+    const fix = {
+      slug: "example-school",
+      title: "Tiered",
+      set: { enrolmentFeeMinor: 25000 },
+      evidence: "page labels it 'Enrolment Fee: $250'",
+      checkedOn: "2026-11-03",
+    };
+    const row0 = run(
+      tieredCourse({ enrolmentFeeMinor: null }),
+      fixes({ courseTiers: [], courseFields: [fix] }),
+    );
+    expect((row0.courses as Row[])[0]?.enrolmentFeeMinor).toBe(25000);
+    expect((row0.provenance as Row).fixes).toEqual([
+      expect.stringContaining("Enrolment Fee"),
+    ]);
+    expect(() =>
+      run(
+        tieredCourse({ enrolmentFeeMinor: 7000 }),
+        fixes({ courseTiers: [], courseFields: [fix] }),
+      ),
+    ).toThrow(/enrolmentFeeMinor/);
+  });
+
+  it("overwrites a field only when the fix names the value it expects to replace", () => {
+    const fix = {
+      slug: "example-school",
+      title: "Tiered",
+      set: { minWeeks: 8 },
+      expect: { minWeeks: 4 },
+      evidence: "page labels the price '8-week session'",
+      checkedOn: "2026-11-03",
+    };
+    const ok = run(
+      tieredCourse({ minWeeks: 4 }),
+      fixes({ courseTiers: [], courseFields: [fix] }),
+    );
+    expect((ok.courses as Row[])[0]?.minWeeks).toBe(8);
+    expect(() =>
+      run(
+        tieredCourse({ minWeeks: 6 }),
+        fixes({ courseTiers: [], courseFields: [fix] }),
+      ),
+    ).toThrow(/minWeeks/);
+  });
+
+  it("applies one fix to every course of a school with the wildcard title, and can append to a note", () => {
+    const fix = {
+      slug: "example-school",
+      title: "*",
+      append: { priceCovers: " Local fees are in PHP." },
+      evidence: "page",
+      checkedOn: "2026-11-03",
+    };
+    const two = mergeSources(
+      [
+        source("a", [
+          school({
+            courses: [course({ title: "One" }), course({ title: "Two" })],
+          }),
+        ]),
+      ],
+      {},
+      fixes({ courseTiers: [], courseFields: [fix] }),
+    ).rows[0]!;
+    expect((two.courses as Row[]).map((x) => x.priceCovers)).toEqual([
+      "Tuition Local fees are in PHP.",
+      "Tuition Local fees are in PHP.",
+    ]);
+  });
+
+  it("refuses a field fix that matches nothing", () => {
+    const fix = {
+      slug: "example-school",
+      title: "Missing",
+      set: { feeYear: 2026 },
+      evidence: "e",
+      checkedOn: "2026-11-03",
+    };
+    expect(() =>
+      run(tieredCourse(), fixes({ courseTiers: [], courseFields: [fix] })),
+    ).toThrow(/Missing/);
+  });
+
+  it("removes ranking wording from an exported claim and keeps the original beside it", () => {
+    const claim = normalizeAccreditations(
+      school({
+        accreditations: [
+          {
+            body: "British Council",
+            claimedBySchool: "x",
+            claimSourceUrl: "https://s.ie/a",
+            registerUrl: null,
+            registerShows:
+              "School says its courses got top marks in two inspections; list not fetched.",
+            checkedOn: "2026-10-28",
+            confidence: "UNVERIFIED",
+          },
+        ],
+      }),
+    )[0]!;
+    const out = toImporterAccreditation(claim);
+    expect(out.kind).toBe("claim_unverified");
+    expect(String(out.registerShows)).not.toMatch(/top marks/i);
+    expect(out.registerShowsOriginal).toMatch(/top marks/);
   });
 
   it("gives a source-less accreditation entry the page where the school states it, or downgrades it to a claim", () => {
@@ -872,6 +992,15 @@ describe("the committed dataset", () => {
                 out.hoursPerWeek = m.hoursPerWeekOriginal;
               if ("priceCoversOriginal" in m)
                 out.priceCovers = m.priceCoversOriginal;
+              // Undo the documented course-field fixes so the batch's own value is what is compared.
+              for (const fx of fileFixes.courseFields) {
+                if (fx.slug !== merged!.slug) continue;
+                if (fx.title !== "*" && fx.title !== m.title) continue;
+                for (const key of Object.keys(fx.set ?? {}))
+                  out[key] = fx.expect?.[key] ?? null;
+                for (const [key, extra] of Object.entries(fx.append ?? {}))
+                  out[key] = String(out[key]).replace(extra, "");
+              }
               return out;
             });
             for (const c of v as Row[])

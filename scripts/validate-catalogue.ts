@@ -135,6 +135,9 @@ const LOCAL_CURRENCY: Record<string, string> = {
 
 const OFFICIAL_LABEL =
   /state[- ]recogni[sz]ed|\bofficial(ly)?\b|government[- ](approved|accredited|recogni[sz]ed)|nationally recogni[sz]ed/i;
+/** Ranking or superlative wording that a school's own claim must not carry into the catalogue. */
+export const RANKING_WORDS =
+  /\b(top marks|highest possible|second [a-z ]{0,30}school|among the first|first batch|ranked|ranking|number one|best|leading|award[- ]winning)\b/i;
 const PROMOTION_WORDS =
   /\bpromo(tion|tional)?\b|\bdiscount|reduced from|special offer|early.?bird/i;
 
@@ -181,6 +184,10 @@ const CourseSchema = z.looseObject({
   minWeeks: z.number().int().positive().nullish(),
   maxWeeks: z.number().int().positive().nullish(),
   enrolmentFeeMinor: moneyMinor.nullish(),
+  /** The year the stored fee belongs to, where the school's page labels it. */
+  feeYear: z.number().int().nullish(),
+  /** A later year's fee that the page also publishes (so the stored one is superseded). */
+  newerFeeYear: z.number().int().nullish(),
   ...priceFields,
 });
 
@@ -440,6 +447,36 @@ function checkPrice(
   }
 }
 
+function checkFeeYear(
+  item: Loose,
+  path: string,
+  rowYear: number | null,
+  out: Issue[],
+): void {
+  const year = item.feeYear;
+  if (typeof year !== "number") return;
+  if (typeof item.newerFeeYear === "number" && item.newerFeeYear > year) {
+    out.push(
+      issue(
+        "error",
+        "newer-fees-published",
+        `${path}.feeYear`,
+        `The stored fee is the ${year} one but the page also publishes ${item.newerFeeYear} fees, so the stored fee is superseded; re-read the newer list.`,
+      ),
+    );
+  }
+  if (rowYear !== null && year < rowYear) {
+    out.push(
+      issue(
+        "error",
+        "fee-year-stale",
+        `${path}.feeYear`,
+        `The stored fee is for ${year}, older than the year the row was checked (${rowYear}).`,
+      ),
+    );
+  }
+}
+
 export function validateRow(row: unknown): Issue[] {
   const out: Issue[] = [];
   const parsed = RowSchema.safeParse(row);
@@ -462,6 +499,10 @@ export function validateRow(row: unknown): Issue[] {
   }
   const r = asRecord(row);
   const country = typeof r.country === "string" ? r.country : null;
+  const rowYear =
+    typeof r.checkedOn === "string" && /^\d{4}/.test(r.checkedOn)
+      ? Number(r.checkedOn.slice(0, 4))
+      : null;
 
   if (!r.city || !r.country) {
     out.push(
@@ -537,6 +578,17 @@ export function validateRow(row: unknown): Issue[] {
 
   asArray(r.courses).forEach((c, i) => {
     const path = `courses.${i}`;
+    if (c.enrolmentFeeMinor === 0) {
+      out.push(
+        issue(
+          "error",
+          "enrolment-fee-zero",
+          `${path}.enrolmentFeeMinor`,
+          "An enrolment fee of 0 means the school states there is none; a fee the page does not show must be null, so the catalogue can say 'not published'.",
+        ),
+      );
+    }
+    checkFeeYear(c, path, rowYear, out);
     if (c.courseType === null || c.courseType === undefined) {
       out.push(
         issue(
@@ -561,6 +613,7 @@ export function validateRow(row: unknown): Issue[] {
   });
   asArray(r.accommodation).forEach((a, i) => {
     const path = `accommodation.${i}`;
+    checkFeeYear(a, path, rowYear, out);
     if (typeof a.sourceUrl === "string" && !isHttps(a.sourceUrl)) {
       out.push(
         issue(
@@ -627,6 +680,22 @@ export function validateRow(row: unknown): Issue[] {
           ),
         );
       }
+    }
+  });
+  asArray(r.accreditations).forEach((a, i) => {
+    if (
+      a.kind === "claim_unverified" &&
+      typeof a.registerShows === "string" &&
+      RANKING_WORDS.test(a.registerShows)
+    ) {
+      out.push(
+        issue(
+          "error",
+          "ranking-claim",
+          `accreditations.${i}.registerShows`,
+          `A school's claim must not carry ranking or superlative wording into the catalogue: "${a.registerShows.slice(0, 90)}"`,
+        ),
+      );
     }
   });
   if (
@@ -702,6 +771,41 @@ export function collectIssues(rows: unknown[]): Map<string, Issue[]> {
             `Rows sharing ${host} give different founding years (${[...years].sort().join(" vs ")}); check which is stated on the school's site.`,
           ),
         );
+    }
+  }
+  // Campuses of one school that carry the very same priced courses are a copy of one price list,
+  // not independent facts about each campus.
+  const signature = (r: Loose): string =>
+    asArray(r.courses)
+      .filter((c) => Number.isInteger(c.priceAmountMinor))
+      .map(
+        (c) =>
+          `${String(c.title)}|${String(c.priceAmountMinor)}|${String(c.priceUnit)}`,
+      )
+      .sort()
+      .join(";");
+  for (const group of byHost.values()) {
+    const bySignature = new Map<string, Loose[]>();
+    for (const r of group) {
+      const key = signature(r);
+      if (key !== "")
+        bySignature.set(key, [...(bySignature.get(key) ?? []), r]);
+    }
+    for (const same of bySignature.values()) {
+      if (same.length < 2) continue;
+      for (const r of same) {
+        const others = same.filter((o) => o !== r).map((o) => String(o.slug));
+        result
+          .get(String(r.slug))
+          ?.push(
+            issue(
+              "warning",
+              "campus-clone",
+              "courses",
+              `Same priced courses as ${others.join(", ")}: one price list copied to several campuses; confirm each campus really charges it.`,
+            ),
+          );
+      }
     }
   }
   return result;

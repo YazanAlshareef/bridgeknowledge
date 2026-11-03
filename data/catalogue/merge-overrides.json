@@ -38,5 +38,35 @@
     "loadStatus": "needs-review",
     "reason": "The stored USD 1,156 is an all-in 4-week package (tuition, room, three meals a day, laundry, gym) in the cheapest sextuple room, not a tuition price, and minWeeks 1 does not match a 4-week figure",
     "source": "price text of the row itself"
+  },
+  "curtin-singapore-english-programs": {
+    "loadStatus": "needs-review",
+    "reason": "The stored SGD 4,100 is the price of one 13-week unit before 9% GST, not of the diploma (the row's own text: 'the price is per unit, not for the whole diploma'); stored as a per-course price it misleads",
+    "source": "row price text; data audit of PR #46 (H3)"
+  },
+  "ec-english-malta": {
+    "loadStatus": "needs-review",
+    "reason": "The page states only 'Prices start at EUR 300' (and 410, 495, 5,760) with no unit, so the weekly unit and the whole-course unit for the Academic Year are the researcher's inference",
+    "source": "page re-read 2026-11-02; data audit of PR #46 (M3)"
+  },
+  "ohio-university-opie": {
+    "loadStatus": "needs-review",
+    "reason": "The cited cost page is the 2025-26 'Estimated Instruction Fees' ('check OPIE by July 15 for the latest information for 2025-2026'), so the figures are stale at 2026-11-03",
+    "source": "ohio.edu/cas/opie/programs-courses/english-only/costs read 2026-11-03; data audit (M7)"
+  },
+  "wilkes-university-english-language-center": {
+    "loadStatus": "needs-review",
+    "reason": "The price is 'USD 5,200 per semester, plus fees' with the fees not read, and a semester is 15 weeks (fall, spring) or 10 (summer), so the stored minWeeks 10 does not describe the price; the second course is unpriced",
+    "source": "wilkes.edu programme page read 2026-11-03; data audit (M7)"
+  },
+  "global-village-victoria": {
+    "loadStatus": "needs-review",
+    "reason": "The booklet is the 2026 list (updated 14 Apr 2026). Its price-validity clause says registrations for 2027 studies received on or before 31 Oct 2026 are charged 2026 fees; that date has passed and no 2027 list is on the page",
+    "source": "gvenglish.com fee booklet read 2026-11-03; data audit (H2)"
+  },
+  "global-village-calgary": {
+    "loadStatus": "needs-review",
+    "reason": "The booklet is the 2026 list (updated 14 Apr 2026). Its price-validity clause says registrations for 2027 studies received on or before 31 Oct 2026 are charged 2026 fees; that date has passed and no 2027 list is on the page",
+    "source": "gvenglish.com fee booklet read 2026-11-03; data audit (H2)"
   }
 }

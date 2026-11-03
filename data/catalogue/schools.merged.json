@@ -39,11 +39,6 @@
       "nameEn": "Philippines"
     },
     {
-      "code": "sg",
-      "slug": "singapore",
-      "nameEn": "Singapore"
-    },
-    {
       "code": "us",
       "slug": "united-states",
       "nameEn": "United States"
@@ -55,18 +50,6 @@
     }
   ],
   "cities": [
-    {
-      "countryCode": "au",
-      "slug": "adelaide",
-      "nameEn": "Adelaide",
-      "nameAr": null
-    },
-    {
-      "countryCode": "us",
-      "slug": "athens",
-      "nameEn": "Athens",
-      "nameAr": null
-    },
     {
       "countryCode": "nz",
       "slug": "auckland",
@@ -101,12 +84,6 @@
       "countryCode": "za",
       "slug": "cape-town",
       "nameEn": "Cape Town",
-      "nameAr": null
-    },
-    {
-      "countryCode": "nz",
-      "slug": "christchurch",
-      "nameEn": "Christchurch",
       "nameAr": null
     },
     {
@@ -176,12 +153,6 @@
       "nameAr": null
     },
     {
-      "countryCode": "au",
-      "slug": "perth",
-      "nameEn": "Perth",
-      "nameAr": null
-    },
-    {
       "countryCode": "us",
       "slug": "pittsburgh",
       "nameEn": "Pittsburgh",
@@ -191,12 +162,6 @@
       "countryCode": "nz",
       "slug": "rotorua",
       "nameEn": "Rotorua",
-      "nameAr": null
-    },
-    {
-      "countryCode": "sg",
-      "slug": "singapore",
-      "nameEn": "Singapore",
       "nameAr": null
     },
     {
@@ -221,12 +186,6 @@
       "countryCode": "ca",
       "slug": "victoria",
       "nameEn": "Victoria",
-      "nameAr": null
-    },
-    {
-      "countryCode": "us",
-      "slug": "wilkes-barre",
-      "nameEn": "Wilkes-Barre",
       "nameAr": null
     }
   ],
@@ -1149,8 +1108,8 @@
         "terms": "Terms page (ecenglish.com/en/terms-conditions/) searched for copyright/reproduction/scraping wording; none found. Booking terms, not read line by line.",
         "checkedOn": "2026-10-25"
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "\"Prices start at\" figures only (from-prices, conditions not stated); FELTOM members list verified. No accommodation prices; ELT Council unchecked.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The page states only 'Prices start at EUR 300' (and 410, 495, 5,760) with no unit, so the weekly unit and the whole-course unit for the Academic Year are the researcher's inference (page re-read 2026-11-02; data audit of PR #46 (M3))",
       "id": "ec-english-malta",
       "citySlug": "st-julians",
       "originalAccreditations": [
@@ -2328,7 +2287,7 @@
         "originalIndex": 1
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: unit-not-importable (accommodation.0.priceUnit)",
+      "loadStatusReason": "Fails validation: 1 × unit-not-importable: per_month has no value in the database price-unit enum (per_week, per_course, per_night), so this price cannot be stored as published.",
       "issues": [
         {
           "severity": "error",
@@ -2541,7 +2500,7 @@
         "originalIndex": 3
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 3 errors: price-basis-incomplete (courses.0.minWeeks); price-basis-incomplete (courses.1.minWeeks); price-basis-incomplete (courses.2.minWeeks)",
+      "loadStatusReason": "Fails validation: 3 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
       "issues": [
         {
           "severity": "error",
@@ -2741,6 +2700,24 @@
           "sourceUrl": "https://www.wilkes.edu/admissions/international/english-language-center/our-programs.aspx",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
+        },
+        {
+          "title": "University Preparatory Program",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 15,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": false,
+          "priceCovers": "12 to 15 undergraduate credits; the page lists entry as IELTS 4.5 or TOEFL iBT 53. No price read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.wilkes.edu/admissions/international/english-language-center/our-programs.aspx",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
         }
       ],
       "accommodation": [],
@@ -2794,34 +2771,14 @@
         "originalSlug": "wilkes-university-english-language-center",
         "originalIndex": 5
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The price is 'USD 5,200 per semester, plus fees' with the fees not read, and a semester is 15 weeks (fall, spring) or 10 (summer), so the stored minWeeks 10 does not describe the price; the second course is unpriced (wilkes.edu programme page read 2026-11-03; data audit (M7))",
       "issues": [
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
           "path": "accreditationEntries",
           "message": "No accreditation or registration is evidenced on an accreditor's register; only school claims, if any."
-        }
-      ],
-      "unpricedCourses": [
-        {
-          "title": "University Preparatory Program",
-          "courseType": "english_for_academic_purposes",
-          "cefrLevel": null,
-          "hoursPerWeek": null,
-          "lessonsPerWeek": null,
-          "minWeeks": 10,
-          "maxWeeks": 15,
-          "priceAmountMinor": null,
-          "currency": null,
-          "priceUnit": null,
-          "priceIsFrom": false,
-          "priceCovers": "12 to 15 undergraduate credits; the page lists entry as IELTS 4.5 or TOEFL iBT 53. No price read.",
-          "enrolmentFeeMinor": null,
-          "sourceUrl": "https://www.wilkes.edu/admissions/international/english-language-center/our-programs.aspx",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
         }
       ]
     },
@@ -3152,7 +3109,7 @@
           "cefrLevel": null,
           "hoursPerWeek": 20,
           "lessonsPerWeek": null,
-          "minWeeks": 4,
+          "minWeeks": 8,
           "maxWeeks": 8,
           "priceAmountMinor": 427000,
           "currency": "USD",
@@ -3229,7 +3186,10 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "cu-boulder-international-english-center",
-        "originalIndex": 9
+        "originalIndex": 9,
+        "fixes": [
+          "course \"Intensive English Program (8-week session)\": minWeeks; colorado.edu/center/iec/dates-prices-2026-2027 labels the USD 4,270 tuition '8-week session'; the 4-week sessions are priced separately and not stored [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
@@ -3367,8 +3327,8 @@
         "originalSlug": "ohio-university-opie",
         "originalIndex": 10
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The cited cost page is the 2025-26 'Estimated Instruction Fees' ('check OPIE by July 15 for the latest information for 2025-2026'), so the figures are stale at 2026-11-03 (ohio.edu/cas/opie/programs-courses/english-only/costs read 2026-11-03; data audit (M7))",
       "issues": [
         {
           "severity": "warning",
@@ -3905,12 +3865,27 @@
           "priceAmountMinor": 39500,
           "currency": "CAD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceCovers": "CAD 395 a week for 1 to 11 weeks, 375 for 12 to 23 weeks, 355 for 24+ weeks (2026 booklet, 'Victoria & Calgary'). Registration fee CAD 175 once; materials and technology CAD 15 a week.",
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 39500
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 37500
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 35500
+            }
+          ],
+          "priceIsFromOriginal": true,
           "hoursPerWeekOriginal": 16.7
         },
         {
@@ -3924,12 +3899,27 @@
           "priceAmountMinor": 41500,
           "currency": "CAD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceCovers": "CAD 415 a week for 1 to 11 weeks, 390 for 12 to 23, 375 for 24+ (2026 booklet).",
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 41500
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 39000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 37500
+            }
+          ],
+          "priceIsFromOriginal": true
         },
         {
           "title": "General English, 30 lessons/week",
@@ -3942,12 +3932,27 @@
           "priceAmountMinor": 44000,
           "currency": "CAD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceCovers": "CAD 440 a week for 1 to 11 weeks, 415 for 12 to 23, 395 for 24+ (2026 booklet).",
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 44000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 41500
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 39500
+            }
+          ],
+          "priceIsFromOriginal": true,
           "hoursPerWeekOriginal": 25.3
         }
       ],
@@ -4028,9 +4033,16 @@
         "originalSlug": "global-village-victoria",
         "originalIndex": 16
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The booklet is the 2026 list (updated 14 Apr 2026). Its price-validity clause says registrations for 2027 studies received on or before 31 Oct 2026 are charged 2026 fees; that date has passed and no 2027 list is on the page (gvenglish.com fee booklet read 2026-11-03; data audit (H2))",
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "campus-clone",
+          "path": "courses",
+          "message": "Same priced courses as global-village-calgary: one price list copied to several campuses; confirm each campus really charges it."
+        }
+      ]
     },
     {
       "slug": "global-village-calgary",
@@ -4065,12 +4077,27 @@
           "priceAmountMinor": 39500,
           "currency": "CAD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceCovers": "CAD 395 a week for 1 to 11 weeks, 375 for 12 to 23 weeks, 355 for 24+ weeks (2026 booklet, 'Victoria & Calgary'). Registration fee CAD 175 once; materials and technology CAD 15 a week.",
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 39500
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 37500
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 35500
+            }
+          ],
+          "priceIsFromOriginal": true,
           "hoursPerWeekOriginal": 16.7
         },
         {
@@ -4084,12 +4111,27 @@
           "priceAmountMinor": 41500,
           "currency": "CAD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceCovers": "CAD 415 a week for 1 to 11 weeks, 390 for 12 to 23, 375 for 24+ (2026 booklet).",
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 41500
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 39000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 37500
+            }
+          ],
+          "priceIsFromOriginal": true
         },
         {
           "title": "General English, 30 lessons/week",
@@ -4102,12 +4144,27 @@
           "priceAmountMinor": 44000,
           "currency": "CAD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceCovers": "CAD 440 a week for 1 to 11 weeks, 415 for 12 to 23, 395 for 24+ (2026 booklet).",
           "enrolmentFeeMinor": 17500,
           "sourceUrl": "https://gvenglish.com/wp-content/uploads/2025/12/GV-Fees-Booklet.pdf",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 44000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 41500
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 39500
+            }
+          ],
+          "priceIsFromOriginal": true,
           "hoursPerWeekOriginal": 25.3
         }
       ],
@@ -4188,9 +4245,16 @@
         "originalSlug": "global-village-calgary",
         "originalIndex": 17
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The booklet is the 2026 list (updated 14 Apr 2026). Its price-validity clause says registrations for 2027 studies received on or before 31 Oct 2026 are charged 2026 fees; that date has passed and no 2027 list is on the page (gvenglish.com fee booklet read 2026-11-03; data audit (H2))",
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "campus-clone",
+          "path": "courses",
+          "message": "Same priced courses as global-village-victoria: one price list copied to several campuses; confirm each campus really charges it."
+        }
+      ]
     },
     {
       "slug": "dalhousie-english-in-canada",
@@ -4868,7 +4932,7 @@
         "originalIndex": 23
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: price-basis-incomplete (courses.0.minWeeks)",
+      "loadStatusReason": "Fails validation: 1 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
       "issues": [
         {
           "severity": "error",
@@ -5836,7 +5900,7 @@
         "originalIndex": 29
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 3 errors: price-basis-incomplete (accommodation.0.priceUnit); price-basis-incomplete (accommodation.1.priceUnit); price-basis-incomplete (accommodation.2.priceUnit)",
+      "loadStatusReason": "Fails validation: 3 × price-basis-incomplete: A price needs a priceUnit; none is recorded, so it cannot be loaded.",
       "issues": [
         {
           "severity": "warning",
@@ -6799,9 +6863,10 @@
           "kind": "claim_unverified",
           "registrationNumber": null,
           "registerUrl": null,
-          "registerShows": "School says its adult courses got top marks in two consecutive British Council inspections; the British Council's own list could not be fetched (HTTP 403) so this is not checked.",
+          "registerShows": "The school states this on its own site; not checked against a register.",
           "checkedOn": "2026-10-28",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "registerShowsOriginal": "School says its adult courses got top marks in two consecutive British Council inspections; the British Council's own list could not be fetched (HTTP 403) so this is not checked."
         },
         {
           "body": "English UK (course finder listing)",
@@ -7629,7 +7694,7 @@
         "originalIndex": 5
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Not placed or not verified at the school's own site; 1 error: own-site-unverified (officialSiteFetch)",
+      "loadStatusReason": "Not placed or not verified at the school's own site; 1 × own-site-unverified: The school's own site could not be read, so its facts are not checked against it: BLOCKED: HTTP 403 to automated fetch; not worked around",
       "issues": [
         {
           "severity": "error",
@@ -7748,7 +7813,7 @@
         "originalIndex": 6
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Not placed or not verified at the school's own site; 1 error: own-site-unverified (officialSiteFetch)",
+      "loadStatusReason": "Not placed or not verified at the school's own site; 1 × own-site-unverified: The school's own site could not be read, so its facts are not checked against it: UNREACHABLE: connection failed from the research sandbox",
       "issues": [
         {
           "severity": "error",
@@ -10138,7 +10203,7 @@
         "originalIndex": 23
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Not placed or not verified at the school's own site; 1 error: own-site-unverified (officialSiteFetch)",
+      "loadStatusReason": "Not placed or not verified at the school's own site; 1 × own-site-unverified: The school's own site could not be read, so its facts are not checked against it: BLOCKED: the school's site returned a Cloudflare challenge (HTTP 403) to automated fetch; not worked around",
       "issues": [
         {
           "severity": "error",
@@ -10218,7 +10283,7 @@
         "originalIndex": 24
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Not placed or not verified at the school's own site; 1 error: own-site-unverified (officialSiteFetch)",
+      "loadStatusReason": "Not placed or not verified at the school's own site; 1 × own-site-unverified: The school's own site could not be read, so its facts are not checked against it: BLOCKED: HTTP 403 to automated fetch; not worked around",
       "issues": [
         {
           "severity": "error",
@@ -10300,7 +10365,7 @@
         "originalIndex": 25
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Not placed or not verified at the school's own site; 1 error: own-site-unverified (officialSiteFetch)",
+      "loadStatusReason": "Not placed or not verified at the school's own site; 1 × own-site-unverified: The school's own site could not be read, so its facts are not checked against it: BLOCKED: HTTP 403 to automated fetch; not worked around",
       "issues": [
         {
           "severity": "error",
@@ -10687,7 +10752,7 @@
         "originalIndex": 29
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: price-basis-incomplete (courses.0.minWeeks)",
+      "loadStatusReason": "Fails validation: 1 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
       "issues": [
         {
           "severity": "error",
@@ -11711,7 +11776,7 @@
           "priceIsFrom": false,
           "priceNote": null,
           "priceCovers": "International fee shown as '$280' (AUD inferred) with 12-week blocks and weekly intakes; 20 contact hours per week; CRICOS course code 0102132. An enrolment-style '$250' figure appears on the page without a label, so it is not stored.",
-          "enrolmentFeeMinor": null,
+          "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://charltonbrown.edu.au/course/general-english/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
@@ -11789,7 +11854,8 @@
         "originalSlug": "charlton-brown-brisbane",
         "originalIndex": 2,
         "fixes": [
-          "accreditation \"CRICOS course code (General English) 0102132\": source https://charltonbrown.edu.au/course/general-english/; page text contains '0102132': \"…oad INTAKES Weekly DURATION 12 week blocks International FEES $280 CRICOS CODES 0102132 NUMBER OF UNITS INTERN…\" [2026-11-02]"
+          "accreditation \"CRICOS course code (General English) 0102132\": source https://charltonbrown.edu.au/course/general-english/; page text contains '0102132': \"…oad INTAKES Weekly DURATION 12 week blocks International FEES $280 CRICOS CODES 0102132 NUMBER OF UNITS INTERN…\" [2026-11-02]",
+          "course \"General English (ELICOS)\": enrolmentFeeMinor; charltonbrown.edu.au/course/general-english/ lists 'Additional Fees: Enrolment Fee: $250' in the Brisbane Campus (Adelaide Street 1) fee table, beside the international tuition of $280; currency printed as '$', AUD inferred as for the tuition figure [2026-11-03]"
         ]
       },
       "loadStatus": "ready",
@@ -12130,7 +12196,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         },
         {
           "title": "General English, full-time evening (20 hours/week)",
@@ -12149,7 +12217,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         }
       ],
       "accommodation": [
@@ -12252,12 +12322,20 @@
         "originalSlug": "ilsc-adelaide",
         "originalIndex": 5,
         "fixes": [
-          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
+          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
+          "course \"General English, full-time evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.0.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -12265,10 +12343,22 @@
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
         },
         {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.1.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
+        {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.1.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
+        },
+        {
+          "severity": "warning",
+          "code": "campus-clone",
+          "path": "courses",
+          "message": "Same priced courses as ilsc-brisbane, ilsc-melbourne, ilsc-perth: one price list copied to several campuses; confirm each campus really charges it."
         }
       ]
     },
@@ -12332,7 +12422,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         },
         {
           "title": "General English, full-time evening (20 hours/week)",
@@ -12351,7 +12443,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         }
       ],
       "accommodation": [
@@ -12454,12 +12548,20 @@
         "originalSlug": "ilsc-brisbane",
         "originalIndex": 6,
         "fixes": [
-          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
+          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
+          "course \"General English, full-time evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.0.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -12467,10 +12569,22 @@
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
         },
         {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.1.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
+        {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.1.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
+        },
+        {
+          "severity": "warning",
+          "code": "campus-clone",
+          "path": "courses",
+          "message": "Same priced courses as ilsc-adelaide, ilsc-melbourne, ilsc-perth: one price list copied to several campuses; confirm each campus really charges it."
         }
       ]
     },
@@ -12534,7 +12648,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         },
         {
           "title": "General English, full-time evening (20 hours/week)",
@@ -12553,7 +12669,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         }
       ],
       "accommodation": [
@@ -12656,12 +12774,20 @@
         "originalSlug": "ilsc-melbourne",
         "originalIndex": 7,
         "fixes": [
-          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
+          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
+          "course \"General English, full-time evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.0.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -12669,10 +12795,22 @@
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
         },
         {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.1.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
+        {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.1.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
+        },
+        {
+          "severity": "warning",
+          "code": "campus-clone",
+          "path": "courses",
+          "message": "Same priced courses as ilsc-adelaide, ilsc-brisbane, ilsc-perth: one price list copied to several campuses; confirm each campus really charges it."
         }
       ]
     },
@@ -12716,7 +12854,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         },
         {
           "title": "General English, full-time evening (20 hours/week)",
@@ -12735,7 +12875,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         }
       ],
       "accommodation": [
@@ -12827,12 +12969,20 @@
         "originalSlug": "ilsc-perth",
         "originalIndex": 8,
         "fixes": [
-          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
+          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
+          "course \"General English, full-time evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.0.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -12840,10 +12990,22 @@
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
         },
         {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.1.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
+        {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.1.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
+        },
+        {
+          "severity": "warning",
+          "code": "campus-clone",
+          "path": "courses",
+          "message": "Same priced courses as ilsc-adelaide, ilsc-brisbane, ilsc-melbourne: one price list copied to several campuses; confirm each campus really charges it."
         }
       ]
     },
@@ -12907,7 +13069,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         },
         {
           "title": "General English, full-time afternoon/evening (20 hours/week)",
@@ -12926,7 +13090,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         },
         {
           "title": "IELTS Mastery, full-time morning (20 hours/week)",
@@ -12945,7 +13111,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         },
         {
           "title": "General English, part-time morning (12 hours/week)",
@@ -12964,7 +13132,9 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         }
       ],
       "accommodation": [
@@ -13073,17 +13243,33 @@
         "originalSlug": "ilsc-sydney",
         "originalIndex": 9,
         "fixes": [
-          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]"
+          "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
+          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
+          "course \"General English, full-time afternoon/evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
+          "course \"IELTS Mastery, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
+          "course \"General English, part-time morning (12 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 4 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.0.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.0.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
+        },
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.1.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
         },
         {
           "severity": "warning",
@@ -13092,10 +13278,22 @@
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
         },
         {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.2.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
+        {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.2.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
+        },
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.3.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
         },
         {
           "severity": "warning",
@@ -13781,7 +13979,9 @@
           "enrolmentFeeMinor": 30000,
           "sourceUrl": "https://utscollege.edu.au/how-to-apply/program-fees",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         }
       ],
       "accommodation": [
@@ -13847,11 +14047,20 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "uts-college-academic-english",
-        "originalIndex": 16
+        "originalIndex": 16,
+        "fixes": [
+          "course \"Academic English (AE)\": feeYear, newerFeeYear; row text: '2026: A$640 per week (2027: A$660)'; utsCollege page lists both years [2026-11-03]"
+        ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 1 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.0.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -14262,6 +14471,8 @@
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027,
           "priceTiers": [
             {
               "weeks": "2-12",
@@ -14290,7 +14501,9 @@
           "enrolmentFeeMinor": 26500,
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         },
         {
           "title": "English for Academic Purposes 1 (EAP 1)",
@@ -14459,16 +14672,32 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "ccel-christchurch",
-        "originalIndex": 19
+        "originalIndex": 19,
+        "fixes": [
+          "course \"General English, full-time day\": feeYear, newerFeeYear; row text: '2026 list: NZD 466 ... 444'; the page also carries a 2027 table (480 / 455) [2026-11-03]",
+          "course \"IELTS Exam Preparation\": feeYear, newerFeeYear; row text: '2026 list: NZD 466 ... 444'; the page also carries a 2027 table (480 / 455) [2026-11-03]"
+        ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
       "issues": [
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.0.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.0.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
+        },
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.1.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
         },
         {
           "severity": "warning",
@@ -14654,7 +14883,9 @@
           "enrolmentFeeMinor": 27500,
           "sourceUrl": "https://www.languages.ac.nz/courses/general-english/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         },
         {
           "title": "General English, part-time (13 hours/week)",
@@ -14673,7 +14904,9 @@
           "enrolmentFeeMinor": 27500,
           "sourceUrl": "https://www.languages.ac.nz/courses/general-english/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "newerFeeYear": 2027
         }
       ],
       "accommodation": [
@@ -14812,11 +15045,28 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "languages-international-auckland",
-        "originalIndex": 21
+        "originalIndex": 21,
+        "fixes": [
+          "course \"General English, full-time (23 hours/week)\": feeYear, newerFeeYear; row text: '2026 price NZD 495 per week (2027: 510)' and '395 (2027: 410)'; page shows both years [2026-11-03]",
+          "course \"General English, part-time (13 hours/week)\": feeYear, newerFeeYear; row text: '2026 price NZD 495 per week (2027: 510)' and '395 (2027: 410)'; page shows both years [2026-11-03]"
+        ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
+      "issues": [
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.0.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        },
+        {
+          "severity": "error",
+          "code": "newer-fees-published",
+          "path": "courses.1.feeYear",
+          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
+        }
+      ]
     },
     {
       "slug": "mount-maunganui-language-centre",
@@ -15964,6 +16214,25 @@
           "sourceUrl": "https://www.curtin.edu.sg/courses/english-courses/english-for-academic-purposes/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
+        },
+        {
+          "title": "Academic English 4",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 13,
+          "maxWeeks": 13,
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": "Fee not read on this module's page.",
+          "priceCovers": "Page says Academic English 4 is 13 weeks and gives direct entry routes; no fee on the page read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.curtin.edu.sg/courses/english-courses/academic-english-4/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
         }
       ],
       "accommodation": [],
@@ -16019,35 +16288,14 @@
         "originalSlug": "curtin-singapore-english-programs",
         "originalIndex": 28
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The stored SGD 4,100 is the price of one 13-week unit before 9% GST, not of the diploma (the row's own text: 'the price is per unit, not for the whole diploma'); stored as a per-course price it misleads (row price text; data audit of PR #46 (H3))",
       "issues": [
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
           "path": "accreditationEntries",
           "message": "No accreditation or registration is evidenced on an accreditor's register; only school claims, if any."
-        }
-      ],
-      "unpricedCourses": [
-        {
-          "title": "Academic English 4",
-          "courseType": "english_for_academic_purposes",
-          "cefrLevel": null,
-          "hoursPerWeek": null,
-          "lessonsPerWeek": null,
-          "minWeeks": 13,
-          "maxWeeks": 13,
-          "priceAmountMinor": null,
-          "currency": "SGD",
-          "priceUnit": "per_course",
-          "priceIsFrom": false,
-          "priceNote": "Fee not read on this module's page.",
-          "priceCovers": "Page says Academic English 4 is 13 weeks and gives direct entry routes; no fee on the page read.",
-          "enrolmentFeeMinor": null,
-          "sourceUrl": "https://www.curtin.edu.sg/courses/english-courses/academic-english-4/",
-          "checkedOn": "2026-10-28",
-          "confidence": "UNVERIFIED"
         }
       ]
     },
@@ -16341,7 +16589,7 @@
         "originalIndex": 30
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: price-basis-incomplete (courses.0.minWeeks)",
+      "loadStatusReason": "Fails validation: 1 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
       "issues": [
         {
           "severity": "error",
@@ -16464,7 +16712,7 @@
         "originalIndex": 31
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 error: price-basis-incomplete (courses.0.minWeeks)",
+      "loadStatusReason": "Fails validation: 1 × price-basis-incomplete: A whole-course price needs the number of weeks it covers; minWeeks is empty.",
       "issues": [
         {
           "severity": "error",
@@ -16718,9 +16966,10 @@
           "kind": "claim_unverified",
           "registrationNumber": null,
           "registerUrl": null,
-          "registerShows": "School says it was the second language school accredited by the Philippine government; no accreditor or register named, claim only.",
+          "registerShows": "The school states this on its own site; not checked against a register.",
           "checkedOn": "2026-11-01",
-          "confidence": "UNVERIFIED"
+          "confidence": "UNVERIFIED",
+          "registerShowsOriginal": "School says it was the second language school accredited by the Philippine government; no accreditor or register named, claim only."
         }
       ],
       "courses": [
@@ -16988,7 +17237,7 @@
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table). Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
           "checkedOn": "2026-11-01",
@@ -17006,7 +17255,7 @@
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table). Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
           "checkedOn": "2026-11-01",
@@ -17024,7 +17273,7 @@
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table). Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
           "checkedOn": "2026-11-01",
@@ -17042,7 +17291,7 @@
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": true,
-          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table). Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
           "checkedOn": "2026-11-01",
@@ -17150,7 +17399,13 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "help-english-academy-clark",
-        "originalIndex": 2
+        "originalIndex": 2,
+        "fixes": [
+          "course \"ESL (everyday English speaking)\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]",
+          "course \"ESL Intensive\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]",
+          "course \"Business English\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]",
+          "course \"IELTS or TOEIC (basic levels 1-3)\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
@@ -17160,6 +17415,12 @@
           "code": "no-accreditation-evidence",
           "path": "accreditationEntries",
           "message": "No accreditation or registration is evidenced on an accreditor's register; only school claims, if any."
+        },
+        {
+          "severity": "warning",
+          "code": "campus-clone",
+          "path": "courses",
+          "message": "Same priced courses as help-english-academy-baguio: one price list copied to several campuses; confirm each campus really charges it."
         }
       ]
     },
@@ -17196,7 +17457,7 @@
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table). Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
           "checkedOn": "2026-11-01",
@@ -17214,7 +17475,7 @@
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table). Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
           "checkedOn": "2026-11-01",
@@ -17232,7 +17493,7 @@
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table). Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
           "checkedOn": "2026-11-01",
@@ -17250,7 +17511,7 @@
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": true,
-          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table).",
+          "priceCovers": "Tuition per 4 weeks (covers classes, books, exams). Dormitory is separate. Local fees paid at the school office in pesos are extra (school's table). Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.helpenglish.org/p/tuition-and-fees.html",
           "checkedOn": "2026-11-01",
@@ -17358,11 +17619,24 @@
         "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
         "file": "data/catalogue/schools.d.json",
         "originalSlug": "help-english-academy-baguio",
-        "originalIndex": 3
+        "originalIndex": 3,
+        "fixes": [
+          "course \"ESL (everyday English speaking)\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]",
+          "course \"ESL Intensive\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]",
+          "course \"Business English\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]",
+          "course \"IELTS or TOEIC (basic levels 1-3)\": priceCovers; helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP') [2026-11-03]"
+        ]
       },
       "loadStatus": "ready",
       "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: TESDA.",
-      "issues": []
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "campus-clone",
+          "path": "courses",
+          "message": "Same priced courses as help-english-academy-clark: one price list copied to several campuses; confirm each campus really charges it."
+        }
+      ]
     },
     {
       "slug": "uct-english-language-centre",
@@ -19109,7 +19383,7 @@
         ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Not placed or not verified at the school's own site; 1 error: unplaceable (city/country)",
+      "loadStatusReason": "Not placed or not verified at the school's own site; 1 × unplaceable: Needs a city and a country before it can be placed on a map or in a search.",
       "issues": [
         {
           "severity": "error",
@@ -19173,7 +19447,7 @@
         "originalIndex": 21
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Not placed or not verified at the school's own site; 1 error: unplaceable (city/country)",
+      "loadStatusReason": "Not placed or not verified at the school's own site; 1 × unplaceable: Needs a city and a country before it can be placed on a map or in a search.",
       "issues": [
         {
           "severity": "error",
@@ -19231,7 +19505,7 @@
         "originalIndex": 22
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Not placed or not verified at the school's own site; 1 error: unplaceable (city/country)",
+      "loadStatusReason": "Not placed or not verified at the school's own site; 1 × unplaceable: Needs a city and a country before it can be placed on a map or in a search.",
       "issues": [
         {
           "severity": "error",

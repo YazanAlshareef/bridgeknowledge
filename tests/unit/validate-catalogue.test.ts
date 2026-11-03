@@ -461,6 +461,121 @@ describe("validateRow: accreditation typing", () => {
   });
 });
 
+describe("audit rules", () => {
+  it("fails an enrolment fee of 0: an unknown fee is null, never 0", () => {
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ enrolmentFeeMinor: 0 })] })),
+        "error",
+      ),
+    ).toContain("enrolment-fee-zero");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ enrolmentFeeMinor: null })] })),
+        "error",
+      ),
+    ).not.toContain("enrolment-fee-zero");
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ enrolmentFeeMinor: 7000 })] })),
+        "error",
+      ),
+    ).not.toContain("enrolment-fee-zero");
+  });
+
+  it("fails a stored fee when a newer year's fee is published beside it", () => {
+    const stale = course({ feeYear: 2026, newerFeeYear: 2027 });
+    expect(codes(validateRow(row({ courses: [stale] })), "error")).toContain(
+      "newer-fees-published",
+    );
+    const current = course({ feeYear: 2027 });
+    expect(
+      codes(validateRow(row({ courses: [current] })), "error"),
+    ).not.toContain("newer-fees-published");
+  });
+
+  it("fails a fee year older than the year the row was checked", () => {
+    const old = course({ feeYear: 2025 });
+    expect(codes(validateRow(row({ courses: [old] })), "error")).toContain(
+      "fee-year-stale",
+    );
+    expect(
+      codes(
+        validateRow(row({ courses: [course({ feeYear: 2026 })] })),
+        "error",
+      ),
+    ).not.toContain("fee-year-stale");
+  });
+
+  it("fails ranking or superlative wording on a claim, but not an ordinal in a register's own listing", () => {
+    const claim = (registerShows: string) =>
+      row({
+        accreditations: [
+          {
+            body: "British Council",
+            kind: "claim_unverified",
+            registerShows,
+            confidence: "UNVERIFIED",
+          },
+        ],
+      });
+    expect(
+      codes(
+        validateRow(
+          claim("School says its courses got top marks in two inspections"),
+        ),
+        "error",
+      ),
+    ).toContain("ranking-claim");
+    expect(
+      codes(
+        validateRow(
+          claim("School says it was the second language school accredited"),
+        ),
+        "error",
+      ),
+    ).toContain("ranking-claim");
+    expect(
+      codes(
+        validateRow(
+          claim("School says it holds this; not checked against a register."),
+        ),
+        "error",
+      ),
+    ).not.toContain("ranking-claim");
+    const register = row({
+      accreditations: [
+        {
+          body: "TrustEd Ireland",
+          kind: "quality",
+          registerShows:
+            "Named among the first five providers authorised (QQI news item)",
+          confidence: "VERIFIED",
+        },
+      ],
+    });
+    expect(codes(validateRow(register), "error")).not.toContain(
+      "ranking-claim",
+    );
+  });
+
+  it("warns when campuses of one school carry an identical priced course set", () => {
+    const a = row({ slug: "a", id: "a", city: "Dublin" });
+    const b = row({ slug: "b", id: "b", city: "Cork" });
+    const issues = collectIssues([a, b] as never[]);
+    expect(codes(issues.get("a") ?? [], "warning")).toContain("campus-clone");
+    const c = row({
+      slug: "c",
+      id: "c",
+      city: "Cork",
+      courses: [course({ priceAmountMinor: 31000 })],
+    });
+    expect(
+      codes(collectIssues([a, c] as never[]).get("a") ?? [], "warning"),
+    ).not.toContain("campus-clone");
+  });
+});
+
 describe("blocked and excluded schools", () => {
   it.each([
     ["els-language-centers", "https://www.els.edu/"],

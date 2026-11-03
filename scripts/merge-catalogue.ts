@@ -27,6 +27,7 @@ import {
   blockedReason,
   collectIssues,
   hasPricedVerifiedCourse,
+  RANKING_WORDS,
   validateDataset,
   type Issue,
   type LoadStatus,
@@ -65,6 +66,19 @@ export interface Fixes {
     title: string;
     tiers: { weeks: string; priceMinor: number }[];
   }[];
+  /**
+   * Fields set on (or text appended to) a named course, or every course of a school with title "*".
+   * A field that already holds a value may be replaced only if the fix names that value in `expect`.
+   */
+  courseFields: {
+    slug: string;
+    title: string;
+    set?: Record<string, unknown>;
+    expect?: Record<string, unknown>;
+    append?: Record<string, string>;
+    evidence: string;
+    checkedOn: string;
+  }[];
   /** An http address replaced by its https form, only where https was seen to answer. */
   urlUpgrades: {
     slug: string;
@@ -88,6 +102,7 @@ const NO_FIXES: Fixes = {
   courseTiers: [],
   accreditationSources: [],
   urlUpgrades: [],
+  courseFields: [],
 };
 
 export interface AccreditationEntry {
@@ -183,7 +198,7 @@ export function toImporterAccreditation(e: AccreditationEntry): Loose {
       : e.kind === "registration" && e.registrationNumber
         ? "registration"
         : "claim_unverified";
-  return {
+  const out: Loose = {
     body: e.body,
     kind,
     registrationNumber: e.registrationNumber,
@@ -192,6 +207,17 @@ export function toImporterAccreditation(e: AccreditationEntry): Loose {
     checkedOn: e.checkedOn,
     confidence: e.confidence,
   };
+  // A school's own boast (ranking, "top marks") is not carried into the catalogue; the original stays beside it.
+  if (
+    kind === "claim_unverified" &&
+    e.registerShows &&
+    RANKING_WORDS.test(e.registerShows)
+  ) {
+    out.registerShowsOriginal = e.registerShows;
+    out.registerShows =
+      "The school states this on its own site; not checked against a register.";
+  }
+  return out;
 }
 
 /** "London (Holland Park)" -> "London"; "Clark, Philippines" -> "Clark". Display only; `city` is untouched. */
@@ -244,6 +270,10 @@ const IDENTITY_CODES = new Set([
 ]);
 
 function summarise(errors: Issue[]): string {
+  // One kind of error: say what it is in words, not just where it is.
+  if (new Set(errors.map((e) => e.code)).size === 1) {
+    return `${errors.length} × ${errors[0]!.code}: ${errors[0]!.message}`;
+  }
   const shown = errors.slice(0, 4).map((e) => `${e.code} (${e.path})`);
   const more =
     errors.length > shown.length
@@ -359,6 +389,46 @@ function withTiers(
     }
   }
   return { ...course, priceTiers: fix.tiers };
+}
+
+/** Apply documented field fixes to one course; refuses to overwrite a value the fix does not name. */
+function withFieldFixes(
+  course: Loose,
+  slug: string,
+  fixes: Fixes,
+  used: Set<object>,
+  applied: string[],
+): Loose {
+  let out = course;
+  for (const fx of fixes.courseFields) {
+    if (fx.slug !== slug || (fx.title !== "*" && fx.title !== course.title))
+      continue;
+    used.add(fx);
+    out = { ...out };
+    for (const [key, value] of Object.entries(fx.set ?? {})) {
+      const current = out[key];
+      const expected = fx.expect?.[key];
+      if (current !== null && current !== undefined && current !== expected) {
+        throw new Error(
+          `${slug} "${String(course.title)}": ${key} is already ${JSON.stringify(current)}; a fix that replaces it must name that value in expect`,
+        );
+      }
+      out[key] = value;
+    }
+    for (const [key, extra] of Object.entries(fx.append ?? {})) {
+      const current = out[key];
+      if (typeof current !== "string" || current.includes(extra.trim())) {
+        throw new Error(
+          `${slug} "${String(course.title)}": cannot append to ${key} (missing, not text, or already there)`,
+        );
+      }
+      out[key] = `${current}${extra}`;
+    }
+    applied.push(
+      `course "${String(course.title)}": ${[...Object.keys(fx.set ?? {}), ...Object.keys(fx.append ?? {})].join(", ")}; ${fx.evidence} [${fx.checkedOn}]`,
+    );
+  }
+  return out;
 }
 
 /** Additive only: adds the importer's names for facts the batch already holds. */
@@ -510,6 +580,18 @@ export function mergeSources(
         }
       }
       entriesBySlug.set(slug, entries);
+      const courses = Array.isArray(original.courses)
+        ? original.courses.map((c) =>
+            importerCourse(
+              withTiers(
+                withFieldFixes(rec(c), slug, fixes, usedFixes, applied),
+                slug,
+                fixes,
+                usedFixes,
+              ),
+            ),
+          )
+        : original.courses;
       const provenance: Loose = {
         batch: src.key,
         branch: src.branch,
@@ -532,11 +614,7 @@ export function mergeSources(
         ...(typeof original.city === "string" && original.city.trim() !== ""
           ? { citySlug: citySlugOf(original.city) }
           : {}),
-        courses: Array.isArray(original.courses)
-          ? original.courses.map((c) =>
-              importerCourse(withTiers(rec(c), slug, fixes, usedFixes)),
-            )
-          : original.courses,
+        courses,
         // The batch's own array stays verbatim; `accreditations` is the importer's view of it.
         originalAccreditations: original.accreditations,
         accreditations: entries.map(toImporterAccreditation),
@@ -556,6 +634,7 @@ export function mergeSources(
 
   for (const fx of [
     ...fixes.courseTiers,
+    ...fixes.courseFields,
     ...fixes.accreditationSources,
     ...fixes.urlUpgrades,
   ]) {
@@ -692,9 +771,12 @@ export function buildMerged(root = "."): MergeResult {
   }
   let fixes: Fixes = NO_FIXES;
   try {
-    fixes = JSON.parse(
-      readFileSync(`${root}/data/catalogue/merge-fixes.json`, "utf8"),
-    ) as Fixes;
+    fixes = {
+      ...NO_FIXES,
+      ...(JSON.parse(
+        readFileSync(`${root}/data/catalogue/merge-fixes.json`, "utf8"),
+      ) as Partial<Fixes>),
+    };
   } catch {
     fixes = NO_FIXES;
   }

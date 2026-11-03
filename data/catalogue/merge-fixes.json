@@ -231,6 +231,114 @@
           "priceMinor": 44400
         }
       ]
+    },
+    {
+      "slug": "global-village-victoria",
+      "title": "General English, 20 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 39500
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 37500
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 35500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-victoria",
+      "title": "General English, 25 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 41500
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 39000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 37500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-victoria",
+      "title": "General English, 30 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 44000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 41500
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 39500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-calgary",
+      "title": "General English, 20 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 39500
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 37500
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 35500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-calgary",
+      "title": "General English, 25 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 41500
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 39000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 37500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-calgary",
+      "title": "General English, 30 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 44000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 41500
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 39500
+        }
+      ]
     }
   ],
   "accreditationSources": [
@@ -405,6 +513,137 @@
       "now": "https://www.ghs.co.za",
       "evidence": "https answered HTTP 200; robots.txt read first",
       "checkedOn": "2026-11-02"
+    }
+  ],
+  "courseFields": [
+    {
+      "slug": "charlton-brown-brisbane",
+      "title": "General English (ELICOS)",
+      "set": {
+        "enrolmentFeeMinor": 25000
+      },
+      "evidence": "charltonbrown.edu.au/course/general-english/ lists 'Additional Fees: Enrolment Fee: $250' in the Brisbane Campus (Adelaide Street 1) fee table, beside the international tuition of $280; currency printed as '$', AUD inferred as for the tuition figure",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "cu-boulder-international-english-center",
+      "title": "Intensive English Program (8-week session)",
+      "set": {
+        "minWeeks": 8
+      },
+      "expect": {
+        "minWeeks": 4
+      },
+      "evidence": "colorado.edu/center/iec/dates-prices-2026-2027 labels the USD 4,270 tuition '8-week session'; the 4-week sessions are priced separately and not stored",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "uts-college-academic-english",
+      "title": "Academic English (AE)",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: '2026: A$640 per week (2027: A$660)'; utsCollege page lists both years",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-adelaide",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-brisbane",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-melbourne",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-perth",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-sydney",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "languages-international-auckland",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: '2026 price NZD 495 per week (2027: 510)' and '395 (2027: 410)'; page shows both years",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ccel-christchurch",
+      "title": "General English, full-time day",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: '2026 list: NZD 466 ... 444'; the page also carries a 2027 table (480 / 455)",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ccel-christchurch",
+      "title": "IELTS Exam Preparation",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: '2026 list: NZD 466 ... 444'; the page also carries a 2027 table (480 / 455)",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "help-english-academy-clark",
+      "title": "*",
+      "append": {
+        "priceCovers": " Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office."
+      },
+      "evidence": "helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP')",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "help-english-academy-baguio",
+      "title": "*",
+      "append": {
+        "priceCovers": " Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office."
+      },
+      "evidence": "helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP')",
+      "checkedOn": "2026-11-03"
     }
   ]
 }
