@@ -1223,3 +1223,122 @@ describe("feeYearUnstated: a re-read page that prints no fee year", () => {
     );
   });
 });
+
+describe("delta-review rules", () => {
+  const claimRow = (over: Row) =>
+    row({
+      accreditations: [
+        { body: "British Council", kind: "claim_unverified", ...over },
+      ],
+    });
+  const errs = (r: Row) => codes(validateRow(r), "error");
+
+  it.each([
+    "School says it is the top school in town",
+    "School says it is the largest in Ireland",
+    "School says it was the first to be accredited",
+    "School says it is the only accredited centre",
+    "School says it is a leading school",
+    "School says it is the best school",
+  ])("fails bare ranking wording on a claim: %s", (text) => {
+    expect(errs(claimRow({ registerShows: text }))).toContain("ranking-claim");
+  });
+
+  it("fails ranking wording in the summary, but not 'only' used as a plain adverb", () => {
+    expect(
+      errs(row({ summaryEn: "The largest English school in Dublin." })),
+    ).toContain("ranking-claim");
+    expect(
+      errs(row({ summaryEn: "The only school with a campus in Cork." })),
+    ).toContain("ranking-claim");
+    expect(
+      errs(
+        row({
+          summaryEn: "The page says only Level 3 and higher is offered.",
+        }),
+      ),
+    ).not.toContain("ranking-claim");
+  });
+
+  it("blocks E.L.S. and E L S names", () => {
+    for (const name of ["E.L.S. Language Centers", "E L S Boston"]) {
+      expect(blockedReason(row({ name, slug: "a-school-1" }))).toBeTruthy();
+    }
+  });
+
+  it("requires an enrolment fee stated as applying to all enrolments on every priced course", () => {
+    const text = "Tuition per week. Enrolment fee (all enrolments): GBP 85.";
+    const withFee = course({ priceCovers: text, enrolmentFeeMinor: 8500 });
+    const without = course({
+      priceCovers: "Tuition.",
+      enrolmentFeeMinor: null,
+    });
+    expect(errs(row({ courses: [withFee, without] }))).toContain(
+      "enrolment-fee-not-on-all-courses",
+    );
+    expect(
+      errs(
+        row({
+          courses: [
+            withFee,
+            course({ priceCovers: "Tuition.", enrolmentFeeMinor: 8500 }),
+          ],
+        }),
+      ),
+    ).not.toContain("enrolment-fee-not-on-all-courses");
+    expect(
+      errs(row({ courses: [course({ enrolmentFeeMinor: null }), without] })),
+    ).not.toContain("enrolment-fee-not-on-all-courses");
+  });
+
+  it("fails cumulative totals by length stored as one exact weekly price", () => {
+    const text =
+      "EUR 205 for 1 week, 410 for 2, 615 for 3, 820 for 4, 995 for 5.";
+    expect(errs(row({ courses: [course({ priceCovers: text })] }))).toContain(
+      "ladder-not-structured",
+    );
+  });
+
+  it("counts a week range once however it is written", () => {
+    const text =
+      "NZD 460/week for 1-12 weeks. Price printed for 1 to 12 weeks; the NZD 460 is the base.";
+    expect(
+      errs(row({ courses: [course({ priceCovers: text })] })),
+    ).not.toContain("ladder-not-structured");
+  });
+
+  it("reads 'costs' and 'charge' as well as 'fee' for the enrolment fee", () => {
+    for (const text of [
+      "Tuition. Registration costs GBP 100 once.",
+      "Tuition. An enrolment charge of EUR 70 applies.",
+    ]) {
+      expect(
+        errs(
+          row({
+            courses: [course({ priceCovers: text, enrolmentFeeMinor: null })],
+          }),
+        ),
+      ).toContain("enrolment-fee-in-text-not-stored");
+    }
+  });
+
+  it("fails a fee year more than one year after the check date", () => {
+    expect(errs(row({ courses: [course({ feeYear: 2028 })] }))).toContain(
+      "fee-year-future",
+    );
+    expect(errs(row({ courses: [course({ feeYear: 2027 })] }))).not.toContain(
+      "fee-year-future",
+    );
+  });
+
+  it("rejects a search-engine results page as a source", () => {
+    const bad = "https://www.google.com/search?q=example+school+fees";
+    expect(errs(row({ sourceUrls: [SRC, bad] }))).toContain(
+      "source-is-search-page",
+    );
+    expect(errs(row({ courses: [course({ sourceUrl: bad })] }))).toContain(
+      "source-is-search-page",
+    );
+    expect(errs(row())).not.toContain("source-is-search-page");
+  });
+});

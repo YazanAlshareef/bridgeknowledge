@@ -73,5 +73,10 @@
     "loadStatus": "needs-review",
     "reason": "The price list publishes cumulative totals that fall per week with length (EUR 205 for 1 week, 995 for 5, then EUR 190 for each week after 12), so the stored flat EUR 205 a week is only the 1-4 week rate and the ladder is not stored as weekly tiers; decide how to store it (read against the PDF on 2026-11-03)",
     "source": "Everest-Course-Price-List-2026.pdf, re-read 2026-11-03"
+  },
+  "atlas-language-school": {
+    "loadStatus": "needs-review",
+    "reason": "Page re-read in full on 2026-11-04: it prints a 10% offer 'Book by 31 December 2026 ... start any time in 2027', a summer supplement for 13 June to 6 September, and three campus tabs (Malta, Dublin, Liverpool) with struck-through list prices beside offer prices, so the fee year is not unstated and cannot be set; the stored Dublin figure is the struck-through list price, inferred from page markup. Needs the school to confirm which year's list the struck-through figures are.",
+    "source": "atlaslanguageschool.com/course-fees/, re-read 2026-11-04"
   }
 }

@@ -522,7 +522,7 @@
         "checkedOn": "2026-10-25"
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Research marked it ready, but it fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+      "loadStatusReason": "Page re-read in full on 2026-11-04: it prints a 10% offer 'Book by 31 December 2026 ... start any time in 2027', a summer supplement for 13 June to 6 September, and three campus tabs (Malta, Dublin, Liverpool) with struck-through list prices beside offer prices, so the fee year is not unstated and cannot be set; the stored Dublin figure is the struck-through list price, inferred from page markup. Needs the school to confirm which year's list the struck-through figures are. (atlaslanguageschool.com/course-fees/, re-read 2026-11-04)",
       "ilepStatus": {
         "value": "UNVERIFIED",
         "note": "Presence on QQI's Interim List of Eligible Programmes (ILEP) was not checked.",
@@ -5754,7 +5754,20 @@
       },
       "loadStatus": "needs-review",
       "loadStatusReason": "The price list publishes cumulative totals that fall per week with length (EUR 205 for 1 week, 995 for 5, then EUR 190 for each week after 12), so the stored flat EUR 205 a week is only the 1-4 week rate and the ladder is not stored as weekly tiers; decide how to store it (read against the PDF on 2026-11-03) (Everest-Course-Price-List-2026.pdf, re-read 2026-11-03)",
-      "issues": []
+      "issues": [
+        {
+          "severity": "error",
+          "code": "ladder-not-structured",
+          "path": "courses.0.priceTiers",
+          "message": "The price text publishes a price ladder (205 for 1, 410 for 2, 615 for 3...) but the course stores one exact price and no tiers; store the tiers or mark the price \"from\"."
+        },
+        {
+          "severity": "error",
+          "code": "ladder-not-structured",
+          "path": "courses.1.priceTiers",
+          "message": "The price text publishes a price ladder (245 for 1, 490 for 2, 735 for 3...) but the course stores one exact price and no tiers; store the tiers or mark the price \"from\"."
+        }
+      ]
     },
     {
       "slug": "dorset-college-dublin",
@@ -8924,8 +8937,8 @@
           "currency": "GBP",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "2026 price list: £750 per week (15 hours General English + 5 hours one-to-one). IELTS exam fee not included.",
-          "enrolmentFeeMinor": null,
+          "priceCovers": "2026 price list: £750 per week (15 hours General English + 5 hours one-to-one). IELTS exam fee not included. Enrolment fee (all enrolments): GBP 85, per the price list.",
+          "enrolmentFeeMinor": 8500,
           "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
@@ -9015,7 +9028,8 @@
           "course \"General English, Morning 20\": enrolmentFeeMinor; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03 [2026-11-03]",
           "course \"General English, Intensive 30\": feeYear; course price text: '2026 price list' [2026-11-03]",
           "course \"General English, Intensive 30\": enrolmentFeeMinor; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03 [2026-11-03]",
-          "course \"Standard IELTS, 20 hours per week\": feeYear; course price text: '2026 price list' [2026-11-03]"
+          "course \"Standard IELTS, 20 hours per week\": feeYear; course price text: '2026 price list' [2026-11-03]",
+          "course \"Standard IELTS, 20 hours per week\": enrolmentFeeMinor, priceCovers; OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85' [2026-11-04]"
         ]
       },
       "loadStatus": "ready",
@@ -16040,12 +16054,30 @@
           "priceUnit": "per_week",
           "priceIsFrom": true,
           "priceNote": "Tiered by length.",
-          "priceCovers": "Same tiers as General English; 6-48 weeks; IELTS exam fee about NZD 490 not included.",
+          "priceCovers": "Same tiers as General English; 6-48 weeks; IELTS exam fee about NZD 490 not included. Printed on the fee sheet under the GE/IELTS heading: 1-11 weeks $480/w, 12-23 weeks $470/w, 24-35 weeks $460/w, 36+ weeks $450/w.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 48000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 46000
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 45000
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -16166,7 +16198,8 @@
         "originalIndex": 23,
         "fixes": [
           "course \"General English, morning full-time (20 hours/week)\": feeYear; fee sheet is 'NZLC Fees and Courses 2026' (its address); course text '2026 fee sheet' [2026-11-03]",
-          "course \"IELTS preparation, morning full-time (20 hours/week)\": feeYear; fee sheet is 'NZLC Fees and Courses 2026' (its address); course text '2026 fee sheet' [2026-11-03]"
+          "course \"IELTS preparation, morning full-time (20 hours/week)\": feeYear; fee sheet is 'NZLC Fees and Courses 2026' (its address); course text '2026 fee sheet' [2026-11-03]",
+          "course \"IELTS preparation, morning full-time (20 hours/week)\": priceCovers; NZLC-Fees-and-Courses-2026-V19r.pdf, re-read 2026-11-04: the fee column is headed 'GE/IELTS' and lists 1-11 weeks $480/w, 12-23 weeks $470/w, 24-35 weeks $460/w, 36+ weeks $450/w [2026-11-04]"
         ]
       },
       "loadStatus": "ready",
@@ -16305,27 +16338,13 @@
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceNote": null,
-          "priceCovers": "2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included. Derived: this course has the same NZD 460 base as the General English course above, so the same discounts give NZD 440 for 13-24 weeks and NZD 410 for 25+ weeks.",
+          "priceNote": "NZD 460 is the weekly price printed for 1 to 12 weeks. The page says longer bookings get the same discounts as General English but prints no amounts for this course, so none are stored.",
+          "priceCovers": "2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "priceTiers": [
-            {
-              "weeks": "1-12",
-              "priceMinor": 46000
-            },
-            {
-              "weeks": "13-24",
-              "priceMinor": 44000
-            },
-            {
-              "weeks": "25+",
-              "priceMinor": 41000
-            }
-          ]
+          "feeYear": 2026
         }
       ],
       "accommodation": [
@@ -16437,7 +16456,7 @@
           "course \"General English, Monday-Thursday (20 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
           "course \"General English, part-time mornings (15 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
           "course \"IELTS preparation (25 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
-          "course \"IELTS preparation (25 hours/week)\": priceCovers; the course's own text says 'same discounts as General English'; General English at the same NZD 460 base steps to 440 (13-24 weeks) and 410 (25+), so the same discounts give the same amounts whether they are fixed or a percentage [2026-11-03]"
+          "course \"IELTS preparation (25 hours/week)\": priceNote; the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived [2026-11-04]"
         ]
       },
       "loadStatus": "ready",
@@ -19142,7 +19161,14 @@
       },
       "loadStatus": "waiting-for-price-list",
       "loadStatusReason": "No verified published price in the research (0 courses recorded, none with a VERIFIED integer price); needs a written price list from the school.",
-      "issues": []
+      "issues": [
+        {
+          "severity": "error",
+          "code": "ranking-claim",
+          "path": "summaryEn",
+          "message": "The summary must not carry ranking or superlative wording: \"Pretoria English school established 2004 per ESA listing, which says it is the only fully \""
+        }
+      ]
     },
     {
       "slug": "ec-english-cape-town",
@@ -20103,13 +20129,19 @@
         ]
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 3 errors: unplaceable (city/country); fee-year-missing (courses.0.feeYear); course-type-missing (courses.0.courseType)",
+      "loadStatusReason": "Fails validation: 4 errors: unplaceable (city/country); ranking-claim (summaryEn); fee-year-missing (courses.0.feeYear); course-type-missing (courses.0.courseType)",
       "issues": [
         {
           "severity": "error",
           "code": "unplaceable",
           "path": "city/country",
           "message": "Needs a city and a country before it can be placed on a map or in a search."
+        },
+        {
+          "severity": "error",
+          "code": "ranking-claim",
+          "path": "summaryEn",
+          "message": "The summary must not carry ranking or superlative wording: \"One-year foundation (certificate of higher education) delivered on campus in Malaysia, wit\""
         },
         {
           "severity": "error",

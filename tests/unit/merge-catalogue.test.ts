@@ -1050,6 +1050,15 @@ describe("the committed dataset", () => {
     expect(parsed.rows.length).toBeGreaterThanOrEqual(15);
   });
 
+  it("carries no school ranking boast into anything the importer reads", () => {
+    // The batches\' own wording stays in accreditationEntries and originalAccreditations;
+    // the parser keeps neither, so a boast there never reaches the database.
+    const out = JSON.stringify(parseCatalogueFile(built.file).rows);
+    expect(out).not.toMatch(/top marks|no\. 1|judged no/i);
+    const text = JSON.stringify(built.file.schools);
+    expect(text).toMatch(/top marks/i);
+  });
+
   it("declares every country a loadable row needs, so a fresh database can take the file", () => {
     const declared = new Set(built.file.countries.map((c) => c.code));
     for (const r of rows.filter((x) => x.loadStatus === "ready"))

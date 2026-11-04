@@ -139,16 +139,31 @@ const LOCAL_CURRENCY: Record<string, string> = {
 const OFFICIAL_LABEL =
   /state[- ]recogni[sz]ed|\bofficial(ly)?\b|government[- ](approved|accredited|recogni[sz]ed)|nationally recogni[sz]ed/i;
 /** Ranking or superlative wording that a school's own claim must not carry into the catalogue. */
-export const RANKING_WORDS =
-  /(\b(top marks|top[- ](rated|ranked|tier|performing)|highest( possible|[- ]rated)?|second [a-z ]{0,30}school|among the first|first batch|ranked|ranking|rated|number (one|1)|no\.? ?1|best|leading|judged|world[- ]class|award[- ]winning|outstanding)\b|#1)/i;
+const RANK_CORE =
+  "top marks|top[- ](?:rated|ranked|tier|performing)|highest(?: possible|[- ]rated)?|second [a-z ]{0,30}school|among the first|first batch|ranked|ranking|rated|number (?:one|1)|no\\.? ?1|best|leading|judged|world[- ]class|award[- ]winning|outstanding|largest|biggest";
+/** Claim strings: bare "top", "first" and "only" count too. */
+export const RANKING_WORDS = new RegExp(
+  `(\\b(?:${RANK_CORE}|top|first|only)\\b|#1)`,
+  "i",
+);
+/** The summary: "first" and "only" count only as "the first / our only" ("the page says only Level 3" is plain). */
+export const RANKING_SUMMARY = new RegExp(
+  `(\\b(?:${RANK_CORE}|(?:the|our|its) (?:top|first|only))\\b|#1)`,
+  "i",
+);
 /** "1-3 weeks", "12+ weeks", "5-8 wks", "weeks 1-4". */
 const WEEK_RANGE =
   /\b\d+\s*(?:-|–|to)\s*\d+\s*(?:\+\s*)?(?:weeks?|wks?)\b|\b\d+\s*\+\s*(?:weeks?|wks?)\b|\b(?:weeks?|wks?)\s*\d+\s*(?:-|–|to)\s*\d+/gi;
+/** "205 for 1 week, 410 for 2, 615 for 3": cumulative totals by length. */
+const CUMULATIVE_TOTAL = /\b\d[\d,]*\s+for\s+\d+\b/g;
 const MONEY_IN_TEXT =
   /(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\d[\d,]*/g;
 /** "Enrolment fee £85", "Registration fee GBP 100", "$250 Admin Fees". */
 const ENROLMENT_FEE_IN_TEXT =
-  /\b(?:enrol(?:l)?ment|registration|application|admission|admin(?:istration)?)\s+fees?\b[^.;)]{0,25}?(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*|(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*\s*(?:\([^)]*\)\s*)?(?:admin(?:istration)?|enrol(?:l)?ment|registration)\s+fees?\b/i;
+  /\b(?:enrol(?:l)?ment|registration|application|admission|admin(?:istration)?)\s+(?:fees?|costs?|charges?)\b[^.;)]{0,25}?(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*|(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*\s*(?:\([^)]*\)\s*)?(?:admin(?:istration)?|enrol(?:l)?ment|registration)\s+fees?\b/i;
+/** "Enrolment fee (all enrolments) GBP 85": the fee is stated for every enrolment. */
+const ALL_ENROLMENTS_FEE =
+  /enrol(?:l)?ment\s+fees?[^.;]{0,30}\ball\s+(?:enrol(?:l)?ments|students|courses)\b|\ball\s+(?:enrol(?:l)?ments|students|courses)\b[^.;]{0,30}enrol(?:l)?ment\s+fees?/i;
 const PROMOTION_WORDS =
   /\bpromo(tion|tional)?\b|\bdiscount|reduced from|special offer|early.?bird/i;
 
@@ -274,6 +289,23 @@ export function hostOf(url: unknown): string | null {
     return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
   } catch {
     return null;
+  }
+}
+
+/** A search-engine results page is not a source. */
+const SEARCH_HOST =
+  /(^|\.)(google|bing|duckduckgo|yahoo|baidu|yandex|ecosia)\.[a-z.]+$/;
+function isSearchPage(url: unknown): boolean {
+  if (typeof url !== "string") return false;
+  try {
+    const u = new URL(url);
+    const host = u.hostname.toLowerCase().replace(/^www\./, "");
+    return (
+      SEARCH_HOST.test(host) &&
+      (u.pathname.startsWith("/search") || u.searchParams.has("q"))
+    );
+  } catch {
+    return false;
   }
 }
 
@@ -454,13 +486,21 @@ function checkPrice(
     .filter((x) => typeof x === "string")
     .join(" ");
   if (isCourse && Number.isInteger(amount)) {
-    const ranges = text0.match(WEEK_RANGE) ?? [];
+    // "1-12 weeks" and "1 to 12 weeks" are one range.
+    const ranges = [
+      ...new Map(
+        (text0.match(WEEK_RANGE) ?? []).map((m) => [
+          m.replace(/[^\d+]+/g, "-"),
+          m,
+        ]),
+      ).values(),
+    ];
     const amounts = text0.match(MONEY_IN_TEXT) ?? [];
     const hasTiers =
       Array.isArray(item.priceTiers) && item.priceTiers.length > 0;
+    const cumulative = text0.match(CUMULATIVE_TOTAL) ?? [];
     if (
-      ranges.length >= 2 &&
-      amounts.length >= 2 &&
+      ((ranges.length >= 2 && amounts.length >= 2) || cumulative.length >= 3) &&
       !hasTiers &&
       item.priceIsFrom !== true
     ) {
@@ -469,7 +509,7 @@ function checkPrice(
           "error",
           "ladder-not-structured",
           `${path}.priceTiers`,
-          `The price text publishes a price ladder (${ranges.slice(0, 3).join(", ")}...) but the course stores one exact price and no tiers; store the tiers or mark the price "from".`,
+          `The price text publishes a price ladder (${(ranges.length > 0 ? ranges : cumulative).slice(0, 3).join(", ")}...) but the course stores one exact price and no tiers; store the tiers or mark the price "from".`,
         ),
       );
     }
@@ -652,6 +692,16 @@ function checkFeeYear(
       ),
     );
   }
+  if (rowYear !== null && year > rowYear + 1) {
+    out.push(
+      issue(
+        "error",
+        "fee-year-future",
+        `${path}.feeYear`,
+        `The fee year ${year} is more than a year after the year the row was checked (${rowYear}); a price list is not published that far ahead.`,
+      ),
+    );
+  }
   if (rowYear !== null && year < rowYear) {
     out.push(
       issue(
@@ -789,6 +839,43 @@ export function validateRow(row: unknown): Issue[] {
   const blocked = blockedReason(r);
   if (blocked) out.push(issue("error", "blocked-school", "(row)", blocked));
 
+  const searchPage = (path: string, url: unknown): void => {
+    if (isSearchPage(url))
+      out.push(
+        issue(
+          "error",
+          "source-is-search-page",
+          path,
+          `A search-engine results page is not a source: ${String(url).slice(0, 90)}`,
+        ),
+      );
+  };
+  searchPage("websiteUrl", r.websiteUrl);
+  (Array.isArray(r.sourceUrls) ? r.sourceUrls : []).forEach((u, i) =>
+    searchPage(`sourceUrls.${i}`, u),
+  );
+  asArray(r.courses).forEach((c, i) =>
+    searchPage(`courses.${i}.sourceUrl`, c.sourceUrl),
+  );
+  asArray(r.accommodation).forEach((a, i) =>
+    searchPage(`accommodation.${i}.sourceUrl`, a.sourceUrl),
+  );
+  asArray(r.accreditationEntries).forEach((e, i) => {
+    searchPage(`accreditationEntries.${i}.sourceUrl`, e.sourceUrl);
+    searchPage(`accreditationEntries.${i}.registerUrl`, e.registerUrl);
+  });
+
+  if (typeof r.summaryEn === "string" && RANKING_SUMMARY.test(r.summaryEn)) {
+    out.push(
+      issue(
+        "error",
+        "ranking-claim",
+        "summaryEn",
+        `The summary must not carry ranking or superlative wording: "${r.summaryEn.slice(0, 90)}"`,
+      ),
+    );
+  }
+
   asArray(r.courses).forEach((c, i) => {
     const path = `courses.${i}`;
     if (c.enrolmentFeeMinor === 0) {
@@ -824,6 +911,30 @@ export function validateRow(row: unknown): Issue[] {
     }
     checkPrice(c, path, country, true, out);
   });
+  const priced = asArray(r.courses)
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => Number.isInteger(c.priceAmountMinor));
+  const allEnrolments = priced.some(({ c }) =>
+    ALL_ENROLMENTS_FEE.test(
+      [c.priceCovers, c.priceNote]
+        .filter((x) => typeof x === "string")
+        .join(" "),
+    ),
+  );
+  if (allEnrolments) {
+    for (const { c, i } of priced) {
+      if (c.enrolmentFeeMinor === null || c.enrolmentFeeMinor === undefined) {
+        out.push(
+          issue(
+            "error",
+            "enrolment-fee-not-on-all-courses",
+            `courses.${i}.enrolmentFeeMinor`,
+            "Another course on this row states an enrolment fee that applies to all enrolments, so this priced course must store it too.",
+          ),
+        );
+      }
+    }
+  }
   asArray(r.accommodation).forEach((a, i) => {
     const path = `accommodation.${i}`;
     checkFeeYear(a, path, rowYear, out);

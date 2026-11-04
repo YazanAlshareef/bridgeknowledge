@@ -657,20 +657,24 @@
       ]
     },
     {
-      "slug": "rotorua-english-language-academy",
-      "title": "IELTS preparation (25 hours/week)",
+      "slug": "nzlc-auckland",
+      "title": "IELTS preparation, morning full-time (20 hours/week)",
       "tiers": [
         {
-          "weeks": "1-12",
+          "weeks": "1-11",
+          "priceMinor": 48000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "24-35",
           "priceMinor": 46000
         },
         {
-          "weeks": "13-24",
-          "priceMinor": 44000
-        },
-        {
-          "weeks": "25+",
-          "priceMinor": 41000
+          "weeks": "36+",
+          "priceMinor": 45000
         }
       ]
     }
@@ -1216,15 +1220,6 @@
       "checkedOn": "2026-11-03"
     },
     {
-      "slug": "rotorua-english-language-academy",
-      "title": "IELTS preparation (25 hours/week)",
-      "append": {
-        "priceCovers": " Derived: this course has the same NZD 460 base as the General English course above, so the same discounts give NZD 440 for 13-24 weeks and NZD 410 for 25+ weeks."
-      },
-      "evidence": "the course's own text says 'same discounts as General English'; General English at the same NZD 460 base steps to 440 (13-24 weeks) and 410 (25+), so the same discounts give the same amounts whether they are fixed or a percentage",
-      "checkedOn": "2026-11-03"
-    },
-    {
       "slug": "international-house-dublin",
       "title": "General English",
       "set": {
@@ -1266,6 +1261,36 @@
         "feeYearUnstatedCheckedOn": "2026-11-04"
       },
       "evidence": "seafield.ac.nz/courses/general-english/ and /enrolment/course-fees/ re-fetched and read 2026-11-04",
+      "checkedOn": "2026-11-04"
+    },
+    {
+      "slug": "rotorua-english-language-academy",
+      "title": "IELTS preparation (25 hours/week)",
+      "set": {
+        "priceNote": "NZD 460 is the weekly price printed for 1 to 12 weeks. The page says longer bookings get the same discounts as General English but prints no amounts for this course, so none are stored."
+      },
+      "evidence": "the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived",
+      "checkedOn": "2026-11-04"
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "title": "Standard IELTS, 20 hours per week",
+      "set": {
+        "enrolmentFeeMinor": 8500
+      },
+      "append": {
+        "priceCovers": " Enrolment fee (all enrolments): GBP 85, per the price list."
+      },
+      "evidence": "OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85'",
+      "checkedOn": "2026-11-04"
+    },
+    {
+      "slug": "nzlc-auckland",
+      "title": "IELTS preparation, morning full-time (20 hours/week)",
+      "append": {
+        "priceCovers": " Printed on the fee sheet under the GE/IELTS heading: 1-11 weeks $480/w, 12-23 weeks $470/w, 24-35 weeks $460/w, 36+ weeks $450/w."
+      },
+      "evidence": "NZLC-Fees-and-Courses-2026-V19r.pdf, re-read 2026-11-04: the fee column is headed 'GE/IELTS' and lists 1-11 weeks $480/w, 12-23 weeks $470/w, 24-35 weeks $460/w, 36+ weeks $450/w",
       "checkedOn": "2026-11-04"
     }
   ]
