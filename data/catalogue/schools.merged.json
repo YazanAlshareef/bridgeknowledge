@@ -24,6 +24,11 @@
       "nameEn": "Ireland"
     },
     {
+      "code": "mt",
+      "slug": "malta",
+      "nameEn": "Malta"
+    },
+    {
       "code": "nz",
       "slug": "new-zealand",
       "nameEn": "New Zealand"
@@ -102,6 +107,18 @@
       "nameAr": null
     },
     {
+      "countryCode": "mt",
+      "slug": "st-julians",
+      "nameEn": "St Julian's",
+      "nameAr": null
+    },
+    {
+      "countryCode": "au",
+      "slug": "sydney",
+      "nameEn": "Sydney",
+      "nameAr": null
+    },
+    {
       "countryCode": "ca",
       "slug": "victoria",
       "nameEn": "Victoria",
@@ -113,7 +130,9 @@
       "slug": "bellerbys",
       "name": "Bellerbys Global",
       "type": "pathway_college",
-      "candidateLocations": ["UK"],
+      "candidateLocations": [
+        "UK"
+      ],
       "websiteUrl": "https://www.bellerbysglobal.com/",
       "summaryEn": null,
       "yearFounded": null,
@@ -173,7 +192,7 @@
           "severity": "error",
           "code": "blocked-school",
           "path": "(row)",
-          "message": "importer denylist: slug is on the import denylist (group prefix)"
+          "message": "importer denylist: slug is on the import denylist (group name)"
         },
         {
           "severity": "warning",
@@ -187,7 +206,11 @@
       "slug": "embassy-english",
       "name": "Embassy English",
       "type": "language_school",
-      "candidateLocations": ["UK", "USA", "Australia"],
+      "candidateLocations": [
+        "UK",
+        "USA",
+        "Australia"
+      ],
       "websiteUrl": "https://www.embassyenglish.com/",
       "summaryEn": null,
       "yearFounded": null,
@@ -268,7 +291,12 @@
       "slug": "kaplan-international",
       "name": "Kaplan International Languages (London)",
       "type": "language_school",
-      "candidateLocations": ["UK", "USA", "Australia", "Canada"],
+      "candidateLocations": [
+        "UK",
+        "USA",
+        "Australia",
+        "Canada"
+      ],
       "websiteUrl": "https://www.kaplaninternational.com/",
       "summaryEn": null,
       "yearFounded": null,
@@ -375,7 +403,9 @@
       "slug": "atlas-language-school",
       "name": "Atlas Language School (Dublin)",
       "type": "language_school",
-      "candidateLocations": ["Ireland"],
+      "candidateLocations": [
+        "Ireland"
+      ],
       "websiteUrl": "https://atlaslanguageschool.com/",
       "summaryEn": "A privately owned English school in Dublin 2 (Portobello), run by Atlas Language School, which also has schools in Malta and Liverpool. Dublin offers general and intensive English, exam preparation and junior programmes, with classes of up to 15 students.",
       "yearFounded": 2003,
@@ -571,7 +601,9 @@
       "slug": "cork-english-college",
       "name": "Cork English College",
       "type": "language_school",
-      "candidateLocations": ["Ireland"],
+      "candidateLocations": [
+        "Ireland"
+      ],
       "websiteUrl": "https://corkenglishcollege.com/",
       "summaryEn": "A private English school in the city of Cork, Ireland. It runs general, intensive, exam-preparation and business English for adults aged 16 and over, plus junior programmes. Its course page says classes average 6 to 8 students (maximum 12) and start every Monday.",
       "yearFounded": 1978,
@@ -1148,15 +1180,21 @@
       "slug": "ilac",
       "name": "ILAC",
       "type": "language_school",
-      "candidateLocations": ["Canada"],
+      "candidateLocations": [
+        "Canada"
+      ],
       "websiteUrl": "https://ilac.com/",
       "summaryEn": null,
       "yearFounded": null,
       "accreditations": [],
-      "registersToCheck": ["Languages Canada (www.languagescanada.ca)"],
+      "registersToCheck": [
+        "Languages Canada (www.languagescanada.ca)"
+      ],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": ["https://ilac.com/"],
+      "sourceUrls": [
+        "https://ilac.com/"
+      ],
       "checkedOn": "2026-10-25",
       "confidence": {
         "identity": "VERIFIED",
@@ -1213,7 +1251,10 @@
       "slug": "ilsc",
       "name": "ILSC Education Group (Toronto)",
       "type": "language_school",
-      "candidateLocations": ["Canada", "Australia"],
+      "candidateLocations": [
+        "Canada",
+        "Australia"
+      ],
       "websiteUrl": "https://www.ilsc.com/",
       "summaryEn": null,
       "yearFounded": null,
@@ -1332,7 +1373,9 @@
       "slug": "els-language-centers",
       "name": "ELS Language Centers",
       "type": "university_pathway_language_centre",
-      "candidateLocations": ["USA"],
+      "candidateLocations": [
+        "USA"
+      ],
       "websiteUrl": "https://www.els.edu/",
       "summaryEn": "A network of English language centres on US college campuses and in surrounding cities, run by ELS Educational Services. It offers intensive (30 lessons a week), semi-intensive (20), a shorter American Explorer programme and executive options, and links students to university programmes. Its about page says it has taught English since 1961.",
       "yearFounded": 1961,
@@ -1347,7 +1390,9 @@
           "confidence": "UNVERIFIED"
         }
       ],
-      "registersToCheck": ["CEA (www.cea-accredit.org)"],
+      "registersToCheck": [
+        "CEA (www.cea-accredit.org)"
+      ],
       "courses": [
         {
           "title": "Intensive English (30 lessons per week)",
@@ -2835,7 +2880,9 @@
       "accreditations": [],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": ["https://cpage.sfsu.edu/ali"],
+      "sourceUrls": [
+        "https://cpage.sfsu.edu/ali"
+      ],
       "checkedOn": "2026-10-28",
       "confidence": {
         "identity": "VERIFIED",
@@ -3564,7 +3611,9 @@
       ],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": ["https://www.utoledo.edu/cisp/ali/"],
+      "sourceUrls": [
+        "https://www.utoledo.edu/cisp/ali/"
+      ],
       "checkedOn": "2026-11-01",
       "confidence": {
         "identity": "VERIFIED",
@@ -3636,7 +3685,10 @@
       "accreditations": [],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": ["https://aec.ku.edu/", "https://aec.ku.edu/IEP-costs"],
+      "sourceUrls": [
+        "https://aec.ku.edu/",
+        "https://aec.ku.edu/IEP-costs"
+      ],
       "checkedOn": "2026-11-01",
       "confidence": {
         "identity": "VERIFIED",
@@ -6408,7 +6460,10 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://ihdublin.com/courses/adult-courses/general-english/",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYearUnstated": true,
+          "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one price line, 'Prices €170 Per Week'; no year, season or date range anywhere, no second table or tab, no linked fee PDF. The only year on the page is the footer copyright '© IHDublin 2026', which is not a fee year.",
+          "feeYearUnstatedCheckedOn": "2026-11-04"
         }
       ],
       "accommodation": [],
@@ -6484,18 +6539,14 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "international-house-dublin",
-        "originalIndex": 31
+        "originalIndex": 31,
+        "fixes": [
+          "course \"General English\": feeYearUnstated, feeYearUnstatedReason, feeYearUnstatedCheckedOn; ihdublin.com/courses/adult-courses/general-english/ re-fetched and read 2026-11-04 [2026-11-04]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.0.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: QQI TrustEd Ireland quality mark.",
+      "issues": []
     },
     {
       "slug": "liffey-college-dublin",
@@ -9778,25 +9829,10 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://ese-edu.com/english-courses/general-english/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
-        },
-        {
-          "title": "Academic Year Course",
-          "courseType": "intensive_english",
-          "cefrLevel": null,
-          "hoursPerWeek": null,
-          "lessonsPerWeek": 30,
-          "minWeeks": 8,
-          "maxWeeks": 52,
-          "priceAmountMinor": null,
-          "currency": null,
-          "priceUnit": null,
-          "priceIsFrom": null,
-          "priceCovers": "30 lessons per week; minimum 8 weeks, maximum 52 weeks as stated for the long-term course. No price read.",
-          "enrolmentFeeMinor": null,
-          "sourceUrl": "https://ese-edu.com/english-courses/general-english/",
-          "checkedOn": "2026-10-28",
-          "confidence": "UNVERIFIED"
+          "confidence": "VERIFIED",
+          "feeYearUnstated": true,
+          "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one price statement, '€250 starting price per week'; no year, season or date range anywhere, no price table, tab or linked fee PDF. The only year on the page is the footer '© 2026', which is not a fee year. The site's separate Special Offers page was not read.",
+          "feeYearUnstatedCheckedOn": "2026-11-04"
         }
       ],
       "accommodation": [
@@ -9963,22 +9999,39 @@
         "commit": "9e39aa72a5a8b8b61ab740fdda93e5c88ec0891a",
         "file": "data/catalogue/schools.b.json",
         "originalSlug": "ese-european-school-of-english-malta",
-        "originalIndex": 16
+        "originalIndex": 16,
+        "fixes": [
+          "course \"General English (20 or 30 lessons per week)\": feeYearUnstated, feeYearUnstatedReason, feeYearUnstatedCheckedOn; ese-edu.com/english-courses/general-english/ re-fetched and read 2026-11-04 [2026-11-04]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Eaquals, FELTOM.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.0.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.0.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
+        }
+      ],
+      "unpricedCourses": [
+        {
+          "title": "Academic Year Course",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 8,
+          "maxWeeks": 52,
+          "priceAmountMinor": null,
+          "currency": null,
+          "priceUnit": null,
+          "priceIsFrom": null,
+          "priceCovers": "30 lessons per week; minimum 8 weeks, maximum 52 weeks as stated for the long-term course. No price read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ese-edu.com/english-courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
         }
       ]
     },
@@ -10820,7 +10873,9 @@
       ],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": ["https://feltom.com/members/am-language-malta-sliema/"],
+      "sourceUrls": [
+        "https://feltom.com/members/am-language-malta-sliema/"
+      ],
       "checkedOn": "2026-10-28",
       "confidence": {
         "identity": "VERIFIED",
@@ -14142,7 +14197,10 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://mcgill.edu.au/general-english/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYearUnstated": true,
+          "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one price line, 'Tuition Fee: AUD $300/week'; the page prints no year at all, no season or date range, no second table or tab. The linked General English flyer PDF repeats 'Course Fee: $300/week' with no year; the linked brochure PDF prices other courses and carries no year.",
+          "feeYearUnstatedCheckedOn": "2026-11-04"
         }
       ],
       "accommodation": [],
@@ -14207,19 +14265,13 @@
         "originalSlug": "mcgill-institute-australia",
         "originalIndex": 12,
         "fixes": [
-          "accreditation \"CRICOS course code (General English) 097104A\": source https://mcgill.edu.au/general-english/; page text contains '097104A': \"…udies. Duration in weeks: 4 – 72 Tuition Fee: AUD $300/week CRICOS Course Code: 097104A DOWNLOAD FLYER Entry R…\" [2026-11-02]"
+          "accreditation \"CRICOS course code (General English) 097104A\": source https://mcgill.edu.au/general-english/; page text contains '097104A': \"…udies. Duration in weeks: 4 – 72 Tuition Fee: AUD $300/week CRICOS Course Code: 097104A DOWNLOAD FLYER Entry R…\" [2026-11-02]",
+          "course \"General English\": feeYearUnstated, feeYearUnstatedReason, feeYearUnstatedCheckedOn; mcgill.edu.au/general-english/ and its linked flyer and brochure PDFs re-fetched and read 2026-11-04 [2026-11-04]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.0.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "issues": []
     },
     {
       "slug": "melbourne-english-college",
@@ -14283,7 +14335,9 @@
           "confidence": "UNVERIFIED"
         }
       ],
-      "sourceUrls": ["https://mec.melbourne/"],
+      "sourceUrls": [
+        "https://mec.melbourne/"
+      ],
       "checkedOn": "2026-10-28",
       "confidence": {
         "identity": "VERIFIED",
@@ -16497,7 +16551,10 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://seafield.ac.nz/courses/general-english/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "feeYearUnstated": true,
+          "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one fee line, 'Daytime: $390 per week ($250 Admin Fees)* (*Prices may vary per region)'; no year, season or date range, no second table or tab. The linked Course Fees page lists no figures. The only year is the footer 'Copyright 2026', which is not a fee year.",
+          "feeYearUnstatedCheckedOn": "2026-11-04"
         }
       ],
       "accommodation": [],
@@ -16582,18 +16639,14 @@
         "commit": "c7db6ab88468034bd569c4d3d3b5bc4ebb4006fc",
         "file": "data/catalogue/schools.c.json",
         "originalSlug": "seafield-school-of-english",
-        "originalIndex": 25
+        "originalIndex": 25,
+        "fixes": [
+          "course \"General English (daytime)\": feeYearUnstated, feeYearUnstatedReason, feeYearUnstatedCheckedOn; seafield.ac.nz/courses/general-english/ and /enrolment/course-fees/ re-fetched and read 2026-11-04 [2026-11-04]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.0.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
+      "issues": []
     },
     {
       "slug": "university-of-auckland-english-language-academy",

@@ -199,6 +199,14 @@ const CourseSchema = z.looseObject({
   feeYear: z.number().int().nullish(),
   /** A later year's fee that the page also publishes (so the stored one is superseded). */
   newerFeeYear: z.number().int().nullish(),
+  /**
+   * Set only after a full re-read of the school's page showed no year, season or
+   * date range anywhere on it or on a linked fee PDF, one price table and no
+   * second table or tab. Needs the reason and the re-read date; see checkFeeYear.
+   */
+  feeYearUnstated: z.boolean().nullish(),
+  feeYearUnstatedReason: z.string().nullish(),
+  feeYearUnstatedCheckedOn: isoDate.nullish(),
   ...priceFields,
 });
 
@@ -545,6 +553,59 @@ function checkPrice(
   }
 }
 
+/** A flagged course must carry its reason, no newer year, no stated year, and a re-read within 60 days. */
+export const FEE_YEAR_UNSTATED_MAX_AGE_DAYS = 60;
+function checkFeeYearUnstated(item: Loose, path: string, out: Issue[]): void {
+  const reason = item.feeYearUnstatedReason;
+  if (typeof reason !== "string" || reason.trim() === "") {
+    out.push(
+      issue(
+        "error",
+        "fee-year-unstated-without-reason",
+        `${path}.feeYearUnstatedReason`,
+        "feeYearUnstated needs a reason that says what the full re-read of the page found (no year, season or date range, one price table, no second table or tab).",
+      ),
+    );
+  }
+  if (typeof item.newerFeeYear === "number") {
+    out.push(
+      issue(
+        "error",
+        "fee-year-unstated-with-newer-year",
+        `${path}.newerFeeYear`,
+        "A page that publishes a newer fee year states years; feeYearUnstated cannot apply.",
+      ),
+    );
+  }
+  if (typeof item.feeYear === "number") {
+    out.push(
+      issue(
+        "error",
+        "fee-year-unstated-with-fee-year",
+        `${path}.feeYear`,
+        "feeYear and feeYearUnstated contradict each other; a course has one or the other.",
+      ),
+    );
+  }
+  const on = item.feeYearUnstatedCheckedOn;
+  const today = new Date().toISOString().slice(0, 10);
+  const age =
+    typeof on === "string" && isRealDate(on)
+      ? (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${on}T00:00:00Z`)) /
+        86_400_000
+      : null;
+  if (age === null || age < 0 || age > FEE_YEAR_UNSTATED_MAX_AGE_DAYS) {
+    out.push(
+      issue(
+        "error",
+        "fee-year-unstated-stale",
+        `${path}.feeYearUnstatedCheckedOn`,
+        `feeYearUnstated needs a full re-read of the page within the last ${FEE_YEAR_UNSTATED_MAX_AGE_DAYS} days (a real date, not in the future); got ${String(on ?? "none")}.`,
+      ),
+    );
+  }
+}
+
 function checkFeeYear(
   item: Loose,
   path: string,
@@ -552,6 +613,7 @@ function checkFeeYear(
   out: Issue[],
   isCourse = false,
 ): void {
+  if (item.feeYearUnstated === true) checkFeeYearUnstated(item, path, out);
   const year = item.feeYear;
   if (typeof year !== "number") {
     if (typeof item.newerFeeYear === "number") {
@@ -564,7 +626,11 @@ function checkFeeYear(
         ),
       );
     }
-    if (isCourse && Number.isInteger(item.priceAmountMinor)) {
+    if (
+      item.feeYearUnstated !== true &&
+      isCourse &&
+      Number.isInteger(item.priceAmountMinor)
+    ) {
       out.push(
         issue(
           "error",

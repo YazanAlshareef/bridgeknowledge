@@ -1,6 +1,6 @@
 /*
  * VENDORED, UNMODIFIED except the import path of "./catalogue" below.
- * Source: branch claude/catalogue-0024 (draft PR #45), commit 687bd9f,
+ * Source: branch claude/catalogue-0024 (draft PR #45), commit a633108,
  * src/server/domain/catalogue-import.ts. This is the importer's own parser, so
  * `pnpm catalogue:validate` fails on exactly what the importer would reject.
  * Delete scripts/vendor/importer-0024/ and import "@/server/domain/catalogue-import"
@@ -56,12 +56,16 @@ const DENY_NAME_PATTERNS: readonly RegExp[] = [
   /bellerbys/i,
   /embassy/i,
 ];
-const DENY_SLUG_PREFIXES: readonly string[] = [
-  "els-",
+// A slug is denied when any "-" separated segment is one of these, so
+// "toronto-ilac" and "boston-els-centre" are caught as well as "els-boston".
+const DENY_SLUG_SEGMENTS: readonly string[] = [
+  "els",
   "ilac",
   "bellerbys",
   "embassy",
 ];
+// Slug prefixes for fused spellings ("ilactoronto", "bellerbysglobal").
+const DENY_SLUG_PREFIXES: readonly string[] = ["ilac", "bellerbys", "embassy"];
 const DENY_HOSTS: readonly string[] = [
   "els.edu",
   "ilac.com",
@@ -75,7 +79,8 @@ function hostDenied(url: unknown): boolean {
   if (typeof url !== "string") return false;
   let host: string;
   try {
-    host = new URL(url).hostname.toLowerCase();
+    // "els.edu." (a trailing dot) is the same host.
+    host = new URL(url).hostname.toLowerCase().replace(/\.+$/, "");
   } catch {
     return false;
   }
@@ -87,10 +92,17 @@ export function denylistReason(raw: Record<string, unknown>): string | null {
   const slug = typeof raw.slug === "string" ? raw.slug.toLowerCase() : "";
   const name = typeof raw.name === "string" ? raw.name : "";
   if (IMPORT_DENYLIST.includes(slug)) return "slug is on the import denylist";
-  if (DENY_SLUG_PREFIXES.some((p) => slug.startsWith(p))) {
-    return "slug is on the import denylist (group prefix)";
+  if (
+    slug.split("-").some((segment) => DENY_SLUG_SEGMENTS.includes(segment)) ||
+    DENY_SLUG_PREFIXES.some((p) => slug.startsWith(p))
+  ) {
+    return "slug is on the import denylist (group name)";
   }
-  if (DENY_NAME_PATTERNS.some((re) => re.test(name))) {
+  // "E.L.S." and "E L S" are ELS: drop dots, then join runs of single letters.
+  const plain = name
+    .replace(/\./g, "")
+    .replace(/\b([a-z])\s+(?=[a-z]\b)/gi, "$1");
+  if (DENY_NAME_PATTERNS.some((re) => re.test(name) || re.test(plain))) {
     return "name is on the import denylist";
   }
   const urls = [

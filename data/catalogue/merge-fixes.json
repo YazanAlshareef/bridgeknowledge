@@ -1223,6 +1223,50 @@
       },
       "evidence": "the course's own text says 'same discounts as General English'; General English at the same NZD 460 base steps to 440 (13-24 weeks) and 410 (25+), so the same discounts give the same amounts whether they are fixed or a percentage",
       "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "international-house-dublin",
+      "title": "General English",
+      "set": {
+        "feeYearUnstated": true,
+        "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one price line, 'Prices €170 Per Week'; no year, season or date range anywhere, no second table or tab, no linked fee PDF. The only year on the page is the footer copyright '© IHDublin 2026', which is not a fee year.",
+        "feeYearUnstatedCheckedOn": "2026-11-04"
+      },
+      "evidence": "ihdublin.com/courses/adult-courses/general-english/ re-fetched and read 2026-11-04",
+      "checkedOn": "2026-11-04"
+    },
+    {
+      "slug": "ese-european-school-of-english-malta",
+      "title": "General English (20 or 30 lessons per week)",
+      "set": {
+        "feeYearUnstated": true,
+        "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one price statement, '€250 starting price per week'; no year, season or date range anywhere, no price table, tab or linked fee PDF. The only year on the page is the footer '© 2026', which is not a fee year. The site's separate Special Offers page was not read.",
+        "feeYearUnstatedCheckedOn": "2026-11-04"
+      },
+      "evidence": "ese-edu.com/english-courses/general-english/ re-fetched and read 2026-11-04",
+      "checkedOn": "2026-11-04"
+    },
+    {
+      "slug": "mcgill-institute-australia",
+      "title": "General English",
+      "set": {
+        "feeYearUnstated": true,
+        "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one price line, 'Tuition Fee: AUD $300/week'; the page prints no year at all, no season or date range, no second table or tab. The linked General English flyer PDF repeats 'Course Fee: $300/week' with no year; the linked brochure PDF prices other courses and carries no year.",
+        "feeYearUnstatedCheckedOn": "2026-11-04"
+      },
+      "evidence": "mcgill.edu.au/general-english/ and its linked flyer and brochure PDFs re-fetched and read 2026-11-04",
+      "checkedOn": "2026-11-04"
+    },
+    {
+      "slug": "seafield-school-of-english",
+      "title": "General English (daytime)",
+      "set": {
+        "feeYearUnstated": true,
+        "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one fee line, 'Daytime: $390 per week ($250 Admin Fees)* (*Prices may vary per region)'; no year, season or date range, no second table or tab. The linked Course Fees page lists no figures. The only year is the footer 'Copyright 2026', which is not a fee year.",
+        "feeYearUnstatedCheckedOn": "2026-11-04"
+      },
+      "evidence": "seafield.ac.nz/courses/general-english/ and /enrolment/course-fees/ re-fetched and read 2026-11-04",
+      "checkedOn": "2026-11-04"
     }
   ]
 }

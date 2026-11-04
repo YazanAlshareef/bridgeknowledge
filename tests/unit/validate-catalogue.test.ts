@@ -1148,3 +1148,78 @@ describe("fresh-review rules", () => {
     });
   });
 });
+
+describe("feeYearUnstated: a re-read page that prints no fee year", () => {
+  const daysAgo = (n: number): string =>
+    new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  const unstated = (over: Row = {}) =>
+    course({
+      feeYear: undefined,
+      feeYearUnstated: true,
+      feeYearUnstatedReason:
+        "Re-read in full: one price line, no year, season, date range, second table or tab, no linked PDF with fees; only the footer copyright year.",
+      feeYearUnstatedCheckedOn: daysAgo(1),
+      ...over,
+    });
+  const errs = (c: Row) => codes(validateRow(row({ courses: [c] })), "error");
+
+  it("accepts a priced course with the flag, a reason and a recent re-read", () => {
+    expect(errs(unstated())).toEqual([]);
+  });
+
+  it("still fails a priced course with no fee year and no flag", () => {
+    expect(errs(course({ feeYear: undefined }))).toContain("fee-year-missing");
+  });
+
+  it("rejects the flag without a reason", () => {
+    for (const reason of [undefined, null, "", "   "]) {
+      expect(errs(unstated({ feeYearUnstatedReason: reason }))).toContain(
+        "fee-year-unstated-without-reason",
+      );
+    }
+  });
+
+  it("rejects the flag beside a newer fee year", () => {
+    expect(errs(unstated({ newerFeeYear: 2027 }))).toContain(
+      "fee-year-unstated-with-newer-year",
+    );
+  });
+
+  it("rejects the flag beside a stated fee year (the two contradict)", () => {
+    expect(errs(unstated({ feeYear: 2026 }))).toContain(
+      "fee-year-unstated-with-fee-year",
+    );
+  });
+
+  it("rejects a re-read older than 60 days, a missing date and a future date", () => {
+    expect(errs(unstated({ feeYearUnstatedCheckedOn: daysAgo(61) }))).toContain(
+      "fee-year-unstated-stale",
+    );
+    expect(
+      errs(unstated({ feeYearUnstatedCheckedOn: daysAgo(60) })),
+    ).not.toContain("fee-year-unstated-stale");
+    expect(errs(unstated({ feeYearUnstatedCheckedOn: undefined }))).toContain(
+      "fee-year-unstated-stale",
+    );
+    expect(
+      errs(unstated({ feeYearUnstatedCheckedOn: "2999-01-01" })),
+    ).toContain("fee-year-unstated-stale");
+  });
+
+  it("does not take a non-boolean flag as the flag", () => {
+    const e = errs(unstated({ feeYearUnstated: "yes" }));
+    expect(e).toContain("schema");
+    expect(e).toContain("fee-year-missing");
+  });
+
+  it("cannot make an otherwise broken row ready", () => {
+    const rows = [
+      row({
+        courses: [unstated({ feeYearUnstatedCheckedOn: daysAgo(90) })],
+      }),
+    ];
+    expect(validateDataset(rows as never[]).violations.join("\n")).toMatch(
+      /fee-year-unstated-stale/,
+    );
+  });
+});
