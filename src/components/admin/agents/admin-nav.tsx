@@ -9,6 +9,7 @@ import { RUNTIME_COPY } from "../runtime/runtime-copy";
 import { CARE_COPY } from "../student-care/care-copy";
 
 import { AGENTS_COPY } from "./agents-copy";
+import { NavScroller } from "./nav-scroller";
 
 /**
  * The two administration pages, one click apart. The global header is not
@@ -76,9 +77,9 @@ export function AdminNav({
   ] as const;
   return (
     <nav aria-label={copy.label} className="mb-6">
-      <ul className="bg-surface-sunken rounded-card flex flex-wrap gap-1 p-1.5">
+      <NavScroller className="bg-surface-sunken rounded-card p-1.5">
         {links.map((link) => (
-          <li key={link.id}>
+          <li key={link.id} className="shrink-0">
             <Link
               href={link.href}
               aria-current={current === link.id ? "page" : undefined}
@@ -97,7 +98,7 @@ export function AdminNav({
             </Link>
           </li>
         ))}
-      </ul>
+      </NavScroller>
     </nav>
   );
 }
