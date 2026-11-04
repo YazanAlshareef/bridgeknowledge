@@ -1,6 +1,6 @@
 /*
  * VENDORED, UNMODIFIED except the import path of "./catalogue" below.
- * Source: branch claude/catalogue-0024 (draft PR #45), commit a633108,
+ * Source: branch claude/catalogue-0024 (draft PR #45), commit 05c2c74 (domain files identical to a633108),
  * src/server/domain/catalogue-import.ts. This is the importer's own parser, so
  * `pnpm catalogue:validate` fails on exactly what the importer would reject.
  * Delete scripts/vendor/importer-0024/ and import "@/server/domain/catalogue-import"

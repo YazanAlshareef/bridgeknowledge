@@ -1224,7 +1224,7 @@
       "title": "General English",
       "set": {
         "feeYearUnstated": true,
-        "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one price line, 'Prices €170 Per Week'; no year, season or date range anywhere, no second table or tab, no linked fee PDF. The only year on the page is the footer copyright '© IHDublin 2026', which is not a fee year.",
+        "feeYearUnstatedReason": "Re-read today, 2026-11-04 (robots.txt allows it): the full page, with no linked price sheet or PDF on it. It has a single price statement, 'Prices €170 Per Week'; there is no year, season or date anywhere on the page except the footer copyright '© IHDublin 2026', which is not a fee year; and there is no other price table or tab.",
         "feeYearUnstatedCheckedOn": "2026-11-04"
       },
       "evidence": "ihdublin.com/courses/adult-courses/general-english/ re-fetched and read 2026-11-04",
@@ -1235,7 +1235,7 @@
       "title": "General English (20 or 30 lessons per week)",
       "set": {
         "feeYearUnstated": true,
-        "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one price statement, '€250 starting price per week'; no year, season or date range anywhere, no price table, tab or linked fee PDF. The only year on the page is the footer '© 2026', which is not a fee year. The site's separate Special Offers page was not read.",
+        "feeYearUnstatedReason": "Re-read today, 2026-11-04 (robots.txt allows it): the full page, with no linked price sheet or PDF on it. It has a single price statement, '€250 starting price per week'; there is no year, season or date anywhere on the page except the footer copyright '© 2026', which is not a fee year; and there is no other price table or tab on the page. The site's separate Special Offers page was not read.",
         "feeYearUnstatedCheckedOn": "2026-11-04"
       },
       "evidence": "ese-edu.com/english-courses/general-english/ re-fetched and read 2026-11-04",
@@ -1246,7 +1246,7 @@
       "title": "General English",
       "set": {
         "feeYearUnstated": true,
-        "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one price line, 'Tuition Fee: AUD $300/week'; the page prints no year at all, no season or date range, no second table or tab. The linked General English flyer PDF repeats 'Course Fee: $300/week' with no year; the linked brochure PDF prices other courses and carries no year.",
+        "feeYearUnstatedReason": "Re-read today, 2026-11-04 (robots.txt allows it): the full page and the two PDFs it links (the General English flyer and the brochure). It has a single price line, 'Tuition Fee: AUD $300/week'; the page prints no year, season or date anywhere, not even a footer copyright; the flyer repeats 'Course Fee: $300/week' with no year, and the brochure prices other courses and carries no year; and there is no other price table or tab.",
         "feeYearUnstatedCheckedOn": "2026-11-04"
       },
       "evidence": "mcgill.edu.au/general-english/ and its linked flyer and brochure PDFs re-fetched and read 2026-11-04",
@@ -1257,7 +1257,7 @@
       "title": "General English (daytime)",
       "set": {
         "feeYearUnstated": true,
-        "feeYearUnstatedReason": "Page read in full on 2026-11-04 (robots.txt allows it): one fee line, 'Daytime: $390 per week ($250 Admin Fees)* (*Prices may vary per region)'; no year, season or date range, no second table or tab. The linked Course Fees page lists no figures. The only year is the footer 'Copyright 2026', which is not a fee year.",
+        "feeYearUnstatedReason": "Re-read today, 2026-11-04 (robots.txt allows it): the full page and the Course Fees page it links (which lists no figures); no linked PDF carries a price. It has a single fee line, 'Daytime: $390 per week ($250 Admin Fees)* (*Prices may vary per region)'; there is no year, season or date anywhere on the page except the footer 'Copyright 2026', which is not a fee year; and there is no other price table or tab.",
         "feeYearUnstatedCheckedOn": "2026-11-04"
       },
       "evidence": "seafield.ac.nz/courses/general-english/ and /enrolment/course-fees/ re-fetched and read 2026-11-04",
