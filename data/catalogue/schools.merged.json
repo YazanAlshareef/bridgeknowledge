@@ -130,9 +130,7 @@
       "slug": "bellerbys",
       "name": "Bellerbys Global",
       "type": "pathway_college",
-      "candidateLocations": [
-        "UK"
-      ],
+      "candidateLocations": ["UK"],
       "websiteUrl": "https://www.bellerbysglobal.com/",
       "summaryEn": null,
       "yearFounded": null,
@@ -206,11 +204,7 @@
       "slug": "embassy-english",
       "name": "Embassy English",
       "type": "language_school",
-      "candidateLocations": [
-        "UK",
-        "USA",
-        "Australia"
-      ],
+      "candidateLocations": ["UK", "USA", "Australia"],
       "websiteUrl": "https://www.embassyenglish.com/",
       "summaryEn": null,
       "yearFounded": null,
@@ -291,12 +285,7 @@
       "slug": "kaplan-international",
       "name": "Kaplan International Languages (London)",
       "type": "language_school",
-      "candidateLocations": [
-        "UK",
-        "USA",
-        "Australia",
-        "Canada"
-      ],
+      "candidateLocations": ["UK", "USA", "Australia", "Canada"],
       "websiteUrl": "https://www.kaplaninternational.com/",
       "summaryEn": null,
       "yearFounded": null,
@@ -403,9 +392,7 @@
       "slug": "atlas-language-school",
       "name": "Atlas Language School (Dublin)",
       "type": "language_school",
-      "candidateLocations": [
-        "Ireland"
-      ],
+      "candidateLocations": ["Ireland"],
       "websiteUrl": "https://atlaslanguageschool.com/",
       "summaryEn": "A privately owned English school in Dublin 2 (Portobello), run by Atlas Language School, which also has schools in Malta and Liverpool. Dublin offers general and intensive English, exam preparation and junior programmes, with classes of up to 15 students.",
       "yearFounded": 2003,
@@ -601,9 +588,7 @@
       "slug": "cork-english-college",
       "name": "Cork English College",
       "type": "language_school",
-      "candidateLocations": [
-        "Ireland"
-      ],
+      "candidateLocations": ["Ireland"],
       "websiteUrl": "https://corkenglishcollege.com/",
       "summaryEn": "A private English school in the city of Cork, Ireland. It runs general, intensive, exam-preparation and business English for adults aged 16 and over, plus junior programmes. Its course page says classes average 6 to 8 students (maximum 12) and start every Monday.",
       "yearFounded": 1978,
@@ -1180,21 +1165,15 @@
       "slug": "ilac",
       "name": "ILAC",
       "type": "language_school",
-      "candidateLocations": [
-        "Canada"
-      ],
+      "candidateLocations": ["Canada"],
       "websiteUrl": "https://ilac.com/",
       "summaryEn": null,
       "yearFounded": null,
       "accreditations": [],
-      "registersToCheck": [
-        "Languages Canada (www.languagescanada.ca)"
-      ],
+      "registersToCheck": ["Languages Canada (www.languagescanada.ca)"],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": [
-        "https://ilac.com/"
-      ],
+      "sourceUrls": ["https://ilac.com/"],
       "checkedOn": "2026-10-25",
       "confidence": {
         "identity": "VERIFIED",
@@ -1251,10 +1230,7 @@
       "slug": "ilsc",
       "name": "ILSC Education Group (Toronto)",
       "type": "language_school",
-      "candidateLocations": [
-        "Canada",
-        "Australia"
-      ],
+      "candidateLocations": ["Canada", "Australia"],
       "websiteUrl": "https://www.ilsc.com/",
       "summaryEn": null,
       "yearFounded": null,
@@ -1373,9 +1349,7 @@
       "slug": "els-language-centers",
       "name": "ELS Language Centers",
       "type": "university_pathway_language_centre",
-      "candidateLocations": [
-        "USA"
-      ],
+      "candidateLocations": ["USA"],
       "websiteUrl": "https://www.els.edu/",
       "summaryEn": "A network of English language centres on US college campuses and in surrounding cities, run by ELS Educational Services. It offers intensive (30 lessons a week), semi-intensive (20), a shorter American Explorer programme and executive options, and links students to university programmes. Its about page says it has taught English since 1961.",
       "yearFounded": 1961,
@@ -1390,9 +1364,7 @@
           "confidence": "UNVERIFIED"
         }
       ],
-      "registersToCheck": [
-        "CEA (www.cea-accredit.org)"
-      ],
+      "registersToCheck": ["CEA (www.cea-accredit.org)"],
       "courses": [
         {
           "title": "Intensive English (30 lessons per week)",
@@ -2880,9 +2852,7 @@
       "accreditations": [],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": [
-        "https://cpage.sfsu.edu/ali"
-      ],
+      "sourceUrls": ["https://cpage.sfsu.edu/ali"],
       "checkedOn": "2026-10-28",
       "confidence": {
         "identity": "VERIFIED",
@@ -3611,9 +3581,7 @@
       ],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": [
-        "https://www.utoledo.edu/cisp/ali/"
-      ],
+      "sourceUrls": ["https://www.utoledo.edu/cisp/ali/"],
       "checkedOn": "2026-11-01",
       "confidence": {
         "identity": "VERIFIED",
@@ -3685,10 +3653,7 @@
       "accreditations": [],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": [
-        "https://aec.ku.edu/",
-        "https://aec.ku.edu/IEP-costs"
-      ],
+      "sourceUrls": ["https://aec.ku.edu/", "https://aec.ku.edu/IEP-costs"],
       "checkedOn": "2026-11-01",
       "confidence": {
         "identity": "VERIFIED",
@@ -10873,9 +10838,7 @@
       ],
       "courses": [],
       "accommodation": [],
-      "sourceUrls": [
-        "https://feltom.com/members/am-language-malta-sliema/"
-      ],
+      "sourceUrls": ["https://feltom.com/members/am-language-malta-sliema/"],
       "checkedOn": "2026-10-28",
       "confidence": {
         "identity": "VERIFIED",
@@ -14335,9 +14298,7 @@
           "confidence": "UNVERIFIED"
         }
       ],
-      "sourceUrls": [
-        "https://mec.melbourne/"
-      ],
+      "sourceUrls": ["https://mec.melbourne/"],
       "checkedOn": "2026-10-28",
       "confidence": {
         "identity": "VERIFIED",
