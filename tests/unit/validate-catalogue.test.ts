@@ -1157,7 +1157,7 @@ describe("feeYearUnstated: a re-read page that prints no fee year", () => {
       feeYear: undefined,
       feeYearUnstated: true,
       feeYearUnstatedReason:
-        "Re-read in full: one price line, no year, season, date range, second table or tab, no linked PDF with fees; only the footer copyright year.",
+        "The full page and linked sheets re-read today: one price line, no year, season, date range, second table or tab; only the footer copyright year.",
       feeYearUnstatedCheckedOn: daysAgo(1),
       ...over,
     });
@@ -1340,5 +1340,129 @@ describe("delta-review rules", () => {
       "source-is-search-page",
     );
     expect(errs(row())).not.toContain("source-is-search-page");
+  });
+});
+
+describe("third delta pass", () => {
+  const daysAgo = (n: number): string =>
+    new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  const unstated = (over: Row = {}) =>
+    course({
+      feeYear: undefined,
+      feeYearUnstated: true,
+      feeYearUnstatedReason:
+        "Re-read today (full page and linked sheets re-read): one price line, no year, season or date; only a footer copyright.",
+      feeYearUnstatedCheckedOn: daysAgo(1),
+      ...over,
+    });
+  const errs = (r: Row) => codes(validateRow(r), "error");
+  const oneCourse = (c: Row) => errs(row({ courses: [c] }));
+
+  describe("feeYearUnstated hardening", () => {
+    it("accepts a clean flagged course", () => {
+      expect(oneCourse(unstated())).toEqual([]);
+    });
+    it("rejects the flag when the course's own text contains a year", () => {
+      expect(
+        oneCourse(unstated({ priceCovers: "Weekly fee, list of 2026." })),
+      ).toContain("fee-year-unstated-with-year-in-text");
+      expect(oneCourse(unstated({ priceNote: "Valid to 2027-01" }))).toContain(
+        "fee-year-unstated-with-year-in-text",
+      );
+    });
+    it("requires the literal re-read phrase in the reason", () => {
+      expect(
+        oneCourse(
+          unstated({ feeYearUnstatedReason: "Looked at the page, no year." }),
+        ),
+      ).toContain("fee-year-unstated-reason-malformed");
+    });
+    it("rejects a reason that admits something was not read", () => {
+      expect(
+        oneCourse(
+          unstated({
+            feeYearUnstatedReason:
+              "Full page and linked sheets re-read; the offers page was not read.",
+          }),
+        ),
+      ).toContain("fee-year-unstated-reason-malformed");
+    });
+    it("allows at most one priced course (one price table) on a flagged row", () => {
+      const r = row({
+        courses: [unstated(), unstated({ title: "Second course" })],
+      });
+      expect(errs(r)).toContain("fee-year-unstated-multiple-tables");
+      expect(errs(row({ courses: [unstated()] }))).not.toContain(
+        "fee-year-unstated-multiple-tables",
+      );
+    });
+  });
+
+  describe("ranking scan", () => {
+    it("fails 'most popular' and 'best value' on a claim and in a course title", () => {
+      for (const t of [
+        "The most popular school in town",
+        "Best value in Dublin",
+      ]) {
+        expect(
+          errs(
+            row({
+              accreditations: [
+                { body: "X", kind: "claim_unverified", registerShows: t },
+              ],
+            }),
+          ),
+        ).toContain("ranking-claim");
+      }
+      expect(
+        oneCourse(course({ title: "Best value General English" })),
+      ).toContain("ranking-claim");
+      expect(
+        oneCourse(course({ title: "Cambridge First Certificate" })),
+      ).not.toContain("ranking-claim");
+    });
+  });
+
+  describe("price ladders and fees in text", () => {
+    it("fails a single-week ladder ('1 week EUR 200, 5 weeks EUR 995')", () => {
+      expect(
+        oneCourse(
+          course({ priceCovers: "Prices: 1 week EUR 200, 5 weeks EUR 995." }),
+        ),
+      ).toContain("ladder-not-structured");
+    });
+    it("does not read totals by length as a ladder when the stored price is itself a total for one length", () => {
+      expect(
+        oneCourse(
+          course({
+            priceUnit: "per_course",
+            minWeeks: 4,
+            priceAmountMinor: 202500,
+            priceCovers: "4 weeks CAD 2,025; 5 weeks CAD 2,125.",
+          }),
+        ),
+      ).not.toContain("ladder-not-structured");
+    });
+    it("reads 'one-off registration of GBP 100' as an enrolment fee", () => {
+      expect(
+        oneCourse(
+          course({
+            priceCovers: "Tuition. One-off registration of GBP 100.",
+            enrolmentFeeMinor: null,
+          }),
+        ),
+      ).toContain("enrolment-fee-in-text-not-stored");
+    });
+  });
+
+  describe("old check dates", () => {
+    it("fails a row, course or accommodation checked more than 18 months ago", () => {
+      const old = daysAgo(560);
+      expect(errs(row({ checkedOn: old }))).toContain("checked-on-old");
+      expect(oneCourse(course({ checkedOn: old }))).toContain("checked-on-old");
+      expect(errs(row({ checkedOn: daysAgo(500) }))).not.toContain(
+        "checked-on-old",
+      );
+    });
   });
 });

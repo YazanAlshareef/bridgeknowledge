@@ -78,5 +78,15 @@
     "loadStatus": "needs-review",
     "reason": "Page re-read in full on 2026-11-04: it prints a 10% offer 'Book by 31 December 2026 ... start any time in 2027', a summer supplement for 13 June to 6 September, and three campus tabs (Malta, Dublin, Liverpool) with struck-through list prices beside offer prices, so the fee year is not unstated and cannot be set; the stored Dublin figure is the struck-through list price, inferred from page markup. Needs the school to confirm which year's list the struck-through figures are.",
     "source": "atlaslanguageschool.com/course-fees/, re-read 2026-11-04"
+  },
+  "ese-european-school-of-english-malta": {
+    "loadStatus": "needs-review",
+    "reason": "The single '€250 starting price per week' on the course page carries no year, but the school's own Special Offers page (read 2026-11-04) prints 'Package Offer 2026' and 'Course start dates 5 January 2026', so the site's prices are dated 2026 elsewhere and 'no year on the page' does not show the figure is current. It can return when the school confirms which year and season the starting price is for.",
+    "source": "ese-edu.com/english-courses/general-english/ and /special-offers/, read 2026-11-04"
+  },
+  "mcgill-institute-australia": {
+    "loadStatus": "needs-review",
+    "reason": "The course page prints 'Tuition Fee: AUD $300/week' with no year, but its linked General English flyer is a file uploaded in 2024 (file path 2024/03) with the same $300, so 'the page prints no year' does not show the figure is current. It can return when the school confirms the current weekly fee and the year it applies to.",
+    "source": "mcgill.edu.au/general-english/ and its linked flyer PDF, read 2026-11-04"
   }
 }

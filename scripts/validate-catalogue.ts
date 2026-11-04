@@ -140,7 +140,7 @@ const OFFICIAL_LABEL =
   /state[- ]recogni[sz]ed|\bofficial(ly)?\b|government[- ](approved|accredited|recogni[sz]ed)|nationally recogni[sz]ed/i;
 /** Ranking or superlative wording that a school's own claim must not carry into the catalogue. */
 const RANK_CORE =
-  "top marks|top[- ](?:rated|ranked|tier|performing)|highest(?: possible|[- ]rated)?|second [a-z ]{0,30}school|among the first|first batch|ranked|ranking|rated|number (?:one|1)|no\\.? ?1|best|leading|judged|world[- ]class|award[- ]winning|outstanding|largest|biggest";
+  "top marks|top[- ](?:rated|ranked|tier|performing)|highest(?: possible|[- ]rated)?|second [a-z ]{0,30}school|among the first|first batch|ranked|ranking|rated|number (?:one|1)|no\\.? ?1|best|leading|judged|world[- ]class|award[- ]winning|outstanding|largest|biggest|most popular|best[- ]value";
 /** Claim strings: bare "top", "first" and "only" count too. */
 export const RANKING_WORDS = new RegExp(
   `(\\b(?:${RANK_CORE}|top|first|only)\\b|#1)`,
@@ -156,11 +156,14 @@ const WEEK_RANGE =
   /\b\d+\s*(?:-|–|to)\s*\d+\s*(?:\+\s*)?(?:weeks?|wks?)\b|\b\d+\s*\+\s*(?:weeks?|wks?)\b|\b(?:weeks?|wks?)\s*\d+\s*(?:-|–|to)\s*\d+/gi;
 /** "205 for 1 week, 410 for 2, 615 for 3": cumulative totals by length. */
 const CUMULATIVE_TOTAL = /\b\d[\d,]*\s+for\s+\d+\b/g;
+/** "1 week EUR 200, 5 weeks EUR 995": totals by number of weeks. */
+const WEEKS_THEN_TOTAL =
+  /\b\d+\s*weeks?\s*[:\-–]?\s*(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*/gi;
 const MONEY_IN_TEXT =
   /(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\d[\d,]*/g;
 /** "Enrolment fee £85", "Registration fee GBP 100", "$250 Admin Fees". */
 const ENROLMENT_FEE_IN_TEXT =
-  /\b(?:enrol(?:l)?ment|registration|application|admission|admin(?:istration)?)\s+(?:fees?|costs?|charges?)\b[^.;)]{0,25}?(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*|(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*\s*(?:\([^)]*\)\s*)?(?:admin(?:istration)?|enrol(?:l)?ment|registration)\s+fees?\b/i;
+  /\b(?:enrol(?:l)?ment|registration|application|admission|admin(?:istration)?)\s+(?:fees?|costs?|charges?)\b[^.;)]{0,25}?(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*|\b(?:enrol(?:l)?ment|registration|application|admission)\s+(?:of|is|:)\s*(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d|(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*\s*(?:\([^)]*\)\s*)?(?:admin(?:istration)?|enrol(?:l)?ment|registration)\s+fees?\b/i;
 /** "Enrolment fee (all enrolments) GBP 85": the fee is stated for every enrolment. */
 const ALL_ENROLMENTS_FEE =
   /enrol(?:l)?ment\s+fees?[^.;]{0,30}\ball\s+(?:enrol(?:l)?ments|students|courses)\b|\ball\s+(?:enrol(?:l)?ments|students|courses)\b[^.;]{0,30}enrol(?:l)?ment\s+fees?/i;
@@ -498,9 +501,18 @@ function checkPrice(
     const amounts = text0.match(MONEY_IN_TEXT) ?? [];
     const hasTiers =
       Array.isArray(item.priceTiers) && item.priceTiers.length > 0;
-    const cumulative = text0.match(CUMULATIVE_TOTAL) ?? [];
+    // Totals by length only contradict a stored weekly rate.
+    const cumulative =
+      unit === "per_week"
+        ? [
+            ...(text0.match(CUMULATIVE_TOTAL) ?? []),
+            ...(text0.match(WEEKS_THEN_TOTAL) ?? []),
+          ]
+        : [];
     if (
-      ((ranges.length >= 2 && amounts.length >= 2) || cumulative.length >= 3) &&
+      ((ranges.length >= 2 && amounts.length >= 2) ||
+        (cumulative.length >= 2 && ranges.length === 0) ||
+        cumulative.length >= 3) &&
       !hasTiers &&
       item.priceIsFrom !== true
     ) {
@@ -624,6 +636,34 @@ function checkFeeYearUnstated(item: Loose, path: string, out: Issue[]): void {
         "fee-year-unstated-with-fee-year",
         `${path}.feeYear`,
         "feeYear and feeYearUnstated contradict each other; a course has one or the other.",
+      ),
+    );
+  }
+  const ownText = [item.priceCovers, item.priceNote]
+    .filter((x) => typeof x === "string")
+    .join(" ");
+  if (/\b20[2-3]\d\b/.test(ownText)) {
+    out.push(
+      issue(
+        "error",
+        "fee-year-unstated-with-year-in-text",
+        `${path}.priceCovers`,
+        "The course's own price text contains a year, so the page does state one; feeYearUnstated cannot apply.",
+      ),
+    );
+  }
+  if (
+    typeof reason === "string" &&
+    reason.trim() !== "" &&
+    (!/full page and linked sheets re-read/i.test(reason) ||
+      /\bnot read\b/i.test(reason))
+  ) {
+    out.push(
+      issue(
+        "error",
+        "fee-year-unstated-reason-malformed",
+        `${path}.feeYearUnstatedReason`,
+        "The reason must say 'full page and linked sheets re-read' and must not admit that anything was 'not read'.",
       ),
     );
   }
@@ -753,7 +793,28 @@ export function validateRow(row: unknown): Issue[] {
         ),
       );
   };
+  const oldest = new Date(Date.now() - 548 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const old = (path: string, value: unknown): void => {
+    if (typeof value === "string" && isRealDate(value) && value < oldest)
+      out.push(
+        issue(
+          "error",
+          "checked-on-old",
+          path,
+          `${value} is more than 18 months before today (${today}); the facts need checking again.`,
+        ),
+      );
+  };
   future("checkedOn", r.checkedOn);
+  old("checkedOn", r.checkedOn);
+  asArray(r.courses).forEach((c, i) =>
+    old(`courses.${i}.checkedOn`, c.checkedOn),
+  );
+  asArray(r.accommodation).forEach((a, i) =>
+    old(`accommodation.${i}.checkedOn`, a.checkedOn),
+  );
   asArray(r.courses).forEach((c, i) =>
     future(`courses.${i}.checkedOn`, c.checkedOn),
   );
@@ -914,6 +975,30 @@ export function validateRow(row: unknown): Issue[] {
   const priced = asArray(r.courses)
     .map((c, i) => ({ c, i }))
     .filter(({ c }) => Number.isInteger(c.priceAmountMinor));
+  if (priced.length > 1) {
+    for (const { c, i } of priced) {
+      if (c.feeYearUnstated === true)
+        out.push(
+          issue(
+            "error",
+            "fee-year-unstated-multiple-tables",
+            `courses.${i}.feeYearUnstated`,
+            "feeYearUnstated is only for a row with a single price table or line; this row prices several courses.",
+          ),
+        );
+    }
+  }
+  asArray(r.courses).forEach((c, i) => {
+    if (typeof c.title === "string" && RANKING_SUMMARY.test(c.title))
+      out.push(
+        issue(
+          "error",
+          "ranking-claim",
+          `courses.${i}.title`,
+          `A course title must not carry ranking or superlative wording: "${c.title.slice(0, 90)}"`,
+        ),
+      );
+  });
   const allEnrolments = priced.some(({ c }) =>
     ALL_ENROLMENTS_FEE.test(
       [c.priceCovers, c.priceNote]
