@@ -42,10 +42,14 @@ entry that says so rather than editing history.
 - **Quotes (HIGH finding in review).** `computeQuote` uses the tier ladder when one exists (the tier with the largest
   `from_weeks` at or below the weeks); otherwise the list price. A `from` price with no ladder, or an `estimate`, is
   indicative: it is stored with no total and worded "price to be confirmed by the school".
-- **A promotion never changes a quote (owner-approved).** The data does not say how an offer applies: "book by the end
+- **A promotion never changes a quote.** Decided by the prompt writer under the owner's standing delegation
+  (2026-11-03), because a promotion's meaning (book-by vs weeks-before) is unknown; the owner may reverse it. The data does not say how an offer applies: "book by the end
   date" and "for weeks before the end date" are different prices, and the file cannot tell them apart. So the quote uses
   the list price or the ladder rate, and the offer is shown only as information ("offer ... until <date>, confirm with
   the school"). Revisit when the school's data states the rule. Promotion end dates are shown as UTC calendar dates.
+- **Known limitation: about 38% of real courses have no published enrolment fee** (a figure reported by the prompt
+  writer from the catalogue data; not re-counted in this change), so their quotes are indicative: the
+  total leaves the fee out, no total is stored on the application, and the school confirms the total.
 - **Known limitation: search price filters and sorts use the list price.** `min_price`/`max_price` filters and the
   price sort read `courses.price_amount_minor`, not the cheapest ladder rate. A "max 250 a week" filter therefore hides
   a school whose list price is 295 but whose long-stay rate is 195, and the card shows the range ("From 195 to 295 /
