@@ -7,6 +7,9 @@
  * in the browser, so clock skew cannot matter). The request is refused only
  * when the trap is filled AND the form was open under MIN_HUMAN_MS or sent no
  * timing at all. An empty trap is never refused.
+ *
+ * The timing comes from the client, so this is a speed bump, not a defence
+ * (D-0065): the per-address registration limit carries the weight.
  */
 export const MIN_HUMAN_MS = 1500;
 

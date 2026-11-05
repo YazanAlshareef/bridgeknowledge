@@ -28,8 +28,46 @@ export function CreditsView({ locale }: { locale: Locale }) {
         {copy.lead}
       </p>
 
-      <div className="border-line bg-surface rounded-card shadow-card mt-8 overflow-x-auto border">
-        <table className="w-full min-w-xl text-start text-sm">
+      {/* A phone gets one card per photograph; the table starts at `sm`. */}
+      <ul className="mt-8 grid gap-3 sm:hidden">
+        {rows.map(([slug, photo]) => (
+          <li
+            key={slug}
+            className="border-line bg-surface rounded-card shadow-card min-w-0 border p-4"
+          >
+            <p className="text-ink font-medium" dir="ltr" lang="en">
+              {cityLabel(slug)}
+            </p>
+            <dl className="mt-2 space-y-1 text-sm break-words">
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-muted">{copy.tableAuthor}</dt>
+                <dd dir="ltr" lang="en" className="min-w-0 text-end">
+                  {photo.author}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-muted">{copy.tableLicence}</dt>
+                <dd dir="ltr" lang="en" className="min-w-0 text-end">
+                  <TextLink href={photo.licenceUrl} external>
+                    {photo.licence}
+                  </TextLink>
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-muted">{copy.tableSource}</dt>
+                <dd className="min-w-0 text-end">
+                  <TextLink href={photo.sourceUrl} external>
+                    {copy.source}
+                  </TextLink>
+                </dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+
+      <div className="border-line bg-surface rounded-card shadow-card mt-8 hidden overflow-x-auto border sm:block">
+        <table className="w-full text-start text-sm">
           <thead className="bg-surface-sunken text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-3 text-start font-medium">

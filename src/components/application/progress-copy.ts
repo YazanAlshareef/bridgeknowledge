@@ -63,7 +63,8 @@ const en: ProgressCopy = {
 
 const ar: ProgressCopy = {
   heading: "التقدم",
-  stepOf: (n, total) => `الخطوة ${n} من ${total}`,
+  // The digits are isolated so they keep their order inside right-to-left text.
+  stepOf: (n, total) => `الخطوة \u2066${n}\u2069 من \u2066${total}\u2069`,
   stages: {
     draft: "مسودة",
     sent: "أُرسل إلى المعهد",

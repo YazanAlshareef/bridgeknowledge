@@ -52,3 +52,12 @@ describe("progressTrack", () => {
     expect(progressTrack("draft")?.[0].state).toBe("current");
   });
 });
+
+describe("progress copy", () => {
+  it("isolates the step numbers in Arabic so they keep their order", async () => {
+    const { PROGRESS_COPY } =
+      await import("@/components/application/progress-copy");
+    expect(PROGRESS_COPY.ar.stepOf(2, 6)).toBe("الخطوة ⁦2⁩ من ⁦6⁩");
+    expect(PROGRESS_COPY.en.stepOf(2, 6)).toBe("Step 2 of 6");
+  });
+});

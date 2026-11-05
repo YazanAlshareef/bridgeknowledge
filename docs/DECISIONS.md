@@ -8,6 +8,44 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0065 — The registration trap is a speed bump, not a gate; the rate limit and the account rules carry the weight
+
+**Status:** Accepted. Amends the honeypot sentence in `AuthService.register` (the rule that "any
+value at all" in the hidden field refused the request); supersedes nothing. No migration.
+
+**Why it changed.** Password managers and browser extensions fill hidden fields, so a trap that
+refused on any value blocked real people ("The form could not be sent. Reload the page and try
+again.", reported by the owner on `/register`).
+
+**The rule now** (`src/server/domain/bot-trap.ts`, used in `AuthService.register`): the request is
+refused only when the trap is filled AND the form reports it was open for under 1500 ms
+(`bkElapsedMs`), or reports nothing. An empty trap is never refused. The web form names its input
+`bk_c9`, tells password managers to skip it, and sends `bkElapsedMs` (measured in the browser)
+only when the trap is filled. The API field names `bkTrap` and `bkElapsedMs` are unchanged.
+
+**What this does not do.** `bkElapsedMs` comes from the client, so a script can send a believable
+number. The trap therefore stops only the laziest bots and is **not a defence on its own**. It
+must not be cited as one.
+
+**What carries the weight** (all unchanged, all in front of or beside the trap):
+
+1. **The per-address registration limit**: 10 new accounts an hour per client address, kept in
+   Postgres (`REGISTRATION_LIMIT`, consumed in `src/app/api/v1/auth/register/route.ts` before
+   `register` runs), so it holds across instances. It applies whether the trap passes or not.
+   Proved by `tests/e2e/legal-and-discovery.spec.ts` ("the registration rate limit still applies
+   when the trap passes": ten accounts with a passing, filled trap, the eleventh is a 429).
+2. **Same-site writes only** for the API from a browser (`src/proxy.ts`).
+3. **Account rules**: a unique email, the password rules, the terms acceptance required by the web
+   form, and no role above the four public ones on self-service sign-up.
+4. **Sign-in is limited separately** (`SIGN_IN_LIMIT`), so a flood of accounts cannot be turned into
+   password guessing.
+
+**Revisit when** registrations show abuse that the address limit does not stop (many addresses):
+then add a real challenge (a proof-of-work or an email check before the account is usable), not a
+better-hidden field.
+
+---
+
 ## D-0063 — The Agent Race Track on the Control Room shows real state only, and never invents activity
 
 **Status:** Accepted, on the branch `claude/control-room-track` (a view only; no migration).

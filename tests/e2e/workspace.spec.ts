@@ -332,6 +332,35 @@ test.describe("the dashboard's next step", () => {
 });
 
 test.describe("an application page", () => {
+  test("the progress track names where the application is and what happens next", async ({
+    browser,
+    baseURL,
+  }) => {
+    const { context, page } = await contextFor(
+      browser,
+      baseURL!,
+      world.studentState,
+    );
+    await page.goto(world.applicationPath);
+    const section = page.locator("section[aria-labelledby='progress-heading']");
+    await expect(
+      section.getByRole("heading", { level: 2, name: "Progress" }),
+    ).toBeVisible();
+    await expect(section.getByText("Step 2 of 6")).toBeVisible();
+    // Six stages, the second one is where the application is; a screen reader
+    // is told which, and the track does not claim a second "current step".
+    await expect(section.locator("ol > li")).toHaveCount(6);
+    await expect(
+      section.locator("ol > li").nth(1).locator(".sr-only"),
+    ).toHaveText(". You are here");
+    await expect(section.locator("[aria-current]")).toHaveCount(0);
+    await expect(section.getByText("What happens next")).toBeVisible();
+    await expect(
+      section.getByText("The school has your application"),
+    ).toBeVisible();
+    await context.close();
+  });
+
   test("the journey is a numbered rail with exactly one current step", async ({
     browser,
     baseURL,
