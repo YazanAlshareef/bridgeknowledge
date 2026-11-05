@@ -32,6 +32,8 @@ const base: SchoolSearchResult = {
     slug: "united-kingdom",
   },
   summary: "A summary that the comparison no longer repeats.",
+  partnerStatus: "public_information",
+  checkedOn: null,
   accreditations: ["British Council", "English UK"],
   yearFounded: 1998,
   prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],

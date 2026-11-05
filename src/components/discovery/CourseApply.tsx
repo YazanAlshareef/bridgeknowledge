@@ -426,8 +426,13 @@ export function CourseApply({
         body: JSON.stringify({
           courseId: course.id,
           durationWeeks: quote.weeks,
-          expectedTotalMinor: quote.totalMinor,
-          expectedCurrency: quote.currency,
+          // A guide price has no total to confirm; the server stores none.
+          ...(quote.indicative
+            ? {}
+            : {
+                expectedTotalMinor: quote.totalMinor,
+                expectedCurrency: quote.currency,
+              }),
           ...(accommodationId ? { accommodationId } : {}),
           ...(applyFor ? { studentUserId: applyFor } : {}),
         }),

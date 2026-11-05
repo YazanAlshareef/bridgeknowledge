@@ -25,7 +25,12 @@ export function SavedSchools({
 }) {
   const copy = DASHBOARD_COPY[locale];
   const isAr = locale === "ar";
-  const schoolCount = new Set(entries.map((entry) => entry.school.id)).size;
+  // Only schools still listed count: the comparison drops the others.
+  const schoolCount = new Set(
+    entries
+      .filter((entry) => entry.school.status === "published")
+      .map((entry) => entry.school.id),
+  ).size;
 
   return (
     <div id="saved">
@@ -54,47 +59,62 @@ export function SavedSchools({
             )}
           </p>
           <ul className="mt-4 space-y-3">
-            {entries.map((entry) => (
-              <li key={entry.id}>
-                <Link
-                  href={`/schools/${entry.school.slug}`}
-                  className="border-line bg-surface hover:border-line-strong rounded-card block min-w-0 border p-4"
-                >
-                  <span className="text-ink block font-medium wrap-anywhere">
-                    <bdi>{entry.school.name}</bdi>
-                  </span>
-                  <span className="text-ink-muted block text-sm wrap-anywhere">
-                    <bdi>
-                      {isAr
-                        ? `${entry.school.cityNameAr ?? entry.school.cityNameEn}، ${entry.school.countryNameAr ?? entry.school.countryNameEn}`
-                        : `${entry.school.cityNameEn}, ${entry.school.countryNameEn}`}
-                    </bdi>
-                  </span>
-                  {entry.course && (
-                    <span className="text-ink-muted block text-sm wrap-anywhere">
-                      <bdi>{entry.course.name}</bdi>
+            {entries.map((entry) =>
+              entry.school.status !== "published" ? (
+                <li key={entry.id}>
+                  {/* Kept for the student, but greyed and not a link: there is
+                      no page, no apply and no compare for it any more. */}
+                  <div className="border-line bg-surface-sunken rounded-card text-ink-muted block min-w-0 border p-4">
+                    <span className="block font-medium wrap-anywhere">
+                      <bdi>{entry.school.name}</bdi>
                     </span>
-                  )}
-                  {/* Every currency, one per line: showing only the first
+                    <span className="mt-1 block text-sm">
+                      {copy.noLongerListed}
+                    </span>
+                  </div>
+                </li>
+              ) : (
+                <li key={entry.id}>
+                  <Link
+                    href={`/schools/${entry.school.slug}`}
+                    className="border-line bg-surface hover:border-line-strong rounded-card block min-w-0 border p-4"
+                  >
+                    <span className="text-ink block font-medium wrap-anywhere">
+                      <bdi>{entry.school.name}</bdi>
+                    </span>
+                    <span className="text-ink-muted block text-sm wrap-anywhere">
+                      <bdi>
+                        {isAr
+                          ? `${entry.school.cityNameAr ?? entry.school.cityNameEn}، ${entry.school.countryNameAr ?? entry.school.countryNameEn}`
+                          : `${entry.school.cityNameEn}, ${entry.school.countryNameEn}`}
+                      </bdi>
+                    </span>
+                    {entry.course && (
+                      <span className="text-ink-muted block text-sm wrap-anywhere">
+                        <bdi>{entry.course.name}</bdi>
+                      </span>
+                    )}
+                    {/* Every currency, one per line: showing only the first
                       would hide a school's riyal-priced intake behind its
                       sterling one. */}
-                  {entry.prices.map((price) => (
-                    <span
-                      key={`${price.currency}-${price.unit}`}
-                      className="mt-2 block text-sm"
-                    >
-                      <PriceTag
-                        from
-                        amountMinor={price.lowestPriceMinor}
-                        currency={price.currency}
-                        locale={locale}
-                        unit={priceTagUnit(price.unit)}
-                      />
-                    </span>
-                  ))}
-                </Link>
-              </li>
-            ))}
+                    {entry.prices.map((price) => (
+                      <span
+                        key={`${price.currency}-${price.unit}`}
+                        className="mt-2 block text-sm"
+                      >
+                        <PriceTag
+                          from
+                          amountMinor={price.lowestPriceMinor}
+                          currency={price.currency}
+                          locale={locale}
+                          unit={priceTagUnit(price.unit)}
+                        />
+                      </span>
+                    ))}
+                  </Link>
+                </li>
+              ),
+            )}
           </ul>
         </>
       )}

@@ -23,12 +23,14 @@ import {
   applications,
   cities,
   countries,
+  coursePriceTiers,
   courses,
   guardianships,
   parentProfiles,
   schools,
   studentProfiles,
 } from "@/server/db/schema";
+import type { PriceBasis } from "@/server/domain/catalogue";
 import { checkTransition } from "@/server/domain/application-status";
 import { computeQuote, QuoteError, type Quote } from "@/server/domain/quote";
 import {
@@ -222,9 +224,11 @@ export class ApplicationService {
           priceAmountMinor: courses.priceAmountMinor,
           priceCurrency: courses.priceCurrency,
           enrolmentFeeMinor: courses.enrolmentFeeMinor,
+          enrolmentFeePublished: courses.enrolmentFeePublished,
           priceUnit: courses.priceUnit,
           minWeeks: courses.minWeeks,
           maxWeeks: courses.maxWeeks,
+          priceBasis: courses.priceBasis,
         })
         .from(courses)
         .innerJoin(schools, eq(schools.id, courses.schoolId))
@@ -325,14 +329,28 @@ export class ApplicationService {
        * a fault in the catalogue row, so a 500, not something the caller did.
        */
       const weeks = parsed.durationWeeks ?? null;
+      const priceTiers = await tx
+        .select({
+          fromWeeks: coursePriceTiers.fromWeeks,
+          priceMinor: coursePriceTiers.priceMinor,
+        })
+        .from(coursePriceTiers)
+        .where(eq(coursePriceTiers.courseId, course.id));
       let quote: Quote;
       try {
-        quote = computeQuote({ ...course, weeks });
+        quote = computeQuote({
+          ...course,
+          priceBasis: course.priceBasis as PriceBasis | null,
+          priceTiers,
+          weeks,
+        });
       } catch (error) {
         if (error instanceof QuoteError) throw this.quoteFailure(error);
         throw error;
       }
-      const quotedTotalMinor = quote.totalMinor;
+      // A guide price ('from' / 'estimate' with no ladder) is never stored as
+      // a total: the application records no figure and the school confirms it.
+      const quotedTotalMinor = quote.indicative ? null : quote.totalMinor;
 
       /*
        * The person confirmed a figure. If the price moved since the page that
@@ -341,6 +359,7 @@ export class ApplicationService {
        * what they saw.
        */
       if (
+        !quote.indicative &&
         parsed.expectedTotalMinor !== undefined &&
         (parsed.expectedTotalMinor !== quote.totalMinor ||
           parsed.expectedCurrency !== quote.currency.toUpperCase())
@@ -382,7 +401,7 @@ export class ApplicationService {
           intendedStartDate: parsed.intendedStartDate ?? null,
           durationWeeks: weeks,
           quotedTotalMinor,
-          quotedCurrency: course.priceCurrency,
+          quotedCurrency: quote.indicative ? null : course.priceCurrency,
         })
         .returning({ id: applications.id });
 
