@@ -80,6 +80,11 @@ jobs:
       CATALOGUE_IMPORT_ALLOW_REMOTE: "1"
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The code that runs with the secrets (importer, guard, post-check) is
+          # always the reviewed code of main at the dispatched commit. data_ref
+          # can only change the one data file fetched below.
+          ref: ${{ github.sha }}
 
       - uses: pnpm/action-setup@v4
 
@@ -118,6 +123,11 @@ jobs:
           dir="$RUNNER_TEMP/catalogue"
           mkdir -p "$dir"
           git show FETCH_HEAD:data/catalogue/schools.merged.json > "$dir/schools.merged.json"
+          size=$(wc -c < "$dir/schools.merged.json")
+          if [ "$size" -gt 5242880 ]; then
+            echo "::error::The catalogue file is larger than 5 MiB; refusing to load it."
+            exit 1
+          fi
           echo "file=$dir/schools.merged.json" >> "$GITHUB_OUTPUT"
           {
             echo "Catalogue file from \`$LOAD_DATA_REF\` at commit \`$(git rev-parse FETCH_HEAD)\`"

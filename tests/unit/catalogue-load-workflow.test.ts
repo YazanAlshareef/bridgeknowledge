@@ -133,4 +133,60 @@ describe("catalogue-load workflow", () => {
     expect(uses.length).toBeGreaterThan(0);
     for (const u of uses) expect(u).toMatch(/@v\d/);
   });
+
+  describe("data_ref can change the data file and nothing else", () => {
+    const script = () => runBlocks().flat();
+
+    it("checks out the reviewed code of main at the dispatched commit, once, and nothing else", () => {
+      expect(text.match(/uses: actions\/checkout@/g)).toHaveLength(1);
+      expect(text).toMatch(
+        /uses: actions\/checkout@v\d+\n\s+with:\n(?:\s+#.*\n)*\s+ref: \$\{\{ github\.sha \}\}/,
+      );
+      expect(text).not.toMatch(/ref: \$\{\{ inputs\./);
+    });
+
+    it("never switches the working tree to the data ref", () => {
+      const banned =
+        /\bgit\s+(checkout|switch|merge|pull|reset|restore|rebase|cherry-pick|apply|worktree|submodule|clone|read-tree)\b/;
+      expect(script().filter((line) => banned.test(line))).toEqual([]);
+    });
+
+    it("runs only three git commands, and reads one fixed path from the data ref", () => {
+      const git = script()
+        .map((line) => line.trim())
+        .filter((line) => /(^|[\s`(])git\s/.test(line))
+        .map((line) => line.replace(/^.*?(git\s)/, "$1"));
+      expect(
+        git.some((c) =>
+          c.startsWith('git fetch --no-tags --depth=1 origin "$LOAD_DATA_REF"'),
+        ),
+      ).toBe(true);
+      expect(
+        git.some((c) =>
+          c.startsWith(
+            "git show FETCH_HEAD:data/catalogue/schools.merged.json",
+          ),
+        ),
+      ).toBe(true);
+      for (const c of git) {
+        expect(c, c).toMatch(
+          /^git (fetch --no-tags --depth=1 origin "\$LOAD_DATA_REF"|show FETCH_HEAD:data\/catalogue\/schools\.merged\.json|rev-parse FETCH_HEAD)/,
+        );
+      }
+      // No other `git show` / path can come from the ref.
+      expect(text.match(/git show /g)).toHaveLength(1);
+    });
+
+    it("caps the size of the fetched file", () => {
+      expect(text).toMatch(/wc -c/);
+      expect(text).toMatch(/5242880/);
+    });
+
+    it("the importer is only ever given the fetched file, via the step output", () => {
+      expect(text).toMatch(
+        /CATALOGUE_FILE: \$\{\{ steps\.data\.outputs\.file \}\}/,
+      );
+      expect(text).toContain('catalogue-load.ts run "$CATALOGUE_FILE" 2>&1');
+    });
+  });
 });
