@@ -1,0 +1,161 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  denylistHits,
+  evaluatePostcheck,
+  type PostcheckFacts,
+} from "../../scripts/catalogue-postcheck-rules";
+
+const clean: PostcheckFacts = {
+  publishedSchools: 50,
+  draftSchools: 0,
+  archivedSchools: 20,
+  publishedWithoutCheckedOn: [],
+  publishedWithoutSource: [],
+  publishedWithoutPublishedCourse: [],
+  denylisted: [],
+  demoStillPublished: [],
+  publishedCoursesWithoutBasis: [],
+  fromOrEstimateWithoutLadder: [],
+  unpublishedFeeMismatch: [],
+  coursesWithUnpublishedFee: 190,
+};
+
+describe("evaluatePostcheck", () => {
+  it("a clean load has no violations and reports the counts", () => {
+    const result = evaluatePostcheck(clean, { expectDemoArchived: true });
+    expect(result.violations).toEqual([]);
+    expect(result.summary.join("\n")).toMatch(/published schools: 50/i);
+    expect(result.summary.join("\n")).toMatch(/archived schools: 20/i);
+  });
+
+  it.each<[string, Partial<PostcheckFacts>, RegExp]>([
+    [
+      "no published school at all",
+      { publishedSchools: 0 },
+      /no published school/i,
+    ],
+    [
+      "a published school with no checked date",
+      { publishedWithoutCheckedOn: ["a-school"] },
+      /checked date.*a-school/i,
+    ],
+    [
+      "a published school with no source",
+      { publishedWithoutSource: ["b-school"] },
+      /source.*b-school/i,
+    ],
+    [
+      "a published school with no published course",
+      { publishedWithoutPublishedCourse: ["c-school"] },
+      /no published course.*c-school/i,
+    ],
+    [
+      "a denylisted school",
+      {
+        denylisted: [
+          { slug: "els-boston", reason: "slug is on the import denylist" },
+        ],
+      },
+      /denylist.*els-boston/i,
+    ],
+    [
+      "a published course with no price basis",
+      { publishedCoursesWithoutBasis: ["d-school/general"] },
+      /price basis.*d-school\/general/i,
+    ],
+    [
+      "an unpublished fee that is not 0",
+      { unpublishedFeeMismatch: ["e-school/ielts"] },
+      /enrolment fee.*e-school\/ielts/i,
+    ],
+  ])("fails on %s", (_label, change, pattern) => {
+    const result = evaluatePostcheck(
+      { ...clean, ...change },
+      { expectDemoArchived: true },
+    );
+    expect(result.violations.join("\n")).toMatch(pattern);
+  });
+
+  it("a demo school still published is a violation only when demo should be archived", () => {
+    const facts = {
+      ...clean,
+      demoStillPublished: ["thames-language-institute"],
+    };
+    expect(
+      evaluatePostcheck(facts, { expectDemoArchived: true }).violations.join(
+        " ",
+      ),
+    ).toMatch(/thames-language-institute/);
+    expect(
+      evaluatePostcheck(facts, { expectDemoArchived: false }).violations,
+    ).toEqual([]);
+  });
+
+  it("a 'from' or 'estimate' price with no ladder is a warning (quotes are indicative), not a failure", () => {
+    const result = evaluatePostcheck(
+      { ...clean, fromOrEstimateWithoutLadder: ["f-school/general"] },
+      { expectDemoArchived: true },
+    );
+    expect(result.violations).toEqual([]);
+    expect(result.warnings.join(" ")).toMatch(/indicative.*f-school\/general/i);
+  });
+
+  it("reports every violation, not only the first", () => {
+    const result = evaluatePostcheck(
+      {
+        ...clean,
+        publishedWithoutCheckedOn: ["a"],
+        publishedWithoutSource: ["b"],
+        denylisted: [{ slug: "x", reason: "r" }],
+      },
+      { expectDemoArchived: true },
+    );
+    expect(result.violations.length).toBe(3);
+  });
+
+  it("long lists are truncated in the message but all still count", () => {
+    const many = Array.from({ length: 40 }, (_, i) => `s-${i}`);
+    const result = evaluatePostcheck(
+      { ...clean, publishedWithoutSource: many },
+      { expectDemoArchived: true },
+    );
+    expect(result.violations).toHaveLength(1);
+    expect(result.violations[0]).toMatch(/40/);
+    expect(result.violations[0]!.length).toBeLessThan(600);
+  });
+});
+
+describe("denylistHits", () => {
+  it("finds ELS, ILAC, Bellerbys and Embassy by slug, name or host", () => {
+    const hits = denylistHits([
+      {
+        slug: "ordinary-school",
+        name: "Ordinary",
+        websiteUrl: "https://ok.example/",
+      },
+      { slug: "els-boston", name: "Boston", websiteUrl: null },
+      { slug: "toronto-ilac", name: "Toronto", websiteUrl: null },
+      { slug: "x1", name: "Bellerbys College", websiteUrl: null },
+      {
+        slug: "x2",
+        name: "Brighton",
+        websiteUrl: "https://www.embassyenglish.com/",
+      },
+    ]);
+    expect(hits.map((h) => h.slug)).toEqual([
+      "els-boston",
+      "toronto-ilac",
+      "x1",
+      "x2",
+    ]);
+  });
+
+  it("returns nothing for clean rows", () => {
+    expect(
+      denylistHits([
+        { slug: "a", name: "A School", websiteUrl: "https://a.example/" },
+      ]),
+    ).toEqual([]);
+  });
+});

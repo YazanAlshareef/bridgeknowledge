@@ -8,6 +8,37 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0065 — The catalogue load runs as a manually started GitHub Actions workflow
+
+**Status:** Proposed on 5 Nov 2026 by Builder 4, branch `claude/catalogue-load-workflow`. Needs the fresh-session review in
+`AGENTS.md` section 13 before it merges, and before the owner adds any secret.
+
+**Decided.**
+
+- `.github/workflows/catalogue-load.yml` is `workflow_dispatch` only, runs on `main` of this repository only, and uses a
+  GitHub Environment `catalogue-load` that holds three secrets: `CATALOGUE_BACKUP_DATABASE_URL`,
+  `CATALOGUE_PRODUCTION_DATABASE_URL` and `CATALOGUE_PRODUCTION_HOST` (host only). Nothing is hardcoded or printed; the
+  importer log is scrubbed before it is uploaded.
+- Inputs: `mode` (`dry-run-on-backup`, `apply-on-backup`, `apply-on-production`), `data_ref` (where
+  `data/catalogue/schools.merged.json` lives), `approval` (must equal exactly `APPROVE CATALOGUE LOAD`) and
+  `confirm_backup_exists` (must be `yes` for production). Inputs reach scripts only through `env:`.
+- The rules are pure functions in `scripts/catalogue-load-lib.ts` (unit-tested); a static test pins the workflow's safety
+  properties. A backup mode can never point at the live host; production mode can only point at it.
+- Migrations 0024 and 0025 must be recorded before the importer runs. A dry run is only ever run on the backup (D-0064).
+- After any apply, `scripts/catalogue-postcheck.ts` runs in a read-only transaction and fails the job on a published
+  school without a checked date or source, a denylisted school, a published course with no price basis, a demo school
+  still published, or an unpublished enrolment fee that is not 0. A price 'from'/'estimate' with no ladder is a warning,
+  not a failure: its quotes are indicative by design (D-0064).
+
+**Why.** No sandbox can open a Postgres connection to Neon; Actions can. A manual trigger, a protected Environment and
+the owner's exact words keep a person in the loop for every run.
+
+**Costs.** The owner creates an Environment and three secrets and deletes them afterwards (the runbook has the exact
+steps). The workflow cannot be tried before it is on `main`, because GitHub shows "Run workflow" only for workflows on
+the default branch; the pure parts and the post-check were run against local databases.
+
+---
+
 ## D-0064 — Catalogue provenance schema (migration 0024) and a dry-run-by-default importer
 
 **Status:** Proposed on 2 Nov 2026 by Builder 4, branch `claude/catalogue-0024`. Needs the fresh-session review in

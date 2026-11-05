@@ -1,0 +1,180 @@
+name: Catalogue load
+
+# Loads the real school catalogue (docs/catalogue/LOAD_RUNBOOK.md). Started by
+# hand: Actions -> "Catalogue load" -> Run workflow. It does nothing else.
+#
+# Why GitHub Actions: no sandbox can open a Postgres connection to Neon; Actions
+# can. The owner adds the secrets to the GitHub Environment `catalogue-load`
+# (see the runbook) and deletes them afterwards.
+#
+# What it enforces (the pure rules are unit-tested in scripts/catalogue-load-lib.ts):
+#   - the approval input equals exactly: APPROVE CATALOGUE LOAD
+#   - apply-on-production also needs confirm_backup_exists = yes
+#   - a backup mode can never point at the live database, and production mode can
+#     only point at it (host compared with CATALOGUE_PRODUCTION_HOST)
+#   - migrations 0024 and 0025 must already be recorded, or nothing is loaded
+#   - a dry run only ever runs on the BACKUP branch; production is the one apply
+#     command; the post-check (SELECT only, in a read-only transaction) must pass
+#
+# Inputs and secrets reach the shell only through `env:`, never by being pasted
+# into a script (no injection), and no step prints an address, a password or a
+# host. The importer log is scrubbed before it is uploaded.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to run. A dry run is only ever run on the backup branch."
+        required: true
+        type: choice
+        options:
+          - dry-run-on-backup
+          - apply-on-backup
+          - apply-on-production
+      data_ref:
+        description: "Git branch, tag or SHA that holds data/catalogue/schools.merged.json"
+        required: true
+        type: string
+        default: main
+      approval:
+        description: "The owner's exact words (type them exactly)"
+        required: true
+        type: string
+      confirm_backup_exists:
+        description: "apply-on-production only: yes = the Neon backup branch was cut AFTER migrations 0024 and 0025"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+# Two loads at once would race the same database; never cancel one half way.
+concurrency:
+  group: catalogue-load
+  cancel-in-progress: false
+
+# Least privilege: the job only reads the repository.
+permissions:
+  contents: read
+
+jobs:
+  load:
+    name: Catalogue load
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The code that runs is the reviewed code on main, in this repository only.
+    if: github.repository == 'YazanAlshareef/bridgeknowledge' && github.ref == 'refs/heads/main'
+    # The Environment holds the secrets (and may hold required reviewers).
+    environment: catalogue-load
+    env:
+      LOAD_MODE: ${{ inputs.mode }}
+      LOAD_DATA_REF: ${{ inputs.data_ref }}
+      LOAD_APPROVAL: ${{ inputs.approval }}
+      LOAD_CONFIRM_BACKUP: ${{ inputs.confirm_backup_exists }}
+      # The one database this run may touch: the backup copy, or the live one
+      # only in apply-on-production.
+      DATABASE_URL: ${{ inputs.mode == 'apply-on-production' && secrets.CATALOGUE_PRODUCTION_DATABASE_URL || secrets.CATALOGUE_BACKUP_DATABASE_URL }}
+      # Only the HOST of the live database, so the tool can tell the two apart.
+      CATALOGUE_PRODUCTION_HOST: ${{ secrets.CATALOGUE_PRODUCTION_HOST }}
+      CATALOGUE_IMPORT_ALLOW_REMOTE: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the inputs and the target database
+        run: pnpm exec tsx scripts/catalogue-load.ts check
+
+      - name: Backup reminder
+        run: |
+          {
+            echo "### Catalogue load: ${LOAD_MODE}"
+            echo
+            case "$LOAD_MODE" in
+              apply-on-production)
+                echo "**Production.** You confirmed the Neon backup branch exists and was cut AFTER migrations 0024 and 0025."
+                echo "This is the one apply command. A dry run is never run on production."
+                ;;
+              *)
+                echo "Running on the Neon **backup branch** (a copy). Production is not touched."
+                ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fetch the catalogue file
+        id: data
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$LOAD_DATA_REF"
+          dir="$RUNNER_TEMP/catalogue"
+          mkdir -p "$dir"
+          git show FETCH_HEAD:data/catalogue/schools.merged.json > "$dir/schools.merged.json"
+          echo "file=$dir/schools.merged.json" >> "$GITHUB_OUTPUT"
+          {
+            echo "Catalogue file from \`$LOAD_DATA_REF\` at commit \`$(git rev-parse FETCH_HEAD)\`"
+            echo "sha256: \`$(sha256sum "$dir/schools.merged.json" | cut -d' ' -f1)\`"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Fails, loading nothing, unless 0024 and 0025 are recorded. SELECT only.
+      - name: Check migrations 0024 and 0025 are recorded
+        run: pnpm exec tsx scripts/catalogue-postcheck.ts --migrations
+
+      - name: Run the importer
+        id: importer
+        env:
+          CATALOGUE_FILE: ${{ steps.data.outputs.file }}
+        run: |
+          set -o pipefail
+          pnpm exec tsx scripts/catalogue-load.ts run "$CATALOGUE_FILE" 2>&1 | tee "$RUNNER_TEMP/importer.raw.log"
+
+      # Always: even a failed run's output is scrubbed and kept for the owner.
+      - name: Scrub the importer log
+        if: always()
+        env:
+          CATALOGUE_BACKUP_DATABASE_URL: ${{ secrets.CATALOGUE_BACKUP_DATABASE_URL }}
+          CATALOGUE_PRODUCTION_DATABASE_URL: ${{ secrets.CATALOGUE_PRODUCTION_DATABASE_URL }}
+        run: |
+          if [ -f "$RUNNER_TEMP/importer.raw.log" ]; then
+            pnpm exec tsx scripts/catalogue-load.ts scrub "$RUNNER_TEMP/importer.raw.log" "$RUNNER_TEMP/importer.log"
+            rm -f "$RUNNER_TEMP/importer.raw.log"
+          else
+            echo "(the importer did not run)" > "$RUNNER_TEMP/importer.log"
+          fi
+
+      - name: Upload the scrubbed importer output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalogue-load-${{ inputs.mode }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/importer.log
+          retention-days: 14
+
+      # Read-only (SET TRANSACTION READ ONLY). After any apply, on the backup or
+      # on production; fails the job on any violation.
+      - name: Post-check (read-only)
+        if: ${{ inputs.mode != 'dry-run-on-backup' }}
+        run: pnpm exec tsx scripts/catalogue-postcheck.ts --after-apply
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo
+            echo "### Importer output"
+            if grep -qiE 'postgres(ql)?://' "$RUNNER_TEMP/importer.log" 2>/dev/null; then
+              echo "_The log contained something that looks like a connection string, so it is withheld._"
+            else
+              echo '```'
+              sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/importer.log" 2>/dev/null | head -c 60000 || echo "(no output)"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

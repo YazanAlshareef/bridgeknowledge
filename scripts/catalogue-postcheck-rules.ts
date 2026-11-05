@@ -1,0 +1,124 @@
+/**
+ * What "the catalogue load went wrong" means, as pure rules over facts the
+ * post-check script reads from the database (SELECT only). Kept apart from the
+ * script so every rule is unit-tested without a database.
+ */
+import { denylistReason } from "@/server/domain/catalogue-import";
+
+export interface PostcheckFacts {
+  publishedSchools: number;
+  draftSchools: number;
+  archivedSchools: number;
+  /** Slugs of published schools with no `checked_on`. */
+  publishedWithoutCheckedOn: string[];
+  /** Slugs of published schools with no `source_url`. */
+  publishedWithoutSource: string[];
+  /** Published schools with no published course (search never lists them). */
+  publishedWithoutPublishedCourse: string[];
+  /** Non-archived schools on the import denylist (slug, name or host). */
+  denylisted: { slug: string; reason: string }[];
+  /** Demo schools that are still published. */
+  demoStillPublished: string[];
+  /** `school/course` of published courses with no `price_basis`. */
+  publishedCoursesWithoutBasis: string[];
+  /** `school/course` of published courses priced 'from'/'estimate' with no ladder. */
+  fromOrEstimateWithoutLadder: string[];
+  /** `school/course` where the fee is flagged not published but is not 0. */
+  unpublishedFeeMismatch: string[];
+  /** Information only: courses whose enrolment fee the school did not publish. */
+  coursesWithUnpublishedFee: number;
+}
+
+export interface PostcheckResult {
+  violations: string[];
+  warnings: string[];
+  summary: string[];
+}
+
+const SHOWN = 10;
+
+function listed(items: readonly string[]): string {
+  const shown = items.slice(0, SHOWN).join(", ");
+  return items.length > SHOWN
+    ? `${shown}, and ${items.length - SHOWN} more`
+    : shown;
+}
+
+/** Non-archived schools whose slug, name or website host is on the denylist. */
+export function denylistHits(
+  rows: readonly {
+    slug: string;
+    name: string;
+    websiteUrl: string | null;
+  }[],
+): { slug: string; reason: string }[] {
+  return rows.flatMap((row) => {
+    const reason = denylistReason({
+      slug: row.slug,
+      name: row.name,
+      websiteUrl: row.websiteUrl,
+    });
+    return reason ? [{ slug: row.slug, reason }] : [];
+  });
+}
+
+export function evaluatePostcheck(
+  facts: PostcheckFacts,
+  options: { expectDemoArchived: boolean },
+): PostcheckResult {
+  const violations: string[] = [];
+  const warnings: string[] = [];
+
+  if (facts.publishedSchools === 0) {
+    violations.push("There is no published school after the load.");
+  }
+  const lists: [string[], string][] = [
+    [
+      facts.publishedWithoutCheckedOn,
+      "published school(s) without a checked date",
+    ],
+    [facts.publishedWithoutSource, "published school(s) without a source"],
+    [
+      facts.publishedWithoutPublishedCourse,
+      "published school(s) with no published course",
+    ],
+    [
+      facts.publishedCoursesWithoutBasis,
+      "published course(s) without a price basis",
+    ],
+    [
+      facts.unpublishedFeeMismatch,
+      "course(s) flagged enrolment fee not published but with a fee other than 0",
+    ],
+  ];
+  for (const [items, what] of lists) {
+    if (items.length > 0) {
+      violations.push(`${items.length} ${what}: ${listed(items)}`);
+    }
+  }
+  if (facts.denylisted.length > 0) {
+    violations.push(
+      `${facts.denylisted.length} school(s) on the import denylist are present: ${listed(
+        facts.denylisted.map((d) => `${d.slug} (${d.reason})`),
+      )}`,
+    );
+  }
+  if (options.expectDemoArchived && facts.demoStillPublished.length > 0) {
+    violations.push(
+      `${facts.demoStillPublished.length} demo school(s) are still published: ${listed(facts.demoStillPublished)}`,
+    );
+  }
+  if (facts.fromOrEstimateWithoutLadder.length > 0) {
+    warnings.push(
+      `${facts.fromOrEstimateWithoutLadder.length} course(s) priced 'from'/'estimate' with no price ladder: their quotes are indicative and the school confirms the total: ${listed(facts.fromOrEstimateWithoutLadder)}`,
+    );
+  }
+
+  const summary = [
+    `Published schools: ${facts.publishedSchools}`,
+    `Draft schools: ${facts.draftSchools}`,
+    `Archived schools: ${facts.archivedSchools}`,
+    `Courses with an unpublished enrolment fee (quotes indicative): ${facts.coursesWithUnpublishedFee}`,
+  ];
+  return { violations, warnings, summary };
+}
