@@ -24,6 +24,12 @@ export type SchoolExtraCopy = {
     ageRange: (min: number | null, max: number | null) => string;
     startDatesHeading: string;
     startDates: string;
+    placement: string;
+    placementYes: string;
+    placementNo: string;
+    documents: string;
+    note: string;
+    startDatesNote: string;
   };
   accreditation: {
     heading: string;
@@ -84,6 +90,13 @@ const en: SchoolExtraCopy = {
     startDatesHeading: "Start dates",
     startDates:
       "Start dates are not published by the school yet. Ask the school which Monday you can start before you book.",
+    placement: "Placement test",
+    placementYes: "Required",
+    placementNo: "Not required",
+    documents: "Documents",
+    note: "Note from the school",
+    startDatesNote:
+      "Dates the school published. Confirm the one you want with the school before you book.",
   },
   accreditation: {
     heading: "Accreditation and registration",
@@ -168,6 +181,13 @@ const ar: SchoolExtraCopy = {
     startDatesHeading: "تواريخ البدء",
     startDates:
       "لم ينشر المعهد تواريخ البدء بعد. اسأل المعهد عن أقرب يوم اثنين تستطيع البدء فيه قبل أن تحجز.",
+    placement: "اختبار تحديد المستوى",
+    placementYes: "مطلوب",
+    placementNo: "غير مطلوب",
+    documents: "المستندات",
+    note: "ملاحظة من المعهد",
+    startDatesNote:
+      "تواريخ نشرها المعهد. أكّد التاريخ الذي تريده مع المعهد قبل أن تحجز.",
   },
   accreditation: {
     heading: "الاعتمادات والتسجيل",

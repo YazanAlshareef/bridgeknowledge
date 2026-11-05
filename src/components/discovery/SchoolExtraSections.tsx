@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
-import { requirementRows } from "./requirements";
+import { intakeRows, requirementRows } from "./requirements";
 import { SCHOOL_EXTRA_COPY } from "./school-extra-copy";
 import { safeWebsiteUrl } from "./school-sections";
 
@@ -22,7 +22,13 @@ export function RequirementsContent({
   locale: Locale;
 }) {
   const copy = SCHOOL_EXTRA_COPY[locale].requirements;
-  const rows = requirementRows(courses);
+  const rows = requirementRows(courses, locale);
+  const intakes = intakeRows(courses);
+  const format = new Intl.DateTimeFormat(
+    // Western digits in Arabic too, like every date on the site.
+    locale === "ar" ? "ar-u-nu-latn-ca-gregory" : "en-GB",
+    { dateStyle: "long", timeZone: "UTC" },
+  );
 
   return (
     <div className="space-y-6">
@@ -52,7 +58,27 @@ export function RequirementsContent({
                       : copy.notPublished}
                   </dd>
                 </div>
+                {row.placementTest !== null && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-ink-muted">{copy.placement}</dt>
+                    <dd className="text-ink">
+                      {row.placementTest ? copy.placementYes : copy.placementNo}
+                    </dd>
+                  </div>
+                )}
               </dl>
+              {row.documents.length > 0 && (
+                <p className="text-ink-muted mt-2 text-sm">
+                  <span className="font-medium">{copy.documents}: </span>
+                  <bdi>{row.documents.join(", ")}</bdi>
+                </p>
+              )}
+              {row.note && (
+                <p className="text-ink-muted mt-2 text-sm">
+                  <span className="font-medium">{copy.note}: </span>
+                  <bdi>{row.note}</bdi>
+                </p>
+              )}
             </li>
           ))}
         </ul>
@@ -65,7 +91,32 @@ export function RequirementsContent({
         />
         <div>
           <p className="text-ink font-medium">{copy.startDatesHeading}</p>
-          <p className="text-ink-muted mt-1 text-sm">{copy.startDates}</p>
+          {intakes.length > 0 ? (
+            <>
+              <ul className="text-ink mt-2 space-y-1 text-sm">
+                {intakes.map((row) => (
+                  <li key={row.name}>
+                    <bdi className="font-medium">{row.name}</bdi>
+                    {": "}
+                    {row.dates
+                      .map((date) => format.format(new Date(date)))
+                      .join(locale === "ar" ? "، " : ", ")}
+                    {row.note && (
+                      <span className="text-ink-muted">
+                        {" "}
+                        (<bdi>{row.note}</bdi>)
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-ink-muted mt-2 text-sm">
+                {copy.startDatesNote}
+              </p>
+            </>
+          ) : (
+            <p className="text-ink-muted mt-1 text-sm">{copy.startDates}</p>
+          )}
         </div>
       </div>
     </div>

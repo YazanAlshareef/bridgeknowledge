@@ -1,4 +1,11 @@
-# School page v2: what it uses, and what a later migration 0024 would need
+# School page v2: what it uses, and what is still missing
+
+**Update (PR #45, migrations 0024 and 0025, on main):** the catalogue now carries a price
+basis, source and checked-on date, price tiers and promotions, start dates (`intakes`, with an
+`intakeNote`), and structured requirements (`requirements`: note in both languages, placement
+test, documents). The school page shows start dates, placement test, documents and the note
+when a school published them, and says "not published by the school" when it did not. Items 1,
+2 and 3 below are therefore provided; the rest are still missing.
 
 No migration is written here. This is the list for whoever writes 0024, in the
 order the school page would use each field. Everything below the line "Missing"

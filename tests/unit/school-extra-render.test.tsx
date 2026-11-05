@@ -7,31 +7,12 @@ import {
   LinksContent,
   RequirementsContent,
 } from "@/components/discovery/SchoolExtraSections";
-import type { CourseSummary } from "@/server/services/school-search.types";
-
-const course = (over: Partial<CourseSummary> = {}): CourseSummary => ({
-  id: "c1",
-  slug: "general",
-  name: "General English",
-  courseType: "general_english",
-  description: null,
-  lessonsPerWeek: 20,
-  minWeeks: 1,
-  maxWeeks: null,
-  minAge: null,
-  maxAge: null,
-  minEnglishLevel: null,
-  priceAmountMinor: 10000,
-  priceCurrency: "EUR",
-  priceUnit: "per_week",
-  enrolmentFeeMinor: 0,
-  ...over,
-});
+import { course } from "./school-page-fixtures";
 
 describe("school page: requirements and start dates", () => {
   it("says 'not published by the school' for what the school left empty", () => {
     const html = renderToStaticMarkup(
-      <RequirementsContent courses={[course()]} locale="en" />,
+      <RequirementsContent courses={[course({ minAge: null })]} locale="en" />,
     );
     expect(html.match(/Not published by the school/g)?.length).toBe(2);
     expect(html).toContain("Start dates are not published by the school yet");
@@ -49,9 +30,54 @@ describe("school page: requirements and start dates", () => {
     expect(html).not.toContain("Not published by the school</dd>");
   });
 
+  it("shows the start dates, placement test and documents when the school published them", () => {
+    const html = renderToStaticMarkup(
+      <RequirementsContent
+        courses={[
+          course({
+            name: "General English",
+            intakes: [
+              { startsOn: "2027-03-08", endsOn: null, placesNote: null },
+              { startsOn: "2027-01-11", endsOn: null, placesNote: null },
+            ],
+            requirements: {
+              noteEn: null,
+              noteAr: null,
+              requiresPlacementTest: true,
+              documents: ["Passport"],
+            },
+          }),
+        ]}
+        locale="en"
+      />,
+    );
+    expect(html).toContain("11 January 2027, 8 March 2027");
+    expect(html).toContain("Dates the school published");
+    expect(html).not.toContain("Start dates are not published");
+    expect(html).toContain("Required");
+    expect(html).toContain("Passport");
+  });
+
+  it("keeps Western digits in Arabic dates", () => {
+    const html = renderToStaticMarkup(
+      <RequirementsContent
+        courses={[
+          course({
+            intakes: [
+              { startsOn: "2027-01-11", endsOn: null, placesNote: null },
+            ],
+          }),
+        ]}
+        locale="ar"
+      />,
+    );
+    expect(html).toContain("2027");
+    expect(html).not.toMatch(/[٠-٩]/);
+  });
+
   it("is available in Arabic", () => {
     const html = renderToStaticMarkup(
-      <RequirementsContent courses={[course()]} locale="ar" />,
+      <RequirementsContent courses={[course({ minAge: null })]} locale="ar" />,
     );
     expect(html).toContain("لم ينشره المعهد");
   });
