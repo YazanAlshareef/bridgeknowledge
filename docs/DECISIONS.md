@@ -97,6 +97,67 @@ flag, broken, finish) are announced; the summary line is a text description of t
 registry list is read twice; accepted as small). Revisit if the agent count grows past what
 fits a page.
 
+## D-0064 — Catalogue provenance schema (migration 0024) and a dry-run-by-default importer
+
+**Status:** Proposed on 2 Nov 2026 by Builder 4, branch `claude/catalogue-0024`. Needs the fresh-session review in
+`AGENTS.md` section 13 before it merges. (Number chosen to avoid D-0063 on another branch; renumber the unmerged one on collision.)
+
+**Decided.**
+
+- Migration 0024 is **additive only**: nullable columns, defaulted columns and new tables. Nothing is dropped, renamed,
+  retyped or made NOT NULL on a populated table (a test reads the SQL file and fails if it ever is).
+- A price that declares what it means (`price_basis`: `exact`, `from`, `estimate`) must also carry `price_source_url`
+  and `price_checked_on` (CHECK). Legacy rows have a null basis and are untouched. All URLs are https (CHECK).
+- Accreditation is three kinds in `school_accreditations`: `quality`, `registration` (needs its number) and
+  `claim_unverified` (can never be `verified`). The legacy `schools.accreditations text[]` is filled only from verified
+  `quality` rows, so no claim and no government registration reads as accredited.
+- Weekly price tiers store only `from_weeks`; a tier runs to the next tier, so tiers cannot overlap or leave a gap.
+  Search never reads tiers: `courses.price_amount_minor` stays the list price.
+- `partner_status` defaults to `public_information`; the importer never changes it on an existing school.
+- `accommodations.price_amount_minor` stays NOT NULL (making it nullable would break API consumers). The importer
+  skips unpriced accommodation with a warning. **Open for the owner**: show "price on request" later via a new migration.
+- The API adds fields to `SchoolSearchResult`, `SchoolDetailResult`, `CourseSummary`, `AccommodationSummary` and the
+  course page's school. A promotion that has ended is not returned. Existing fields did not change.
+- The importer (`pnpm db:import-catalogue`): zod-validates, dry run by default (the same writes, then rollback), `--apply`
+  to keep them, one transaction, idempotent by slug, only `loadStatus: "ready"` loads. ELS, ILAC, Bellerbys and Embassy
+  never load (by slug, name or website host). Demo schools are archived by a fixed slug list and **never deleted**.
+  A school an earlier import created and a later file omits is left untouched and named in the summary.
+- **Guard.** A local database (`localhost`, `127.0.0.1`, `::1`) needs no ceremony. Any other host needs
+  `--allow-remote-host`, `CATALOGUE_IMPORT_ALLOW_REMOTE=1`, `CATALOGUE_PRODUCTION_HOST` naming the live host AND
+  `--approval "APPROVE CATALOGUE LOAD"`. A dry run on the live host is refused: it executes writes inside a transaction
+  and rolls back, so it needs write grants and takes locks, and is run on the Neon backup branch first.
+  `--archive-demo` needs `--publish` and at least `--min-published` (default 10) ready rows.
+- **Countries.** The file may carry a `countries` block; missing countries are created, existing ones never altered.
+- **Quotes (HIGH finding in review).** `computeQuote` uses the tier ladder when one exists (the tier with the largest
+  `from_weeks` at or below the weeks); otherwise the list price. A `from` price with no ladder, or an `estimate`, is
+  indicative: it is stored with no total and worded "price to be confirmed by the school".
+- **A promotion never changes a quote.** Decided by the prompt writer under the owner's standing delegation
+  (2026-11-03), because a promotion's meaning (book-by vs weeks-before) is unknown; the owner may reverse it. The data does not say how an offer applies: "book by the end
+  date" and "for weeks before the end date" are different prices, and the file cannot tell them apart. So the quote uses
+  the list price or the ladder rate, and the offer is shown only as information ("offer ... until <date>, confirm with
+  the school"). Revisit when the school's data states the rule. Promotion end dates are shown as UTC calendar dates.
+- **Known limitation: about 38% of real courses have no published enrolment fee** (a figure reported by the prompt
+  writer from the catalogue data; not re-counted in this change), so their quotes are indicative: the
+  total leaves the fee out, no total is stored on the application, and the school confirms the total.
+- **Known limitation: search price filters and sorts use the list price.** `min_price`/`max_price` filters and the
+  price sort read `courses.price_amount_minor`, not the cheapest ladder rate. A "max 250 a week" filter therefore hides
+  a school whose list price is 295 but whose long-stay rate is 195, and the card shows the range ("From 195 to 295 /
+  week") while the school sits where its list price puts it. Changing this touches every price condition in the search
+  service (filter, focus, sort, price lines) and is left for its own change.
+- **A missing enrolment fee is not a free one.** Migration 0025 adds `courses.enrolment_fee_published` (default true; a
+  CHECK requires the stored fee to be 0 when it is false). The importer sets it false when the file has no fee; a genuine
+  `0` stays published. The API carries `enrolmentFeePublished`; the course card, course page and quote say "not
+  published" in English and Arabic, and a quote that leaves the fee out is indicative (stored with no total).
+- **One price component.** `PriceLine` renders exact, from, estimate, ladder range, running offer and checked date.
+
+**Why.** Real schools replace invented ones, and the page must say where each fact came from, when it was checked, and
+what it means, without inventing any of it. Deleting the demo schools would fail on applications (RESTRICT) or silently
+destroy shortlists and messages (CASCADE).
+
+**Costs.** More columns and five tables; fixtures that build API types gained default fields. A student's own
+shortlist _list_ still shows an archived school (only search, sitemap, compare and the API hide it): decide whether to
+filter it.
+
 ---
 
 ## D-0062 — Accepted for the one-administrator MVP: one administrator can propose, approve and apply a price change

@@ -3,13 +3,12 @@
 import Link from "next/link";
 
 import { Heading } from "@/components/ui/heading";
-import { PriceTag } from "@/components/ui/price-tag";
+import { courseTierRange, PriceLine } from "@/components/school/PriceLine";
 import { direction, type Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
 import { courseTypeLabel } from "./catalog-labels";
 import { courseHref } from "./course-page";
-import { priceTagUnit } from "./price-list";
 import { SCHOOL_COPY } from "./school-copy";
 import { groupCourses } from "./school-sections";
 import { useHydrated } from "./use-hydrated";
@@ -73,11 +72,14 @@ export function ChooseCourse({
                       <bdi>{course.name}</bdi>
                     </span>
                     <span className="text-sm">
-                      <PriceTag
+                      <PriceLine
                         amountMinor={course.priceAmountMinor}
                         currency={course.priceCurrency}
+                        unit={course.priceUnit}
+                        basis={course.priceBasis}
+                        tierRange={courseTierRange(course.priceTiers)}
+                        promo={course.promo}
                         locale={locale}
-                        unit={priceTagUnit(course.priceUnit)}
                       />
                     </span>
                   </Link>

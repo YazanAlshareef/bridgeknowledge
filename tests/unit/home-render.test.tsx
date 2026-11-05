@@ -88,6 +88,8 @@ const school: SchoolSearchResult = {
     slug: "united-kingdom",
   },
   summary: null,
+  partnerStatus: "public_information",
+  checkedOn: null,
   accreditations: [],
   yearFounded: null,
   prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],

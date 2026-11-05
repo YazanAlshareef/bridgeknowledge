@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 
+import AxeBuilder from "@axe-core/playwright";
 import {
   expect,
   test,
@@ -33,6 +34,7 @@ import {
 const SEED = "thames-language-institute";
 const RICH = "zz-page-rich";
 const BARE = "zz-page-bare";
+const LADDER = "zz-page-ladder";
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 
@@ -2319,4 +2321,32 @@ test.describe("the apply card on a short screen", () => {
     expect(await insideViewport(start)).toBe(true);
     await page.context().close();
   });
+});
+
+test.describe("a school with a price ladder", () => {
+  for (const locale of ["en", "ar"] as const) {
+    test(`the course page shows the range, the checked date and passes axe in ${locale}`, async ({
+      browser,
+      baseURL,
+    }) => {
+      const page = await newPage(browser, baseURL, { ...DESKTOP, locale });
+      await page.goto(`/schools/${LADDER}/courses/ladder-20`);
+      await courseReady(page);
+      const main = page.locator("main");
+      if (locale === "en") {
+        await expect(main).toContainText(/€195\.00 to €295\.00 \/ week/);
+        await expect(main).toContainText("Price checked on 3 Nov 2026");
+      } else {
+        await expect(main).toContainText("إلى");
+        await expect(main).toContainText("تم التحقق من السعر");
+      }
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+        .analyze();
+      expect(
+        results.violations.map((v) => `${v.id}: ${v.nodes.length}`),
+      ).toEqual([]);
+      await page.context().close();
+    });
+  }
 });

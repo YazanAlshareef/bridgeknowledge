@@ -50,6 +50,8 @@ export interface SchoolCopy {
     level: string;
     ages: string;
     enrolmentFee: (amount: string) => string;
+    /** The school has not published a fee: not the same as no fee. */
+    enrolmentFeeNotPublished: string;
     view: string;
   };
   accommodation: {
@@ -150,6 +152,7 @@ const EN: SchoolCopy = {
     level: "Minimum level",
     ages: "Ages",
     enrolmentFee: (amount) => `Enrolment fee ${amount}, once`,
+    enrolmentFeeNotPublished: "Enrolment fee not published",
     view: "View course",
   },
   accommodation: {
@@ -262,6 +265,7 @@ const AR: SchoolCopy = {
     level: "أقل مستوى",
     ages: "الأعمار",
     enrolmentFee: (amount) => `رسوم التسجيل ${amount}، مرة وحدة`,
+    enrolmentFeeNotPublished: "رسوم التسجيل غير منشورة",
     view: "شوف الدورة",
   },
   accommodation: {

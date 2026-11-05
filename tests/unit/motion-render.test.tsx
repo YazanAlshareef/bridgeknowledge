@@ -49,6 +49,8 @@ const schoolFixture: SchoolSearchResult = {
     slug: "test-country",
   },
   summary: "A fixture school.",
+  partnerStatus: "public_information",
+  checkedOn: null,
   accreditations: [],
   yearFounded: 2001,
   prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],

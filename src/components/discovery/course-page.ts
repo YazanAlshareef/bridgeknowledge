@@ -39,8 +39,11 @@ type CourseQuoteFields = Pick<
   | "priceCurrency"
   | "priceUnit"
   | "enrolmentFeeMinor"
+  | "enrolmentFeePublished"
   | "minWeeks"
   | "maxWeeks"
+  | "priceBasis"
+  | "priceTiers"
 >;
 
 export type QuoteForInput =
@@ -68,9 +71,12 @@ export function quoteForInput(
         // that is not per week or per course.
         priceUnit: course.priceUnit as PriceUnit,
         enrolmentFeeMinor: course.enrolmentFeeMinor,
+        enrolmentFeePublished: course.enrolmentFeePublished,
         weeks,
         minWeeks: course.minWeeks,
         maxWeeks: course.maxWeeks,
+        priceBasis: course.priceBasis,
+        priceTiers: course.priceTiers,
       }),
     };
   } catch (error) {

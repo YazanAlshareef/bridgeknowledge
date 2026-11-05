@@ -43,6 +43,8 @@ const school: SchoolSearchResult = {
     slug: "test-country",
   },
   summary: "A fixture school used to assert the card renders a price.",
+  partnerStatus: "public_information",
+  checkedOn: null,
   accreditations: [],
   yearFounded: 2001,
   prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],
@@ -81,6 +83,25 @@ describe("SchoolCard rendering", () => {
         { currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 },
       ]);
       expect(html).toContain("/ week");
+    });
+
+    it("shows a ladder as a range, not the list price as if exact (Cork: 195 to 295 / week)", () => {
+      const entry = {
+        currency: "EUR",
+        unit: "per_week",
+        lowestPriceMinor: 29500,
+        basis: "from",
+        tierRange: { minMinor: 19500, maxMinor: 29500 },
+      } as const;
+      const en = priced([entry]);
+      expect(en).toMatch(/195\.00[^]*? to [^]*?295\.00[^]*?\/ week/);
+      const ar = renderToStaticMarkup(
+        <SchoolCard school={{ ...school, prices: [entry] }} locale="ar" />,
+      );
+      expect(ar).toContain("إلى");
+      expect(ar).toContain("/ أسبوع");
+      expect(ar).toMatch(/195/);
+      expect(ar).not.toMatch(/[\u0660-\u0669]/);
     });
 
     it("says what a package or a nightly price is per, never a week", () => {

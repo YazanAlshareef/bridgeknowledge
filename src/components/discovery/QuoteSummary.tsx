@@ -55,9 +55,11 @@ export function QuoteTotal({
       {quote ? (
         <>
           <span className="text-ink text-sm font-medium">
-            {perWeek && quote.weeks !== null
-              ? copy.quote.totalFor(quote.weeks)
-              : copy.quote.total}
+            {quote.indicative
+              ? copy.quote.indicative
+              : perWeek && quote.weeks !== null
+                ? copy.quote.totalFor(quote.weeks)
+                : copy.quote.total}
           </span>
           <span className="text-ink text-2xl font-semibold">
             <bdi>{formatMoney(quote.totalMinor, quote.currency, locale)}</bdi>
@@ -143,7 +145,14 @@ export function QuoteSummary({
                 {perWeek && weeksText ? (
                   <>
                     <span className="text-ink-muted block">
-                      <bdi>{money(course.priceAmountMinor)}</bdi> × {weeksText}
+                      <bdi>
+                        {money(
+                          quote.weeks
+                            ? quote.tuitionMinor / quote.weeks
+                            : course.priceAmountMinor,
+                        )}
+                      </bdi>{" "}
+                      × {weeksText}
                     </span>
                     <span>
                       <bdi>{money(quote.tuitionMinor)}</bdi>
@@ -156,7 +165,15 @@ export function QuoteSummary({
                 )}
               </dd>
             </div>
-            {quote.enrolmentFeeMinor > 0 && (
+            {!quote.enrolmentFeePublished && (
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-ink-muted">{copy.quote.enrolmentFee}</dt>
+                <dd className="text-end">
+                  {copy.quote.enrolmentFeeNotPublished}
+                </dd>
+              </div>
+            )}
+            {quote.enrolmentFeePublished && quote.enrolmentFeeMinor > 0 && (
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-ink-muted">{copy.quote.enrolmentFee}</dt>
                 <dd className="text-end">

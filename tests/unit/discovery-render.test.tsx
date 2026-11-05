@@ -594,6 +594,8 @@ describe("SchoolList", () => {
     city: { id: "c", nameEn: "London", nameAr: null, slug: "london" },
     country: { code: "gb", nameEn: "United Kingdom", nameAr: null, slug: "uk" },
     summary: null,
+    partnerStatus: "public_information",
+    checkedOn: null,
     accreditations: [],
     yearFounded: null,
     prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],

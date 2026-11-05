@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "generatedOn": "2026-11-02",
+  "status": "FIXTURE_NOT_REAL_DATA",
+  "cities": [
+    {
+      "countryCode": "zz",
+      "slug": "itest-0024-corkish",
+      "nameEn": "Corkish",
+      "nameAr": null
+    },
+    {
+      "countryCode": "zz",
+      "slug": "itest-0024-melbish",
+      "nameEn": "Melbish",
+      "nameAr": null
+    }
+  ],
+  "schools": [
+    {
+      "slug": "itest-0024-fixture-alpha",
+      "name": "Fixture Alpha English College",
+      "loadStatus": "ready",
+      "country": "zz",
+      "city": "Corkish",
+      "citySlug": "itest-0024-corkish",
+      "summaryEn": "A synthetic school for importer tests.",
+      "summaryAr": "مدرسة تجريبية لاختبارات الاستيراد.",
+      "websiteUrl": "https://alpha.example/",
+      "yearFounded": 1978,
+      "addressText": "1 Test Street, Corkish",
+      "mapUrl": "https://maps.example/alpha",
+      "latitude": 51.8985,
+      "longitude": -8.4756,
+      "contact": {
+        "email": "info@alpha.example",
+        "phone": null,
+        "note": "Mon-Fri"
+      },
+      "faqs": [
+        {
+          "questionEn": "Do classes start every Monday?",
+          "answerEn": "Yes, on the school's price list.",
+          "questionAr": null,
+          "answerAr": null
+        }
+      ],
+      "accreditations": [
+        {
+          "body": "Eaquals",
+          "registerUrl": "https://register.example/eaquals",
+          "registerShows": "Listed as Fixture Alpha.",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        { "body": "ACELS", "confidence": "UNVERIFIED" }
+      ],
+      "sourceUrls": ["https://alpha.example/", "https://alpha.example/fees/"],
+      "checkedOn": "2026-11-01",
+      "confidence": { "identity": "VERIFIED" },
+      "courses": [
+        {
+          "title": "General English (20 hours per week)",
+          "courseType": "general_english",
+          "cefrLevel": "A2",
+          "hoursPerWeek": 20,
+          "minWeeks": 1,
+          "ageMin": 16,
+          "priceAmountMinor": 29500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            { "weeks": "1-4", "priceMinor": 29500 },
+            { "weeks": "5-11", "priceMinor": 26000 },
+            { "weeks": "12+", "priceMinor": 23000 }
+          ],
+          "promo": {
+            "priceMinor": 26550,
+            "endsOn": "2026-12-31",
+            "note": "10% off"
+          },
+          "priceCovers": "Per week, 20 hours. Registration extra.",
+          "enrolmentFeeMinor": 7500,
+          "intakes": [
+            { "startsOn": "2027-01-11", "endsOn": null, "placesNote": null }
+          ],
+          "intakeNote": "Every Monday",
+          "requiresPlacementTest": true,
+          "requiredDocuments": ["Passport"],
+          "sourceUrl": "https://alpha.example/fees/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Preparation",
+          "courseType": "ielts_preparation",
+          "priceAmountMinor": 30000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://alpha.example/fees/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Host family",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 28000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceCovers": "Half board.",
+          "sourceUrl": "https://alpha.example/fees/",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Residence (no price published)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null
+        }
+      ]
+    },
+    {
+      "slug": "itest-0024-fixture-beta",
+      "name": "Fixture Beta Language School",
+      "loadStatus": "ready",
+      "country": "zz",
+      "city": "Melbish",
+      "citySlug": "itest-0024-melbish",
+      "summaryEn": "Another synthetic school; currency inferred.",
+      "websiteUrl": "https://beta.example/",
+      "accreditations": [
+        {
+          "body": "CRICOS",
+          "kind": "registration",
+          "registrationNumber": "03100G",
+          "registerUrl": "https://cricos.example/03100G",
+          "checkedOn": "2026-11-01",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": ["https://beta.example/"],
+      "checkedOn": "2026-10-25",
+      "confidence": "VERIFIED",
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "minWeeks": 4,
+          "maxWeeks": 60,
+          "priceAmountMinor": 41000,
+          "currency": "AUD",
+          "currencyInferred": true,
+          "priceUnit": "per_week",
+          "sourceUrl": "https://beta.example/fees/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": []
+    },
+    {
+      "slug": "itest-0024-fixture-gamma",
+      "name": "Fixture Gamma (waiting for a price list)",
+      "loadStatus": "waiting-for-price-list",
+      "country": "zz",
+      "city": "Corkish"
+    },
+    {
+      "slug": "els-language-centers",
+      "name": "ELS Language Centers",
+      "loadStatus": "ready",
+      "country": "us",
+      "city": "Anywhere"
+    }
+  ]
+}

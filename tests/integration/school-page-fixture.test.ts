@@ -74,7 +74,7 @@ describe("school page fixture", () => {
     ).toEqual([]);
   });
 
-  it("add starts from a clean slate even over such a school", async () => {
+  it("add starts from a clean slate even over such a school (three schools)", async () => {
     await addFixture();
     await addFixture();
     expect(
@@ -84,6 +84,6 @@ describe("school page fixture", () => {
           .from(schools)
           .where(like(schools.slug, "zz-page-%"))
       ).length,
-    ).toBe(2);
+    ).toBe(3);
   });
 });

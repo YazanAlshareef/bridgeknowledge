@@ -1,4 +1,5 @@
-import { PriceTag, type PriceTagUnit } from "@/components/ui/price-tag";
+import { PriceLine } from "@/components/school/PriceLine";
+import { type PriceTagUnit } from "@/components/ui/price-tag";
 import { formatMoney } from "@/lib/format-money";
 import { type Locale } from "@/lib/locale";
 import type { PriceUnit } from "@/server/domain/enums";
@@ -62,11 +63,13 @@ export function PriceList({
     <div className="text-base tabular-nums">
       {prices.map((price) => (
         <p key={`${price.currency}-${price.unit}`}>
-          <PriceTag
+          <PriceLine
             amountMinor={price.lowestPriceMinor}
             currency={price.currency}
+            unit={price.unit}
+            basis={price.basis}
+            tierRange={price.tierRange}
             locale={locale}
-            unit={priceTagUnit(price.unit)}
           />
         </p>
       ))}

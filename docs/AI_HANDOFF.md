@@ -65,6 +65,24 @@ selectable`) are raised; `CopyReferenceButton` (new client island, `IconButton` 
 - **Not verified:** real screen readers, Safari, Firefox, a real touch device, real
   autofill. See `docs/TASKS.md` "Cursors, selection and interaction states (D-0055) — left".
 
+## 2026-11-02 — Claude Code (Builder 4) — Catalogue loader: migration 0024 and the dry-run importer
+
+**Branch:** `claude/catalogue-0024` (from `origin/main`), PR #45 (draft). Decision: **D-0064**. Migration: `0024_catalogue_provenance`.
+Nothing was loaded anywhere; no real database was touched (a throwaway local Postgres 16 only).
+
+- Migration 0024 is additive: provenance columns, `price_basis` (+ source and date, enforced by CHECK), tiers, intakes,
+  FAQ, sources, three accreditation kinds, photo permission record. `accommodations.price_amount_minor` stays NOT NULL.
+- `pnpm db:import-catalogue` (dry run by default; `--apply` writes; one transaction; idempotent; demo schools archived,
+  never deleted; remote hosts need a flag + env var; the live host needs `APPROVE CATALOGUE LOAD`).
+- New fields flow through `SchoolSearchService` and `/api/v1/schools`; existing fields unchanged.
+- Runbook for the owner: `docs/catalogue/LOAD_RUNBOOK.md`.
+- Known and not mine: `tests/integration/support-cases.test.ts` "long first line" fails on `origin/main` too.
+- Open: the student's own shortlist _list_ still shows an archived school; the integrator's `schools.merged.json` format
+  is whatever `parseCatalogueFile` accepts (version 1); Arabic wording needs a native read.
+- **Not reviewed.** A fresh session must review before any merge.
+
+---
+
 ## 2026-10-17 — Claude Code — Administrator sign-in, and the agency pause
 
 **Branch:** `claude/admin-sign-in` (from `claude/hardening-links` at `3260b8a`), local
