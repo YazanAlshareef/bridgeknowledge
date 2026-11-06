@@ -27,6 +27,10 @@ export interface PostcheckFacts {
   unpublishedFeeMismatch: string[];
   /** Information only: courses whose enrolment fee the school did not publish. */
   coursesWithUnpublishedFee: number;
+  /** Information only: published courses whose school published a fee of 0. */
+  coursesWithPublishedZeroFee: number;
+  /** Schools whose partner_status is not `public_information` (the load never sets one). */
+  notPublicInformation: string[];
 }
 
 export interface PostcheckResult {
@@ -64,7 +68,11 @@ export function denylistHits(
 
 export function evaluatePostcheck(
   facts: PostcheckFacts,
-  options: { expectDemoArchived: boolean },
+  options: {
+    expectDemoArchived: boolean;
+    /** The file's ready-row count: how many schools the load should have published. */
+    expectedPublished?: number;
+  },
 ): PostcheckResult {
   const violations: string[] = [];
   const warnings: string[] = [];
@@ -108,6 +116,27 @@ export function evaluatePostcheck(
       `${facts.demoStillPublished.length} demo school(s) are still published: ${listed(facts.demoStillPublished)}`,
     );
   }
+  const expected = options.expectedPublished;
+  if (expected !== undefined) {
+    if (expected <= 0) {
+      violations.push(
+        `The expected number of published schools is ${expected}: the file has nothing to load.`,
+      );
+    } else if (facts.publishedSchools < expected) {
+      violations.push(
+        `${facts.publishedSchools} school(s) are published but the file's ready rows are ${expected}.`,
+      );
+    } else if (facts.publishedSchools > expected) {
+      warnings.push(
+        `${facts.publishedSchools} school(s) are published, more than the file's ${expected} ready rows (others were published before).`,
+      );
+    }
+  }
+  if (facts.notPublicInformation.length > 0) {
+    warnings.push(
+      `${facts.notPublicInformation.length} school(s) whose partner status is not public information (the load never sets one): ${listed(facts.notPublicInformation)}`,
+    );
+  }
   if (facts.fromOrEstimateWithoutLadder.length > 0) {
     warnings.push(
       `${facts.fromOrEstimateWithoutLadder.length} course(s) priced 'from'/'estimate' with no price ladder: their quotes are indicative and the school confirms the total: ${listed(facts.fromOrEstimateWithoutLadder)}`,
@@ -119,6 +148,8 @@ export function evaluatePostcheck(
     `Draft schools: ${facts.draftSchools}`,
     `Archived schools: ${facts.archivedSchools}`,
     `Courses with an unpublished enrolment fee (quotes indicative): ${facts.coursesWithUnpublishedFee}`,
+    `Courses whose enrolment fee the school published as 0: ${facts.coursesWithPublishedZeroFee}`,
+    `Demo schools still published: ${facts.demoStillPublished.length}`,
   ];
   return { violations, warnings, summary };
 }

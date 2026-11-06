@@ -10,6 +10,11 @@
  *       Counts published and archived schools and fails on any violation in
  *       `catalogue-postcheck-rules.ts` (run AFTER an apply).
  *
+ * The database is chosen from LOAD_MODE (or CATALOGUE_TARGET) and the two
+ * explicit secrets, and the connection itself starts with
+ * default_transaction_read_only=on. --after-apply also needs
+ * CATALOGUE_EXPECTED_PUBLISHED (what the data file will publish).
+ *
  * Prints the masked host only. Exit 0 = clean, 1 = a violation or a failure.
  */
 import { readFileSync } from "node:fs";
@@ -22,6 +27,7 @@ import { DEMO_SCHOOL_SLUGS } from "@/server/domain/catalogue-import";
 
 import { maskHost } from "./catalogue-import-guard";
 import { missingMigrations, type JournalEntry } from "./catalogue-load-lib";
+import { selectTargetDatabase } from "./catalogue-target";
 import {
   denylistHits,
   evaluatePostcheck,
@@ -136,6 +142,20 @@ async function afterApplyCheck(): Promise<number> {
         ),
         "k",
       ),
+      coursesWithPublishedZeroFee: Number(
+        (
+          await q(
+            sql`select count(*)::int as n from courses c join schools s on s.id = c.school_id
+                where c.status = 'published' and s.status = 'published'
+                  and c.enrolment_fee_published = true and c.enrolment_fee_minor = 0`,
+          )
+        )[0]?.n ?? 0,
+      ),
+      notPublicInformation: slugs(
+        await q(
+          sql`select slug from schools where partner_status <> 'public_information' order by slug`,
+        ),
+      ),
       coursesWithUnpublishedFee: Number(
         (
           await q(
@@ -147,7 +167,21 @@ async function afterApplyCheck(): Promise<number> {
     };
   });
 
-  const result = evaluatePostcheck(facts, { expectDemoArchived: true });
+  const expectedRaw = process.env.CATALOGUE_EXPECTED_PUBLISHED;
+  const expectedPublished =
+    expectedRaw !== undefined && /^\d+$/.test(expectedRaw)
+      ? Number(expectedRaw)
+      : undefined;
+  if (expectedPublished === undefined) {
+    console.error(
+      "::error::CATALOGUE_EXPECTED_PUBLISHED is missing or not a number.",
+    );
+    return 1;
+  }
+  const result = evaluatePostcheck(facts, {
+    expectDemoArchived: true,
+    expectedPublished,
+  });
   out(result.summary.join("\n"));
   for (const w of result.warnings) out(`::warning::${w}`);
   if (result.violations.length > 0) {
@@ -164,8 +198,17 @@ async function main(): Promise<number> {
     console.error("Usage: catalogue-postcheck.ts --migrations | --after-apply");
     return 2;
   }
+  try {
+    // Chooses the database from the mode and starts the connection read-only.
+    selectTargetDatabase(process.env, { readOnly: true });
+  } catch (error) {
+    console.error(
+      `::error::${error instanceof Error ? error.message : "No database."}`,
+    );
+    return 1;
+  }
   out(
-    `Database host: ${maskHost(new URL(serverEnv().DATABASE_URL).hostname)} (read-only)`,
+    `Database host: ${maskHost(new URL(serverEnv().DATABASE_URL).hostname)} (read-only connection)`,
   );
   return mode === "--migrations" ? migrationsCheck() : afterApplyCheck();
 }

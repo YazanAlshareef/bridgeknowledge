@@ -7,6 +7,8 @@
  */
 import { APPROVAL_PHRASE, endpointKey } from "./catalogue-import-guard";
 
+export { databaseUrlProblem } from "./catalogue-import-guard";
+
 export const LOAD_MODES = [
   "dry-run-on-backup",
   "apply-on-backup",
@@ -21,8 +23,11 @@ export interface LoadInputs {
   dataRef: string;
 }
 
-/** A git ref or SHA: no leading dash, no "..", only safe characters. */
-const SAFE_REF = /^(?!-)(?!.*\.\.)[A-Za-z0-9._/-]{1,100}$/;
+/**
+ * data_ref is a full commit SHA, never a branch or tag name (those move after
+ * the owner looked). The workflow also checks it is an ancestor of main.
+ */
+const COMMIT_SHA = /^[0-9a-f]{40}$/;
 
 /** Every reason the dispatch inputs are refused (empty = accepted). */
 export function validateLoadInputs(inputs: LoadInputs): string[] {
@@ -41,9 +46,9 @@ export function validateLoadInputs(inputs: LoadInputs): string[] {
       "apply-on-production needs confirm_backup_exists=yes: cut the Neon backup branch first (docs/catalogue/LOAD_RUNBOOK.md, step 2).",
     );
   }
-  if (!SAFE_REF.test(inputs.dataRef)) {
+  if (!COMMIT_SHA.test(inputs.dataRef)) {
     problems.push(
-      "data_ref must be a git branch, tag or SHA (letters, digits, . _ / -; no leading dash; at most 100 characters).",
+      "data_ref must be the full 40-character commit SHA (lower-case hex) of a commit already on main.",
     );
   }
   return problems;
@@ -65,6 +70,30 @@ export function importerArgs(mode: LoadMode, file: string): string[] {
     APPROVAL_PHRASE,
   ];
   return mode === "dry-run-on-backup" ? dryRun : [...dryRun, "--apply"];
+}
+
+/**
+ * The one database address a run may use, chosen by mode from two explicit
+ * secrets (no `a && b || c` expression in the YAML). Fails, naming no value,
+ * when the chosen secret is empty.
+ */
+export function selectDatabaseUrl(
+  mode: string,
+  secrets: { backup: string | undefined; production: string | undefined },
+): { url: string } | { problem: string } {
+  const known = LOAD_MODES.find((m) => m === mode);
+  if (!known) return { problem: "The mode is not one of the known modes." };
+  const chosen =
+    known === "apply-on-production" ? secrets.production : secrets.backup;
+  if (!chosen || chosen.trim() === "") {
+    return {
+      problem:
+        known === "apply-on-production"
+          ? "CATALOGUE_PRODUCTION_DATABASE_URL is empty or missing."
+          : "CATALOGUE_BACKUP_DATABASE_URL is empty or missing.",
+    };
+  }
+  return { url: chosen };
 }
 
 /**

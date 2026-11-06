@@ -7,18 +7,30 @@ name: Catalogue load
 # can. The owner adds the secrets to the GitHub Environment `catalogue-load`
 # (see the runbook) and deletes them afterwards.
 #
+# THE REAL GATE is the Environment, not this file: it must be limited to
+# Deployment branches = main only, with Required reviewers (the owner), and the
+# owner must reject any approval request whose branch is not main. A branch can
+# edit this file, so the `if:` lines below are a second lock, not the first.
+#
+# Two jobs. `review` has NO secrets and NO Environment: it checks the inputs and
+# prints the data commit and its sha256 for the owner to read BEFORE approving.
+# `load` waits for the Environment's reviewers, then re-reads the same file and
+# stops if its sha256 differs.
+#
 # What it enforces (the pure rules are unit-tested in scripts/catalogue-load-lib.ts):
-#   - the approval input equals exactly: APPROVE CATALOGUE LOAD
-#   - apply-on-production also needs confirm_backup_exists = yes
+#   - the approval input equals exactly: APPROVE CATALOGUE LOAD (a typo guard)
+#   - apply-on-production also needs confirm_backup_exists = yes (self-attestation)
+#   - data_ref is a full commit SHA that is already on main
 #   - a backup mode can never point at the live database, and production mode can
-#     only point at it (host compared with CATALOGUE_PRODUCTION_HOST)
+#     only point at it (host compared with CATALOGUE_PRODUCTION_HOST); production
+#     also needs a backup on another host with 0024 and 0025 recorded
 #   - migrations 0024 and 0025 must already be recorded, or nothing is loaded
 #   - a dry run only ever runs on the BACKUP branch; production is the one apply
-#     command; the post-check (SELECT only, in a read-only transaction) must pass
+#     command; the post-check (SELECT only, read-only connection) must pass
 #
-# Inputs and secrets reach the shell only through `env:`, never by being pasted
-# into a script (no injection), and no step prints an address, a password or a
-# host. The importer log is scrubbed before it is uploaded.
+# Secrets reach only the steps that need them, through step-level `env:`, never
+# pasted into a script (no injection). No step prints an address, a password or
+# a host. The importer log is scrubbed before it is uploaded.
 
 on:
   workflow_dispatch:
@@ -32,10 +44,9 @@ on:
           - apply-on-backup
           - apply-on-production
       data_ref:
-        description: "Git branch, tag or SHA that holds data/catalogue/schools.merged.json"
+        description: "Full 40-character commit SHA, already on main, that holds data/catalogue/schools.merged.json"
         required: true
         type: string
-        default: main
       approval:
         description: "The owner's exact words (type them exactly)"
         required: true
@@ -54,49 +65,140 @@ concurrency:
   group: catalogue-load
   cancel-in-progress: false
 
-# Least privilege: the job only reads the repository.
+# Least privilege: the jobs only read the repository.
 permissions:
   contents: read
 
 jobs:
-  load:
-    name: Catalogue load
+  review:
+    name: Review (no secrets)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     # The code that runs is the reviewed code on main, in this repository only.
     if: github.repository == 'YazanAlshareef/bridgeknowledge' && github.ref == 'refs/heads/main'
-    # The Environment holds the secrets (and may hold required reviewers).
-    environment: catalogue-load
+    outputs:
+      sha256: ${{ steps.data.outputs.sha256 }}
     env:
       LOAD_MODE: ${{ inputs.mode }}
       LOAD_DATA_REF: ${{ inputs.data_ref }}
       LOAD_APPROVAL: ${{ inputs.approval }}
       LOAD_CONFIRM_BACKUP: ${{ inputs.confirm_backup_exists }}
-      # The one database this run may touch: the backup copy, or the live one
-      # only in apply-on-production.
-      DATABASE_URL: ${{ inputs.mode == 'apply-on-production' && secrets.CATALOGUE_PRODUCTION_DATABASE_URL || secrets.CATALOGUE_BACKUP_DATABASE_URL }}
-      # Only the HOST of the live database, so the tool can tell the two apart.
-      CATALOGUE_PRODUCTION_HOST: ${{ secrets.CATALOGUE_PRODUCTION_HOST }}
-      CATALOGUE_IMPORT_ALLOW_REMOTE: "1"
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          # The code that runs with the secrets (importer, guard, post-check) is
-          # always the reviewed code of main at the dispatched commit. data_ref
-          # can only change the one data file fetched below.
+          # The code that runs (importer, guard, post-check) is always the
+          # reviewed code of main at the dispatched commit. data_ref can only
+          # change the one data file read below.
           ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check the inputs
+        run: pnpm exec tsx scripts/catalogue-load.ts inputs
+
+      - name: Read the catalogue file from main
+        id: data
+        run: |
+          set -euo pipefail
+          git cat-file -e "${LOAD_DATA_REF}^{commit}"
+          git merge-base --is-ancestor "$LOAD_DATA_REF" HEAD
+          dir="$RUNNER_TEMP/catalogue"
+          mkdir -p "$dir"
+          git show "$LOAD_DATA_REF:data/catalogue/schools.merged.json" > "$dir/schools.merged.json"
+          size=$(wc -c < "$dir/schools.merged.json")
+          if [ "$size" -gt 5242880 ]; then
+            echo "::error::The catalogue file is larger than 5 MiB; refusing to load it."
+            exit 1
+          fi
+          sha=$(sha256sum "$dir/schools.merged.json" | cut -d' ' -f1)
+          echo "file=$dir/schools.merged.json" >> "$GITHUB_OUTPUT"
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Read this before you approve"
+            echo
+            echo "Mode: \`$LOAD_MODE\`"
+            echo "Catalogue file from commit \`$LOAD_DATA_REF\` (on main)"
+            echo "sha256: \`$sha\`"
+            echo "size: $size bytes"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  load:
+    name: Catalogue load
+    needs: review
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.repository == 'YazanAlshareef/bridgeknowledge' && github.ref == 'refs/heads/main'
+    # The Environment holds the secrets and the required reviewers. It must be
+    # limited to main (docs/catalogue/LOAD_RUNBOOK.md, section A).
+    environment: catalogue-load
+    # No secret at job level: install scripts and every other step run without one.
+    env:
+      LOAD_MODE: ${{ inputs.mode }}
+      LOAD_DATA_REF: ${{ inputs.data_ref }}
+      LOAD_APPROVAL: ${{ inputs.approval }}
+      LOAD_CONFIRM_BACKUP: ${{ inputs.confirm_backup_exists }}
+      REVIEWED_SHA256: ${{ needs.review.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The code that runs (importer, guard, post-check) is always the
+          # reviewed code of main at the dispatched commit. data_ref can only
+          # change the one data file read below.
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Read the catalogue file again and compare it with the reviewed one
+        id: data
+        run: |
+          set -euo pipefail
+          git cat-file -e "${LOAD_DATA_REF}^{commit}"
+          git merge-base --is-ancestor "$LOAD_DATA_REF" HEAD
+          dir="$RUNNER_TEMP/catalogue"
+          mkdir -p "$dir"
+          git show "$LOAD_DATA_REF:data/catalogue/schools.merged.json" > "$dir/schools.merged.json"
+          size=$(wc -c < "$dir/schools.merged.json")
+          if [ "$size" -gt 5242880 ]; then
+            echo "::error::The catalogue file is larger than 5 MiB; refusing to load it."
+            exit 1
+          fi
+          sha=$(sha256sum "$dir/schools.merged.json" | cut -d' ' -f1)
+          echo "file=$dir/schools.merged.json" >> "$GITHUB_OUTPUT"
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$sha" != "$REVIEWED_SHA256" ]; then
+            echo "::error::The catalogue file differs from the one shown before approval. Nothing was loaded."
+            exit 1
+          fi
+
+      - name: Count the schools the file will publish
+        id: expected
+        env:
+          CATALOGUE_FILE: ${{ steps.data.outputs.file }}
+        run: pnpm exec tsx scripts/catalogue-load.ts expected "$CATALOGUE_FILE"
+
       - name: Check the inputs and the target database
+        env:
+          CATALOGUE_BACKUP_DATABASE_URL: ${{ secrets.CATALOGUE_BACKUP_DATABASE_URL }}
+          CATALOGUE_PRODUCTION_DATABASE_URL: ${{ secrets.CATALOGUE_PRODUCTION_DATABASE_URL }}
+          CATALOGUE_PRODUCTION_HOST: ${{ secrets.CATALOGUE_PRODUCTION_HOST }}
         run: pnpm exec tsx scripts/catalogue-load.ts check
 
       - name: Backup reminder
@@ -108,6 +210,7 @@ jobs:
               apply-on-production)
                 echo "**Production.** You confirmed the Neon backup branch exists and was cut AFTER migrations 0024 and 0025."
                 echo "This is the one apply command. A dry run is never run on production."
+                echo "If this run turns red AFTER the importer, the data is ALREADY LIVE: go to the runbook's Rollback section."
                 ;;
               *)
                 echo "Running on the Neon **backup branch** (a copy). Production is not touched."
@@ -115,32 +218,29 @@ jobs:
             esac
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Fetch the catalogue file
-        id: data
-        run: |
-          set -euo pipefail
-          git fetch --no-tags --depth=1 origin "$LOAD_DATA_REF"
-          dir="$RUNNER_TEMP/catalogue"
-          mkdir -p "$dir"
-          git show FETCH_HEAD:data/catalogue/schools.merged.json > "$dir/schools.merged.json"
-          size=$(wc -c < "$dir/schools.merged.json")
-          if [ "$size" -gt 5242880 ]; then
-            echo "::error::The catalogue file is larger than 5 MiB; refusing to load it."
-            exit 1
-          fi
-          echo "file=$dir/schools.merged.json" >> "$GITHUB_OUTPUT"
-          {
-            echo "Catalogue file from \`$LOAD_DATA_REF\` at commit \`$(git rev-parse FETCH_HEAD)\`"
-            echo "sha256: \`$(sha256sum "$dir/schools.merged.json" | cut -d' ' -f1)\`"
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-
       # Fails, loading nothing, unless 0024 and 0025 are recorded. SELECT only.
       - name: Check migrations 0024 and 0025 are recorded
+        env:
+          CATALOGUE_BACKUP_DATABASE_URL: ${{ secrets.CATALOGUE_BACKUP_DATABASE_URL }}
+          CATALOGUE_PRODUCTION_DATABASE_URL: ${{ secrets.CATALOGUE_PRODUCTION_DATABASE_URL }}
+        run: pnpm exec tsx scripts/catalogue-postcheck.ts --migrations
+
+      # Production only: the rollback copy must have them too.
+      - name: Check migrations 0024 and 0025 on the backup as well
+        if: ${{ inputs.mode == 'apply-on-production' }}
+        env:
+          CATALOGUE_BACKUP_DATABASE_URL: ${{ secrets.CATALOGUE_BACKUP_DATABASE_URL }}
+          CATALOGUE_PRODUCTION_DATABASE_URL: ${{ secrets.CATALOGUE_PRODUCTION_DATABASE_URL }}
+          CATALOGUE_TARGET: apply-on-backup
         run: pnpm exec tsx scripts/catalogue-postcheck.ts --migrations
 
       - name: Run the importer
         id: importer
         env:
+          CATALOGUE_BACKUP_DATABASE_URL: ${{ secrets.CATALOGUE_BACKUP_DATABASE_URL }}
+          CATALOGUE_PRODUCTION_DATABASE_URL: ${{ secrets.CATALOGUE_PRODUCTION_DATABASE_URL }}
+          CATALOGUE_PRODUCTION_HOST: ${{ secrets.CATALOGUE_PRODUCTION_HOST }}
+          CATALOGUE_IMPORT_ALLOW_REMOTE: "1"
           CATALOGUE_FILE: ${{ steps.data.outputs.file }}
         run: |
           set -o pipefail
@@ -152,6 +252,7 @@ jobs:
         env:
           CATALOGUE_BACKUP_DATABASE_URL: ${{ secrets.CATALOGUE_BACKUP_DATABASE_URL }}
           CATALOGUE_PRODUCTION_DATABASE_URL: ${{ secrets.CATALOGUE_PRODUCTION_DATABASE_URL }}
+          CATALOGUE_PRODUCTION_HOST: ${{ secrets.CATALOGUE_PRODUCTION_HOST }}
         run: |
           if [ -f "$RUNNER_TEMP/importer.raw.log" ]; then
             pnpm exec tsx scripts/catalogue-load.ts scrub "$RUNNER_TEMP/importer.raw.log" "$RUNNER_TEMP/importer.log"
@@ -162,16 +263,20 @@ jobs:
 
       - name: Upload the scrubbed importer output
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: catalogue-load-${{ inputs.mode }}-${{ github.run_id }}
           path: ${{ runner.temp }}/importer.log
           retention-days: 14
 
-      # Read-only (SET TRANSACTION READ ONLY). After any apply, on the backup or
-      # on production; fails the job on any violation.
+      # Read-only (read-only connection and SET TRANSACTION READ ONLY). After any
+      # apply, on the backup or on production; fails the job on any violation.
       - name: Post-check (read-only)
         if: ${{ inputs.mode != 'dry-run-on-backup' }}
+        env:
+          CATALOGUE_BACKUP_DATABASE_URL: ${{ secrets.CATALOGUE_BACKUP_DATABASE_URL }}
+          CATALOGUE_PRODUCTION_DATABASE_URL: ${{ secrets.CATALOGUE_PRODUCTION_DATABASE_URL }}
+          CATALOGUE_EXPECTED_PUBLISHED: ${{ steps.expected.outputs.count }}
         run: pnpm exec tsx scripts/catalogue-postcheck.ts --after-apply
 
       - name: Job summary

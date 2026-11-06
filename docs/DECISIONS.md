@@ -15,26 +15,46 @@ entry that says so rather than editing history.
 
 **Decided.**
 
-- `.github/workflows/catalogue-load.yml` is `workflow_dispatch` only, runs on `main` of this repository only, and uses a
-  GitHub Environment `catalogue-load` that holds three secrets: `CATALOGUE_BACKUP_DATABASE_URL`,
-  `CATALOGUE_PRODUCTION_DATABASE_URL` and `CATALOGUE_PRODUCTION_HOST` (host only). Nothing is hardcoded or printed; the
-  importer log is scrubbed before it is uploaded.
-- Inputs: `mode` (`dry-run-on-backup`, `apply-on-backup`, `apply-on-production`), `data_ref` (where
-  `data/catalogue/schools.merged.json` lives), `approval` (must equal exactly `APPROVE CATALOGUE LOAD`) and
-  `confirm_backup_exists` (must be `yes` for production). Inputs reach scripts only through `env:`.
-- The rules are pure functions in `scripts/catalogue-load-lib.ts` (unit-tested); a static test pins the workflow's safety
-  properties. A backup mode can never point at the live host; production mode can only point at it.
+- `.github/workflows/catalogue-load.yml` is `workflow_dispatch` only. **The real gate is the GitHub Environment
+  `catalogue-load`: Required reviewers (the owner) and Deployment branches limited to `main`.** The workflow's own
+  `github.ref == 'refs/heads/main'` and repository checks are a second lock only, because a branch can edit the file.
+  The branch rule holds only if the Environment is limited to `main`; the runbook makes that a mandatory owner step and
+  tells the owner to check their GitHub plan offers both rules (if not, no production secret is added). Main's branch
+  protection is the root of trust.
+- Two jobs. `review` has no Environment and no secret: it validates the inputs and prints the data commit and the file's
+  sha256 before the approval gate. `load` waits for the reviewers, re-reads the file and stops if its sha256 differs.
+- Secrets live in the Environment: `CATALOGUE_BACKUP_DATABASE_URL`, `CATALOGUE_PRODUCTION_DATABASE_URL`,
+  `CATALOGUE_PRODUCTION_HOST` (host only). None is job-level env: only the six steps that need them get them, through
+  step-level `env:`, so install scripts never see one. The script (not a YAML expression) picks the database from the
+  mode and fails when the chosen secret is empty; the importer child sees only the chosen address. Nothing is hardcoded
+  or printed; the importer log is scrubbed before it is uploaded.
+- All four actions are pinned to full commit SHAs; no cache; checkout keeps no credentials.
+- Inputs: `mode`, `data_ref` (a full 40-hex commit SHA that is an ancestor of `main` at dispatch: no branch or tag name,
+  no network fetch), `approval` (exactly `APPROVE CATALOGUE LOAD`, a typo guard) and `confirm_backup_exists`
+  (self-attestation; `yes` for production). Inputs reach scripts only through `env:`. Code always comes from `main` at
+  the dispatched commit; `data_ref` supplies only `data/catalogue/schools.merged.json` (size-capped).
+- Database addresses must be one plain lower-case DNS name and may carry only `sslmode` and `channel_binding`; the
+  importer's own guard enforces this too and refuses the live host in a backup run with or without `--apply`.
+- The rules are pure functions in `scripts/catalogue-load-lib.ts` and `scripts/catalogue-import-guard.ts` (unit-tested); a
+  static test pins the workflow's safety properties. A backup mode can never point at the live host; production mode
+  can only point at it, and also needs the backup secret set, on another host, with 0024 and 0025 recorded.
 - Migrations 0024 and 0025 must be recorded before the importer runs. A dry run is only ever run on the backup (D-0064).
-- After any apply, `scripts/catalogue-postcheck.ts` runs in a read-only transaction and fails the job on a published
-  school without a checked date or source, a denylisted school, a published course with no price basis, a demo school
-  still published, or an unpublished enrolment fee that is not 0. A price 'from'/'estimate' with no ladder is a warning,
-  not a failure: its quotes are indicative by design (D-0064).
+- After any apply, `scripts/catalogue-postcheck.ts` runs on a read-only connection (`default_transaction_read_only=on`)
+  and in a read-only transaction. It fails the job on a published school without a checked date or source, a denylisted
+  school, a published course with no price basis, a demo school still published, an unpublished enrolment fee that is
+  not 0, or fewer published schools than the file's ready rows. It warns on more published schools than the file's,
+  schools whose partner status is not public information, and 'from'/'estimate' prices with no ladder (indicative by
+  design, D-0064). It reports the demo and zero-fee counts.
+- A red run after `apply-on-production` means the data is already live; the runbook sends the owner to Rollback and
+  prefers archiving over resetting Production to the backup (which discards everything written since).
 
-**Why.** No sandbox can open a Postgres connection to Neon; Actions can. A manual trigger, a protected Environment and
-the owner's exact words keep a person in the loop for every run.
+**Why.** No sandbox can open a Postgres connection to Neon; Actions can. A manual trigger, a protected Environment limited
+to `main`, the owner's approval and a reviewed data commit keep a person in the loop for every run.
 
-**Costs.** The owner creates an Environment and three secrets and deletes them afterwards (the runbook has the exact
-steps). The workflow cannot be tried before it is on `main`, because GitHub shows "Run workflow" only for workflows on
+**Costs.** The owner creates an Environment (with two protection rules) and secrets, deletes the secrets afterwards and
+keeps the Environment (deleting it would let a later dispatch auto-create an unprotected one). Logs (90 days) and
+artifacts (14 days) stay until the run is deleted. The backup branch holds a full copy of live data and must be deleted
+promptly. The workflow cannot be tried before it is on `main`, because GitHub shows "Run workflow" only for workflows on
 the default branch; the pure parts and the post-check were run against local databases.
 
 ---

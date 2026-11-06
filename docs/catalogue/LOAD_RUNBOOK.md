@@ -31,64 +31,97 @@ Therefore:
 
 No sandbox can reach the database, so the load runs as a GitHub Actions workflow, **started by you, by hand**. It
 runs the same commands as steps 3 to 5 below. The words in quotes are the labels GitHub shows today; GitHub may word
-them a little differently.
+them a little differently. On an Android phone, open GitHub in the browser with **Desktop site** switched on: the
+Environment settings are hard to reach in the mobile layout.
 
-### A. One-off setup (about five minutes)
+**What is the real gate.** The words `APPROVE CATALOGUE LOAD` are a typo guard, not a security control: anyone who can
+start the workflow can type them. The real gate is the Environment `catalogue-load`: **Required reviewers (you) and
+"main only"**. The workflow file can be edited on any branch, so the checks written in it protect nothing unless the
+Environment itself refuses every branch but `main`. Main's branch protection (a reviewed pull request for every
+change) is the root of trust: whoever can change `main` can change what runs with the secrets.
 
-1. Open the repository on GitHub, then **Settings**, then **Environments**, then **New environment**.
-2. Name it exactly `catalogue-load` and choose **Configure environment**.
-3. Tick **Required reviewers**, add yourself, and choose **Save protection rules**. Every run then waits for you to
-   approve it before it can touch a database.
-4. Under **Environment secrets**, choose **Add environment secret** three times. Use the Environment's secrets, not
-   the repository's. Never paste any of these into a chat, an issue, a pull request or a file.
+### A. One-off setup (about ten minutes)
 
-   | Secret name                         | What to paste                                                                                                                                                  | Where it comes from                                              |
-   | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-   | `CATALOGUE_BACKUP_DATABASE_URL`     | The full connection string of the **backup branch** (starts with `postgresql://`, includes the password)                                                       | Neon, the backup branch, **Connect**, copy the connection string |
-   | `CATALOGUE_PRODUCTION_DATABASE_URL` | The full connection string of the **live** database                                                                                                            | Neon, the production branch, **Connect**, copy it                |
-   | `CATALOGUE_PRODUCTION_HOST`         | **Only the host** of the live database, for example `ep-cool-name-123456.eu-central-1.aws.neon.tech`: no `postgresql://`, no user, no password, no `/database` | The part of the production string between `@` and `/`            |
+1. **Check your GitHub plan first.** Open the repository, then **Settings**, then **Environments**. Environments with
+   **Required reviewers** and **Deployment branches** need a plan that offers them; a private repository on a free plan
+   may not. If you cannot set both rules in steps 3 and 4, **stop: do not add the production secret** and tell the
+   builder.
+2. **New environment**, named exactly `catalogue-load`, then **Configure environment**.
+3. Tick **Required reviewers**, add yourself, and choose **Save protection rules**. Do **not** tick "Prevent self-review"
+   while you are the only reviewer: you would be locked out of your own load.
+4. Under **Deployment branches and tags**, choose **Selected branches and tags**, then **Add deployment branch or tag
+   rule**, type `main`, and save. This is the lock that keeps any other branch away from the secrets. It must say
+   `main` and nothing else.
+5. Under **Environment secrets** (the Environment's, not the repository's), choose **Add environment secret**. Never
+   paste any of these into a chat, an issue, a pull request or a file. Use the **direct** (not pooled) Neon connection
+   string: in Neon's **Connect** dialog, switch **Connection pooling** off before you copy it.
 
-   Add the backup secret **after** step 2 below (the backup branch does not exist before then).
+   | Secret name                         | What to paste                                                                                                                                                  | When                                                            |
+   | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+   | `CATALOGUE_BACKUP_DATABASE_URL`     | The full direct connection string of the **backup branch** (starts with `postgresql://`, includes the password)                                                | After the backup branch exists (step 2 of "Each load")          |
+   | `CATALOGUE_PRODUCTION_HOST`         | **Only the host** of the live database, for example `ep-cool-name-123456.eu-central-1.aws.neon.tech`: no `postgresql://`, no user, no password, no `/database` | With the backup secret: every run uses it to tell the two apart |
+   | `CATALOGUE_PRODUCTION_DATABASE_URL` | The full direct connection string of the **live** database                                                                                                     | **Only at the production step**, deleted right after it         |
+
+   Optional hardening (not required): in Neon, create a dedicated role with only the rights the load needs and use its
+   connection string instead of the owner role's.
 
 ### B. Each load, in this order
 
 1. Migrations 0024 and 0025 are applied to the live database by the normal deployment (step 1 below).
-2. In Neon, cut the backup branch from the live database (step 2 below). Paste its connection string into
-   `CATALOGUE_BACKUP_DATABASE_URL` (Settings, Environments, `catalogue-load`, edit the secret).
+2. In Neon, cut the backup branch from the live database (step 2 below). Paste its direct connection string into
+   `CATALOGUE_BACKUP_DATABASE_URL` and the live host into `CATALOGUE_PRODUCTION_HOST`.
 3. **Dry run, on the backup.** Open the **Actions** tab, choose **Catalogue load** on the left, then **Run workflow**.
    Leave the branch as `main`, and fill in:
    - **mode**: `dry-run-on-backup`
-   - **data_ref**: the branch or commit that holds `data/catalogue/schools.merged.json` (you will be told which)
+   - **data_ref**: the full 40-character commit SHA (already on `main`) that holds `data/catalogue/schools.merged.json`
+     (you will be told which; a branch or tag name is refused)
    - **approval**: type exactly `APPROVE CATALOGUE LOAD` (same capitals, nothing before or after)
    - **confirm_backup_exists**: `no`
 
-   Choose **Run workflow**, then open the run and **Review deployments** to approve it. When it finishes, open the run's
-   **Summary** and read the importer output (steps in "Dry run" below say what to expect). The scrubbed output is also
-   saved as an artifact for 14 days.
+   Choose **Run workflow**. A first job, **Review (no secrets)**, runs at once and prints the data commit and the file's
+   **sha256** in its summary: compare them with what you were told. Then open the run and **Review deployments**:
+   check that the branch shown is `main` (**reject** anything else), and approve. The second job re-reads the file and
+   stops if its sha256 differs. When it finishes, open the run's **Summary** and read the importer output (steps in
+   "Dry run" below say what to expect). The scrubbed output is also saved as an artifact for 14 days.
 
 4. Optional, recommended: run it again with **mode** `apply-on-backup`. It applies to the backup and then runs the
    read-only post-check.
-5. **Production.** Only when you are happy: run it with **mode** `apply-on-production`, **approval**
-   `APPROVE CATALOGUE LOAD`, **confirm_backup_exists** `yes`, and approve the run. It applies once, then runs the
-   read-only post-check. The run is **red** if the post-check finds any violation (nothing is silently accepted).
+5. **Production.** Only when you are happy: add the secret `CATALOGUE_PRODUCTION_DATABASE_URL` now, run the workflow with
+   **mode** `apply-on-production`, **approval** `APPROVE CATALOGUE LOAD`, **confirm_backup_exists** `yes`, and approve
+   the run. It applies once, then runs the read-only post-check. `confirm_backup_exists` is your own statement that the
+   backup branch was cut after migrations 0024 and 0025; nothing can prove it, but production mode also refuses to run
+   unless the backup secret is set, points at a different host than the live one, and has both migrations recorded.
+   **If the run is red after the importer, the data is already live**: go to "6. Rollback" before you do anything else.
+   Then delete the production secret at once.
 
-### C. Afterwards: remove the secrets
+### C. Afterwards
 
-1. **Settings**, **Environments**, `catalogue-load`: delete each of the three secrets with its bin icon, then delete the
-   Environment itself.
-2. In Neon, rotate the live database password (so the string that was stored no longer works), and delete the backup
-   branch once you no longer need it as a rollback.
+1. **Settings**, **Environments**, `catalogue-load`: delete each of the three secrets with its bin icon. **Keep the
+   Environment itself** with its reviewers and its main-only rule. (If you delete the Environment and someone starts the
+   workflow later, GitHub creates an empty, unprotected one with the same name.)
+2. Delete the run: **Actions**, the run, **Delete workflow run** (this removes its logs, which otherwise stay for 90
+   days, and its artifacts, which otherwise stay for 14 days).
+3. In Neon, **delete the backup branch promptly** once the load is checked and you no longer need it as a rollback: it
+   holds a full copy of the live database, personal data included.
+4. Do **not** rotate the live database password just for this: it would break the live app until Vercel is updated too.
+   If you rotate it later, change it in Neon and in Vercel together.
 
 ### What the workflow refuses
 
-- Anything but the exact words as **approval**; **apply-on-production** without `confirm_backup_exists` = `yes`.
+- Anything but the exact words as **approval** (a typo guard); **apply-on-production** without `confirm_backup_exists` =
+  `yes`; a **data_ref** that is not a full commit SHA already on `main`.
 - A backup mode whose secret points at the live database, and production mode whose secret is not the live database
-  (it compares the host with `CATALOGUE_PRODUCTION_HOST`; nothing is printed).
+  (it compares the host with `CATALOGUE_PRODUCTION_HOST`; nothing is printed). Production mode also needs the backup
+  secret set, on another host, with both migrations recorded.
+- A database address that is not one plain host name (a trailing dot, a list of hosts, a `host=` option) or that carries
+  any option but `sslmode` and `channel_binding`.
 - A database where migrations 0024 and 0025 are not both recorded: nothing is loaded.
-- Running from any branch but `main`, or from a fork.
+- A branch other than `main`, or a fork: **only if the Environment is limited to `main` (section A, step 4)**. Without
+  that rule the workflow file can be edited on a branch and these checks bypassed.
 
-It never prints an address, a password or a host; the importer log is scrubbed before it is saved. The post-check runs in
-a read-only transaction, so it cannot change data.
+It never prints an address, a password or a host; the importer log is scrubbed before it is saved. The post-check runs
+on a read-only connection and in a read-only transaction, so it cannot change data; it fails if fewer schools are
+published than the file's ready rows, if a demo school is still published, or on the other violations in D-0065.
 
 ## 0. Before anything
 
@@ -111,7 +144,8 @@ dry run happens.
 
 ## 3. Dry run, on the BACKUP BRANCH only
 
-In GitHub: the workflow with **mode** `dry-run-on-backup` (see "How to run it"). The command it runs is:
+In GitHub: the workflow with **mode** `dry-run-on-backup` (see "How to run it"). The command it runs is shown here for
+developers only; **owners use the workflow, not these lines**:
 
 ```bash
 export DATABASE_URL="<connection string of the BACKUP BRANCH>"
@@ -141,9 +175,8 @@ Point a Preview at the branch and check:
 
 ## 5. Production (only after the owner's exact words)
 
-In GitHub: the workflow with **mode** `apply-on-production`. The one command it runs is:
-
-The owner writes, in these words: **`APPROVE CATALOGUE LOAD`**. Then, with the Production `DATABASE_URL`, ONE command:
+In GitHub: the workflow with **mode** `apply-on-production`. The one command it runs (shown for developers only; **owners
+use the workflow, not these lines**) is, with the Production `DATABASE_URL`:
 
 ```bash
 export CATALOGUE_IMPORT_ALLOW_REMOTE=1
@@ -152,14 +185,18 @@ pnpm db:import-catalogue --file data/catalogue/schools.merged.json \
   --apply --publish --archive-demo --allow-remote-host --approval "APPROVE CATALOGUE LOAD"
 ```
 
-Do not run a dry run here; the tool refuses it. The dry run was step 2.
+Do not run a dry run here; the tool refuses it. The dry run was step 3.
 
 ## 6. Rollback
 
-- **Whole load:** restore from the Neon backup branch made in step 1 (reset the Production branch to it, or point the
-  app at it). This is the only full undo.
-- **Just hide the new schools:** set their `status` to `archived`. Nothing is deleted by the importer, so this is
-  reversible.
+**A red run after `apply-on-production` means the data is already live.** The importer committed before the post-check
+ran. Read the post-check's list of violations, then choose the smallest undo below. Do not re-run the workflow.
+
+- **Just hide the new schools (prefer this):** set their `status` to `archived`. Nothing is deleted by the importer, so
+  this is reversible and keeps everything written since the backup.
+- **Whole load (last resort):** restore from the Neon backup branch made in step 2 (reset the Production branch to it,
+  or point the app at it). This **discards everything written to Production since the backup was cut** (applications,
+  shortlists, sign-ups), so use it only if archiving cannot fix the problem.
 - **Bring the demo schools back:** set their `status` (and their courses' and accommodation's) back to `published`.
   Archived rows stay in the database.
 - Migration 0024 itself is additive and needs no rollback; unused columns do no harm.

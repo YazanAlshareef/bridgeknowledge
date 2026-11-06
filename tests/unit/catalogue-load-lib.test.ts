@@ -2,18 +2,22 @@ import { describe, expect, it } from "vitest";
 
 import { APPROVAL_PHRASE } from "../../scripts/catalogue-import-guard";
 import {
+  databaseUrlProblem,
   hostConflict,
   importerArgs,
   missingMigrations,
   scrubSecrets,
+  selectDatabaseUrl,
   validateLoadInputs,
 } from "../../scripts/catalogue-load-lib";
+
+const SHA = "0123456789abcdef0123456789abcdef01234567";
 
 const ok = {
   mode: "dry-run-on-backup",
   approval: APPROVAL_PHRASE,
   confirmBackupExists: "no",
-  dataRef: "main",
+  dataRef: SHA,
 } as const;
 
 describe("validateLoadInputs", () => {
@@ -70,28 +74,29 @@ describe("validateLoadInputs", () => {
   it.each([
     "-rf",
     "--upload-pack=evil",
-    "main; rm -rf /",
-    "main\nsecond",
-    "$(whoami)",
-    "a b",
-    "",
-    "x".repeat(101),
-    "..",
-    "refs/../x",
-  ])("refuses an unsafe data_ref %j", (dataRef) => {
-    expect(validateLoadInputs({ ...ok, dataRef }).join(" ")).toMatch(
-      /data_ref/,
-    );
-  });
-
-  it.each([
     "main",
     "claude/catalogue-validate",
+    "v1.2",
     "a2e906e",
-    "v1.2_x",
-    "0123456789abcdef0123456789abcdef01234567",
-  ])("accepts a normal data_ref %j", (dataRef) => {
-    expect(validateLoadInputs({ ...ok, dataRef })).toEqual([]);
+    "main; rm -rf /",
+    "$(whoami)",
+    "",
+    SHA.toUpperCase(),
+    SHA.slice(1),
+    `${SHA}0`,
+    `${SHA}\n`,
+    `${SHA} `,
+  ])(
+    "refuses a data_ref that is not a full 40-hex commit SHA: %j",
+    (dataRef) => {
+      expect(validateLoadInputs({ ...ok, dataRef }).join(" ")).toMatch(
+        /data_ref/,
+      );
+    },
+  );
+
+  it("accepts a full lower-case commit SHA", () => {
+    expect(validateLoadInputs({ ...ok, dataRef: SHA })).toEqual([]);
   });
 
   it("reports every problem, not only the first", () => {
@@ -264,5 +269,80 @@ describe("missingMigrations", () => {
       "0024_catalogue_provenance",
       "0025_enrolment_fee_published",
     ]);
+  });
+});
+
+describe("databaseUrlProblem", () => {
+  const base = "postgresql://user:pw@ep-cool-123.eu-central-1.aws.neon.tech/db";
+
+  it("accepts a plain Neon address, with the usual query options", () => {
+    expect(databaseUrlProblem(base)).toBeNull();
+    expect(databaseUrlProblem(`${base}?sslmode=require`)).toBeNull();
+    expect(
+      databaseUrlProblem(`${base}?sslmode=require&channel_binding=require`),
+    ).toBeNull();
+    expect(
+      databaseUrlProblem(base.replace("postgresql", "postgres")),
+    ).toBeNull();
+  });
+
+  it.each([
+    ["a trailing dot", "postgresql://u:p@ep-a.neon.tech./db"],
+    ["two hosts", "postgresql://u:p@ep-backup,ep-prod.neon.tech/db"],
+    ["two hosts, bare", "postgresql://u:p@ep-backup,ep-prod/db"],
+    ["a percent-encoded host", "postgresql://u:p@ep%2Da.neon.tech/db"],
+    ["a bracketed host", "postgresql://u:p@[::1]/db"],
+    ["a host with no dot", "postgresql://u:p@ep-backup/db"],
+    ["an upper-case host", "postgresql://u:p@EP-A.neon.tech/db"],
+    ["another scheme", "mysql://u:p@ep-a.neon.tech/db"],
+    ["a query option that can redirect", `${base}?host=ep-prod.neon.tech`],
+    ["a hostaddr option", `${base}?hostaddr=10.0.0.1`],
+    ["options", `${base}?options=-c%20x%3Dy`],
+    ["a good and a bad option", `${base}?sslmode=require&host=x`],
+    ["no address at all", "not a url"],
+    ["an empty value", ""],
+  ])("refuses %s", (_name, url) => {
+    const problem = databaseUrlProblem(url);
+    expect(problem).not.toBeNull();
+    // Never quotes the address, the user or the password.
+    expect(problem).not.toMatch(/ep-|neon|:pw|user/);
+  });
+});
+
+describe("selectDatabaseUrl", () => {
+  const backup = "postgresql://u:p@ep-backup.neon.tech/db";
+  const production = "postgresql://u:p@ep-live.neon.tech/db";
+
+  it("production mode uses the production secret, every other mode the backup", () => {
+    expect(
+      selectDatabaseUrl("apply-on-production", { backup, production }),
+    ).toEqual({ url: production });
+    expect(
+      selectDatabaseUrl("apply-on-backup", { backup, production }),
+    ).toEqual({ url: backup });
+    expect(
+      selectDatabaseUrl("dry-run-on-backup", { backup, production }),
+    ).toEqual({ url: backup });
+  });
+
+  it("fails, naming no value, when the chosen secret is empty or missing", () => {
+    for (const empty of [undefined, "", "   "]) {
+      const a = selectDatabaseUrl("apply-on-production", {
+        backup,
+        production: empty,
+      });
+      const b = selectDatabaseUrl("dry-run-on-backup", {
+        backup: empty,
+        production,
+      });
+      expect(a).toHaveProperty("problem");
+      expect(b).toHaveProperty("problem");
+    }
+  });
+
+  it("an unknown mode selects nothing", () => {
+    expect(
+      selectDatabaseUrl("apply-everywhere", { backup, production }),
+    ).toHaveProperty("problem");
   });
 });

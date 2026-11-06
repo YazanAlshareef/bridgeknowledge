@@ -19,6 +19,8 @@ const clean: PostcheckFacts = {
   fromOrEstimateWithoutLadder: [],
   unpublishedFeeMismatch: [],
   coursesWithUnpublishedFee: 190,
+  coursesWithPublishedZeroFee: 0,
+  notPublicInformation: [],
 };
 
 describe("evaluatePostcheck", () => {
@@ -157,5 +159,52 @@ describe("denylistHits", () => {
         { slug: "a", name: "A School", websiteUrl: "https://a.example/" },
       ]),
     ).toEqual([]);
+  });
+});
+
+describe("evaluatePostcheck: counts that must match the file", () => {
+  const run = (facts: Partial<PostcheckFacts>, expectedPublished?: number) =>
+    evaluatePostcheck(
+      { ...clean, ...facts },
+      { expectDemoArchived: true, expectedPublished },
+    );
+
+  it("fewer published schools than the file's ready rows is a violation", () => {
+    expect(run({ publishedSchools: 47 }, 50).violations.join(" ")).toMatch(
+      /47.*50/,
+    );
+  });
+
+  it("more published schools than the file is a warning, not a violation", () => {
+    const result = run({ publishedSchools: 55 }, 50);
+    expect(result.violations).toEqual([]);
+    expect(result.warnings.join(" ")).toMatch(/55.*50/);
+  });
+
+  it("exactly the expected count is clean; no expectation means no check", () => {
+    expect(run({}, 50)).toMatchObject({ violations: [], warnings: [] });
+    expect(run({ publishedSchools: 3 }).violations).toEqual([]);
+  });
+
+  it("an expected count of zero is itself a violation (a load of nothing)", () => {
+    expect(run({}, 0).violations.join(" ")).toMatch(/expected/i);
+  });
+
+  it("schools that are not public information are warned about by name", () => {
+    expect(
+      run({ notPublicInformation: ["x-school"] }).warnings.join(" "),
+    ).toMatch(/x-school/);
+  });
+
+  it("reports published zero fees and the demo count in the summary", () => {
+    const text = run({ coursesWithPublishedZeroFee: 4 }).summary.join("\n");
+    expect(text).toMatch(/published as 0.*4/i);
+    expect(text).toMatch(/demo schools still published: 0/i);
+  });
+
+  it("a demo school still published stays a violation", () => {
+    expect(
+      run({ demoStillPublished: ["demo-1"] }).violations.join(" "),
+    ).toMatch(/demo-1/);
   });
 });

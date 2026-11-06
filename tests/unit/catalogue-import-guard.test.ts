@@ -184,6 +184,62 @@ describe("importProblem", () => {
       /does not read as a URL/,
     );
   });
+
+  describe("a remote address the driver could read differently from the guard", () => {
+    const apply = { ...remote, approval: APPROVAL_PHRASE, apply: true };
+    it.each([
+      [
+        "a trailing dot",
+        "postgresql://u:p@ep-live-name-999999.eu-central-1.aws.neon.tech./x",
+      ],
+      [
+        "a list of hosts",
+        "postgresql://u:p@ep-backup-1.neon.tech,ep-live-name-999999.eu-central-1.aws.neon.tech/x",
+      ],
+      ["a host= option", `${NEON}?host=${PROD_HOST}`],
+      ["an options= option", `${NEON}?options=-c%20search_path%3Dx`],
+    ])("refuses %s, even with every flag and the exact words", (_n, url) => {
+      const problem = importProblem(url, apply, env);
+      expect(problem).not.toBeNull();
+      expect(problem).not.toMatch(/secretpw|u:p@/);
+    });
+    it("accepts sslmode and channel_binding", () => {
+      expect(
+        importProblem(
+          `${NEON}?sslmode=require&channel_binding=require`,
+          apply,
+          env,
+        ),
+      ).toBeNull();
+    });
+  });
+
+  describe("a run started for the BACKUP copy", () => {
+    const apply = { ...remote, approval: APPROVAL_PHRASE, apply: true };
+    const prodUrl = `postgresql://u:p@${PROD_HOST}/x`;
+    it("refuses the live host with --apply too, and with the pooled name", () => {
+      const backupEnv = { ...env, CATALOGUE_IMPORT_TARGET: "backup" };
+      expect(importProblem(prodUrl, apply, backupEnv)).toMatch(/BACKUP/);
+      expect(
+        importProblem(
+          prodUrl.replace("-999999.", "-999999-pooler."),
+          apply,
+          backupEnv,
+        ),
+      ).toMatch(/BACKUP/);
+    });
+    it("still allows --apply on the live host when the run is not marked as a backup run", () => {
+      expect(importProblem(prodUrl, apply, env)).toBeNull();
+    });
+    it("lets a backup run use a different host", () => {
+      expect(
+        importProblem(NEON, apply, {
+          ...env,
+          CATALOGUE_IMPORT_TARGET: "backup",
+        }),
+      ).toBeNull();
+    });
+  });
 });
 
 describe("loadPlanProblem", () => {

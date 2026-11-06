@@ -97,6 +97,39 @@ export function hostFromHostOnly(value: string): string | null {
   return trimmed.replace(/:\d+$/, "");
 }
 
+/** Query options a Neon address legitimately carries. Anything else (host, hostaddr, options, ...) is refused. */
+const ALLOWED_QUERY_KEYS = new Set(["sslmode", "channel_binding"]);
+
+/** A plain DNS name with at least one dot: no trailing dot, comma list, %-escape or brackets. */
+const REMOTE_HOSTNAME = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+
+/**
+ * Why a remote database address is not accepted, or null. Strict on purpose: a
+ * host the driver reads differently from the guard (a trailing dot, a comma
+ * list of hosts, a `host=` query option) would let a run reach a database the
+ * host comparison never saw. The message never quotes any part of the address.
+ */
+export function databaseUrlProblem(databaseUrl: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(databaseUrl);
+  } catch {
+    return "the database address does not read as a URL.";
+  }
+  if (url.protocol !== "postgres:" && url.protocol !== "postgresql:") {
+    return "the database address must start with postgresql://.";
+  }
+  if (!REMOTE_HOSTNAME.test(url.hostname)) {
+    return "the database host must be one plain lower-case DNS name (no trailing dot, list of hosts, escapes or brackets).";
+  }
+  for (const key of url.searchParams.keys()) {
+    if (!ALLOWED_QUERY_KEYS.has(key)) {
+      return "the database address may only carry the options sslmode and channel_binding.";
+    }
+  }
+  return null;
+}
+
 export function maskHost(host: string): string {
   if (host.length <= 18) return host;
   return `${host.slice(0, 7)}…${host.slice(-14)}`;
@@ -128,6 +161,10 @@ export function importProblem(
     );
   }
 
+  const addressProblem = databaseUrlProblem(databaseUrl);
+  if (addressProblem)
+    return `Refusing to run against ${shown}: ${addressProblem}`;
+
   const named = env.CATALOGUE_PRODUCTION_HOST;
   if (!named || named.trim() === "") {
     return (
@@ -145,7 +182,14 @@ export function importProblem(
       `passed as --approval "${APPROVAL_PHRASE}". See docs/catalogue/LOAD_RUNBOOK.md.`
     );
   }
-  if (endpointKey(liveHost) === endpointKey(host) && !args.apply) {
+  const isLive = endpointKey(liveHost) === endpointKey(host);
+  if (isLive && env.CATALOGUE_IMPORT_TARGET === "backup") {
+    return (
+      `Refusing to run against ${shown}: this run was started for the BACKUP copy but the database is the live one ` +
+      "(with or without --apply)."
+    );
+  }
+  if (isLive && !args.apply) {
     return (
       `Refusing a dry run on ${shown}: that is the live database. A dry run executes the writes and rolls back, ` +
       "so it needs write grants and takes locks. Run the dry run on the Neon backup branch, then --apply here."
