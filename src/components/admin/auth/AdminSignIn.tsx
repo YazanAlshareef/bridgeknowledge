@@ -4,7 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ErrorSummary } from "@/components/ui/error-summary";
+import { FORM_COPY } from "@/components/ui/form-copy";
+import { FormNote } from "@/components/ui/form-note";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import type { Locale } from "@/lib/locale";
 
 import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
@@ -50,6 +54,8 @@ export function AdminSignIn({
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<string | null>(null);
   const [focusTick, setFocusTick] = useState(0);
+  // Raised on every submit refused for what was typed, so the summary takes focus.
+  const [summaryKey, setSummaryKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(initialNotice ?? null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
@@ -115,9 +121,7 @@ export function AdminSignIn({
     setError(null);
     setNotice(null);
     if (Object.keys(problems).length > 0) {
-      document
-        .getElementById(problems.email ? "admin-email" : "admin-password")
-        ?.focus();
+      setSummaryKey((n) => n + 1);
       return;
     }
 
@@ -152,7 +156,7 @@ export function AdminSignIn({
     setError(null);
     if (code.trim() === "") {
       setFieldErrors({ code: copy.codeRequired });
-      document.getElementById("admin-code")?.focus();
+      setSummaryKey((n) => n + 1);
       return;
     }
     setFieldErrors({});
@@ -176,6 +180,16 @@ export function AdminSignIn({
     );
   }
 
+  const ui = FORM_COPY[locale];
+  const summary = (ids: Record<string, string>) => (
+    <ErrorSummary
+      title={ui.summaryTitle}
+      errors={Object.entries(ids)
+        .filter(([field]) => fieldErrors[field])
+        .map(([field, id]) => ({ id, message: fieldErrors[field] as string }))}
+      focusKey={summaryKey}
+    />
+  );
   const describe = (field: string) =>
     error && errorField === field ? ERROR_ID : undefined;
   const noticeBox = notice && (
@@ -212,18 +226,24 @@ export function AdminSignIn({
         key="code"
         onSubmit={onCode}
         noValidate
+        method="post"
         className="space-y-5"
       >
         <h2 className="text-h3 text-ink font-semibold">{copy.codeTitle}</h2>
         <p className="text-ink-muted text-base leading-relaxed">
           {copy.codeLead}
         </p>
+        {summary({ code: "admin-code" })}
+        <FormNote locale={locale} />
         <Input
           id="admin-code"
           name="code"
           label={copy.codeLabel}
           hint={copy.codeHint}
+          required
+          // Not numeric: this field also takes a recovery code, which has letters.
           autoComplete="one-time-code"
+          enterKeyHint="go"
           autoCapitalize="none"
           spellCheck={false}
           dir="ltr"
@@ -243,8 +263,17 @@ export function AdminSignIn({
   }
 
   return (
-    <form key="password" onSubmit={onPassword} noValidate className="space-y-5">
+    <form
+      key="password"
+      onSubmit={onPassword}
+      noValidate
+      // Never a GET: a submit before a script has run must not put the password in the address.
+      method="post"
+      className="space-y-5"
+    >
+      {summary({ email: "admin-email", password: "admin-password" })}
       {noticeBox}
+      <FormNote locale={locale} />
       <Input
         id="admin-email"
         name="email"
@@ -252,19 +281,22 @@ export function AdminSignIn({
         label={copy.email}
         required
         autoComplete="username"
+        inputMode="email"
+        enterKeyHint="next"
         autoCapitalize="none"
         spellCheck={false}
         dir="ltr"
         defaultValue={email}
         error={fieldErrors.email}
       />
-      <Input
+      <PasswordInput
         id="admin-password"
         name="password"
-        type="password"
+        locale={locale}
         label={copy.password}
         required
         autoComplete="current-password"
+        enterKeyHint="go"
         error={fieldErrors.password}
         invalid={Boolean(describe("admin-password"))}
         aria-describedby={describe("admin-password")}

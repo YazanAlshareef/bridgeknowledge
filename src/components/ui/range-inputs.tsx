@@ -106,7 +106,7 @@ export function RangeInputs({
             FIELD_BASE_CLASS,
             "focus-within:border-accent has-focus-visible:outline-focus flex h-11 cursor-text items-center gap-2 px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
             invalid && "border-danger",
-            disabled && "bg-surface-sunken cursor-not-allowed opacity-60",
+            disabled && "bg-surface-sunken cursor-not-allowed opacity-70",
           )}
         >
           {prefix && (

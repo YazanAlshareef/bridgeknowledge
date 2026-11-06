@@ -92,7 +92,7 @@ export const FINDER_COPY = {
     currencyPlaceholder: "اختر العملة",
     currencyRequired: "اختر العملة اللي يتعامل فيها هالمبلغ.",
     budgetAmountLabel: "أعلى مبلغ تدفعه في الأسبوع",
-    budgetError: "اكتب رقم بدون كسور، مثل 300، أو خلّه فاضي.",
+    budgetError: "اكتب رقمًا بدون كسور، مثل 300، أو اتركه فارغًا.",
     lengthQuestion: "كم مدة الدراسة اللي تبيها؟",
     lengths: {
       any: "أي مدة",

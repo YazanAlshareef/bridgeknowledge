@@ -122,6 +122,9 @@ export function SiteFooter({
               <Link href="/cookies" className={LINK}>
                 {copy.cookieNotice}
               </Link>
+              <Link href="/photo-credits" className={LINK}>
+                {copy.photoCredits}
+              </Link>
             </FooterColumn>
           </nav>
 

@@ -446,10 +446,10 @@ test.describe("footer", () => {
       exact: true,
     });
     await link.focus();
-    // The light band ring (#8FA0FF), not cobalt, read at once: the link
+    // The light band ring (#F2B84B), not the teal accent, read at once: the link
     // transitions colour and background only, so the ring does not fade in.
     expect(await link.evaluate((el) => getComputedStyle(el).outlineColor)).toBe(
-      "rgb(143, 160, 255)",
+      "rgb(242, 184, 75)",
     );
     await page.context().close();
   });
@@ -520,7 +520,7 @@ test.describe("404", () => {
 
 test.describe("no horizontal overflow at 390px", () => {
   for (const locale of ["en", "ar"] as const) {
-    test(`/, /schools and a school page, in ${locale}`, async ({
+    test(`/, /schools, a school page, photo credits and how it works, in ${locale}`, async ({
       browser,
       baseURL,
     }) => {
@@ -533,7 +533,14 @@ test.describe("no horizontal overflow at 390px", () => {
         .getAttribute("href");
       expect(slugHref).toMatch(/^\/schools\/[a-z0-9-]+$/);
 
-      for (const path of ["/", "/schools", slugHref!, "/no-such-page"]) {
+      for (const path of [
+        "/",
+        "/schools",
+        slugHref!,
+        "/photo-credits",
+        "/how-it-works",
+        "/no-such-page",
+      ]) {
         await page.goto(path);
         const { scroll, client } = await page.evaluate(() => ({
           scroll: document.documentElement.scrollWidth,

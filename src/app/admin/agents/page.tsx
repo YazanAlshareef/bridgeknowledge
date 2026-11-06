@@ -4,6 +4,10 @@ import Link from "next/link";
 import { AgentCard } from "@/components/admin/agents/agent-card";
 import { AGENTS_COPY } from "@/components/admin/agents/agents-copy";
 import { AdminNav } from "@/components/admin/agents/admin-nav";
+import {
+  AgentTrack,
+  type TrackCar,
+} from "@/components/admin/agents/track/agent-track";
 import { ApprovalQueue } from "@/components/admin/agents/approval-queue";
 import { EventItem } from "@/components/admin/agents/event-item";
 import { makeFormat } from "@/components/admin/agents/format";
@@ -16,7 +20,10 @@ import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Heading } from "@/components/ui/heading";
+import { serverEnv } from "@/lib/env";
 import { currentLocale } from "@/lib/locale-server";
+import { agentShortCode } from "@/server/domain/agent-track";
+import { AgentOrgService } from "@/server/services/agent-org.service";
 import { AiAgentApprovalService } from "@/server/services/ai-agent-approval.service";
 import { AiAgentRegistryService } from "@/server/services/ai-agent-registry.service";
 import { AiIntegrationService } from "@/server/services/ai-integration.service";
@@ -24,6 +31,7 @@ import { AiIntegrationService } from "@/server/services/ai-integration.service";
 export const dynamic = "force-dynamic";
 
 const registry = new AiAgentRegistryService();
+const org = new AgentOrgService();
 const approvalsService = new AiAgentApprovalService();
 const integrations = new AiIntegrationService();
 
@@ -43,13 +51,15 @@ export default async function AgentControlRoomPage() {
   const format = makeFormat(locale);
 
   const loaded = await loadOrFail(async () => {
-    const [agents, overview, approvals, integrationList] = await Promise.all([
-      registry.list(actor),
-      registry.overview(actor),
-      approvalsService.list(actor, { limit: 50 }),
-      integrations.list(actor),
-    ]);
-    return { agents, overview, approvals, integrationList };
+    const [agents, overview, approvals, integrationList, roster] =
+      await Promise.all([
+        registry.list(actor),
+        registry.overview(actor),
+        approvalsService.list(actor, { limit: 50 }),
+        integrations.list(actor),
+        org.roster(actor),
+      ]);
+    return { agents, overview, approvals, integrationList, roster };
   });
 
   if (!loaded.ok) {
@@ -76,7 +86,29 @@ export default async function AgentControlRoomPage() {
     );
   }
 
-  const { agents, overview, approvals, integrationList } = loaded.value;
+  const { agents, overview, approvals, integrationList, roster } = loaded.value;
+  // The race track (D-0063): states come from the roster, which works them out
+  // from real executions. Executive first, then leads, then task agents.
+  const tierOrder = { executive: 0, lead: 1, task: 2 } as const;
+  const cars: TrackCar[] = [...roster.agents]
+    .sort(
+      (a, b) =>
+        tierOrder[a.tier] - tierOrder[b.tier] ||
+        (a.department ?? "").localeCompare(b.department ?? "") ||
+        a.key.localeCompare(b.key),
+    )
+    .map((agent) => ({
+      key: agent.key,
+      name: locale === "ar" ? agent.nameAr : agent.nameEn,
+      code: agentShortCode(agent.key),
+      department: agent.department,
+      state: agent.track,
+      task: agent.currentTask?.description ?? null,
+      lastActivity: agent.lastActivityAt
+        ? format.dateTime(agent.lastActivityAt)
+        : null,
+      href: `/admin/agents/${agent.key}`,
+    }));
   const o = copy.overview;
   const none = overview.byImplementation.connected === 0;
   const failed = agents.filter((a) => a.runtimeStatus === "failed").length;
@@ -140,6 +172,12 @@ export default async function AgentControlRoomPage() {
             pendingApprovals={overview.pendingApprovals}
           />
         </div>
+
+        <AgentTrack
+          cars={cars}
+          locale={locale}
+          agentsEnabled={serverEnv().AI_AGENTS_ENABLED}
+        />
 
         {none && (
           <EmptyState

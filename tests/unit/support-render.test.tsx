@@ -5,6 +5,7 @@ import { ADMIN_SUPPORT_COPY } from "@/components/admin/support/admin-support-cop
 import { SUPPORT_COPY } from "@/components/support/support-copy";
 import { SupportAnswerView } from "@/components/support/SupportAnswerView";
 import type { SupportAnswer } from "@/server/services/support-agent.service";
+import { parityGap } from "./copy-parity";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
@@ -119,14 +120,8 @@ describe("SupportAnswerView", () => {
 });
 
 describe("copy parity", () => {
-  const keys = (value: unknown, path = ""): string[] =>
-    typeof value === "object" && value !== null
-      ? Object.entries(value).flatMap(([k, v]) => keys(v, `${path}.${k}`))
-      : [path];
   it("has an Arabic string for every English one", () => {
-    expect(keys(SUPPORT_COPY.ar).sort()).toEqual(keys(SUPPORT_COPY.en).sort());
-    expect(keys(ADMIN_SUPPORT_COPY.ar).sort()).toEqual(
-      keys(ADMIN_SUPPORT_COPY.en).sort(),
-    );
+    expect(parityGap(SUPPORT_COPY)).toEqual({ onlyEn: [], onlyAr: [] });
+    expect(parityGap(ADMIN_SUPPORT_COPY)).toEqual({ onlyEn: [], onlyAr: [] });
   });
 });

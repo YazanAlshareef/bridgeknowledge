@@ -21,13 +21,16 @@ export function StatRow({ stats, label }: { stats: Stat[]; label: string }) {
   return (
     <dl
       aria-label={label}
-      className="border-line bg-surface rounded-card divide-line grid grid-cols-2 divide-y border md:grid-cols-3 md:divide-y-0 lg:grid-cols-6 lg:divide-x [&>div]:min-w-0 md:[&>div]:border-b-0"
+      className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 [&>div]:min-w-0"
     >
       {stats.map((stat) => (
         <div
           key={stat.id}
           data-stat={stat.id}
-          className={cn("p-4", stat.attention && "border-s-accent border-s-4")}
+          className={cn(
+            "border-line bg-surface rounded-card shadow-card border border-t-4 p-4",
+            stat.attention ? "border-t-accent-2" : "border-t-accent",
+          )}
         >
           {/* The link sits INSIDE the term: a link between the group and its
               <dt>/<dd> is not valid description-list markup. */}

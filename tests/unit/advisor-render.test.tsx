@@ -7,6 +7,7 @@ import type {
   AdvisorResult,
   AdvisorSchool,
 } from "@/server/services/sales-advisor.service";
+import { parityGap } from "./copy-parity";
 
 const school = (over: Partial<AdvisorSchool> = {}): AdvisorSchool => ({
   id: "s1",
@@ -164,10 +165,6 @@ describe("AdvisorResultView", () => {
   });
 
   it("has an Arabic string for every English one", () => {
-    const keys = (value: unknown, path = ""): string[] =>
-      typeof value === "object" && value !== null
-        ? Object.entries(value).flatMap(([k, v]) => keys(v, `${path}.${k}`))
-        : [path];
-    expect(keys(ADVISOR_COPY.ar).sort()).toEqual(keys(ADVISOR_COPY.en).sort());
+    expect(parityGap(ADVISOR_COPY)).toEqual({ onlyEn: [], onlyAr: [] });
   });
 });

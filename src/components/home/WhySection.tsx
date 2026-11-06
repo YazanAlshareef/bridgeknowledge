@@ -30,7 +30,7 @@ export function WhySection({ locale }: { locale: Locale }) {
               <div className="flex gap-6">
                 <span
                   aria-hidden="true"
-                  className="text-ink-muted w-8 shrink-0 text-sm font-medium tabular-nums"
+                  className="bg-accent-subtle text-accent grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums"
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>

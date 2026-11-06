@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import { currentLocale } from "@/lib/locale-server";
 import { COMPLAINT_STATUSES } from "@/server/domain/complaints";
 import { ComplaintService } from "@/server/services/complaint.service";
@@ -139,7 +140,14 @@ export default async function ComplaintsAdminPage({
                     {c.status !== "resolved" && c.status !== "closed" && (
                       <>
                         {" "}
-                        · {copy.openFor} <bdi>{ageDays}</bdi> {copy.days}
+                        · {copy.openFor}{" "}
+                        {locale === "ar" ? (
+                          arabicCount(ageDays, ARABIC_NOUNS.day)
+                        ) : (
+                          <>
+                            <bdi>{ageDays}</bdi> {copy.days}
+                          </>
+                        )}
                       </>
                     )}
                   </p>

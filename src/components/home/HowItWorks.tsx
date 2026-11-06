@@ -44,7 +44,7 @@ export function HowItWorks({ locale }: { locale: Locale }) {
             >
               <span
                 aria-hidden="true"
-                className="text-band-accent text-eyebrow block font-semibold tabular-nums"
+                className="bg-accent-2 text-accent-2-ink text-eyebrow grid size-8 place-items-center rounded-full font-semibold tabular-nums"
               >
                 {String(index + 1).padStart(2, "0")}
               </span>

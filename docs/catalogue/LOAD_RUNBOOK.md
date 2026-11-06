@@ -155,7 +155,7 @@ It prints no connection string, password, user name or any part of a remote host
 "a remote database". The values GitHub was told to hide appear as `***`, and the importer log is scrubbed before it is
 saved. The post-check runs on a read-only connection and in a read-only transaction, so it cannot change data; it fails
 if fewer schools are published than the file's ready rows, if a demo school is still published, if an imported school is
-not marked public information, or on the other violations in D-0065. If the post-check cannot connect and the message
+not marked public information, or on the other violations in D-0066. If the post-check cannot connect and the message
 mentions an unsupported startup parameter, use the **direct** (non-pooled) connection string.
 
 ## 0. Before anything

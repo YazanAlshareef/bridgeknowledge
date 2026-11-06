@@ -84,6 +84,10 @@ export function PriceLine({
   const tagUnit = UNIT_OF[unit];
   const per = tagUnit ? copy.per[tagUnit] : null;
   const muted = tone === "band" ? "text-band-muted" : "text-ink-muted";
+  // "from" and "estimate" qualify the price: the second accent marks them (v2);
+  // the words themselves are unchanged. On a band they stay muted.
+  const hint =
+    tone === "band" ? "text-band-muted" : "text-accent-2-strong font-medium";
   const available =
     amountMinor != null &&
     formatMoney(amountMinor, currency, locale) !==
@@ -114,7 +118,7 @@ export function PriceLine({
       {range ? (
         <span className="tabular-nums">
           {showFrom && (
-            <span className={cn(muted, "text-sm")}>{copy.from} </span>
+            <span className={cn(hint, "text-sm")}>{copy.from} </span>
           )}
           <span className="font-semibold">
             <bdi>{formatMoney(range.minMinor, currency, locale)}</bdi> {copy.to}{" "}
@@ -122,7 +126,7 @@ export function PriceLine({
           </span>
           {per && <span className={cn(muted, "text-sm")}> {per}</span>}
           {basis === "estimate" && (
-            <span className={cn(muted, "text-sm")}> {copy.estimate}</span>
+            <span className={cn(hint, "text-sm")}> {copy.estimate}</span>
           )}
         </span>
       ) : (
@@ -136,7 +140,7 @@ export function PriceLine({
             tone={tone}
           />
           {available && basis === "estimate" && (
-            <span className={cn(muted, "text-sm")}> {copy.estimate}</span>
+            <span className={cn(hint, "text-sm")}> {copy.estimate}</span>
           )}
         </span>
       )}

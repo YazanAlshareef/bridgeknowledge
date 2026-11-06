@@ -122,7 +122,7 @@ test.describe("public homepage", () => {
     await page.goto("/schools");
     await expect(page.locator("main")).not.toHaveAttribute("dir", "ltr");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "دوّر على معهد",
+      "ابحث عن معهد",
     );
 
     await openSchool(page);
@@ -186,18 +186,20 @@ test.describe("public homepage", () => {
     await chooseFirstCourse(page);
     await page.getByRole("button", { name: "قدّم طلبك" }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
-    await expect(page.getByRole("heading", { name: "رحلتك" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "مسار طلبك" }),
+    ).toBeVisible();
     // The simulated flight search says so in Arabic as well.
     await expect(page.getByText("بحث رحلات تجريبي.")).toBeVisible();
 
     // Submit, then withdraw: withdrawing asks first.
     await page.getByRole("button", { name: "أرسل الطلب" }).click();
     await page.getByRole("button", { name: "اسحب الطلب" }).click();
-    await expect(page.getByText(/متأكد تبي تسحب الطلب/)).toBeVisible();
+    await expect(page.getByText(/هل تريد سحب الطلب/)).toBeVisible();
     // Focus starts on the safe choice, so Enter does not withdraw.
-    await expect(page.getByRole("button", { name: "لا، خلّه" })).toBeFocused();
-    await page.getByRole("button", { name: "لا، خلّه" }).click();
-    await expect(page.getByText(/متأكد تبي تسحب الطلب/)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "لا، أبقِه" })).toBeFocused();
+    await page.getByRole("button", { name: "لا، أبقِه" }).click();
+    await expect(page.getByText(/هل تريد سحب الطلب/)).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "اسحب الطلب" }),
     ).toBeFocused();
@@ -211,7 +213,7 @@ test.describe("public homepage", () => {
         response.url().includes("/transition") &&
         response.request().method() === "POST",
     );
-    await page.getByRole("button", { name: "إيه، كمّل" }).click();
+    await page.getByRole("button", { name: "نعم، تابع" }).click();
     expect((await withdrawn).ok()).toBe(true);
     await page.goto("/dashboard");
     await expect(page.getByText("انسحبت").first()).toBeVisible();
@@ -361,7 +363,7 @@ test.describe("public homepage", () => {
             return [style.outlineStyle, style.outlineColor];
           }),
         )
-        .toEqual(["solid", "rgb(39, 67, 227)"]);
+        .toEqual(["solid", "rgb(11, 107, 100)"]);
     await expectAccentRing();
 
     // The Arrow key picks the first country without opening the list.
@@ -827,7 +829,7 @@ test.describe("public homepage", () => {
         name: `${second.nameEn}, ${plural(second.schoolCount)}`,
       })
       .evaluate((el) => getComputedStyle(el).borderTopColor);
-    expect(border).toBe("rgb(135, 131, 122)");
+    expect(border).toBe("rgb(122, 127, 112)");
 
     // A city tile's link is named for the city, not for its illustration.
     await page.goto(`/?destination=${first.code}`);
@@ -839,7 +841,9 @@ test.describe("public homepage", () => {
           name: `${city.nameEn}, ${first.nameEn}, ${plural(city.schoolCount)}`,
         }),
     ).toHaveCount(1);
-    await expect(page.getByText("Illustration").first()).toBeVisible();
+    await expect(
+      page.getByText(/Illustration|Photo of the city by/).first(),
+    ).toBeVisible();
     await context.close();
   });
 

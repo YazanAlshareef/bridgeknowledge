@@ -41,6 +41,6 @@ describe.skipIf(AGENCY_SIGN_IN_ENABLED)("agency accounts are paused", () => {
       "An agent sees only the applications they start",
     );
     expect(text).toContain("agency accounts are paused");
-    expect(text).toContain("حسابات المستشارين والوكالات موقوفة مؤقتاً");
+    expect(text).toContain("حسابات المستشارين والوكالات موقوفة مؤقتًا");
   });
 });

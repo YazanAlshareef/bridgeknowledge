@@ -784,7 +784,7 @@ test.describe("accessibility: public pages", () => {
         async (locale) => {
           await page.goto("/register");
           await page
-            .getByLabel(locale === "ar" ? /أمثّل معهد/ : /represent a school/i)
+            .getByLabel(locale === "ar" ? /^حساب معهد$/ : /represent a school/i)
             .check();
           await page.locator("main form button[type=submit]").click();
         },

@@ -534,3 +534,33 @@ describe("school registration", () => {
     ).rejects.toThrow(/Invalid details/);
   });
 });
+
+describe("registration trap and timing", () => {
+  const base = (email: string) => ({
+    email,
+    password: "correct-horse-battery-1",
+    role: "student",
+    firstName: "Test",
+    lastName: "Person",
+  });
+
+  it("refuses a filled trap submitted too fast", async () => {
+    await expect(
+      auth.register({
+        ...base(emailFor("trap-fast")),
+        bkTrap: "filled",
+        bkElapsedMs: 300,
+      }),
+    ).rejects.toMatchObject({ code: "validation_failed" });
+  });
+
+  it("lets a person through whose password manager filled the trap", async () => {
+    const session = await auth.register({
+      ...base(emailFor("trap-slow")),
+      bkTrap: "filled-by-extension",
+      bkElapsedMs: 8000,
+    });
+    created.push(session.userId);
+    expect(session.token).toBeTruthy();
+  });
+});

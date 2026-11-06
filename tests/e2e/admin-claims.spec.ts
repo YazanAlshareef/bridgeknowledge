@@ -233,7 +233,7 @@ test.describe("admin claim decisions", () => {
     await expect(button).toBeEnabled();
     await button.click();
     const dialog = page.getByRole("dialog", {
-      name: "توافق على هذي المطالبة؟",
+      name: "الموافقة على هذا الطلب؟",
     });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(claim.email);
@@ -248,7 +248,7 @@ test.describe("admin claim decisions", () => {
     await expect(
       page
         .locator("[data-toast-announcer]")
-        .filter({ hasText: "تمت الموافقة على مطالبة" }),
+        .filter({ hasText: "تمت الموافقة على طلب إدارة صفحة" }),
     ).toBeVisible();
     await expect(cardOf(page, claim)).toHaveCount(0);
     await context.close();

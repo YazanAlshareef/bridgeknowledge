@@ -42,7 +42,7 @@ export function Accordion({
           open={item.defaultOpen}
           className="group border-line border-b"
         >
-          <summary className="ease-standard flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-medium [&::-webkit-details-marker]:hidden">
+          <summary className="ease-standard flex min-h-11 list-none items-center justify-between gap-4 py-3 text-base font-medium [&::-webkit-details-marker]:hidden">
             <span className="min-w-0">{item.title}</span>
             <Icon
               name="chevron-down"

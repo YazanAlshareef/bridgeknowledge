@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
+import { BusyGuard } from "@/components/ui/busy-guard";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
 import { SkipLink } from "@/components/ui/skip-link";
@@ -10,8 +12,10 @@ import { currentActor } from "@/lib/current-actor";
 import { publicEnv } from "@/lib/env";
 import { direction } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
+import { THEME_COOKIE, themeFromCookie } from "@/lib/theme-preview";
 
 import "./globals.css";
+import "./theme-v2.css";
 
 export const metadata: Metadata = {
   // Absolute base for Open Graph and canonical URLs, so a shared link
@@ -106,11 +110,18 @@ export default async function RootLayout({
   }
   // Memoised per request: the header and the page ask for the same actor.
   const actor = await currentActor();
+  const theme = themeFromCookie((await cookies()).get(THEME_COOKIE)?.value);
 
   return (
-    <html lang={locale} dir={direction(locale)} className="h-full antialiased">
+    <html
+      lang={locale}
+      dir={direction(locale)}
+      data-bk-theme={theme ?? undefined}
+      className="h-full antialiased"
+    >
       <body className="bg-paper text-ink flex min-h-full flex-col">
         <ToastProvider locale={locale}>
+          <BusyGuard />
           {/* First in the tab order, before the header. Every page's <main>
               is the target: id="main" and tabIndex={-1}. */}
           <SkipLink locale={locale} />

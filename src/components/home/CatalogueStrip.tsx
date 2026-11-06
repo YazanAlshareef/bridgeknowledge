@@ -39,12 +39,18 @@ export function CatalogueStrip({
     { value: catalogue.courseTypes.length, label: copy.statCourseTypes },
   ];
 
-  // Hairlines between the figures: two by two on a phone, one row from sm up.
-  const CELLS = [
-    "pe-4 sm:pe-8",
-    "border-s px-4 sm:px-8",
-    "border-t pe-4 sm:border-t-0 sm:border-s sm:px-8",
-    "border-t border-s px-4 sm:border-t-0 sm:px-8",
+  // Each figure is a card with a coloured top edge, alternating the two accents (v2).
+  const EDGES = [
+    "border-t-accent",
+    "border-t-accent-2",
+    "border-t-accent",
+    "border-t-accent-2",
+  ];
+  const FIGURES = [
+    "text-accent",
+    "text-accent-2-strong",
+    "text-accent",
+    "text-accent-2-strong",
   ];
 
   return (
@@ -56,17 +62,22 @@ export function CatalogueStrip({
         >
           {copy.statsLabel}
         </h2>
-        <dl className="border-line grid grid-cols-2 border-y sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {stats.map((stat, index) => (
             <div
               key={stat.label}
               className={cn(
-                "border-line flex flex-col-reverse gap-1 py-6",
-                CELLS[index],
+                "border-line bg-surface rounded-card shadow-card flex flex-col-reverse gap-1 border border-t-4 p-5",
+                EDGES[index],
               )}
             >
               <dt className="text-ink-muted text-sm">{stat.label}</dt>
-              <dd className="text-h1 text-ink font-semibold tabular-nums">
+              <dd
+                className={cn(
+                  "text-h1 font-semibold tabular-nums",
+                  FIGURES[index],
+                )}
+              >
                 {stat.value}
               </dd>
             </div>

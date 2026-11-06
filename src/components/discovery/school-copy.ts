@@ -175,7 +175,7 @@ const EN: SchoolCopy = {
         : min === max
           ? `${min} ${min === 1 ? "week" : "weeks"}`
           : `${min} to ${max} weeks`,
-    accommodation: "Accommodation (optional)",
+    accommodation: "Accommodation",
     noAccommodation: "No accommodation for now",
     accommodationHint: "Paid to the school; not included in a course quote.",
     start: "Start application",
@@ -247,14 +247,7 @@ const AR: SchoolCopy = {
     offers: (courses, accommodations) => {
       const c = arabicCount(courses, ARABIC_NOUNS.course);
       if (accommodations === 0) return c;
-      const a =
-        accommodations === 1
-          ? "خيار سكن واحد"
-          : accommodations === 2
-            ? "خياران للسكن"
-            : accommodations <= 10
-              ? `${accommodations} خيارات سكن`
-              : `${accommodations} خيار سكن`;
+      const a = arabicCount(accommodations, ARABIC_NOUNS.accommodationOption);
       return `${c} و${a}`;
     },
     noCourses: "ما فيه دورات معروضة لهذا المعهد للحين.",
@@ -277,15 +270,8 @@ const AR: SchoolCopy = {
   },
   accommodation: {
     heading: "السكن",
-    count: (n) =>
-      n === 1
-        ? "خيار واحد"
-        : n === 2
-          ? "خياران"
-          : n <= 10
-            ? `${n} خيارات`
-            : `${n} خيارًا`,
-    note: "يُدفع للمعهد، وما يدخل في عرض سعر الدورة.",
+    count: (n) => arabicCount(n, ARABIC_NOUNS.option),
+    note: "يُدفع للمعهد، ولا يدخل في السعر المعروض للدورة.",
     femaleOnly: "للطالبات فقط",
     maleOnly: "للطلاب فقط",
   },
@@ -302,11 +288,11 @@ const AR: SchoolCopy = {
         : min === max
           ? arabicCount(min, ARABIC_NOUNS.week)
           : `من ${min} إلى ${arabicCount(max, ARABIC_NOUNS.week, { oblique: true })}`,
-    accommodation: "السكن (اختياري)",
+    accommodation: "السكن",
     noAccommodation: "بدون سكن الآن",
-    accommodationHint: "يُدفع للمعهد، وما يدخل في عرض سعر الدورة.",
+    accommodationHint: "يُدفع للمعهد، ولا يدخل في السعر المعروض للدورة.",
     start: "قدّم طلبك",
-    starting: "جاري الإرسال…",
+    starting: "جارٍ البدء…",
     priceLocked:
       "السعر اللي تشوفه ينحفظ وقت تقديم طلبك، وأي تغيير بعدها في الأسعار ما يأثر عليه.",
     otherRole:

@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { FormNote } from "@/components/ui/form-note";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/cn";
 import { intlLocale, type Locale } from "@/lib/locale";
@@ -240,6 +241,7 @@ export function MessageThread({
         onSubmit={send}
         className="border-line bg-surface rounded-card mt-6 border p-4 sm:p-5"
       >
+        <FormNote locale={locale} className="mb-3" />
         {/* Honest about delivery: nothing emails or notifies the other side
             yet, so the message waits until they open this application. */}
         <Textarea
