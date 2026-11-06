@@ -1,0 +1,1297 @@
+{
+  "version": "v0",
+  "generatedOn": "2026-10-25",
+  "status": "READY_FOR_REVIEW_NOT_FOR_IMPORT",
+  "statusNote": "Researched on 2026-10-25 from each school's own site and accreditor lists. WITH PRICES: cork-english-college, atlas-language-school, ec-english-malta (from-prices only), els-language-centers (NO-REUSE clause, see robotsAndTerms), impact-english-college. NO PRICES: kaplan-international, ilsc, bellerbys (recommend dropping). BLOCKED: embassy-english. EXCLUDED: ilac. UK has no priced school yet. Nothing may be imported until a reviewer has checked it.",
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "schools": [
+    {
+      "slug": "bellerbys",
+      "name": "Bellerbys Global",
+      "type": "pathway_college",
+      "candidateLocations": ["UK"],
+      "websiteUrl": "https://www.bellerbysglobal.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "British Council inspection scheme (www.britishcouncil.org)",
+        "English UK (www.englishuk.com)"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.bellerbysglobal.com/",
+        "https://www.bellerbysglobal.com/programmes/bellerbys-foundation-programme",
+        "https://www.bellerbysglobal.com/about-bellerbys-global"
+      ],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED (no fees published)",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "websiteNote": "https://www.bellerbys.com/ redirects to bellerbysglobal.com",
+      "excluded": false,
+      "recommendation": "Drop from the MVP. The site now presents Bellerbys Global as university-foundation and transfer programmes delivered at partner study centres (part of Study Group), not a language school, and publishes no fees in the pages read.",
+      "fetchNotes": "robots.txt could not be read (the robots path returned the page HTML). Site terms not read. Own history page says it began as Davies College in 1927 and was renamed Bellerbys College around 1980; no founding year is stored because that is the history of a predecessor.",
+      "robotsAndTerms": {
+        "robots": "robots.txt could not be read (the path returned page HTML).",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "excluded",
+      "loadStatusReason": "Now Bellerbys Global: university-foundation programmes at partner study centres, not a language school, and no fees published. Template B could be used if the owner still wants it."
+    },
+    {
+      "slug": "embassy-english",
+      "name": "Embassy English",
+      "type": "language_school",
+      "candidateLocations": ["UK", "USA", "Australia"],
+      "websiteUrl": "https://www.embassyenglish.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "British Council inspection scheme",
+        "English UK",
+        "NEAS (if an Australian centre is used)"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "UNVERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "blocked": true,
+      "fetchNotes": "https://www.embassyenglish.com/ returned 403 to an automated request on 2026-10-25. Not worked around. Nothing collected.",
+      "robotsAndTerms": {
+        "robots": "Site returned 403 to automated requests; robots.txt not readable.",
+        "terms": "Not read.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "waiting-for-price-list",
+      "loadStatusReason": "Site returns 403 to automated requests; nothing collected. Request a written price list and permission (template A)."
+    },
+    {
+      "slug": "kaplan-international",
+      "name": "Kaplan International Languages (London)",
+      "type": "language_school",
+      "candidateLocations": ["UK", "USA", "Australia", "Canada"],
+      "websiteUrl": "https://www.kaplaninternational.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": [
+        "British Council inspection scheme",
+        "CEA (www.cea-accredit.org) for US centres",
+        "NEAS",
+        "Languages Canada"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.kaplaninternational.com/language-schools/united-kingdom/london",
+        "https://www.kaplaninternational.com/about-kaplan/accreditations-and-memberships"
+      ],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED (structure seen, no prices)",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "city": "London",
+      "country": "gb",
+      "summaryNote": "Not written: only the London school page and accreditation page were read; no founding year or price was found in fetchable text.",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "UK Kaplan International Languages schools are members of English UK and accredited by the British Council (Kaplan accreditations page).",
+          "sourceUrl": "https://www.kaplaninternational.com/about-kaplan/accreditations-and-memberships",
+          "note": "www.britishcouncil.org did not answer from this sandbox; the English UK member search was not read. Not checked on either register.",
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
+        }
+      ],
+      "courseNote": "The London page lists programme structures (for example an Intensive programme of 35 lessons a week, which the page breaks into 15 + 6 + 2.25 + 3 hours, 16+, start dates in 2026) but its \"Prices starting from...\" blocks are filled in by script and are empty in the fetched page. No price is stored.",
+      "accommodationNote": "Accommodation cards say \"Weekly prices from\" but the amounts are not in the fetched page.",
+      "fetchNotes": "robots.txt allows the pages used. Site terms not read. Kaplan runs many UK, US, Canada, Australia and Malta schools; only London was looked at. Not recommended for the MVP unless prices can be had in writing.",
+      "otherLocationsVerified": [
+        {
+          "body": "Languages Canada",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Membership list (updated 21 Oct 2026) lists \"Kaplan International Vancouver\" and \"Kaplan International Toronto\" as Full members.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "robotsAndTerms": {
+        "robots": "robots.txt allows the pages used (disallows /search/, /admin/ and similar).",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "waiting-for-price-list",
+      "loadStatusReason": "Prices load by script and are not in the page; request a written price list and permission (REQUEST_PRICE_LISTS.md, template A)."
+    },
+    {
+      "slug": "atlas-language-school",
+      "name": "Atlas Language School (Dublin)",
+      "type": "language_school",
+      "candidateLocations": ["Ireland"],
+      "websiteUrl": "https://atlaslanguageschool.com/",
+      "summaryEn": "A privately owned English school in Dublin 2 (Portobello), run by Atlas Language School, which also has schools in Malta and Liverpool. Dublin offers general and intensive English, exam preparation and junior programmes, with classes of up to 15 students.",
+      "yearFounded": 2003,
+      "accreditations": [
+        {
+          "body": "Eaquals",
+          "registerUrl": "https://www.eaquals.org/our-members/accredited-members/",
+          "registerShows": "Listed as \"Atlas Language School\" under Ireland on Eaquals' Accredited members page. The page does not show an expiry date or which centre.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "registersToCheck": [
+        "Marketing English in Ireland (www.mei.ie)",
+        "QQI (www.qqi.ie) ELT / ACELS-successor listing"
+      ],
+      "courses": [
+        {
+          "title": "General English Fluency (GE20), Dublin",
+          "courseType": "general_english",
+          "cefrLevel": "A1",
+          "cefrNote": "School states A1 to C1 on its General & Intensive English page.",
+          "lessonsPerWeek": 20,
+          "lessonLengthMinutes": 50,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 33500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceTiers": [
+            {
+              "weeks": "1-8",
+              "priceMinor": 33500
+            },
+            {
+              "weeks": "9-16",
+              "priceMinor": 30500
+            },
+            {
+              "weeks": "17+",
+              "priceMinor": 27500
+            }
+          ],
+          "promotion": {
+            "description": "10% off for bookings made by 31 Dec 2026, any 2027 start. Shown on the page as the current price with the list price struck through.",
+            "salePriceTiers": [
+              {
+                "weeks": "1-8",
+                "priceMinor": 30000
+              },
+              {
+                "weeks": "9-16",
+                "priceMinor": 27500
+              },
+              {
+                "weeks": "17+",
+                "priceMinor": 25000
+              }
+            ],
+            "validUntil": "2026-12-31"
+          },
+          "priceCovers": "Per week, 20 lessons of 50 minutes (hours per week not published for Dublin). The stored price is the list price, the struck-through figure on the page. Registration fee and course book are charged separately and their amounts are not shown on this page. \"List price\" is inferred from page markup (the struck-through figure beside the current offer price); the page does not use the words \"list price\".",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://atlaslanguageschool.com/course-fees/",
+          "pageUrl": "https://atlaslanguageschool.com/general-intensive-english/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://atlaslanguageschool.com/",
+        "https://atlaslanguageschool.com/about-us/",
+        "https://atlaslanguageschool.com/course-fees/",
+        "https://atlaslanguageschool.com/general-intensive-english/",
+        "https://atlaslanguageschool.com/our-accreditations/",
+        "https://atlaslanguageschool.com/accommodation/",
+        "https://www.eaquals.org/our-members/accredited-members/",
+        "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland"
+      ],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (Eaquals only; school claim of ACELS UNVERIFIED)",
+        "courses": "VERIFIED (General English only; intensive and exam prices not published as text)",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "city": "Dublin",
+      "country": "ie",
+      "websiteNote": "https://www.atlaslanguageschool.com/ answers with the non-www address. The company also runs schools in Malta and Liverpool; this row is the Dublin school only.",
+      "yearFoundedNote": "About-us page: founded in Dublin in 2003.",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "Atlas Dublin is recognised by ACELS, a service of QQI (school site)",
+          "sourceUrl": "https://atlaslanguageschool.com/our-accreditations/",
+          "note": "No current QQI entry for this school was found. QQI says (5 Aug 2026) English schools are moving to the statutory TrustEd Ireland scheme; Atlas is not among its first five authorised providers.",
+          "qqiSourceUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
+        }
+      ],
+      "accommodationNote": "The accommodation page describes the Atlas Residence (Rathmines) and Brickfield Lane but shows no prices in page text. Left empty, UNVERIFIED.",
+      "fetchNotes": "robots.txt allows crawling outside /wp-admin/. Site terms not read. \"List price\" vs \"sale price\" is read from the page markup (current price and struck-through price).",
+      "robotsAndTerms": {
+        "robots": "robots.txt blocks only /wp-admin/.",
+        "terms": "Terms page (atlaslanguageschool.com/atlas-terms-and-conditions/) fetched; searched for copyright/reproduction/scraping wording and found none. The page text was very large, so only keyword-searched, not read in full.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "ready",
+      "loadStatusReason": "General English list prices read from the school's fees page; Eaquals listing verified. No accommodation prices; ACELS claim not shown as official.",
+      "ilepStatus": {
+        "value": "UNVERIFIED",
+        "note": "Presence on QQI's Interim List of Eligible Programmes (ILEP) was not checked.",
+        "checkedOn": "2026-10-25"
+      }
+    },
+    {
+      "slug": "cork-english-college",
+      "name": "Cork English College",
+      "type": "language_school",
+      "candidateLocations": ["Ireland"],
+      "websiteUrl": "https://corkenglishcollege.com/",
+      "summaryEn": "A private English school in the city of Cork, Ireland. It runs general, intensive, exam-preparation and business English for adults aged 16 and over, plus junior programmes. Its course page says classes average 6 to 8 students (maximum 12) and start every Monday.",
+      "yearFounded": 1978,
+      "accreditations": [
+        {
+          "body": "Eaquals",
+          "registerUrl": "https://www.eaquals.org/our-members/accredited-members/",
+          "registerShows": "Listed as \"CEC - Cork English College\" under Ireland on Eaquals' Accredited members page. The page does not show an expiry date.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "registersToCheck": [
+        "Marketing English in Ireland (www.mei.ie)",
+        "QQI (www.qqi.ie)"
+      ],
+      "courses": [
+        {
+          "title": "General English (20 hours per week)",
+          "courseType": "general_english",
+          "cefrLevel": "A2",
+          "cefrNote": "School lists levels A2 to C1+; minimum entry A2.",
+          "hoursPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 29500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 29500
+            },
+            {
+              "weeks": "5-11",
+              "priceMinor": 26000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 23000
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 20500
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 19500
+            }
+          ],
+          "priceCovers": "Per week, 20 hours of 60-minute lessons. Course page headline reads \"From EUR 295/week\"; the price list shows EUR 295 for 1-4 weeks, falling to EUR 195 for 36+ weeks. Registration EUR 75 and materials plus e-learning EUR 75 are extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "pageUrl": "https://corkenglishcollege.com/adult/general-english/english-standard/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Intensive General English (26 hours per week)",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 26,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 36000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 36000
+            },
+            {
+              "weeks": "5-11",
+              "priceMinor": 32500
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 29500
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 27000
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 26000
+            }
+          ],
+          "priceCovers": "Per week, 26 hours. Registration EUR 75 and materials EUR 75 are extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Exam Preparation (20 hours per week)",
+          "courseType": "ielts_preparation",
+          "hoursPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 29500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week; starts every Monday. Registration EUR 75 and materials EUR 75 are extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Business English (20 hours per week)",
+          "courseType": "business_english",
+          "hoursPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 30000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Price list says to contact the school for start dates. Registration EUR 75 and materials EUR 75 are extra.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Standard host family",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 28000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Single room, half board Mon-Fri, full board Sat-Sun. Summer supplement EUR 50/week applies 31 May to 30 Aug. Accommodation placement fee EUR 70 per person.",
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Executive host family",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 34000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Single ensuite room, half board Mon-Fri, full board at weekends (price list wording, abridged). Same summer supplement and placement fee.",
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Residential apartment, single room with private bathroom (summer)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 30000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Applies 24 May to 16 Aug 2026 only. Placement fee EUR 70 per person.",
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Self-catering apartment, single room with private bathroom (academic year)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 33000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Applies 1 Jan to 23 May and 17 Aug to 31 Dec 2026. Placement fee EUR 70 per person.",
+          "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://corkenglishcollege.com/",
+        "https://corkenglishcollege.com/fees/",
+        "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
+        "https://corkenglishcollege.com/adult/general-english/english-standard/",
+        "https://corkenglishcollege.com/cec-accreditations/",
+        "https://www.eaquals.org/our-members/accredited-members/",
+        "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland"
+      ],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (Eaquals only; school claim of ACELS UNVERIFIED)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "city": "Cork",
+      "country": "ie",
+      "websiteNote": "https://www.corkenglishcollege.ie/ redirects to corkenglishcollege.com",
+      "yearFoundedNote": "The school price list contains a tagline with \"since 1978\" (quoted only; the tagline text is not reproduced or displayed).",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "Accredited by ACELS (school site, /cec-accreditations/)",
+          "sourceUrl": "https://corkenglishcollege.com/cec-accreditations/",
+          "note": "ACELS is described by the school as the older Irish recognition scheme. QQI says (5 Aug 2026) English schools are moving to the statutory TrustEd Ireland scheme; Cork English College is not among its first five authorised providers. No current QQI/ILEP entry for this school was found, so this is UNVERIFIED and must not be shown as a current official recognition.",
+          "qqiSourceUrl": "https://www.qqi.ie/news/qqi-announces-the-first-english-language-education-providers-authorised-to-use-trusted-ireland",
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
+        },
+        {
+          "claim": "Member of English Education Ireland, Quality English, Select Ireland etc. (school site)",
+          "sourceUrl": "https://corkenglishcollege.com/cec-accreditations/",
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
+        }
+      ],
+      "fetchNotes": "robots.txt allows all. Site terms not read. 2026 price list; prices may change (school says so on /fees/).",
+      "robotsAndTerms": {
+        "robots": "robots.txt allows all.",
+        "terms": "Terms page (corkenglishcollege.com/terms-and-conditions/) read: booking and cancellation terms; no clause found about reuse of site content.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "ready",
+      "loadStatusReason": "Priced from the school's own 2026 price list; Eaquals listing verified. ACELS claim must not be shown as official recognition.",
+      "ilepStatus": {
+        "value": "UNVERIFIED",
+        "note": "Presence on QQI's Interim List of Eligible Programmes (ILEP) was not checked.",
+        "checkedOn": "2026-10-25"
+      }
+    },
+    {
+      "slug": "ec-english-malta",
+      "name": "EC Malta",
+      "type": "language_school",
+      "candidateLocations": null,
+      "websiteUrl": "https://ecenglish.com/en/schools/malta/",
+      "summaryEn": "The Malta school of the EC English group, in St Julian's. It offers general English, English for work, a 24-week academic-year course and a small mini-group option, for students aged 16 and over. The school page gives an average class size of 11 (maximum 14) and 6 for mini groups.",
+      "yearFounded": 1991,
+      "accreditations": [
+        {
+          "body": "FELTOM (Federation of English Language Teaching Organisations in Malta)",
+          "registerUrl": "https://feltom.com/members/",
+          "registerShows": "\"EC Malta\" appears in FELTOM's members list, which FELTOM describes as its accredited English language institutes. The list shows no expiry date.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "registersToCheck": [
+        "ELT Council Malta (www.eltcouncil.edu.mt) and FELTOM (www.feltom.com)",
+        "British Council inspection scheme",
+        "CEA"
+      ],
+      "courses": [
+        {
+          "title": "General English (20 lessons per week)",
+          "courseType": "general_english",
+          "lessonsPerWeek": 20,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 30000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Shown for a minimum of 1 week. Unit not stated on page: the weekly unit for the 20- and 30-lesson courses and the whole-course unit for the Academic Year are inferred from the course descriptions. Show as \"from EUR 300\" with no \"/week\" until the school confirms.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "priceUnitInferred": true
+        },
+        {
+          "title": "English for Work (30 lessons per week)",
+          "courseType": "business_english",
+          "lessonsPerWeek": 30,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 41000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Unit not stated on page: the weekly unit for the 20- and 30-lesson courses and the whole-course unit for the Academic Year are inferred from the course descriptions. Show as \"from EUR 300\" with no \"/week\" until the school confirms.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "priceUnitInferred": true
+        },
+        {
+          "title": "Mini Group (20 lessons per week, max 6 students)",
+          "courseType": "intensive_english",
+          "lessonsPerWeek": 20,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 49500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Unit not stated on page: the weekly unit for the 20- and 30-lesson courses and the whole-course unit for the Academic Year are inferred from the course descriptions. Show as \"from EUR 300\" with no \"/week\" until the school confirms.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "priceUnitInferred": true
+        },
+        {
+          "title": "Academic Year (30 lessons per week, minimum 24 weeks)",
+          "courseType": "intensive_english",
+          "lessonsPerWeek": 30,
+          "hoursPerWeek": null,
+          "minWeeks": 24,
+          "maxWeeks": null,
+          "priceAmountMinor": 576000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceCovers": "Published as \"Prices start at\"; the page does not say for which course length, season or what is included. Total price for the course, not per week. Unit not stated on page: the weekly unit for the 20- and 30-lesson courses and the whole-course unit for the Academic Year are inferred from the course descriptions. Show as \"from EUR 300\" with no \"/week\" until the school confirms.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "priceUnitInferred": true
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://ecenglish.com/en/schools/malta/learn-english-in-malta/",
+        "https://ecenglish.com/en/accommodation/malta/",
+        "https://ecenglish.com/en/about-us/accreditations/",
+        "https://feltom.com/members/",
+        "https://feltom.com/accredited-english-schools-malta/"
+      ],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (FELTOM only; ELT Council UNVERIFIED, host unreachable)",
+        "courses": "VERIFIED as \"from\" prices; conditions UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "city": "St Julian's",
+      "country": "mt",
+      "websiteNote": "EC English is a chain; this row is the Malta school only. https://www.ecenglish.com/ answers on ecenglish.com.",
+      "yearFoundedNote": "EC Malta page, \"Key facts about the school\": Launched 1991.",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "Accredited by the ELT Council (Malta) is NOT claimed on the EC pages seen; the EC accreditation page lists FELTOM for Malta.",
+          "sourceUrl": "https://ecenglish.com/en/about-us/accreditations/",
+          "note": "www.eltcouncil.edu.mt did not answer from this sandbox, so the ELT Council licence list could not be checked. Malta licensing by the ELT Council is UNVERIFIED for this school.",
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
+        }
+      ],
+      "accommodationNote": "The Malta accommodation pages (homestay, shared apartment, Campus Hub Residence) describe room types but show no prices. Left empty, UNVERIFIED.",
+      "fetchNotes": "robots.txt blocks only /get-a-quote/ and search pages; none fetched. Site terms not read. Currency symbol on EC pages is shown per visitor country for some schools; Malta figures were in euro.",
+      "robotsAndTerms": {
+        "robots": "robots.txt blocks /get-a-quote/ and search pages only.",
+        "terms": "Terms page (ecenglish.com/en/terms-conditions/) searched for copyright/reproduction/scraping wording; none found. Booking terms, not read line by line.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "ready",
+      "loadStatusReason": "\"Prices start at\" figures only (from-prices, conditions not stated); FELTOM members list verified. No accommodation prices; ELT Council unchecked."
+    },
+    {
+      "slug": "ilac",
+      "name": "ILAC",
+      "type": "language_school",
+      "candidateLocations": ["Canada"],
+      "websiteUrl": "https://ilac.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [],
+      "registersToCheck": ["Languages Canada (www.languagescanada.ca)"],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": ["https://ilac.com/"],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "not applicable",
+        "courses": "not collected (school closed)",
+        "accommodation": "not collected (school closed)",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "excluded": true,
+      "exclusionReason": "The school's own homepage says ILAC filed for bankruptcy protection on Friday 18 September and ceased operations immediately, with all classes cancelled and KPMG appointed as trustee. The page gives no year; 18 September is a Friday in 2026 and the page assets are dated 2026.",
+      "robotsAndTerms": {
+        "robots": "No robots.txt (path returned the page).",
+        "terms": "Not read; school has closed.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "excluded",
+      "loadStatusReason": "Its own site says it filed for bankruptcy protection and ceased operations."
+    },
+    {
+      "slug": "ilsc",
+      "name": "ILSC Education Group (Toronto)",
+      "type": "language_school",
+      "candidateLocations": ["Canada", "Australia"],
+      "websiteUrl": "https://www.ilsc.com/",
+      "summaryEn": null,
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Languages Canada Membership List, updated 21 Oct 2026, lists \"ILSC Education Group - Toronto\" (and Vancouver, Montreal) as Full members.",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "registersToCheck": [
+        "Languages Canada",
+        "NEAS (www.neas.org.au) and English Australia (www.englishaustralia.com.au)"
+      ],
+      "courses": [],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.ilsc.com/",
+        "https://www.ilsc.com/accreditation",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+        "https://www.ilsc.com/robots.txt"
+      ],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (Languages Canada, Toronto)",
+        "courses": "UNVERIFIED (prices on a robots-disallowed path)",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "city": "Toronto",
+      "country": "ca",
+      "cityNote": "ILSC also has Vancouver and Montreal in Canada and Sydney, Brisbane, Melbourne, Adelaide in Australia. This row would be Toronto; other campuses need their own rows.",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia (ILSC accreditation page).",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "note": "English Australia's robots.txt disallows all automated access (one request, to a /members path that returned 404, was made before robots.txt was read). Not checked on their register.",
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
+        }
+      ],
+      "courseNote": "ILSC publishes its prices only under /language-schools/pricing-tables/, which its robots.txt disallows. Not fetched. Prices need the school in writing.",
+      "fetchNotes": "Site terms not read.",
+      "robotsAndTerms": {
+        "robots": "robots.txt disallows /language-schools/pricing-tables/ (not fetched).",
+        "terms": "Terms of use not read.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "waiting-for-price-list",
+      "loadStatusReason": "Prices are only on a path its robots.txt disallows, so not fetched; request a written price list and permission (template A). Languages Canada membership is verified for Toronto."
+    },
+    {
+      "slug": "els-language-centers",
+      "name": "ELS Language Centers",
+      "type": "university_pathway_language_centre",
+      "candidateLocations": ["USA"],
+      "websiteUrl": "https://www.els.edu/",
+      "summaryEn": "A network of English language centres on US college campuses and in surrounding cities, run by ELS Educational Services. It offers intensive (30 lessons a week), semi-intensive (20), a shorter American Explorer programme and executive options, and links students to university programmes. Its about page says it has taught English since 1961.",
+      "yearFounded": 1961,
+      "accreditations": [],
+      "registersToCheck": ["CEA (www.cea-accredit.org)"],
+      "courses": [
+        {
+          "title": "Intensive English (30 lessons per week)",
+          "courseType": "intensive_english",
+          "lessonsPerWeek": 30,
+          "lessonLengthMinutes": 50,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 57000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 57000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 53000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 50000
+            }
+          ],
+          "priceCovers": "Tuition per week; 12 levels from Beginner to Masters. Extra weekly fees on top of tuition: materials and technology USD 27.50, student health insurance USD 50, facility fee USD 20; one-time non-refundable registration fee USD 200. Same fees at all ELS campuses. 2026 fees apply to applications received 1 Jan to 31 Dec 2026.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Semi-Intensive English (20 lessons per week)",
+          "courseType": "general_english",
+          "lessonsPerWeek": 20,
+          "lessonLengthMinutes": 50,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 51000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 51000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 44000
+            }
+          ],
+          "priceCovers": "Tuition per week. Extra weekly fees on top of tuition: materials and technology USD 27.50, student health insurance USD 50, facility fee USD 20; one-time non-refundable registration fee USD 200. Same fees at all ELS campuses. 2026 fees apply to applications received 1 Jan to 31 Dec 2026.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "American Explorer",
+          "courseType": "general_english",
+          "lessonsPerWeek": null,
+          "lessonLengthMinutes": 50,
+          "hoursPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "priceAmountMinor": 45000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "12",
+              "priceMinor": 42000
+            }
+          ],
+          "priceCovers": "Tuition per week; available for a maximum of 12 weeks. Number of lessons per week not read. Extra weekly fees on top of tuition: materials and technology USD 27.50, student health insurance USD 50, facility fee USD 20; one-time non-refundable registration fee USD 200. Same fees at all ELS campuses. 2026 fees apply to applications received 1 Jan to 31 Dec 2026.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, Cincinnati campus",
+          "campus": "Cincinnati",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 42000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "UC Campus Residences (double occupancy), Cincinnati campus",
+          "campus": "Cincinnati",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 44500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence, Cleveland campus",
+          "campus": "Cleveland",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 32500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, Houston campus",
+          "campus": "Houston",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 45500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence, Houston campus",
+          "campus": "Houston",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 32500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, Los Angeles County campus",
+          "campus": "Los Angeles County",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 45500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "ULV Campus Residences, Los Angeles County campus",
+          "campus": "Los Angeles County",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 45000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, Melbourne (Florida) campus",
+          "campus": "Melbourne (Florida)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 44000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "FIT Campus Residences, Melbourne (Florida) campus",
+          "campus": "Melbourne (Florida)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 48500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence, Nashville campus",
+          "campus": "Nashville",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 33000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Living & Learning Commons, Philadelphia campus",
+          "campus": "Philadelphia",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 43500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, San Francisco North Bay campus",
+          "campus": "San Francisco North Bay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 47000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Residence Halls, San Francisco North Bay campus",
+          "campus": "San Francisco North Bay",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 31500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change. 4-week minimum.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Villa Inn, San Francisco North Bay campus",
+          "campus": "San Francisco North Bay",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 42400,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, St. Paul-Minneapolis campus",
+          "campus": "St. Paul-Minneapolis",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 42000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence, St. Paul-Minneapolis campus",
+          "campus": "St. Paul-Minneapolis",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 31500,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, St. Petersburg campus",
+          "campus": "St. Petersburg",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 44000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Homestay fees valid for applications received in 2026 for 2026 arrivals; subject to change. What meals are included is not stated on the fees page.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "EC Campus Residences (double occupancy), St. Petersburg campus",
+          "campus": "St. Petersburg",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 54000,
+          "currency": "USD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week. Residence fees valid for applications received 1 Oct 2025 to 30 Sep 2026, for arrivals until 30 Sep 2026; subject to change. 4-week minimum.",
+          "sourceUrl": "https://www.els.edu/how-to-apply/tuition-fees",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.els.edu/",
+        "https://www.els.edu/about-us",
+        "https://www.els.edu/how-to-apply/tuition-fees",
+        "https://www.els.edu/english-programs/intensive-english",
+        "https://www.els.edu/english-programs/semi-intensive-english",
+        "https://www.els.edu/accreditation",
+        "https://accet.org/member-institution-directory"
+      ],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (ACCET claimed, directory not readable)",
+        "courses": "VERIFIED (Intensive, Semi-Intensive, American Explorer; specialty programmes not collected)",
+        "accommodation": "VERIFIED for the campuses listed (some campuses show homestay with no price and were skipped)",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "city": null,
+      "country": "us",
+      "cityNote": "ELS publishes one set of fees across 10 US campuses (Cincinnati, Cleveland, Houston, Los Angeles County, Melbourne FL, Nashville, Philadelphia, San Francisco North Bay, St. Paul-Minneapolis, St. Petersburg). None of these is in the seeded cities list. Decision needed: one row per campus (needs new cities rows) or one national row.",
+      "yearFoundedNote": "ELS about-us page: \"Since 1961, ELS has helped...\" (stated as the year it started teaching).",
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "Accredited by ACCET (Accrediting Council for Continuing Education and Training); the school page also notes it is authorised under federal law to enrol non-immigrant students.",
+          "sourceUrl": "https://www.els.edu/accreditation",
+          "note": "ACCET's member institution directory (https://accet.org/member-institution-directory) loads results interactively and could not be read by a plain fetch, so the entry was not seen. CEA's host (www.cea-accredit.org) returned 403.",
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
+        }
+      ],
+      "fetchNotes": "robots.txt allows the pages used. Site terms not read. Fees are in US dollars as published; no conversion.",
+      "robotsAndTerms": {
+        "robots": "robots.txt allows the pages used.",
+        "terms": "NO-REUSE CLAUSE: Terms of Use (els.edu/terms-of-use) say site content is ELS-owned and may be downloaded, viewed and printed only for personal, non-commercial use; \"No content ... may be otherwise reproduced, stored, altered or further distributed\" without prior written permission; and linking to ELS sites without written permission is prohibited. We would use facts in our own words, but get ELS written permission before showing this row or linking to ELS.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "excluded",
+      "loadStatusReason": "Owner decision 2026-10-25: leave out for now. 10 campuses and none matches a seeded city; also a no-reuse clause and a no-linking clause in its Terms of Use (written permission needed). Revisit campus by campus."
+    },
+    {
+      "slug": "impact-english-college",
+      "name": "Impact English College (Melbourne)",
+      "type": "language_school",
+      "city": "Melbourne",
+      "country": "au",
+      "cityNote": "Impact also teaches in Brisbane at the same tuition fee. The price list shows different residence prices per campus; only Melbourne residences are stored here. A Brisbane row would be separate.",
+      "websiteUrl": "https://www.impactenglish.edu.au/",
+      "summaryEn": "A private English college in central Melbourne (with a second campus in Brisbane) that teaches General English, Business English, IELTS/EAP, Cambridge exam preparation and some specialist courses. Classes are capped at 18 students, adults aged 18 and over (17 considered case by case).",
+      "yearFounded": null,
+      "yearFoundedNote": "No founding year found on the pages read.",
+      "accreditations": [],
+      "accreditationClaimsNotVerified": [
+        {
+          "claim": "NEAS quality endorsement / English Australia membership",
+          "sourceUrl": "https://www.impactenglish.edu.au/",
+          "note": "The school pages read do not state it in text (there is an \"Awards & Accreditations\" link whose content was not read). The NEAS centre directory could not be reached (its pages returned 404) and English Australia disallows automated access. UNVERIFIED.",
+          "confidence": "UNVERIFIED",
+          "checkedOn": "2026-10-25"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "minWeeks": 4,
+          "maxWeeks": 60,
+          "hoursPerWeek": null,
+          "priceAmountMinor": 41000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Levels Elementary to Advanced; start every Monday; minimum 4 weeks; a level takes about 10 weeks; weekly lesson hours not stated on the pages read. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+          "pageUrl": "https://www.impactenglish.edu.au/general-english.html",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "currencyInferred": true
+        },
+        {
+          "title": "Business English",
+          "courseType": "business_english",
+          "minWeeks": 5,
+          "maxWeeks": null,
+          "hoursPerWeek": null,
+          "priceAmountMinor": 41000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+          "pageUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "currencyInferred": true
+        },
+        {
+          "title": "IELTS/EAP",
+          "courseType": "ielts_preparation",
+          "minWeeks": 5,
+          "maxWeeks": null,
+          "hoursPerWeek": null,
+          "priceAmountMinor": 41000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate+; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+          "pageUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "currencyInferred": true
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, single room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 41000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly rate; 2 meals on weekdays and 3 on weekends. Accommodation placement fee AUD 350 is separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+          "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "currencyInferred": true
+        },
+        {
+          "name": "Homestay, double room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 78000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly rate (price list wording \"double\"); 2 meals on weekdays and 3 on weekends. Placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+          "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "currencyInferred": true
+        },
+        {
+          "name": "Student residence, Iglu Flagstaff Gardens (single)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 50000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+          "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "currencyInferred": true
+        },
+        {
+          "name": "Student residence, Iglu Melbourne City (single)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 55000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+          "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+          "checkedOn": "2026-10-25",
+          "confidence": "VERIFIED",
+          "currencyInferred": true
+        }
+      ],
+      "sourceUrls": [
+        "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
+        "https://www.impactenglish.edu.au/files/2026_impact_english_college_price_list.pdf",
+        "https://www.impactenglish.edu.au/general-english.html"
+      ],
+      "checkedOn": "2026-10-25",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "none verified; CRICOS provider code is REPORTED (school's own pages only); NEAS/English Australia UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "robots.txt blocks internal search and /auth/ pages only.",
+        "terms": "Terms page (impactenglish.edu.au/terms.html) is the student enrolment terms with a copyright notice; no explicit clause on reuse of site content found.",
+        "checkedOn": "2026-10-25"
+      },
+      "loadStatus": "ready",
+      "loadStatusReason": "AUD prices from its own 2026 list; CRICOS provider code REPORTED (school pages only). Not in the owner's named first set (Cork, Atlas, EC Malta): owner to confirm it may load. NEAS unverified.",
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02995B",
+          "statedBy": "the school's own pages (footer \"CRICOS Provider Code: 02995B\") and price list course codes",
+          "registerUrl": "https://cricos.education.gov.au/Institution/InstitutionDetails.aspx?ProviderCode=02995B",
+          "registerShows": "Not re-checkable by automated fetch: cricos.education.gov.au/robots.txt disallows /Institution. Process error recorded: this page was fetched once on 2026-10-25 after reading only the first lines of robots.txt, before the Disallow: /Institution line was seen. Nothing taken from that page is stored beyond the provider code the school itself publishes.",
+          "checkedOn": "2026-10-25",
+          "confidence": "REPORTED"
+        }
+      ]
+    }
+  ],
+  "loadStatusKey": {
+    "ready": "priced and checked, can be loaded after a reviewer reads it",
+    "waiting-for-price-list": "identity known, price list requested in writing",
+    "excluded": "not to be loaded, reason given"
+  },
+  "todo": [
+    "Write scripts/validate-catalogue.mjs (JSON parse, required keys, money is an integer, currency is ISO 4217, every fact has sourceUrl and checkedOn). Skipped in this pass; only a manual JSON.parse was run.",
+    "Re-check schema-fit against the school-search mapper; first-session analysis stands.",
+    "Record media candidates (none recorded).",
+    "Read Kaplan, ILSC and Bellerbys terms of use.",
+    "Impact: CRICOS register page is disallowed by robots.txt; do not fetch it again. Ask the school for its CRICOS registration confirmation in writing if it is to be shown."
+  ]
+}

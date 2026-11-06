@@ -1,0 +1,3428 @@
+{
+  "version": "c",
+  "batch": "C (Australia, New Zealand, Singapore)",
+  "generatedOn": "2026-10-28",
+  "status": "RESEARCH DATA ONLY. Not reviewed. Nothing here may be imported until a reviewer has read it.",
+  "statusNote": "Every fact carries a sourceUrl and checkedOn. Accreditation entries are CLAIMS made by the school ('accreditationClaims', confidence UNVERIFIED); the 'accreditations' array is empty unless the accreditor's own register was read. No visa, approval or outcome claims. Bridge Knowledge is not a government authority. Prices are integer minor units of the school's own currency; priceIsFrom marks tiered/'from' prices and priceNote explains.",
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "counts": {
+    "au": 17,
+    "nz": 10,
+    "sg": 7
+  },
+  "schools": [
+    {
+      "slug": "academia-international-melbourne",
+      "name": "Academia International (English, Melbourne)",
+      "type": "language_school",
+      "city": "Melbourne",
+      "country": "au",
+      "summaryEn": "A Melbourne college (with a Brisbane campus) running a General English course that starts every week, lasts 2 to 60 weeks and has five days of four hours a week, alongside vocational and university pathways.",
+      "websiteUrl": "https://www.academia21.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "NEAS",
+          "claimedBy": "school",
+          "claim": "The course page says Academia's Melbourne English centre achieved the highest possible result in its most recent NEAS Quality Audit and shows a 'NEAS sticker of approval'.",
+          "sourceUrl": "https://www.academia21.com/english-courses/english-for-general-purposes",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English for General Purposes (General English)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": 60,
+          "priceAmountMinor": 25000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": "Promotional price; list price stated as 270/week.",
+          "priceCovers": "2026 promotion shown on the page: $250 per week (reduced from $270), plus materials $15 per week and enrolment fee $200; currency '$' only (AUD inferred). Five days a week, four hours a day; 2 to 60 weeks; course code 074238K. Promotion end date not stated.",
+          "enrolmentFeeMinor": 20000,
+          "sourceUrl": "https://www.academia21.com/english-courses/english-for-general-purposes",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS course code (General English)",
+          "code": "074238K",
+          "statedBy": "school course page",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.academia21.com/english-courses/english-for-general-purposes"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Promotion validity unknown; price may change.",
+        "Accommodation not read.",
+        "Founding year not found (About page URL returned a 404 page).",
+        "Brisbane campus not stored as a separate row."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "robots.txt disallows only /nw/, /body/ and /https_aca_2018/ paths.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "australian-institute-of-language",
+      "name": "Australian Institute of Language (AIL)",
+      "type": "language_school",
+      "city": "Melbourne",
+      "country": "au",
+      "summaryEn": "A private English college on Bourke Street in Melbourne's CBD offering General English (four levels, day or evening), English for Academic Purposes and IELTS preparation, and also running IELTS and TOEFL iBT test centre services.",
+      "websiteUrl": "https://www.ail.edu.au/",
+      "yearFounded": 2012,
+      "yearFoundedNote": "General English page says 'Established in 2012'.",
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "NEAS",
+          "claimedBy": "school",
+          "claim": "The school describes itself as a NEAS Quality Endorsed Centre.",
+          "sourceUrl": "https://www.ail.edu.au/general-english/",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": "A2",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": 40,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "No tuition price published on the pages read. Day classes 09:30-15:00 or evening 16:30-21:40; levels A2-B2; up to 40 weeks; minimum 2 weeks; 18+ only.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.ail.edu.au/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS course code (General English)",
+          "code": "109422F",
+          "statedBy": "school page",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ail.edu.au/",
+        "https://www.ail.edu.au/general-english/",
+        "https://www.ail.edu.au/fees-payment/",
+        "https://www.ail.edu.au/accommodation/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "Tuition and accommodation prices not published on the pages read.",
+        "Accommodation: school says it helps find housing but the student arranges it; no options listed.",
+        "Course weekly hours not stated."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/ disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "charlton-brown-brisbane",
+      "name": "Charlton Brown (English / ELICOS, Brisbane)",
+      "type": "language_school",
+      "city": "Brisbane",
+      "country": "au",
+      "summaryEn": "A Queensland vocational college with a General English ELICOS course at Brisbane (Adelaide Street), Gold Coast and Hobart campuses: 20 contact hours a week, weekly intakes, enrolled in 12-week blocks.",
+      "websiteUrl": "https://charltonbrown.edu.au/",
+      "yearFounded": 1980,
+      "yearFoundedNote": "Site says it has been training since 1980; the English programme's start date is not stated.",
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "NEAS",
+          "claimedBy": "school",
+          "claim": "The site refers to a 'NEAS Accredited Charlton Brown High School Preparation programme' for international students; no NEAS statement for the General English course itself was read.",
+          "sourceUrl": "https://charltonbrown.edu.au/",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English (ELICOS)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 28000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "International fee shown as '$280' (AUD inferred) with 12-week blocks and weekly intakes; 20 contact hours per week; CRICOS course code 0102132. An enrolment-style '$250' figure appears on the page without a label, so it is not stored.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://charltonbrown.edu.au/course/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS course code (General English)",
+          "code": "0102132",
+          "statedBy": "school course page",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://charltonbrown.edu.au/course/general-english/",
+        "https://charltonbrown.edu.au/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "Currency symbol '$' only (AUD inferred).",
+        "Accommodation not read.",
+        "Per-block minimum (page says 12-week blocks) means minWeeks left null."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions on these pages.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "elsis-sydney",
+      "name": "ELSIS (English Language School in Sydney)",
+      "type": "language_school",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "A private English school with campuses in Sydney (Ultimo, near Darling Harbour), Melbourne, Brisbane and Adelaide, teaching General Intensive English (20 hours a week) and English for Academic Purposes, with free daily workshops and monthly social activities.",
+      "websiteUrl": "https://www.elsis.edu.au/",
+      "yearFounded": 1991,
+      "yearFoundedNote": "Home page says 'Since 1991'.",
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General Intensive English",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": "Conflicting figures on the school's own pages: 400/week (course-dates page) vs 'only $200 per week' promotion (home page).",
+          "priceCovers": "Course-dates page shows AUD 400 per week for General Intensive English and EAP (CRICOS 054514E / 058166K), minimum 2 weeks, but the same page still carries 2024-2025 start dates and the home page advertises 'only $200 per week'. Price left null because the current rate is unclear.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.elsis.edu.au/course-dates/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "English for Academic Purposes (EAP)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 5,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": "Price unclear (see General Intensive English).",
+          "priceCovers": "Course-dates page shows AUD 400 per week, 5-week blocks; same staleness caveat as above.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.elsis.edu.au/course-dates/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [
+        {
+          "fact": "Monthly activity calendars for Sydney, Melbourne and Brisbane; complimentary daily workshops; campus near Darling Harbour with kitchenette breakout areas and free Wi-Fi.",
+          "sourceUrl": "https://www.elsis.edu.au/monthly-activities/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02644C",
+          "statedBy": "school home page",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.elsis.edu.au/",
+        "https://www.elsis.edu.au/about-us/",
+        "https://www.elsis.edu.au/course-dates/",
+        "https://www.elsis.edu.au/campus-sydney/",
+        "https://www.elsis.edu.au/monthly-activities/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "No NEAS / English Australia statement found on the pages read.",
+        "Accommodation: the site says it offers 'excellent accommodation options' but no types or prices were read.",
+        "Current tuition price unclear (see courses)."
+      ],
+      "media": [],
+      "cityNote": "Same group also runs Melbourne, Brisbane and Adelaide campuses; only Sydney stored.",
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/ disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "griffith-english-language-institute",
+      "name": "Griffith English Language Institute (Navitas English)",
+      "type": "university_pathway_language_centre",
+      "city": "Brisbane",
+      "country": "au",
+      "summaryEn": "Griffith University's English language institute, run with Navitas English, with campuses in Brisbane and on the Gold Coast. General English is 20 hours a week (up to 18 per class); the institute also offers Academic English, IELTS and Cambridge preparation.",
+      "websiteUrl": "https://www.navitasenglish.edu.au/courses/ge-geli/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "Navitas English says it has been a member of English Australia since 1990.",
+          "sourceUrl": "https://www.navitasenglish.edu.au/courses/accreditation/",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 60,
+          "priceAmountMinor": 44000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: 470 up to 25 weeks; 440 for 26+ weeks.",
+          "priceCovers": "Navitas English fee page, GELI section, 2026: tuition AUD 470/week up to 25 weeks, 440/week from 26 weeks (stored: lowest as 'from'). Separate: enrolment fee AUD 230, materials AUD 20/week (AUD 400 for 20+ weeks). 20 hours a week, face-to-face, up to 18 per class, age 16+, 1 to 60 weeks, CRICOS course 0101937. The page shows '$' only; AUD inferred from Australian provider.",
+          "enrolmentFeeMinor": 23000,
+          "sourceUrl": "https://www.navitasenglish.edu.au/apply/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.navitasenglish.edu.au/courses/ge-geli/",
+        "https://www.navitasenglish.edu.au/apply/fees/",
+        "https://www.navitasenglish.edu.au/courses/accreditation/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Currency symbol is '$' only on the fee page (AUD inferred).",
+        "Accommodation for GELI students not separately read.",
+        "Founding year not read.",
+        "NEAS not stated."
+      ],
+      "media": [],
+      "cityNote": "Campuses in Brisbane and Gold Coast; stored under Brisbane.",
+      "robotsAndTerms": {
+        "robots": "navitasenglish.edu.au/robots.txt allows all.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-adelaide",
+      "name": "ILSC Adelaide",
+      "type": "language_school",
+      "city": "Adelaide",
+      "country": "au",
+      "summaryEn": "A campus of the ILSC language-school group in Adelaide, with General English, IELTS and university-pathway English in full-time (20 hours a week) and part-time timetables, plus homestay.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "ILSC's accreditation page says ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia.",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week. Perth/Adelaide evening line only (no afternoon).",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 38500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Residence fees set by providers; not published on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/adelaide",
+        "https://www.ilsc.com/accreditation"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "NEAS endorsement not stated by ILSC for this campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page.",
+        "Social programme not read for this campus."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-brisbane",
+      "name": "ILSC Brisbane",
+      "type": "language_school",
+      "city": "Brisbane",
+      "country": "au",
+      "summaryEn": "A campus of the ILSC language-school group in Brisbane, with General English, IELTS and university-pathway English in full-time (20 hours a week) and part-time timetables, plus homestay.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "ILSC's accreditation page says ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia.",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 39500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Residence fees set by providers; not published on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/brisbane",
+        "https://www.ilsc.com/accreditation"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "NEAS endorsement not stated by ILSC for this campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page.",
+        "Social programme not read for this campus."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-melbourne",
+      "name": "ILSC Melbourne",
+      "type": "language_school",
+      "city": "Melbourne",
+      "country": "au",
+      "summaryEn": "A campus of the ILSC language-school group in Melbourne, with General English, IELTS and university-pathway English in full-time (20 hours a week) and part-time timetables, plus homestay.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "ILSC's accreditation page says ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia.",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 41500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Residence fees set by providers; not published on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/melbourne",
+        "https://www.ilsc.com/accreditation"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "NEAS endorsement not stated by ILSC for this campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page.",
+        "Social programme not read for this campus."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-perth",
+      "name": "ILSC Perth",
+      "type": "language_school",
+      "city": "Perth",
+      "country": "au",
+      "summaryEn": "A campus of the ILSC language-school group in Perth, with General English, IELTS and university-pathway English in full-time (20 hours a week) and part-time timetables, plus homestay.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week. Perth/Adelaide evening line only (no afternoon).",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 38500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Residence fees set by providers; not published on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/perth",
+        "https://www.ilsc.com/accreditation"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "ILSC's accreditation page does not list the Perth campus among its English Australia members; no accreditation claim recorded for Perth.",
+        "NEAS endorsement not stated by ILSC for this campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page.",
+        "Social programme not read for this campus."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ilsc-sydney",
+      "name": "ILSC Sydney",
+      "type": "language_school",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "A language school on George Street in the Sydney CBD, part of the ILSC group, offering General English, IELTS, Cambridge and university-pathway English in full-time and part-time timetables, with homestay and student-residence options and a job club.",
+      "websiteUrl": "https://www.ilsc.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "ILSC's accreditation page says ILSC Brisbane, Sydney, Melbourne and Adelaide are members of English Australia.",
+          "sourceUrl": "https://www.ilsc.com/accreditation",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, full-time morning (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Stored the lowest tier as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning timetable 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, full-time afternoon/evening (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 38000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Afternoon 1:15-5:15 or evening 5:30-9:30, 24 lessons (50 min) = 20 hours/week.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Mastery, full-time morning (20 hours/week)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 24,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 42000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+).",
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 24 lessons/20 hours; evening option also listed.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, part-time morning (12 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 12,
+          "lessonsPerWeek": 14,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 40000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Mon-Wed 8:30-1:00, 14.5 lessons (50 min) = 12 hours/week.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, half board (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 41500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, no lunch. Separate: accommodation administration fee AUD 370. Valid for registrations received 1 Jan-31 Dec 2026.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences and apartments",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "ILSC says residence fees are set by the providers; no price on this page.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Campus in the Sydney CBD with a cafe and student lounges; free Job Club; activity calendar and volunteer opportunities listed.",
+          "sourceUrl": "https://www.ilsc.com/language-schools/destinations/australia/city/sydney",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [
+        {
+          "type": "CRICOS provider code (registration to enrol international students, not a quality accreditation)",
+          "code": "02137M",
+          "statedBy": "ILSC home page footer (ILSC Australia)",
+          "registerUrl": null,
+          "registerShows": "Not checked on the CRICOS register",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ilsc.com/language-schools/price-list/sydney",
+        "https://www.ilsc.com/accreditation",
+        "https://www.ilsc.com/language-schools/destinations/australia/city/sydney"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "NEAS endorsement not stated by ILSC for the Sydney campus; NEAS directory not reachable.",
+        "Founding year not read.",
+        "Residence prices not published on the price page."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only; price-list page used is not on that path.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "la-trobe-college-australia",
+      "name": "La Trobe College Australia (English, Melbourne)",
+      "type": "university_pathway_language_centre",
+      "city": "Melbourne",
+      "country": "au",
+      "summaryEn": "La Trobe University's pathway college in Melbourne, whose General English program (minimum 5 weeks, intakes every 5 weeks) leads to La Trobe English for further studies and university entry.",
+      "websiteUrl": "https://www.latrobecollegeaustralia.edu.au/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 5,
+          "maxWeeks": null,
+          "priceAmountMinor": 51500,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026 fees: A$515 per week plus a non-refundable enrolment fee of A$220; the page's worked example is A$28,840 for 56 weeks. Minimum 5 weeks; intakes every 5 weeks.",
+          "enrolmentFeeMinor": 22000,
+          "sourceUrl": "https://www.latrobecollegeaustralia.edu.au/study-options/english/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.latrobecollegeaustralia.edu.au/study-options/english/general-english/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "No NEAS / English Australia statement found on the page read.",
+        "Accommodation not read.",
+        "Founding year not read."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "langports-brisbane",
+      "name": "Langports English Language College (Brisbane)",
+      "type": "language_school",
+      "city": "Brisbane",
+      "country": "au",
+      "summaryEn": "A private English college with campuses in Brisbane and on the Gold Coast (five minutes' walk from Surfers Paradise Beach), offering general, IELTS and other English courses plus homestay and student-apartment options.",
+      "websiteUrl": "https://www.langports.com/",
+      "yearFounded": 2004,
+      "yearFoundedNote": "Home page says 'Since 2004'; About page says the college opened in Brisbane in 2004.",
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Offered through the school's accommodation officer; no price on the page read.",
+          "sourceUrl": "https://www.langports.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student apartment / student house",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Brisbane and Gold Coast availability listed; no price on the page read.",
+          "sourceUrl": "https://www.langports.com/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Social posts and events shown on the school's Instagram feed embed; no social-programme page was read.",
+          "sourceUrl": "https://www.langports.com/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.langports.com/",
+        "https://www.langports.com/accommodation/",
+        "https://www.langports.com/about-us/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "UNVERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "Course prices not read (the course page lists names without prices).",
+        "Accreditations are shown as logos on the home page without text or alt text; none could be read. Left empty.",
+        "Gold Coast campus not stored as a separate row."
+      ],
+      "media": [],
+      "cityNote": "Same college also has a Gold Coast campus.",
+      "robotsAndTerms": {
+        "robots": "No restrictions (empty Disallow).",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "mcgill-institute-australia",
+      "name": "McGill Institute Australia",
+      "type": "language_school",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "A private college in Parramatta, about five minutes' walk from the train stations, whose ELICOS General English course (4 to 72 weeks, starter to upper-intermediate) sits alongside vocational and business qualifications.",
+      "websiteUrl": "https://mcgill.edu.au/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 72,
+          "priceAmountMinor": 30000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Tuition AUD 300 per week as shown on the course page; 4 to 72 weeks; 18+; placement test on arrival; CRICOS course code 097104A. Other fees were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://mcgill.edu.au/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS course code (General English)",
+          "code": "097104A",
+          "statedBy": "school course page",
+          "registerUrl": null,
+          "registerShows": "Not checked",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://mcgill.edu.au/",
+        "https://mcgill.edu.au/general-english/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "No NEAS / English Australia statement found on the pages read.",
+        "Accommodation: site only says it helps students find accommodation; no options or prices.",
+        "Founding year not found.",
+        "Hours per week not stated on the page read."
+      ],
+      "media": [],
+      "cityNote": "Located in Parramatta (Greater Sydney), not the Sydney CBD.",
+      "robotsAndTerms": {
+        "robots": "robots.txt returned no restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "melbourne-english-college",
+      "name": "Melbourne English College",
+      "type": "language_school",
+      "city": "Melbourne",
+      "country": "au",
+      "summaryEn": "A small private English college on Queen Street in central Melbourne offering one General English course (Elementary to Advanced, 2 to 60 weeks) with a placement test on entry.",
+      "websiteUrl": "https://mec.melbourne/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": 60,
+          "priceAmountMinor": 22000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": "Materials fee AUD 15/week listed beside a statement that fees include materials: unresolved on the page.",
+          "priceCovers": "Tuition per week. Separate: application fee AUD 300 (non-refundable) and materials AUD 15 per week; the page also says fees include all material costs, which conflicts with the separate materials line, so confirm with the school. Weekly tuition is shown as '$220' beside AUD-labelled fees; AUD assumed.",
+          "enrolmentFeeMinor": 30000,
+          "sourceUrl": "https://mec.melbourne/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [
+        {
+          "fact": "Page mentions practical group activities as part of the course; no social programme or accommodation details published on the page read.",
+          "sourceUrl": "https://mec.melbourne/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [
+        {
+          "type": "CRICOS provider/program code (registration to enrol international students, not a quality accreditation)",
+          "code": "03934G (provider), 112271A (program)",
+          "statedBy": "school's own page (provider code reported by a search snippet only, program code on the page)",
+          "registerUrl": null,
+          "registerShows": "Not checked on the CRICOS register",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": ["https://mec.melbourne/"],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "No accreditation statement (NEAS / English Australia) found on the home page.",
+        "No accommodation information found on the pages read.",
+        "Founding year not found.",
+        "Lesson hours per week not stated on the page read."
+      ],
+      "media": []
+    },
+    {
+      "slug": "navitas-english-sydney",
+      "name": "Navitas English Sydney (Hyde Park)",
+      "type": "language_school",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "Navitas English's Sydney campus beside Hyde Park, teaching General English, Academic English, IELTS and Cambridge preparation, with university-pathway agreements, homestay and an airport-transfer service.",
+      "websiteUrl": "https://www.navitasenglish.edu.au/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "English Australia",
+          "claimedBy": "school",
+          "claim": "Navitas English says it has been a member of English Australia since 1990.",
+          "sourceUrl": "https://www.navitasenglish.edu.au/courses/accreditation/",
+          "registerUrl": null,
+          "registerShows": "Accreditor's own directory not reachable/checked; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Sydney and Perth fee lists are published as downloadable files that were not read; no price recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.navitasenglish.edu.au/apply/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Homestay and accommodation service fees are in a separate downloadable list that was not read.",
+          "sourceUrl": "https://www.navitasenglish.edu.au/support/accommodation-welcome/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "School's Sydney page describes the city location (Hyde Park campus, Opera House 15 minutes' walk, Bondi 25 minutes by bus).",
+          "sourceUrl": "https://www.navitasenglish.edu.au/school/tour-2/sydney/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.navitasenglish.edu.au/courses/accreditation/",
+        "https://www.navitasenglish.edu.au/apply/fees/",
+        "https://www.navitasenglish.edu.au/school/tour-2/sydney/",
+        "https://www.navitasenglish.edu.au/support/accommodation-welcome/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Sydney fee list is a download that was not read.",
+        "NEAS not stated.",
+        "Navitas English's own website shows the campus; founding year not read."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "navitasenglish.edu.au/robots.txt allows all.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "university-of-sydney-centre-for-english-teaching",
+      "name": "Centre for English Teaching, University of Sydney",
+      "type": "university_pathway_language_centre",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "The University of Sydney's own English language centre. Its Direct Entry Course (20 class hours a week, 5 to 36 teaching weeks depending on the IELTS gap) prepares students to enter a degree, and it also runs academic-skills, group-study and teacher-training programmes.",
+      "websiteUrl": "https://www.sydney.edu.au/cet/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "Direct Entry Course (DEC)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 5,
+          "maxWeeks": 36,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Fee not read; 20 hours of classes per week; 5, 10, 15, 25 or 36 teaching weeks; CRICOS course code 083314F.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.sydney.edu.au/cet/programs/direct-entry-course.html",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "CRICOS provider number (registration to enrol international students, not a quality accreditation)",
+          "code": "00026A",
+          "statedBy": "school's About page ('fully accredited (CRICOS provider number 00026A)')",
+          "registerUrl": null,
+          "registerShows": "Not checked on the CRICOS register",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.sydney.edu.au/cet/about.html",
+        "https://www.sydney.edu.au/cet/programs.html",
+        "https://www.sydney.edu.au/cet/programs/direct-entry-course.html"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Course fees not read on the pages fetched.",
+        "No accommodation information read.",
+        "NEAS / English Australia not checked."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "sydney.edu.au/robots.txt disallows only internal paths; /cet/ not affected.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "uts-college-academic-english",
+      "name": "UTS College (Academic English, Sydney)",
+      "type": "university_pathway_language_centre",
+      "city": "Sydney",
+      "country": "au",
+      "summaryEn": "The University of Technology Sydney's pathway college, whose Academic English program (about 200 hours of study per level) is sold by the week and can be packaged with its foundation, diploma or UTS degree programs.",
+      "websiteUrl": "https://utscollege.edu.au/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "Academic English (AE)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 64000,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: A$640 per week (2027: A$660). 200 hours of study per level. One-time international student processing fee A$300 (shared with packaged programs).",
+          "enrolmentFeeMinor": 30000,
+          "sourceUrl": "https://utscollege.edu.au/how-to-apply/program-fees",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay (via named homestay providers)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "UTS College says fees are on the homestay providers' websites; not read.",
+          "sourceUrl": "https://utscollege.edu.au/why-choose-uts-college/accommodation/options-for-over-18s",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residential accommodation",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Providers named on the page (e.g. Scape); prices not read.",
+          "sourceUrl": "https://utscollege.edu.au/why-choose-uts-college/accommodation/options-for-over-18s",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://utscollege.edu.au/how-to-apply/program-fees",
+        "https://utscollege.edu.au/academic-english",
+        "https://utscollege.edu.au/why-choose-uts-college/accommodation/options-for-over-18s"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "No NEAS / English Australia statement read.",
+        "CRICOS code not read.",
+        "Campus address and student-life pages not read."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only HubSpot preview/preferences paths disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "auckland-english-academy",
+      "name": "Auckland English Academy",
+      "type": "language_school",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "An Auckland city-centre English school (ICL Education Centre, Lorne Street) running Communication English, IELTS, PTE and Business English at 20 hours a week with Monday starts and homestay arranged on request.",
+      "websiteUrl": "https://english.co.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Auckland English Academy (1988) Limited: first registered 17 Feb 2010; signatory to the Code of Practice for the Pastoral Care of International Students; 20 Sep 2022: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=794096001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=794096001",
+          "registerShows": "20 Sep 2022: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Auckland English Academy appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "Communication English (General English)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 48500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026 fee sheet: NZD 485/week, 20h/week morning or evening; enrolment NZD 260 once; materials NZD 15/week (min 60, cap 300). Applies equally to IELTS and PTE preparation.",
+          "enrolmentFeeMinor": 26000,
+          "sourceUrl": "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 48500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Same NZD 485/week sheet; 20h/week morning or evening.",
+          "enrolmentFeeMinor": 26000,
+          "sourceUrl": "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Two meals a day, lunch at weekends; minimum four weeks when arranged by the school; price not read.",
+          "sourceUrl": "https://english.co.nz/student-life/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://english.co.nz/courses/",
+        "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
+        "https://english.co.nz/student-life/accommodation/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=794096001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Homestay price not read.",
+        "Founding year: company name suggests 1988 but not stated as a founding year; left null."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/ disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "bridge-international-college",
+      "name": "Bridge International College",
+      "type": "pathway_college",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "An Auckland city-centre college (same ICL Education Centre as Auckland English Academy) offering 16-week New Zealand Certificate in English Language (Academic) programmes at levels 4 and 5 for students preparing for tertiary study.",
+      "websiteUrl": "https://bridge.ac.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page: first registered 21 Dec 2000; signatory to the Code of Practice for the Pastoral Care of International Students; 20 Sep 2022: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=737569001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=737569001",
+          "registerShows": "Highly Confident (Sep 2022)",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Bridge International College appears in English New Zealand's June 2026 schools leaflet.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school (listing only).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "NZ Certificate in English Language (Academic) Level 4",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": 25,
+          "lessonsPerWeek": null,
+          "minWeeks": 16,
+          "maxWeeks": 16,
+          "priceAmountMinor": 780000,
+          "currency": "NZD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026-27 fee sheet: NZD 7,800 for the 16-week programme, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650.",
+          "enrolmentFeeMinor": 26000,
+          "sourceUrl": "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "NZ Certificate in English Language (Academic) Level 5",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": 25,
+          "lessonsPerWeek": null,
+          "minWeeks": 16,
+          "maxWeeks": 16,
+          "priceAmountMinor": 840000,
+          "currency": "NZD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026-27 fee sheet: NZD 8,400 for 16 weeks, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650.",
+          "enrolmentFeeMinor": 26000,
+          "sourceUrl": "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://bridge.ac.nz/programmes/",
+        "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=737569001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation page exists (bridge.ac.nz/student-life/accommodation/) but not read.",
+        "Founding year not stated."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/ disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ccel-christchurch",
+      "name": "Christchurch College of English (CCEL)",
+      "type": "language_school",
+      "city": "Christchurch",
+      "country": "nz",
+      "summaryEn": "An English college on the University of Canterbury campus in Ilam, under 10 km from central Christchurch, teaching General English, IELTS, high-school preparation and English for Academic Purposes.",
+      "websiteUrl": "https://www.ccel.co.nz/",
+      "yearFounded": 1991,
+      "yearFoundedNote": "Home page: 'Since 1991'.",
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Christchurch College of English Limited: first registered 1 Apr 1992; signatory to the Code of Practice for the Pastoral Care of International Students; 23 Nov 2023: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=896653001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=896653001",
+          "registerShows": "23 Nov 2023: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "CCEL Christchurch appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, full-time day",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 44400,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered by length; unit for 2026 inferred from the 2027 table.",
+          "priceCovers": "2026 list: NZD 466 per week for 2-12 weeks, 444 for 13+ weeks (lowest stored as 'from'); the 2026 table does not print the unit, the 2027 table says per week. 2027: 480 / 455. Separate: enrolment NZD 265; materials NZD 100 (2026).",
+          "enrolmentFeeMinor": 26500,
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Exam Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 44400,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered by length.",
+          "priceCovers": "Same tiers as General English (466 / 444 in 2026).",
+          "enrolmentFeeMinor": 26500,
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "English for Academic Purposes 1 (EAP 1)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 12,
+          "maxWeeks": 12,
+          "priceAmountMinor": 559200,
+          "currency": "NZD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: NZD 5,592 per 12-week course.",
+          "enrolmentFeeMinor": 26500,
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "English for Academic Purposes 2 (EAP 2)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 12,
+          "maxWeeks": 12,
+          "priceAmountMinor": 626200,
+          "currency": "NZD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: NZD 6,262 per 12-week course.",
+          "enrolmentFeeMinor": 26500,
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 38500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026. Accommodation placement fee NZD 250 separate; winter supplement NZD 21/week 1 May-31 Aug 2026.",
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residence (shared)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 35700,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": null,
+          "priceCovers": "2026 'from NZD 357'; residence placement fee NZD 355 separate.",
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, shared double room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 65800,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026; listed as couples only for 2027.",
+          "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Campus is shared with the University of Canterbury in Ilam; students are part of the campus community (school's home page).",
+          "sourceUrl": "https://www.ccel.co.nz/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.ccel.co.nz/",
+        "https://www.ccel.co.nz/courses/fees/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=896653001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "Social programme not read.",
+        "2026 price unit not printed (inferred per week)."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ef-auckland",
+      "name": "EF International Language Campus Auckland",
+      "type": "language_school",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "EF's English school in central Auckland, a short walk from Queen Street, with weekday and weekend activities; its course and price details were not on the page read.",
+      "websiteUrl": "https://www.ef.com/wwen/campaign/ilsd/new-zealand/overview/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for EF International Language Schools Limited: first registered 2 Apr 2003; signatory to the Pastoral Care Code; 22 Oct 2024: Highly Confident in educational performance, Confident in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=756089001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=756089001",
+          "registerShows": "Highly Confident (performance) / Confident (self-assessment), Oct 2024",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "EF International Language Campus - Auckland appears in English New Zealand's June 2026 schools leaflet.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school (listing only).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [],
+      "accommodation": [],
+      "studentLife": [
+        {
+          "fact": "School's page says activities are scheduled during the week and at weekends and that the campus is a short walk from Queen Street.",
+          "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/new-zealand/overview/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.ef.com/wwen/campaign/ilsd/new-zealand/overview/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=756089001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "No current course prices or course list read for Auckland.",
+        "Accommodation not read.",
+        "EF markets a 'learning guarantee'; not recorded as a fact.",
+        "Founding year of the Auckland campus not read (NZQA first registered 2 Apr 2003)."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "EF robots.txt blocks some paths (blog search, cc, central-api); this page is not affected.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "languages-international-auckland",
+      "name": "Languages International",
+      "type": "language_school",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "A private English school in central Auckland, run since 1978, with General English (full-time 23 hours a week), IELTS, Cambridge and work-placement options, plus homestay and nearby student residences.",
+      "websiteUrl": "https://www.languages.ac.nz/",
+      "yearFounded": 1978,
+      "yearFoundedNote": "About page: 'since 1978', the oldest private English language school in New Zealand (school's claim).",
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Languages International Limited: first registered 1 Apr 1991; signatory to the Code of Practice for the Pastoral Care of International Students; 3 Oct 2023: NZQA Highly Confident in educational performance and in capability in self-assessment; Provider Category 1 per the school.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=854458001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=854458001",
+          "registerShows": "3 Oct 2023: NZQA Highly Confident in educational performance and in capability in self-assessment; Provider Category 1 per the school",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Languages International appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, full-time (23 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 23,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": null,
+          "priceAmountMinor": 49500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026 price NZD 495 per week (2027: 510). 23 hours/week = 20 class hours + 3 supervised independent study; 2+ weeks. Separate: registration NZD 275 once; materials NZD 140 once (2026).",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://www.languages.ac.nz/courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, part-time (13 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 13,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": null,
+          "priceAmountMinor": 39500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026 price NZD 395 per week (2027: 410). 13 hours/week = 10 class + 3 supervised study. Registration NZD 275 once; materials NZD 140 once.",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://www.languages.ac.nz/courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, standard (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 40000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: breakfast and dinner on weekdays, all meals at weekends. Separate placement fee NZD 385.",
+          "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Homestay, private bathroom",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 42500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026; same meals; placement fee NZD 385 separate.",
+          "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Serviced hotel apartments, Quest on Eden",
+          "accommodationType": "private_apartment",
+          "priceAmountMinor": 127000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": null,
+          "priceCovers": "Price list says 'from NZD 1,270 per week'; apartment sharing/occupancy not stated.",
+          "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "Student residences (Park Tower, Ibis Budget, YMCA)",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": null,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Short walk from school, no meals; prices on external pages not read.",
+          "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.languages.ac.nz/how-to-enrol/prices/",
+        "https://www.languages.ac.nz/courses/general-english/",
+        "https://www.languages.ac.nz/about-us/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=854458001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "NZQA 'Category 1' is the school's wording; the register page read shows the Highly Confident ratings (Oct 2023).",
+        "Social programme not read."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions found on languages.ac.nz that affect these pages (robots read).",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "mount-maunganui-language-centre",
+      "name": "Mount Maunganui Language Centre",
+      "type": "language_school",
+      "city": "Mount Maunganui",
+      "country": "nz",
+      "summaryEn": "A private English school in the beach town of Mount Maunganui offering full-time General English (23 hours a week, including two free after-school activities), part-time classes, IELTS preparation and add-on surf and activity packages.",
+      "websiteUrl": "https://mmlc.co.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Mount Maunganui Language Centre (NZ) Limited: first registered 1 Apr 1991; signatory to the Code of Practice for the Pastoral Care of International Students; 20 Feb 2024: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=858239001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=858239001",
+          "registerShows": "20 Feb 2024: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Mount Maunganui Language Centre appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, full-time (23 hours/week), standard season",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 23,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 45500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Seasonal: 455 standard / 495 peak (2027 prices).",
+          "priceCovers": "2027 list (the page is titled 2027): standard rate NZD 455/week 30 Mar-3 Sep 2027; peak rate NZD 495/week 5 Jan-26 Mar and 6 Sep-24 Dec 2027. Includes two free after-school activities. Separate: registration NZD 275 once; materials base NZD 75 plus NZD 5/week after 12 weeks.",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, part-time (15 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 39500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2027 list, morning class only.",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS Preparation",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": 12,
+          "priceAmountMinor": 49500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2027 list: NZD 495/week for a 12-week programme starting 5 Apr 2027; join at any time.",
+          "enrolmentFeeMinor": 27500,
+          "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [
+        {
+          "fact": "Afternoon activity add-on (NZD 810) and surf lessons (NZD 80 for two hours) are listed on the 2027 price page.",
+          "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://mmlc.co.nz/course-fees-2026",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=858239001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Page read lists 2027 prices only; 2026 prices not read.",
+        "Accommodation not read.",
+        "Founding year not read (NZQA first registered 1 Apr 1991)."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "nzlc-auckland",
+      "name": "New Zealand Language Centres (NZLC)",
+      "type": "language_school",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "An Auckland English school on Queen Street whose full-time morning General English runs 20 hours a week with optional afternoon electives; it also offers IELTS, Business English, Cambridge preparation and teacher training.",
+      "websiteUrl": "https://nzlc.ac.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for New Zealand Language Centres Limited: first registered 1 Apr 1991; signatory to the Code of Practice for the Pastoral Care of International Students; 23 Jan 2024: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=853215001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=853215001",
+          "registerShows": "23 Jan 2024: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "NZLC appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, morning full-time (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 52,
+          "priceAmountMinor": 45000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered by length: 480 / 470 / 460 / 450.",
+          "priceCovers": "2026 fee sheet: NZD 480/week for 1-11 weeks, 470 for 12-23, 460 for 24-35, 450 for 36+ (lowest stored as 'from'). 8:30-13:30 Mon-Fri; 1-52 weeks; adults 18+ (16+ by approval). Textbook/material fee per the school's 2026 policy (not stored).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS preparation, morning full-time (20 hours/week)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 6,
+          "maxWeeks": 48,
+          "priceAmountMinor": 45000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered by length.",
+          "priceCovers": "Same tiers as General English; 6-48 weeks; IELTS exam fee about NZD 490 not included.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Homestay handbook published; price not read.",
+          "sourceUrl": "https://nzlc.ac.nz/accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "name": "City accommodation",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": null,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Page exists; price not read.",
+          "sourceUrl": "https://nzlc.ac.nz/accommodation/city-accommodation/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Optional electives, activities and workshops run every weekday 2pm-3pm after the morning timetable; a monthly calendar is published as a download.",
+          "sourceUrl": "https://nzlc.ac.nz/activities/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://nzlc.ac.nz/downloads/",
+        "https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=853215001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation prices not read.",
+        "Activities programme page exists (nzlc.ac.nz/activities/) but not read."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "rotorua-english-language-academy",
+      "name": "Rotorua English Language Academy (RELA)",
+      "type": "language_school",
+      "city": "Rotorua",
+      "country": "nz",
+      "summaryEn": "A small English academy in Rotorua offering General English (15, 20 or 25 hours a week), IELTS and Cambridge preparation, high-school preparation and an English-with-activities option, with homestay placement.",
+      "websiteUrl": "https://rela.co.nz/",
+      "yearFounded": 1993,
+      "yearFoundedNote": "Home page: 'high-quality English language programmes since 1993'.",
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page: first registered 1 Mar 1994; signatory to the Code of Practice for the Pastoral Care of International Students; 16 Jan 2024: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=949792001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=949792001",
+          "registerShows": "Highly Confident (Jan 2024)",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Rotorua English Language Academy appears in English New Zealand's June 2026 schools leaflet.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school (listing only).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English, full-time intensive (25 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 25,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": null,
+          "priceAmountMinor": 41000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: 460 / 440 / 410.",
+          "priceCovers": "2026: NZD 460/week for 2-12 weeks, 440 for 13-24, 410 for 25+ (lowest stored as 'from'); includes 15% GST. Separate: enrolment NZD 250, materials NZD 120.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, Monday-Thursday (20 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": null,
+          "priceAmountMinor": 39000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: 430 / 410 / 390.",
+          "priceCovers": "2026: NZD 430 (2-12 wks), 410 (13-24), 390 (25+); includes GST; enrolment NZD 250, materials NZD 120.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "General English, part-time mornings (15 hours/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 34500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: NZD 345/week; includes GST.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "IELTS preparation (25 hours/week)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": 25,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 46000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay (18+)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 32000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026: breakfast and dinner daily, three meals at weekends; lunch on weekdays not included. Placement fee NZD 250 separate; includes GST.",
+          "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Full-time 25-hour students get entry to Friday afternoon activities; an English-with-activities option (NZD 760/week, 1-4 weeks) includes afternoon activities and transport.",
+          "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://rela.co.nz/programmes-and-fees-2026/",
+        "https://rela.co.nz/",
+        "https://rela.co.nz/courses/general-english-course/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=949792001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "Founding year is the school's statement.",
+        "NZQA 'Category 1' is the school's wording; the register page shows Highly Confident (Jan 2024)."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "seafield-school-of-english",
+      "name": "Seafield School of English",
+      "type": "language_school",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "An Auckland English school (campuses at New Lynn and the city) whose General English course is 20 class hours a week with weekly starts, plus academic English certificates at levels 4 and 5; fees are held in a Public Trust account.",
+      "websiteUrl": "https://seafield.ac.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "NZQA (New Zealand Qualifications Authority) - registered private training establishment, signatory to the Pastoral Care Code of Practice",
+          "claimedBy": "regulator register",
+          "claim": "Register page for Seafield School of English Limited: first registered 1 Feb 1991; signatory to the Code of Practice for the Pastoral Care of International Students; 27 Jan 2026: NZQA Highly Confident in educational performance and in capability in self-assessment.",
+          "sourceUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=855217001",
+          "registerUrl": "https://www.nzqa.govt.nz/providers/details.do?providerId=855217001",
+          "registerShows": "27 Jan 2026: NZQA Highly Confident in educational performance and in capability in self-assessment",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "Seafield School of English appears in English New Zealand's June 2026 schools leaflet of member schools.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school in the leaflet (listing only; no expiry or status shown).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English (daytime)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 60,
+          "priceAmountMinor": 39000,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Page shows '$390 per week ($250 Admin Fees)'; currency symbol only, NZD inferred (New Zealand school). 20 class hours a week; 1-60 weeks.",
+          "enrolmentFeeMinor": 25000,
+          "sourceUrl": "https://seafield.ac.nz/courses/general-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://seafield.ac.nz/courses/general-english/",
+        "https://seafield.ac.nz/enrolment/course-fees/",
+        "https://www.nzqa.govt.nz/providers/details.do?providerId=855217001",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (NZQA register and English New Zealand member list read)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation and social programme not read.",
+        "Currency shown as '$' only (NZD inferred)."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "university-of-auckland-english-language-academy",
+      "name": "The University of Auckland English Language Academy (ELA)",
+      "type": "university_pathway_language_centre",
+      "city": "Auckland",
+      "country": "nz",
+      "summaryEn": "The University of Auckland's English language centre, offering General English, a 10-week Academic English course (200 hours), pathway courses into undergraduate and postgraduate study, and CELTA teacher training, plus homestay.",
+      "websiteUrl": "https://www.ela.auckland.ac.nz/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [
+        {
+          "body": "English New Zealand (member list)",
+          "claimedBy": "association's own published member list",
+          "claim": "The University of Auckland English Language Academy appears in English New Zealand's June 2026 schools leaflet; ELA's own page says membership since 2024.",
+          "sourceUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerUrl": "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf",
+          "registerShows": "Listed as a member school (listing only).",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "General English",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 2,
+          "maxWeeks": null,
+          "priceAmountMinor": 51500,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Tiered: 515 (2-11 wks) / 505 (12+).",
+          "priceCovers": "2026 fee sheet: NZD 515/week for 2-11 weeks, 505/week for 12+ weeks (lowest stored as 'from'); '$' printed, NZD inferred. Separate: registration NZD 320, resource fee NZD 110.",
+          "enrolmentFeeMinor": 32000,
+          "sourceUrl": "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Academic English (AE), 10-week block",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 10,
+          "priceAmountMinor": 620000,
+          "currency": "NZD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026 fee sheet: NZD 6,200 per 10-week block, 200 hours in total; blocks can be repeated; Summer School block is 7 weeks with the same hours. Registration NZD 320, resource fee NZD 110 separate.",
+          "enrolmentFeeMinor": 32000,
+          "sourceUrl": "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay arranged by ELA",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 40600,
+          "currency": "NZD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "2026 fee sheet: NZD 406/week; placement NZD 450 separate; Christmas supplement NZD 90/week; meals not detailed on the sheet.",
+          "sourceUrl": "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [
+        {
+          "fact": "Campus-life page lists accreditation and partnerships and student activities (not read in detail).",
+          "sourceUrl": "https://www.ela.auckland.ac.nz/campus-life-about-us",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.ela.auckland.ac.nz/campus-life-about-us",
+        "https://www.ela.auckland.ac.nz/study-with-ela-courses/academic-english",
+        "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
+        "https://www.englishnewzealand.co.nz/wp-content/uploads/2026/06/ENGNZ_SchoolsLeaflet_art_June26_WEB.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (English New Zealand listing only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "As a university unit, ELA has no separate NZQA private-training-establishment register page; NZQA status not checked.",
+        "Pathway course prices (FCertEAP, EPPS, EPUS) not stored because the PDF's column alignment made row pairing ambiguous.",
+        "Academic English: 200 hours over a 10-week block; weekly hours not stated as a figure, so left null."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "robots.txt returned no restrictions on these pages.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "canadian-education-college-singapore",
+      "name": "Canadian Education College (CEC)",
+      "type": "language_school",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A language school at International Building, Orchard Road, teaching English to adults and children; its Extensive English Language Programme is a 12-month full-time course (four 3-month modules from pre-intermediate to advanced) entered by placement test.",
+      "websiteUrl": "https://canadian.edu.sg/",
+      "yearFounded": 1997,
+      "yearFoundedNote": "Home page: 'Established in 1997'.",
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "EduTrust (SkillsFuture Singapore / Skills and Workforce Development Agency)",
+          "claimedBy": "school",
+          "claim": "The site says it is EduTrust-certified and registered with the Skills and Workforce Development Agency; no certificate number or dates on the pages read.",
+          "sourceUrl": "https://canadian.edu.sg/",
+          "registerUrl": null,
+          "registerShows": "SSG/SWDA EduTrust directory is a script-rendered page not readable by this fetch; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Certificate in Extensive English Language Programme (EELP), 12 months full-time",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 48,
+          "maxWeeks": 48,
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "No fee on the page read. Four 3-month modules; minimum age 16; no formal English qualification needed (placement test); the page notes 48 weeks of study.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://canadian.edu.sg/course-eelp/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://canadian.edu.sg/",
+        "https://canadian.edu.sg/course-eelp/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "No course fees on the pages read.",
+        "EduTrust not checked on the register.",
+        "Accommodation not read.",
+        "Student-pass wording on the site not recorded."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "robots.txt returned no restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "curtin-singapore-english-programs",
+      "name": "Curtin Singapore (English language programs)",
+      "type": "university_pathway_language_centre",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "Curtin University's Singapore campus runs English pathway programs using the syllabus of Navitas English: Academic English modules and a Diploma of English for Academic Purposes, with 13-week units, 15 classroom hours a week and a maximum class size of 19.",
+      "websiteUrl": "https://www.curtin.edu.sg/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "EduTrust (SkillsFuture Singapore / Skills and Workforce Development Agency)",
+          "claimedBy": "school",
+          "claim": "Curtin Singapore says it is among the first batch of private education institutions awarded EduTrust and Enhanced Registration; no certificate number or dates on the page read.",
+          "sourceUrl": "https://www.curtin.edu.sg/about/policy-governance/edutrust/",
+          "registerUrl": null,
+          "registerShows": "SSG/SWDA directory not readable by this fetch; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Diploma of English for Academic Purposes",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 13,
+          "maxWeeks": 13,
+          "priceAmountMinor": 410000,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": "Per unit (13 weeks). Total depends on how many units a student needs.",
+          "priceCovers": "Tuition S$4,100 per unit before 9% GST (S$4,469 with GST); the price is per unit, not for the whole diploma. Material fee S$169 for one unit (S$184.21 with GST), more for 2-4 units. Fees are 'indicative and subject to annual increases'. Units are 13 weeks; 15 contact hours a week; max class size 19.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.curtin.edu.sg/courses/english-courses/english-for-academic-purposes/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Academic English 4",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 13,
+          "maxWeeks": 13,
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": "Fee not read on this module's page.",
+          "priceCovers": "Page says Academic English 4 is 13 weeks and gives direct entry routes; no fee on the page read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.curtin.edu.sg/courses/english-courses/academic-english-4/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.curtin.edu.sg/courses/english-courses/",
+        "https://www.curtin.edu.sg/courses/english-courses/english-for-academic-purposes/",
+        "https://www.curtin.edu.sg/courses/english-courses/academic-english-4/",
+        "https://www.curtin.edu.sg/about/policy-governance/edutrust/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Academic English 4 fee not read on its own page.",
+        "Accommodation not read.",
+        "Founding year not read.",
+        "NEAS/Navitas relationship noted on the site, not an accreditation."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "ef-international-language-campus-singapore",
+      "name": "EF Singapore (EF International Language Schools PTE Ltd)",
+      "type": "language_school",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A language school in central Singapore selling 2-52 week English (and Mandarin) courses at Basic, General and Intensive pace, with homestay included in its course price list and long-term and foundation-year options.",
+      "websiteUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/overview/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "EduTrust (SkillsFuture Singapore / Skills and Workforce Development Agency)",
+          "claimedBy": "school",
+          "claim": "EF's own page gives EduTrust Cert No. EDU-02-2088, valid 27 January 2025 to 26 January 2029.",
+          "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/edutrust-information/",
+          "registerUrl": null,
+          "registerShows": "SSG/SWDA EduTrust listing is a JavaScript page not readable by this fetch; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Certificate in English (2-4 weeks, General)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 26,
+          "minWeeks": 2,
+          "maxWeeks": 4,
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": "Only a 2024-25 form was found; current prices not verified.",
+          "priceCovers": "Price list read is an enrolment form dated 1 Aug 2024 for 2024-2025 (e.g. General 2 weeks S$1,860 including homestay, twin room); it is not shown as current for 2026-27, so no price is recorded.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/overview/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "title": "Certificate in English (Long Term, 5+ weeks)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 5,
+          "maxWeeks": 52,
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Course exists (5-12 weeks on the 2024-25 form); prices not recorded because the form is outdated.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/overview/",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay, twin room (included in course price on the 2024-25 form)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Form says course price includes twin-room homestay (breakfast, dinner weekdays; all meals weekends) and a deduction of S$145/week if no accommodation is needed; form is from 2024, so not current.",
+          "sourceUrl": "https://a.storyblok.com/f/103729/x/005a5f2a55/enrolment-form-2024-2025.pdf",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "studentLife": [],
+      "registrations": [
+        {
+          "type": "Enhanced Registration Framework (registration to operate as a private education institution)",
+          "code": "200817960G (as shown by EF; the number label could not be read, so treat as unconfirmed)",
+          "statedBy": "EF student-information page",
+          "registerUrl": null,
+          "registerShows": "Not checked on the register",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ef.com/wwen/campaign/ilsd/singapore/overview/",
+        "https://www.ef.com/wwen/campaign/ilsd/singapore/edutrust-information/",
+        "https://www.ef.com/wwen/campaign/ilsd/singapore/student-information/",
+        "https://a.storyblok.com/f/103729/x/005a5f2a55/enrolment-form-2024-2025.pdf"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Current course prices not verified (only a 2024-25 form was found).",
+        "EduTrust status not checked on the SSG/SWDA register.",
+        "Programmes are 'organized and sold by EF Education First Ltd, Switzerland' per EF's EduTrust page.",
+        "Founding year of the Singapore school not found."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "EF robots.txt blocks some paths (blog search, cc, central-api); campaign pages used are not affected.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "kaplan-higher-education-academy-singapore",
+      "name": "Kaplan Higher Education Academy (Diploma in Professional Business English)",
+      "type": "pathway_college",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A private institution in central Singapore whose full-time Diploma in Professional Business English (five 2-month levels, about 10 months, six intakes a year) prepares non-native speakers for Kaplan's foundation and diploma programmes.",
+      "websiteUrl": "https://www.kaplan.com.sg/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "EduTrust (SkillsFuture Singapore / Skills and Workforce Development Agency)",
+          "claimedBy": "school",
+          "claim": "Kaplan's page shows the wording '4-Year EduTrust Certified'; no certificate number or dates on the pages read.",
+          "sourceUrl": "https://www.kaplan.com.sg/academic-levels/preparatory-courses",
+          "registerUrl": null,
+          "registerShows": "SSG/SWDA EduTrust listing is a JavaScript page not readable by this fetch; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Diploma in Professional Business English (full-time, 10 months)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 1547800,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Tuition S$15,478 payable in full (incl. 9% GST) for international applicants. Separate: non-refundable application fee S$523.20 and administration fee S$1,253.50 (marked with an asterisk, conditions not read). Intakes Feb/Apr/Jun/Aug/Oct/Dec. Entry needs IELTS, TOEFL iBT, TOEIC or Kaplan's own English test; minimum age 15.",
+          "enrolmentFeeMinor": 52320,
+          "sourceUrl": "https://www.kaplan.com.sg/academic-levels/preparatory-courses/diploma-professional-business-english",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.kaplan.com.sg/academic-levels/preparatory-courses/diploma-professional-business-english",
+        "https://www.kaplan.com.sg/academic-levels/preparatory-courses"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation not read.",
+        "EduTrust certificate number/dates not found on the pages read.",
+        "Duration published in months (10 / 12), so minWeeks/maxWeeks left null."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Disallows image file types only.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "psb-academy-singapore",
+      "name": "PSB Academy (Certificate in English Proficiency)",
+      "type": "pathway_college",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A private education institution in Singapore whose full-time, 12-month Certificate in English Proficiency (five levels, blended City Campus and online) leads into PSB diploma and degree routes.",
+      "websiteUrl": "https://www.psb-academy.edu.sg/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "EduTrust (SkillsFuture Singapore / Skills and Workforce Development Agency)",
+          "claimedBy": "school",
+          "claim": "PSB Academy says it was awarded EduTrust on 20 May 2010 and has renewed for the 4th consecutive 4-year term till 13 May 2030.",
+          "sourceUrl": "https://www.psb-academy.edu.sg/prospective-students/edutrust-student-insurance",
+          "registerUrl": null,
+          "registerShows": "SSG/SWDA EduTrust listing is a JavaScript page not readable by this fetch; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Certificate in English Proficiency (full-time, 12 months)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 1498750,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "Estimated course fee for international students S$14,987.50 for the 12-month programme. Separate: application fee S$490 and student development and administration fee S$1,280. Intakes Jan/Mar/May/Jul/Sep/Nov (the overview box lists five of them).",
+          "enrolmentFeeMinor": 49000,
+          "sourceUrl": "https://www.psb-academy.edu.sg/psb-academy/certificate-in-english-proficiency",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.psb-academy.edu.sg/psb-academy/certificate-in-english-proficiency",
+        "https://www.psb-academy.edu.sg/prospective-students/edutrust-student-insurance"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "Accommodation not read.",
+        "EduTrust not checked on the register.",
+        "Whether S$14,987.50 includes GST was not stated.",
+        "Founding year not read.",
+        "Duration published in months (10 / 12), so minWeeks/maxWeeks left null."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /search disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "school-of-language-international",
+      "name": "School of Language International (SLI)",
+      "type": "language_school",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A private language school at International Plaza, Anson Road, with small-group English courses for adults: General, conversational, business and IELTS, plus a 13-hours-a-week intensive course sold by the week.",
+      "websiteUrl": "https://www.language-int.com/",
+      "yearFounded": null,
+      "yearFoundedNote": null,
+      "accreditations": [],
+      "accreditationClaims": [],
+      "courses": [
+        {
+          "title": "Intensive English for Adults (13 hours/week)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 13,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 12,
+          "priceAmountMinor": 64000,
+          "currency": "SGD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceNote": "Block prices by length: 1 wk 640, 2 wks 980, 4 wks 1,280, 12 wks 2,980 (SGD, incl. GST).",
+          "priceCovers": "Fee page: S$640 for 1 week, 980 for 2 weeks, 1,280 for 4 weeks, 2,980 for 12 weeks (inclusive of 9% GST); Mon-Fri, 13 hours a week, flexible start. Stored the 1-week price as 'from'.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.language-int.com/our-fee-and-schedule/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        },
+        {
+          "title": "Practical General English for Adults (3 hours x 3 days)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 4,
+          "maxWeeks": 17,
+          "priceAmountMinor": 98000,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": true,
+          "priceNote": "Per-course prices by length: 4 wks 980, 8 wks 1,680, 12 wks 2,280, 17 wks 2,780.",
+          "priceCovers": "Mon, Wed, Fri 9:30-12:30: 4 weeks S$980; 8 weeks 1,680; 12 weeks 2,280; 17 weeks 2,780 (incl. 9% GST). 4-week price stored as 'from'.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.language-int.com/our-fee-and-schedule/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [
+        {
+          "fact": "Site has pages for social clubs and student life (not read).",
+          "sourceUrl": "https://www.language-int.com/",
+          "checkedOn": "2026-10-28"
+        }
+      ],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.language-int.com/our-fee-and-schedule/",
+        "https://www.language-int.com/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "gaps": [
+        "No accreditation, EduTrust or Private Education Act registration statement found on the pages read.",
+        "Whether the school can enrol students who need a student pass was not stated on the pages read.",
+        "No accommodation offered/described on the pages read.",
+        "Founding year not found; 'About' page URL tried returned 404."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "Only /wp-admin/, /cart, /my-account disallowed.",
+        "checkedOn": "2026-10-28"
+      }
+    },
+    {
+      "slug": "spring-college-international-singapore",
+      "name": "Spring College International (SCI)",
+      "type": "language_school",
+      "city": "Singapore",
+      "country": "sg",
+      "summaryEn": "A private college founded in 2001 with campuses in Singapore (one in Jurong East) whose full-time Certificate in English runs 3, 6 or 12 months, Monday to Friday, 9am-12pm or 1pm-4pm, with monthly intakes and a placement test.",
+      "websiteUrl": "https://www.spring.edu.sg/",
+      "yearFounded": 2001,
+      "yearFoundedNote": "Site says 'Established in 2001'.",
+      "accreditations": [],
+      "accreditationClaims": [
+        {
+          "body": "EduTrust (SkillsFuture Singapore / Skills and Workforce Development Agency)",
+          "claimedBy": "school",
+          "claim": "The site says it holds a '4-year EduTrust Certificate' and is registered with SWDA; no certificate number or dates on the pages read.",
+          "sourceUrl": "https://www.spring.edu.sg/",
+          "registerUrl": null,
+          "registerShows": "SSG/SWDA EduTrust directory is a script-rendered page not readable by this fetch; claim not verified against the register.",
+          "checkedOn": "2026-10-28",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Certificate in English (3, 6 or 12 months, full-time)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": null,
+          "currency": "SGD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceNote": null,
+          "priceCovers": "No fee on the page read. Mon-Fri, 3 hours a day (9am-12pm or 1pm-4pm); monthly intake; no minimum English level (placement test).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.spring.edu.sg/certificate-in-english/",
+          "checkedOn": "2026-10-28",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "accommodation": [],
+      "studentLife": [],
+      "registrations": [],
+      "sourceUrls": [
+        "https://www.spring.edu.sg/",
+        "https://www.spring.edu.sg/certificate-in-english/"
+      ],
+      "checkedOn": "2026-10-28",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED (school claims only)",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "gaps": [
+        "No course fees on the pages read.",
+        "EduTrust not checked on the register.",
+        "Accommodation not read.",
+        "Durations are in months, so min/max weeks left null."
+      ],
+      "media": [],
+      "robotsAndTerms": {
+        "robots": "No restrictions.",
+        "checkedOn": "2026-10-28"
+      }
+    }
+  ]
+}

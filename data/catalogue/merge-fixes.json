@@ -1,0 +1,1262 @@
+{
+  "courseTiers": [
+    {
+      "slug": "dorset-college-dublin",
+      "title": "General English Morning (15 hrs/week)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 18500
+        },
+        {
+          "weeks": "5-13",
+          "priceMinor": 16700
+        },
+        {
+          "weeks": "14-24",
+          "priceMinor": 15800
+        }
+      ]
+    },
+    {
+      "slug": "dorset-college-dublin",
+      "title": "General English Afternoon (15 hrs/week)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 16500
+        },
+        {
+          "weeks": "5-13",
+          "priceMinor": 14900
+        },
+        {
+          "weeks": "14-24",
+          "priceMinor": 14000
+        }
+      ]
+    },
+    {
+      "slug": "dorset-college-dublin",
+      "title": "Business English Morning (15 hrs/week)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 21000
+        },
+        {
+          "weeks": "5-13",
+          "priceMinor": 18900
+        },
+        {
+          "weeks": "14-24",
+          "priceMinor": 17900
+        }
+      ]
+    },
+    {
+      "slug": "uct-english-language-centre",
+      "title": "Group English course, 20 lessons per week",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 595000
+        },
+        {
+          "weeks": "4-7",
+          "priceMinor": 566000
+        },
+        {
+          "weeks": "8-11",
+          "priceMinor": 538000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 481000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 439000
+        }
+      ]
+    },
+    {
+      "slug": "uct-english-language-centre",
+      "title": "Group English course, 25 lessons per week",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 708000
+        },
+        {
+          "weeks": "4-7",
+          "priceMinor": 680000
+        },
+        {
+          "weeks": "8-11",
+          "priceMinor": 638000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 566000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 510000
+        }
+      ]
+    },
+    {
+      "slug": "uct-english-language-centre",
+      "title": "Group English course, 30 lessons per week",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 808000
+        },
+        {
+          "weeks": "4-7",
+          "priceMinor": 765000
+        },
+        {
+          "weeks": "8-11",
+          "priceMinor": 723000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 651000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 595000
+        }
+      ]
+    },
+    {
+      "slug": "nzlc-auckland",
+      "title": "General English, morning full-time (20 hours/week)",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 48000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "24-35",
+          "priceMinor": 46000
+        },
+        {
+          "weeks": "36+",
+          "priceMinor": 45000
+        }
+      ]
+    },
+    {
+      "slug": "rotorua-english-language-academy",
+      "title": "General English, full-time intensive (25 hours/week)",
+      "tiers": [
+        {
+          "weeks": "2-12",
+          "priceMinor": 46000
+        },
+        {
+          "weeks": "13-24",
+          "priceMinor": 44000
+        },
+        {
+          "weeks": "25+",
+          "priceMinor": 41000
+        }
+      ]
+    },
+    {
+      "slug": "rotorua-english-language-academy",
+      "title": "General English, Monday-Thursday (20 hours/week)",
+      "tiers": [
+        {
+          "weeks": "2-12",
+          "priceMinor": 43000
+        },
+        {
+          "weeks": "13-24",
+          "priceMinor": 41000
+        },
+        {
+          "weeks": "25+",
+          "priceMinor": 39000
+        }
+      ]
+    },
+    {
+      "slug": "university-of-auckland-english-language-academy",
+      "title": "General English",
+      "tiers": [
+        {
+          "weeks": "2-11",
+          "priceMinor": 51500
+        },
+        {
+          "weeks": "12+",
+          "priceMinor": 50500
+        }
+      ]
+    },
+    {
+      "slug": "griffith-english-language-institute",
+      "title": "General English",
+      "tiers": [
+        {
+          "weeks": "1-25",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "26+",
+          "priceMinor": 44000
+        }
+      ]
+    },
+    {
+      "slug": "ccel-christchurch",
+      "title": "General English, full-time day",
+      "tiers": [
+        {
+          "weeks": "2-12",
+          "priceMinor": 46600
+        },
+        {
+          "weeks": "13+",
+          "priceMinor": 44400
+        }
+      ]
+    },
+    {
+      "slug": "global-village-victoria",
+      "title": "General English, 20 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 39500
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 37500
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 35500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-victoria",
+      "title": "General English, 25 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 41500
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 39000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 37500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-victoria",
+      "title": "General English, 30 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 44000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 41500
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 39500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-calgary",
+      "title": "General English, 20 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 39500
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 37500
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 35500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-calgary",
+      "title": "General English, 25 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 41500
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 39000
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 37500
+        }
+      ]
+    },
+    {
+      "slug": "global-village-calgary",
+      "title": "General English, 30 lessons/week",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 44000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 41500
+        },
+        {
+          "weeks": "24+",
+          "priceMinor": 39500
+        }
+      ]
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "title": "General English (GE15)",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 29000
+        },
+        {
+          "weeks": "4-11",
+          "priceMinor": 27500
+        },
+        {
+          "weeks": "12+",
+          "priceMinor": 26000
+        }
+      ]
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "title": "General English Plus 5 (GE15+5)",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 55000
+        },
+        {
+          "weeks": "4-11",
+          "priceMinor": 53000
+        },
+        {
+          "weeks": "12+",
+          "priceMinor": 52000
+        }
+      ]
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "title": "Semi-Intensive General English (GE21)",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 36500
+        },
+        {
+          "weeks": "4-11",
+          "priceMinor": 34500
+        },
+        {
+          "weeks": "12+",
+          "priceMinor": 33500
+        }
+      ]
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "title": "Intensive General English (GE25)",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 40500
+        },
+        {
+          "weeks": "4-11",
+          "priceMinor": 39000
+        },
+        {
+          "weeks": "12+",
+          "priceMinor": 38000
+        }
+      ]
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "title": "IELTS course (SELT) + GE15",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 37500
+        },
+        {
+          "weeks": "4-11",
+          "priceMinor": 36000
+        },
+        {
+          "weeks": "12+",
+          "priceMinor": 34500
+        }
+      ]
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "title": "Business English plus General English",
+      "tiers": [
+        {
+          "weeks": "1-3",
+          "priceMinor": 37500
+        },
+        {
+          "weeks": "4-11",
+          "priceMinor": 36000
+        },
+        {
+          "weeks": "12+",
+          "priceMinor": 34500
+        }
+      ]
+    },
+    {
+      "slug": "london-school-of-english",
+      "title": "General English, 24 hours per week",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 72000
+        },
+        {
+          "weeks": "5-12",
+          "priceMinor": 68500
+        },
+        {
+          "weeks": "13-25",
+          "priceMinor": 64900
+        },
+        {
+          "weeks": "26+",
+          "priceMinor": 59500
+        }
+      ]
+    },
+    {
+      "slug": "london-school-of-english",
+      "title": "General English, 12 hours per week (mornings)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 49500
+        },
+        {
+          "weeks": "5-12",
+          "priceMinor": 45500
+        },
+        {
+          "weeks": "13+",
+          "priceMinor": 43000
+        }
+      ]
+    },
+    {
+      "slug": "international-house-london",
+      "title": "Learn English 24",
+      "tiers": [
+        {
+          "weeks": "1-5",
+          "priceMinor": 55500
+        },
+        {
+          "weeks": "6-11",
+          "priceMinor": 53200
+        },
+        {
+          "weeks": "12-19",
+          "priceMinor": 45800
+        },
+        {
+          "weeks": "20+",
+          "priceMinor": 43000
+        }
+      ]
+    },
+    {
+      "slug": "international-house-london",
+      "title": "Learn English 20",
+      "tiers": [
+        {
+          "weeks": "1-5",
+          "priceMinor": 46300
+        },
+        {
+          "weeks": "6-11",
+          "priceMinor": 44400
+        },
+        {
+          "weeks": "12-19",
+          "priceMinor": 38200
+        },
+        {
+          "weeks": "20+",
+          "priceMinor": 35900
+        }
+      ]
+    },
+    {
+      "slug": "international-house-london",
+      "title": "Learn English 15",
+      "tiers": [
+        {
+          "weeks": "1-5",
+          "priceMinor": 39600
+        },
+        {
+          "weeks": "6-11",
+          "priceMinor": 37600
+        },
+        {
+          "weeks": "12-19",
+          "priceMinor": 34800
+        },
+        {
+          "weeks": "20+",
+          "priceMinor": 33000
+        }
+      ]
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "title": "General English, Morning 15",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 35500
+        },
+        {
+          "weeks": "5-8",
+          "priceMinor": 33700
+        },
+        {
+          "weeks": "9-12",
+          "priceMinor": 32200
+        },
+        {
+          "weeks": "13-19",
+          "priceMinor": 30600
+        },
+        {
+          "weeks": "20-27",
+          "priceMinor": 28800
+        },
+        {
+          "weeks": "28-35",
+          "priceMinor": 27200
+        },
+        {
+          "weeks": "36+",
+          "priceMinor": 24500
+        }
+      ]
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "title": "General English, Morning 20",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 42100
+        },
+        {
+          "weeks": "5-8",
+          "priceMinor": 39900
+        },
+        {
+          "weeks": "9-12",
+          "priceMinor": 38100
+        },
+        {
+          "weeks": "13-19",
+          "priceMinor": 36100
+        },
+        {
+          "weeks": "20-27",
+          "priceMinor": 34200
+        },
+        {
+          "weeks": "28-35",
+          "priceMinor": 32100
+        },
+        {
+          "weeks": "36+",
+          "priceMinor": 29000
+        }
+      ]
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "title": "General English, Intensive 30",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 52600
+        },
+        {
+          "weeks": "5-8",
+          "priceMinor": 50100
+        },
+        {
+          "weeks": "9-12",
+          "priceMinor": 47600
+        },
+        {
+          "weeks": "13-19",
+          "priceMinor": 45000
+        },
+        {
+          "weeks": "20-27",
+          "priceMinor": 42500
+        },
+        {
+          "weeks": "28-35",
+          "priceMinor": 40000
+        },
+        {
+          "weeks": "36+",
+          "priceMinor": 36300
+        }
+      ]
+    },
+    {
+      "slug": "nzlc-auckland",
+      "title": "IELTS preparation, morning full-time (20 hours/week)",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 48000
+        },
+        {
+          "weeks": "12-23",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "24-35",
+          "priceMinor": 46000
+        },
+        {
+          "weeks": "36+",
+          "priceMinor": 45000
+        }
+      ]
+    }
+  ],
+  "accreditationSources": [
+    {
+      "slug": "academia-international-melbourne",
+      "body": "CRICOS course code (General English) 074238K",
+      "sourceUrl": "https://www.academia21.com/english-courses/english-for-general-purposes",
+      "evidence": "page text contains '074238K': \"…pport CHC52025 Diploma of Community Services English for General Purposes Code: 074238K General English course…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "australian-institute-of-language",
+      "body": "CRICOS course code (General English) 109422F",
+      "sourceUrl": "https://www.ail.edu.au/",
+      "evidence": "page text contains '109422F': \"…397H – Primary School Preparation (PSP) 119396J – High School Preparation (HSP) 109422F – General English 1094…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "charlton-brown-brisbane",
+      "body": "CRICOS course code (General English) 0102132",
+      "sourceUrl": "https://charltonbrown.edu.au/course/general-english/",
+      "evidence": "page text contains '0102132': \"…oad INTAKES Weekly DURATION 12 week blocks International FEES $280 CRICOS CODES 0102132 NUMBER OF UNITS INTERN…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "elsis-sydney",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02644C",
+      "sourceUrl": "https://www.elsis.edu.au/",
+      "evidence": "page text contains '02644C': \"…ourney with #EnglishForLife 📍 Sydney • Melbourne • Brisbane • Adelaide 🔗 CRICOS 02644C Life at ECA College: BB…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-adelaide",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-brisbane",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-melbourne",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-perth",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ilsc-sydney",
+      "body": "CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M",
+      "sourceUrl": "https://www.ilsc.com/",
+      "evidence": "page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "mcgill-institute-australia",
+      "body": "CRICOS course code (General English) 097104A",
+      "sourceUrl": "https://mcgill.edu.au/general-english/",
+      "evidence": "page text contains '097104A': \"…udies. Duration in weeks: 4 – 72 Tuition Fee: AUD $300/week CRICOS Course Code: 097104A DOWNLOAD FLYER Entry R…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "melbourne-english-college",
+      "body": "CRICOS provider/program code (registration to enrol international students, not a quality accreditation) 03934G (provider), 112271A (program)",
+      "sourceUrl": "https://mec.melbourne/",
+      "evidence": "page text contains 'CRICOS': \"…and convenient MELBOURNE... and study! General English (Elementary To Advanced) CRICOS PROGRAM CODE: 112271A G…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "university-of-sydney-centre-for-english-teaching",
+      "body": "CRICOS provider number (registration to enrol international students, not a quality accreditation) 00026A",
+      "sourceUrl": "https://www.sydney.edu.au/cet/about.html",
+      "evidence": "page text contains '00026A': \"…professional English journeys. We are fully accredited (CRICOS provider number 00026A) and our teachers are hi…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "ef-international-language-campus-singapore",
+      "body": "Enhanced Registration Framework (registration to operate as a private education institution) 200817960G (as shown by EF; the number label could not be read, so treat as unconfirmed)",
+      "sourceUrl": "https://www.ef.com/wwen/campaign/ilsd/singapore/student-information/",
+      "evidence": "page only mentions the Enhanced Registration Framework in passing (\"…EduTrust, and the Enhanced Registration Framework please visit…\"); the school's registration is not stated, so recorded as a claim",
+      "checkedOn": "2026-11-02",
+      "kind": "claim"
+    },
+    {
+      "slug": "3d-academy-cebu",
+      "body": "Philippine government accreditation (body not named on the page)",
+      "sourceUrl": "https://3d-universal.com/en/about/",
+      "evidence": "page text contains 'second language school': \"…y with the school. History 3D ACADEMY was established in April 2002. It was the second language school that ha…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "cebu-international-academy",
+      "body": "IDP Education (IELTS test centre)",
+      "sourceUrl": "https://cebucia.com/en/",
+      "evidence": "page text contains 'IDP': \"…MATION CEBU RESTAURANTS Contact us Tel +63-32-255-4493 E-mail admin@cebucia.com IDP IELTS Center CIA is accred…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "cebu-international-academy",
+      "body": "Cambridge English (exam centre)",
+      "sourceUrl": "https://cebucia.com/en/",
+      "evidence": "page mentions Cambridge exam preparation (\"…Cambridge CIA is a preparation venue…\"); accreditation wording not found, so recorded as a claim",
+      "checkedOn": "2026-11-02",
+      "kind": "claim"
+    },
+    {
+      "slug": "english-access-gauteng",
+      "body": "QCTO / DHET / EduSA / SATSA (as listed by ESA)",
+      "sourceUrl": "https://englishsouthafrica.com/in_instituitions/english-access-gauteng/",
+      "evidence": "page text contains 'QCTO': \"…ching experience. Recognized and Accredited Accredited Educational Institution (QCTO, DHET, EduSA & SATSA) TES…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "good-hope-studies",
+      "body": "IALC and Eaquals (as listed by ESA)",
+      "sourceUrl": "https://englishsouthafrica.com/in_instituitions/good-hope-studies/",
+      "evidence": "page text contains 'IALC': \"…any. We have been providing first class service since 1995. Being accredited by IALC and Eaquals, we offer our…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "cambright-kuala-lumpur",
+      "body": "Ministry of Education Malaysia (private language institution registration, per the school)",
+      "sourceUrl": "https://cambright.edu.my/about/",
+      "evidence": "page text contains 'Ministry of Education': \"…2022 Cambridge excellence, Kuala Lumpur heart. MOE Licensed Registered with the Ministry of Education Malaysia…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "nottingham-malaysia-foundation",
+      "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+      "sourceUrl": "https://nottingham.edu.my/ugstudy/course/nottingham-foundation-programme",
+      "evidence": "page text contains 'UNM/JPT-N/0011/3/0189(12/29)': \"…rses > Nottingham's Foundation Programme 2027 Nottingham's Foundation Programme UNM/JPT-N/0011/3/0189(12/29)MQ…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "heriot-watt-malaysia-foundation-business",
+      "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+      "sourceUrl": "https://www.hw.ac.uk/malaysia/study/foundation/foundation-business",
+      "evidence": "page text contains 'KPT/JPS': \"…ch to provide students with an enhanced and engaging experience. Programme code KPT/JPS (R2/0410/3/0019) (MQA/…\"",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "unitar-foundation-arts",
+      "body": "Malaysian Qualifications Agency (MQA) programme accreditation, per the school's page",
+      "sourceUrl": "https://www.unitar.my/programmes/undergraduate/foundation/",
+      "evidence": "page text lists 'Foundation in Arts (R/0011/3/0188) (06/31) (MQA/FA 14660)'",
+      "checkedOn": "2026-11-02"
+    }
+  ],
+  "urlUpgrades": [
+    {
+      "slug": "easy-english-centre-pretoria",
+      "was": "http://www.easyenglishint.co.za/",
+      "now": "https://easyenglishint.co.za/",
+      "evidence": "https answered HTTP 200 (www redirects to this address); robots.txt read first",
+      "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "good-hope-studies",
+      "was": "http://www.ghs.co.za",
+      "now": "https://www.ghs.co.za",
+      "evidence": "https answered HTTP 200; robots.txt read first",
+      "checkedOn": "2026-11-02"
+    }
+  ],
+  "courseFields": [
+    {
+      "slug": "charlton-brown-brisbane",
+      "title": "General English (ELICOS)",
+      "set": {
+        "enrolmentFeeMinor": 25000
+      },
+      "evidence": "charltonbrown.edu.au/course/general-english/ lists 'Additional Fees: Enrolment Fee: $250' in the Brisbane Campus (Adelaide Street 1) fee table, beside the international tuition of $280; currency printed as '$', AUD inferred as for the tuition figure",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "cu-boulder-international-english-center",
+      "title": "Intensive English Program (8-week session)",
+      "set": {
+        "minWeeks": 8
+      },
+      "expect": {
+        "minWeeks": 4
+      },
+      "evidence": "colorado.edu/center/iec/dates-prices-2026-2027 labels the USD 4,270 tuition '8-week session'; the 4-week sessions are priced separately and not stored",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "uts-college-academic-english",
+      "title": "Academic English (AE)",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: '2026: A$640 per week (2027: A$660)'; utsCollege page lists both years",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-adelaide",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-brisbane",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-melbourne",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-perth",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ilsc-sydney",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "languages-international-auckland",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: '2026 price NZD 495 per week (2027: 510)' and '395 (2027: 410)'; page shows both years",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ccel-christchurch",
+      "title": "General English, full-time day",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: '2026 list: NZD 466 ... 444'; the page also carries a 2027 table (480 / 455)",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ccel-christchurch",
+      "title": "IELTS Exam Preparation",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "row text: '2026 list: NZD 466 ... 444'; the page also carries a 2027 table (480 / 455)",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "help-english-academy-clark",
+      "title": "*",
+      "append": {
+        "priceCovers": " Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office."
+      },
+      "evidence": "helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP')",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "help-english-academy-baguio",
+      "title": "*",
+      "append": {
+        "priceCovers": " Local fees are set in Philippine pesos (PHP) on the school's table and depend on length of stay; they are paid in cash at the school office."
+      },
+      "evidence": "helpenglish.org/p/tuition-and-fees.html: 'Local fees are paid in cash directly at the school office' and amounts given in PHP (e.g. 'CRTV ... Cost: 1,410 PHP')",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "cork-english-college",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "price-list PDF is titled 'Cork English College 2026 Price List' (its address)",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "impact-english-college",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "course price text: 'same for all courses on the 2026 price list'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "cu-boulder-international-english-center",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "course text '2026-27 tuition'; page colorado.edu/center/iec/dates-prices-2026-2027 is the 2026-2027 list",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "uvic-english-language-centre",
+      "title": "*",
+      "set": {
+        "feeYear": 2027
+      },
+      "evidence": "course price text: '2027 programme fee'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "uottawa-english-intensive-program",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "course price text: 'Fall 2026 to Fall 2027 all CAD 6,985'; the fee does not change over the span",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "ucalgary-english-language-program",
+      "title": "*",
+      "set": {
+        "feeYear": 2027
+      },
+      "evidence": "course price text: listed under '2027-2028 English Language Programs'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "dcu-international-academy",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses)",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "everest-language-school-dublin",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "price-list PDF is titled 'Everest Course Price List 2026' (its address)",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "dorset-college-dublin",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "english.dorset.ie/price-list/ is headed 'Price List October 2026' (read 2026-11-03)",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "enrolmentFeeMinor": 10000
+      },
+      "evidence": "course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "london-school-of-english",
+      "title": "*",
+      "set": {
+        "feeYear": 2027
+      },
+      "evidence": "course price text: '2027 weekly fee' (the 2026 fee is quoted beside it)",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "international-house-london",
+      "title": "*",
+      "set": {
+        "feeYear": 2027
+      },
+      "evidence": "course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "course price text: '2026 price list'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "griffith-english-language-institute",
+      "title": "*",
+      "set": {
+        "feeYear": 2026,
+        "newerFeeYear": 2027
+      },
+      "evidence": "course price text: 'Navitas English fee page, GELI section, 2026'; navitasenglish.edu.au/apply/fees/ (read 2026-11-03) has 2026 and 2027 tabs, and the 2027 table (enrolment AUD 250, tuition 512/490/480) is published beside the stored 2026 one; the page does not say that the 2027 table is the GELI one, so the row is held for a decision",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "la-trobe-college-australia",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "course price text: 'General English 2026 fees'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "auckland-english-academy",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "fee sheet is 'AEA 2026 Course Fees' (its address); course text '2026 fee sheet'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "bridge-international-college",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "course price text: '2026-27 fee sheet'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "mount-maunganui-language-centre",
+      "title": "*",
+      "set": {
+        "feeYear": 2027
+      },
+      "evidence": "course price text: '2027 list (the page is titled 2027)'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "nzlc-auckland",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "fee sheet is 'NZLC Fees and Courses 2026' (its address); course text '2026 fee sheet'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "rotorua-english-language-academy",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "course price text: '2026: NZD ...'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "university-of-auckland-english-language-academy",
+      "title": "*",
+      "set": {
+        "feeYear": 2026
+      },
+      "evidence": "course price text: '2026 fee sheet'",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "title": "General English, Morning 15",
+      "set": {
+        "enrolmentFeeMinor": 8500
+      },
+      "evidence": "oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "title": "General English, Morning 20",
+      "set": {
+        "enrolmentFeeMinor": 8500
+      },
+      "evidence": "oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "title": "General English, Intensive 30",
+      "set": {
+        "enrolmentFeeMinor": 8500
+      },
+      "evidence": "oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "bridge-international-college",
+      "title": "NZ Certificate in English Language (Academic) Level 4",
+      "set": {
+        "priceNote": "Fee table layout: the NZD 260 one-off enrolment fee is printed on this Level 4 row and the NZD 650 materials fee only on the Level 5 row; the page does not say whether the materials fee also applies to Level 4."
+      },
+      "evidence": "bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "bridge-international-college",
+      "title": "NZ Certificate in English Language (Academic) Level 5",
+      "set": {
+        "priceNote": "Fee table layout: the NZD 650 materials fee is printed on this Level 5 row and the NZD 260 one-off enrolment fee only on the Level 4 row; the page does not say whether the enrolment fee also applies to Level 5."
+      },
+      "evidence": "bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5",
+      "checkedOn": "2026-11-03"
+    },
+    {
+      "slug": "seafield-school-of-english",
+      "title": "General English (daytime)",
+      "set": {
+        "priceNote": "The page adds '(*Prices may vary per region)' to the fee line; the campus shown is Auckland CBD."
+      },
+      "evidence": "seafield.ac.nz/courses/general-english/, read 2026-11-04: the fee line reads '(*Prices may vary per region)'",
+      "checkedOn": "2026-11-04"
+    },
+    {
+      "slug": "rotorua-english-language-academy",
+      "title": "IELTS preparation (25 hours/week)",
+      "set": {
+        "priceNote": "NZD 460 is the weekly price printed for 1 to 12 weeks. The page says longer bookings get the same discounts as General English but prints no amounts for this course, so none are stored."
+      },
+      "evidence": "the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived",
+      "checkedOn": "2026-11-04"
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "title": "Standard IELTS, 20 hours per week",
+      "set": {
+        "enrolmentFeeMinor": 8500
+      },
+      "append": {
+        "priceCovers": " Enrolment fee (all enrolments): GBP 85, per the price list."
+      },
+      "evidence": "OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85'",
+      "checkedOn": "2026-11-04"
+    },
+    {
+      "slug": "nzlc-auckland",
+      "title": "IELTS preparation, morning full-time (20 hours/week)",
+      "append": {
+        "priceCovers": " Printed on the fee sheet under the GE/IELTS heading: 1-11 weeks $480/w, 12-23 weeks $470/w, 24-35 weeks $460/w, 36+ weeks $450/w."
+      },
+      "evidence": "NZLC-Fees-and-Courses-2026-V19r.pdf, re-read 2026-11-04: the fee column is headed 'GE/IELTS' and lists 1-11 weeks $480/w, 12-23 weeks $470/w, 24-35 weeks $460/w, 36+ weeks $450/w",
+      "checkedOn": "2026-11-04"
+    }
+  ]
+}

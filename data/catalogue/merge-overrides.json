@@ -1,0 +1,102 @@
+{
+  "galway-cultural-institute": {
+    "loadStatus": "needs-review",
+    "reason": "The price list the figures come from says prices were valid until 31 October 2026, so it had expired by 2026-11-02; a current list is needed before loading",
+    "source": "NOTES-A.md, 'Expired or forward-dated prices'"
+  },
+  "renison-english-for-academic-success": {
+    "loadStatus": "needs-review",
+    "reason": "The stored CAD 5,300 is a sum the research session computed (CAD 300 deposit + CAD 5,000 remaining tuition), not a figure the school publishes as one price",
+    "source": "NOTES-A.md, second pass"
+  },
+  "patricks-english-academy-cork": {
+    "loadStatus": "needs-review",
+    "reason": "Prices are published as totals by length (1 week EUR 200, 4 weeks 600, 12 weeks 1,400, then EUR 100 a week); the stored EUR 200 is the 1-week total flagged 'from', which is not the lowest per-week price. The ladder needs a human decision on how to store it",
+    "source": "data/catalogue/sources/schools.a.json priceCovers"
+  },
+  "school-of-language-international": {
+    "loadStatus": "needs-review",
+    "reason": "Prices are published as totals by length (S$640 for 1 week, 980 for 2, 1,280 for 4, 2,980 for 12); the stored figures are the shortest booking flagged 'from', which is not the lowest per-week price. The ladder needs a human decision on how to store it",
+    "source": "data/catalogue/sources/schools.c.json priceCovers"
+  },
+  "ih-johannesburg": {
+    "loadStatus": "needs-review",
+    "reason": "The school's website is http-only as recorded and https did not connect on 2026-11-02 (HTTP code 000), so the address cannot be used as a secure source",
+    "source": "fetch test 2026-11-02"
+  },
+  "academia-international-melbourne": {
+    "loadStatus": "needs-review",
+    "reason": "The stored AUD 250 a week is a 2026 promotion shown on the page (reduced from the list price of AUD 270), not the list price",
+    "source": "data/catalogue/sources/NOTES-C.md, second pass"
+  },
+  "melbourne-english-college": {
+    "loadStatus": "needs-review",
+    "reason": "The page says fees include all materials yet also lists a separate weekly materials fee, so what the tuition price covers is contradictory",
+    "source": "data/catalogue/sources/NOTES-C.md, 'Unit/season caveats'"
+  },
+  "3d-academy-cebu": {
+    "loadStatus": "needs-review",
+    "reason": "The stored USD 1,156 is an all-in 4-week package (tuition, room, three meals a day, laundry, gym) in the cheapest sextuple room, not a tuition price, and minWeeks 1 does not match a 4-week figure",
+    "source": "price text of the row itself"
+  },
+  "curtin-singapore-english-programs": {
+    "loadStatus": "needs-review",
+    "reason": "The stored SGD 4,100 is the price of one 13-week unit before 9% GST, not of the diploma (the row's own text: 'the price is per unit, not for the whole diploma'); stored as a per-course price it misleads",
+    "source": "row price text; data audit of PR #46 (H3)"
+  },
+  "ec-english-malta": {
+    "loadStatus": "needs-review",
+    "reason": "The page states only 'Prices start at EUR 300' (and 410, 495, 5,760) with no unit, so the weekly unit and the whole-course unit for the Academic Year are the researcher's inference",
+    "source": "page re-read 2026-11-02; data audit of PR #46 (M3)"
+  },
+  "ohio-university-opie": {
+    "loadStatus": "needs-review",
+    "reason": "The cited cost page is the 2025-26 'Estimated Instruction Fees' ('check OPIE by July 15 for the latest information for 2025-2026'), so the figures are stale at 2026-11-03",
+    "source": "ohio.edu/cas/opie/programs-courses/english-only/costs read 2026-11-03; data audit (M7)"
+  },
+  "wilkes-university-english-language-center": {
+    "loadStatus": "needs-review",
+    "reason": "The price is 'USD 5,200 per semester, plus fees' with the fees not read, and a semester is 15 weeks (fall, spring) or 10 (summer), so the stored minWeeks 10 does not describe the price; the second course is unpriced",
+    "source": "wilkes.edu programme page read 2026-11-03; data audit (M7)"
+  },
+  "global-village-victoria": {
+    "loadStatus": "needs-review",
+    "reason": "The booklet is the 2026 list (updated 14 Apr 2026). Its price-validity clause says registrations for 2027 studies received on or before 31 Oct 2026 are charged 2026 fees; that date has passed and no 2027 list is on the page",
+    "source": "gvenglish.com fee booklet read 2026-11-03; data audit (H2)"
+  },
+  "global-village-calgary": {
+    "loadStatus": "needs-review",
+    "reason": "The booklet is the 2026 list (updated 14 Apr 2026). Its price-validity clause says registrations for 2027 studies received on or before 31 Oct 2026 are charged 2026 fees; that date has passed and no 2027 list is on the page",
+    "source": "gvenglish.com fee booklet read 2026-11-03; data audit (H2)"
+  },
+  "everest-language-school-dublin": {
+    "loadStatus": "needs-review",
+    "reason": "The price list publishes cumulative totals that fall per week with length (EUR 205 for 1 week, 995 for 5, then EUR 190 for each week after 12), so the stored flat EUR 205 a week is only the 1-4 week rate and the ladder is not stored as weekly tiers; decide how to store it (read against the PDF on 2026-11-03)",
+    "source": "Everest-Course-Price-List-2026.pdf, re-read 2026-11-03"
+  },
+  "atlas-language-school": {
+    "loadStatus": "needs-review",
+    "reason": "Page re-read in full on 2026-11-04: it prints a 10% offer 'Book by 31 December 2026 ... start any time in 2027', a summer supplement for 13 June to 6 September, and three campus tabs (Malta, Dublin, Liverpool) with struck-through list prices beside offer prices, so the fee year is not unstated and cannot be set; the stored Dublin figure is the struck-through list price, inferred from page markup. Needs the school to confirm which year's list the struck-through figures are.",
+    "source": "atlaslanguageschool.com/course-fees/, re-read 2026-11-04"
+  },
+  "ese-european-school-of-english-malta": {
+    "loadStatus": "needs-review",
+    "reason": "The single '€250 starting price per week' on the course page carries no year, but the school's own Special Offers page (read 2026-11-04) prints 'Package Offer 2026' and 'Course start dates 5 January 2026', so the site's prices are dated 2026 elsewhere and 'no year on the page' does not show the figure is current. It can return when the school confirms which year and season the starting price is for.",
+    "source": "ese-edu.com/english-courses/general-english/ and /special-offers/, read 2026-11-04"
+  },
+  "mcgill-institute-australia": {
+    "loadStatus": "needs-review",
+    "reason": "The course page prints 'Tuition Fee: AUD $300/week' with no year, but its linked General English flyer is a file uploaded in 2024 (file path 2024/03) with the same $300, so 'the page prints no year' does not show the figure is current. It can return when the school confirms the current weekly fee and the year it applies to.",
+    "source": "mcgill.edu.au/general-english/ and its linked flyer PDF, read 2026-11-04"
+  },
+  "international-house-dublin": {
+    "loadStatus": "needs-review",
+    "reason": "The course page says 'Prices from EUR 170' and loads a booking cart (/course-bookings/page-cart.php) that the fourth reviewer reports prices by region, season and number of weeks, so the page is not a single undated price table; the calculator was not queried and no year is stated. It can return only when someone quotes a price by hand.",
+    "source": "ihdublin.com/courses/adult-courses/general-english/, read 2026-11-04; booking calculator behaviour as reported by the fourth review"
+  },
+  "seafield-school-of-english": {
+    "loadStatus": "needs-review",
+    "reason": "The course page prints 'Daytime: $390 per week ($250 Admin Fees)* (*Prices may vary per region)' with no year, but the page links a student handbook (/student-hub/student-handbook/) that was not opened (the fourth reviewer reports it sits on a host with a self-signed certificate, which was not bypassed), so 'no linked sheet carries a price' is unverified. It can return when the handbook is read, or the school confirms the weekly fee and its year.",
+    "source": "seafield.ac.nz/courses/general-english/, read 2026-11-04"
+  }
+}
