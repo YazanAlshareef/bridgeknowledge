@@ -8,6 +8,70 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0066 — The catalogue load runs as a manually started GitHub Actions workflow
+
+**Status:** Proposed on 5 Nov 2026 by Builder 4, branch `claude/catalogue-load-workflow`. Needs the fresh-session review in
+`AGENTS.md` section 13 before it merges, and before the owner adds any secret.
+
+**Decided.**
+
+- `.github/workflows/catalogue-load.yml` is `workflow_dispatch` only. **The real gate is the GitHub Environment
+  `catalogue-load`: Required reviewers (the owner) and Deployment branches limited to `main`.** The workflow's own
+  `github.ref == 'refs/heads/main'` and repository checks are a second lock only, because a branch can edit the file.
+  The branch rule holds only if the Environment is limited to `main`; the runbook makes that a mandatory owner step and
+  tells the owner to check their GitHub plan offers both rules (if not, no production secret is added). Main's branch
+  protection is the root of trust.
+- Two jobs. `review` has no Environment and no secret: it validates the inputs and prints the data commit and the file's
+  sha256 before the approval gate. `load` waits for the reviewers, re-reads the file and stops if its sha256 differs.
+- Secrets live in the Environment: `CATALOGUE_BACKUP_DATABASE_URL`, `CATALOGUE_PRODUCTION_DATABASE_URL`,
+  `CATALOGUE_PRODUCTION_HOST` (host only). None is job-level env: only the six steps that need them get them, through
+  step-level `env:`, so install scripts never see one. The script (not a YAML expression) picks the database from the
+  mode and fails when the chosen secret is empty; the importer child sees only the chosen address. Nothing is hardcoded
+  or printed; the importer log is scrubbed before it is uploaded.
+- All four actions are pinned to full commit SHAs; no cache; checkout keeps no credentials. Checked against the upstream
+  repositories with `git ls-remote` on 2026-11-06 (a major tag moves; the pin is what it pointed at that day):
+
+  | Action                    | Tag | Commit pinned                                                                                                                                             |
+  | ------------------------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `actions/checkout`        | v5  | `fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09`                                                                                                                |
+  | `pnpm/action-setup`       | v4  | `b906affcce14559ad1aafd4ab0e942779e9f58b1` (the tag is annotated: this is the commit it points to; its tag object `f40ffcd...` would not work in `uses:`) |
+  | `actions/setup-node`      | v5  | `a0853c24544627f65ddf259abe73b1d18a591444`                                                                                                                |
+  | `actions/upload-artifact` | v4  | `ea165f8d65b6e75b540449e92b4886f43607fa02`                                                                                                                |
+
+- Inputs: `mode`, `data_ref` (a full 40-hex commit SHA that is an ancestor of `main` at dispatch: no branch or tag name,
+  no network fetch), `approval` (exactly `APPROVE CATALOGUE LOAD`, a typo guard) and `confirm_backup_exists`
+  (self-attestation; `yes` for production). Inputs reach scripts only through `env:`. Code always comes from `main` at
+  the dispatched commit; `data_ref` supplies only `data/catalogue/schools.merged.json` (size-capped).
+- Database addresses must be one plain lower-case DNS name (no IP literal) and may carry only
+  `sslmode=require|verify-full|verify-ca` and `channel_binding`; no output names any part of a remote host; the
+  importer's own guard enforces this too and refuses the live host in a backup run with or without `--apply`.
+- The rules are pure functions in `scripts/catalogue-load-lib.ts` and `scripts/catalogue-import-guard.ts` (unit-tested); a
+  static test pins the workflow's safety properties. A backup mode can never point at the live host; production mode
+  can only point at it, and also needs the backup secret set, on another host, with 0024 and 0025 recorded.
+- Migrations 0024 and 0025 must be recorded before the importer runs. A dry run is only ever run on the backup (D-0064).
+- After any apply, `scripts/catalogue-postcheck.ts` runs on a read-only connection (`default_transaction_read_only=on`)
+  and in a read-only transaction. It fails the job on a published school without a checked date or source, a denylisted
+  school, a published course with no price basis, a demo school still published, an unpublished enrolment fee that is
+  not 0, an imported school whose partner status is not public information, or fewer published schools than the file's
+  ready rows. It warns on more published schools than the file's, published courses or accommodation of archived demo
+  schools (counted), and 'from'/'estimate' prices with no ladder (indicative by design, D-0064). It reports the demo and
+  zero-fee counts. A connection refused for an unsupported startup parameter says to use the direct (non-pooled) string.
+- A dedicated limited database role (`catalogue_loader`, writes only to the ten catalogue tables) is recommended in the
+  runbook, with its exact grants; they were tested on a local Postgres 16, not on Neon.
+- A red run after `apply-on-production` means the data is already live; the runbook sends the owner to Rollback and
+  prefers archiving over resetting Production to the backup (which discards everything written since).
+
+**Why.** No sandbox can open a Postgres connection to Neon; Actions can. A manual trigger, a protected Environment limited
+to `main`, the owner's approval and a reviewed data commit keep a person in the loop for every run.
+
+**Costs.** The owner creates an Environment (with two protection rules) and secrets, deletes the secrets afterwards and
+keeps the Environment (deleting it would let a later dispatch auto-create an unprotected one). Logs (90 days) and
+artifacts (14 days) stay until the run is deleted. The backup branch holds a full copy of live data and must be deleted
+promptly. The workflow cannot be tried before it is on `main`, because GitHub shows "Run workflow" only for workflows on
+the default branch; the pure parts and the post-check were run against local databases.
+
+---
+
 ## D-0065 — The registration trap is a speed bump, not a gate; the rate limit and the account rules carry the weight
 
 **Status:** Accepted. Amends the honeypot sentence in `AuthService.register` (the rule that "any
