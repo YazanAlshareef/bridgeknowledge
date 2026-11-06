@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { APPROVAL_PHRASE } from "../../scripts/catalogue-import-guard";
 import {
   databaseUrlProblem,
+  explainDatabaseFailure,
   hostConflict,
   importerArgs,
   missingMigrations,
@@ -281,6 +282,9 @@ describe("databaseUrlProblem", () => {
     expect(
       databaseUrlProblem(`${base}?sslmode=require&channel_binding=require`),
     ).toBeNull();
+    for (const mode of ["require", "verify-full", "verify-ca"]) {
+      expect(databaseUrlProblem(`${base}?sslmode=${mode}`), mode).toBeNull();
+    }
     expect(
       databaseUrlProblem(base.replace("postgresql", "postgres")),
     ).toBeNull();
@@ -299,6 +303,13 @@ describe("databaseUrlProblem", () => {
     ["a hostaddr option", `${base}?hostaddr=10.0.0.1`],
     ["options", `${base}?options=-c%20x%3Dy`],
     ["a good and a bad option", `${base}?sslmode=require&host=x`],
+    ["an IPv4 literal", "postgresql://u:p@10.0.0.1/db"],
+    ["an IPv4 literal ending in a number", "postgresql://u:p@ep-a.neon.7/db"],
+    ["sslmode=disable", `${base}?sslmode=disable`],
+    ["sslmode=prefer", `${base}?sslmode=prefer`],
+    ["sslmode=allow", `${base}?sslmode=allow`],
+    ["an empty sslmode", `${base}?sslmode=`],
+    ["channel_binding=whatever", `${base}?channel_binding=x`],
     ["no address at all", "not a url"],
     ["an empty value", ""],
   ])("refuses %s", (_name, url) => {
@@ -344,5 +355,25 @@ describe("selectDatabaseUrl", () => {
     expect(
       selectDatabaseUrl("apply-everywhere", { backup, production }),
     ).toHaveProperty("problem");
+  });
+});
+
+describe("explainDatabaseFailure", () => {
+  it("tells the owner to use the DIRECT (non-pooled) string for a startup-parameter refusal", () => {
+    for (const message of [
+      "unsupported startup parameter: default_transaction_read_only",
+      'unsupported startup parameter in options: "default_transaction_read_only"',
+      "Unsupported Startup Parameter",
+    ]) {
+      expect(explainDatabaseFailure(message)).toMatch(
+        /DIRECT \(non-pooled\) connection string/,
+      );
+    }
+  });
+
+  it("passes any other message through unchanged", () => {
+    expect(explainDatabaseFailure("connection refused")).toBe(
+      "connection refused",
+    );
   });
 });

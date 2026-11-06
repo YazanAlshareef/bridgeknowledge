@@ -97,8 +97,14 @@ export function hostFromHostOnly(value: string): string | null {
   return trimmed.replace(/:\d+$/, "");
 }
 
-/** Query options a Neon address legitimately carries. Anything else (host, hostaddr, options, ...) is refused. */
-const ALLOWED_QUERY_KEYS = new Set(["sslmode", "channel_binding"]);
+/**
+ * Query options a Neon address legitimately carries, each with the values
+ * accepted. Anything else (host, hostaddr, options, sslmode=disable, ...) is refused.
+ */
+const ALLOWED_QUERY: Record<string, readonly string[]> = {
+  sslmode: ["require", "verify-full", "verify-ca"],
+  channel_binding: ["require", "prefer", "disable"],
+};
 
 /** A plain DNS name with at least one dot: no trailing dot, comma list, %-escape or brackets. */
 const REMOTE_HOSTNAME = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
@@ -122,17 +128,24 @@ export function databaseUrlProblem(databaseUrl: string): string | null {
   if (!REMOTE_HOSTNAME.test(url.hostname)) {
     return "the database host must be one plain lower-case DNS name (no trailing dot, list of hosts, escapes or brackets).";
   }
-  for (const key of url.searchParams.keys()) {
-    if (!ALLOWED_QUERY_KEYS.has(key)) {
-      return "the database address may only carry the options sslmode and channel_binding.";
+  // A numeric last label would make the "name" an IPv4 literal.
+  if (/^\d+$/.test(url.hostname.split(".").pop()!)) {
+    return "the database host must be a DNS name, not an IP address.";
+  }
+  for (const [key, value] of url.searchParams) {
+    if (!ALLOWED_QUERY[key]?.includes(value)) {
+      return "the database address may only carry sslmode=require|verify-full|verify-ca and channel_binding.";
     }
   }
   return null;
 }
 
-export function maskHost(host: string): string {
-  if (host.length <= 18) return host;
-  return `${host.slice(0, 7)}…${host.slice(-14)}`;
+/**
+ * How a database is named in any output: a local host as it is, a remote one
+ * only as "a remote database". No part of a remote host is ever printed.
+ */
+export function hostLabel(host: string): string {
+  return isLocalHost(host) ? host : "a remote database";
 }
 
 export function isLocalHost(host: string): boolean {
@@ -153,7 +166,7 @@ export function importProblem(
   }
   if (isLocalHost(host)) return null;
 
-  const shown = maskHost(host);
+  const shown = hostLabel(host);
   if (!args.allowRemoteHost || env.CATALOGUE_IMPORT_ALLOW_REMOTE !== "1") {
     return (
       `Refusing to run against ${shown}: it is not a local database. ` +

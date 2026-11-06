@@ -25,8 +25,12 @@ import { serverEnv } from "@/lib/env";
 import { db } from "@/server/db/client";
 import { DEMO_SCHOOL_SLUGS } from "@/server/domain/catalogue-import";
 
-import { maskHost } from "./catalogue-import-guard";
-import { missingMigrations, type JournalEntry } from "./catalogue-load-lib";
+import { hostLabel } from "./catalogue-import-guard";
+import {
+  explainDatabaseFailure,
+  missingMigrations,
+  type JournalEntry,
+} from "./catalogue-load-lib";
 import { selectTargetDatabase } from "./catalogue-target";
 import {
   denylistHits,
@@ -151,10 +155,26 @@ async function afterApplyCheck(): Promise<number> {
           )
         )[0]?.n ?? 0,
       ),
-      notPublicInformation: slugs(
+      importedNotPublicInformation: slugs(
         await q(
-          sql`select slug from schools where partner_status <> 'public_information' order by slug`,
+          sql`select slug from schools where partner_status <> 'public_information' and checked_on is not null order by slug`,
         ),
+      ),
+      demoCoursesStillPublished: Number(
+        (
+          await q(
+            sql`select count(*)::int as n from courses c join schools s on s.id = c.school_id
+                where s.status = 'archived' and s.slug in (${demo}) and c.status = 'published'`,
+          )
+        )[0]?.n ?? 0,
+      ),
+      demoAccommodationsStillPublished: Number(
+        (
+          await q(
+            sql`select count(*)::int as n from accommodations a join schools s on s.id = a.school_id
+                where s.status = 'archived' and s.slug in (${demo}) and a.status = 'published'`,
+          )
+        )[0]?.n ?? 0,
       ),
       coursesWithUnpublishedFee: Number(
         (
@@ -208,7 +228,7 @@ async function main(): Promise<number> {
     return 1;
   }
   out(
-    `Database host: ${maskHost(new URL(serverEnv().DATABASE_URL).hostname)} (read-only connection)`,
+    `Database: ${hostLabel(new URL(serverEnv().DATABASE_URL).hostname)} (read-only connection)`,
   );
   return mode === "--migrations" ? migrationsCheck() : afterApplyCheck();
 }
@@ -219,7 +239,9 @@ main()
     // Never print the error object whole: a driver error can echo the address.
     console.error(
       "Post-check failed:",
-      error instanceof Error ? error.message : "unknown error",
+      error instanceof Error
+        ? explainDatabaseFailure(error.message)
+        : "unknown error",
     );
     process.exit(1);
   });

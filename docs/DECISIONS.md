@@ -28,12 +28,22 @@ entry that says so rather than editing history.
   step-level `env:`, so install scripts never see one. The script (not a YAML expression) picks the database from the
   mode and fails when the chosen secret is empty; the importer child sees only the chosen address. Nothing is hardcoded
   or printed; the importer log is scrubbed before it is uploaded.
-- All four actions are pinned to full commit SHAs; no cache; checkout keeps no credentials.
+- All four actions are pinned to full commit SHAs; no cache; checkout keeps no credentials. Checked against the upstream
+  repositories with `git ls-remote` on 2026-11-06 (a major tag moves; the pin is what it pointed at that day):
+
+  | Action                    | Tag | Commit pinned                                                                                                                                             |
+  | ------------------------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `actions/checkout`        | v5  | `fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09`                                                                                                                |
+  | `pnpm/action-setup`       | v4  | `b906affcce14559ad1aafd4ab0e942779e9f58b1` (the tag is annotated: this is the commit it points to; its tag object `f40ffcd...` would not work in `uses:`) |
+  | `actions/setup-node`      | v5  | `a0853c24544627f65ddf259abe73b1d18a591444`                                                                                                                |
+  | `actions/upload-artifact` | v4  | `ea165f8d65b6e75b540449e92b4886f43607fa02`                                                                                                                |
+
 - Inputs: `mode`, `data_ref` (a full 40-hex commit SHA that is an ancestor of `main` at dispatch: no branch or tag name,
   no network fetch), `approval` (exactly `APPROVE CATALOGUE LOAD`, a typo guard) and `confirm_backup_exists`
   (self-attestation; `yes` for production). Inputs reach scripts only through `env:`. Code always comes from `main` at
   the dispatched commit; `data_ref` supplies only `data/catalogue/schools.merged.json` (size-capped).
-- Database addresses must be one plain lower-case DNS name and may carry only `sslmode` and `channel_binding`; the
+- Database addresses must be one plain lower-case DNS name (no IP literal) and may carry only
+  `sslmode=require|verify-full|verify-ca` and `channel_binding`; no output names any part of a remote host; the
   importer's own guard enforces this too and refuses the live host in a backup run with or without `--apply`.
 - The rules are pure functions in `scripts/catalogue-load-lib.ts` and `scripts/catalogue-import-guard.ts` (unit-tested); a
   static test pins the workflow's safety properties. A backup mode can never point at the live host; production mode
@@ -42,9 +52,12 @@ entry that says so rather than editing history.
 - After any apply, `scripts/catalogue-postcheck.ts` runs on a read-only connection (`default_transaction_read_only=on`)
   and in a read-only transaction. It fails the job on a published school without a checked date or source, a denylisted
   school, a published course with no price basis, a demo school still published, an unpublished enrolment fee that is
-  not 0, or fewer published schools than the file's ready rows. It warns on more published schools than the file's,
-  schools whose partner status is not public information, and 'from'/'estimate' prices with no ladder (indicative by
-  design, D-0064). It reports the demo and zero-fee counts.
+  not 0, an imported school whose partner status is not public information, or fewer published schools than the file's
+  ready rows. It warns on more published schools than the file's, published courses or accommodation of archived demo
+  schools (counted), and 'from'/'estimate' prices with no ladder (indicative by design, D-0064). It reports the demo and
+  zero-fee counts. A connection refused for an unsupported startup parameter says to use the direct (non-pooled) string.
+- A dedicated limited database role (`catalogue_loader`, writes only to the ten catalogue tables) is recommended in the
+  runbook, with its exact grants; they were tested on a local Postgres 16, not on Neon.
 - A red run after `apply-on-production` means the data is already live; the runbook sends the owner to Rollback and
   prefers archiving over resetting Production to the backup (which discards everything written since).
 

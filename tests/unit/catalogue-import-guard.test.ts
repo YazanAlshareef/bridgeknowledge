@@ -4,7 +4,6 @@ import {
   APPROVAL_PHRASE,
   importProblem,
   loadPlanProblem,
-  maskHost,
   parseArgs,
 } from "../../scripts/catalogue-import-guard";
 
@@ -141,10 +140,7 @@ describe("importProblem", () => {
       /APPROVE CATALOGUE LOAD/,
     );
   });
-  it("every remote refusal names the masked host, so the owner can confirm which one", () => {
-    const masked = maskHost(
-      "ep-cool-name-123456-pooler.eu-central-1.aws.neon.tech",
-    );
+  it("no refusal prints any part of a remote host (not even a shortened one)", () => {
     const messages = [
       importProblem(NEON, remote, {}),
       importProblem(NEON, remote, { CATALOGUE_IMPORT_ALLOW_REMOTE: "1" }),
@@ -158,12 +154,15 @@ describe("importProblem", () => {
         { ...approved, apply: false },
         env,
       ),
+      importProblem(`${NEON}?host=x`, approved, env),
     ];
     expect(messages.every((m) => m !== null)).toBe(true);
-    for (const message of messages.slice(0, 4)) {
-      expect(message).toContain(masked);
+    for (const message of messages) {
+      expect(message).toContain("a remote database");
+      expect(message).not.toMatch(
+        /ep-|cool|live-name|neon\.tech|aws|eu-central|123456|999999|\.tech/i,
+      );
     }
-    expect(messages[4]).toContain(maskHost(PROD_HOST));
   });
   it("never puts the password or user name in a message", () => {
     const messages = [

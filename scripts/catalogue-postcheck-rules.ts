@@ -29,8 +29,12 @@ export interface PostcheckFacts {
   coursesWithUnpublishedFee: number;
   /** Information only: published courses whose school published a fee of 0. */
   coursesWithPublishedZeroFee: number;
-  /** Schools whose partner_status is not `public_information` (the load never sets one). */
-  notPublicInformation: string[];
+  /** Imported schools (they have a checked date) whose partner_status is not `public_information`. */
+  importedNotPublicInformation: string[];
+  /** Published courses of demo schools that are archived. */
+  demoCoursesStillPublished: number;
+  /** Published accommodation of demo schools that are archived. */
+  demoAccommodationsStillPublished: number;
 }
 
 export interface PostcheckResult {
@@ -132,9 +136,17 @@ export function evaluatePostcheck(
       );
     }
   }
-  if (facts.notPublicInformation.length > 0) {
+  if (facts.importedNotPublicInformation.length > 0) {
+    violations.push(
+      `${facts.importedNotPublicInformation.length} imported school(s) whose partner status is not public information (the load never sets one): ${listed(facts.importedNotPublicInformation)}`,
+    );
+  }
+  if (
+    facts.demoCoursesStillPublished > 0 ||
+    facts.demoAccommodationsStillPublished > 0
+  ) {
     warnings.push(
-      `${facts.notPublicInformation.length} school(s) whose partner status is not public information (the load never sets one): ${listed(facts.notPublicInformation)}`,
+      `Archived demo schools still have ${facts.demoCoursesStillPublished} published course(s) and ${facts.demoAccommodationsStillPublished} published accommodation row(s); they are hidden with their school.`,
     );
   }
   if (facts.fromOrEstimateWithoutLadder.length > 0) {
@@ -150,6 +162,8 @@ export function evaluatePostcheck(
     `Courses with an unpublished enrolment fee (quotes indicative): ${facts.coursesWithUnpublishedFee}`,
     `Courses whose enrolment fee the school published as 0: ${facts.coursesWithPublishedZeroFee}`,
     `Demo schools still published: ${facts.demoStillPublished.length}`,
+    `Archived demo schools' published courses: ${facts.demoCoursesStillPublished}`,
+    `Archived demo schools' published accommodation: ${facts.demoAccommodationsStillPublished}`,
   ];
   return { violations, warnings, summary };
 }

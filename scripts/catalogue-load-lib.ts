@@ -190,3 +190,15 @@ export function missingMigrations(
     return !entry || !recorded.has(entry.when);
   });
 }
+
+/**
+ * A database failure message, with the one hint an owner can act on: Neon's
+ * pooled connection string refuses the read-only startup option the post-check
+ * sets. The message passes through otherwise (the caller never prints the
+ * error object, which can echo the address).
+ */
+export function explainDatabaseFailure(message: string): string {
+  return /unsupported startup parameter/i.test(message)
+    ? "The database refused the read-only startup option. Use the DIRECT (non-pooled) connection string (in Neon's Connect dialog, switch Connection pooling off) and try again."
+    : message;
+}

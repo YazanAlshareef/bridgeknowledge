@@ -20,7 +20,9 @@ const clean: PostcheckFacts = {
   unpublishedFeeMismatch: [],
   coursesWithUnpublishedFee: 190,
   coursesWithPublishedZeroFee: 0,
-  notPublicInformation: [],
+  importedNotPublicInformation: [],
+  demoCoursesStillPublished: 0,
+  demoAccommodationsStillPublished: 0,
 };
 
 describe("evaluatePostcheck", () => {
@@ -190,10 +192,28 @@ describe("evaluatePostcheck: counts that must match the file", () => {
     expect(run({}, 0).violations.join(" ")).toMatch(/expected/i);
   });
 
-  it("schools that are not public information are warned about by name", () => {
-    expect(
-      run({ notPublicInformation: ["x-school"] }).warnings.join(" "),
-    ).toMatch(/x-school/);
+  it("an imported school whose partner status is not public information is a violation", () => {
+    const result = run({ importedNotPublicInformation: ["x-school"] });
+    expect(result.violations.join(" ")).toMatch(/partner status.*x-school/i);
+  });
+
+  it("published courses or accommodation of archived demo schools are warned about, and counted", () => {
+    const result = run({
+      demoCoursesStillPublished: 3,
+      demoAccommodationsStillPublished: 2,
+    });
+    expect(result.violations).toEqual([]);
+    expect(result.warnings.join(" ")).toMatch(
+      /3 published course.*2 published accommodation/i,
+    );
+    const text = result.summary.join("\n");
+    expect(text).toMatch(/demo schools' published courses: 3/i);
+    expect(text).toMatch(/demo schools' published accommodation: 2/i);
+  });
+
+  it("zero demo leftovers say nothing", () => {
+    expect(run({}).warnings).toEqual([]);
+    expect(run({}).summary.join("\n")).toMatch(/published courses: 0/i);
   });
 
   it("reports published zero fees and the demo count in the summary", () => {

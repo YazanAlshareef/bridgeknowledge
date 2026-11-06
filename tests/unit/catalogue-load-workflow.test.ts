@@ -319,4 +319,36 @@ describe("the runbook tells the owner the truth about the gate", () => {
   it("labels the export commands as developers only", () => {
     expect(runbook.match(/developers only/g)?.length).toBeGreaterThanOrEqual(2);
   });
+
+  it("tells the owner to cancel stale runs and to compare the sha256 with the builder's message", () => {
+    expect(runbook).toMatch(/cancel or reject any older run/);
+    expect(runbook).toMatch(/compare the two\s+character by character/);
+  });
+
+  it("recommends the limited role with its exact grants, tested locally only", () => {
+    expect(runbook).toMatch(/create role catalogue_loader/);
+    expect(runbook).toMatch(
+      /insert, update, delete on countries, cities, schools/,
+    );
+    expect(runbook).toMatch(/local Postgres 16 only/);
+    expect(runbook).toMatch(/drop role catalogue_loader/);
+  });
+
+  it("says exactly what is printed: no part of a remote host", () => {
+    expect(runbook).toMatch(/any part of a remote host/);
+    expect(runbook).not.toMatch(
+      /never prints an address, a password or a host/,
+    );
+    expect(runbook).not.toMatch(/shortened form of a host/);
+  });
+
+  it("no script prints a shortened host any more", () => {
+    for (const file of [
+      "scripts/catalogue-import-guard.ts",
+      "scripts/catalogue-postcheck.ts",
+      "scripts/import-catalogue.ts",
+    ]) {
+      expect(readFileSync(file, "utf8"), file).not.toMatch(/maskHost/);
+    }
+  });
 });

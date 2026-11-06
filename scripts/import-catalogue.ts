@@ -22,7 +22,7 @@ import {
 import {
   importProblem,
   loadPlanProblem,
-  maskHost,
+  hostLabel,
   parseArgs,
 } from "./catalogue-import-guard";
 
@@ -120,7 +120,7 @@ async function main(): Promise<number> {
   );
   print(
     report,
-    maskHost(new URL(databaseUrl).hostname),
+    hostLabel(new URL(databaseUrl).hostname),
     args.approval !== null,
   );
   return 0;

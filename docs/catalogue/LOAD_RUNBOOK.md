@@ -63,12 +63,33 @@ change) is the root of trust: whoever can change `main` can change what runs wit
    | `CATALOGUE_PRODUCTION_DATABASE_URL` | The full direct connection string of the **live** database                                                                                                     | **Only at the production step**, deleted right after it         |
 
    The host secret is not a credential, so it may stay in the Environment from the first run: every run uses it to prove
-   the backup is not the live database. The logs show only a shortened form of a host (its first 7 and last 14
-   characters), never the full one. Only the production **URL** (which holds the password) is added at the production
-   step and deleted right after it.
+   the backup is not the live database. Only the production **URL** (which holds the password) is added at the
+   production step and deleted right after it.
 
-   Optional hardening (not required): in Neon, create a dedicated role with only the rights the load needs and use its
-   connection string instead of the owner role's.
+6. **Recommended: a dedicated limited database role** (about ten minutes, once). The owner role can do anything to the
+   live database; this role can only change the ten catalogue tables, so a mistake or a leaked string does far less
+   damage. Do this **before** you cut the backup branch, so the backup copy contains the role too.
+   1. In Neon, open your project, then **SQL Editor**. Choose the **production** branch and your database.
+   2. Paste this, change only the password (long, random; keep it in your password manager, never in a chat), and run it:
+
+      ```sql
+      create role catalogue_loader login password 'CHANGE-THIS-long-random-password';
+      grant usage on schema public, drizzle to catalogue_loader;
+      grant select on all tables in schema public to catalogue_loader;
+      grant select on drizzle.__drizzle_migrations to catalogue_loader;
+      grant insert, update, delete on countries, cities, schools, courses, course_price_tiers, course_intakes,
+        accommodations, school_accreditations, school_faqs, school_sources to catalogue_loader;
+      ```
+
+   3. Create it with this SQL, **not** on Neon's "Roles & Databases" page: roles made there get extra, broad rights.
+   4. Build the connection string yourself: take the **direct** string from Neon's Connect dialog and replace the user
+      name with `catalogue_loader` and the password with the one you chose. Use it for the backup secret and, at the
+      production step, the production secret.
+   5. These grants were tested on a local Postgres 16 only (dry run, apply, a second apply, `--archive-demo` and the
+      post-check all ran as this role). They were **not** tried on Neon. If a run stops with "permission denied for
+      table ...", do not widen the grants yourself: tell the builder. A table added by a later migration is not covered.
+   6. Afterwards (section C) remove the role. If you would rather not do this, the load also works with the owner role;
+      say so to the builder first.
 
 ### B. Each load, in this order
 
@@ -83,8 +104,12 @@ change) is the root of trust: whoever can change `main` can change what runs wit
    - **approval**: type exactly `APPROVE CATALOGUE LOAD` (same capitals, nothing before or after)
    - **confirm_backup_exists**: `no`
 
+   Before you start a new run, **cancel or reject any older run still "waiting for review"** (Actions tab, open the run,
+   **Cancel workflow**): a stale run would otherwise ask for your approval later, with an old commit.
+
    Choose **Run workflow**. A first job, **Review (no secrets)**, runs at once and prints the data commit and the file's
-   **sha256** in its summary: compare them with what you were told. Then open the run and **Review deployments**:
+   **sha256** in its summary. The builder sends you the same sha256 in chat (it is not a secret): compare the two
+   character by character, and **reject** the run if they differ. Then open the run and **Review deployments**:
    check that the branch shown is `main` (**reject** anything else), and approve. The second job re-reads the file and
    stops if its sha256 differs. When it finishes, open the run's **Summary** and read the importer output (steps in
    "Dry run" below say what to expect). The scrubbed output is also saved as an artifact for 14 days.
@@ -104,11 +129,13 @@ change) is the root of trust: whoever can change `main` can change what runs wit
 1. **Settings**, **Environments**, `catalogue-load`: delete each of the three secrets with its bin icon. **Keep the
    Environment itself** with its reviewers and its main-only rule. (If you delete the Environment and someone starts the
    workflow later, GitHub creates an empty, unprotected one with the same name.)
-2. Delete the run: **Actions**, the run, **Delete workflow run** (this removes its logs, which otherwise stay for 90
+2. If you made the limited role, remove it: in Neon's **SQL Editor** (production branch) run
+   `drop owned by catalogue_loader; drop role catalogue_loader;`.
+3. Delete the run: **Actions**, the run, **Delete workflow run** (this removes its logs, which otherwise stay for 90
    days, and its artifacts, which otherwise stay for 14 days).
-3. In Neon, **delete the backup branch promptly** once the load is checked and you no longer need it as a rollback: it
+4. In Neon, **delete the backup branch promptly** once the load is checked and you no longer need it as a rollback: it
    holds a full copy of the live database, personal data included.
-4. Do **not** rotate the live database password just for this: it would break the live app until Vercel is updated too.
+5. Do **not** rotate the live database password just for this: it would break the live app until Vercel is updated too.
    If you rotate it later, change it in Neon and in Vercel together.
 
 ### What the workflow refuses
@@ -118,15 +145,18 @@ change) is the root of trust: whoever can change `main` can change what runs wit
 - A backup mode whose secret points at the live database, and production mode whose secret is not the live database
   (it compares the host with `CATALOGUE_PRODUCTION_HOST`; nothing is printed). Production mode also needs the backup
   secret set, on another host, with both migrations recorded.
-- A database address that is not one plain host name (a trailing dot, a list of hosts, a `host=` option) or that carries
-  any option but `sslmode` and `channel_binding`.
+- A database address that is not one plain host name (a trailing dot, a list of hosts, an IP address, a `host=` option)
+  or that carries any option but `sslmode=require|verify-full|verify-ca` and `channel_binding`.
 - A database where migrations 0024 and 0025 are not both recorded: nothing is loaded.
 - A branch other than `main`, or a fork: **only if the Environment is limited to `main` (section A, step 4)**. Without
   that rule the workflow file can be edited on a branch and these checks bypassed.
 
-It never prints an address, a password or a host; the importer log is scrubbed before it is saved. The post-check runs
-on a read-only connection and in a read-only transaction, so it cannot change data; it fails if fewer schools are
-published than the file's ready rows, if a demo school is still published, or on the other violations in D-0065.
+It prints no connection string, password, user name or any part of a remote host: a remote database is only ever called
+"a remote database". The values GitHub was told to hide appear as `***`, and the importer log is scrubbed before it is
+saved. The post-check runs on a read-only connection and in a read-only transaction, so it cannot change data; it fails
+if fewer schools are published than the file's ready rows, if a demo school is still published, if an imported school is
+not marked public information, or on the other violations in D-0065. If the post-check cannot connect and the message
+mentions an unsupported startup parameter, use the **direct** (non-pooled) connection string.
 
 ## 0. Before anything
 
