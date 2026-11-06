@@ -23,7 +23,7 @@ import { z } from "zod";
 import {
   denylistReason,
   parseCatalogueFile,
-} from "./vendor/importer-0024/catalogue-import";
+} from "@/server/domain/catalogue-import";
 
 // ---------------------------------------------------------------------------
 // Vocabulary
@@ -140,7 +140,7 @@ const OFFICIAL_LABEL =
   /state[- ]recogni[sz]ed|\bofficial(ly)?\b|government[- ](approved|accredited|recogni[sz]ed)|nationally recogni[sz]ed/i;
 /** Ranking or superlative wording that a school's own claim must not carry into the catalogue. */
 const RANK_CORE =
-  "top marks|top[- ](?:rated|ranked|tier|performing)|highest(?: possible|[- ]rated)?|second [a-z ]{0,30}school|among the first|first batch|ranked|ranking|rated|number (?:one|1)|no\\.? ?1|best|leading|judged|world[- ]class|award[- ]winning|outstanding|largest|biggest|most popular|best[- ]value";
+  "top marks|top[- ](?:rated|ranked|tier|performing)|highest(?: possible|[- ]rated)?|second [a-z ]{0,30}school|among the first|first batch|ranked|ranking|rated|number[- ](?:one|1)|no\\.? ?1|best|leading|judged|world[- ]class|award[- ]winning|outstanding|largest|biggest|most popular|best[- ]value|premium|elite|unrivall?ed|top[- ]notch|finest|famous";
 /** Claim strings: bare "top", "first" and "only" count too. */
 export const RANKING_WORDS = new RegExp(
   `(\\b(?:${RANK_CORE}|top|first|only)\\b|#1)`,
@@ -162,8 +162,22 @@ const WEEKS_THEN_TOTAL =
 const MONEY_IN_TEXT =
   /(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\d[\d,]*/g;
 /** "Enrolment fee £85", "Registration fee GBP 100", "$250 Admin Fees". */
-const ENROLMENT_FEE_IN_TEXT =
-  /\b(?:enrol(?:l)?ment|registration|application|admission|admin(?:istration)?)\s+(?:fees?|costs?|charges?)\b[^.;)]{0,25}?(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*|\b(?:enrol(?:l)?ment|registration|application|admission)\s+(?:of|is|:)\s*(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d|(?:[£€$]|\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\s?)\s?\d[\d,]*\s*(?:\([^)]*\)\s*)?(?:admin(?:istration)?|enrol(?:l)?ment|registration)\s+fees?\b/i;
+const CUR = "(?:[£€$]|\\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\\s?)";
+const FEE_NOUN =
+  "(?:enrol(?:l)?ment|registration|application|admission|admin(?:istration)?|sign[- ]?up)";
+const ENROLMENT_FEE_IN_TEXT = new RegExp(
+  [
+    // "Enrolment fee £85", "Registration costs GBP 100", "sign-up fee of EUR 100"
+    `\\b${FEE_NOUN}\\s+(?:fees?|costs?|charges?)\\b[^.;)]{0,25}?${CUR}\\s?\\d`,
+    // "one-off registration of GBP 100"
+    `\\b${FEE_NOUN}\\s+(?:of|is)\\s*${CUR}\\s?\\d`,
+    // "Registration: 100 EUR once"
+    `\\b${FEE_NOUN}\\s*[:\\-]\\s*\\d[\\d,]*\\s*${CUR}`,
+    // "$250 Admin Fees"
+    `${CUR}\\s?\\d[\\d,]*\\s*(?:\\([^)]*\\)\\s*)?(?:enrol(?:l)?ment|registration|admin(?:istration)?|sign[- ]?up)\\s+fees?\\b`,
+  ].join("|"),
+  "i",
+);
 /** "Enrolment fee (all enrolments) GBP 85": the fee is stated for every enrolment. */
 const ALL_ENROLMENTS_FEE =
   /enrol(?:l)?ment\s+fees?[^.;]{0,30}\ball\s+(?:enrol(?:l)?ments|students|courses)\b|\ball\s+(?:enrol(?:l)?ments|students|courses)\b[^.;]{0,30}enrol(?:l)?ment\s+fees?/i;
@@ -607,6 +621,19 @@ function checkPrice(
 
 /** A flagged course must carry its reason, no newer year, no stated year, and a re-read within 60 days. */
 export const FEE_YEAR_UNSTATED_MAX_AGE_DAYS = 60;
+/** A reason that admits it did not look at everything. */
+const FLAG_REASON_ADMISSION =
+  /\b(?:not read|skipped|unread|did not open|not opened|unable|unchecked)\b/i;
+/** Words that mean the price depends on something the page does not pin down. */
+const FLAG_TEXT_QUALIFIER =
+  /\b(?:season(?:al)?|effective|valid|may vary|vary|region(?:al)?)\b/i;
+/** A year in the reason other than a footer copyright year and the re-read date. */
+function reasonHasOtherYear(reason: string, checkedOn: unknown): boolean {
+  let text = reason;
+  if (typeof checkedOn === "string") text = text.split(checkedOn).join(" ");
+  text = text.replace(/(?:©|\(c\)|copyright)[^0-9]{0,30}20\d\d/gi, " ");
+  return /\b20[2-3]\d\b/.test(text);
+}
 function checkFeeYearUnstated(item: Loose, path: string, out: Issue[]): void {
   const reason = item.feeYearUnstatedReason;
   if (typeof reason !== "string" || reason.trim() === "") {
@@ -656,7 +683,8 @@ function checkFeeYearUnstated(item: Loose, path: string, out: Issue[]): void {
     typeof reason === "string" &&
     reason.trim() !== "" &&
     (!/full page and linked sheets re-read/i.test(reason) ||
-      /\bnot read\b/i.test(reason))
+      FLAG_REASON_ADMISSION.test(reason) ||
+      reasonHasOtherYear(reason, item.feeYearUnstatedCheckedOn))
   ) {
     out.push(
       issue(
@@ -664,6 +692,16 @@ function checkFeeYearUnstated(item: Loose, path: string, out: Issue[]): void {
         "fee-year-unstated-reason-malformed",
         `${path}.feeYearUnstatedReason`,
         "The reason must say 'full page and linked sheets re-read' and must not admit that anything was 'not read'.",
+      ),
+    );
+  }
+  if (FLAG_TEXT_QUALIFIER.test(ownText)) {
+    out.push(
+      issue(
+        "error",
+        "fee-year-unstated-with-qualifier-in-text",
+        `${path}.priceCovers`,
+        "The course's own price text mentions a season, validity, effective date, region or that prices may vary, so the page is not a single undated price; feeYearUnstated cannot apply.",
       ),
     );
   }
@@ -814,6 +852,12 @@ export function validateRow(row: unknown): Issue[] {
   );
   asArray(r.accommodation).forEach((a, i) =>
     old(`accommodation.${i}.checkedOn`, a.checkedOn),
+  );
+  asArray(r.accreditationEntries).forEach((e, i) =>
+    old(`accreditationEntries.${i}.checkedOn`, e.checkedOn),
+  );
+  asArray(r.accreditations).forEach((e, i) =>
+    old(`accreditations.${i}.checkedOn`, e.checkedOn),
   );
   asArray(r.courses).forEach((c, i) =>
     future(`courses.${i}.checkedOn`, c.checkedOn),
@@ -1350,7 +1394,7 @@ export function validateDataset(rows: unknown[]): DatasetReport {
 // ---------------------------------------------------------------------------
 
 /**
- * Run the importer's own parser (vendored, see scripts/vendor/importer-0024)
+ * Run the importer's own parser (src/server/domain/catalogue-import)
  * over the whole file. Returns what would stop the importer: a wrong version, a
  * `ready` row it rejects, a `ready` row it would not load, or a city the file
  * does not declare.

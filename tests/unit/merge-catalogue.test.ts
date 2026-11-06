@@ -15,7 +15,7 @@ import {
   validateDataset,
   validateImporterContract,
 } from "../../scripts/validate-catalogue";
-import { parseCatalogueFile } from "../../scripts/vendor/importer-0024/catalogue-import";
+import { parseCatalogueFile } from "@/server/domain/catalogue-import";
 
 type Row = Record<string, unknown>;
 

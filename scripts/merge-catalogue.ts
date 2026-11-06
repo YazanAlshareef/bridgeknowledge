@@ -32,10 +32,7 @@ import {
   type Issue,
   type LoadStatus,
 } from "./validate-catalogue";
-import {
-  parseCatalogueFile,
-  slugify,
-} from "./vendor/importer-0024/catalogue-import";
+import { parseCatalogueFile, slugify } from "@/server/domain/catalogue-import";
 
 type Loose = Record<string, unknown>;
 

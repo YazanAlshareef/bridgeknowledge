@@ -1466,3 +1466,151 @@ describe("third delta pass", () => {
     });
   });
 });
+
+describe("fourth review", () => {
+  const daysAgo = (n: number): string =>
+    new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  const today = daysAgo(0);
+  const unstated = (over: Row = {}) =>
+    course({
+      feeYear: undefined,
+      feeYearUnstated: true,
+      feeYearUnstatedReason: `The full page and linked sheets re-read today, ${today}: one price line, no year, season or date; the footer copyright '© 2026' is not a fee year.`,
+      feeYearUnstatedCheckedOn: today,
+      ...over,
+    });
+  const errs = (r: Row) => codes(validateRow(r), "error");
+  const oneCourse = (c: Row) => errs(row({ courses: [c] }));
+
+  describe("feeYearUnstated reason gate", () => {
+    it("accepts a clean reason that names the re-read date and the footer copyright", () => {
+      expect(oneCourse(unstated())).toEqual([]);
+    });
+    it.each([
+      "skipped",
+      "unread",
+      "did not open",
+      "not opened",
+      "unable to load",
+      "unchecked",
+    ])("rejects a reason that admits something was %s", (word) => {
+      expect(
+        oneCourse(
+          unstated({
+            feeYearUnstatedReason: `The full page and linked sheets re-read; the handbook was ${word}.`,
+          }),
+        ),
+      ).toContain("fee-year-unstated-reason-malformed");
+    });
+    it("rejects a reason that itself contains a year other than the footer copyright and the re-read date", () => {
+      expect(
+        oneCourse(
+          unstated({
+            feeYearUnstatedReason:
+              "The full page and linked sheets re-read; the offers list says 2027 starts.",
+          }),
+        ),
+      ).toContain("fee-year-unstated-reason-malformed");
+    });
+    it.each([
+      "Seasonal supplement applies",
+      "Effective from March",
+      "Valid until further notice",
+      "Prices may vary",
+      "Price by region",
+    ])("rejects the flag when the price text says: %s", (text) => {
+      expect(oneCourse(unstated({ priceNote: text }))).toContain(
+        "fee-year-unstated-with-qualifier-in-text",
+      );
+    });
+  });
+
+  describe("more boast words", () => {
+    it.each([
+      "premium",
+      "elite",
+      "unrivalled",
+      "number-one choice",
+      "number one choice",
+      "top-notch",
+      "finest",
+      "famous",
+    ])("fails %s in a summary, a claim and a course title", (word) => {
+      expect(errs(row({ summaryEn: `A ${word} school in Dublin.` }))).toContain(
+        "ranking-claim",
+      );
+      expect(
+        errs(
+          row({
+            accreditations: [
+              {
+                body: "X",
+                kind: "claim_unverified",
+                registerShows: `A ${word} school`,
+              },
+            ],
+          }),
+        ),
+      ).toContain("ranking-claim");
+      expect(oneCourse(course({ title: `${word} General English` }))).toContain(
+        "ranking-claim",
+      );
+    });
+  });
+
+  describe("enrolment fee phrasing", () => {
+    it.each([
+      "Tuition. Registration: 100 EUR once.",
+      "Tuition. A sign-up fee of EUR 100 applies.",
+      "Tuition. Sign up fee: GBP 90.",
+    ])("reads %s as an enrolment fee", (text) => {
+      expect(
+        oneCourse(course({ priceCovers: text, enrolmentFeeMinor: null })),
+      ).toContain("enrolment-fee-in-text-not-stored");
+    });
+  });
+
+  describe("a fee for a student category is not the enrolment fee", () => {
+    it("does not read 'a CAD 100 admission fee for a student category' as the standard fee", () => {
+      expect(
+        codes(
+          validateRow(
+            row({
+              courses: [
+                course({
+                  priceCovers:
+                    "A second table shows a 10% discounted fee and a CAD 100 admission fee for a student category whose conditions were not captured.",
+                  enrolmentFeeMinor: null,
+                }),
+              ],
+            }),
+          ),
+          "error",
+        ),
+      ).not.toContain("enrolment-fee-in-text-not-stored");
+    });
+  });
+
+  describe("old check dates", () => {
+    it("fails an accreditation or accreditation entry checked more than 18 months ago", () => {
+      const old = daysAgo(560);
+      expect(
+        errs(row({ accreditationEntries: [accred({ checkedOn: old })] })),
+      ).toContain("checked-on-old");
+      expect(
+        errs(
+          row({
+            accreditations: [
+              {
+                body: "Eaquals",
+                kind: "quality",
+                registerUrl: "https://www.eaquals.org/x",
+                checkedOn: old,
+              },
+            ],
+          }),
+        ),
+      ).toContain("checked-on-old");
+    });
+  });
+});

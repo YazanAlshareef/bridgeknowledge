@@ -6421,10 +6421,7 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://ihdublin.com/courses/adult-courses/general-english/",
           "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED",
-          "feeYearUnstated": true,
-          "feeYearUnstatedReason": "Full page and linked sheets re-read today, 2026-11-04 (robots.txt allows it): the page shows a single price statement, 'Prices €170 Per Week', and links no price sheet or PDF. There is no year, season or date anywhere on the page except the footer copyright '© IHDublin 2026', which is not a fee year, and there is no other price table or tab.",
-          "feeYearUnstatedCheckedOn": "2026-11-04"
+          "confidence": "VERIFIED"
         }
       ],
       "accommodation": [],
@@ -6500,14 +6497,18 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "international-house-dublin",
-        "originalIndex": 31,
-        "fixes": [
-          "course \"General English\": feeYearUnstated, feeYearUnstatedReason, feeYearUnstatedCheckedOn; ihdublin.com/courses/adult-courses/general-english/ re-fetched and read 2026-11-04 [2026-11-04]"
-        ]
+        "originalIndex": 31
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: QQI TrustEd Ireland quality mark.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The course page says 'Prices from EUR 170' and loads a booking cart (/course-bookings/page-cart.php) that the fourth reviewer reports prices by region, season and number of weeks, so the page is not a single undated price table; the calculator was not queried and no year is stated. It can return only when someone quotes a price by hand. (ihdublin.com/courses/adult-courses/general-english/, read 2026-11-04; booking calculator behaviour as reported by the fourth review)",
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "liffey-college-dublin",
@@ -16515,10 +16516,7 @@
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://seafield.ac.nz/courses/general-english/",
           "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED",
-          "feeYearUnstated": true,
-          "feeYearUnstatedReason": "Full page and linked sheets re-read today, 2026-11-04 (robots.txt allows it): the course page shows a single fee line, 'Daytime: $390 per week ($250 Admin Fees)* (*Prices may vary per region)'; the Course Fees page it links lists no figures and no linked PDF carries a price. There is no year, season or date anywhere on the page except the footer 'Copyright 2026', which is not a fee year, and there is no other price table or tab.",
-          "feeYearUnstatedCheckedOn": "2026-11-04"
+          "confidence": "VERIFIED"
         }
       ],
       "accommodation": [],
@@ -16605,12 +16603,19 @@
         "originalSlug": "seafield-school-of-english",
         "originalIndex": 25,
         "fixes": [
-          "course \"General English (daytime)\": feeYearUnstated, feeYearUnstatedReason, feeYearUnstatedCheckedOn, priceNote; seafield.ac.nz/courses/general-english/ and /enrolment/course-fees/ re-fetched and read 2026-11-04 [2026-11-04]"
+          "course \"General English (daytime)\": priceNote; seafield.ac.nz/courses/general-english/, read 2026-11-04: the fee line reads '(*Prices may vary per region)' [2026-11-04]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
-      "issues": []
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The course page prints 'Daytime: $390 per week ($250 Admin Fees)* (*Prices may vary per region)' with no year, but the page links a student handbook (/student-hub/student-handbook/) that was not opened (the fourth reviewer reports it sits on a host with a self-signed certificate, which was not bypassed), so 'no linked sheet carries a price' is unverified. It can return when the handbook is read, or the school confirms the weekly fee and its year. (seafield.ac.nz/courses/general-english/, read 2026-11-04)",
+      "issues": [
+        {
+          "severity": "error",
+          "code": "fee-year-missing",
+          "path": "courses.0.feeYear",
+          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
+        }
+      ]
     },
     {
       "slug": "university-of-auckland-english-language-academy",
