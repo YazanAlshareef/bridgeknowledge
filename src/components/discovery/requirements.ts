@@ -36,15 +36,29 @@ export function requirementRows(
   });
 }
 
-/** Start dates a school published, per course, soonest first. */
+/** Today as YYYY-MM-DD in UTC (the same calendar the dates are shown in). */
+function todayUtc(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Start dates a school published that have not passed, per course, soonest
+ * first. A date is kept from its own day on (plain YYYY-MM-DD text compare), so
+ * a school whose dates are all in the past reads as "not published yet".
+ * `today` is injectable for tests.
+ */
 export function intakeRows(
   courses: CourseSummary[],
+  today: string = todayUtc(),
 ): { name: string; dates: string[]; note: string | null }[] {
   return courses
-    .filter((c) => c.intakes.length > 0)
     .map((c) => ({
       name: c.name,
-      dates: [...c.intakes].map((i) => i.startsOn).sort(),
+      dates: c.intakes
+        .map((i) => i.startsOn)
+        .filter((d) => d >= today)
+        .sort(),
       note: c.intakeNote,
-    }));
+    }))
+    .filter((row) => row.dates.length > 0);
 }

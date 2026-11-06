@@ -86,18 +86,77 @@ describe("requirements the school published", () => {
 
 describe("intakeRows", () => {
   it("lists published start dates soonest first and skips courses without any", () => {
-    const rows = intakeRows([
-      course({
-        name: "A",
-        intakes: [
-          { startsOn: "2027-03-08", endsOn: null, placesNote: null },
-          { startsOn: "2027-01-11", endsOn: null, placesNote: null },
-        ],
-      }),
-      course({ name: "B" }),
-    ]);
+    const rows = intakeRows(
+      [
+        course({
+          name: "A",
+          intakes: [
+            { startsOn: "2027-03-08", endsOn: null, placesNote: null },
+            { startsOn: "2027-01-11", endsOn: null, placesNote: null },
+          ],
+        }),
+        course({ name: "B" }),
+      ],
+      "2026-11-06",
+    );
     expect(rows).toEqual([
       { name: "A", dates: ["2027-01-11", "2027-03-08"], note: null },
     ]);
+  });
+
+  const at = (startsOn: string) => ({
+    startsOn,
+    endsOn: null,
+    placesNote: null,
+  });
+
+  it("drops start dates before today and keeps today itself", () => {
+    const rows = intakeRows(
+      [
+        course({
+          name: "A",
+          intakes: [at("2026-11-05"), at("2026-11-06"), at("2026-11-07")],
+        }),
+      ],
+      "2026-11-06",
+    );
+    expect(rows).toEqual([
+      { name: "A", dates: ["2026-11-06", "2026-11-07"], note: null },
+    ]);
+  });
+
+  it("returns nothing when every date is in the past (the empty state shows)", () => {
+    expect(
+      intakeRows(
+        [
+          course({ name: "A", intakes: [at("2025-01-06"), at("2026-11-05")] }),
+          course({ name: "B", intakes: [at("2024-09-02")] }),
+        ],
+        "2026-11-06",
+      ),
+    ).toEqual([]);
+  });
+
+  it("drops only the course whose dates are all past, and compares plain YYYY-MM-DD text", () => {
+    const rows = intakeRows(
+      [
+        course({ name: "Old", intakes: [at("2026-02-01")] }),
+        course({ name: "New", intakes: [at("2026-12-01"), at("2026-01-05")] }),
+      ],
+      "2026-11-06",
+    );
+    expect(rows.map((r) => r.name)).toEqual(["New"]);
+    expect(rows[0].dates).toEqual(["2026-12-01"]);
+  });
+
+  it("uses today's UTC date when none is given", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const rows = intakeRows([
+      course({
+        name: "A",
+        intakes: [at("2000-01-03"), at("2999-01-04"), at(today)],
+      }),
+    ]);
+    expect(rows[0].dates).toEqual([today, "2999-01-04"]);
   });
 });
