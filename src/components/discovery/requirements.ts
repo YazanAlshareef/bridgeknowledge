@@ -41,6 +41,11 @@ function todayUtc(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/** A real calendar date written YYYY-MM-DD (Date.parse rejects 2026-13-45). */
+function isIsoDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+}
+
 /**
  * Start dates a school published that have not passed, per course, soonest
  * first. A date is kept from its own day on (plain YYYY-MM-DD text compare), so
@@ -56,7 +61,7 @@ export function intakeRows(
       name: c.name,
       dates: c.intakes
         .map((i) => i.startsOn)
-        .filter((d) => d >= today)
+        .filter((d) => isIsoDate(d) && d >= today)
         .sort(),
       note: c.intakeNote,
     }))

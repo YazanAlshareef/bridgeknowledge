@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   intakeRows,
@@ -149,14 +149,33 @@ describe("intakeRows", () => {
     expect(rows[0].dates).toEqual(["2026-12-01"]);
   });
 
-  it("uses today's UTC date when none is given", () => {
-    const today = new Date().toISOString().slice(0, 10);
-    const rows = intakeRows([
-      course({
-        name: "A",
-        intakes: [at("2000-01-03"), at("2999-01-04"), at(today)],
-      }),
-    ]);
-    expect(rows[0].dates).toEqual([today, "2999-01-04"]);
+  it("drops anything that is not a real YYYY-MM-DD date", () => {
+    const rows = intakeRows(
+      [
+        course({
+          name: "A",
+          intakes: ["", "abc", "2026-13-45", "20270101", "2027-1-1"].map(at),
+        }),
+        course({ name: "B", intakes: [at("2027-01-11"), at("2027-02-30x")] }),
+      ],
+      "2026-11-06",
+    );
+    expect(rows).toEqual([{ name: "B", dates: ["2027-01-11"], note: null }]);
+  });
+
+  it("uses today's UTC date when none is given (clock fixed, so midnight cannot move it)", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-11-06T23:59:59Z"));
+      const rows = intakeRows([
+        course({
+          name: "A",
+          intakes: [at("2026-11-05"), at("2026-11-06"), at("2026-11-07")],
+        }),
+      ]);
+      expect(rows[0].dates).toEqual(["2026-11-06", "2026-11-07"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

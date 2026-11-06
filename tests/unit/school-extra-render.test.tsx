@@ -7,7 +7,7 @@ import {
   LinksContent,
   RequirementsContent,
 } from "@/components/discovery/SchoolExtraSections";
-import { SCHOOL_EXTRA_COPY } from "../../src/components/discovery/school-extra-copy";
+import { SCHOOL_EXTRA_COPY } from "@/components/discovery/school-extra-copy";
 import { course } from "./school-page-fixtures";
 
 describe("school page: requirements and start dates", () => {
