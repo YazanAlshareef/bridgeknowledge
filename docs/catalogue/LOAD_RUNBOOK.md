@@ -62,6 +62,11 @@ change) is the root of trust: whoever can change `main` can change what runs wit
    | `CATALOGUE_PRODUCTION_HOST`         | **Only the host** of the live database, for example `ep-cool-name-123456.eu-central-1.aws.neon.tech`: no `postgresql://`, no user, no password, no `/database` | With the backup secret: every run uses it to tell the two apart |
    | `CATALOGUE_PRODUCTION_DATABASE_URL` | The full direct connection string of the **live** database                                                                                                     | **Only at the production step**, deleted right after it         |
 
+   The host secret is not a credential, so it may stay in the Environment from the first run: every run uses it to prove
+   the backup is not the live database. The logs show only a shortened form of a host (its first 7 and last 14
+   characters), never the full one. Only the production **URL** (which holds the password) is added at the production
+   step and deleted right after it.
+
    Optional hardening (not required): in Neon, create a dedicated role with only the rights the load needs and use its
    connection string instead of the owner role's.
 
