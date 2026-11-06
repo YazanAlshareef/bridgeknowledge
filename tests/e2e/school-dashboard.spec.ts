@@ -156,11 +156,16 @@ test("a school sees a submitted application and moves it into review", async ({
     page.getByRole("heading", { level: 1, name: "Applications" }),
   ).toBeVisible();
 
-  const card = page.getByRole("link", { name: new RegExp(reference) });
-  await expect(card).toBeVisible();
-  // The student's question is waiting, and the card says so.
+  // The card's link is its title; its accessible name is still the whole card
+  // (aria-labelledby), and the card is the list item around it (D-0055).
+  const link = page.getByRole("link", { name: new RegExp(reference) });
+  await expect(link).toBeVisible();
+  const card = page.locator("li").filter({ has: link });
+  // The student's question is waiting, and the card says so, in text and in
+  // the link's name.
   await expect(card).toContainText("1 new message");
-  await card.click();
+  await expect(link).toHaveAccessibleName(/1 new message/);
+  await link.click();
   await page.waitForURL(/\/applications\/[0-9a-f-]+/);
   const applicationUrl = page.url();
 

@@ -30,7 +30,7 @@ test("sign-up offers a student, a parent and a school, and no agency", async ({
     .addCookies([{ name: "bk_locale", value: "ar", url: page.url() }]);
   await page.goto("/register");
   await expect(page.getByRole("radio")).toHaveCount(3);
-  await expect(page.getByText("أنا مستشار أو وكالة")).toHaveCount(0);
+  await expect(page.getByText("حساب مستشار تعليمي أو وكالة")).toHaveCount(0);
 });
 
 test("the API refuses to register an agency or an administrator", async ({

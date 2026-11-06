@@ -900,13 +900,14 @@ test.describe("review fixes", () => {
     await expect(
       page.locator('main img[src*="/seed/placeholder"]'),
     ).toHaveCount(0);
-    await expect(page.locator("main img")).toHaveCount(0);
+    // City photos are decorative (aria-hidden); no card carries a school picture.
+    await expect(page.locator("main img:not([aria-hidden])")).toHaveCount(0);
     const cards = await page.locator("main article").count();
     expect(cards).toBeGreaterThan(0);
     await expect(
       page
         .locator("main article")
-        .getByRole("img", { name: /^Illustration: / }),
+        .getByRole("img", { name: /^(Illustration|Photo): / }),
     ).toHaveCount(cards);
   });
 

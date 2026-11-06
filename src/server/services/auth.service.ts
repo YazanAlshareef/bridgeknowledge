@@ -34,6 +34,7 @@ import {
   ADMIN_SESSION_TOUCH_MS,
 } from "@/server/domain/admin-auth";
 import { AGENCY_SIGN_IN_ENABLED } from "@/server/domain/agency-access";
+import { trapRefuses } from "@/server/domain/bot-trap";
 import { PUBLIC_REGISTRATION_ROLES } from "@/server/domain/enums";
 import { LEGAL_VERSION } from "@/server/domain/legal";
 import type { PublicationStatus, UserRole } from "@/server/domain/enums";
@@ -97,10 +98,13 @@ const registerSchema = z
     schoolId: z.uuid().optional(),
     /**
      * A honeypot. The form carries a field a person never sees and so never
-     * fills; a script that fills every field does. Any value at all means the
-     * request did not come from a person at the form, and it is refused.
+     * fills; a script that fills every field does. A password manager can fill
+     * it too, so a value is refused only when the form was also submitted
+     * faster than a person can (`bkElapsedMs`, see src/server/domain/bot-trap.ts).
      */
     bkTrap: z.string().max(500).optional(),
+    /** Milliseconds the form was open; read only together with `bkTrap` (see bot-trap.ts). */
+    bkElapsedMs: z.number().int().min(0).max(86_400_000).optional(),
     /**
      * The person agreed to the terms and privacy notice. The web form
      * requires it; the field is optional here so the API stays usable by a
@@ -190,7 +194,7 @@ export class AuthService {
     const parsed = this.parse(registerSchema, params);
     const email = parsed.email.toLowerCase();
 
-    if (parsed.bkTrap && parsed.bkTrap.trim() !== "") {
+    if (trapRefuses({ trap: parsed.bkTrap, elapsedMs: parsed.bkElapsedMs })) {
       logSecurityEvent("registration_bot_rejected");
       // Vague about the cause (it should not say which field gave it away) but
       // actionable: a person whose browser filled the field for them needs to

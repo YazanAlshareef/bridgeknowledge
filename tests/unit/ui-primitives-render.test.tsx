@@ -89,8 +89,10 @@ describe("Button", () => {
     // Not the native attribute: a focused button that becomes `disabled`
     // drops keyboard focus to the document body.
     expect(html).not.toMatch(/<button[^>]*\sdisabled=""/);
-    // The mouse cannot press it either; callers guard the keyboard.
-    expect(html).toContain("aria-busy:pointer-events-none");
+    // The click is ignored by BusyGuard (root layout), and the cursor is
+    // `progress` from the base rule: the button is no longer
+    // `pointer-events: none`, which lost the cursor (D-0055).
+    expect(html).not.toContain("pointer-events-none");
     expect(html).toContain("animate-spin");
     expect(html).toContain("Save");
   });
@@ -543,7 +545,9 @@ describe("Heading, Badge, Card", () => {
     );
     expect(card).toMatch(/^<article /);
     expect(card).toContain("bg-surface");
-    expect(card).toContain("hover:border-line-strong");
-    expect(card).not.toContain("shadow");
+    expect(card).toContain("hover:border-accent");
+    // v2: a soft tinted lift, from the card-shadow token (not the overlay shadows).
+    expect(card).toContain("shadow-card");
+    expect(card).not.toContain("shadow-overlay");
   });
 });

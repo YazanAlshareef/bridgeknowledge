@@ -190,7 +190,7 @@ const AR: CourseCopy = {
     indicative: "تقدير فقط: السعر تؤكده المدرسة",
     chooseInRange: "اختر عدد أسابيع ضمن المدة اللي فوق عشان يظهر الإجمالي.",
     unavailable: "ما نقدر نعرض سعر لهذي الدورة حاليًا. اختر دورة ثانية.",
-    accommodationHeading: "السكن، غير داخل في هذا العرض",
+    accommodationHeading: "السكن، غير مشمول في هذا السعر",
     accommodationNote: "يُدفع للمعهد، وما ينضاف على الإجمالي.",
   },
 };

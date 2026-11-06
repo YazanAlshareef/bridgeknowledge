@@ -19,6 +19,7 @@ import {
   type AgentTier,
   type OrgChart,
 } from "@/server/domain/agent-org";
+import { trackStateOf, type TrackState } from "@/server/domain/agent-track";
 import { conflict, notFound, validationFailed } from "@/server/errors";
 import {
   AiAgentRegistryService,
@@ -49,6 +50,8 @@ export interface OrgAgentView extends AiAgentSummary {
   prohibitedActions: string[];
   /** Tasks assigned to it that are not finished. */
   openTasks: number;
+  /** Where its car sits on the Control Room race track (D-0063); real state only. */
+  track: TrackState;
 }
 
 export interface OrgRoster {
@@ -90,6 +93,7 @@ export class AgentOrgService {
       .groupBy(aiAgentTasks.assigneeAgentId);
 
     const keyById = new Map(summaries.map((s) => [s.id, s.key]));
+    const now = new Date();
     const agents: OrgAgentView[] = summaries.flatMap((summary) => {
       const row = rows.find((r) => r.id === summary.id);
       if (!row) return [];
@@ -103,6 +107,7 @@ export class AgentOrgService {
             : null,
           prohibitedActions: row.prohibitedActions,
           openTasks: open.find((o) => o.agentId === summary.id)?.n ?? 0,
+          track: trackStateOf(summary, now),
         },
       ];
     });

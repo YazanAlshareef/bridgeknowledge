@@ -4,7 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ErrorSummary } from "@/components/ui/error-summary";
+import { FORM_COPY } from "@/components/ui/form-copy";
+import { FormNote } from "@/components/ui/form-note";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import type { Locale } from "@/lib/locale";
 
 import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
@@ -38,6 +42,8 @@ export function AdminBootstrapForm({
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<string | null>(null);
   const [focusTick, setFocusTick] = useState(0);
+  // Raised on every submit refused for what was typed, so the summary takes focus.
+  const [summaryKey, setSummaryKey] = useState(0);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
 
@@ -67,9 +73,8 @@ export function AdminBootstrapForm({
     if (token === "") problems.token = copy.tokenRequired;
     setFieldErrors(problems);
     setError(null);
-    const first = ["email", "password", "token"].find((f) => problems[f]);
-    if (first) {
-      document.getElementById(`admin-bootstrap-${first}`)?.focus();
+    if (Object.keys(problems).length > 0) {
+      setSummaryKey((n) => n + 1);
       return;
     }
 
@@ -129,8 +134,21 @@ export function AdminBootstrapForm({
           key="bootstrap"
           onSubmit={onSubmit}
           noValidate
+          // Never a GET: a submit before a script has run must not put the password or token in the address.
+          method="post"
           className="space-y-5"
         >
+          <ErrorSummary
+            title={FORM_COPY[locale].summaryTitle}
+            errors={(["email", "password", "token"] as const)
+              .filter((field) => fieldErrors[field])
+              .map((field) => ({
+                id: `admin-bootstrap-${field}`,
+                message: fieldErrors[field] as string,
+              }))}
+            focusKey={summaryKey}
+          />
+          <FormNote locale={locale} />
           <Input
             id="admin-bootstrap-email"
             name="email"
@@ -138,28 +156,33 @@ export function AdminBootstrapForm({
             label={copy.bootstrapEmail}
             required
             autoComplete="username"
+            inputMode="email"
+            enterKeyHint="next"
             autoCapitalize="none"
             spellCheck={false}
             dir="ltr"
             error={fieldErrors.email}
           />
-          <Input
+          <PasswordInput
             id="admin-bootstrap-password"
             name="password"
-            type="password"
+            locale={locale}
             label={copy.bootstrapPassword}
             required
             autoComplete="current-password"
+            enterKeyHint="next"
             error={fieldErrors.password}
           />
-          <Input
+          <PasswordInput
             id="admin-bootstrap-token"
             name="token"
-            type="password"
+            locale={locale}
             label={copy.bootstrapToken}
             hint={copy.bootstrapTokenHint}
             required
+            // A one-time secret: the browser should neither store nor offer it.
             autoComplete="off"
+            enterKeyHint="go"
             autoCapitalize="none"
             spellCheck={false}
             dir="ltr"

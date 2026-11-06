@@ -124,7 +124,7 @@ export function Menu({
 
   return (
     <details ref={ref} className={cn("group relative inline-block", className)}>
-      <summary className="text-ink hover:bg-surface-sunken rounded-control group-open:bg-surface-sunken inline-flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+      <summary className="text-ink hover:bg-surface-sunken rounded-control group-open:bg-surface-sunken inline-flex min-h-11 list-none items-center gap-2 px-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
         {trigger}
         <Icon
           name="chevron-down"

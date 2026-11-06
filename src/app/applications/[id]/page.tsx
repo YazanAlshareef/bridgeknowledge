@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { QuoteBlock } from "@/components/application/QuotedTotal";
 import { StatusBadge } from "@/components/application/StatusBadge";
 import { COURSE_COPY } from "@/components/discovery/course-copy";
+import { ApplicationProgress } from "@/components/application/ApplicationProgress";
+import { PROGRESS_COPY } from "@/components/application/progress-copy";
 import { JourneyTimeline } from "@/components/journey/JourneyTimeline";
 import { MessageThread } from "@/components/journey/MessageThread";
 import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
@@ -58,13 +60,13 @@ const COPY = {
     backSchool: "الطلبات",
     backApplicant: "لوحتي",
     quotedTotal: "السعر المعروض عليك",
-    quotedTotalSchool: "السعر المعروض على المتقدّم",
+    quotedTotalSchool: "السعر المعروض على مقدّم الطلب",
     quoteNoteSchool:
-      "هذا السعر اللي انعرض على المتقدّم وقت ما قدّم. أي تغيير بعدها في سعر الدورة ما يغيّر اللي انعرض عليه.",
+      "هذا هو السعر الذي عُرض على مقدّم الطلب وقت التقديم. أي تغيير لاحق في سعر الدورة لا يغيّر ما عُرض عليه.",
     quoteNoteApplicant:
-      "هذا السعر اللي انعرض عليك وقت ما قدّمت. أي تغيير بعدها في أسعار المعهد ما يغيّر اللي انعرض عليك.",
+      "هذا هو السعر الذي عُرض عليك وقت التقديم. أي تغيير لاحق في أسعار المعهد لا يغيّر ما عُرض عليك.",
     journeySchool: "مراحل الطلب",
-    journeyApplicant: "رحلتك",
+    journeyApplicant: "مسار طلبك",
     messages: "الرسائل",
     length: "المدة",
     starts: "تاريخ البدء",
@@ -182,6 +184,19 @@ export default async function ApplicationDetailPage({ params }: Props) {
               {isSchool ? copy.quoteNoteSchool : copy.quoteNoteApplicant}
             </span>
           </p>
+
+          <section aria-labelledby="progress-heading" className="mt-12">
+            <Heading level={2} size="h3" id="progress-heading">
+              {PROGRESS_COPY[locale].heading}
+            </Heading>
+            <div className="mt-5">
+              <ApplicationProgress
+                status={application.status}
+                locale={locale}
+                showNext={!isSchool}
+              />
+            </div>
+          </section>
 
           <section aria-labelledby="journey-heading" className="mt-12">
             <Heading level={2} size="h3" id="journey-heading">

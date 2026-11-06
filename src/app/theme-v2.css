@@ -1,0 +1,88 @@
+/*
+ * Palette B "Horizon", kept behind ?theme=b only. The owner chose palette A
+ * "Majlis", which is now the base in globals.css and tokens.ts. Active only
+ * under <html data-bk-theme="b">, set by the layout from the preview cookie.
+ * Measured in tests/unit/theme-v2-contrast.test.ts. Remove with theme-preview.ts
+ * (steps in docs/design/V2_DIRECTION.md).
+ */
+
+/* ---- B "Horizon": indigo, coral, cool lilac ---- */
+html[data-bk-theme="b"] {
+  --bk-paper: #f7f5ff;
+  --bk-surface: #ffffff;
+  --bk-surface-sunken: #edeafb;
+  --bk-ink: #14112b;
+  --bk-ink-muted: #55507a;
+  --bk-line: #e0dcf3;
+  --bk-line-strong: #cbc5ea;
+  --bk-control-border: #7d77a3;
+  --bk-accent: #4c2fd6;
+  --bk-accent-hover: #3a20b3;
+  --bk-accent-ink: #ffffff;
+  --bk-accent-subtle: #ece8ff;
+  --bk-selection: #d3c9ff;
+  --bk-selection-ink: #14112b;
+  --bk-tap-highlight: #4c2fd62e;
+  --bk-band: #1b1442;
+  --bk-band-ink: #f7f5ff;
+  --bk-band-muted: #b8b3d9;
+  --bk-band-line: #2f2566;
+  --bk-band-accent: #b9a8ff;
+  --bk-accent-2: #ff6b57;
+  --bk-accent-2-ink: #2b0a05;
+  --bk-accent-2-strong: #b3261e;
+  --bk-accent-2-subtle: #ffe3de;
+  --bk-grad-hero: linear-gradient(
+    135deg,
+    #1b1442 0%,
+    #2a1d78 55%,
+    #35258e 100%
+  );
+  --bk-grad-warm: linear-gradient(135deg, #ffe3de 0%, #ffc4b9 100%);
+  --bk-grad-cool: linear-gradient(135deg, #ece8ff 0%, #cfc6ff 100%);
+  --bk-grad-soft: linear-gradient(180deg, #f7f5ff 0%, #edeafb 100%);
+  --bk-grad-tile-1: linear-gradient(135deg, #1b1442 0%, #35258e 100%);
+  --bk-grad-tile-2: linear-gradient(135deg, #3a1410 0%, #55231c 100%);
+  --bk-grad-tile-3: linear-gradient(135deg, #1b1442 0%, #103a52 100%);
+  --bk-shadow-card:
+    0 1px 2px rgb(20 17 43 / 0.06), 0 8px 20px -10px rgb(76 47 214 / 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-bk-theme="b"] {
+    --bk-paper: #0d0b1a;
+    --bk-surface: #181530;
+    --bk-surface-sunken: #110f23;
+    --bk-ink: #f1effc;
+    --bk-ink-muted: #aaa5cc;
+    --bk-line: #28234a;
+    --bk-line-strong: #3a3468;
+    --bk-control-border: #6f6a96;
+    --bk-accent: #b9a8ff;
+    --bk-accent-hover: #cdc1ff;
+    --bk-accent-ink: #0d0b1a;
+    --bk-accent-subtle: #271f5c;
+    --bk-selection: #4a3d9a;
+    --bk-selection-ink: #f1effc;
+    --bk-tap-highlight: #b9a8ff2e;
+    --bk-band: #2a2160;
+    --bk-band-ink: #f1effc;
+    --bk-band-muted: #b8b3d9;
+    --bk-band-line: #3d3485;
+    --bk-band-accent: #b9a8ff;
+    --bk-accent-2: #ff8b79;
+    --bk-accent-2-ink: #2b0a05;
+    --bk-accent-2-strong: #ff8b79;
+    --bk-accent-2-subtle: #3d1612;
+    --bk-grad-hero: linear-gradient(
+      135deg,
+      #2a2160 0%,
+      #33297a 55%,
+      #3b3190 100%
+    );
+    --bk-grad-warm: linear-gradient(135deg, #3d1612 0%, #55201a 100%);
+    --bk-grad-cool: linear-gradient(135deg, #271f5c 0%, #352b80 100%);
+    --bk-grad-soft: linear-gradient(180deg, #0d0b1a 0%, #110f23 100%);
+    --bk-shadow-card:
+      0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -10px rgb(0 0 0 / 0.6);
+  }
+}

@@ -3,8 +3,11 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ErrorSummary } from "@/components/ui/error-summary";
 import { Input } from "@/components/ui/input";
 import { CHOICE_ROW_CLASS } from "@/components/ui/field";
+import { FORM_COPY } from "@/components/ui/form-copy";
+import { FormNote } from "@/components/ui/form-note";
 import type { Locale } from "@/lib/locale";
 
 import { ADMIN_AUTH_COPY } from "./admin-auth-copy";
@@ -60,6 +63,8 @@ export function AdminEnrolment({
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<string | null>(null);
   const [focusTick, setFocusTick] = useState(0);
+  // Raised on every submit refused for what was typed, so the summary takes focus.
+  const [summaryKey, setSummaryKey] = useState(0);
   const [fieldError, setFieldError] = useState<string | undefined>();
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -124,7 +129,7 @@ export function AdminEnrolment({
     setError(null);
     if (enrolmentCode.trim() === "") {
       setFieldError(copy.codeRequired);
-      document.getElementById("admin-enrolment-code")?.focus();
+      setSummaryKey((n) => n + 1);
       return;
     }
     setFieldError(undefined);
@@ -150,7 +155,7 @@ export function AdminEnrolment({
     setError(null);
     if (code.trim() === "") {
       setFieldError(copy.codeRequired);
-      document.getElementById("admin-enrol-code")?.focus();
+      setSummaryKey((n) => n + 1);
       return;
     }
     setFieldError(undefined);
@@ -174,6 +179,13 @@ export function AdminEnrolment({
     }
   }
 
+  const summary = (id: string) => (
+    <ErrorSummary
+      title={FORM_COPY[locale].summaryTitle}
+      errors={fieldError ? [{ id, message: fieldError }] : []}
+      focusKey={summaryKey}
+    />
+  );
   const describe = (field: string) =>
     error && errorField === field ? ERROR_ID : undefined;
 
@@ -263,6 +275,7 @@ export function AdminEnrolment({
         key="enrolment-code"
         onSubmit={onEnrolmentCode}
         noValidate
+        method="post"
         className="space-y-5"
       >
         <h2
@@ -284,12 +297,17 @@ export function AdminEnrolment({
             {copy.enrolmentCodeBootstrapLink}
           </a>
         </p>
+        {summary("admin-enrolment-code")}
+        <FormNote locale={locale} />
         <Input
           id="admin-enrolment-code"
           name="enrolmentCode"
           label={copy.enrolmentCodeLabel}
           hint={copy.enrolmentCodeHint}
+          required
+          // A secret the owner hands over, not a code the browser could know.
           autoComplete="off"
+          enterKeyHint="go"
           autoCapitalize="none"
           spellCheck={false}
           dir="ltr"
@@ -313,7 +331,13 @@ export function AdminEnrolment({
   const groups = started ? (started.secret.match(/.{1,4}/g) ?? []) : [];
 
   return (
-    <form key="confirm" onSubmit={onConfirm} noValidate className="space-y-5">
+    <form
+      key="confirm"
+      onSubmit={onConfirm}
+      noValidate
+      method="post"
+      className="space-y-5"
+    >
       <h2
         ref={headingRef}
         tabIndex={-1}
@@ -366,12 +390,17 @@ export function AdminEnrolment({
         )}
       </div>
 
+      {summary("admin-enrol-code")}
+      <FormNote locale={locale} />
       <Input
         id="admin-enrol-code"
         name="code"
         label={copy.enrolCodeLabel}
+        required
+        // Six digits and nothing else, so the number pad is right here.
         inputMode="numeric"
         autoComplete="one-time-code"
+        enterKeyHint="go"
         autoCapitalize="none"
         spellCheck={false}
         dir="ltr"

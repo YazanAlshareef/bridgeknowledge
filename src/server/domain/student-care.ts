@@ -74,15 +74,15 @@ const STAGE_EN: Record<JourneyStage, string> = {
 };
 
 const STAGE_AR: Record<JourneyStage, string> = {
-  discovery: "اختيار المدرسة",
+  discovery: "البحث عن معهد",
   application: "الطلب",
-  acceptance: "العرض",
+  acceptance: "عرض القبول",
   visa: "التأشيرة",
   accommodation: "السكن",
-  flight: "السفر",
-  pre_departure: "التجهيز للمغادرة",
+  flight: "الرحلة الجوية",
+  pre_departure: "قبل السفر",
   arrival: "الوصول",
-  study: "بدء الدراسة",
+  study: "الدراسة",
 };
 
 /**
@@ -98,8 +98,8 @@ export function draftCheckIn(
 ): string {
   if (locale === "ar") {
     return kind === "blocked_stage"
-      ? `مرحباً، لاحظنا أن مرحلة «${STAGE_AR[stage]}» متوقفة. هل يمكننا مساعدتك في معرفة ما ينقص؟`
-      : `مرحباً، نتابع معك بخصوص «${STAGE_AR[stage]}». هل هناك ما يحتاج إلى مساعدة؟`;
+      ? `مرحبًا، لاحظنا أن مرحلة «${STAGE_AR[stage]}» متوقفة. هل يمكننا مساعدتك في معرفة ما ينقص؟`
+      : `مرحبًا، نتابع معك بخصوص «${STAGE_AR[stage]}». هل هناك ما يحتاج إلى مساعدة؟`;
   }
   return kind === "blocked_stage"
     ? `Hello, we noticed that ${STAGE_EN[stage]} looks stuck. Can we help you work out what is missing?`

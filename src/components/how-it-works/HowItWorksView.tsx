@@ -11,6 +11,8 @@ import { AGENCY_SIGN_IN_ENABLED } from "@/server/domain/agency-access";
 import { JOURNEY_STAGES } from "@/server/domain/enums";
 
 import { Faq } from "./Faq";
+import { JourneySteps } from "./JourneySteps";
+import { JOURNEY_STEPS_COPY } from "./journey-steps-copy";
 import { HOW_IT_WORKS_COPY } from "./how-it-works-copy";
 
 /**
@@ -58,7 +60,20 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
         </Container>
       </section>
 
-      <section aria-labelledby="hiw-journey">
+      <section aria-labelledby="hiw-steps">
+        <Container className="py-16 sm:py-20">
+          <SectionHeading
+            id="hiw-steps"
+            title={JOURNEY_STEPS_COPY[locale].title}
+            lead={JOURNEY_STEPS_COPY[locale].lead}
+          />
+          <div className="mt-10">
+            <JourneySteps locale={locale} />
+          </div>
+        </Container>
+      </section>
+
+      <section aria-labelledby="hiw-journey" className="bg-surface-sunken">
         <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="min-w-0">
             <SectionHeading

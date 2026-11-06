@@ -1,3 +1,4 @@
+import { CARD_TEXT_CLASS } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format-money";
 import type { Locale } from "@/lib/locale";
@@ -28,12 +29,19 @@ export function QuotedTotalLine({
   quoted,
   locale,
   draft = false,
+  selectable = false,
   className,
 }: {
   quoted: Quoted;
   locale: Locale;
   /** A draft says "Total when you started", not that a quote was given. */
   draft?: boolean;
+  /**
+   * On a whole-card-link card: raise the label and the figure above the
+   * stretched link so they can be selected and copied (`CARD_TEXT_CLASS`).
+   * Each is its own run, so the gap between them still opens the card.
+   */
+  selectable?: boolean;
   className?: string;
 }) {
   const copy = APPLICATION_COPY[locale];
@@ -44,14 +52,18 @@ export function QuotedTotalLine({
         className,
       )}
     >
-      <span className="text-ink-muted text-sm">
+      <span
+        className={cn("text-ink-muted text-sm", selectable && CARD_TEXT_CLASS)}
+      >
         {draft
           ? copy.quotedDraft
           : quoted.weeks !== null
             ? copy.quotedTotalFor(quoted.weeks)
             : copy.quotedTotal}
       </span>
-      <span className="text-ink font-semibold">
+      <span
+        className={cn("text-ink font-semibold", selectable && CARD_TEXT_CLASS)}
+      >
         <bdi>{formatMoney(quoted.amountMinor, quoted.currency, locale)}</bdi>
       </span>
     </p>

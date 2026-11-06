@@ -193,6 +193,8 @@ Two only, both for things that float above the page: `--bk-shadow-overlay` →
 `shadow-overlay` (popover, dropdown, dialog) and `--bk-shadow-sheet` →
 `shadow-sheet` (bottom sheet). A static card gets a border, not a shadow.
 
+**v2 (proposal, `docs/design/V2_DIRECTION.md`):** cards also take `shadow-card`, a soft tinted lift (`--bk-shadow-card`), and bands may use `bg-grad-hero` / `bg-grad-tile-1..3`, whose every stop keeps band text at 4.5:1 (`tests/unit/theme-v2-contrast.test.ts`). `accent-2` (a warm second accent) is for highlights that are not actions.
+
 ### Type
 
 IBM Plex Sans with IBM Plex Sans Arabic, self-hosted through `@fontsource`
@@ -834,6 +836,30 @@ this product's core currencies (KWD, BHD, OMR) use 1000 minor units, not 100.
 Prices get `tabular-nums` everywhere they render in a list, so a column of
 prices lines up. Never compare, sum or sort an amount across currencies — see
 D-0014.
+
+## Cursors, selection and form chrome (D-0055)
+
+- **Cursors are one rule**, in `globals.css` (`@layer base`, inside `:where()`).
+  Do not add `cursor-pointer` or `disabled:cursor-not-allowed` to a component: a
+  unit test fails. Pointer: an enabled `button`, `[role=button]`, `[role=tab]`,
+  `summary`, `select`, `a[href]`, `label[for]`, checkbox, radio, and a label that
+  wraps a checkbox or radio. `not-allowed`: `:disabled` and `[aria-disabled=true]`.
+  `progress`: `[aria-busy=true]`. A control that does something else on a wrapper
+  (the range field's box) says so with its own `cursor-text`.
+- **A loading Button is not `pointer-events: none`.** `BusyGuard` (root layout)
+  swallows the click. Anything new that shows busy sets `aria-busy="true"` and
+  gets the cursor and the ignored click for free.
+- **A card whose title is the stretched link** keeps its facts selectable: put
+  `CARD_TEXT_CLASS` (`src/components/ui/card.tsx`) on the text a person may want
+  to copy (a price, a city, a reference). It raises the words above the link and
+  sizes them to themselves; the rest of the card still opens it. A button on a
+  card needs `relative z-10`.
+- **Selection** is `--bk-sel` on `--bk-sel-ink` (tokens `selection`,
+  `selection-ink`; AA in both modes). On an ink band it is band text on
+  `band-accent`; a `data-surface` inside a band resets it. **Caret** is the
+  accent. **Autofill** is held on `--bk-surface` and `--bk-ink`. **Tap
+  highlight** is the `tap-highlight` token (the accent at 18%).
+- **A disabled field** dims to 60% and takes the sunken fill (`FIELD_BASE_CLASS`).
 
 ## Interaction patterns
 

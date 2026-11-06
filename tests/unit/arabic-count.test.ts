@@ -59,9 +59,44 @@ describe("arabicCount", () => {
 
   it("every noun the product counts has its oblique dual", () => {
     for (const [name, forms] of Object.entries(ARABIC_NOUNS)) {
-      expect(forms.twoOblique, name).toMatch(/ين( جديدتين)?$/);
+      expect(forms.twoOblique, name).toMatch(/ين( جديدتين| عشريتين| للسكن)?$/);
       expect(forms.twoOblique, name).not.toBe(forms.two);
     }
     expect(ARABIC_NOUNS.week.twoOblique).toBe("أسبوعين");
+  });
+});
+
+describe("arabicCount at the counts the style guide names (1, 2, 3, 10, 11, 99, 100, 101)", () => {
+  // The five forms, one row per count: this is the table in docs/ARABIC_STYLE.md.
+  const cases: [number, string, string][] = [
+    [1, "معهد واحد", "أسبوع واحد"],
+    [2, "معهدان", "أسبوعان"],
+    [3, "3 معاهد", "3 أسابيع"],
+    [10, "10 معاهد", "10 أسابيع"],
+    [11, "11 معهدًا", "11 أسبوعًا"],
+    [99, "99 معهدًا", "99 أسبوعًا"],
+    [100, "100 معهد", "100 أسبوع"],
+    [101, "101 معهد", "101 أسبوع"],
+  ];
+
+  it.each(cases)("%i -> schools and weeks", (n, schools, weeks) => {
+    expect(arabicCount(n, ARABIC_NOUNS.school)).toBe(schools);
+    expect(arabicCount(n, ARABIC_NOUNS.week)).toBe(weeks);
+  });
+
+  it("never writes the digit 1 or 2 next to the noun: those are whole phrases", () => {
+    for (const noun of Object.values(ARABIC_NOUNS)) {
+      expect(arabicCount(1, noun)).not.toMatch(/^1 /);
+      expect(arabicCount(2, noun)).not.toMatch(/^2 /);
+    }
+  });
+
+  it("changes the 11 to 99 form from the 3 to 10 form for every noun that has both", () => {
+    // Where the two forms are the same word (دورة, رسالة جديدة) the table has
+    // one form for both ranges, which is correct for those nouns.
+    expect(arabicCount(11, ARABIC_NOUNS.application)).toBe("11 طلبًا");
+    expect(arabicCount(5, ARABIC_NOUNS.application)).toBe("5 طلبات");
+    expect(arabicCount(11, ARABIC_NOUNS.course)).toBe("11 دورة");
+    expect(arabicCount(5, ARABIC_NOUNS.course)).toBe("5 دورات");
   });
 });

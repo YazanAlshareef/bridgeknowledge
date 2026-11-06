@@ -8,6 +8,95 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0065 — The registration trap is a speed bump, not a gate; the rate limit and the account rules carry the weight
+
+**Status:** Accepted. Amends the honeypot sentence in `AuthService.register` (the rule that "any
+value at all" in the hidden field refused the request); supersedes nothing. No migration.
+
+**Why it changed.** Password managers and browser extensions fill hidden fields, so a trap that
+refused on any value blocked real people ("The form could not be sent. Reload the page and try
+again.", reported by the owner on `/register`).
+
+**The rule now** (`src/server/domain/bot-trap.ts`, used in `AuthService.register`): the request is
+refused only when the trap is filled AND the form reports it was open for under 1500 ms
+(`bkElapsedMs`), or reports nothing. An empty trap is never refused. The web form names its input
+`bk_c9`, tells password managers to skip it, and sends `bkElapsedMs` (measured in the browser)
+only when the trap is filled. The API field names `bkTrap` and `bkElapsedMs` are unchanged.
+
+**What this does not do.** `bkElapsedMs` comes from the client, so a script can send a believable
+number. The trap therefore stops only the laziest bots and is **not a defence on its own**. It
+must not be cited as one.
+
+**What carries the weight** (all unchanged, all in front of or beside the trap):
+
+1. **The per-address registration limit**: 10 new accounts an hour per client address, kept in
+   Postgres (`REGISTRATION_LIMIT`, consumed in `src/app/api/v1/auth/register/route.ts` before
+   `register` runs), so it holds across instances. It applies whether the trap passes or not.
+   Proved by `tests/e2e/legal-and-discovery.spec.ts` ("the registration rate limit still applies
+   when the trap passes": ten accounts with a passing, filled trap, the eleventh is a 429).
+2. **Same-site writes only** for the API from a browser (`src/proxy.ts`).
+3. **Account rules**: a unique email, the password rules, the terms acceptance required by the web
+   form, and no role above the four public ones on self-service sign-up.
+4. **Sign-in is limited separately** (`SIGN_IN_LIMIT`), so a flood of accounts cannot be turned into
+   password guessing.
+
+**Revisit when** registrations show abuse that the address limit does not stop (many addresses):
+then add a real challenge (a proof-of-work or an email check before the account is usable), not a
+better-hidden field.
+
+---
+
+## D-0063 — The Agent Race Track on the Control Room shows real state only, and never invents activity
+
+**Status:** Accepted, on the branch `claude/control-room-track` (a view only; no migration).
+
+**What it is.** A picture at the top of `/admin/agents`: one lane and one car for each agent
+the organisation roster lists (so the count is the data, not a constant). It sits above the
+existing overview, approval queue, directory, integration health and activity, which are
+unchanged. A "Track | List" switch keeps a plain list of the same states as an alternative.
+
+**What a car's place means.** It is worked out by one pure function, `trackStateOf`
+(`src/server/domain/agent-track.ts`), from what the Control Room already knows, and added to
+each agent on the roster as `track` (so `GET /api/v1/admin/agent-org` carries it and a mobile
+client needs no page): in the **garage** (not connected: planned, in development, implemented
+but not switched on, or disabled); at the **start line** (connected, active, nothing running);
+**driving** (a run is really running); in the **pit** (an approval is waiting for a person);
+under the **red flag** (an administrator paused it, or asked to); **broken down** (its last
+run failed); at the **finish flag** (a success in the last 15 minutes). The order is: pit,
+red flag, broken, driving, then rest.
+
+**It never invents activity.** The only way to drive is a running run. With the website's
+agents off the page says "Agents are off. Nothing is running." and every car stays in the
+garage; with them on but none connected it says "No agent has reported yet."
+
+**Blockers are not mapped to cars.** The blocker register names what is affected in free
+text, with no link to an agent, so a car cannot honestly be flagged by one. The red flag
+means "paused by an administrator". If a blocker is ever linked to an agent in the data, the
+mapping can be extended with a test.
+
+**Demo.** An obviously labelled switch, off by default, with a persistent banner ("Demo: not
+real activity"). It swaps in invented states for the same cars so the idea can be seen. It is
+local to the component: it never calls the API and never writes data, and a test checks it.
+
+**Motion (D-0034).** Cars that are really driving move by one script frame that sets only
+`translate` and `opacity`; at most five move at once; it stops when the tab is hidden and does
+not start under `prefers-reduced-motion` (cars then stand at fixed places). State changes use
+the 320 ms emphasised transition. No new dependency, no canvas, no external asset.
+
+**Direction.** Positions are a fraction of the rail's own width, mirrored by `--bk-flip`, so in
+Arabic the track mirrors and cars drive toward the inline end (the left). Latin digits.
+
+**Accessibility.** Every car is a button named with its agent and state; state is also a text
+label and an icon, never colour alone; only meaningful changes of the real state (pit, red
+flag, broken, finish) are announced; the summary line is a text description of the track.
+
+**Arabic.** The Arabic words are in the house style and are **awaiting a native read**
+(`docs/TASKS.md`).
+
+**Cost.** One more roster field and one component. Page load adds one roster query (the
+registry list is read twice; accepted as small). Revisit if the agent count grows past what
+fits a page.
+
 ## D-0064 — Catalogue provenance schema (migration 0024) and a dry-run-by-default importer
 
 **Status:** Proposed on 2 Nov 2026 by Builder 4, branch `claude/catalogue-0024`. Needs the fresh-session review in
@@ -238,6 +327,250 @@ and is injected through the `provider` option. There is no canned-draft mode.
   its estimate). That is intended: errors must not spend uncounted. An existing test asserts it.
   The cost is that an outage can use the day's allowance without answering anyone.
 - **L4.** `AuthService.actorFromToken` takes the carrier as a required argument (D-0061).
+
+## D-0058 — Forms say what is required, show passwords on request, and report mistakes in one place
+
+**Status:** Accepted (builder's decision; the owner may veto). Wave 4 of the front-end polish pass.
+Amends nothing; completes D-0035's form rules. Front end only: no schema, API or server rule changed.
+
+**1. Required and optional: one pattern.** Every field in a data-entry form is either required or
+marked optional, in words. Optional fields carry a visible, muted "(optional)" / «(اختياري)» after
+the label, inside the `<label>`, so it is part of the field's accessible name and not colour. Required
+fields carry the native `required` attribute (which a browser and a screen reader already announce;
+no redundant `aria-required`) and no mark, and each form opens with one line, `FormNote`: "All fields
+are required unless marked optional." This is the "mark the minority" pattern, chosen over an
+asterisk because a `*` is a symbol a screen reader may skip or read as "star", means nothing to
+someone who has not met the legend, and would have changed every required label that tests and
+password managers already find by name. `Input`, `Textarea` and `Select` take `optional={word}`
+(the localised word; the ui components have no locale of their own). A unit test reads the source of
+every in-scope form and fails when an `Input`/`Textarea`/`Select` has neither `required` nor
+`optional`. Search and filter forms (`HeroSearch`, `FilterForm`, `GuidedFinder`, sort) are not
+data entry, every control in them is optional by nature, and they carry no marker. Staff tools
+under `src/components/admin/` other than admin sign-in and set-up (marketing, pricing, knowledge,
+case updates, agent history, the admissions agent) are out of scope for now (follow-up in
+`docs/TASKS.md`).
+
+**2. Show password.** `PasswordInput` (client) is an `Input` of `type="password"` with a real
+`<button type="button">` at the logical end of the field: `aria-pressed`, a constant accessible name
+("Show password", built from the visible word plus the field's own label, never an `aria-label`, so a
+test or a person looking a field up by label still finds one control), 44px tall and at least 44px
+wide, an eye / eye-off icon that changes shape (not only colour), and the field reserves the room, so
+toggling moves nothing. The field is a password until pressed; the value is never in the DOM as text
+otherwise. The button is drawn only after hydration (`useHydrated`): with scripts off there is no
+dead button and the field is an ordinary password field. Used for sign-in, sign-up, administrator
+sign-in and the set-up token. There is no change-password form in the product.
+
+**3. Input hints.** Every `<input>` in a scoped form states `autoComplete` and, for text-like types,
+`enterKeyHint`. `next` on a field that is followed by another, `go` on the field that submits, `search`
+on a search box. Email: `autoComplete="email"` (`username` on the two sign-in forms, so a password
+manager pairs the address with the password, which the HTML standard allows in place of `email`)
+and `inputMode="email"`. Passwords: `new-password` on sign-up, `current-password` on sign-in.
+Authenticator code: `one-time-code`; `inputMode="numeric"` only where the field takes the six digits
+and nothing else (the enrolment confirmation), not on the sign-in code field, which also accepts a
+recovery code with letters, and not on the one-time enrolment code or the set-up token (both
+`autoComplete="off"`, correct: they are secrets the browser should not store or offer).
+
+**4. One error summary.** When a form refuses to submit because of what was typed, an `ErrorSummary`
+appears at the top of the form and takes focus: a `role="alert"`, `tabIndex={-1}` region with a heading
+and a list of links, one per invalid field. A link is a real `#field-id` link (it works without a
+script) and, with scripts, focuses the field. Each field keeps its own message, `aria-invalid` and
+`aria-describedby`. A refusal that is not about one field (wrong password, rate limit, network) stays
+in its existing alert and does not take the summary's place. Focus used to go to the first invalid
+field; it now goes to the summary, as the owner asked. Forms in scope: sign-up and sign-in,
+administrator sign-in and set-up, course application, complaint, support, visa and advisor.
+
+**Not claimed.** No form in the product has a server-rendered error state: every submit is a `fetch`
+from a client component, and without scripts a submit does nothing. So the summary is verified without
+scripts only as markup (it renders on the server and its links work), not as a no-script error flow;
+making one would need a server action or a form-post route, which is a new feature and out of scope.
+Real screen readers, Safari, Firefox and real touch devices were not run.
+
+**Costs.** One more block of text above every form. A required field carries no mark of its own, so a
+form that mixes the two relies on the "(optional)" being seen. The Arabic strings are proposed, not
+approved (`docs/TASKS.md`, native-read list).
+
+---
+
+---
+
+## D-0056 — Arabic voice, glossary and checks
+
+**Status:** Proposed. Not accepted until the owner chooses the voice and a native Saudi reader
+signs off (blocker in `docs/TASKS.md`). Amends D-0019 on one point only, the register of the
+Arabic copy ("plain, warm Gulf register"); everything else in D-0019 (locale cookie, Western
+digits, Gregorian dates, `arabicCount`, `<bdi>` for school text) stands.
+
+**The problem.** An audit of the Arabic in `src/` (66 files, 2,192 strings) found: a Gulf and
+Najdi colloquial voice on the public pages and the administrator screens, with one Hijazi word in
+a Najdi sentence, three Levantine or Egyptian words, and spoken passives ("انرسل", "اللي
+انعطاك"); standard Arabic in the legal pages, so a reader moves between registers; one Arabic word
+for two things in seven places (a human education agent and an AI agent are both "الوكيل", and
+"المستشار" is both the AI helper and the counsellor; "الرحلة" is both the application path and
+the flight; a school claiming its page is "مطالبة", a demand; a school giving an offer uses
+"قدّم", the applicant's verb; "enrolled" is "منتظم"; the applicant "المتقدّم" reads as "advanced"
+beside level C1); counts written by hand next to a noun in 16 places; the brand in Latin inside
+Arabic sentences; and no check that an English string has its Arabic partner outside four sets.
+
+**Decision (proposed).**
+
+1. **Voice: "white Saudi"**: plain standard Arabic, warm second person, no word that belongs to one
+   region. Formality is set per surface (buttons, headings, body, errors, legal, visa, payment
+   safety, complaints, admin) in `docs/ARABIC_STYLE.md`. One future marker («سـ»), one "you"
+   (masculine singular, no gendered participle), one set of punctuation, Western digits,
+   Gregorian dates, counts only through `arabicCount()`, the brand always «بريدج نولدج» in Arabic
+   text, school names in `<bdi lang="en">`.
+2. **One term per concept**, with the rejected alternatives and a status of "proposed" or "needs
+   native read", in `docs/ARABIC_GLOSSARY.md`. The seven collisions are decided there. The
+   compliance-bound terms (verified, approved, official, guaranteed, partner, accreditation, visa)
+   have written rules: nothing the platform cannot back, and Bridge Knowledge is not a government
+   authority.
+3. **Checks that run on every commit**, all unit tests with no database:
+   `tests/unit/arabic-style.test.ts` reads every Arabic string in `src/` (with the TypeScript
+   parser) against a banned-word list, a Hijazi-with-Najdi rule, hand-written counts, spelling and
+   punctuation, and Latin letters outside an allow-list; `tests/unit/copy-parity.test.ts` holds
+   every English / Arabic copy set (35 exported sets, 77 `{ en, ar }` pairs including the ones inside
+   components) to identical keys, through one shared helper; `arabic-count.test.ts` covers 1, 2, 3,
+   10, 11, 99, 100 and 101. The banned list and allow-list live in `tests/unit/data/arabic-style.ts`
+   and are printed into the style guide; the test fails if the two disagree.
+4. **Known violations are a debt list that may only shrink.** 487 `[file, text]` pairs break a style
+   rule today (`tests/unit/data/arabic-known-violations.ts`) and one parity gap exists
+   (`tests/unit/data/copy-parity-known.ts`, `AUTH_COPY.errorByCode`, Arabic-only by design). Each
+   test fails when a listed entry no longer holds (delete it) and when a new one appears (fix the
+   string). The step that rewrites the Arabic deletes entries; when a list is empty, the list goes.
+5. **No string in `src/` was changed.** Rewriting follows a fresh translation review and the native
+   read. `docs/ARABIC_INVENTORY.md` lists every departure, with the glossary row that fixes it, and
+   lists the legal, privacy, terms, cookies, visa, payment and complaint strings apart for the
+   owner's lawyer (their meaning must not change).
+
+**Costs.** The voice moves away from what waves W0 to W10 shipped, so most public strings change
+in a later step (339 of the 487). The banned list is one non-native author's reading of dialect
+and will be wrong in places; the native reader is expected to move words between "banned" and
+"fine", and the data file is the one place that change is made. The matcher skips the search
+vocabulary in `complaints.ts`, `knowledge.ts` and `marketing.ts` on purpose. The checks cannot tell
+good Arabic from bad: a string with no banned word can still be wrong. `masiratna.com`, `edvoy.com`
+and `lsi.edu` could not be reached when this was written; nothing here comes from them, and
+`AGENTS.md` section 10 forbids copying their text or design.
+
+**Update, Wave 3 step 4 (2026-10-20). Status unchanged: proposed, pending a native Saudi
+reader.** An independent reviewer (not a native reader either) compared every Arabic string with
+the English and checked the guide. Consequences, all recorded in the guide, the glossary and the
+checks:
+
+- The matcher is split. **ERROR** words (region-only words, spoken passives and futures, spelling
+  slips, English leftovers, hand-written counts, gendered participles, reserved-term collisions) are
+  enforced against a shrink-only list. **REVIEW** words (اللي، عشان، تقدر، ممكن، لازم، بس، شي،
+  مرة ثانية، ما فيه and the colloquial verbs) are Gulf-wide, not errors, are counted and reported, and
+  are neither enforced nor rewritten: the native reader may keep or relax them. Moving a word between
+  the lists is a one-line change in `tests/unit/data/arabic-style.ts`.
+- The guide is corrected (إيه is Najdi/Gulf "yes"; ياخذ is a hamza item; "ما" + a past verb is valid;
+  the missed spoken shapes; «لكل أسبوع» is correct; the brand's gender; the complete raw-count list)
+  and its section 16 lists what the owner and the lawyer still decide. The masculine default "you",
+  the future marker, «رمز التفعيل» against «رمز الإعداد», and «إشعار» against «سياسة» الخصوصية are
+  open questions, not decisions.
+- The unambiguous class-1 fixes were applied to 239 strings (proposed Arabic, none approved): the
+  wrong decimal-places output, counts through `arabicCount()`, the Latin brand, spelling, the glossary
+  collisions (claim, offer, enrolled, applicant, path against flight, person against AI agent, staff
+  approval against accreditation, the second set of stage names), gendered phrasing, and the
+  region-only words in the strings touched. The ERROR list went from 487 to 177 pairs. Legal,
+  privacy, visa, payment and complaint texts changed by four spelling edits only, listed with before
+  and after in `docs/ARABIC_LAWYER_REVIEW.md`, which also lists where the Arabic and the English say
+  different things, for the lawyer to decide. Page `<title>` and metadata strings are Wave 2's and
+  are listed there.
+
+## D-0055 — Cursors, selection and interaction states are decided once
+
+**Status:** Accepted
+**Date:** 2026-10-19
+Wave 1 of the front-end polish pass. Amends nothing; completes D-0035's target
+and state rules for the pointer.
+
+### Decision
+
+1. **One base-layer cursor rule** in `src/app/globals.css` (`@layer base`, all in
+   `:where()` so it adds no specificity). Pointer for an enabled button,
+   `[role=button]`, `[role=tab]`, `[role=menuitem]`, `summary`, `select`,
+   `a[href]`, `label[for]`, checkbox, radio, range, file and submit inputs, and a
+   label that wraps a checkbox or radio. `not-allowed` for `:disabled` and
+   `[aria-disabled=true]`. `progress` for `[aria-busy=true]`, last so it wins on
+   a loading Button (which is `aria-disabled` and `aria-busy`). Ordinary text keeps
+   `auto`, which the browser draws as the text caret over text. The per-component
+   `cursor-pointer` / `disabled:cursor-not-allowed` utilities it replaces were
+   removed (16 of the 18 in the source, in 14 files); a unit test fails if one comes back. Kept,
+   because they mean something else: `cursor-text` and `cursor-not-allowed` on the
+   range field's wrapper label (a label that is not the control), and
+   `cursor-text` in `CARD_TEXT_CLASS`.
+2. **A loading Button is no longer `pointer-events: none`.** That ignored the click
+   and also threw the cursor away. `BusyGuard` (root layout) is one capture-phase
+   click listener that swallows a click on a busy button, `[role=button]` or link,
+   which also stops the Enter or Space a keyboard turns into a click. The press
+   scale skips a busy button (`not-aria-busy`).
+3. **Cards keep the whole card clickable and the facts selectable.** The title is
+   the link with the stretched overlay; city, summary, facts, accreditations and
+   price are raised above it (`CARD_TEXT_CLASS`: `relative z-10 w-fit max-w-full
+cursor-text select-text`) and sized to their words, so the click target is the
+   rest of the card. `ApplicationCard` is no longer one wrapping link: the title
+   is the link, the reference and quoted figure are raised, and the link keeps the
+   accessible name it had (`aria-labelledby` over the reference, title, course,
+   whose it is, status and unread count, quote). A copy button beside the
+   reference copies it and toasts (`CopyReferenceButton`, EN and AR copy keys,
+   a failed copy is a `danger` toast).
+4. **Form chrome on tokens.** `::selection` is `--bk-sel` on `--bk-sel-ink`, new
+   tokens `selection` and `selection-ink` (light and dark, in `tokens.ts` and the
+   contrast test); on an ink band it is band text on `band-accent`, and a light
+   surface inside a band resets, exactly as `--bk-focus` does. `caret-color` is
+   the accent. An autofilled field is held on `--bk-surface` and `--bk-ink`
+   (inset fill plus `-webkit-text-fill-color`). `-webkit-tap-highlight-color` is a
+   new token `tap-highlight` (the accent at 18%); preflight had set it
+   transparent. A disabled input, select or textarea dims (`disabled:opacity-60`)
+   and takes the sunken fill (`FIELD_BASE_CLASS`).
+
+### Reason
+
+Tailwind v4's preflight leaves every control on the arrow, so the site gave no
+sign that a button, tab, chip or checkbox could be pressed, and a disabled or
+working one looked the same as an enabled one. Both cards put the whole card
+under a link, so a person could not select a price or copy an application
+reference, a common thing to do with an enrolment number. The browser's own
+autofill and selection colours were off the palette and, in dark mode, unreadable.
+
+### Cost and limits
+
+- Selecting card text means a click on a price, a city or a fact does not open
+  the card; the rest of the card does. That is the trade, and the raised text is
+  sized to its words so it is as small a part of the card as it can be.
+- The build maps `:-webkit-autofill` onto the standard `:autofill` for its
+  browser targets, so the compiled stylesheet has one rule.
+- `cursor` over ordinary text is `auto`, not the literal value `text`: the
+  computed style is `auto`, drawn as a caret over glyphs.
+- Not verified: real screen readers, Safari, Firefox, a real touch device, or
+  real browser autofill (a test cannot trigger it; the rule is read instead).
+
+### Review of Wave 1 (a fresh reviewer, real Chromium): four minors fixed
+
+- The copy button is `md` (44px at every pointer). `sm` is 44px only under a
+  coarse pointer; the reviewer measured 36px (38px in Arabic, root scale) with a
+  mouse at phone width.
+- A select inside a busy form shows `progress` (`[aria-busy] select`):
+  `SortControl` puts `aria-busy` on its `<form>`.
+- A label for a disabled field shows `not-allowed` for all three shapes
+  (`label[for]:has(~ input|textarea|select:disabled)`, and the Select wrapper).
+- A disabled field's value was 4.49:1 on a white card at 60% opacity; fields now
+  dim to 70% (the range field's wrapper too) and the contrast test holds the dimmed
+  value to 5:1 in both modes on paper, surface and sunken. A disabled Button keeps
+  60% (a button label is exempt and carries its state in the cursor and the dim).
+- A date or time field shows the text cursor; its picker button the pointer.
+
+### Accepted trade-offs (the reviewer's, no change)
+
+- The card focus ring is round the title only, on both cards. Recommended:
+  accept. A card-wide ring (`has-[a:focus-visible]`) is the owner's decision.
+- The text caret over raised card text removes the "this card opens" cue on
+  those words; the rest of the card keeps its pointer.
+- The selection highlight is 1.45:1 against its background as a shape; the
+  selected text itself passes AA (the contrast test holds it).
+- A screen reader says the reference twice on an application card: once in the
+  link's name (`aria-labelledby`, kept so the name did not change) and once in
+  the text beside the copy button.
 
 ---
 

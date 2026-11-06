@@ -1,3 +1,4 @@
+import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import type { Locale } from "@/lib/locale";
 import type { Notice, Unknown } from "@/server/services/sales-advisor.service";
 import type { MissingField } from "@/server/domain/sales-advisor";
@@ -26,15 +27,15 @@ const en = {
     currency: "Currency",
     anyCurrency: "No budget",
     weeks: "How many weeks?",
-    weeksHint: "Optional.",
+    // The "(optional)" mark on the label says it (D-0058); no hint is needed.
+    weeksHint: "",
     age: "Your age",
-    ageHint: "Optional. Some courses have age limits.",
+    ageHint: "Some courses have age limits.",
     start: "When would you like to start?",
-    startHint:
-      "Optional. Start dates are not in our catalogue, so we cannot match them.",
+    startHint: "Start dates are not in our catalogue, so we cannot match them.",
     goals: "Anything else we should know?",
     goalsHint:
-      "Optional. Read only to see whether a person should help you. It is not saved.",
+      "Read only to see whether a person should help you. It is not saved.",
     submit: "Shortlist schools",
     submitting: "Looking…",
     needCountry: "Choose a country first.",
@@ -138,30 +139,30 @@ export type AdvisorCopy = typeof en;
 const ar: AdvisorCopy = {
   metaTitle: "دوّر على معهد مع المستشار",
   title: "قل لنا وش تحتاج، ونرشّح لك معاهد",
-  lead: "جاوب على اللي تقدر عليه. المستشار يشوف بس المعاهد والدورات المنشورة في Bridge Knowledge ويوضح ليش كل واحد يناسبك. ما يقدّم عنك ولا يحجز ولا يوعدك بمقعد.",
+  lead: "جاوب على اللي تقدر عليه. المساعد الذكي يشوف بس المعاهد والدورات المنشورة في بريدج نولدج ويوضح ليش كل واحد يناسبك. ما يقدّم عنك ولا يحجز ولا يوعدك بمقعد.",
   form: {
     country: "وين تبي تدرس؟",
     anyCountry: "اختر البلد",
     courseType: "أي نوع دورة؟",
-    anyCourse: "للحين مو متأكد",
+    anyCourse: "لم أحدد بعد",
     level: "مستواك في الإنجليزي الحين",
-    anyLevel: "للحين مو متأكد",
+    anyLevel: "لم أحدد بعد",
     budget: "أعلى مبلغ تبي تدفعه (رقم صحيح)",
     budgetHint: "في الأسبوع، بالعملة اللي تختارها. ما نحوّل شي.",
     currency: "العملة",
     anyCurrency: "بدون ميزانية",
     weeks: "كم أسبوع؟",
-    weeksHint: "اختياري.",
+    weeksHint: "",
     age: "عمرك",
-    ageHint: "اختياري. بعض الدورات لها حدود عمر.",
+    ageHint: "بعض الدورات لها حدود عمر.",
     start: "متى تبي تبدأ؟",
-    startHint: "اختياري. مواعيد البداية مو في الكتالوج، فما نقدر نطابقها.",
+    startHint: "مواعيد البدء مو في الكتالوج، فما نقدر نطابقها.",
     goals: "فيه شي ثاني لازم نعرفه؟",
-    goalsHint: "اختياري. نقرأه بس عشان نعرف إذا تحتاج شخص يساعدك. ما ينحفظ.",
+    goalsHint: "نقرأه بس عشان نعرف إذا تحتاج شخص يساعدك. ما ينحفظ.",
     submit: "رشّح لي معاهد",
-    submitting: "جاري البحث…",
-    needCountry: "اختر البلد أول.",
-    badBudget: "اكتب رقم صحيح واختر العملة.",
+    submitting: "جارٍ البحث…",
+    needCountry: "اختر البلد أولًا.",
+    badBudget: "اكتب رقمًا صحيحًا واختر العملة.",
   },
   results: {
     heading: "ترشيحاتك",
@@ -172,10 +173,8 @@ const ar: AdvisorCopy = {
       "ما فيه شي في الكتالوج يطابق كل إجاباتك. هذا اللي يغيّر النتيجة:",
     relax: (dropped: string, count: number) =>
       count === 0
-        ? `بدون ${dropped} برضو ما فيه معهد.`
-        : count === 1
-          ? `بدون ${dropped}: معهد واحد.`
-          : `بدون ${dropped}: ${count} معاهد.`,
+        ? `بدون ${dropped} لا يوجد معهد أيضًا.`
+        : `بدون ${dropped}: ${arabicCount(count, ARABIC_NOUNS.school)}.`,
     dropped: {
       budget: "ميزانيتك",
       level: "مستواك في الإنجليزي",
@@ -198,18 +197,18 @@ const ar: AdvisorCopy = {
     },
     mock: "صياغة تجريبية، مو نموذج حقيقي.",
     unavailable: {
-      paused: "المستشار موقّف مؤقتًا. تقدر تبحث في كل المعاهد.",
-      disabled: "المستشار مطفي حاليًا. تقدر تبحث في كل المعاهد.",
-      not_implemented: "المستشار مو متاح للحين.",
+      paused: "المساعد الذكي متوقف مؤقتًا. تقدر تبحث في كل المعاهد.",
+      disabled: "المساعد الذكي معطّل حاليًا. تقدر تبحث في كل المعاهد.",
+      not_implemented: "المساعد الذكي مو متاح للحين.",
       cancelled: "تم إيقاف هذا الطلب. جرّب مرة ثانية.",
     },
     browse: "تصفح كل المعاهد",
     person:
-      "جزء مما كتبته يحتاج شخص مو المستشار: التأشيرات والدفع والاسترداد والشكاوى والضمانات وحالة الطلب. تواصل معنا عشان يساعدك شخص.",
+      "جزء مما كتبته يحتاج شخص مو المساعد الذكي: التأشيرات والدفع والاسترداد والشكاوى والضمانات وحالة الطلب. تواصل معنا عشان يساعدك شخص.",
     errors: {
       validation: "بعض الإجابات مو صحيحة. راجعها وجرّب مرة ثانية.",
       rate: "طلبات كثيرة. انتظر دقائق وجرّب مرة ثانية.",
-      generic: "المستشار ما قدر يجاوب. ما تغيّر شي. جرّب مرة ثانية.",
+      generic: "المساعد الذكي ما قدر يجاوب. ما تغيّر شي. جرّب مرة ثانية.",
     },
   },
   questions: {
@@ -221,9 +220,9 @@ const ar: AdvisorCopy = {
   },
   notices: {
     catalogue_listing_not_verification:
-      "هذي معاهد معروضة في Bridge Knowledge. العرض مو توصية من جهة رسمية، وما نتحقق مما تذكره المعاهد عن نفسها.",
+      "هذي معاهد معروضة في بريدج نولدج. العرض مو توصية من جهة رسمية، وما نتحقق مما تذكره المعاهد عن نفسها.",
     start_dates_not_in_catalogue:
-      "مواعيد البداية والمقاعد المتبقية مو في الكتالوج. اسأل المعهد قبل ما تقرر.",
+      "مواعيد البدء والمقاعد المتبقية مو في الكتالوج. اسأل المعهد قبل ما تقرر.",
     no_currency_conversion:
       "نقارن ميزانيتك بس بالمعاهد اللي تحاسب بنفس العملة. ما نحوّل الفلوس.",
     no_model_connected:
@@ -234,7 +233,7 @@ const ar: AdvisorCopy = {
       "ما قدرنا نستخدم نموذج الذكاء الاصطناعي الحين، فنعرض الملخص البسيط.",
   },
   unknowns: {
-    start_dates: "مواعيد البداية والتوفر",
+    start_dates: "مواعيد البدء والتوفر",
     level_not_given: "هل يقبل مستواك (ما ذكرته)",
     price_unit: "وش يغطي السعر",
   },
@@ -245,7 +244,8 @@ const ar: AdvisorCopy = {
     levelMin: (level: string) => `يقبل مستواك (الحد الأدنى ${level})`,
     budget: (price: string, budget: string, unit: string) =>
       `أقل سعر منشور ${price} ${unit}؛ ميزانيتك ${budget}`,
-    duration: (weeks: number) => `عنده دورات تغطي ${weeks} أسبوع`,
+    duration: (weeks: number) =>
+      `لديه دورات تغطي ${arabicCount(weeks, ARABIC_NOUNS.week)}`,
   },
   units: {
     per_week: "في الأسبوع",

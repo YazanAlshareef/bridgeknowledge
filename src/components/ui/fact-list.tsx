@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
+import { CARD_TEXT_CLASS } from "./card";
+
 export interface Fact {
   label: string;
   value: ReactNode;
@@ -26,6 +28,7 @@ export function FactList({
   items,
   tone = "default",
   columns = 4,
+  selectable = false,
   className,
 }: {
   items: readonly Fact[];
@@ -33,6 +36,11 @@ export function FactList({
   tone?: "default" | "band";
   /** How many columns from `lg`: a row of five facts reads better in five. */
   columns?: keyof typeof LG_COLUMNS;
+  /**
+   * For a list on a whole-card-link card: raise each label and value above the
+   * stretched link so it can be selected and copied (`CARD_TEXT_CLASS`).
+   */
+  selectable?: boolean;
   className?: string;
 }) {
   return (
@@ -52,6 +60,7 @@ export function FactList({
             className={cn(
               "text-sm",
               tone === "band" ? "text-band-muted" : "text-ink-muted",
+              selectable && CARD_TEXT_CLASS,
             )}
           >
             {item.label}
@@ -60,6 +69,7 @@ export function FactList({
             className={cn(
               "mt-1 text-lg font-medium tabular-nums",
               tone === "band" ? "text-band-ink" : "text-ink",
+              selectable && CARD_TEXT_CLASS,
             )}
           >
             {item.value}
