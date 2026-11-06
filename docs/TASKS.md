@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-17 by Claude Code (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
+**Updated:** 2026-10-19 by Claude Code (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -27,6 +27,33 @@ Built on `claude/fix-agents-off-and-cap`. Left:
 - [ ] Mark estimated token rows (needs a migration; not worth it yet).
 - [ ] A per-agent token limit, and a scheduled-job filter so an off agent's
       schedules do not create failed jobs every slot.
+
+## Cursors, selection and interaction states (D-0055) — left
+
+Built on `claude/fe-wave1-states`; local, not CI.
+
+- [ ] **Arabic native read** of the three new strings in
+      `src/components/application/application-copy.ts`: "انسخ الرقم المرجعي ..." (the copy
+      button's name), "تم نسخ الرقم المرجعي" (the toast) and "ما قدرنا ننسخه. حدّد الرقم
+      المرجعي وانسخه بنفسك." (the failure toast). "الرقم المرجعي" is the term the support and
+      admissions screens already use.
+- [ ] **Browsers and devices not tried:** Safari and Firefox (`::selection` inheritance,
+      `:autofill`, `:has()` in the cursor rule), a real phone (tap highlight, 36px/44px copy
+      button), a real screen reader on the application card (its name is now built by
+      `aria-labelledby`, not by being one link), and real browser autofill.
+- [ ] **Application card focus ring:** the card is no longer one link, so a keyboard user's ring
+      is round the title only (the same as a school card), not the whole card as before.
+      A card-level ring (`has-[a:focus-visible]`) would restore it; not done, owner's call.
+- [ ] **Accepted by the reviewer, owner may revisit (D-0055):** a card-wide focus ring; the
+      text caret over raised text hides the "card opens" cue there; the reference is read
+      twice by a screen reader on the application card.
+- [ ] **A copy button on the application page's header** (the reference is there as plain,
+      selectable text). Not asked for; not built.
+- [ ] **`cursor` over ordinary text is `auto`**, not the literal `text`. The browser draws a
+      caret over glyphs. Say so if a stylesheet audit asks for `text`.
+- [x] **A `label[for]` whose input is disabled** now shows not-allowed for the Input,
+      Textarea and Select shapes (a sibling `:has()`); a label for a field elsewhere in the
+      page, not a sibling, would still show a pointer.
 
 ## Agent organisation control plane (D-0051)
 
@@ -101,6 +128,35 @@ holes it confirmed are fixed (D-0051, "Review fixes").
 ## Needs the human developer
 
 Only a person can do these, and several block launch.
+
+- [ ] **Native Saudi reader sign-off: nothing is approved Arabic until then.**
+      Wave 3 wrote an Arabic style guide, a glossary and an inventory
+      (`docs/ARABIC_STYLE.md`, `docs/ARABIC_GLOSSARY.md`,
+      `docs/ARABIC_INVENTORY.md`, D-0056), all **proposed**: the author is not a
+      native reader and no one who is has read any of it, or any Arabic string
+      already in the product (BLK-013). The owner decides the voice (it moves
+      away from D-0019's "Gulf register"); a native Saudi reader reads the
+      guide, the glossary rows marked "needs native read" and the strings they
+      replace; the owner's lawyer reads the legal, privacy, terms, cookies,
+      visa, payment and complaint strings (Table C of the inventory). Until all
+      of that, the string-level changes below are **proposed, not yet applied**,
+      and the known-violation lists in `tests/unit/data/` stay as they are.
+
+- [ ] **Lawyer decisions on Arabic against English** (`docs/ARABIC_LAWYER_REVIEW.md`).
+      An independent reviewer found places where the Arabic legal and compliance text
+      says something the English does not, and **none was changed**: the terms say
+      prices are «تقريبية» (the English says "indicative"); the privacy notice says
+      «مشفّرة» (encrypted) where the English says "salted one-way hash"; the terms say
+      continued use «تعني قبولك» (means your acceptance) where the English says "the new
+      terms apply"; the visa copy says «تم التحقق في» (verified) where the English says
+      "Checked on" (the support copy says «تمت المراجعة»); the FAQ asks «هل الاعتمادات
+      موثّقة؟»; the support compliance line says «نعتمد تأشيرات». Also the English side:
+      the sales-advisor agent definition still says it "recommends", against the advisor
+      page. Four spelling-only edits in legal and support texts are listed there with
+      before and after, to accept or revert.
+- [ ] **Wave 2: Arabic page titles and metadata** (listed in the same file, section 4):
+      the `%s · Bridge Knowledge` title template, and the Arabic `metaTitle` and
+      `metaDescription` strings that still carry region words.
 
 - [ ] **Open the site to search engines only at launch.** Until then the site
       is private: `robots.txt` disallows everything and every response carries
@@ -1059,6 +1115,79 @@ lived only in the wave reports, so they are copied here.
       (button), "تسجيل الدخول" (public flows).
   12. The legal copy is formal Modern Standard while the product copy is Gulf
       dialect, so a visitor moves between registers.
+- **Wave 3 proposals (2026-10-19): proposed, not yet applied.** Every
+  string-level change the style guide and glossary imply, as topics for the
+  native read. Nothing in `src/` was changed; each topic lists its rows in
+  `docs/ARABIC_INVENTORY.md` (Tables A and B). Order of decision: the voice
+  first, because it decides about 340 strings.
+  1. **The voice**: from the Gulf and Najdi colloquial of D-0019 to "white
+     Saudi" (plain standard Arabic, no regional word). The `register` and
+     `dialect` rows in Table A (about 570 occurrences) follow from this.
+  2. **The future marker** «سـ» in place of «بيـ», «بتـ», «راح».
+  3. **"You"**: masculine singular imperative, no gendered participle
+     («متأكد», «جاهز تبدأ؟», «مسجّل الدخول», «مسافر من», «أنا الطالب»);
+     «ابنك أو ابنتك» for a child.
+  4. **Agent, advisor, counsellor** (G-01 to G-04): «مستشار تعليمي» for the
+     person, «وكيل ذكاء اصطناعي» for the AI agent, «المساعد الذكي» for the
+     public AI helper (today «المستشار»).
+  5. **Journey vs flight** (G-05, G-06): «مسار الطلب» and «الرحلة الجوية»;
+     one set of stage labels across `journey-labels.ts`,
+     `journey-stage-copy.ts` and `student-care.ts` (which also says «مدرسة»).
+  6. **Claim** (G-07): «مطالبات المعاهد» becomes «طلب إدارة صفحة المعهد».
+  7. **Offers and enrolment** (G-08 to G-11): «قدّم قبول مشروط» becomes «أصدر
+     عرض قبول مشروط»; «منتظم» and «مسجّل» become «ملتحق»; «المتقدّم» becomes
+     «مقدّم الطلب».
+  8. **Approve vs accredit vs verified** (G-30 to G-32): «اعتماد» stays for
+     accreditation only; staff decisions become «موافقة»; «موثّق» only for a
+     named person's verification of a knowledge article.
+  9. **The brand** in Arabic script everywhere, including the page `<title>`
+     suffix (today "Bridge Knowledge" in four Arabic strings and on every
+     page).
+  10. **Counts** through `arabicCount()` (16 strings), and the nouns it still
+      lacks («سنة», «سؤال», «موافقة», «وكيل», «تنفيذ», «مرة», «خيار سكن»).
+  11. **Spelling and punctuation**: one tanween («مؤقتًا»), «» for quotes, no
+      dashes; Western digits only (already true).
+  12. **One unit-label family** («في الأسبوع», «للدورة», «في الليلة»; compact
+      «/ أسبوع»), one start-date wording («تاريخ البدء»).
+  13. **Admin codes and roles** (G-38 to G-40): «رمز التسجيل» becomes «رمز
+      التفعيل»; «صاحب الموقع» becomes «مشرف». This extends the eight notes of
+      the second UI review above.
+  14. **Loanwords** (G-45, G-46, G-48): «الفلاتر», «الكتالوج», «الكوكيز»
+      («ملفات تعريف الارتباط»), «الإيميل» → «البريد الإلكتروني»; and whether
+      the CLDR currency symbols `UK£` and `AU$` stay Latin.
+  15. **Hijazi and Najdi in one sentence**: the agents-page lead («وش يسوي
+      الحين، وايش يحتاج شخص»); the one Levantine or Egyptian word each in
+      `privacy-copy.ts` («ولسه»), `advisor-copy.ts` («برضو») and
+      `journey-copy.ts` («إيه، كمّل»); «مطفي», «انعطاك» and the «ان-» passives.
+  16. **English inside Arabic pages outside any Arabic string** (Table B19):
+      the `%s · Bridge Knowledge` title template, "UTC" on the admissions
+      page, and the unwrapped English place-name fallbacks.
+  17. **Legal, privacy, terms, cookies, visa, payment and complaint strings**
+      (Table C): the lawyer reads them first; meaning must not change.
+      Includes «عندنا», «تقدر», «مؤقتاً» and «شغالًا» in the legal text.
+- **Wave 3 step 4 (2026-10-20): strings changed, all proposed Arabic, not approved.**
+  239 strings in 35 files, from the independent review's unambiguous class-1 rows.
+  By kind (a string can be in two): glossary term, meaning or grammar 126; region-only word 74;
+  spelling, hamza or tanween 38; raw count 16 (now through `arabicCount()`); gendered 8;
+  English leftover 5. Native reader: read these first, by area.
+  1. Counts: ages («سنوات»), the decimal-places message («بحد أقصى خانتين عشريتين»), the
+     advisor's school and week counts, the agents page, accommodation counts, the runtime
+     screen, the complaints age in days.
+  2. Terms: «طلبات إدارة صفحات المعاهد», «عرض قبول مشروط» (given by the school), «ملتحق»,
+     «مقدّم الطلب», «مسار الطلب» and «الرحلة الجوية», «المستشار التعليمي», «المساعد الذكي»,
+     «موافقة» for a staff approval, «مشرف», «رمز التفعيل», «عرض القبول» as the stage name, and
+     one set of stage names in `student-care.ts`.
+  3. Gender: the role picker («حساب طالب», «حساب ولي أمر», «حساب مستشار تعليمي أو وكالة»,
+     «حساب معهد»), «تم تسجيل دخولك بحساب ...», «ابدأ الآن», «هل تريد سحب الطلب؟», «السفر من»,
+     «لم أحدد بعد», «أحد الوالدين أو ولي الأمر».
+  4. The sales-advisor agent: «يسأل الطلاب عن أهدافهم ويعرض عليهم معاهد ودورات من الكتالوج»
+     (it no longer says it recommends), and «وكيل إرشادات التأشيرة».
+  5. Region-only words replaced in the strings above, and «ولسه» and the other four named
+     words left alone in legal and privacy text (lawyer).
+  6. Spelling: «مؤقتًا», «جارٍ», «كافٍ», «ملغى», «لا شيء», «يأخذ», «أنشئ حسابًا»; «مرحبًا».
+     Still waiting, not changed: 177 strings with a Najdi or Gulf region word
+     (`tests/unit/data/arabic-known-violations.ts`), and 303 occurrences of a Gulf-white REVIEW
+     word (`docs/ARABIC_INVENTORY.md`, Table D), which the native reader may keep.
 - **Seed data, never reviewed:** the Arabic names of the seed's countries and
   cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
   common spelling may be "سليما"). These are development data and will be
@@ -1221,3 +1350,34 @@ Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed
 - **L5. `claimNext` mixes the database clock and the Node clock.** With no time named it compares
   `run_at` with the database's `now()`; the rest of the queue (leases, retries) uses the Node
   clock. Revisit if workers ever run on a different host from the database.
+
+## Agent Race Track (D-0063)
+
+- [ ] **Arabic native read** of `src/components/admin/agents/track/track-copy.ts` (the track's title,
+      state names, Demo banner, summary line and panel labels). Written in the house style; nobody
+      has read it as a native speaker.
+- [ ] Real use on a Preview: watch a car actually drive, pause, go to the pit and finish by running
+      the advisor once with `AI_AGENTS_ENABLED=true`. The Demo shows the idea; real motion needs a
+      real run. Not yet seen on a screen.
+- [ ] If a blocker is ever linked to an agent in the data, map it to the red flag (today the red
+      flag means "paused by an administrator").
+
+## Awaiting native Arabic read — design-v2 merge fixes
+
+- [ ] **Arabic native read** of two Control Room strings reworded on `claude/design-v2` so they
+      pass the Wave 3 style rules (Najdi-only words replaced by neutral wording, variable names
+      isolated): `src/components/admin/agents/agents-copy.ts` (the "none" state `body`, the
+      planned-registry sentence ending in `AI_AGENTS_ENABLED`) and
+      `src/components/admin/runtime/runtime-copy.ts` (the daily token limit note,
+      `GEMINI_DAILY_TOKEN_LIMIT`).
+- [ ] **Arabic native read** of the Agent Race Track strings reworded the same way in
+      `src/components/admin/agents/track/track-copy.ts` (`lead`, the demo notice, `noneReported`,
+      `driving`, `finish`, `carLabel`).
+- [ ] **Arabic native read** of the school page v2 copy in
+      `src/components/discovery/school-extra-copy.ts` (requirements, accreditation, the city,
+      questions, related schools), of `src/components/photo-credits/credits-copy.ts`, the footer
+      label «حقوق الصور», and the Arabic alt text and credit line of the 15 city photos
+      (`src/lib/city-photos.ts`, `src/components/ui/city-card.tsx`).
+- [ ] **Arabic native read** of the journey strings added on design-v2: the six steps in
+      `src/components/how-it-works/journey-steps-copy.ts` and the progress track and
+      "what happens next" lines in `src/components/application/progress-copy.ts`.

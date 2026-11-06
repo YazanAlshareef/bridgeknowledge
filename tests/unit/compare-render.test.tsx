@@ -9,6 +9,7 @@ import {
 } from "@/components/discovery/compare-copy";
 import { ToastProvider } from "@/components/ui/toast";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
+import { parityGap } from "./copy-parity";
 
 // The remove button is a client component that reads the router.
 vi.mock("next/navigation", () => ({
@@ -32,6 +33,8 @@ const base: SchoolSearchResult = {
     slug: "united-kingdom",
   },
   summary: "A summary that the comparison no longer repeats.",
+  partnerStatus: "public_information",
+  checkedOn: null,
   accreditations: ["British Council", "English UK"],
   yearFounded: 1998,
   prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],
@@ -102,8 +105,10 @@ describe("ComparisonTable layouts", () => {
     const { table } = layouts(html);
     for (const school of schools) {
       expect(table).toContain(`href="/schools/${school.slug}"`);
-      expect(table).toContain(
-        `aria-label="Illustration: ${school.city.nameEn}, ${school.country.nameEn}"`,
+      expect(table).toMatch(
+        new RegExp(
+          `aria-label="(Illustration|Photo): ${school.city.nameEn}, ${school.country.nameEn}`,
+        ),
       );
       expect(table).toContain(
         `aria-label="Remove ${school.name} from saved schools"`,
@@ -325,13 +330,7 @@ describe("one school, and none", () => {
 
 describe("compare copy", () => {
   it("has the same keys in both languages", () => {
-    const keys = (value: unknown, path = ""): string[] =>
-      value && typeof value === "object"
-        ? Object.entries(value).flatMap(([key, child]) =>
-            keys(child, `${path}.${key}`),
-          )
-        : [path];
-    expect(keys(COMPARE_COPY.ar)).toEqual(keys(COMPARE_COPY.en));
+    expect(parityGap(COMPARE_COPY)).toEqual({ onlyEn: [], onlyAr: [] });
   });
 
   it("the Arabic copy has no em dash", () => {

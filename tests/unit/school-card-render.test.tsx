@@ -43,6 +43,8 @@ const school: SchoolSearchResult = {
     slug: "test-country",
   },
   summary: "A fixture school used to assert the card renders a price.",
+  partnerStatus: "public_information",
+  checkedOn: null,
   accreditations: [],
   yearFounded: 2001,
   prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],
@@ -81,6 +83,25 @@ describe("SchoolCard rendering", () => {
         { currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 },
       ]);
       expect(html).toContain("/ week");
+    });
+
+    it("shows a ladder as a range, not the list price as if exact (Cork: 195 to 295 / week)", () => {
+      const entry = {
+        currency: "EUR",
+        unit: "per_week",
+        lowestPriceMinor: 29500,
+        basis: "from",
+        tierRange: { minMinor: 19500, maxMinor: 29500 },
+      } as const;
+      const en = priced([entry]);
+      expect(en).toMatch(/195\.00[^]*? to [^]*?295\.00[^]*?\/ week/);
+      const ar = renderToStaticMarkup(
+        <SchoolCard school={{ ...school, prices: [entry] }} locale="ar" />,
+      );
+      expect(ar).toContain("إلى");
+      expect(ar).toContain("/ أسبوع");
+      expect(ar).toMatch(/195/);
+      expect(ar).not.toMatch(/[\u0660-\u0669]/);
     });
 
     it("says what a package or a nightly price is per, never a week", () => {
@@ -122,7 +143,7 @@ describe("SchoolCard rendering", () => {
           locale="ar"
         />,
       );
-      expect(html).toContain("لكل دورة");
+      expect(html).toContain("/ دورة");
       expect(html).toContain("/ أسبوع");
     });
   });
@@ -297,6 +318,50 @@ describe("SchoolCard rendering", () => {
     expect(links[0]).toContain("after:absolute");
     expect(links[0]).toContain("after:inset-0");
     expect(html).toContain("<bdi>Render Test School</bdi>");
+  });
+
+  describe("what a person can select and copy", () => {
+    /** True when `needle` sits inside a `<tag>` whose class list has `select-text`. */
+    function selectable(html: string, tag: string, needle: string): boolean {
+      return new RegExp(
+        `<${tag}\\b[^>]*class="[^"]*\\bselect-text\\b[^"]*"[^>]*>(?:(?!</${tag}>)[\\s\\S])*${needle}`,
+      ).test(html);
+    }
+
+    const html = renderToStaticMarkup(
+      <SchoolCard
+        school={{ ...school, accreditations: ["British Council"] }}
+      />,
+    );
+
+    it("keeps the city, summary, facts, accreditations and price above the link, as text", () => {
+      expect(selectable(html, "p", "Test City")).toBe(true);
+      expect(selectable(html, "p", "A fixture school used")).toBe(true);
+      expect(selectable(html, "p", "British Council")).toBe(true);
+      expect(selectable(html, "div", "240\\.00")).toBe(true);
+      expect(selectable(html, "dd", "15")).toBe(true);
+      expect(selectable(html, "dt", "")).toBe(true);
+    });
+
+    it("raises each of them above the stretched link, with a text cursor", () => {
+      const raised = html.match(/class="[^"]*\bselect-text\b[^"]*"/g) ?? [];
+      expect(raised.length).toBeGreaterThanOrEqual(6);
+      for (const attribute of raised) {
+        expect(attribute).toContain("z-10");
+        expect(attribute).toContain("relative");
+        expect(attribute).toContain("cursor-text");
+      }
+    });
+
+    it("does not raise the school's name, the course types or the picture: they stay the link", () => {
+      expect(selectable(html, "h3", "Render Test School")).toBe(false);
+      expect(selectable(html, "li", "General English")).toBe(false);
+    });
+
+    it("still has exactly one link and one overlay", () => {
+      expect(html.match(/<a\b/g)).toHaveLength(1);
+      expect(html.match(/after:inset-0/g)).toHaveLength(1);
+    });
   });
 
   it("uses a labelled illustration of the city when there is no photograph", () => {

@@ -78,7 +78,8 @@ test.describe("registration consent", () => {
       "aria-invalid",
       "true",
     );
-    await expect(page.getByText("Tick the box to agree")).toBeVisible();
+    // In the error summary and beside the box.
+    await expect(page.getByText("Tick the box to agree")).toHaveCount(2);
     expect(posted).toEqual([]);
 
     const terms = page
@@ -107,6 +108,50 @@ test.describe("registration consent", () => {
       bkTrap: "https://spam.example",
     });
     expect(response.status).toBe(422);
+  });
+
+  test("a filled trap submitted too fast gets no account either", async ({
+    request,
+  }) => {
+    const response = await request.post("/api/v1/auth/register", {
+      data: {
+        email: `fast-${stamp()}@example.test`,
+        password: "a long enough password",
+        role: "student",
+        firstName: "Fast",
+        lastName: "Filler",
+        bkTrap: "filled",
+        bkElapsedMs: 300,
+      },
+    });
+    expect(response.status()).toBe(422);
+  });
+
+  // The trap is no longer a gate on its own (D-0065): a person whose password
+  // manager filled it, and who took their time, gets through, and what stops a
+  // flood is the per-address registration limit (10 an hour), which sits in
+  // front of the trap and still holds when the trap passes.
+  test("the registration rate limit still applies when the trap passes", async ({
+    request,
+  }) => {
+    const address = `198.51.100.${1 + Math.floor(Math.random() * 250)}`;
+    const register = (n: number) =>
+      request.post("/api/v1/auth/register", {
+        headers: { "x-forwarded-for": address },
+        data: {
+          email: `limit-${n}-${stamp()}@example.test`,
+          password: "a long enough password",
+          role: "student",
+          firstName: "Limit",
+          lastName: "Check",
+          bkTrap: "filled-by-a-password-manager",
+          bkElapsedMs: 8000,
+        },
+      });
+    for (let n = 0; n < 10; n++) {
+      expect((await register(n)).status(), `account ${n + 1}`).toBe(201);
+    }
+    expect((await register(10)).status()).toBe(429);
   });
 });
 

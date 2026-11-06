@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { Card, CARD_TEXT_CLASS } from "@/components/ui/card";
 import { CityCard } from "@/components/ui/city-card";
 import { FactList } from "@/components/ui/fact-list";
 import { Icon } from "@/components/ui/icon";
+import { PriceLine } from "@/components/school/PriceLine";
 import { PriceTag } from "@/components/ui/price-tag";
 import { cn } from "@/lib/cn";
 import { direction, type Locale } from "@/lib/locale";
@@ -13,7 +14,6 @@ import type { SchoolSearchResult } from "@/server/services/school-search.types";
 import { accreditationList } from "./accreditation-list";
 import { courseTypeLabel } from "./catalog-labels";
 import { MetaLine } from "./meta-line";
-import { priceTagUnit } from "./price-list";
 import { SaveSchoolButton } from "./SaveSchoolButton";
 import { SchoolLink } from "./SchoolLink";
 import { localisedName, schoolFacts } from "./school-facts";
@@ -51,10 +51,11 @@ export interface SchoolCardProps {
  * Presentational and server-rendered: it fetches nothing and owns no state
  * (the save heart is the one client island, and is optional). The whole card
  * is one link, the school's name, stretched over the card with a pseudo
- * element; the save button sits above it. Every fact on it is something the
- * search service computed from published courses, and nothing is converted,
- * summed or ranked across currencies: a school that prices in two currencies
- * shows two lines.
+ * element; the save button sits above it, and so do the words a person may
+ * want to copy (city, summary, facts, accreditations, price: `CARD_TEXT_CLASS`).
+ * Every fact on it is something the search service computed from published
+ * courses, and nothing is converted, summed or ranked across currencies: a
+ * school that prices in two currencies shows two lines.
  *
  * Accreditations are the school's own claims and are worded that way.
  */
@@ -149,6 +150,7 @@ export function SchoolCard({
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-5">
         <div className="pe-12">
           <MetaLine
+            className={CARD_TEXT_CLASS}
             items={[
               cityName && (
                 <span className="text-ink font-medium">{cityName}</span>
@@ -191,7 +193,12 @@ export function SchoolCard({
         </div>
 
         {school.summary && (
-          <p className="text-ink-muted line-clamp-2 text-sm leading-relaxed">
+          <p
+            className={cn(
+              "text-ink-muted line-clamp-2 text-sm leading-relaxed",
+              CARD_TEXT_CLASS,
+            )}
+          >
             {/* Listings are written by the school, usually in English. <bdi>
                 isolates that run inside an Arabic card, so its full stop
                 stays at the end of the sentence. */}
@@ -201,6 +208,7 @@ export function SchoolCard({
 
         <FactList
           items={facts}
+          selectable
           // Values sit on one line across the row even when a label wraps.
           className="[&_dd]:text-base [&_dd]:font-medium [&>div]:flex [&>div]:flex-col [&>div]:justify-between"
         />
@@ -210,7 +218,7 @@ export function SchoolCard({
             {school.accreditations.length > 0 && (
               // The school's own claims, as plain text: never a badge or a
               // tick, which would say the platform checked them.
-              <p className="text-ink-muted text-sm">
+              <p className={cn("text-ink-muted text-sm", CARD_TEXT_CLASS)}>
                 {copy.reported}{" "}
                 <span className="text-ink">
                   {accreditationList(school.accreditations, locale)}
@@ -229,18 +237,21 @@ export function SchoolCard({
             </p>
           </div>
 
-          <div className="text-start">
+          <div className={cn("text-start", CARD_TEXT_CLASS)}>
             <p className="text-ink-muted text-sm">{copy.from}</p>
             {school.prices.length === 0 ? (
               <PriceTag amountMinor={null} currency={null} locale={locale} />
             ) : (
               school.prices.map((price) => (
                 <p key={`${price.currency}-${price.unit}`}>
-                  <PriceTag
+                  <PriceLine
                     amountMinor={price.lowestPriceMinor}
                     currency={price.currency}
+                    unit={price.unit}
+                    basis={price.basis}
+                    tierRange={price.tierRange}
+                    showFrom={false}
                     locale={locale}
-                    unit={priceTagUnit(price.unit)}
                     className="text-lg"
                   />
                 </p>

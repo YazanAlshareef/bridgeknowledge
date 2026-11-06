@@ -24,9 +24,9 @@ const COPY = {
   ar: {
     label: "أي معهد تمثّل؟",
     hint: "اكتب حرفين على الأقل من اسم المعهد.",
-    searching: "جاري البحث…",
+    searching: "جارٍ البحث…",
     none: "ما لقينا معهد معروض بهالاسم.",
-    failed: "ما زبط البحث، حاول مرة ثانية.",
+    failed: "تعذّر البحث. حاول مرة أخرى.",
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -112,7 +112,12 @@ export function SchoolPicker({
         error={error}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
+        required
+        // A typeahead, not something the browser can remember.
         autoComplete="off"
+        enterKeyHint="search"
+        // A school is searched by its English name or an Arabic one.
+        dir="auto"
       />
 
       {/* Announced as it changes, so a screen-reader user hears that
@@ -136,7 +141,7 @@ export function SchoolPicker({
             <label
               key={match.id}
               className={cn(
-                "border-control-border bg-surface rounded-control flex min-h-12 cursor-pointer items-center gap-3 border px-3 py-2.5 text-base sm:text-sm",
+                "border-control-border bg-surface rounded-control flex min-h-12 items-center gap-3 border px-3 py-2.5 text-base sm:text-sm",
                 "has-checked:border-accent has-checked:bg-accent-subtle has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
                 "ease-standard transition-colors duration-120",
               )}

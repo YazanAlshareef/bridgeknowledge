@@ -17,6 +17,7 @@
  * Pure: no I/O and no framework imports, so the browser may import it.
  */
 
+import type { PriceBasis } from "@/server/domain/catalogue";
 import type { PriceUnit } from "@/server/domain/enums";
 
 /**
@@ -74,11 +75,21 @@ export interface QuoteInput {
   priceCurrency: string;
   priceUnit: PriceUnit;
   enrolmentFeeMinor: number;
+  /** False = the school has not published a fee; `enrolmentFeeMinor` is then 0 and means "unknown". Absent = published. */
+  enrolmentFeePublished?: boolean;
   /** Null only for a price that is not per week. */
   weeks: number | null;
   minWeeks: number;
   /** Null means the course has no upper limit. */
   maxWeeks: number | null;
+  /** What `priceAmountMinor` means. Absent/null = a legacy price, treated as exact. */
+  priceBasis?: PriceBasis | null;
+  /**
+   * The school's weekly ladder (D-0064). A tier applies from `fromWeeks` until
+   * the next tier starts. When present it, not `priceAmountMinor`, sets the
+   * weekly rate.
+   */
+  priceTiers?: readonly { fromWeeks: number; priceMinor: number }[];
 }
 
 export interface Quote {
@@ -89,6 +100,14 @@ export interface Quote {
   /** The weeks the quote was computed for; null for a per-course price with none. */
   weeks: number | null;
   priceUnit: PriceUnit;
+  /**
+   * True when the figure is a guide, not the school's price: a 'from' or
+   * 'estimate' price with no ladder that settles it. An indicative quote must
+   * never be stored or shown as an exact total.
+   */
+  indicative: boolean;
+  /** False: the total leaves out an enrolment fee the school has not published. */
+  enrolmentFeePublished: boolean;
 }
 
 const isAmount = (value: number): boolean =>
@@ -174,10 +193,27 @@ export function computeQuote(input: QuoteInput): Quote {
     }
   }
 
-  const tuitionMinor =
+  // The weekly rate: the ladder's tier for these weeks, else the list price.
+  // A promotion NEVER changes the quote: the data does not say how it applies
+  // ("book by" vs "weeks before" the end date), so it is shown as information
+  // only (PriceLine) and the school confirms it.
+  const tiers = [...(input.priceTiers ?? [])].sort(
+    (a, b) => a.fromWeeks - b.fromWeeks,
+  );
+  const tier =
     priceUnit === "per_week" && weeks !== null
-      ? priceAmountMinor * weeks
-      : priceAmountMinor;
+      ? tiers.filter((t) => t.fromWeeks <= weeks).at(-1)
+      : undefined;
+  const rateMinor = tier ? tier.priceMinor : priceAmountMinor;
+  if (!isAmount(rateMinor)) {
+    throw new QuoteError(
+      "amount_invalid",
+      "Prices are whole numbers of the currency's minor unit.",
+      limits,
+    );
+  }
+  const tuitionMinor =
+    priceUnit === "per_week" && weeks !== null ? rateMinor * weeks : rateMinor;
   const totalMinor = tuitionMinor + enrolmentFeeMinor;
 
   // Checked after the arithmetic: a product past 2^53 is already imprecise,
@@ -202,5 +238,10 @@ export function computeQuote(input: QuoteInput): Quote {
     currency: priceCurrency,
     weeks,
     priceUnit,
+    enrolmentFeePublished: input.enrolmentFeePublished !== false,
+    indicative:
+      input.enrolmentFeePublished === false ||
+      input.priceBasis === "estimate" ||
+      (input.priceBasis === "from" && tier === undefined),
   };
 }

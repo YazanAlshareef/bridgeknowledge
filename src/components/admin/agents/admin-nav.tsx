@@ -9,6 +9,7 @@ import { RUNTIME_COPY } from "../runtime/runtime-copy";
 import { CARE_COPY } from "../student-care/care-copy";
 
 import { AGENTS_COPY } from "./agents-copy";
+import { NavScroller } from "./nav-scroller";
 
 /**
  * The two administration pages, one click apart. The global header is not
@@ -35,6 +36,20 @@ export function AdminNav({
 }) {
   const copy = AGENTS_COPY[locale].nav;
   const extra = RUNTIME_COPY[locale].nav;
+  // Each section's colour is the department that owns it (a dot, never the only cue).
+  const DEPT: Record<typeof current, string> = {
+    claims: "bg-dept-operations",
+    agents: "bg-dept-engineering",
+    knowledge: "bg-dept-support",
+    support: "bg-dept-support",
+    complaints: "bg-dept-support",
+    admissions: "bg-dept-sales",
+    runtime: "bg-dept-engineering",
+    blockers: "bg-dept-engineering",
+    pricing: "bg-dept-finance",
+    "student-care": "bg-dept-operations",
+    marketing: "bg-dept-marketing",
+  };
   const links = [
     { id: "claims", href: "/admin/claims", label: copy.claims },
     { id: "agents", href: "/admin/agents", label: copy.agents },
@@ -61,25 +76,29 @@ export function AdminNav({
     },
   ] as const;
   return (
-    <nav aria-label={copy.label} className="border-line mb-6 border-b">
-      <ul className="flex flex-wrap gap-x-6 gap-y-1">
+    <nav aria-label={copy.label} className="mb-6">
+      <NavScroller className="bg-surface-sunken rounded-card p-1.5">
         {links.map((link) => (
-          <li key={link.id}>
+          <li key={link.id} className="shrink-0">
             <Link
               href={link.href}
               aria-current={current === link.id ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center border-b-2 text-sm font-medium",
+                "rounded-control inline-flex min-h-11 items-center gap-2 border px-3 text-sm font-medium",
                 current === link.id
-                  ? "border-accent text-ink"
-                  : "text-ink-muted hover:text-ink border-transparent",
+                  ? "border-line bg-surface text-ink shadow-card"
+                  : "text-ink-muted hover:bg-surface hover:text-ink border-transparent",
               )}
             >
+              <span
+                aria-hidden="true"
+                className={cn("size-2.5 shrink-0 rounded-full", DEPT[link.id])}
+              />
               {link.label}
             </Link>
           </li>
         ))}
-      </ul>
+      </NavScroller>
     </nav>
   );
 }

@@ -29,6 +29,7 @@ import {
   accommodations,
   applications,
   cities,
+  coursePriceTiers,
   courses,
   schoolImages,
   schools,
@@ -37,6 +38,7 @@ import {
 const SLUG_PREFIX = "zz-page-";
 export const RICH_SLUG = `${SLUG_PREFIX}rich`;
 export const BARE_SLUG = `${SLUG_PREFIX}bare`;
+export const LADDER_SLUG = `${SLUG_PREFIX}ladder`;
 
 export async function removeFixture(): Promise<void> {
   const rows = await db()
@@ -250,4 +252,41 @@ export async function addFixture(): Promise<void> {
     enrolmentFeeMinor: 0,
     status: "published",
   });
+
+  // A school whose course has a weekly price ladder, a running offer and a
+  // checked date: the page must say "From 195 to 295 / week", not "295".
+  const [ladder] = await db()
+    .insert(schools)
+    .values({
+      slug: LADDER_SLUG,
+      name: "Zz Page Ladder School",
+      cityId: city.id,
+      accreditations: [],
+      status: "published",
+    })
+    .returning({ id: schools.id });
+  const [ladderCourse] = await db()
+    .insert(courses)
+    .values({
+      schoolId: ladder!.id,
+      slug: "ladder-20",
+      name: "General English 20",
+      courseType: "general_english",
+      minWeeks: 1,
+      priceAmountMinor: 29500,
+      priceCurrency: "EUR",
+      priceUnit: "per_week",
+      enrolmentFeeMinor: 7500,
+      priceBasis: "from",
+      priceSourceUrl: "https://ladder.example/fees",
+      priceCheckedOn: "2026-11-03",
+      status: "published",
+    })
+    .returning({ id: courses.id });
+  await db()
+    .insert(coursePriceTiers)
+    .values([
+      { courseId: ladderCourse!.id, fromWeeks: 1, priceMinor: 29500 },
+      { courseId: ladderCourse!.id, fromWeeks: 12, priceMinor: 19500 },
+    ]);
 }

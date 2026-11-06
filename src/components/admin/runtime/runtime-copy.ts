@@ -338,7 +338,7 @@ const ar: RuntimeCopy = {
       pause: "إيقاف كل العمل في الخلفية مؤقتًا",
       resume: "استئناف العمل في الخلفية",
       pauseNote: "يمكن إيقاف وكيل واحد من صفحته.",
-      limits: "الحدود: {jobs} مهام معًا، {agent} لكل وكيل.",
+      limits: "الحد الأقصى للمهام معًا: {jobs}، ولكل وكيل: {agent}.",
       failed: "لم ينجح ذلك ولم يتغير شيء.",
       saved: "تم الحفظ.",
     },
@@ -354,7 +354,7 @@ const ar: RuntimeCopy = {
       minutes: "د",
     },
     model: {
-      title: "استخدام النموذج اليوم (UTC)",
+      title: "استخدام النموذج اليوم (بالتوقيت العالمي)",
       configured: "مفتاح النموذج واسمه مضبوطان.",
       notConfigured:
         "لا يوجد نموذج مضبوط. يستخدم الوكلاء صياغة بسيطة (العائق BLK-001).",
@@ -365,7 +365,7 @@ const ar: RuntimeCopy = {
       notEstimated: "غير مقدّرة (لا أسعار مضبوطة)",
       limit: "الحد اليومي للرموز",
       limitIsDefault:
-        "(الحد الافتراضي المدمج؛ اضبط GEMINI_DAILY_TOKEN_LIMIT لتغييره)",
+        "(الحد الافتراضي المدمج؛ اضبط ⁦GEMINI_DAILY_TOKEN_LIMIT⁩ لتغييره)",
     },
     findings: {
       title: "الملاحظات",
@@ -383,7 +383,7 @@ const ar: RuntimeCopy = {
         resolved: "تم الحل",
         dismissed: "تم التجاهل",
       },
-      seen: "شوهدت {n} مرة، آخرها",
+      seen: "عدد مرات الظهور: {n}، وآخرها",
       acknowledge: "تم الاطلاع",
       resolve: "تم الحل",
       dismiss: "تجاهل",
@@ -397,7 +397,7 @@ const ar: RuntimeCopy = {
       last: "آخر إضافة للقائمة",
       never: "أبدًا",
       enabled: "مفعّل",
-      disabled: "متوقف",
+      disabled: "معطّل",
       disable: "إيقاف",
       enable: "تفعيل",
       runNow: "شغّل الآن",

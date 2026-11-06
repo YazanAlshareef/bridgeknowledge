@@ -235,7 +235,9 @@ describe("FilterForm", () => {
   it("keeps the price boxes enabled until a script has run, so no one is locked out", () => {
     const html = renderToStaticMarkup(<FilterForm {...baseProps()} />);
     const price = html.slice(html.indexOf('name="minPriceMajor"'));
-    expect(price.slice(0, 400)).not.toContain("disabled");
+    // The attribute, not the word: a field's class list now carries the
+    // `disabled:` variants (D-0055), which are styles, not a disabled field.
+    expect(price.slice(0, 400)).not.toMatch(/\sdisabled(=|\s|>)/);
   });
 
   it("shows the server's price error beside the field, marked invalid", () => {
@@ -561,7 +563,7 @@ describe("ResultsHeader", () => {
         locale="en"
       />,
     );
-    expect(withCurrency).not.toContain("disabled");
+    expect(withCurrency).not.toMatch(/\sdisabled(=|\s|>)/);
   });
 
   it("carries the rest of the search as hidden fields for the no-script form", () => {
@@ -592,6 +594,8 @@ describe("SchoolList", () => {
     city: { id: "c", nameEn: "London", nameAr: null, slug: "london" },
     country: { code: "gb", nameEn: "United Kingdom", nameAr: null, slug: "uk" },
     summary: null,
+    partnerStatus: "public_information",
+    checkedOn: null,
     accreditations: [],
     yearFounded: null,
     prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],
@@ -649,8 +653,20 @@ describe("fieldErrorText", () => {
   it("is in Arabic, with Western digits", () => {
     const text = fieldErrorText("ar", "priceInvalid", "GBP");
     expect(text).toContain("10,000,000");
-    expect(text).toContain("خانتان عشريتان");
+    // After «بحد أقصى» the dual is oblique and carries no digit: never
+    // «2 خانتان عشريتان».
+    expect(text).toContain("بحد أقصى خانتين عشريتين");
+    expect(text).not.toMatch(/\d خانت/);
     expect(text).not.toMatch(/[٠-٩]/);
+  });
+
+  it("writes the decimal places of 0, 1 and 3 decimals in the right Arabic form", () => {
+    expect(fieldErrorText("ar", "priceInvalid", "JPY")).toContain(
+      "رقمًا صحيحًا",
+    );
+    expect(fieldErrorText("ar", "priceInvalid", "KWD")).toContain(
+      "بحد أقصى 3 خانات عشرية",
+    );
   });
 
   it("is plain text for every other key, in both languages", () => {

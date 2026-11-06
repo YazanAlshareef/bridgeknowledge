@@ -9,6 +9,7 @@ import {
   ConsentNotice,
 } from "@/components/links/consent-ui";
 import { Button } from "@/components/ui/button";
+import { FormNote } from "@/components/ui/form-note";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/lib/locale";
 import type { AgentLink } from "@/server/services/agent-links.service";
@@ -45,10 +46,10 @@ const COPY = {
     agentLead:
       "اطلب من الطالب يسمح لك تمثّله. أول ما يقبل، تقدر تبدأ طلبات باسمه من صفحة أي معهد. وتشوف بس الطلبات اللي بدأتها أنت، مو باقي طلباته.",
     studentLead:
-      "المستشار أو الوكالة يقدر يطلب يمثّلك. إذا قبلت، يقدر يبدأ طلبات باسمك ويتابع الطلبات اللي بدأها. وتقدر تشيله متى ما تبي، وما يقدر يشوفها بعدها.",
+      "المستشار التعليمي أو الوكالة يمكنه أن يطلب تمثيلك. إذا قبلت، يقدر يبدأ طلبات باسمك ويتابع الطلبات اللي بدأها. وتقدر تشيله متى ما تبي، وما يقدر يشوفها بعدها.",
     emailLabel: "البريد الإلكتروني للطالب",
     send: "أرسل الطلب",
-    sending: "جاري الإرسال…",
+    sending: "جارٍ الإرسال…",
     sentBefore: "إذا كان عند ",
     sentAfter:
       " حساب طالب، بيشوف طلبك أول ما يسجّل دخوله، ويظهر هنا أول ما يوافق.",
@@ -59,7 +60,7 @@ const COPY = {
     accept: "اقبل",
     decline: "ارفض",
     remove: "شيل الربط",
-    failed: "ما زبطت، حاول مرة ثانية.",
+    failed: "تعذّر تنفيذ ذلك. حاول مرة أخرى.",
   },
 } satisfies Record<Locale, unknown>;
 
@@ -121,34 +122,40 @@ export function AgentLinks({
       </p>
 
       {viewerRole === "agent" && (
-        <form
-          className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const sentTo = email.trim();
-            void call("/api/v1/agent-links", { studentEmail: sentTo }, () => {
-              setNotice(sentTo);
-              setEmail("");
-            });
-          }}
-        >
-          <Input
-            id="agent-student-email"
-            type="email"
-            label={copy.emailLabel}
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            dir="ltr"
-            className="rtl:text-end"
-          />
-          <Button type="submit" disabled={pending}>
-            {pending ? copy.sending : copy.send}
-          </Button>
-        </form>
+        <>
+          <FormNote locale={locale} className="mt-5" />
+          <form
+            className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const sentTo = email.trim();
+              void call("/api/v1/agent-links", { studentEmail: sentTo }, () => {
+                setNotice(sentTo);
+                setEmail("");
+              });
+            }}
+          >
+            <Input
+              id="agent-student-email"
+              type="email"
+              label={copy.emailLabel}
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              // Someone else's address, not the visitor's own: nothing to fill in.
+              autoComplete="off"
+              inputMode="email"
+              enterKeyHint="go"
+              autoCapitalize="none"
+              spellCheck={false}
+              dir="ltr"
+              className="rtl:text-end"
+            />
+            <Button type="submit" disabled={pending}>
+              {pending ? copy.sending : copy.send}
+            </Button>
+          </form>
+        </>
       )}
 
       {notice && (

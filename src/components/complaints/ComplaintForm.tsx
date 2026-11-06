@@ -5,6 +5,9 @@ import { useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
+import { ErrorSummary } from "@/components/ui/error-summary";
+import { FORM_COPY } from "@/components/ui/form-copy";
+import { FormNote } from "@/components/ui/form-note";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { Locale } from "@/lib/locale";
@@ -23,6 +26,9 @@ export function ComplaintForm({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [tooShort, setTooShort] = useState(false);
+  // Raised on every refused submit, so the summary takes focus each time.
+  const [summaryKey, setSummaryKey] = useState(0);
+  const ui = FORM_COPY[locale];
   const [failure, setFailure] = useState<"rate" | "generic" | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   const status = useRef<HTMLDivElement>(null);
@@ -37,7 +43,10 @@ export function ComplaintForm({
     >;
     const message = (data.message ?? "").trim();
     setTooShort(message.length < 10);
-    if (message.length < 10) return;
+    if (message.length < 10) {
+      setSummaryKey((n) => n + 1);
+      return;
+    }
     setPending(true);
     setFailure(null);
     setSent(null);
@@ -74,10 +83,22 @@ export function ComplaintForm({
         noValidate
         className="border-line bg-surface rounded-card mt-8 grid gap-5 border p-5"
       >
+        <ErrorSummary
+          title={ui.summaryTitle}
+          errors={
+            tooShort
+              ? [{ id: "complaint-message", message: copy.form.tooShort }]
+              : []
+          }
+          focusKey={summaryKey}
+        />
+        <FormNote locale={locale} />
         <Textarea
+          id="complaint-message"
           label={copy.form.message}
           hint={copy.form.messageHint}
           name="message"
+          required
           rows={6}
           maxLength={2000}
           error={tooShort ? copy.form.tooShort : undefined}
@@ -85,6 +106,7 @@ export function ComplaintForm({
         {applications.length > 0 && (
           <Select
             label={copy.form.application}
+            optional={ui.optional}
             name="application"
             defaultValue=""
           >

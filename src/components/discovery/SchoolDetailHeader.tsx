@@ -116,7 +116,7 @@ export function SchoolDetailHeader({
       data-vt-header
       dir={direction(locale)}
       lang={locale}
-      className="bg-band text-band-ink"
+      className="bg-band bg-grad-hero text-band-ink"
     >
       <SchoolTransitionTarget schoolId={school.id} />
       <Container className="py-6 sm:py-8">

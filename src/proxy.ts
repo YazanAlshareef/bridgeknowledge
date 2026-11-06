@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { isDevelopment, siteAccessGate } from "@/lib/env";
+import { THEME_COOKIE, themeFromQuery } from "@/lib/theme-preview";
 import { checkAccess } from "@/server/http/access-gate";
 import { isSameOriginRequest } from "@/server/http/responses";
 
@@ -30,6 +31,25 @@ export function proxy(request: NextRequest): NextResponse | Response {
   if (refused) return refused;
 
   const { pathname } = request.nextUrl;
+
+  // v2 palette preview (docs/design/V2_DIRECTION.md): `?theme=a|b|off` stores
+  // the choice and reloads the same address without it. Pages only.
+  const chosen = pathname.startsWith("/api/")
+    ? null
+    : themeFromQuery(request.nextUrl.searchParams.get("theme"));
+  if (chosen) {
+    const clean = request.nextUrl.clone();
+    clean.searchParams.delete("theme");
+    const redirect = NextResponse.redirect(clean);
+    if (chosen === "off") redirect.cookies.delete(THEME_COOKIE);
+    else
+      redirect.cookies.set(THEME_COOKIE, chosen, {
+        path: "/",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    return redirect;
+  }
 
   if (pathname.startsWith("/api/")) {
     // Unconditional for API writes: no request header can switch it off. (The

@@ -22,7 +22,7 @@ const COPY = {
     body: "ما قدرنا نفتح هالصفحة، والمشكلة من جهتنا مو منك. جرّب مرة ثانية بعد شوي.",
     retry: "جرّب مرة ثانية",
     home: SITE_COPY.ar.goHome,
-    reference: "رقم المرجع",
+    reference: "الرقم المرجعي",
   },
 } satisfies Record<Locale, Record<string, string>>;
 

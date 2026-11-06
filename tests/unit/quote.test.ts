@@ -37,6 +37,8 @@ describe("computeQuote", () => {
       currency: "GBP",
       weeks: 4,
       priceUnit: "per_week",
+      indicative: false,
+      enrolmentFeePublished: true,
     });
   });
 
@@ -246,5 +248,120 @@ describe("computeQuote", () => {
         weeks: MAX_WEEKS + 1,
       }),
     ).toBe("weeks_out_of_range");
+  });
+});
+
+describe("computeQuote with the school's price ladder, basis and promotion", () => {
+  const cork: QuoteInput = {
+    ...base,
+    priceAmountMinor: 29500,
+    priceCurrency: "EUR",
+    enrolmentFeeMinor: 7500,
+    minWeeks: 1,
+    maxWeeks: null,
+    priceBasis: "from",
+    priceTiers: [
+      { fromWeeks: 1, priceMinor: 29500 },
+      { fromWeeks: 5, priceMinor: 26000 },
+      { fromWeeks: 12, priceMinor: 23000 },
+      { fromWeeks: 24, priceMinor: 20500 },
+      { fromWeeks: 36, priceMinor: 19500 },
+    ],
+  };
+
+  it.each([
+    [1, 29500],
+    [4, 29500],
+    [5, 26000],
+    [11, 26000],
+    [12, 23000],
+    [24, 20500],
+    [36, 19500],
+    [60, 19500],
+  ])(
+    "%i weeks uses the tier that starts at or before it (%i a week)",
+    (weeks, rate) => {
+      const quote = computeQuote({ ...cork, weeks });
+      expect(quote.tuitionMinor).toBe(rate * weeks);
+      expect(quote.totalMinor).toBe(rate * weeks + 7500);
+    },
+  );
+
+  it("12 weeks is the ladder (276000 + fee), not 12 x the list price", () => {
+    expect(computeQuote({ ...cork, weeks: 12 }).totalMinor).toBe(283500);
+  });
+
+  it("a ladder makes a 'from' price a real total, not an indicative one", () => {
+    expect(computeQuote({ ...cork, weeks: 12 }).indicative).toBe(false);
+  });
+
+  it("a 'from' price with no ladder is indicative", () => {
+    const quote = computeQuote({ ...cork, priceTiers: [], weeks: 4 });
+    expect(quote.indicative).toBe(true);
+    expect(quote.tuitionMinor).toBe(29500 * 4);
+  });
+
+  it("an 'estimate' is indicative even with a ladder", () => {
+    expect(
+      computeQuote({ ...cork, priceBasis: "estimate", weeks: 4 }).indicative,
+    ).toBe(true);
+  });
+
+  it("an exact price, and a legacy price with no basis, are not indicative", () => {
+    expect(
+      computeQuote({ ...cork, priceBasis: "exact", priceTiers: [] }).indicative,
+    ).toBe(false);
+    expect(
+      computeQuote({ ...cork, priceBasis: null, priceTiers: [] }).indicative,
+    ).toBe(false);
+    expect(computeQuote(base).indicative).toBe(false);
+  });
+
+  it("a per-course price ignores the ladder", () => {
+    const quote = computeQuote({ ...cork, priceUnit: "per_course", weeks: 12 });
+    expect(quote.tuitionMinor).toBe(29500);
+  });
+
+  it("a promotion never changes the quote: its terms (book by / weeks before) are not recorded", () => {
+    const withPromo = {
+      ...base,
+      priceAmountMinor: 30000,
+      priceBasis: "exact" as const,
+      promoPriceMinor: 27000,
+      promoEndsOn: "2999-12-31",
+      today: "2026-11-02",
+      weeks: 2,
+    };
+    expect(computeQuote(withPromo as QuoteInput).tuitionMinor).toBe(60000);
+    expect(
+      computeQuote({ ...withPromo, promoEndsOn: "2020-01-01" } as QuoteInput)
+        .tuitionMinor,
+    ).toBe(60000);
+    const laddered = computeQuote({
+      ...cork,
+      promoPriceMinor: 100,
+      promoEndsOn: "2999-12-31",
+      weeks: 12,
+    } as QuoteInput);
+    expect(laddered.tuitionMinor).toBe(276000);
+  });
+});
+
+describe("computeQuote with an unpublished enrolment fee", () => {
+  it("is indicative: the total leaves the fee out and must not be stored as exact", () => {
+    const quote = computeQuote({
+      ...base,
+      enrolmentFeeMinor: 0,
+      enrolmentFeePublished: false,
+    });
+    expect(quote.enrolmentFeePublished).toBe(false);
+    expect(quote.indicative).toBe(true);
+    expect(quote.totalMinor).toBe(96000);
+  });
+
+  it("a genuine 0 fee is an ordinary exact quote", () => {
+    const quote = computeQuote({ ...base, enrolmentFeeMinor: 0 });
+    expect(quote.enrolmentFeePublished).toBe(true);
+    expect(quote.indicative).toBe(false);
   });
 });

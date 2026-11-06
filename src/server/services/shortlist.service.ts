@@ -10,6 +10,7 @@ import {
   schools,
   shortlistItems,
 } from "@/server/db/schema";
+import type { PriceBasis } from "@/server/domain/catalogue";
 import type { PublicationStatus } from "@/server/domain/enums";
 import { canKeepShortlist } from "@/server/domain/shortlist";
 import { notFound, validationFailed } from "@/server/errors";
@@ -32,6 +33,8 @@ export interface ShortlistEntry {
     id: string;
     slug: string;
     name: string;
+    /** `archived` or `draft`: the school is no longer listed; the saved row is kept. */
+    status: PublicationStatus;
     cityNameEn: string;
     /** Null where the catalogue has no Arabic name yet. */
     cityNameAr: string | null;
@@ -74,6 +77,7 @@ export class ShortlistService {
         schoolId: schools.id,
         schoolSlug: schools.slug,
         schoolName: schools.name,
+        schoolStatus: schools.status,
         coverImageUrl: schools.coverImageUrl,
         coverImageAlt: schools.coverImageAlt,
         cityNameEn: cities.nameEn,
@@ -101,6 +105,7 @@ export class ShortlistService {
         currency: courses.priceCurrency,
         priceUnit: courses.priceUnit,
         amount: courses.priceAmountMinor,
+        basis: courses.priceBasis,
       })
       .from(courses)
       .where(
@@ -131,6 +136,7 @@ export class ShortlistService {
         id: row.schoolId,
         slug: row.schoolSlug,
         name: row.schoolName,
+        status: row.schoolStatus,
         cityNameEn: row.cityNameEn,
         cityNameAr: row.cityNameAr,
         countryNameEn: row.countryNameEn,
@@ -145,11 +151,16 @@ export class ShortlistService {
             name: row.courseName ?? "",
           }
         : null,
+      // No price line for a school that is no longer listed.
       prices: lowestPerCurrencyAndUnit(
-        (pricesBySchool.get(row.schoolId) ?? []).map((price) => ({
+        (row.schoolStatus === PUBLISHED
+          ? (pricesBySchool.get(row.schoolId) ?? [])
+          : []
+        ).map((price) => ({
           priceCurrency: price.currency,
           priceUnit: price.priceUnit,
           priceAmountMinor: price.amount,
+          priceBasis: price.basis as PriceBasis | null,
         })),
       ),
     }));

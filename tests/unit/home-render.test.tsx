@@ -88,6 +88,8 @@ const school: SchoolSearchResult = {
     slug: "united-kingdom",
   },
   summary: null,
+  partnerStatus: "public_information",
+  checkedOn: null,
   accreditations: [],
   yearFounded: null,
   prices: [{ currency: "GBP", unit: "per_week", lowestPriceMinor: 24000 }],
@@ -245,8 +247,8 @@ describe("DestinationExplorer", () => {
     // for the city instead ("London, United Kingdom, 3 schools").
     expect(html).toMatch(/<div aria-hidden="true"><div role="img"/);
     expect(html).toContain("London, United Kingdom, </span>3 schools");
-    expect(html).toContain("Illustration: London, United Kingdom");
-    expect(html).toContain("Illustration: Oxford, United Kingdom");
+    expect(html).toContain("Photo: London, United Kingdom.");
+    expect(html).toContain("Photo: Oxford, United Kingdom.");
     expect(html).toContain("3 schools");
     expect(html).toContain("1 school<");
   });

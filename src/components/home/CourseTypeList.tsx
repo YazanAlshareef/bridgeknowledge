@@ -42,12 +42,15 @@ export function CourseTypeList({
           />
         </div>
 
-        <ul className="border-line min-w-0 border-t">
+        <ul className="min-w-0 space-y-3">
           {courseTypes.map((type) => (
-            <li key={type} className="border-line border-b">
+            <li
+              key={type}
+              className="border-line bg-surface rounded-card shadow-card hover:border-accent border"
+            >
               <Link
                 href={`/schools?courseType=${type}`}
-                className="group flex items-center justify-between gap-6 py-5"
+                className="group flex items-center justify-between gap-6 p-5"
               >
                 <span className="min-w-0">
                   <span className="text-h3 text-ink group-hover:text-accent block font-semibold rtl:tracking-normal">

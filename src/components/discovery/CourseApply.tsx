@@ -12,7 +12,10 @@ import {
 } from "react";
 
 import { Button, buttonClassName } from "@/components/ui/button";
+import { ErrorSummary } from "@/components/ui/error-summary";
 import { FilterChip } from "@/components/ui/filter-chip";
+import { FORM_COPY } from "@/components/ui/form-copy";
+import { FormNote } from "@/components/ui/form-note";
 import { Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
@@ -91,6 +94,8 @@ interface FieldsProps {
   locale: Locale;
   weeksText: string;
   weeksError: string | undefined;
+  /** Raised each time "Start application" is refused for the weeks; 0 until then. */
+  weeksRefusals: number;
   onWeeks: (text: string) => void;
   accommodationId: string;
   onAccommodation: (id: string) => void;
@@ -112,12 +117,14 @@ function Fields({
   locale,
   weeksText,
   weeksError,
+  weeksRefusals,
   onWeeks,
   accommodationId,
   onAccommodation,
   applyFor,
   onApplyFor,
 }: FieldsProps) {
+  const ui = FORM_COPY[locale];
   const copy = COURSE_COPY[locale].apply;
   const school = SCHOOL_COPY[locale].apply;
   const fixedLength =
@@ -126,10 +133,24 @@ function Fields({
 
   return (
     <div className="space-y-4">
+      {/* After a refused "Start application" the summary takes focus and links
+          to the weeks field; it goes as soon as the weeks are right. */}
+      <ErrorSummary
+        title={ui.summaryTitle}
+        errors={
+          weeksRefusals > 0 && weeksError
+            ? [{ id: `${idPrefix}-weeks`, message: weeksError }]
+            : []
+        }
+        focusKey={weeksRefusals}
+      />
+      <FormNote locale={locale} />
       {linkedStudents.length > 0 && (
         <Select
           id={`${idPrefix}-for`}
           label={school.applyingFor}
+          required
+          autoComplete="off"
           value={applyFor}
           onChange={(event) => onApplyFor(event.target.value)}
         >
@@ -153,6 +174,8 @@ function Fields({
             type="text"
             inputMode="numeric"
             autoComplete="off"
+            enterKeyHint="done"
+            required
             label={copy.weeks}
             hint={school.durationHint(course.minWeeks, course.maxWeeks)}
             error={weeksError}
@@ -189,6 +212,8 @@ function Fields({
         <Select
           id={`${idPrefix}-accommodation`}
           label={school.accommodation}
+          optional={ui.optional}
+          autoComplete="off"
           hint={school.accommodationHint}
           value={accommodationId}
           onChange={(event) => onAccommodation(event.target.value)}
@@ -309,6 +334,7 @@ export function CourseApply({
     viewer === "agent" ? (linkedStudents[0]?.id ?? "") : "",
   );
   const [pending, setPending] = useState(false);
+  const [weeksRefusals, setWeeksRefusals] = useState(0);
   const [error, setError] = useState<{
     message: string;
     signIn: boolean;
@@ -404,13 +430,19 @@ export function CourseApply({
   async function onSubmit() {
     if (pending) return;
     if (!quote || quote.weeks === null) {
-      setError({
-        message:
-          noQuote === "unavailable"
-            ? copy.quote.unavailable
-            : copy.apply.weeksNeedsFix,
-        signIn: false,
-      });
+      // Weeks that cannot be used are reported in the summary, beside the field
+      // (D-0058); a total that cannot be given is not the weeks' fault.
+      if (noQuote === "unavailable" || !weeksError) {
+        setError({
+          message:
+            noQuote === "unavailable"
+              ? copy.quote.unavailable
+              : copy.apply.weeksNeedsFix,
+          signIn: false,
+        });
+      } else {
+        setWeeksRefusals((n) => n + 1);
+      }
       return;
     }
 
@@ -426,8 +458,13 @@ export function CourseApply({
         body: JSON.stringify({
           courseId: course.id,
           durationWeeks: quote.weeks,
-          expectedTotalMinor: quote.totalMinor,
-          expectedCurrency: quote.currency,
+          // A guide price has no total to confirm; the server stores none.
+          ...(quote.indicative
+            ? {}
+            : {
+                expectedTotalMinor: quote.totalMinor,
+                expectedCurrency: quote.currency,
+              }),
           ...(accommodationId ? { accommodationId } : {}),
           ...(applyFor ? { studentUserId: applyFor } : {}),
         }),
@@ -477,6 +514,7 @@ export function CourseApply({
     locale,
     weeksText,
     weeksError,
+    weeksRefusals,
     onWeeks,
     accommodationId,
     onAccommodation,

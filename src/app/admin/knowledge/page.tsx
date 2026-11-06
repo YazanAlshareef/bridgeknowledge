@@ -46,9 +46,7 @@ export default async function KnowledgeAdminPage() {
         </p>
 
         <details className="border-line bg-surface rounded-card mt-8 border p-4">
-          <summary className="min-h-11 cursor-pointer font-medium">
-            {copy.new}
-          </summary>
+          <summary className="min-h-11 font-medium">{copy.new}</summary>
           <div className="mt-4">
             <KnowledgeForm locale={locale} />
           </div>

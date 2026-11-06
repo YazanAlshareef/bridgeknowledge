@@ -360,9 +360,7 @@ export default async function RuntimeAdminPage() {
                           </p>
                           {evidenceLines(f.evidence).length > 0 && (
                             <details className="mt-2 text-xs">
-                              <summary className="cursor-pointer">
-                                {copy.findings.evidence}
-                              </summary>
+                              <summary>{copy.findings.evidence}</summary>
                               <ul className="text-ink-muted mt-1 space-y-0.5">
                                 {evidenceLines(f.evidence).map((line) => (
                                   <li key={line}>

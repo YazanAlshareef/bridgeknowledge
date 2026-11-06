@@ -1,4 +1,4 @@
-import { useId, type ComponentPropsWithoutRef } from "react";
+import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -11,9 +11,11 @@ import { fieldAria, FormField } from "./form-field";
  */
 export function Input({
   label,
+  optional,
   hint,
   error,
   invalid,
+  adornment,
   id: idProp,
   className,
   wrapperClassName,
@@ -21,6 +23,8 @@ export function Input({
   ...rest
 }: Omit<ComponentPropsWithoutRef<"input">, "aria-invalid"> & {
   label: string;
+  /** The localised "optional"; omit for a required field (D-0058). */
+  optional?: string;
   hint?: string;
   error?: string;
   /**
@@ -29,6 +33,14 @@ export function Input({
    */
   invalid?: boolean;
   wrapperClassName?: string;
+  /**
+   * A control drawn inside the field at its logical end (the show-password
+   * button). The field reserves room for it with end padding. `null` reserves
+   * the room and draws nothing yet, so a control that arrives after hydration
+   * does not remount the input (and lose what was typed) or move its text;
+   * `undefined` is a plain field.
+   */
+  adornment?: ReactNode;
 }) {
   const generated = useId();
   const id = idProp ?? generated;
@@ -36,17 +48,35 @@ export function Input({
     <FormField
       id={id}
       label={label}
+      optional={optional}
       hint={hint}
       error={error}
       className={wrapperClassName}
     >
-      <input
-        id={id}
-        className={cn(FIELD_BASE_CLASS, "h-11 w-full px-3", className)}
-        {...fieldAria(id, hint, error, describedByProp)}
-        {...(invalid && !error ? { "aria-invalid": true } : {})}
-        {...rest}
-      />
+      {adornment !== undefined ? (
+        <div className="relative">
+          <input
+            id={id}
+            className={cn(
+              FIELD_BASE_CLASS,
+              "h-11 w-full ps-3 pe-28",
+              className,
+            )}
+            {...fieldAria(id, hint, error, describedByProp)}
+            {...(invalid && !error ? { "aria-invalid": true } : {})}
+            {...rest}
+          />
+          {adornment}
+        </div>
+      ) : (
+        <input
+          id={id}
+          className={cn(FIELD_BASE_CLASS, "h-11 w-full px-3", className)}
+          {...fieldAria(id, hint, error, describedByProp)}
+          {...(invalid && !error ? { "aria-invalid": true } : {})}
+          {...rest}
+        />
+      )}
     </FormField>
   );
 }

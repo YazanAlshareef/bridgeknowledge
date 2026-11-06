@@ -30,15 +30,15 @@ describe("CityCard", () => {
     );
 
   it("renders identical markup for the same seed, so server and client agree", () => {
-    expect(card("london")).toBe(card("london"));
+    expect(card("sheffield")).toBe(card("sheffield"));
   });
 
   it("draws a different pattern for a different seed", () => {
-    expect(card("london")).not.toBe(card("dublin"));
+    expect(card("sheffield")).not.toBe(card("leeds"));
   });
 
   it("draws 8 to 14 contour paths", () => {
-    for (const seed of ["london", "dublin", "sydney", ""]) {
+    for (const seed of ["sheffield", "leeds", "perth", ""]) {
       for (const variant of ["tile", "banner"] as const) {
         const count = contourPaths(seed, variant).length;
         expect(count).toBeGreaterThanOrEqual(8);
@@ -48,7 +48,7 @@ describe("CityCard", () => {
   });
 
   it("is an image with a label saying it is an illustration, in English", () => {
-    const html = card("london");
+    const html = card("sheffield");
     expect(html).toContain('role="img"');
     expect(html).toContain('aria-label="Illustration: London, United Kingdom"');
     expect(html).toContain(">Illustration<");
@@ -56,7 +56,7 @@ describe("CityCard", () => {
   });
 
   it("says the same in Arabic", () => {
-    const html = card("london", "ar");
+    const html = card("sheffield", "ar");
     expect(html).toContain('role="img"');
     expect(html).toContain('aria-label="رسم توضيحي:');
     expect(html).toContain(">رسم توضيحي<");

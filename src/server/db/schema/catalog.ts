@@ -3,8 +3,10 @@ import {
   boolean,
   char,
   check,
+  date,
   index,
   integer,
+  numeric,
   pgTable,
   text,
   timestamp,
@@ -14,6 +16,15 @@ import {
 } from "drizzle-orm/pg-core";
 
 import {
+  ACCREDITATION_KINDS,
+  CONFIDENCE_LEVELS,
+  HTTPS_URL_PATTERN,
+  PARTNER_STATUSES,
+  PRICE_BASES,
+  SOURCE_KINDS,
+} from "@/server/domain/catalogue";
+
+import {
   accommodationTypeEnum,
   cefrLevelEnum,
   courseTypeEnum,
@@ -21,6 +32,16 @@ import {
   publicationStatusEnum,
 } from "./enums";
 import { users } from "./identity";
+
+const httpsPattern = sql.raw(`'${HTTPS_URL_PATTERN}'`);
+
+/** `('a','b')` for a CHECK ... IN list, built from a vocabulary array. */
+const inList = (values: readonly string[]) =>
+  sql.raw(`(${values.map((v) => `'${v}'`).join(", ")})`);
+
+/** `column is null or column ~ https pattern`. */
+const httpsOrNull = (column: unknown) =>
+  sql`(${column} is null or ${column} ~ ${httpsPattern})`;
 
 /** Study destinations. Seeded reference data, not user-generated. */
 export const countries = pgTable("countries", {
@@ -74,6 +95,30 @@ export const schools = pgTable(
     coverImageUrl: text("cover_image_url"),
     /** Alt text for the cover. Required whenever a cover is set — see the check. */
     coverImageAlt: text("cover_image_alt"),
+    /** Arabic text for the school, written or checked by a native reader. */
+    summaryAr: text("summary_ar"),
+    descriptionAr: text("description_ar"),
+    /**
+     * Bridge Knowledge's relationship to the school (D-0072). Defaults to
+     * `public_information`: the page was built from what the school publishes.
+     * The importer never changes it on an existing school.
+     */
+    partnerStatus: text("partner_status")
+      .notNull()
+      .default("public_information"),
+    /** Provenance of the school record as a whole. */
+    sourceUrl: text("source_url"),
+    checkedOn: date("checked_on", { mode: "string" }),
+    confidence: text("confidence"),
+    /** Street address as the school prints it. A map is optional, this is not. */
+    addressText: text("address_text"),
+    mapUrl: text("map_url"),
+    latitude: numeric("latitude", { precision: 9, scale: 6 }),
+    longitude: numeric("longitude", { precision: 9, scale: 6 }),
+    /** Contact the school agreed to publish. Business contact only. */
+    contactEmail: text("contact_email"),
+    contactPhone: text("contact_phone"),
+    contactNote: text("contact_note"),
     status: publicationStatusEnum("status").notNull().default("draft"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -84,6 +129,36 @@ export const schools = pgTable(
   },
   (table) => [
     index("schools_city_idx").on(table.cityId),
+    check(
+      "schools_partner_status_valid",
+      sql`${table.partnerStatus} in ${inList(PARTNER_STATUSES)}`,
+    ),
+    check(
+      "schools_confidence_valid",
+      sql`${table.confidence} is null or ${table.confidence} in ${inList(CONFIDENCE_LEVELS)}`,
+    ),
+    check("schools_source_url_https", httpsOrNull(table.sourceUrl)),
+    check(
+      "schools_source_needs_checked_on",
+      sql`${table.sourceUrl} is null or ${table.checkedOn} is not null`,
+    ),
+    check(
+      "schools_verified_needs_source",
+      sql`${table.confidence} is distinct from 'verified' or ${table.sourceUrl} is not null`,
+    ),
+    check("schools_map_url_https", httpsOrNull(table.mapUrl)),
+    check(
+      "schools_coordinates_valid",
+      sql`(${table.latitude} is null) = (${table.longitude} is null) and (${table.latitude} is null or (${table.latitude} between -90 and 90 and ${table.longitude} between -180 and 180))`,
+    ),
+    check(
+      "schools_contact_email_shape",
+      sql`${table.contactEmail} is null or ${table.contactEmail} ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'`,
+    ),
+    check(
+      "schools_arabic_not_blank",
+      sql`(${table.summaryAr} is null or length(btrim(${table.summaryAr})) > 0) and (${table.descriptionAr} is null or length(btrim(${table.descriptionAr})) > 0)`,
+    ),
     index("schools_status_idx").on(table.status),
     // An image a screen reader cannot announce is not an accessible image, and
     // alt text that is optional is alt text that does not get written. The
@@ -143,11 +218,24 @@ export const schoolImages = pgTable(
      * it, since the swap passes through a duplicate. Ties break on `id`.
      */
     position: integer("position").notNull().default(0),
+    /**
+     * Permission record. A photograph the school did not give us in writing
+     * does not belong here; when one is recorded, the reference, licence and
+     * date travel together (see the check). Legacy rows have none.
+     */
+    permissionReference: text("permission_reference"),
+    licence: text("licence"),
+    attribution: text("attribution"),
+    permissionOn: date("permission_on", { mode: "string" }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
   (table) => [
+    check(
+      "school_images_permission_complete",
+      sql`${table.permissionReference} is null or (length(btrim(${table.permissionReference})) > 0 and ${table.licence} is not null and length(btrim(${table.licence})) > 0 and ${table.permissionOn} is not null)`,
+    ),
     index("school_images_school_position_idx").on(
       table.schoolId,
       table.position,
@@ -239,6 +327,37 @@ export const courses = pgTable(
     priceUnit: priceUnitEnum("price_unit").notNull().default("per_week"),
     /** One-off enrolment fee, charged in the same currency. */
     enrolmentFeeMinor: integer("enrolment_fee_minor").notNull().default(0),
+    /**
+     * False when the school has not published an enrolment fee. The fee is then
+     * stored as 0 (so old arithmetic still works) but it is NOT "free": every
+     * display and every quote must say "not published" (see the check).
+     */
+    enrolmentFeePublished: boolean("enrolment_fee_published")
+      .notNull()
+      .default(true),
+    /**
+     * What the stored price means (`exact`, `from`, `estimate`); null on rows
+     * that predate provenance. A row that declares a basis must also say where
+     * the price came from and when it was checked (see the check).
+     */
+    priceBasis: text("price_basis"),
+    priceNote: text("price_note"),
+    priceSourceUrl: text("price_source_url"),
+    priceCheckedOn: date("price_checked_on", { mode: "string" }),
+    priceConfidence: text("price_confidence"),
+    /** Timetabled hours per week, when the school publishes hours not lessons. */
+    hoursPerWeek: integer("hours_per_week"),
+    /** A time-limited reduced price. Both the price and its end date, always. */
+    promoPriceMinor: integer("promo_price_minor"),
+    promoEndsOn: date("promo_ends_on", { mode: "string" }),
+    promoNote: text("promo_note"),
+    /** Free text about start dates ("every Monday") beside `course_intakes`. */
+    intakeNote: text("intake_note"),
+    requirementsNoteEn: text("requirements_note_en"),
+    requirementsNoteAr: text("requirements_note_ar"),
+    /** Null = the school does not say. */
+    requiresPlacementTest: boolean("requires_placement_test"),
+    requiredDocuments: text("required_documents").array().notNull().default([]),
     status: publicationStatusEnum("status").notNull().default("draft"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -258,6 +377,91 @@ export const courses = pgTable(
     check(
       "courses_week_range_valid",
       sql`${table.minWeeks} >= 1 and (${table.maxWeeks} is null or ${table.maxWeeks} >= ${table.minWeeks})`,
+    ),
+    check(
+      "courses_unpublished_fee_is_zero",
+      sql`${table.enrolmentFeePublished} or ${table.enrolmentFeeMinor} = 0`,
+    ),
+    check(
+      "courses_price_basis_valid",
+      sql`${table.priceBasis} is null or ${table.priceBasis} in ${inList(PRICE_BASES)}`,
+    ),
+    check(
+      "courses_price_confidence_valid",
+      sql`${table.priceConfidence} is null or ${table.priceConfidence} in ${inList(CONFIDENCE_LEVELS)}`,
+    ),
+    check(
+      "courses_price_basis_needs_provenance",
+      sql`${table.priceBasis} is null or (${table.priceSourceUrl} is not null and ${table.priceCheckedOn} is not null)`,
+    ),
+    check("courses_price_source_https", httpsOrNull(table.priceSourceUrl)),
+    check(
+      "courses_hours_positive",
+      sql`${table.hoursPerWeek} is null or ${table.hoursPerWeek} > 0`,
+    ),
+    check(
+      "courses_promo_complete",
+      sql`(${table.promoPriceMinor} is null) = (${table.promoEndsOn} is null)`,
+    ),
+    check(
+      "courses_promo_below_price",
+      sql`${table.promoPriceMinor} is null or (${table.promoPriceMinor} >= 0 and ${table.promoPriceMinor} < ${table.priceAmountMinor})`,
+    ),
+  ],
+);
+
+/**
+ * Weekly price ladder for a course. A tier applies from `from_weeks` up to the
+ * week before the next tier starts, so tiers cannot overlap or leave a gap by
+ * construction. The course's own price column stays the list price; search
+ * never reads tiers (D-0072).
+ */
+export const coursePriceTiers = pgTable(
+  "course_price_tiers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    fromWeeks: integer("from_weeks").notNull(),
+    priceMinor: integer("price_minor").notNull(),
+  },
+  (table) => [
+    uniqueIndex("course_price_tiers_course_from_unique").on(
+      table.courseId,
+      table.fromWeeks,
+    ),
+    check(
+      "course_price_tiers_from_weeks_positive",
+      sql`${table.fromWeeks} >= 1`,
+    ),
+    check(
+      "course_price_tiers_price_non_negative",
+      sql`${table.priceMinor} >= 0`,
+    ),
+  ],
+);
+
+/** A date a course starts on. */
+export const courseIntakes = pgTable(
+  "course_intakes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    startsOn: date("starts_on", { mode: "string" }).notNull(),
+    endsOn: date("ends_on", { mode: "string" }),
+    placesNote: text("places_note"),
+  },
+  (table) => [
+    uniqueIndex("course_intakes_course_starts_unique").on(
+      table.courseId,
+      table.startsOn,
+    ),
+    check(
+      "course_intakes_end_after_start",
+      sql`${table.endsOn} is null or ${table.endsOn} >= ${table.startsOn}`,
     ),
   ],
 );
@@ -279,6 +483,12 @@ export const accommodations = pgTable(
     priceUnit: priceUnitEnum("price_unit").notNull().default("per_week"),
     isFemaleOnly: boolean("is_female_only").notNull().default(false),
     isMaleOnly: boolean("is_male_only").notNull().default(false),
+    /** As on `courses`: the meaning, source and date of the stored price. */
+    priceBasis: text("price_basis"),
+    priceNote: text("price_note"),
+    priceSourceUrl: text("price_source_url"),
+    priceCheckedOn: date("price_checked_on", { mode: "string" }),
+    priceConfidence: text("price_confidence"),
     status: publicationStatusEnum("status").notNull().default("draft"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -301,6 +511,144 @@ export const accommodations = pgTable(
     check(
       "accommodations_gender_exclusive",
       sql`not (${table.isFemaleOnly} and ${table.isMaleOnly})`,
+    ),
+    check(
+      "accommodations_price_basis_valid",
+      sql`${table.priceBasis} is null or ${table.priceBasis} in ${inList(PRICE_BASES)}`,
+    ),
+    check(
+      "accommodations_price_confidence_valid",
+      sql`${table.priceConfidence} is null or ${table.priceConfidence} in ${inList(CONFIDENCE_LEVELS)}`,
+    ),
+    check(
+      "accommodations_price_basis_needs_provenance",
+      sql`${table.priceBasis} is null or (${table.priceSourceUrl} is not null and ${table.priceCheckedOn} is not null)`,
+    ),
+    check(
+      "accommodations_price_source_https",
+      httpsOrNull(table.priceSourceUrl),
+    ),
+  ],
+);
+
+/**
+ * What a school is accredited by, registered with, or merely says. Three kinds
+ * on purpose (see `ACCREDITATION_KINDS`): a CRICOS number is a registration,
+ * and a claim nobody checked is never shown as official.
+ */
+export const schoolAccreditations = pgTable(
+  "school_accreditations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    kind: text("kind").notNull(),
+    /** Required when `kind` is `registration`. */
+    registrationNumber: text("registration_number"),
+    registerUrl: text("register_url"),
+    /** What the register page showed, in words. */
+    registerShows: text("register_shows"),
+    checkedOn: date("checked_on", { mode: "string" }),
+    confidence: text("confidence").notNull().default("unverified"),
+  },
+  (table) => [
+    uniqueIndex("school_accreditations_unique").on(
+      table.schoolId,
+      table.body,
+      table.kind,
+    ),
+    index("school_accreditations_school_idx").on(table.schoolId),
+    check(
+      "school_accreditations_body_not_blank",
+      sql`length(btrim(${table.body})) > 0`,
+    ),
+    check(
+      "school_accreditations_kind_valid",
+      sql`${table.kind} in ${inList(ACCREDITATION_KINDS)}`,
+    ),
+    check(
+      "school_accreditations_confidence_valid",
+      sql`${table.confidence} in ${inList(CONFIDENCE_LEVELS)}`,
+    ),
+    check(
+      "school_accreditations_claim_not_verified",
+      sql`${table.kind} <> 'claim_unverified' or ${table.confidence} <> 'verified'`,
+    ),
+    check(
+      "school_accreditations_registration_needs_number",
+      sql`${table.kind} <> 'registration' or (${table.registrationNumber} is not null and length(btrim(${table.registrationNumber})) > 0)`,
+    ),
+    check(
+      "school_accreditations_verified_needs_source",
+      sql`${table.confidence} <> 'verified' or (${table.registerUrl} is not null and ${table.checkedOn} is not null)`,
+    ),
+    check(
+      "school_accreditations_register_url_https",
+      httpsOrNull(table.registerUrl),
+    ),
+  ],
+);
+
+/** A question a student asks about THIS school, with the school's answer. */
+export const schoolFaqs = pgTable(
+  "school_faqs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    questionEn: text("question_en").notNull(),
+    answerEn: text("answer_en").notNull(),
+    questionAr: text("question_ar"),
+    answerAr: text("answer_ar"),
+  },
+  (table) => [
+    uniqueIndex("school_faqs_school_question_unique").on(
+      table.schoolId,
+      table.questionEn,
+    ),
+    index("school_faqs_school_position_idx").on(table.schoolId, table.position),
+    check(
+      "school_faqs_text_not_blank",
+      sql`length(btrim(${table.questionEn})) > 0 and length(btrim(${table.answerEn})) > 0`,
+    ),
+    check(
+      "school_faqs_arabic_pair",
+      sql`(${table.questionAr} is null) = (${table.answerAr} is null)`,
+    ),
+    check("school_faqs_position_non_negative", sql`${table.position} >= 0`),
+  ],
+);
+
+/** Where a fact on the school's page came from. */
+export const schoolSources = pgTable(
+  "school_sources",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    url: text("url").notNull(),
+    kind: text("kind").notNull().default("other"),
+    retrievedOn: date("retrieved_on", { mode: "string" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("school_sources_school_url_unique").on(
+      table.schoolId,
+      table.url,
+    ),
+    check(
+      "school_sources_label_not_blank",
+      sql`length(btrim(${table.label})) > 0`,
+    ),
+    check("school_sources_url_https", sql`${table.url} ~ ${httpsPattern}`),
+    check(
+      "school_sources_kind_valid",
+      sql`${table.kind} in ${inList(SOURCE_KINDS)}`,
     ),
   ],
 );
@@ -355,6 +703,9 @@ export const schoolsRelations = relations(schools, ({ one, many }) => ({
   accommodations: many(accommodations),
   images: many(schoolImages),
   memberships: many(schoolMemberships),
+  accreditationRecords: many(schoolAccreditations),
+  faqs: many(schoolFaqs),
+  sources: many(schoolSources),
 }));
 
 export const schoolImagesRelations = relations(schoolImages, ({ one }) => ({

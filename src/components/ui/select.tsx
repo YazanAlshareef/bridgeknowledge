@@ -15,6 +15,7 @@ import { Icon } from "./icon";
  */
 export function Select({
   label,
+  optional,
   hint,
   error,
   id: idProp,
@@ -25,6 +26,8 @@ export function Select({
   ...rest
 }: Omit<ComponentPropsWithoutRef<"select">, "aria-invalid"> & {
   label: string;
+  /** The localised "optional"; omit for a required field (D-0058). */
+  optional?: string;
   hint?: string;
   error?: string;
   wrapperClassName?: string;
@@ -35,6 +38,7 @@ export function Select({
     <FormField
       id={id}
       label={label}
+      optional={optional}
       hint={hint}
       error={error}
       className={wrapperClassName}
