@@ -7,6 +7,7 @@ import {
   LinksContent,
   RequirementsContent,
 } from "@/components/discovery/SchoolExtraSections";
+import { SCHOOL_EXTRA_COPY } from "@/components/discovery/school-extra-copy";
 import { course } from "./school-page-fixtures";
 
 describe("school page: requirements and start dates", () => {
@@ -37,8 +38,8 @@ describe("school page: requirements and start dates", () => {
           course({
             name: "General English",
             intakes: [
-              { startsOn: "2027-03-08", endsOn: null, placesNote: null },
-              { startsOn: "2027-01-11", endsOn: null, placesNote: null },
+              { startsOn: "2099-03-08", endsOn: null, placesNote: null },
+              { startsOn: "2099-01-11", endsOn: null, placesNote: null },
             ],
             requirements: {
               noteEn: null,
@@ -51,7 +52,7 @@ describe("school page: requirements and start dates", () => {
         locale="en"
       />,
     );
-    expect(html).toContain("11 January 2027, 8 March 2027");
+    expect(html).toContain("11 January 2099, 8 March 2099");
     expect(html).toContain("Dates the school published");
     expect(html).not.toContain("Start dates are not published");
     expect(html).toContain("Required");
@@ -64,15 +65,54 @@ describe("school page: requirements and start dates", () => {
         courses={[
           course({
             intakes: [
-              { startsOn: "2027-01-11", endsOn: null, placesNote: null },
+              { startsOn: "2099-01-11", endsOn: null, placesNote: null },
             ],
           }),
         ]}
         locale="ar"
       />,
     );
-    expect(html).toContain("2027");
+    expect(html).toContain("2099");
     expect(html).not.toMatch(/[٠-٩]/);
+  });
+
+  it("shows the 'not published yet' empty state when every published date is in the past (EN and AR)", () => {
+    const past = course({
+      intakes: [
+        { startsOn: "2020-01-06", endsOn: null, placesNote: null },
+        { startsOn: "2021-09-06", endsOn: null, placesNote: null },
+      ],
+    });
+    const en = renderToStaticMarkup(
+      <RequirementsContent courses={[past]} locale="en" />,
+    );
+    expect(en).toContain("Start dates are not published by the school yet");
+    expect(en).not.toContain("Dates the school published");
+    expect(en).not.toContain("2020");
+    const ar = renderToStaticMarkup(
+      <RequirementsContent courses={[past]} locale="ar" />,
+    );
+    expect(ar).toContain(SCHOOL_EXTRA_COPY.ar.requirements.startDates);
+    expect(ar).not.toContain(SCHOOL_EXTRA_COPY.ar.requirements.startDatesNote);
+    expect(ar).not.toContain("2020");
+  });
+
+  it("lists only the future dates when a school has both", () => {
+    const html = renderToStaticMarkup(
+      <RequirementsContent
+        courses={[
+          course({
+            intakes: [
+              { startsOn: "2020-01-06", endsOn: null, placesNote: null },
+              { startsOn: "2099-01-11", endsOn: null, placesNote: null },
+            ],
+          }),
+        ]}
+        locale="en"
+      />,
+    );
+    expect(html).toContain("11 January 2099");
+    expect(html).not.toContain("6 January 2020");
   });
 
   it("is available in Arabic", () => {
