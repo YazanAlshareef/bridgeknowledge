@@ -1,9 +1,4 @@
 {
-  "galway-cultural-institute": {
-    "loadStatus": "needs-review",
-    "reason": "The price list the figures come from says prices were valid until 31 October 2026, so it had expired by 2026-11-02; a current list is needed before loading",
-    "source": "NOTES-A.md, 'Expired or forward-dated prices'"
-  },
   "renison-english-for-academic-success": {
     "loadStatus": "needs-review",
     "reason": "The stored CAD 5,300 is a sum the research session computed (CAD 300 deposit + CAD 5,000 remaining tuition), not a figure the school publishes as one price",

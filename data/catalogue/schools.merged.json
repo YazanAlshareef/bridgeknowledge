@@ -84,6 +84,12 @@
       "nameAr": null
     },
     {
+      "countryCode": "ie",
+      "slug": "galway",
+      "nameEn": "Galway",
+      "nameAr": null
+    },
+    {
       "countryCode": "gb",
       "slug": "london",
       "nameEn": "London",
@@ -5162,15 +5168,26 @@
           "lessonsPerWeek": 20,
           "minWeeks": 1,
           "maxWeeks": 24,
-          "priceAmountMinor": 29000,
+          "priceAmountMinor": 27000,
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceCovers": "EUR 290 a week for 1 to 11 weeks, EUR 270 for 12 to 24 weeks. Enrolment fee EUR 70. Price list says prices valid until 31 October 2026, so it had expired at the check date.",
+          "priceCovers": "EUR 290 a week for 1 to 11 weeks and EUR 270 for 12 to 24 weeks (lowest stored as 'from'). Enrolment fee EUR 70. 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
           "enrolmentFeeMinor": 7000,
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 29000
+            },
+            {
+              "weeks": "12-24",
+              "priceMinor": 27000
+            }
+          ]
         },
         {
           "title": "General English 26 (morning)",
@@ -5180,15 +5197,26 @@
           "lessonsPerWeek": 26,
           "minWeeks": 1,
           "maxWeeks": 24,
-          "priceAmountMinor": 36000,
+          "priceAmountMinor": 34500,
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceCovers": "EUR 360 a week for 1 to 11 weeks, EUR 345 for 12 to 24 weeks. Prices valid until 31 October 2026.",
+          "priceCovers": "EUR 360 a week for 1 to 11 weeks and EUR 345 for 12 to 24 weeks (lowest stored as 'from'). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
           "enrolmentFeeMinor": 7000,
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 36000
+            },
+            {
+              "weeks": "12-24",
+              "priceMinor": 34500
+            }
+          ]
         },
         {
           "title": "General English 20 PM (afternoon)",
@@ -5198,15 +5226,26 @@
           "lessonsPerWeek": 20,
           "minWeeks": 1,
           "maxWeeks": 24,
-          "priceAmountMinor": 22000,
+          "priceAmountMinor": 20000,
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceCovers": "EUR 220 a week for 1 to 11 weeks, EUR 200 for 12 to 24 weeks. Prices valid until 31 October 2026.",
+          "priceCovers": "EUR 220 a week for 1 to 11 weeks and EUR 200 for 12 to 24 weeks (lowest stored as 'from'). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
           "enrolmentFeeMinor": 7000,
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 22000
+            },
+            {
+              "weeks": "12-24",
+              "priceMinor": 20000
+            }
+          ]
         },
         {
           "title": "Study & Work Programme (SAY20, morning)",
@@ -5220,11 +5259,12 @@
           "currency": "EUR",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "25 weeks of tuition plus 8 weeks holidays; afternoon version EUR 3,550. Prices valid until 31 October 2026.",
+          "priceCovers": "25 weeks of tuition plus 8 weeks holidays; afternoon version EUR 3,550. 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
           "enrolmentFeeMinor": 7000,
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         }
       ],
       "accommodation": [
@@ -5236,8 +5276,8 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Half board Monday to Friday, full board at weekends.",
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED"
         },
         {
@@ -5248,8 +5288,8 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Self-catering, 18+ only. Taxi transfer from Galway Coach Station is compulsory and charged separately; refundable deposit EUR 150 (2 to 11 weeks) or 300 (12+ weeks).",
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED"
         }
       ],
@@ -5304,35 +5344,19 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "galway-cultural-institute",
-        "originalIndex": 24
+        "originalIndex": 24,
+        "fixes": [
+          "course \"General English 20 (morning)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
+          "course \"General English 26 (morning)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
+          "course \"General English 20 PM (afternoon)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
+          "course \"Study & Work Programme (SAY20, morning)\": priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
+          "accommodation \"Host family, single room\": sourceUrl, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; the 2027 list prints the same price for this room [2026-11-08]",
+          "accommodation \"Residence, single room (self-catering)\": sourceUrl, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; the 2027 list prints the same price for this room [2026-11-08]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "The price list the figures come from says prices were valid until 31 October 2026, so it had expired by 2026-11-02; a current list is needed before loading (NOTES-A.md, 'Expired or forward-dated prices')",
+      "loadStatus": "ready",
+      "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
       "issues": [
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.0.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.1.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.2.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.3.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",

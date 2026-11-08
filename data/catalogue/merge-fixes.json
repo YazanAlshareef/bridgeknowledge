@@ -803,6 +803,48 @@
           "priceMinor": 48000
         }
       ]
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "title": "General English 20 (morning)",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 29000
+        },
+        {
+          "weeks": "12-24",
+          "priceMinor": 27000
+        }
+      ]
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "title": "General English 26 (morning)",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 36000
+        },
+        {
+          "weeks": "12-24",
+          "priceMinor": 34500
+        }
+      ]
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "title": "General English 20 PM (afternoon)",
+      "tiers": [
+        {
+          "weeks": "1-11",
+          "priceMinor": 22000
+        },
+        {
+          "weeks": "12-24",
+          "priceMinor": 20000
+        }
+      ]
     }
   ],
   "accreditationSources": [
@@ -1733,6 +1775,110 @@
         "checkedOn": "2026-10-28"
       },
       "evidence": "navitasenglish.edu.au/apply/fees/ re-read 2026-11-08 (robots allows it): under the 'Griffith English Language Institute' heading the 2026 tab reads enrolment $230, tuition up to 25 weeks $470, 26+ weeks $440, and the 2027 tab reads enrolment $250, General English / IELTS Preparation / Cambridge Preparation 01-10 weeks $512 per week, 11-30 weeks $490, 31+ weeks $480, materials $20 per week ($400 for 20+ weeks); the page says 2026 fees apply to applications made until 31 December 2026",
+      "checkedOn": "2026-11-08"
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "title": "General English 20 (morning)",
+      "set": {
+        "priceAmountMinor": 27000,
+        "priceCovers": "EUR 290 a week for 1 to 11 weeks and EUR 270 for 12 to 24 weeks (lowest stored as 'from'). Enrolment fee EUR 70. 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
+        "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-08"
+      },
+      "expect": {
+        "priceAmountMinor": 29000,
+        "priceCovers": "EUR 290 a week for 1 to 11 weeks, EUR 270 for 12 to 24 weeks. Enrolment fee EUR 70. Price list says prices valid until 31 October 2026, so it had expired at the check date.",
+        "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+        "checkedOn": "2026-11-01"
+      },
+      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'",
+      "checkedOn": "2026-11-08"
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "title": "General English 26 (morning)",
+      "set": {
+        "priceAmountMinor": 34500,
+        "priceCovers": "EUR 360 a week for 1 to 11 weeks and EUR 345 for 12 to 24 weeks (lowest stored as 'from'). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
+        "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-08"
+      },
+      "expect": {
+        "priceAmountMinor": 36000,
+        "priceCovers": "EUR 360 a week for 1 to 11 weeks, EUR 345 for 12 to 24 weeks. Prices valid until 31 October 2026.",
+        "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+        "checkedOn": "2026-11-01"
+      },
+      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'",
+      "checkedOn": "2026-11-08"
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "title": "General English 20 PM (afternoon)",
+      "set": {
+        "priceAmountMinor": 20000,
+        "priceCovers": "EUR 220 a week for 1 to 11 weeks and EUR 200 for 12 to 24 weeks (lowest stored as 'from'). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
+        "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-08"
+      },
+      "expect": {
+        "priceAmountMinor": 22000,
+        "priceCovers": "EUR 220 a week for 1 to 11 weeks, EUR 200 for 12 to 24 weeks. Prices valid until 31 October 2026.",
+        "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+        "checkedOn": "2026-11-01"
+      },
+      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'",
+      "checkedOn": "2026-11-08"
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "title": "Study & Work Programme (SAY20, morning)",
+      "set": {
+        "priceCovers": "25 weeks of tuition plus 8 weeks holidays; afternoon version EUR 3,550. 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
+        "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-08"
+      },
+      "expect": {
+        "priceCovers": "25 weeks of tuition plus 8 weeks holidays; afternoon version EUR 3,550. Prices valid until 31 October 2026.",
+        "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+        "checkedOn": "2026-11-01"
+      },
+      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'",
+      "checkedOn": "2026-11-08"
+    }
+  ],
+  "accommodationFields": [
+    {
+      "slug": "galway-cultural-institute",
+      "name": "Host family, single room",
+      "set": {
+        "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+        "checkedOn": "2026-11-08"
+      },
+      "expect": {
+        "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+        "checkedOn": "2026-11-01"
+      },
+      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; the 2027 list prints the same price for this room",
+      "checkedOn": "2026-11-08"
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "name": "Residence, single room (self-catering)",
+      "set": {
+        "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+        "checkedOn": "2026-11-08"
+      },
+      "expect": {
+        "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
+        "checkedOn": "2026-11-01"
+      },
+      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; the 2027 list prints the same price for this room",
       "checkedOn": "2026-11-08"
     }
   ]

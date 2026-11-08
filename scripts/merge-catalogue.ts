@@ -76,6 +76,16 @@ export interface Fixes {
     evidence: string;
     checkedOn: string;
   }[];
+  /** The same guarded field fixes for a named accommodation item (or "*" for every item of a school). */
+  accommodationFields: {
+    slug: string;
+    name: string;
+    set?: Record<string, unknown>;
+    expect?: Record<string, unknown>;
+    append?: Record<string, string>;
+    evidence: string;
+    checkedOn: string;
+  }[];
   /** An http address replaced by its https form, only where https was seen to answer. */
   urlUpgrades: {
     slug: string;
@@ -100,6 +110,7 @@ const NO_FIXES: Fixes = {
   accreditationSources: [],
   urlUpgrades: [],
   courseFields: [],
+  accommodationFields: [],
 };
 
 export interface AccreditationEntry {
@@ -390,26 +401,40 @@ function withTiers(
   return { ...course, priceTiers: fix.tiers };
 }
 
-/** Apply documented field fixes to one course; refuses to overwrite a value the fix does not name. */
+/** Apply documented field fixes to one course or accommodation item; refuses to overwrite a value the fix does not name. */
+type FieldFix = {
+  slug: string;
+  title?: string;
+  name?: string;
+  set?: Record<string, unknown>;
+  expect?: Record<string, unknown>;
+  append?: Record<string, string>;
+  evidence: string;
+  checkedOn: string;
+};
 function withFieldFixes(
-  course: Loose,
+  item: Loose,
   slug: string,
-  fixes: Fixes,
+  list: readonly FieldFix[],
+  kind: "course" | "accommodation",
   used: Set<object>,
   applied: string[],
 ): Loose {
-  let out = course;
-  for (const fx of fixes.courseFields) {
-    if (fx.slug !== slug || (fx.title !== "*" && fx.title !== course.title))
+  const label = kind === "course" ? "title" : "name";
+  let out = item;
+  for (const fx of list) {
+    const target = fx[label];
+    if (fx.slug !== slug || (target !== "*" && target !== item[label]))
       continue;
     used.add(fx);
     out = { ...out };
+    const who = `${slug} "${String(item[label])}"`;
     for (const [key, value] of Object.entries(fx.set ?? {})) {
       const current = out[key];
       const expected = fx.expect?.[key];
       if (current !== null && current !== undefined && current !== expected) {
         throw new Error(
-          `${slug} "${String(course.title)}": ${key} is already ${JSON.stringify(current)}; a fix that replaces it must name that value in expect`,
+          `${who}: ${key} is already ${JSON.stringify(current)}; a fix that replaces it must name that value in expect`,
         );
       }
       out[key] = value;
@@ -418,13 +443,13 @@ function withFieldFixes(
       const current = out[key];
       if (typeof current !== "string" || current.includes(extra.trim())) {
         throw new Error(
-          `${slug} "${String(course.title)}": cannot append to ${key} (missing, not text, or already there)`,
+          `${who}: cannot append to ${key} (missing, not text, or already there)`,
         );
       }
       out[key] = `${current}${extra}`;
     }
     applied.push(
-      `course "${String(course.title)}": ${[...Object.keys(fx.set ?? {}), ...Object.keys(fx.append ?? {})].join(", ")}; ${fx.evidence} [${fx.checkedOn}]`,
+      `${kind} "${String(item[label])}": ${[...Object.keys(fx.set ?? {}), ...Object.keys(fx.append ?? {})].join(", ")}; ${fx.evidence} [${fx.checkedOn}]`,
     );
   }
   return out;
@@ -583,7 +608,14 @@ export function mergeSources(
         ? original.courses.map((c) =>
             importerCourse(
               withTiers(
-                withFieldFixes(rec(c), slug, fixes, usedFixes, applied),
+                withFieldFixes(
+                  rec(c),
+                  slug,
+                  fixes.courseFields,
+                  "course",
+                  usedFixes,
+                  applied,
+                ),
                 slug,
                 fixes,
                 usedFixes,
@@ -591,6 +623,18 @@ export function mergeSources(
             ),
           )
         : original.courses;
+      const accommodation = Array.isArray(original.accommodation)
+        ? original.accommodation.map((a) =>
+            withFieldFixes(
+              rec(a),
+              slug,
+              fixes.accommodationFields,
+              "accommodation",
+              usedFixes,
+              applied,
+            ),
+          )
+        : original.accommodation;
       const provenance: Loose = {
         batch: src.key,
         branch: src.branch,
@@ -614,6 +658,7 @@ export function mergeSources(
           ? { citySlug: citySlugOf(original.city) }
           : {}),
         courses,
+        accommodation,
         // The batch's own array stays verbatim; `accreditations` is the importer's view of it.
         originalAccreditations: original.accreditations,
         accreditations: entries.map(toImporterAccreditation),
@@ -634,6 +679,7 @@ export function mergeSources(
   for (const fx of [
     ...fixes.courseTiers,
     ...fixes.courseFields,
+    ...fixes.accommodationFields,
     ...fixes.accreditationSources,
     ...fixes.urlUpgrades,
   ]) {
@@ -641,9 +687,11 @@ export function mergeSources(
       const what =
         "title" in fx
           ? `course "${fx.title}"`
-          : "body" in fx
-            ? `accreditation "${fx.body}"`
-            : `address ${fx.was}`;
+          : "name" in fx
+            ? `accommodation "${fx.name}"`
+            : "body" in fx
+              ? `accreditation "${fx.body}"`
+              : `address ${fx.was}`;
       throw new Error(
         `fix for ${fx.slug} ${what} matches nothing in the merged dataset`,
       );
