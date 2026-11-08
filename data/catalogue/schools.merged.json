@@ -90,6 +90,12 @@
       "nameAr": null
     },
     {
+      "countryCode": "ca",
+      "slug": "halifax",
+      "nameEn": "Halifax",
+      "nameAr": null
+    },
+    {
       "countryCode": "gb",
       "slug": "london",
       "nameEn": "London",
@@ -4454,11 +4460,13 @@
           "currency": "CAD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Tuition and materials, accommodation (university residence or homestay), 3 meals a day, activities and excursions, airport transfers, local bus tickets and health insurance. Summer 2027 dates: 12 Jul to 6 Aug and 9 Aug to 3 Sep.",
+          "priceCovers": "Tuition and materials, accommodation (university residence or homestay), 3 meals a day, activities and excursions, airport transfers, local bus tickets and health insurance. Summer 2027 dates: 12 Jul to 6 Aug and 9 Aug to 3 Sep. The programme brochure (olcd-eic-brochure.pdf, read 2026-11-08) lists three sessions, all in 2027 (15 Feb-12 Mar, 12 Jul-6 Aug, 9 Aug-3 Sep) and one 'PROGRAM FEE: $4,950 (CAD)'.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceNote": "One programme fee for every session listed; all listed sessions are in 2027."
         }
       ],
       "accommodation": [
@@ -4523,18 +4531,14 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "dalhousie-english-in-canada",
-        "originalIndex": 18
+        "originalIndex": 18,
+        "fixes": [
+          "course \"English in Canada (4-week immersion)\": feeYear, checkedOn, priceNote, priceCovers; dal.ca English in Canada page and its linked brochure PDF re-read 2026-11-08 (robots allows them): the brochure's 'Dates and accommodation' table lists only 2027 course dates, directly followed by 'PROGRAM FEE: $4,950 (CAD)'; the fee is not itself labelled '2027', so the year is taken from the sessions it is the fee for [2026-11-08]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.0.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
+      "issues": []
     },
     {
       "slug": "bayswater-vancouver",

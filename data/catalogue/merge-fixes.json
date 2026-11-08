@@ -1850,6 +1850,23 @@
       },
       "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'",
       "checkedOn": "2026-11-08"
+    },
+    {
+      "slug": "dalhousie-english-in-canada",
+      "title": "English in Canada (4-week immersion)",
+      "set": {
+        "feeYear": 2027,
+        "checkedOn": "2026-11-08",
+        "priceNote": "One programme fee for every session listed; all listed sessions are in 2027."
+      },
+      "expect": {
+        "checkedOn": "2026-10-28"
+      },
+      "append": {
+        "priceCovers": " The programme brochure (olcd-eic-brochure.pdf, read 2026-11-08) lists three sessions, all in 2027 (15 Feb-12 Mar, 12 Jul-6 Aug, 9 Aug-3 Sep) and one 'PROGRAM FEE: $4,950 (CAD)'."
+      },
+      "evidence": "dal.ca English in Canada page and its linked brochure PDF re-read 2026-11-08 (robots allows them): the brochure's 'Dates and accommodation' table lists only 2027 course dates, directly followed by 'PROGRAM FEE: $4,950 (CAD)'; the fee is not itself labelled '2027', so the year is taken from the sessions it is the fee for",
+      "checkedOn": "2026-11-08"
     }
   ],
   "accommodationFields": [
