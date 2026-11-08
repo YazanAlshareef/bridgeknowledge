@@ -60,7 +60,17 @@ async function main(): Promise<void> {
         : "no demo schools loaded (production never loads them); the catalogue is left as it is."),
   );
 
-  await runCatalogueDeployLoad({ url: migrationUrl, env: process.env });
+  try {
+    await runCatalogueDeployLoad({ url: migrationUrl, env: process.env });
+  } catch (error) {
+    // The message only (already scrubbed): never the whole error object,
+    // whose stack and cause can carry what the scrubbing removed.
+    console.error(
+      "[catalogue-load] Failed:",
+      error instanceof Error ? error.message : "unknown error",
+    );
+    process.exit(1);
+  }
 }
 
 main()

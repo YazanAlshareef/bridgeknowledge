@@ -38,6 +38,12 @@ fingerprint of the data file in the deployed commit, which the builder pastes to
 loads is the file that was reviewed. If either is missing or wrong, the deploy **skips** the load, prints one line
 saying why, and carries on as normal. A skip never breaks a deploy.
 
+**It is one-shot.** The first time it loads a given file, it writes down that file's fingerprint in the same
+all-or-nothing step as the data. A later deploy that finds the fingerprint already written does nothing and prints
+`catalogue load skipped (this exact file is already loaded)`. So a variable left behind **cannot** publish schools
+again, overwrite anything an administrator edited, or undo a rollback. You should still delete both variables as soon as
+the build finishes (step 6), because a _changed_ data file has a new fingerprint and would load again.
+
 **What it does when both are right.** After the normal migrations, in one all-or-nothing step: it loads the real schools,
 publishes them, archives the 20 invented demo schools (nothing is deleted), then reads the result back and checks it. It
 never runs on a Preview or Development deploy, and never touches a dry run on the live database (there is none on this
@@ -54,16 +60,22 @@ route; the rehearsals were done on scratch databases).
 1. Open **Vercel**, then your project, then **Settings**, then **Environment Variables**.
 2. Choose **Add**. **Key:** `CATALOGUE_LOAD_APPROVAL`. **Value:** `APPROVE CATALOGUE LOAD` (same capitals, nothing before or
    after). Under **Environments** tick **Production only**: untick Preview and Development. Choose **Save**.
-3. Choose **Add** again. **Key:** `CATALOGUE_LOAD_SHA256`. **Value:** the 64 characters from the builder's message. Compare
-   them character by character. **Production only** again. **Save**.
+3. Choose **Add** again. **Key:** `CATALOGUE_LOAD_SHA256`. **Value:** the 64 characters from the builder's message (the
+   builder computes them from the exact commit that will be deployed). Compare them character by character.
+   **Production only** again. **Save**.
 4. Go to **Deployments**. Find the latest deployment marked **Production**. Choose its **...** menu, then **Redeploy**,
    then confirm. (You do not need to change any option in the dialog.)
-5. Watch it until it says **Ready**. If it says **Error**: your site is still on the last working version, and the data
-   step is all-or-nothing, so nothing half-loaded. Send the builder the last 30 lines of the build log (it contains no
-   passwords or addresses).
-6. **When it is Ready, delete both variables:** **Settings**, **Environment Variables**, the **...** menu next to each,
-   **Remove**. If they stay, every later deploy tries again (harmless: it would print "Changes: (none)"), but they should
-   not stay.
+5. Watch it until it finishes. Then **open the build log** (Deployments, the deployment, **Build Logs**).
+   - **If it says "the data is already live"**: go to "6. Rollback" and **do not redeploy**.
+   - **Otherwise nothing changed.** If the deployment says **Error**, your site is still on the last working version and
+     the data step is all-or-nothing, so nothing was half-loaded: send the builder the last 30 lines of the log (it
+     contains no passwords or addresses).
+   - If it says **Canceled**, do not redeploy yet: ask the builder to check `/api/v1/health` (the `catalogue` counts) and
+     the build log first, because a cancel can land after the data was saved.
+6. **As soon as the build has finished, whatever the result, and before any rollback step, delete both variables:**
+   **Settings**, **Environment Variables**, the **...** menu next to each, **Remove**. (A variable left behind is not
+   dangerous for the same file, see "It is one-shot" above, but a changed file would load again, and a rollback should
+   not be done with the variables still there.)
 
 ### B. Read what it did
 
@@ -81,7 +93,8 @@ and type `catalogue load`. You should see, in this order:
 If instead you see `catalogue load skipped (...)`, the reason is in the brackets: for example the words are not exact, the
 fingerprint is missing, or it does not match the data file in this deploy. Fix the variable and redeploy.
 
-On a second deploy while the variables are still set, you should see `Changes:` followed by `(none)`.
+On a later deploy while the variables are still set, you should see
+`catalogue load skipped (this exact file is already loaded)` and nothing else from the load.
 
 The builder can also check the result without a login: `/api/v1/health` shows `catalogue.publishedSchools` and
 `catalogue.archivedSchools` (whole numbers only).
@@ -89,9 +102,17 @@ The builder can also check the result without a login: `/api/v1/health` shows `c
 ### What makes the deploy FAIL (and what that means)
 
 - The importer cannot finish (a bad file, fewer than 10 ready schools, a database error): the build fails, the data step
-  is rolled back, the last working site stays live. Nothing changed.
+  is rolled back and nothing is written down as loaded, the last working site stays live. Nothing changed. Fix the cause
+  and redeploy.
 - The post-check finds a problem **after** the data was saved: the build fails loudly with "the data is already live". Go
   to "6. Rollback". Do not redeploy first.
+- Two production builds at once take turns (one waits for the other); the second one finds the written-down fingerprint
+  and skips.
+
+**For the builder.** Compute the fingerprint from the git blob of the commit that will be deployed, not from a working
+copy: `git show <commit>:data/catalogue/schools.merged.json | sha256sum`. The reviewed value is in D-0067. **Never run
+`vercel build --prod` (or any production build) on a laptop while the two variables exist**: it would load into the live
+database from there.
 
 ## 0. Before anything
 
@@ -104,7 +125,8 @@ The builder can also check the result without a login: `/api/v1/health` shows `c
 Both only add columns and tables (nothing is dropped, renamed or tightened), so they are safe on the populated database.
 Apply them by the normal deployment procedure and confirm both are recorded (`0024_catalogue_provenance` and
 `0025_enrolment_fee_published`). **Do this before the backup**, so the backup branch is a copy that already has the new
-tables and the dry run in step 3 tests the real schema.
+tables and the dry run in step 3 tests the real schema. Migration 0026 (the small `catalogue_loads` table that makes the
+load one-shot) is applied by the same Production deploy that loads, just before the load.
 
 ## 2. Back up (Neon backup branch)
 
@@ -158,24 +180,36 @@ Do not run a dry run on the live database; the tool refuses it. The dry run was 
 
 ## 6. Rollback
 
-**A red run after `apply-on-production` means the data is already live.** The importer committed before the post-check
-ran. Read the post-check's list of violations, then choose the smallest undo below. Do not redeploy first.
+First, **delete both Vercel variables** (step 6 of "A. Start the load") if they are still there. Then find your case:
+
+- **The build said "the data is already live"** (or the site shows wrong schools after a Ready deploy). The load committed
+  before the check ran. Do not redeploy. Read the post-check's list of problems in the build log, then choose the
+  smallest undo below.
+- **The build said Error with no such sentence.** Nothing changed: the data step is all-or-nothing and nothing is written
+  down as loaded. Fix the cause and redeploy.
+- **The build said Canceled.** It may have been cancelled before or after the data was saved. Before you redeploy, ask the
+  builder to check `/api/v1/health` (`catalogue.publishedSchools` and `archivedSchools`) and the build log. If the new
+  schools are there, the load is done and a redeploy would only skip it; if not, redeploy.
+
+The undos, smallest first:
 
 - **Just hide the new schools (prefer this):** set their `status` to `archived`. Nothing is deleted by the importer, so
-  this is reversible and keeps everything written since the backup.
-- **Whole load (last resort):** restore from the Neon backup branch made in step 2 (reset the Production branch to it,
-  or point the app at it). This **discards everything written to Production since the backup was cut** (applications,
-  shortlists, sign-ups), so use it only if archiving cannot fix the problem.
+  this is reversible and keeps everything written since the backup. A redeploy with the same file will **not** undo it
+  (the load is one-shot), but delete the variables first anyway.
+- **Whole load (last resort):** restore from the Neon backup branch (`before-catalogue-1106`; reset the Production branch
+  to it, or point the app at it). This **discards everything written to Production since the backup was cut**
+  (applications, shortlists, sign-ups), so use it only if archiving cannot fix the problem. The restore also removes the
+  written-down fingerprint, so the same file could load again if the variables were still set: delete them first.
 - **Bring the demo schools back:** set their `status` (and their courses' and accommodation's) back to `published`.
   Archived rows stay in the database.
-- Migration 0024 itself is additive and needs no rollback; unused columns do no harm.
+- Migrations 0024 to 0026 only add things and need no rollback; unused columns and tables do no harm.
 
-## The GitHub Actions workflow is not the owner's route
+## The GitHub Actions route is gone
 
-`.github/workflows/catalogue-load.yml` (D-0066) is kept for now but **must not hold production secrets**: it is safe only
-if its GitHub Environment has Required reviewers and a "main only" Deployment-branch rule, and those are not available on
-this repository's plan (private repository, no Enterprise). Its first run on `main` failed closed with empty secrets and
-touched nothing. **Do not add any database secret to GitHub.** Use the Vercel route above (D-0067).
+An earlier design ran the load as a GitHub Actions workflow (D-0066). It needed a protected GitHub Environment that this
+repository's plan does not offer, so it has been **removed** (D-0067). **Do not add any database secret to GitHub.** The
+empty `catalogue-load` Environment the owner created in GitHub (Settings, Environments) is harmless now that the workflow
+is gone; you may delete it.
 
 ## What this does not do
 

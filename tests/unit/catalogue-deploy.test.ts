@@ -79,6 +79,9 @@ function setup(
     importer?: DeployLoadDeps["importer"];
     postcheck?: DeployLoadDeps["postcheck"];
     recorded?: DeployLoadDeps["missingMigrations"];
+    loaded?: boolean;
+    open?: DeployLoadDeps["open"];
+    closeFails?: boolean;
   } = {},
 ) {
   const file = over.file === undefined ? fileOf(12) : over.file;
@@ -86,12 +89,25 @@ function setup(
   const logs: string[] = [];
   const close = vi.fn(async () => {
     calls.push("close");
+    if (over.closeFails) throw new Error(`close failed for ${URL_SECRET}`);
   });
   const deps: DeployLoadDeps = {
     readFile: () => file,
-    open: () => {
-      calls.push("open");
-      return { database: {} as never, close };
+    open:
+      over.open ??
+      (() => {
+        calls.push("open");
+        return { database: {} as never, close };
+      }),
+    lock: async () => {
+      calls.push("lock");
+      return async () => {
+        calls.push("unlock");
+      };
+    },
+    alreadyLoaded: async () => {
+      calls.push("check-loaded");
+      return over.loaded ?? false;
     },
     missingMigrations: over.recorded ?? (async () => []),
     importer:
@@ -163,9 +179,22 @@ describe("runCatalogueDeployLoad: loading", () => {
     const s = setup({ importer, postcheck });
     await expect(run(s)).resolves.toEqual({ ran: true });
     expect(importer).toHaveBeenCalledTimes(1);
+    // the importer is given the file's sha256, to record it in the same transaction
+    expect(importer).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      s.env.CATALOGUE_LOAD_SHA256,
+    );
     // the post-check is told how many schools the file publishes
     expect(postcheck).toHaveBeenCalledWith(expect.anything(), 12);
-    expect(s.calls).toEqual(["open", "close"]);
+    // one connection; the lock is taken first and released before it closes
+    expect(s.calls).toEqual([
+      "open",
+      "lock",
+      "check-loaded",
+      "unlock",
+      "close",
+    ]);
     const text = s.logs.join("\n");
     expect(text).toMatch(/MODE: APPLIED/);
     expect(text).toMatch(/Published schools: 12/);
@@ -229,6 +258,17 @@ describe("runCatalogueDeployLoad: failing the build", () => {
     expect(s.close).toHaveBeenCalled();
   });
 
+  it("keeps a long driver message short (a failed insert echoes its whole SQL)", async () => {
+    const s = setup({
+      importer: async () => {
+        throw new Error(`Failed query: ${"x".repeat(5000)}`);
+      },
+    });
+    const error = (await run(s).catch((e: Error) => e)) as Error;
+    expect(error.message.length).toBeLessThan(700);
+    expect(error.message).toMatch(/rolled back/);
+  });
+
   it("a post-check violation fails the build loudly: the data is already live", async () => {
     const s = setup({
       postcheck: async () => ({
@@ -242,5 +282,88 @@ describe("runCatalogueDeployLoad: failing the build", () => {
     expect(error.message).toMatch(/Rollback/);
     expect(s.logs.join("\n")).toMatch(/demo school\(s\) are still published/);
     expect(s.close).toHaveBeenCalled();
+  });
+});
+
+describe("runCatalogueDeployLoad: one-shot (D-0067)", () => {
+  it("skips, writing nothing, when this exact file is already loaded", async () => {
+    const importer = vi.fn(async () => report());
+    const postcheck = vi.fn();
+    const s = setup({ loaded: true, importer, postcheck });
+    await expect(run(s)).resolves.toEqual({ ran: false });
+    expect(importer).not.toHaveBeenCalled();
+    expect(postcheck).not.toHaveBeenCalled();
+    expect(s.logs).toEqual([
+      "catalogue load skipped (this exact file is already loaded)",
+    ]);
+    expect(s.calls).toEqual([
+      "open",
+      "lock",
+      "check-loaded",
+      "unlock",
+      "close",
+    ]);
+  });
+
+  it("takes the deploy lock BEFORE looking at the record, so overlapping builds serialise", async () => {
+    const s = setup();
+    await run(s);
+    expect(s.calls.indexOf("lock")).toBeLessThan(
+      s.calls.indexOf("check-loaded"),
+    );
+    expect(s.calls.indexOf("check-loaded")).toBeLessThan(
+      s.calls.indexOf("import"),
+    );
+  });
+
+  it("releases the lock and closes even when the import fails or the file is refused", async () => {
+    const failing = setup({
+      importer: async () => {
+        throw new Error("boom");
+      },
+    });
+    await expect(run(failing)).rejects.toThrow();
+    expect(failing.calls.slice(-2)).toEqual(["unlock", "close"]);
+
+    const refused = setup({ file: fileOf(3) });
+    await expect(run(refused)).rejects.toThrow();
+    expect(refused.calls.slice(-2)).toEqual(["unlock", "close"]);
+  });
+
+  it("a skipped deploy (no variables) never opens a connection or takes the lock", async () => {
+    const s = setup({ env: { DATABASE_URL: URL_SECRET } });
+    await run(s);
+    expect(s.calls).toEqual([]);
+  });
+});
+
+describe("runCatalogueDeployLoad: a driver error is always redacted", () => {
+  it("redacts an error thrown while opening the connection", async () => {
+    const s = setup({
+      open: () => {
+        throw new Error(
+          `connect ECONNREFUSED ${URL_SECRET} ep-live-9.eu.aws.neon.tech`,
+        );
+      },
+    });
+    const error = (await run(s).catch((e: Error) => e)) as Error;
+    expect(error.message).toMatch(/ECONNREFUSED/);
+    expect(error.message).not.toMatch(/s3cr3tPass|ep-live-9|neon|owner:/);
+  });
+
+  it("a failure while closing never hides the result or leaks the address", async () => {
+    const ok = setup({ closeFails: true });
+    await expect(run(ok)).resolves.toEqual({ ran: true });
+    expect(ok.logs.join("\n")).not.toMatch(/s3cr3tPass|ep-live-9|neon/);
+
+    const failed = setup({
+      closeFails: true,
+      importer: async () => {
+        throw new Error("boom");
+      },
+    });
+    const error = (await run(failed).catch((e: Error) => e)) as Error;
+    expect(error.message).toMatch(/boom/);
+    expect(error.message).not.toMatch(/s3cr3tPass|ep-live-9|neon/);
   });
 });

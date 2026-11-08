@@ -87,7 +87,7 @@ export async function prepareDatabase(
  * `pg_advisory_lock`: a lock left behind on a pooled connection would
  * otherwise hang every later deploy with no end (found in review).
  */
-async function acquireDeployLock(
+export async function acquireDeployLock(
   database: ReturnType<typeof drizzle<typeof schema>>,
   timeoutMs: number,
 ): Promise<void> {
@@ -108,6 +108,19 @@ async function acquireDeployLock(
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
+}
+
+/**
+ * Release the deploy lock taken by `acquireDeployLock` on the same
+ * connection. Never throws: a failed release must not hide the real result
+ * (closing the connection ends the session and frees the lock anyway).
+ */
+export async function releaseDeployLock(
+  database: ReturnType<typeof drizzle<typeof schema>>,
+): Promise<void> {
+  await database
+    .execute(sql`select pg_advisory_unlock(${DEPLOY_LOCK_KEY})`)
+    .catch(() => undefined);
 }
 
 /** How many migrations are recorded as applied; 0 on a new database. */

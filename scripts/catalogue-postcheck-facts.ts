@@ -1,8 +1,7 @@
 /**
- * The read-only questions the catalogue post-check asks the database, shared
- * by `pnpm exec tsx scripts/catalogue-postcheck.ts --after-apply` (GitHub
- * workflow) and the Vercel deploy load (scripts/catalogue-deploy.ts). SELECT
- * only: `query` is always a read-only transaction.
+ * The read-only questions the catalogue post-check asks the database, used by
+ * the Vercel deploy load (scripts/catalogue-deploy.ts, D-0067). SELECT only:
+ * `query` is always a read-only transaction.
  */
 import { sql } from "drizzle-orm";
 

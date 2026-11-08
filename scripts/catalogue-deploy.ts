@@ -28,6 +28,7 @@ import * as schema from "@/server/db/schema";
 import { CatalogueImportService } from "@/server/services/catalogue-import.service";
 import type { ImportReport } from "@/server/services/catalogue-import.service";
 
+import { acquireDeployLock, releaseDeployLock } from "./database-setup";
 import { loadPlanProblem } from "./catalogue-import-guard";
 import {
   catalogueLoadDecision,
@@ -49,11 +50,23 @@ export interface DeployLoadDeps {
   /** The data file's bytes, or null when it is not there. */
   readFile(path: string): Buffer | null;
   open(url: string): { database: Database; close(): Promise<void> };
-  /** Required migrations (0024, 0025) not recorded in the database. */
+  /**
+   * Take the deploy lock (the one the migrations use), so two overlapping
+   * production builds serialise. Resolves to its release.
+   */
+  lock(database: Database): Promise<() => Promise<void>>;
+  /** Whether this exact file (by sha256) was already loaded: the load is one-shot. */
+  alreadyLoaded(database: Database, fileSha256: string): Promise<boolean>;
+  /** Required migrations (0024 to 0026) not recorded in the database. */
   missingMigrations(database: Database): Promise<string[]>;
+  /**
+   * Apply the file in one transaction, recording `fileSha256` in
+   * `catalogue_loads` in that same transaction.
+   */
   importer(
     database: Database,
     parsed: ReturnType<typeof parseCatalogueFile>,
+    fileSha256: string,
   ): Promise<ImportReport>;
   /** Read-only: a read-only transaction, SELECT only. */
   postcheck(
@@ -78,6 +91,16 @@ const realDeps: DeployLoadDeps = {
       close: () => client.end(),
     };
   },
+  async lock(database) {
+    await acquireDeployLock(database as never, 10 * 60 * 1000);
+    return () => releaseDeployLock(database as never);
+  },
+  async alreadyLoaded(database, fileSha256) {
+    const rows = (await database.execute(
+      sql`select 1 as one from catalogue_loads where file_sha256 = ${fileSha256} limit 1`,
+    )) as unknown as Rows;
+    return rows.length > 0;
+  },
   async missingMigrations(database) {
     const journal = (
       JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")) as {
@@ -92,12 +115,23 @@ const realDeps: DeployLoadDeps = {
       rows.map((r) => r.created_at as number | string),
     );
   },
-  importer(database, parsed) {
+  importer(database, parsed, fileSha256) {
     const { apply, publish, archiveDemo } = deployLoadArgs();
     return new CatalogueImportService().run(
       systemActor("catalogue-deploy-load"),
       parsed,
-      { apply, publish, archiveDemo },
+      {
+        apply,
+        publish,
+        archiveDemo,
+        // Inside the import's transaction: the record exists iff the data does.
+        afterApplied: async (tx, report) => {
+          await tx.execute(
+            sql`insert into catalogue_loads (file_sha256, published_count, archived_demo_count)
+                values (${fileSha256}, ${parsed.rows.length}, ${report.demoArchived.schools})`,
+          );
+        },
+      },
       database,
     );
   },
@@ -150,9 +184,23 @@ export async function runCatalogueDeployLoad({
   }
 
   // From here on the owner asked for a load: anything wrong fails the build,
-  // with a message that never carries an address.
-  const { database, close } = deps.open(url);
+  // with a message that never carries an address. Opening the connection is
+  // inside the try too, so a driver error is always redacted.
+  let close: (() => Promise<void>) | undefined;
+  let release: (() => Promise<void>) | undefined;
   try {
+    const opened = deps.open(url);
+    const database = opened.database;
+    close = opened.close;
+
+    // Overlapping production builds take turns; the second finds the record.
+    release = await deps.lock(database);
+
+    if (await deps.alreadyLoaded(database, fileSha256!)) {
+      log("catalogue load skipped (this exact file is already loaded)");
+      return { ran: false };
+    }
+
     const missing = await deps.missingMigrations(database);
     if (missing.length > 0) {
       throw new Error(
@@ -178,11 +226,11 @@ export async function runCatalogueDeployLoad({
     log("catalogue load starting (one transaction: all or nothing)");
     let report: ImportReport;
     try {
-      report = await deps.importer(database, parsed);
+      report = await deps.importer(database, parsed, fileSha256!);
     } catch (error) {
       throw new Error(
         `The catalogue import failed and was rolled back; nothing was kept: ${
-          error instanceof Error ? error.message : "unknown error"
+          error instanceof Error ? error.message.slice(0, 400) : "unknown error"
         }`,
       );
     }
@@ -206,6 +254,8 @@ export async function runCatalogueDeployLoad({
       redact(error instanceof Error ? error.message : "unknown error"),
     );
   } finally {
-    await close();
+    // Never let a failure here hide the result or print a raw driver error.
+    await release?.().catch(() => undefined);
+    await close?.().catch(() => undefined);
   }
 }

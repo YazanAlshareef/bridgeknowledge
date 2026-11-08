@@ -183,6 +183,13 @@
       "when": 1793698875946,
       "tag": "0025_enrolment_fee_published",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794142732450,
+      "tag": "0026_catalogue_loads",
+      "breakpoints": true
     }
   ]
 }
