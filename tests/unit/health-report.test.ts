@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   publicHealth,
   summariseHealth,
+  withCatalogue,
 } from "@/server/services/health.service";
 
 import journal from "../../drizzle/meta/_journal.json";
@@ -74,5 +75,41 @@ describe("publicHealth", () => {
     expect(body.status).toBe("degraded");
     expect(body.checks.migrations.status).toBe("pending");
     expect(JSON.stringify(body)).not.toMatch(/latency|applied|expected/);
+  });
+});
+
+describe("publicHealth: catalogue counts", () => {
+  const ok = () =>
+    summariseHealth(
+      { status: "ok", latencyMs: 3 },
+      { applied: 6, expected: 6 },
+    );
+
+  it("adds the published and archived school counts when they are known", () => {
+    const body = publicHealth(
+      withCatalogue(ok(), { publishedSchools: 19, archivedSchools: 20 }),
+    );
+    expect(body.catalogue).toEqual({
+      publishedSchools: 19,
+      archivedSchools: 20,
+    });
+    expect(body.status).toBe("ok");
+  });
+
+  it("leaves the key out when the counts could not be read, and never changes the verdict", () => {
+    const body = publicHealth(withCatalogue(ok(), null));
+    expect("catalogue" in body).toBe(false);
+    expect(body.status).toBe("ok");
+  });
+
+  it("exposes nothing but two whole numbers", () => {
+    const body = publicHealth(
+      withCatalogue(ok(), { publishedSchools: 19, archivedSchools: 20 }),
+    );
+    expect(Object.keys(body.catalogue!).sort()).toEqual([
+      "archivedSchools",
+      "publishedSchools",
+    ]);
+    expect(JSON.stringify(body)).not.toMatch(/slug|name|latency|applied/);
   });
 });

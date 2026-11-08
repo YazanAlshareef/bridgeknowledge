@@ -293,62 +293,50 @@ describe("catalogue-load workflow", () => {
   });
 });
 
-describe("the runbook tells the owner the truth about the gate", () => {
+describe("the runbook sends the owner to Vercel, never to GitHub secrets", () => {
   const runbook = readFileSync("docs/catalogue/LOAD_RUNBOOK.md", "utf8");
+  const ownerPath = runbook.slice(
+    runbook.indexOf("## How to run it: on Vercel"),
+    runbook.indexOf("## 0. Before anything"),
+  );
 
-  it("makes the main-only Environment rule a step and the root of trust", () => {
-    expect(runbook).toMatch(/Deployment branches and tags/);
-    expect(runbook).toMatch(/only if the Environment is limited to `main`/);
-    expect(runbook).toMatch(/branch protection[\s\S]*root of trust/i);
-    expect(runbook).toMatch(/reject/i);
-    expect(runbook).toMatch(/do not add the production secret/i);
+  it("the owner path is the Vercel route, tap by tap, with Production-only variables", () => {
+    expect(ownerPath).toMatch(/Environment Variables/);
+    expect(ownerPath).toMatch(/CATALOGUE_LOAD_APPROVAL/);
+    expect(ownerPath).toMatch(/CATALOGUE_LOAD_SHA256/);
+    expect(ownerPath).toMatch(/Production only/);
+    expect(ownerPath).toMatch(/Redeploy/);
+    expect(ownerPath).toMatch(/delete both variables/i);
+    expect(ownerPath).toMatch(/Build Logs/);
   });
 
-  it("calls the phrase a typo guard and the backup flag self-attestation", () => {
-    expect(runbook).toMatch(/typo guard/);
-    expect(runbook).toMatch(/self-attestation|your own statement/);
+  it("the owner path has no GitHub Environment secrets, no database string and no limited role", () => {
+    expect(ownerPath).not.toMatch(
+      /Environment secrets|catalogue-load Environment/,
+    );
+    expect(ownerPath).not.toMatch(/CATALOGUE_(BACKUP|PRODUCTION)_DATABASE_URL/);
+    expect(ownerPath).not.toMatch(/postgres(ql)?:\/\//);
+    expect(ownerPath).not.toMatch(/create role/);
   });
 
-  it("does not tell the owner to rotate the live password, and warns about a red production run", () => {
-    expect(runbook).not.toMatch(/rotate the live database password \(/);
-    expect(runbook).toMatch(/Do \*\*not\*\* rotate the live database password/);
+  it("says plainly that the GitHub workflow must not hold production secrets", () => {
+    expect(runbook).toMatch(/must not hold production secrets/);
+    expect(runbook).toMatch(/Do not add any database secret to GitHub/);
+  });
+
+  it("warns that a red deploy after the data step means the data is already live, and how to go back", () => {
     expect(runbook).toMatch(/already live/);
-    expect(runbook).toMatch(/prefer this/i);
+    expect(runbook).toMatch(/Rollback/);
+    expect(runbook).toMatch(/before-catalogue-1106/);
   });
 
-  it("labels the export commands as developers only", () => {
-    expect(runbook.match(/developers only/g)?.length).toBeGreaterThanOrEqual(2);
+  it("labels the developer commands as developers only", () => {
+    expect(
+      runbook.match(/developers only|Developers and reviewers only/gi)?.length,
+    ).toBeGreaterThanOrEqual(2);
   });
 
-  it("tells the owner to cancel stale runs and to compare the sha256 with the builder's message", () => {
-    expect(runbook).toMatch(/cancel or reject any older run/);
-    expect(runbook).toMatch(/compare the two\s+character by character/);
-  });
-
-  it("recommends the limited role with its exact grants, tested locally only", () => {
-    expect(runbook).toMatch(/create role catalogue_loader/);
-    expect(runbook).toMatch(
-      /insert, update, delete on countries, cities, schools/,
-    );
-    expect(runbook).toMatch(/local Postgres 16 only/);
-    expect(runbook).toMatch(/drop role catalogue_loader/);
-  });
-
-  it("says exactly what is printed: no part of a remote host", () => {
-    expect(runbook).toMatch(/any part of a remote host/);
-    expect(runbook).not.toMatch(
-      /never prints an address, a password or a host/,
-    );
-    expect(runbook).not.toMatch(/shortened form of a host/);
-  });
-
-  it("no script prints a shortened host any more", () => {
-    for (const file of [
-      "scripts/catalogue-import-guard.ts",
-      "scripts/catalogue-postcheck.ts",
-      "scripts/import-catalogue.ts",
-    ]) {
-      expect(readFileSync(file, "utf8"), file).not.toMatch(/maskHost/);
-    }
+  it("the workflow file itself says it is not usable on this plan", () => {
+    expect(text).toMatch(/NOT USABLE on a plan without environment protection/);
   });
 });

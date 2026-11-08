@@ -8,7 +8,52 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0067 — The catalogue load runs inside the Vercel production deploy, with no secret in GitHub
+
+**Status:** Proposed on 6 Nov 2026 by Builder 4, branch `claude/catalogue-load-on-vercel`. Needs the fresh-session
+(security) review in `AGENTS.md` section 13 before it merges, and before the owner sets any Vercel variable.
+
+**Decided.**
+
+- `scripts/prepare-database.ts` (the first half of `pnpm vercel-build`) runs the catalogue load **after the migrations and
+  only when `VERCEL_ENV=production`**, through `scripts/catalogue-deploy.ts`.
+- It runs **iff both** Vercel variables are set: `CATALOGUE_LOAD_APPROVAL` exactly `APPROVE CATALOGUE LOAD` and
+  `CATALOGUE_LOAD_SHA256` equal to the sha256 of `data/catalogue/schools.merged.json` in the deployed commit. Anything
+  missing or different logs one line, `catalogue load skipped (reason)` (the reason names a variable, never a value), and
+  the build carries on: a missing variable never fails a build. The approval is the owner setting the two variables.
+- When it runs it applies the file with `--apply --publish --archive-demo` and `--min-published 10`, in the importer's one
+  transaction (all or nothing), then a read-only post-check (`SET TRANSACTION READ ONLY`, SELECT only) with the
+  file's ready-row count as the expected published count. It reuses every existing guard: the denylist, `--min-published`,
+  the file validation, migrations 0024 and 0025 recorded, and the post-check rules.
+- An importer failure **fails the build**: the transaction is rolled back and the last working deployment stays live. A
+  post-check violation after the commit also fails the build, saying the data is **already live** and pointing to the
+  runbook's Rollback. A second deploy with the variables still set prints `Changes: (none)` (idempotent).
+- Every build-log line goes through the same scrubbing as the GitHub workflow's importer log (address, password, user,
+  host), and no line names a host.
+- `/api/v1/health` also returns `catalogue.publishedSchools` and `catalogue.archivedSchools` (two whole numbers), so the
+  result can be checked without a login. A failure to read them never changes the health verdict.
+
+**Why this replaces the Actions route.** No database secret in GitHub at all: that route's safety depended on an
+Environment with required reviewers and a main-only branch rule, which this repository's plan does not offer (D-0066
+update). Vercel already holds the live `DATABASE_URL` and already runs the migrations in production builds (D-0025), so
+nothing new has to be stored anywhere. The owner's approval is two clicks in Vercel, deleted afterwards.
+
+**What it gives up.** There is no dry run on the live database (a dry run executes the writes and rolls back, so it needs
+write grants and takes locks; D-0064 forbids it on live). The rehearsals were done on scratch Postgres databases by two
+reviewers, with the same file and the same code. The way back is the Neon backup branch the owner cut, named
+`before-catalogue-1106`, or archiving the new schools.
+
+**Costs.** Two Vercel variables to add and delete by hand. The load happens during a build, so it is limited by the build
+time. A build log keeps the importer summary (no secrets).
+
+---
+
 ## D-0066 — The catalogue load runs as a manually started GitHub Actions workflow
+
+**Update (6 Nov 2026): not usable on this repository's plan. Superseded for the owner's path by D-0067.** The design below
+is safe only if the Environment has Required reviewers and a "main only" Deployment-branch rule; on a private repository
+that needs GitHub Enterprise, which the owner does not have. The workflow stays in the repository (its first run failed
+closed with empty secrets) but must never hold production secrets.
 
 **Status:** Proposed on 5 Nov 2026 by Builder 4, branch `claude/catalogue-load-workflow`. Needs the fresh-session review in
 `AGENTS.md` section 13 before it merges, and before the owner adds any secret.

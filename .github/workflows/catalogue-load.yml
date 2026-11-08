@@ -1,5 +1,11 @@
 name: Catalogue load
 
+# NOT USABLE on a plan without environment protection (D-0066 update, D-0067).
+# It is safe only if the GitHub Environment `catalogue-load` has Required
+# reviewers AND a main-only Deployment-branch rule, which a private repository
+# without GitHub Enterprise cannot have. Do NOT add database secrets to GitHub.
+# The owner's route is the Vercel production deploy (docs/catalogue/LOAD_RUNBOOK.md).
+
 # Loads the real school catalogue (docs/catalogue/LOAD_RUNBOOK.md). Started by
 # hand: Actions -> "Catalogue load" -> Run workflow. It does nothing else.
 #
