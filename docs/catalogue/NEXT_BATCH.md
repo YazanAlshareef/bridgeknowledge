@@ -251,3 +251,34 @@ Use: research round 2 reads the **Missing** column to know which fact to look fo
 - **ELS Language Centers** (`els-language-centers`, excluded): Owner decision 2026-10-25: leave out for now. 10 campuses and none matches a seeded city; also a no-reuse clause and a no-linking clause in its Terms of Use (written permission needed). Revisit campus by campus.
 - **Embassy English** (`embassy-english`, waiting-for-price-list): Site returns 403 to automated requests; nothing collected. Request a written price list and permission (template A).
 - **ILAC** (`ilac`, excluded): Its own site says it filed for bankruptcy protection and ceased operations.
+
+## D. Re-read on 1 January 2027 (ready rows whose price list is a 2026 list)
+
+Written 2026-11-09. Every ready row below is stored at a 2026 fee year, so its page must be read again on or after 1 January 2027: a school that publishes a 2027 list would otherwise leave a stale price live. Two groups, kept apart so nothing is claimed that a page did not print.
+
+**Group 1: the list states that it ends on 31 December 2026**
+
+- English Path Malta (`english-path-malta`, Malta): the back page says 'Valid from 01 Jan to 31 Dec 2026'.
+- English Path Toronto (`english-path-toronto`, Canada): the back page says 'Valid from 01 January to 31 December 2026'.
+- Impact English College (Melbourne) (`impact-english-college`, Australia): the page says the 2026 tuition fee is 'valid for all applications made by 31 December 2026'.
+
+**Group 2: a 2026 list that prints no end date (re-read as a precaution)**
+
+- Auckland English Academy (`auckland-english-academy`, New Zealand)
+- Bridge International College (`bridge-international-college`, New Zealand)
+- Cork English College (`cork-english-college`, Ireland)
+- DCU International Academy (`dcu-international-academy`, Ireland)
+- IBAT College Dublin: English Language School (`ibat-college-dublin-english`, Ireland)
+- Kensington Academy of English (`kensington-academy-of-english-london`, United Kingdom)
+- La Trobe College Australia (English, Melbourne) (`la-trobe-college-australia`, Australia)
+- Lewis School of English (`lewis-school-of-english-southampton`, United Kingdom)
+- New Zealand Language Centres (NZLC) (`nzlc-auckland`, New Zealand)
+- Oxford School of English (`oxford-school-of-english`, United Kingdom)
+- Rose of York English School (`rose-of-york-english-school-london`, United Kingdom)
+- Rotorua English Language Academy (RELA) (`rotorua-english-language-academy`, New Zealand)
+- Temple University Center for American Language and Culture: Intensive English Language Program (`temple-university-tcalc-ielp`, United States)
+- The University of Auckland English Language Academy (ELA) (`university-of-auckland-english-language-academy`, New Zealand)
+- University of Colorado Boulder International English Center (`cu-boulder-international-english-center`, United States)
+- University of Liverpool English Language Centre (pre-sessional) (`university-of-liverpool-english-language-centre`, United Kingdom)
+- University of Ottawa English Intensive Program (Centre for Language Learning) (`uottawa-english-intensive-program`, Canada)
+- University of Texas at Austin English Language Center (`ut-austin-english-language-center`, United States)

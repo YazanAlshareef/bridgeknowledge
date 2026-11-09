@@ -1939,6 +1939,249 @@
       },
       "evidence": "liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026",
       "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "temple-university-tcalc-ielp",
+      "title": "Full-time Intensive English Language Program (7-week session)",
+      "set": {
+        "priceAmountMinor": 399700,
+        "priceCovers": "Mandatory fees of USD 540 are added to tuition of USD 3,457, so the page's total, stored here, is USD 3,997 per 7-week session; F-1 students must also buy health insurance, USD 400 extra. The page says the cost includes tuition, curriculum and materials, student services support and activities, technology and facilities access, the initial placement test (if applicable) and academic tutoring. Paying for two sessions in advance is USD 6,957 (13% saving per the page). The Summer 2 session is 5 weeks at the same tuition. The page says its prices are based on academic year 2026-2027 and may increase for 2027-2028."
+      },
+      "expect": {
+        "priceAmountMinor": 345700,
+        "priceCovers": "Tuition USD 3,457 plus fees USD 540 = USD 3,997 per 7-week session, which the page says includes tuition, curriculum and materials, student services, technology and facilities access, initial placement test and tutoring. F-1 students must buy health insurance, USD 400 extra. Paying for two sessions in advance is USD 6,957 (13% saving per the page). The Summer 2 session is 5 weeks at the same tuition."
+      },
+      "evidence": "global.temple.edu IELP program details re-read 2026-11-09: the full-time cost block prints 'Tuition: $3,457.00, Fees: $540.00, Total: $3,997.00' per 7-week session, 'Students on an F1 Visa must purchase health insurance for an additional $400' and 'Pay only $6,957' for two sessions; the part-time blocks on the same page are dated 2024-2025 and 2025-2026 and are not stored",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "ut-austin-english-language-center",
+      "title": "English Language Program / Academic English Program, 14-week fall or spring term",
+      "set": {
+        "priceCovers": "Tuition only. Health insurance through the university is required of all students on F-1/F-2 or J-1/J-2 visas unless they show a qualifying private policy (the page's typical-expense table: USD 1,548 for 14 weeks, USD 928 for 7 weeks); room and board and books are extra. The page states no fee year: the fee is printed against the Fall 2026 and Spring 2027 sessions, and 2026 in the data is a convention. USD 5,195 for Fall 2026 (Aug 17 to Dec 7) and the same for Spring 2027 (Jan 5 to Apr 26). Elective courses are listed separately (each course USD 585, 500 or 400 depending on category). Sponsored students pay university fees of USD 800."
+      },
+      "expect": {
+        "priceCovers": "USD 5,195 for Fall 2026 (Aug 17 to Dec 7) and the same for Spring 2027 (Jan 5 to Apr 26). Elective courses are listed separately (each course USD 585, 500 or 400 depending on category). Sponsored students pay university fees of USD 800."
+      },
+      "evidence": "global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "ut-austin-english-language-center",
+      "title": "7-week session (Fall I 2026 / Spring I 2027)",
+      "set": {
+        "priceCovers": "Tuition only. Health insurance through the university is required of all students on F-1/F-2 or J-1/J-2 visas unless they show a qualifying private policy (the page's typical-expense table: USD 1,548 for 14 weeks, USD 928 for 7 weeks); room and board and books are extra. The page states no fee year: the fee is printed against the Fall 2026 and Spring 2027 sessions, and 2026 in the data is a convention. USD 2,600 per 7-week session."
+      },
+      "expect": {
+        "priceCovers": "USD 2,600 per 7-week session."
+      },
+      "evidence": "global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "title": "Pre-sessional English, 6 weeks",
+      "set": {
+        "priceCovers": "The page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 6-week course (courses listed: 2 Nov 2026 (online), 5 Jul 2027 (online), 2 Aug 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "expect": {
+        "priceCovers": "Whole-course tuition fee for a 6-week course (courses listed: 2 Nov 2026 (online), 5 Jul 2027 (online), 2 Aug 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "title": "Pre-sessional English, 10 weeks",
+      "set": {
+        "priceCovers": "The page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 10-week course (courses listed: 5 Oct 2026 (online), 7 Jun 2027 (online), 5 Jul 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "expect": {
+        "priceCovers": "Whole-course tuition fee for a 10-week course (courses listed: 5 Oct 2026 (online), 7 Jun 2027 (online), 5 Jul 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "title": "Pre-sessional English, 12 weeks",
+      "set": {
+        "priceCovers": "The page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 12-week course (course listed: 20 May 2027 (online)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "expect": {
+        "priceCovers": "Whole-course tuition fee for a 12-week course (course listed: 20 May 2027 (online)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "title": "Pre-sessional English, 20 weeks",
+      "set": {
+        "priceCovers": "The page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 20-week course (course listed: 5 Apr 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "expect": {
+        "priceCovers": "Whole-course tuition fee for a 20-week course (course listed: 5 Apr 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "title": "Pre-sessional English, 30 weeks",
+      "set": {
+        "priceCovers": "The page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 30-week course (course listed: January 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "expect": {
+        "priceCovers": "Whole-course tuition fee for a 30-week course (course listed: January 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "title": "Pre-sessional English, 40 weeks",
+      "set": {
+        "priceCovers": "The page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 40-week course (course listed: October 2026 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "expect": {
+        "priceCovers": "Whole-course tuition fee for a 40-week course (course listed: October 2026 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
+      },
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "international-house-malta",
+      "title": "GE10 Lite, 10 lessons in group",
+      "set": {
+        "priceAmountMinor": 11000,
+        "priceIsFrom": true,
+        "priceCovers": "Per week for the first 12 weeks: low season EUR 130, high season (a start date from 1 June to 31 August) EUR 180; from week 13 each further week is EUR 110, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
+      },
+      "expect": {
+        "priceAmountMinor": 13000,
+        "priceIsFrom": false,
+        "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 180 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
+      },
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE10 as Low season EUR 130, High season EUR 180, Additional week EUR 110; 'High season runs from 1 June to 31 August'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "international-house-malta",
+      "title": "GE20 General, 20 lessons in group",
+      "set": {
+        "priceAmountMinor": 16000,
+        "priceIsFrom": true,
+        "priceCovers": "Per week for the first 12 weeks: low season EUR 200, high season (a start date from 1 June to 31 August) EUR 250; from week 13 each further week is EUR 160, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
+      },
+      "expect": {
+        "priceAmountMinor": 20000,
+        "priceIsFrom": false,
+        "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 250 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
+      },
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE20 as Low season EUR 200, High season EUR 250, Additional week EUR 160; 'High season runs from 1 June to 31 August'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "international-house-malta",
+      "title": "IE30 Intensive, 30 lessons in group",
+      "set": {
+        "priceAmountMinor": 20000,
+        "priceIsFrom": true,
+        "priceCovers": "Per week for the first 12 weeks: low season EUR 275, high season (a start date from 1 June to 31 August) EUR 325; from week 13 each further week is EUR 200, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
+      },
+      "expect": {
+        "priceAmountMinor": 27500,
+        "priceIsFrom": false,
+        "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 325 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
+      },
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists IE30 as Low season EUR 275, High season EUR 325, Additional week EUR 200; 'High season runs from 1 June to 31 August'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "international-house-malta",
+      "title": "CI30 Combined Intensive, 20 group lessons + 10 one-to-one",
+      "set": {
+        "priceAmountMinor": 50000,
+        "priceIsFrom": true,
+        "priceCovers": "Per week for the first 12 weeks: low season EUR 600, high season (a start date from 1 June to 31 August) EUR 650; from week 13 each further week is EUR 500, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
+      },
+      "expect": {
+        "priceAmountMinor": 60000,
+        "priceIsFrom": false,
+        "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 650 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
+      },
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists CI30 as Low season EUR 600, High season EUR 650, Additional week EUR 500; 'High season runs from 1 June to 31 August'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "gateway-school-of-english-malta",
+      "title": "Business English group, 20 lessons per week",
+      "set": {
+        "priceIsFrom": true,
+        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 190, high season (28 June to 27 August 2027) EUR 240; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+      },
+      "expect": {
+        "priceIsFrom": false,
+        "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 240 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+      },
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "gateway-school-of-english-malta",
+      "title": "Intensive Business English group, 30 lessons per week",
+      "set": {
+        "priceIsFrom": true,
+        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 285, high season (28 June to 27 August 2027) EUR 335; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+      },
+      "expect": {
+        "priceIsFrom": false,
+        "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 335 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+      },
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 285 and High Season 335 for this course; 'High Season: 28th June until 27th August 2027'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "gateway-school-of-english-malta",
+      "title": "IELTS, 20 lessons per week",
+      "set": {
+        "priceIsFrom": true,
+        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 190, high season (28 June to 27 August 2027) EUR 240; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+      },
+      "expect": {
+        "priceIsFrom": false,
+        "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 240 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+      },
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "english-path-malta",
+      "title": "Super-intensive (40 lessons)",
+      "append": {
+        "priceCovers": " The super-intensive material fee is EUR 94 for up to 4 weeks and EUR 188 for 5 or more weeks (none is printed beyond 11 weeks)."
+      },
+      "evidence": "EP price list 2026 PDF, Malta page read as an image 2026-11-09: 'Material fee: Super-intensive material fee EUR 94 (up to 4 weeks), EUR 188 (5-11)'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "english-path-toronto",
+      "title": "Classic Morning (20 lessons/week, General English or IELTS)",
+      "append": {
+        "priceCovers": " Material fee CAD 85 (up to 4 weeks), 170 (5 to 11 weeks) or 250 (12 to 24 weeks); custodianship letter CAD 125, mandatory for students under 18."
+      },
+      "evidence": "EP Toronto page of the adult price list read as an image 2026-11-09: 'Material Fee: up to 4 weeks $85, 5 to 11 weeks $170, 12 to 24 weeks $250; Custodianship Letter $125 (mandatory for Under 18s)'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "english-path-toronto",
+      "title": "Semi-intensive Morning (25 lessons/week)",
+      "append": {
+        "priceCovers": " Material fee CAD 85 (up to 4 weeks), 170 (5 to 11 weeks) or 250 (12 to 24 weeks); custodianship letter CAD 125, mandatory for students under 18."
+      },
+      "evidence": "EP Toronto page of the adult price list read as an image 2026-11-09: 'Material Fee: up to 4 weeks $85, 5 to 11 weeks $170, 12 to 24 weeks $250; Custodianship Letter $125 (mandatory for Under 18s)'",
+      "checkedOn": "2026-11-09"
     }
   ],
   "accommodationFields": [
@@ -2326,12 +2569,96 @@
       "name": "Homestay (lowest figure in the homestay table)",
       "set": {
         "feeYear": 2026,
-        "priceCovers": "Single room, self-catering, low season (Sept to 25 Apr): the first column of the single-room row and the lowest figure of the homestay table, per week. The price list is headed 'Price List 2026, valid from 01 January to 31 December 2026'. Homestay placement fee CAD 250."
+        "priceCovers": "Per week, single room, self-catering, low season (Sept to 25 Apr): the first cell of the single-room row and the lowest single-room figure. Other low-season single rooms: bed and breakfast 350, half board 360, full board 390. Twin room (shared): half board 312, full board 336. High season (26 Apr to 5 Sept): single 370, 380, 390, 420; twin 336, 360. The price list is headed 'Price List 2026, valid from 01 January to 31 December 2026'. Homestay placement fee CAD 250.",
+        "name": "Homestay, single room, self-catering (low season)"
       },
       "expect": {
-        "priceCovers": "Low season (Sept to 25 Apr) first column of the single-room row; the extracted table lost its column headings, so the board type is not confirmed. Homestay placement fee CAD 250."
+        "priceCovers": "Low season (Sept to 25 Apr) first column of the single-room row; the extracted table lost its column headings, so the board type is not confirmed. Homestay placement fee CAD 250.",
+        "name": "Homestay (lowest figure in the homestay table)"
       },
-      "evidence": "ep_adult_price-list_26-v5.pdf re-read 2026-11-09 as a rendered image (the text layer loses the column headings): Homestay 16+ single room, Low Season (Sept to 25 Apr): Self Catering $340, Bed & Breakfast $350, Half Board $360, Full Board $390; the first and last pages say 'Price List 2026, valid from 01 January to 31 December 2026'",
+      "evidence": "ep_adult_price-list_26-v5.pdf re-read 2026-11-09 as a rendered image (the text layer loses the column headings): Homestay 16+ single room, Low Season (Sept to 25 Apr): Self Catering $340, Bed & Breakfast $350, Half Board $360, Full Board $390; the first and last pages say 'Price List 2026, valid from 01 January to 31 December 2026'; the twin-room cells read from the same image: low season half board 312, full board 336; high season (26 Apr to 05 Sept) single 370 / 380 / 390 / 420, twin 336 / 360",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "gateway-school-of-english-malta",
+      "name": "School Residence, twin room",
+      "set": {
+        "priceAmountMinor": 19000,
+        "priceIsFrom": true,
+        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Twin room: 1 to 7 weeks EUR 199 low season, EUR 289 high season (27 June to 29 August 2027); 8 weeks plus EUR 190 / 280; 24 weeks plus EUR 190 / 230. The lowest, EUR 190, is stored. A EUR 50 refundable cash security deposit is charged on check-in."
+      },
+      "expect": {
+        "priceAmountMinor": 19900,
+        "priceIsFrom": false,
+        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in."
+      },
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence twin room as 199/289 (1 to 7 weeks), 190/280 (8 weeks plus) and 190/230 (24 weeks plus), low/high season",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "gateway-school-of-english-malta",
+      "name": "School Residence, triple/quadruple room",
+      "set": {
+        "priceAmountMinor": 17000,
+        "priceIsFrom": true,
+        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Triple/quadruple room: 1 to 7 weeks EUR 179 low season, EUR 239 high season (27 June to 29 August 2027); 8 weeks plus EUR 170 / 230; 24 weeks plus EUR 170 / 180. The lowest, EUR 170, is stored. A EUR 50 refundable cash security deposit is charged on check-in."
+      },
+      "expect": {
+        "priceAmountMinor": 17900,
+        "priceIsFrom": false,
+        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in."
+      },
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence triple/quadruple room as 179/239 (1 to 7 weeks), 170/230 (8 weeks plus) and 170/180 (24 weeks plus), low/high season",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "gateway-school-of-english-malta",
+      "name": "School Residence, single room",
+      "set": {
+        "priceAmountMinor": 36000,
+        "priceIsFrom": true,
+        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Single room: 1 to 7 weeks EUR 380 low season, EUR 450 high season (27 June to 29 August 2027); 8 weeks plus EUR 360 / 430; 24 weeks plus EUR 360 / 430. The lowest, EUR 360, is stored. A EUR 50 refundable cash security deposit is charged on check-in."
+      },
+      "expect": {
+        "priceAmountMinor": 38000,
+        "priceIsFrom": false,
+        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in."
+      },
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season",
+      "checkedOn": "2026-11-09"
+    }
+  ],
+  "rowFields": [
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "append": {
+        "summaryEn": " It is for applicants to the University of Liverpool (the page is headed 'Pre-sessional English courses for applicants' and gives offer-acceptance deadlines), not open enrolment."
+      },
+      "evidence": "liverpool.ac.uk dates-and-fees: the heading 'Pre-sessional English courses for applicants' and 'Offer acceptance deadline' lines, read 2026-11-09",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "lancaster-university-pre-sessional-english",
+      "append": {
+        "summaryEn": " It is taken as a condition of a Lancaster offer (the page says 'If you are taking the 30-week pre-sessional as a condition of your offer'), not open enrolment."
+      },
+      "evidence": "lancaster.ac.uk 30-week pre-sessional page: 'If you are taking the 30-week pre-sessional as a condition of your offer, you will need to successfully complete the programme', read 2026-11-09",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-kent-pre-sessional-english",
+      "append": {
+        "summaryEn": " It is for applicants to the University of Kent, not open enrolment; a combined CAS needs all conditions of the offer met except English Language."
+      },
+      "evidence": "kent.ac.uk pre-sessional page: 'You need to have met all conditions of your offer, except English Language, to be eligible for a combined CAS', read 2026-11-09",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-galway-pre-sessional-eap",
+      "append": {
+        "summaryEn": " Not open enrolment: only for students who already hold an offer to study at the university."
+      },
+      "evidence": "universityofgalway.ie pre-sessional page: 'intended for students who already hold a conditional or unconditional offer to study at the University of Galway', read 2026-11-09",
       "checkedOn": "2026-11-09"
     }
   ]

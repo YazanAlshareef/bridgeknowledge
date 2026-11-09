@@ -683,6 +683,7 @@ describe("documented fixes", () => {
     urlUpgrades: [],
     courseFields: [],
     accommodationFields: [],
+    rowFields: [],
     ...over,
   });
   const run = (c: Row, f: Fixes) =>
@@ -824,6 +825,68 @@ describe("documented fixes", () => {
         fixes({ courseTiers: [], courseFields: [fix] }),
       ),
     ).toThrow(/minWeeks/);
+  });
+
+  describe("rowFields", () => {
+    const base = "A language school in Dublin.";
+    const runRow = (summaryEn: string, f: Fixes) =>
+      mergeSources([source("a", [school({ summaryEn })])], {}, f).rows[0]!;
+    const replace = {
+      slug: "example-school",
+      set: { summaryEn: "A language school in Dublin. For offer holders." },
+      expect: { summaryEn: base },
+      evidence: "the page says it is for offer holders",
+      checkedOn: "2026-11-09",
+    };
+
+    it("replaces a row field only where the fix names the value it replaces, and says so", () => {
+      const out = runRow(
+        base,
+        fixes({ courseTiers: [], rowFields: [replace] }),
+      );
+      expect(out.summaryEn).toBe(
+        "A language school in Dublin. For offer holders.",
+      );
+      expect((out.provenance as Row).fixes).toEqual([
+        expect.stringContaining("row: summaryEn"),
+      ]);
+      expect(() =>
+        runRow(
+          "something else",
+          fixes({ courseTiers: [], rowFields: [replace] }),
+        ),
+      ).toThrow(/summaryEn/);
+    });
+
+    it("appends to a row note, and refuses when the text is already there", () => {
+      const add = {
+        slug: "example-school",
+        append: { summaryEn: " Not open enrolment." },
+        evidence: "page",
+        checkedOn: "2026-11-09",
+      };
+      expect(
+        runRow(base, fixes({ courseTiers: [], rowFields: [add] })).summaryEn,
+      ).toBe("A language school in Dublin. Not open enrolment.");
+      expect(() =>
+        runRow(
+          `${base} Not open enrolment.`,
+          fixes({ courseTiers: [], rowFields: [add] }),
+        ),
+      ).toThrow(/cannot append/);
+    });
+
+    it("throws when the fix matches no school", () => {
+      expect(() =>
+        runRow(
+          base,
+          fixes({
+            courseTiers: [],
+            rowFields: [{ ...replace, slug: "no-such-school" }],
+          }),
+        ),
+      ).toThrow(/matches nothing/);
+    });
   });
 
   describe("accommodationFields", () => {
@@ -1170,7 +1233,12 @@ describe("the committed dataset", () => {
               const out: Row = { ...m };
               for (const fx of fileFixes.accommodationFields) {
                 if (fx.slug !== merged!.slug) continue;
-                if (fx.name !== "*" && fx.name !== m.name) continue;
+                if (
+                  fx.name !== "*" &&
+                  fx.name !== m.name &&
+                  fx.set?.name !== m.name
+                )
+                  continue;
                 for (const key of Object.keys(fx.set ?? {}))
                   out[key] = fx.expect?.[key] ?? null;
                 for (const [key, extra] of Object.entries(fx.append ?? {}))
@@ -1191,7 +1259,16 @@ describe("the committed dataset", () => {
               got = got.replaceAll(u.now, u.was);
             expect(JSON.parse(got), `${String(orig.slug)}.${k}`).toEqual(v);
           } else {
-            expect(merged![k], `${String(orig.slug)}.${k}`).toEqual(v);
+            // Undo the documented row-field fixes so the batch's own value is what is compared.
+            let got: unknown = merged![k];
+            for (const fx of fileFixes.rowFields.filter(
+              (x) => x.slug === merged!.slug,
+            )) {
+              if (fx.set && k in fx.set) got = fx.expect?.[k] ?? null;
+              const extra = fx.append?.[k];
+              if (extra !== undefined) got = String(got).replace(extra, "");
+            }
+            expect(got, `${String(orig.slug)}.${k}`).toEqual(v);
           }
         }
       });

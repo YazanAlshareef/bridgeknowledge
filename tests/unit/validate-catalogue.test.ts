@@ -1017,6 +1017,85 @@ describe("fresh-review rules", () => {
     });
   });
 
+  describe("a price that varies by season is a from price", () => {
+    const errs = (r: Row) => codes(validateRow(r), "error");
+    const withText = (priceCovers: string, over: Row = {}) =>
+      row({ courses: [course({ priceCovers, ...over })] });
+
+    it("fails an exact low-season price whose text prints a higher high-season figure", () => {
+      expect(
+        errs(
+          withText(
+            "Weekly price (low season; EUR 340 per week if the start date is in high season, 1 June to 31 August).",
+            { priceAmountMinor: 29000 },
+          ),
+        ),
+      ).toContain("seasonal-price-not-from");
+      expect(
+        errs(
+          withText(
+            "Per person per week (high season, 28 June to 27 August 2027: EUR 240 per week).",
+            { priceAmountMinor: 19000 },
+          ),
+        ),
+      ).toContain("seasonal-price-not-from");
+    });
+    it("accepts the same text when the price is marked from", () => {
+      expect(
+        errs(
+          withText("High season: EUR 340 per week.", {
+            priceAmountMinor: 29000,
+            priceIsFrom: true,
+          }),
+        ),
+      ).not.toContain("seasonal-price-not-from");
+    });
+    it("accepts a high-season figure equal to the price, and a supplement smaller than it", () => {
+      expect(
+        errs(
+          withText("High season: EUR 155 per week.", {
+            priceAmountMinor: 15500,
+          }),
+        ),
+      ).not.toContain("seasonal-price-not-from");
+      expect(
+        errs(
+          withText(
+            "High Season Supplement of EUR 50 per week from 22/06/2026.",
+            {
+              priceAmountMinor: 23400,
+            },
+          ),
+        ),
+      ).not.toContain("seasonal-price-not-from");
+    });
+    it("applies to accommodation too", () => {
+      const stay = (over: Row) =>
+        row({
+          accommodation: [
+            {
+              name: "Residence, twin",
+              accommodationType: "student_residence",
+              priceAmountMinor: 19900,
+              currency: "EUR",
+              priceUnit: "per_week",
+              priceIsFrom: false,
+              priceCovers: "High season rate EUR 289 per week.",
+              feeYear: 2026,
+              sourceUrl: SRC,
+              checkedOn: "2026-10-28",
+              confidence: "VERIFIED",
+              ...over,
+            },
+          ],
+        });
+      expect(errs(stay({}))).toContain("seasonal-price-not-from");
+      expect(errs(stay({ priceIsFrom: true }))).not.toContain(
+        "seasonal-price-not-from",
+      );
+    });
+  });
+
   describe("accommodation fee year", () => {
     const stay = (over: Row = {}): Row => ({
       name: "Homestay",
