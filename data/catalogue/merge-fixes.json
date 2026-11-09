@@ -1897,6 +1897,357 @@
       },
       "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; the 2027 list prints the same price for this room",
       "checkedOn": "2026-11-08"
+    },
+    {
+      "slug": "ilsc-adelaide",
+      "name": "Homestay, half board (18+)",
+      "set": {
+        "priceAmountMinor": 40000,
+        "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 38500,
+        "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "ilsc.com/language-schools/price-list/adelaide re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 400 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "ilsc-brisbane",
+      "name": "Homestay, half board (18+)",
+      "set": {
+        "priceAmountMinor": 41500,
+        "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 39500,
+        "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "ilsc.com/language-schools/price-list/brisbane re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 415 against the stored 2026 AUD 395; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "ilsc-melbourne",
+      "name": "Homestay, half board (18+)",
+      "set": {
+        "priceAmountMinor": 43000,
+        "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 41500,
+        "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "ilsc.com/language-schools/price-list/melbourne re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "ilsc-perth",
+      "name": "Homestay, half board (18+)",
+      "set": {
+        "priceAmountMinor": 41000,
+        "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 38500,
+        "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "ilsc.com/language-schools/price-list/perth re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 410 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "ilsc-sydney",
+      "name": "Homestay, half board (18+)",
+      "set": {
+        "priceAmountMinor": 43000,
+        "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 41500,
+        "priceCovers": "Two meals a day, no lunch. Separate: accommodation administration fee AUD 370. Valid for registrations received 1 Jan-31 Dec 2026.",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "ilsc.com/language-schools/price-list/sydney re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "ccel-christchurch",
+      "name": "Homestay (18+)",
+      "set": {
+        "priceAmountMinor": 39900,
+        "priceCovers": "2027. Accommodation placement fee NZD 300 separate; winter supplement NZD 35/week 1 May-31 Aug 2027 (the page prints 'weel').",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 38500,
+        "priceCovers": "2026. Accommodation placement fee NZD 250 separate; winter supplement NZD 21/week 1 May-31 Aug 2026.",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (age 18+) $399' against the 2026 table's $385, 'Accommodation Placement Fee (18+) $300' (2026: $250) and 'Winter Supplement (01/05/2027-31/08/2027) $35 per weel' (2026: $21)",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "ccel-christchurch",
+      "name": "Student residence (shared)",
+      "set": {
+        "priceAmountMinor": 37100,
+        "priceCovers": "2027 'from NZD 371'; residence placement fee NZD 360 separate.",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 35700,
+        "priceCovers": "2026 'from NZD 357'; residence placement fee NZD 355 separate.",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Student Residence (Shared) From $371' (2026: From $357) and 'Student Residence Placement Fee $360' (2026: $355)",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "ccel-christchurch",
+      "name": "Homestay, shared double room",
+      "set": {
+        "priceAmountMinor": 70000,
+        "priceCovers": "2027; the page lists it as 'Couples Only'.",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 65800,
+        "priceCovers": "2026; listed as couples only for 2027.",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (Shared Double Room - Couples Only) $700' (2026: $658)",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "languages-international-auckland",
+      "name": "Homestay, standard (18+)",
+      "set": {
+        "priceAmountMinor": 41000,
+        "priceCovers": "2027: breakfast and dinner on weekdays, all meals at weekends. Separate placement fee NZD 385.",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 40000,
+        "priceCovers": "2026: breakfast and dinner on weekdays, all meals at weekends. Separate placement fee NZD 385.",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09 (robots: Allow /): the page is headed 'Prices & Dates 2026 & 2027' and prints this item as 'Homestay family - standard ... $400 per week (2026); $410 per week (2027)'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "languages-international-auckland",
+      "name": "Homestay, private bathroom",
+      "set": {
+        "priceAmountMinor": 43500,
+        "priceCovers": "2027; same meals; placement fee NZD 385 separate.",
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 42500,
+        "priceCovers": "2026; same meals; placement fee NZD 385 separate.",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09 (robots: Allow /): the page is headed 'Prices & Dates 2026 & 2027' and prints this item as 'Homestay family - private bathroom ... $425 per week (2026); $435 per week (2027)'",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "languages-international-auckland",
+      "name": "Serviced hotel apartments, Quest on Eden",
+      "set": {
+        "priceAmountMinor": null,
+        "priceIsFrom": false,
+        "priceCovers": "The price list prints 'from NZD 1,270 per week' with no year, while the homestay rows beside it print separate 2026 and 2027 prices; the year of the apartment price is not stated, so no price is stored. Apartment sharing/occupancy not stated.",
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 127000,
+        "priceIsFrom": true,
+        "priceCovers": "Price list says 'from NZD 1,270 per week'; apartment sharing/occupancy not stated.",
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09: 'Quest on Eden ... from $1,270 per week' carries no (2026) or (2027) label, unlike the homestay and extra-night lines, so the year is unclear and the price is emptied",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "name": "Urbanest City: single standard, self-catering",
+      "set": {
+        "priceAmountMinor": null,
+        "priceIsFrom": false,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 37500,
+        "priceIsFrom": true,
+        "checkedOn": "2026-10-28"
+      },
+      "append": {
+        "priceCovers": " No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from."
+      },
+      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "name": "Penywern House: standard single, self-catering",
+      "set": {
+        "priceAmountMinor": null,
+        "priceIsFrom": false,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 20000,
+        "priceIsFrom": true,
+        "checkedOn": "2026-10-28"
+      },
+      "append": {
+        "priceCovers": " No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from."
+      },
+      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "name": "Fairholme House: standard single, self-catering",
+      "set": {
+        "priceAmountMinor": null,
+        "priceIsFrom": false,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 20000,
+        "priceIsFrom": true,
+        "checkedOn": "2026-10-28"
+      },
+      "append": {
+        "priceCovers": " No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from."
+      },
+      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "kensington-academy-of-english-london",
+      "name": "Homestay: standard single, half-board",
+      "set": {
+        "priceAmountMinor": null,
+        "priceIsFrom": false,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "priceAmountMinor": 28500,
+        "priceIsFrom": true,
+        "checkedOn": "2026-10-28"
+      },
+      "append": {
+        "priceCovers": " No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from."
+      },
+      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "cork-english-college",
+      "name": "*",
+      "set": {
+        "feeYear": 2026,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "checkedOn": "2026-10-25"
+      },
+      "evidence": "CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "impact-english-college",
+      "name": "*",
+      "set": {
+        "feeYear": 2026,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "checkedOn": "2026-10-25"
+      },
+      "evidence": "impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "uvic-english-language-centre",
+      "name": "*",
+      "set": {
+        "feeYear": 2027,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "continuingstudies.uvic.ca/elc/fees-dates re-read 2026-11-09 (robots does not disallow /elc/): the '2027 Programs' table prints the housing and meals column (H $4,005 for the April ELPI, D $2,495 for the July programme) beside the 2027 tuition; a separate '2026 Programs' table exists above it",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "galway-cultural-institute",
+      "name": "*",
+      "set": {
+        "feeYear": 2027
+      },
+      "evidence": "gci_pricelist_2027.pdf, read 2026-11-08 (see the entries above for this school): 'Price List 2027', 'Prices valid until 31 October 2027'; the accommodation prices are in the same list as the courses",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "dcu-international-academy",
+      "name": "*",
+      "set": {
+        "feeYear": 2026,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "checkedOn": "2026-11-01"
+      },
+      "evidence": "DCUIA_Pricelist_.pdf re-read 2026-11-09 (robots disallows only /accommodation/become-host-family): one file for courses and accommodation, cover '2027' and 'EFFECTIVE 1 OCTOBER 2026 UNTIL FURTHER NOTICE'; the host-family rate EUR 294 for 1/10/26 to 10/05/27 and the residence rate EUR 322 for 09/05/27 to 28/08/27 are in that file; the courses are stored with the same fee year because they come from the same list",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "rotorua-english-language-academy",
+      "name": "*",
+      "set": {
+        "feeYear": 2026,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "rela.co.nz/programmes-and-fees-2026/ re-read 2026-11-09 (one connection reset, then 200 on the single retry): 'Programmes and Fees 2026', 'All fees are in New Zealand dollars'; the homestay lines (Weekly Fee (18+) NZ$320) are on the same page as the course fees; the page mentions no 2027 fee",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-auckland-english-language-academy",
+      "name": "*",
+      "set": {
+        "feeYear": 2026,
+        "checkedOn": "2026-11-09"
+      },
+      "expect": {
+        "checkedOn": "2026-10-28"
+      },
+      "evidence": "ELA Dates and Fees PDF re-read 2026-11-09 as an image (the file has no text layer): 'Fees 2026'; 'Accommodation Fees: Homestay Accommodation $406 per week' is in the same sheet as the tuition fees",
+      "checkedOn": "2026-11-09"
     }
   ]
 }

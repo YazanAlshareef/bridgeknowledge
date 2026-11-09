@@ -93,5 +93,10 @@
     "loadStatus": "needs-review",
     "reason": "The course page prints 'Daytime: $390 per week ($250 Admin Fees)* (*Prices may vary per region)' with no year, but the page links a student handbook (/student-hub/student-handbook/) that was not opened (the fourth reviewer reports it sits on a host with a self-signed certificate, which was not bypassed), so 'no linked sheet carries a price' is unverified. It can return when the handbook is read, or the school confirms the weekly fee and its year.",
     "source": "seafield.ac.nz/courses/general-english/, read 2026-11-04"
+  },
+  "dorset-college-dublin": {
+    "loadStatus": "needs-review",
+    "reason": "The price list page is headed 'Price List October 2026' but also says 'Prices apply to bookings starting until 31/05/2026', a date already past, so the page does not show which dates its prices cover. Missing fact: the dates the October 2026 prices apply to (the school's own statement). Found on re-read 2026-11-09; the earlier read took only the heading.",
+    "source": "english.dorset.ie/price-list/ re-read 2026-11-09 (host has no robots.txt: 404)"
   }
 }

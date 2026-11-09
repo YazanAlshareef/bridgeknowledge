@@ -1064,9 +1064,38 @@ export function validateRow(row: unknown): Issue[] {
       }
     }
   }
+  // An accommodation price comes from a list of its own year; it must be the list the courses were priced from.
+  const courseYears = new Set(
+    asArray(r.courses)
+      .filter((c) => Number.isInteger(c.priceAmountMinor))
+      .map((c) => c.feeYear)
+      .filter((y): y is number => typeof y === "number"),
+  );
   asArray(r.accommodation).forEach((a, i) => {
     const path = `accommodation.${i}`;
     checkFeeYear(a, path, rowYear, out);
+    if (courseYears.size > 0 && Number.isInteger(a.priceAmountMinor)) {
+      const years = [...courseYears].sort().join(" or ");
+      if (typeof a.feeYear !== "number") {
+        out.push(
+          issue(
+            "error",
+            "accommodation-fee-year-missing",
+            `${path}.feeYear`,
+            `A priced accommodation item needs the year of the list it was read from (courses are the ${years} list); a price with no year can be a stale one.`,
+          ),
+        );
+      } else if (!courseYears.has(a.feeYear)) {
+        out.push(
+          issue(
+            "error",
+            "accommodation-fee-year-mismatch",
+            `${path}.feeYear`,
+            `This accommodation price is the ${a.feeYear} one but the courses are the ${years} list; re-read the ${years} accommodation prices or leave the price empty.`,
+          ),
+        );
+      }
+    }
     if (typeof a.sourceUrl === "string" && !isHttps(a.sourceUrl)) {
       out.push(
         issue(
