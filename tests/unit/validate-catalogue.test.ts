@@ -1017,6 +1017,64 @@ describe("fresh-review rules", () => {
     });
   });
 
+  describe("accommodation fee year", () => {
+    const stay = (over: Row = {}): Row => ({
+      name: "Homestay",
+      accommodationType: "homestay",
+      priceAmountMinor: 40000,
+      currency: "EUR",
+      priceUnit: "per_week",
+      priceIsFrom: false,
+      sourceUrl: SRC,
+      checkedOn: "2026-10-28",
+      confidence: "VERIFIED",
+      ...over,
+    });
+    const errs = (r: Row) => codes(validateRow(r), "error");
+
+    it("fails a priced accommodation item with no fee year on a row whose courses have one", () => {
+      expect(errs(row({ accommodation: [stay()] }))).toContain(
+        "accommodation-fee-year-missing",
+      );
+    });
+    it("accepts one whose fee year equals the courses' fee year", () => {
+      const e = errs(row({ accommodation: [stay({ feeYear: 2026 })] }));
+      expect(e).not.toContain("accommodation-fee-year-missing");
+      expect(e).not.toContain("accommodation-fee-year-mismatch");
+    });
+    it("fails a 2026 accommodation price beside 2027 courses (the ILSC case)", () => {
+      const r = row({
+        courses: [course({ feeYear: 2027 })],
+        accommodation: [stay({ feeYear: 2026 })],
+      });
+      expect(errs(r)).toContain("accommodation-fee-year-mismatch");
+      expect(
+        validateRow(r).find((i) => i.code === "accommodation-fee-year-mismatch")
+          ?.message,
+      ).toMatch(/2026.*2027/);
+    });
+    it("accepts a year that matches any of several course years", () => {
+      const r = row({
+        courses: [course({ feeYear: 2026 }), course({ feeYear: 2027 })],
+        accommodation: [stay({ feeYear: 2027 })],
+      });
+      expect(errs(r)).not.toContain("accommodation-fee-year-mismatch");
+    });
+    it("ignores an item with no price, and a row with no priced course year", () => {
+      expect(
+        errs(row({ accommodation: [stay({ priceAmountMinor: null })] })),
+      ).not.toContain("accommodation-fee-year-missing");
+      expect(
+        errs(
+          row({
+            courses: [course({ priceAmountMinor: null, feeYear: null })],
+            accommodation: [stay()],
+          }),
+        ),
+      ).not.toContain("accommodation-fee-year-missing");
+    });
+  });
+
   describe("fee year and dates", () => {
     it("fails a priced course with no fee year", () => {
       expect(
@@ -1563,10 +1621,34 @@ describe("fourth review", () => {
       "Tuition. Registration: 100 EUR once.",
       "Tuition. A sign-up fee of EUR 100 applies.",
       "Tuition. Sign up fee: GBP 90.",
+      "Tuition. A one-time application fee of CAD 200 applies.",
     ])("reads %s as an enrolment fee", (text) => {
       expect(
         oneCourse(course({ priceCovers: text, enrolmentFeeMinor: null })),
       ).toContain("enrolment-fee-in-text-not-stored");
+    });
+  });
+
+  describe("a processing fee printed for another year is not read as the enrolment fee", () => {
+    // "processing fee" is deliberately not a fee noun: UTS prints A$300 only under "Non-tuition fees in 2026"
+    // beside a 2027 course, so the course leaves it unstored and says why in its text.
+    it("leaves the UTS-style note alone", () => {
+      expect(
+        codes(
+          validateRow(
+            row({
+              courses: [
+                course({
+                  priceCovers:
+                    "The page lists a one-time international student processing fee of A$300 only under 'Non-tuition fees in 2026', so it is not stored for 2027.",
+                  enrolmentFeeMinor: null,
+                }),
+              ],
+            }),
+          ),
+          "error",
+        ),
+      ).not.toContain("enrolment-fee-in-text-not-stored");
     });
   });
 

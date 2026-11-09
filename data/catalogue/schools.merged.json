@@ -36,6 +36,12 @@
   ],
   "cities": [
     {
+      "countryCode": "au",
+      "slug": "adelaide",
+      "nameEn": "Adelaide",
+      "nameAr": null
+    },
+    {
       "countryCode": "nz",
       "slug": "auckland",
       "nameEn": "Auckland",
@@ -48,9 +54,21 @@
       "nameAr": null
     },
     {
+      "countryCode": "au",
+      "slug": "brisbane",
+      "nameEn": "Brisbane",
+      "nameAr": null
+    },
+    {
       "countryCode": "ca",
       "slug": "calgary",
       "nameEn": "Calgary",
+      "nameAr": null
+    },
+    {
+      "countryCode": "nz",
+      "slug": "christchurch",
+      "nameEn": "Christchurch",
       "nameAr": null
     },
     {
@@ -63,6 +81,18 @@
       "countryCode": "ie",
       "slug": "dublin",
       "nameEn": "Dublin",
+      "nameAr": null
+    },
+    {
+      "countryCode": "ie",
+      "slug": "galway",
+      "nameEn": "Galway",
+      "nameAr": null
+    },
+    {
+      "countryCode": "ca",
+      "slug": "halifax",
+      "nameEn": "Halifax",
       "nameAr": null
     },
     {
@@ -96,9 +126,21 @@
       "nameAr": null
     },
     {
+      "countryCode": "au",
+      "slug": "perth",
+      "nameEn": "Perth",
+      "nameAr": null
+    },
+    {
       "countryCode": "nz",
       "slug": "rotorua",
       "nameEn": "Rotorua",
+      "nameAr": null
+    },
+    {
+      "countryCode": "au",
+      "slug": "sydney",
+      "nameEn": "Sydney",
       "nameAr": null
     },
     {
@@ -738,8 +780,9 @@
           "priceIsFrom": false,
           "priceCovers": "Single room, half board Mon-Fri, full board Sat-Sun. Summer supplement EUR 50/week applies 31 May to 30 Aug. Accommodation placement fee EUR 70 per person.",
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
-          "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "name": "Executive host family",
@@ -750,8 +793,9 @@
           "priceIsFrom": false,
           "priceCovers": "Single ensuite room, half board Mon-Fri, full board at weekends (price list wording, abridged). Same summer supplement and placement fee.",
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
-          "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "name": "Residential apartment, single room with private bathroom (summer)",
@@ -762,8 +806,9 @@
           "priceIsFrom": false,
           "priceCovers": "Applies 24 May to 16 Aug 2026 only. Placement fee EUR 70 per person.",
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
-          "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "name": "Self-catering apartment, single room with private bathroom (academic year)",
@@ -774,8 +819,9 @@
           "priceIsFrom": false,
           "priceCovers": "Applies 1 Jan to 23 May and 17 Aug to 31 Dec 2026. Placement fee EUR 70 per person.",
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
-          "checkedOn": "2026-10-25",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "sourceUrls": [
@@ -889,7 +935,11 @@
           "course \"General English (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
           "course \"Intensive General English (26 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
           "course \"IELTS Exam Preparation (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
-          "course \"Business English (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]"
+          "course \"Business English (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
+          "accommodation \"Standard host family\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
+          "accommodation \"Executive host family\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
+          "accommodation \"Residential apartment, single room with private bathroom (summer)\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
+          "accommodation \"Self-catering apartment, single room with private bathroom (academic year)\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]"
         ],
         "originalLoadStatus": "ready",
         "originalLoadStatusReason": "Priced from the school's own 2026 price list; Eaquals listing verified. ACELS claim must not be shown as official recognition."
@@ -1894,9 +1944,10 @@
           "priceIsFrom": false,
           "priceCovers": "Weekly rate; 2 meals on weekdays and 3 on weekends. Accommodation placement fee AUD 350 is separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
-          "checkedOn": "2026-10-25",
+          "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "currencyInferred": true
+          "currencyInferred": true,
+          "feeYear": 2026
         },
         {
           "name": "Homestay, double room",
@@ -1907,9 +1958,10 @@
           "priceIsFrom": false,
           "priceCovers": "Weekly rate (price list wording \"double\"); 2 meals on weekdays and 3 on weekends. Placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
-          "checkedOn": "2026-10-25",
+          "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "currencyInferred": true
+          "currencyInferred": true,
+          "feeYear": 2026
         },
         {
           "name": "Student residence, Iglu Flagstaff Gardens (single)",
@@ -1920,9 +1972,10 @@
           "priceIsFrom": false,
           "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
-          "checkedOn": "2026-10-25",
+          "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "currencyInferred": true
+          "currencyInferred": true,
+          "feeYear": 2026
         },
         {
           "name": "Student residence, Iglu Melbourne City (single)",
@@ -1933,9 +1986,10 @@
           "priceIsFrom": false,
           "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
           "sourceUrl": "https://www.impactenglish.edu.au/2026-intake-dates--fees.html",
-          "checkedOn": "2026-10-25",
+          "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "currencyInferred": true
+          "currencyInferred": true,
+          "feeYear": 2026
         }
       ],
       "sourceUrls": [
@@ -2009,7 +2063,11 @@
         "fixes": [
           "course \"General English\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]",
           "course \"Business English\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]",
-          "course \"IELTS/EAP\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]"
+          "course \"IELTS/EAP\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]",
+          "accommodation \"Homestay, single room\": feeYear, checkedOn; impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees [2026-11-09]",
+          "accommodation \"Homestay, double room\": feeYear, checkedOn; impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees [2026-11-09]",
+          "accommodation \"Student residence, Iglu Flagstaff Gardens (single)\": feeYear, checkedOn; impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees [2026-11-09]",
+          "accommodation \"Student residence, Iglu Melbourne City (single)\": feeYear, checkedOn; impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees [2026-11-09]"
         ],
         "originalLoadStatus": "ready",
         "originalLoadStatusReason": "AUD prices from its own 2026 list; CRICOS provider code REPORTED (school pages only). Not in the owner's named first set (Cork, Atlas, EC Malta): owner to confirm it may load. NEAS unverified."
@@ -3846,8 +3904,9 @@
           "priceIsFrom": false,
           "priceCovers": "Housing and meals for the 12-week April ELPI as listed (January CAD 4,050; September CAD 3,960). Homestay application fee CAD 300 extra.",
           "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Dormitory, 4-week Language and Culture (July 2027)",
@@ -3858,8 +3917,9 @@
           "priceIsFrom": false,
           "priceCovers": "Housing and meals for the July 4-week programme as listed.",
           "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         }
       ],
       "sourceUrls": [
@@ -3917,7 +3977,9 @@
         "fixes": [
           "course \"Intensive English (ELPI), 12 weeks\": feeYear; course price text: '2027 programme fee' [2026-11-03]",
           "course \"Summer Intensive English (ELPI), 10 weeks\": feeYear; course price text: '2027 programme fee' [2026-11-03]",
-          "course \"Language and Culture, 4 weeks (January 2027)\": feeYear; course price text: '2027 programme fee' [2026-11-03]"
+          "course \"Language and Culture, 4 weeks (January 2027)\": feeYear; course price text: '2027 programme fee' [2026-11-03]",
+          "accommodation \"Homestay with meals, 12-week programme (April 2027 intake)\": feeYear, checkedOn; continuingstudies.uvic.ca/elc/fees-dates re-read 2026-11-09 (robots does not disallow /elc/): the '2027 Programs' table prints the housing and meals column (H $4,005 for the April ELPI, D $2,495 for the July programme) beside the 2027 tuition; a separate '2026 Programs' table exists above it [2026-11-09]",
+          "accommodation \"Dormitory, 4-week Language and Culture (July 2027)\": feeYear, checkedOn; continuingstudies.uvic.ca/elc/fees-dates re-read 2026-11-09 (robots does not disallow /elc/): the '2027 Programs' table prints the housing and meals column (H $4,005 for the April ELPI, D $2,495 for the July programme) beside the 2027 tuition; a separate '2026 Programs' table exists above it [2026-11-09]"
         ]
       },
       "loadStatus": "ready",
@@ -4418,11 +4480,13 @@
           "currency": "CAD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Tuition and materials, accommodation (university residence or homestay), 3 meals a day, activities and excursions, airport transfers, local bus tickets and health insurance. Summer 2027 dates: 12 Jul to 6 Aug and 9 Aug to 3 Sep.",
+          "priceCovers": "Tuition and materials, accommodation (university residence or homestay), 3 meals a day, activities and excursions, airport transfers, local bus tickets and health insurance. Summer 2027 dates: 12 Jul to 6 Aug and 9 Aug to 3 Sep. The programme brochure (olcd-eic-brochure.pdf, read 2026-11-08) lists three sessions, all in 2027 (15 Feb-12 Mar, 12 Jul-6 Aug, 9 Aug-3 Sep) and one 'PROGRAM FEE: $4,950 (CAD)'.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceNote": "One programme fee for every session listed; all listed sessions are in 2027."
         }
       ],
       "accommodation": [
@@ -4487,18 +4551,14 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "dalhousie-english-in-canada",
-        "originalIndex": 18
+        "originalIndex": 18,
+        "fixes": [
+          "course \"English in Canada (4-week immersion)\": feeYear, checkedOn, priceNote, priceCovers; dal.ca English in Canada page and its linked brochure PDF re-read 2026-11-08 (robots allows them): the brochure's 'Dates and accommodation' table lists only 2027 course dates, directly followed by 'PROGRAM FEE: $4,950 (CAD)'; the fee is not itself labelled '2027', so the year is taken from the sessions it is the fee for [2026-11-08]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.0.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: Languages Canada.",
+      "issues": []
     },
     {
       "slug": "bayswater-vancouver",
@@ -5132,15 +5192,26 @@
           "lessonsPerWeek": 20,
           "minWeeks": 1,
           "maxWeeks": 24,
-          "priceAmountMinor": 29000,
+          "priceAmountMinor": 27000,
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceCovers": "EUR 290 a week for 1 to 11 weeks, EUR 270 for 12 to 24 weeks. Enrolment fee EUR 70. Price list says prices valid until 31 October 2026, so it had expired at the check date.",
+          "priceCovers": "EUR 290 a week for 1 to 11 weeks and EUR 270 for 12 to 24 weeks (lowest stored as 'from'). Enrolment fee EUR 70. 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
           "enrolmentFeeMinor": 7000,
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 29000
+            },
+            {
+              "weeks": "12-24",
+              "priceMinor": 27000
+            }
+          ]
         },
         {
           "title": "General English 26 (morning)",
@@ -5150,15 +5221,26 @@
           "lessonsPerWeek": 26,
           "minWeeks": 1,
           "maxWeeks": 24,
-          "priceAmountMinor": 36000,
+          "priceAmountMinor": 34500,
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceCovers": "EUR 360 a week for 1 to 11 weeks, EUR 345 for 12 to 24 weeks. Prices valid until 31 October 2026.",
+          "priceCovers": "EUR 360 a week for 1 to 11 weeks and EUR 345 for 12 to 24 weeks (lowest stored as 'from'). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
           "enrolmentFeeMinor": 7000,
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 36000
+            },
+            {
+              "weeks": "12-24",
+              "priceMinor": 34500
+            }
+          ]
         },
         {
           "title": "General English 20 PM (afternoon)",
@@ -5168,15 +5250,26 @@
           "lessonsPerWeek": 20,
           "minWeeks": 1,
           "maxWeeks": 24,
-          "priceAmountMinor": 22000,
+          "priceAmountMinor": 20000,
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceCovers": "EUR 220 a week for 1 to 11 weeks, EUR 200 for 12 to 24 weeks. Prices valid until 31 October 2026.",
+          "priceCovers": "EUR 220 a week for 1 to 11 weeks and EUR 200 for 12 to 24 weeks (lowest stored as 'from'). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
           "enrolmentFeeMinor": 7000,
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 22000
+            },
+            {
+              "weeks": "12-24",
+              "priceMinor": 20000
+            }
+          ]
         },
         {
           "title": "Study & Work Programme (SAY20, morning)",
@@ -5190,11 +5283,12 @@
           "currency": "EUR",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "25 weeks of tuition plus 8 weeks holidays; afternoon version EUR 3,550. Prices valid until 31 October 2026.",
+          "priceCovers": "25 weeks of tuition plus 8 weeks holidays; afternoon version EUR 3,550. 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
           "enrolmentFeeMinor": 7000,
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         }
       ],
       "accommodation": [
@@ -5206,9 +5300,10 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Half board Monday to Friday, full board at weekends.",
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Residence, single room (self-catering)",
@@ -5218,9 +5313,10 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceCovers": "Self-catering, 18+ only. Taxi transfer from Galway Coach Station is compulsory and charged separately; refundable deposit EUR 150 (2 to 11 weeks) or 300 (12+ weeks).",
-          "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         }
       ],
       "sourceUrls": [
@@ -5274,35 +5370,21 @@
         "commit": "d38511ba69a0fa898a5e0174559570ed918faa61",
         "file": "data/catalogue/schools.a.json",
         "originalSlug": "galway-cultural-institute",
-        "originalIndex": 24
+        "originalIndex": 24,
+        "fixes": [
+          "course \"General English 20 (morning)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
+          "course \"General English 26 (morning)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
+          "course \"General English 20 PM (afternoon)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
+          "course \"Study & Work Programme (SAY20, morning)\": priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
+          "accommodation \"Host family, single room\": sourceUrl, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; the 2027 list prints the same price for this room [2026-11-08]",
+          "accommodation \"Host family, single room\": feeYear; gci_pricelist_2027.pdf, read 2026-11-08 (see the entries above for this school): 'Price List 2027', 'Prices valid until 31 October 2027'; the accommodation prices are in the same list as the courses [2026-11-09]",
+          "accommodation \"Residence, single room (self-catering)\": sourceUrl, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; the 2027 list prints the same price for this room [2026-11-08]",
+          "accommodation \"Residence, single room (self-catering)\": feeYear; gci_pricelist_2027.pdf, read 2026-11-08 (see the entries above for this school): 'Price List 2027', 'Prices valid until 31 October 2027'; the accommodation prices are in the same list as the courses [2026-11-09]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "The price list the figures come from says prices were valid until 31 October 2026, so it had expired by 2026-11-02; a current list is needed before loading (NOTES-A.md, 'Expired or forward-dated prices')",
+      "loadStatus": "ready",
+      "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
       "issues": [
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.0.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.1.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.2.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.3.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -5420,8 +5502,9 @@
           "priceIsFrom": false,
           "priceCovers": "1 Oct 2026 to 10 May 2027; EUR 350 a week in the summer peak (10 May to 28 Aug 2027). Placement fee EUR 110 on all accommodation.",
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         },
         {
           "name": "DCU residence, self-catering",
@@ -5432,8 +5515,9 @@
           "priceIsFrom": false,
           "priceCovers": "Available 9 May to 28 Aug 2027 only, plus EUR 110 placement fee.",
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
-          "checkedOn": "2026-11-01",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "sourceUrls": [
@@ -5489,7 +5573,9 @@
           "course \"Short Term General English\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
           "course \"IELTS Exam Preparation\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
           "course \"Pre-Sessional (10 week, June 2027)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
-          "course \"Work and Study Programme (25 weeks)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]"
+          "course \"Work and Study Programme (25 weeks)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
+          "accommodation \"Host family, half board\": feeYear, checkedOn; DCUIA_Pricelist_.pdf re-read 2026-11-09 (robots disallows only /accommodation/become-host-family): one file for courses and accommodation, cover '2027' and 'EFFECTIVE 1 OCTOBER 2026 UNTIL FURTHER NOTICE'; the host-family rate EUR 294 for 1/10/26 to 10/05/27 and the residence rate EUR 322 for 09/05/27 to 28/08/27 are in that file; the courses are stored with the same fee year because they come from the same list [2026-11-09]",
+          "accommodation \"DCU residence, self-catering\": feeYear, checkedOn; DCUIA_Pricelist_.pdf re-read 2026-11-09 (robots disallows only /accommodation/become-host-family): one file for courses and accommodation, cover '2027' and 'EFFECTIVE 1 OCTOBER 2026 UNTIL FURTHER NOTICE'; the host-family rate EUR 294 for 1/10/26 to 10/05/27 and the residence rate EUR 322 for 09/05/27 to 28/08/27 are in that file; the courses are stored with the same fee year because they come from the same list [2026-11-09]"
         ]
       },
       "loadStatus": "ready",
@@ -5749,6 +5835,18 @@
           "code": "ladder-not-structured",
           "path": "courses.1.priceTiers",
           "message": "The price text publishes a price ladder (245 for 1, 490 for 2, 735 for 3...) but the course stores one exact price and no tiers; store the tiers or mark the price \"from\"."
+        },
+        {
+          "severity": "error",
+          "code": "accommodation-fee-year-missing",
+          "path": "accommodation.0.feeYear",
+          "message": "A priced accommodation item needs the year of the list it was read from (courses are the 2026 list); a price with no year can be a stale one."
+        },
+        {
+          "severity": "error",
+          "code": "accommodation-fee-year-missing",
+          "path": "accommodation.1.feeYear",
+          "message": "A priced accommodation item needs the year of the list it was read from (courses are the 2026 list); a price with no year can be a stale one."
         }
       ]
     },
@@ -5960,9 +6058,21 @@
           "course \"Business English Morning (15 hrs/week)\": feeYear; english.dorset.ie/price-list/ is headed 'Price List October 2026' (read 2026-11-03) [2026-11-03]"
         ]
       },
-      "loadStatus": "ready",
-      "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
+      "loadStatus": "needs-review",
+      "loadStatusReason": "The price list page is headed 'Price List October 2026' but also says 'Prices apply to bookings starting until 31/05/2026', a date already past, so the page does not show which dates its prices cover. Missing fact: the dates the October 2026 prices apply to (the school's own statement). Found on re-read 2026-11-09; the earlier read took only the heading. (english.dorset.ie/price-list/ re-read 2026-11-09 (host has no robots.txt: 404))",
       "issues": [
+        {
+          "severity": "error",
+          "code": "accommodation-fee-year-missing",
+          "path": "accommodation.0.feeYear",
+          "message": "A priced accommodation item needs the year of the list it was read from (courses are the 2026 list); a price with no year can be a stale one."
+        },
+        {
+          "severity": "error",
+          "code": "accommodation-fee-year-missing",
+          "path": "accommodation.1.feeYear",
+          "message": "A priced accommodation item needs the year of the list it was read from (courses are the 2026 list); a price with no year can be a stale one."
+        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -7107,49 +7217,49 @@
         {
           "name": "Urbanest City: single standard, self-catering",
           "accommodationType": "student_residence",
-          "priceAmountMinor": 37500,
+          "priceAmountMinor": null,
           "currency": "GBP",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
-          "priceCovers": "Table header 'Price from'; unit not printed for this residence (weekly assumed); £100 kitchen and bedding pack fee. Age 18+. Summer supplement £20/week.",
+          "priceIsFrom": false,
+          "priceCovers": "Table header 'Price from'; unit not printed for this residence (weekly assumed); £100 kitchen and bedding pack fee. Age 18+. Summer supplement £20/week. No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from.",
           "sourceUrl": "https://www.kensingtonacademy.com/accommodation-fees/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-09",
           "confidence": "UNVERIFIED"
         },
         {
           "name": "Penywern House: standard single, self-catering",
           "accommodationType": "student_residence",
-          "priceAmountMinor": 20000,
+          "priceAmountMinor": null,
           "currency": "GBP",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
-          "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week.",
+          "priceIsFrom": false,
+          "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week. No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from.",
           "sourceUrl": "https://www.kensingtonacademy.com/accommodation-fees/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-09",
           "confidence": "VERIFIED"
         },
         {
           "name": "Fairholme House: standard single, self-catering",
           "accommodationType": "student_residence",
-          "priceAmountMinor": 20000,
+          "priceAmountMinor": null,
           "currency": "GBP",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
-          "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week.",
+          "priceIsFrom": false,
+          "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week. No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from.",
           "sourceUrl": "https://www.kensingtonacademy.com/accommodation-fees/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-09",
           "confidence": "VERIFIED"
         },
         {
           "name": "Homestay: standard single, half-board",
           "accommodationType": "homestay",
-          "priceAmountMinor": 28500,
+          "priceAmountMinor": null,
           "currency": "GBP",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
-          "priceCovers": "Per week, 'Price from'; breakfast and dinner. Age 16+. £30/week dietary supplement; summer supplement £20/week.",
+          "priceIsFrom": false,
+          "priceCovers": "Per week, 'Price from'; breakfast and dinner. Age 16+. £30/week dietary supplement; summer supplement £20/week. No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from.",
           "sourceUrl": "https://www.kensingtonacademy.com/accommodation-fees/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-09",
           "confidence": "VERIFIED"
         }
       ],
@@ -7231,7 +7341,11 @@
           "course \"Semi-Intensive General English (GE21)\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]",
           "course \"Intensive General English (GE25)\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]",
           "course \"IELTS course (SELT) + GE15\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]",
-          "course \"Business English plus General English\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]"
+          "course \"Business English plus General English\": feeYear, enrolmentFeeMinor; course price text: 'Price list stated valid from 1 January 2026'; the page states a registration fee of GBP 100 [2026-11-03]",
+          "accommodation \"Urbanest City: single standard, self-catering\": priceAmountMinor, priceIsFrom, checkedOn, priceCovers; kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied [2026-11-09]",
+          "accommodation \"Penywern House: standard single, self-catering\": priceAmountMinor, priceIsFrom, checkedOn, priceCovers; kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied [2026-11-09]",
+          "accommodation \"Fairholme House: standard single, self-catering\": priceAmountMinor, priceIsFrom, checkedOn, priceCovers; kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied [2026-11-09]",
+          "accommodation \"Homestay: standard single, half-board\": priceAmountMinor, priceIsFrom, checkedOn, priceCovers; kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied [2026-11-09]"
         ]
       },
       "loadStatus": "ready",
@@ -12672,26 +12786,29 @@
           "lessonsPerWeek": null,
           "minWeeks": 1,
           "maxWeeks": 60,
-          "priceAmountMinor": 44000,
+          "priceAmountMinor": 48000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceNote": "Tiered: 470 up to 25 weeks; 440 for 26+ weeks.",
-          "priceCovers": "Navitas English fee page, GELI section, 2026: tuition AUD 470/week up to 25 weeks, 440/week from 26 weeks (stored: lowest as 'from'). Separate: enrolment fee AUD 230, materials AUD 20/week (AUD 400 for 20+ weeks). 20 hours a week, face-to-face, up to 18 per class, age 16+, 1 to 60 weeks, CRICOS course 0101937. The page shows '$' only; AUD inferred from Australian provider.",
-          "enrolmentFeeMinor": 23000,
+          "priceNote": "Tiered 2027 list: AUD 512 (1-10 weeks), 490 (11-30), 480 (31+). Lowest tier stored as 'from'.",
+          "priceCovers": "Navitas English fee page, GELI section, 2027 list: tuition AUD 512/week for 1-10 weeks, 490 for 11-30 and 480 for 31+ (lowest stored as 'from'); the 2026 list (AUD 470 up to 25 weeks, 440 from 26) applies to applications made until 31 December 2026. Separate: enrolment fee AUD 250 (2027; 230 in 2026), materials AUD 20/week (AUD 400 for 20+ weeks). 20 hours a week, face-to-face, up to 18 per class, age 16+, 1 to 60 weeks, CRICOS course 0101937. The page shows '$' only; AUD inferred from Australian provider.",
+          "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.navitasenglish.edu.au/apply/fees/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027,
+          "feeYear": 2027,
           "priceTiers": [
             {
-              "weeks": "1-25",
-              "priceMinor": 47000
+              "weeks": "1-10",
+              "priceMinor": 51200
             },
             {
-              "weeks": "26+",
-              "priceMinor": 44000
+              "weeks": "11-30",
+              "priceMinor": 49000
+            },
+            {
+              "weeks": "31+",
+              "priceMinor": 48000
             }
           ]
         }
@@ -12749,18 +12866,12 @@
         "originalSlug": "griffith-english-language-institute",
         "originalIndex": 4,
         "fixes": [
-          "course \"General English\": feeYear, newerFeeYear; course price text: 'Navitas English fee page, GELI section, 2026'; navitasenglish.edu.au/apply/fees/ (read 2026-11-03) has 2026 and 2027 tabs, and the 2027 table (enrolment AUD 250, tuition 512/490/480) is published beside the stored 2026 one; the page does not say that the 2027 table is the GELI one, so the row is held for a decision [2026-11-03]"
+          "course \"General English\": priceAmountMinor, feeYear, enrolmentFeeMinor, priceCovers, priceNote, checkedOn; navitasenglish.edu.au/apply/fees/ re-read 2026-11-08 (robots allows it): under the 'Griffith English Language Institute' heading the 2026 tab reads enrolment $230, tuition up to 25 weeks $470, 26+ weeks $440, and the 2027 tab reads enrolment $250, General English / IELTS Preparation / Cambridge Preparation 01-10 weeks $512 per week, 11-30 weeks $490, 31+ weeks $480, materials $20 per week ($400 for 20+ weeks); the page says 2026 fees apply to applications made until 31 December 2026 [2026-11-08]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
       "issues": [
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.0.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
@@ -12820,18 +12931,32 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 42000,
+          "priceAmountMinor": 43000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "priceNote": "Tiered 2027 list: AUD 470 (1-12 wks), 450 (13-25), 430 (26+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "13-25",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "26+",
+              "priceMinor": 43000
+            }
+          ]
         },
         {
           "title": "General English, full-time evening (20 hours/week)",
@@ -12841,33 +12966,34 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 38000,
+          "priceAmountMinor": 39000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceNote": null,
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week. Perth/Adelaide evening line only (no afternoon).",
+          "priceNote": "2027 list: AUD 390 a week at every course length.",
+          "priceCovers": "Prices are per week in AUD: the 2027 list is AUD 390 at every course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 380) is valid for registrations received to 31 Dec 2026. Evening 5:30-9:30 (Sydney, Brisbane and Melbourne also run an afternoon class at the same price), 24 lessons (50 min) = 20 hours/week.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null
         }
       ],
       "accommodation": [
         {
           "name": "Homestay, half board (18+)",
           "accommodationType": "homestay",
-          "priceAmountMinor": 38500,
+          "priceAmountMinor": 40000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/adelaide",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Student residences and apartments",
@@ -12956,30 +13082,19 @@
         "originalIndex": 5,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
-          "course \"General English, full-time evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 400 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.0.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.0.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
-        },
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.1.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
         },
         {
           "severity": "warning",
@@ -13046,18 +13161,32 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 42000,
+          "priceAmountMinor": 43000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "priceNote": "Tiered 2027 list: AUD 470 (1-12 wks), 450 (13-25), 430 (26+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "13-25",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "26+",
+              "priceMinor": 43000
+            }
+          ]
         },
         {
           "title": "General English, full-time evening (20 hours/week)",
@@ -13067,33 +13196,34 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 38000,
+          "priceAmountMinor": 39000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceNote": null,
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week.",
+          "priceNote": "2027 list: AUD 390 a week at every course length.",
+          "priceCovers": "Prices are per week in AUD: the 2027 list is AUD 390 at every course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 380) is valid for registrations received to 31 Dec 2026. Evening 5:30-9:30 (Sydney, Brisbane and Melbourne also run an afternoon class at the same price), 24 lessons (50 min) = 20 hours/week.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null
         }
       ],
       "accommodation": [
         {
           "name": "Homestay, half board (18+)",
           "accommodationType": "homestay",
-          "priceAmountMinor": 39500,
+          "priceAmountMinor": 41500,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/brisbane",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Student residences and apartments",
@@ -13182,30 +13312,19 @@
         "originalIndex": 6,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
-          "course \"General English, full-time evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 415 against the stored 2026 AUD 395; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.0.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.0.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
-        },
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.1.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
         },
         {
           "severity": "warning",
@@ -13272,18 +13391,32 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 42000,
+          "priceAmountMinor": 43000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "priceNote": "Tiered 2027 list: AUD 470 (1-12 wks), 450 (13-25), 430 (26+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "13-25",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "26+",
+              "priceMinor": 43000
+            }
+          ]
         },
         {
           "title": "General English, full-time evening (20 hours/week)",
@@ -13293,33 +13426,34 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 38000,
+          "priceAmountMinor": 39000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceNote": null,
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week.",
+          "priceNote": "2027 list: AUD 390 a week at every course length.",
+          "priceCovers": "Prices are per week in AUD: the 2027 list is AUD 390 at every course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 380) is valid for registrations received to 31 Dec 2026. Evening 5:30-9:30 (Sydney, Brisbane and Melbourne also run an afternoon class at the same price), 24 lessons (50 min) = 20 hours/week.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null
         }
       ],
       "accommodation": [
         {
           "name": "Homestay, half board (18+)",
           "accommodationType": "homestay",
-          "priceAmountMinor": 41500,
+          "priceAmountMinor": 43000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/melbourne",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Student residences and apartments",
@@ -13408,30 +13542,19 @@
         "originalIndex": 7,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
-          "course \"General English, full-time evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.0.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.0.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
-        },
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.1.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
         },
         {
           "severity": "warning",
@@ -13478,18 +13601,32 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 42000,
+          "priceAmountMinor": 43000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Lowest tier stored as 'from'.",
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "priceNote": "Tiered 2027 list: AUD 470 (1-12 wks), 450 (13-25), 430 (26+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "13-25",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "26+",
+              "priceMinor": 43000
+            }
+          ]
         },
         {
           "title": "General English, full-time evening (20 hours/week)",
@@ -13499,33 +13636,34 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 38000,
+          "priceAmountMinor": 39000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceNote": null,
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Evening 5:30-9:30, 24 lessons = 20 hours/week. Perth/Adelaide evening line only (no afternoon).",
+          "priceNote": "2027 list: AUD 390 a week at every course length.",
+          "priceCovers": "Prices are per week in AUD: the 2027 list is AUD 390 at every course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 380) is valid for registrations received to 31 Dec 2026. Evening 5:30-9:30 (Sydney, Brisbane and Melbourne also run an afternoon class at the same price), 24 lessons (50 min) = 20 hours/week.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null
         }
       ],
       "accommodation": [
         {
           "name": "Homestay, half board (18+)",
           "accommodationType": "homestay",
-          "priceAmountMinor": 38500,
+          "priceAmountMinor": 41000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Two meals a day, no lunch. Valid for registrations received 1 Jan-31 Dec 2026 (block read as 2026). Accommodation administration fee separate (not read for this city).",
+          "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/perth",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Student residences and apartments",
@@ -13603,30 +13741,19 @@
         "originalIndex": 8,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
-          "course \"General English, full-time evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/perth re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 410 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.0.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.0.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
-        },
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.1.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
         },
         {
           "severity": "warning",
@@ -13693,18 +13820,32 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 42000,
+          "priceAmountMinor": 43000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+). Stored the lowest tier as 'from'.",
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning timetable 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks.",
+          "priceNote": "Tiered 2027 list: AUD 470 (1-12 wks), 450 (13-25), 430 (26+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "13-25",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "26+",
+              "priceMinor": 43000
+            }
+          ]
         },
         {
           "title": "General English, full-time afternoon/evening (20 hours/week)",
@@ -13714,18 +13855,18 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 38000,
+          "priceAmountMinor": 39000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceNote": null,
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Afternoon 1:15-5:15 or evening 5:30-9:30, 24 lessons (50 min) = 20 hours/week.",
+          "priceNote": "2027 list: AUD 390 a week at every course length.",
+          "priceCovers": "Prices are per week in AUD: the 2027 list is AUD 390 at every course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 380) is valid for registrations received to 31 Dec 2026. Evening 5:30-9:30 (Sydney, Brisbane and Melbourne also run an afternoon class at the same price), 24 lessons (50 min) = 20 hours/week.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null
         },
         {
           "title": "IELTS Mastery, full-time morning (20 hours/week)",
@@ -13735,18 +13876,32 @@
           "lessonsPerWeek": 24,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 42000,
+          "priceAmountMinor": 43000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceNote": "Tiered: AUD 460 (1-11 wks), 440 (12-23), 420 (24+).",
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 24 lessons/20 hours; evening option also listed.",
+          "priceNote": "Tiered 2027 list: AUD 470 (1-12 wks), 450 (13-25), 430 (26+). Lowest tier stored as 'from'.",
+          "priceCovers": "Prices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 47000
+            },
+            {
+              "weeks": "13-25",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "26+",
+              "priceMinor": 43000
+            }
+          ]
         },
         {
           "title": "General English, part-time morning (12 hours/week)",
@@ -13756,33 +13911,34 @@
           "lessonsPerWeek": 14,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 40000,
+          "priceAmountMinor": 41000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceNote": null,
-          "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Mon-Wed 8:30-1:00, 14.5 lessons (50 min) = 12 hours/week.",
+          "priceNote": "2027 list: AUD 410 a week at every course length.",
+          "priceCovers": "Prices are per week in AUD: the 2027 list is AUD 410 at every course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 400) is valid for registrations received to 31 Dec 2026. Morning Mon-Wed 8:30-1:00, 14.5 lessons (50 min) = 12 hours/week.",
           "enrolmentFeeMinor": 25000,
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null
         }
       ],
       "accommodation": [
         {
           "name": "Homestay, half board (18+)",
           "accommodationType": "homestay",
-          "priceAmountMinor": 41500,
+          "priceAmountMinor": 43000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Two meals a day, no lunch. Separate: accommodation administration fee AUD 370. Valid for registrations received 1 Jan-31 Dec 2026.",
+          "priceCovers": "Two meals a day, no lunch. The 2027 tab of the price list; valid for registrations received 1 Jan-31 Dec 2027. Separate: accommodation administration fee AUD 370.",
           "sourceUrl": "https://www.ilsc.com/language-schools/price-list/sydney",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Student residences and apartments",
@@ -13877,32 +14033,21 @@
         "originalIndex": 9,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
-          "course \"General English, full-time afternoon/evening (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
-          "course \"IELTS Mastery, full-time morning (20 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]",
-          "course \"General English, part-time morning (12 hours/week)\": feeYear, newerFeeYear; row text: block read as the 2026 list, 'the page also carries a 2027 list'; ILSC page: 2026 fees valid for registrations received 1 Jan-31 Dec 2026 [2026-11-03]"
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "course \"General English, full-time afternoon/evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "course \"IELTS Mastery, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "course \"General English, part-time morning (12 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, priceCovers, feeYear, newerFeeYear, checkedOn; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text [2026-11-08]",
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/sydney re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 4 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
+      "loadStatus": "ready",
+      "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.0.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.0.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
-        },
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.1.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
         },
         {
           "severity": "warning",
@@ -13911,22 +14056,10 @@
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
         },
         {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.2.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
-        {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.2.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
-        },
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.3.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
         },
         {
           "severity": "warning",
@@ -14621,18 +14754,18 @@
           "lessonsPerWeek": null,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 64000,
+          "priceAmountMinor": 66000,
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026: A$640 per week (2027: A$660). 200 hours of study per level. One-time international student processing fee A$300 (shared with packaged programs).",
-          "enrolmentFeeMinor": 30000,
+          "priceCovers": "2027: A$660 per week (2026: A$640). 200 hours of study per level. The page lists a one-time international student processing fee of A$300 only under 'Non-tuition fees in 2026' (shared with packaged programs); no 2027 non-tuition fee is published, so none is stored.",
+          "enrolmentFeeMinor": null,
           "sourceUrl": "https://utscollege.edu.au/how-to-apply/program-fees",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null
         }
       ],
       "accommodation": [
@@ -14700,18 +14833,12 @@
         "originalSlug": "uts-college-academic-english",
         "originalIndex": 16,
         "fixes": [
-          "course \"Academic English (AE)\": feeYear, newerFeeYear; row text: '2026: A$640 per week (2027: A$660)'; utsCollege page lists both years [2026-11-03]"
+          "course \"Academic English (AE)\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, priceCovers, checkedOn; utscollege.edu.au/how-to-apply/program-fees re-read 2026-11-08 (robots allows it): the 2026 and 2027 columns read 'Academic English (AE) A$640 per week | A$660 per week'; non-tuition fees are listed for 2026 only [2026-11-08]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
       "issues": [
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.0.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -15126,26 +15253,26 @@
           "lessonsPerWeek": null,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 44400,
+          "priceAmountMinor": 45500,
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceNote": "Tiered by length; unit for 2026 inferred from the 2027 table.",
-          "priceCovers": "2026 list: NZD 466 per week for 2-12 weeks, 444 for 13+ weeks (lowest stored as 'from'); the 2026 table does not print the unit, the 2027 table says per week. 2027: 480 / 455. Separate: enrolment NZD 265; materials NZD 100 (2026).",
-          "enrolmentFeeMinor": 26500,
+          "priceNote": "Tiered by length (2027 list): NZD 480 (2-12 weeks), 455 (13+). Lowest tier stored as 'from'.",
+          "priceCovers": "Per week, 2027 list: NZD 480 for 2-12 weeks and 455 for 13+ weeks (lowest stored as 'from'); the 2026 list was 466 / 444. Separate: enrolment NZD 270 (the page says it applies to all courses); materials NZD 105 (2-12 weeks) or 150 (13+ weeks).",
+          "enrolmentFeeMinor": 27000,
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027,
+          "feeYear": 2027,
+          "newerFeeYear": null,
           "priceTiers": [
             {
               "weeks": "2-12",
-              "priceMinor": 46600
+              "priceMinor": 48000
             },
             {
               "weeks": "13+",
-              "priceMinor": 44400
+              "priceMinor": 45500
             }
           ]
         },
@@ -15157,18 +15284,28 @@
           "lessonsPerWeek": null,
           "minWeeks": null,
           "maxWeeks": null,
-          "priceAmountMinor": 44400,
+          "priceAmountMinor": 45500,
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceNote": "Tiered by length.",
-          "priceCovers": "Same tiers as General English (466 / 444 in 2026).",
-          "enrolmentFeeMinor": 26500,
+          "priceNote": "Tiered by length (2027 list): NZD 480 (2-12 weeks), 455 (13+). Lowest tier stored as 'from'.",
+          "priceCovers": "Same tiers as General English, 2027 list: NZD 480 for 2-12 weeks and 455 for 13+ weeks (lowest stored as 'from'); the 2026 list was 466 / 444. IELTS exam fee not included. Separate: enrolment NZD 270 (all courses); materials NZD 105 (2-12 weeks) or 150 (13+ weeks).",
+          "enrolmentFeeMinor": 27000,
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null,
+          "priceTiers": [
+            {
+              "weeks": "2-12",
+              "priceMinor": 48000
+            },
+            {
+              "weeks": "13+",
+              "priceMinor": 45500
+            }
+          ]
         },
         {
           "title": "English for Academic Purposes 1 (EAP 1)",
@@ -15178,16 +15315,17 @@
           "lessonsPerWeek": null,
           "minWeeks": 12,
           "maxWeeks": 12,
-          "priceAmountMinor": 559200,
+          "priceAmountMinor": 576000,
           "currency": "NZD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026: NZD 5,592 per 12-week course.",
-          "enrolmentFeeMinor": 26500,
+          "priceCovers": "2027: NZD 5,760 per 12-week course (2026: NZD 5,592). Separate: enrolment NZD 270 (all courses); materials NZD 105 (the page's rate for courses of up to 12 weeks, which a 12-week course is).",
+          "enrolmentFeeMinor": 27000,
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "title": "English for Academic Purposes 2 (EAP 2)",
@@ -15197,57 +15335,61 @@
           "lessonsPerWeek": null,
           "minWeeks": 12,
           "maxWeeks": 12,
-          "priceAmountMinor": 626200,
+          "priceAmountMinor": 630000,
           "currency": "NZD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026: NZD 6,262 per 12-week course.",
-          "enrolmentFeeMinor": 26500,
+          "priceCovers": "2027: NZD 6,300 per 12-week course (2026: NZD 6,262). Separate: enrolment NZD 270 (all courses); materials NZD 105 (the page's rate for courses of up to 12 weeks, which a 12-week course is).",
+          "enrolmentFeeMinor": 27000,
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-08",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         }
       ],
       "accommodation": [
         {
           "name": "Homestay (18+)",
           "accommodationType": "homestay",
-          "priceAmountMinor": 38500,
+          "priceAmountMinor": 39900,
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026. Accommodation placement fee NZD 250 separate; winter supplement NZD 21/week 1 May-31 Aug 2026.",
+          "priceCovers": "2027. Accommodation placement fee NZD 300 separate; winter supplement NZD 35/week 1 May-31 Aug 2027 (the page prints 'weel').",
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Student residence (shared)",
           "accommodationType": "student_residence",
-          "priceAmountMinor": 35700,
+          "priceAmountMinor": 37100,
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
           "priceNote": null,
-          "priceCovers": "2026 'from NZD 357'; residence placement fee NZD 355 separate.",
+          "priceCovers": "2027 'from NZD 371'; residence placement fee NZD 360 separate.",
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Homestay, shared double room",
           "accommodationType": "homestay",
-          "priceAmountMinor": 65800,
+          "priceAmountMinor": 70000,
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026; listed as couples only for 2027.",
+          "priceCovers": "2027; the page lists it as 'Couples Only'.",
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         }
       ],
       "studentLife": [
@@ -15339,19 +15481,18 @@
         "originalSlug": "ccel-christchurch",
         "originalIndex": 19,
         "fixes": [
-          "course \"General English, full-time day\": feeYear, newerFeeYear; row text: '2026 list: NZD 466 ... 444'; the page also carries a 2027 table (480 / 455) [2026-11-03]",
-          "course \"IELTS Exam Preparation\": feeYear, newerFeeYear; row text: '2026 list: NZD 466 ... 444'; the page also carries a 2027 table (480 / 455) [2026-11-03]"
+          "course \"General English, full-time day\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, priceCovers, priceNote, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses) [2026-11-08]",
+          "course \"IELTS Exam Preparation\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, priceCovers, priceNote, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses) [2026-11-08]",
+          "course \"English for Academic Purposes 1 (EAP 1)\": priceAmountMinor, feeYear, enrolmentFeeMinor, priceCovers, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-08: 'Course Fees 2027' lists English for Academic Purposes 1 (EAP 1) $5,760 per 12 week course and EAP 2 $6,300 per 12 week course [2026-11-08]",
+          "course \"English for Academic Purposes 2 (EAP 2)\": priceAmountMinor, feeYear, enrolmentFeeMinor, priceCovers, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-08: 'Course Fees 2027' lists English for Academic Purposes 1 (EAP 1) $5,760 per 12 week course and EAP 2 $6,300 per 12 week course [2026-11-08]",
+          "accommodation \"Homestay (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (age 18+) $399' against the 2026 table's $385, 'Accommodation Placement Fee (18+) $300' (2026: $250) and 'Winter Supplement (01/05/2027-31/08/2027) $35 per weel' (2026: $21) [2026-11-09]",
+          "accommodation \"Student residence (shared)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Student Residence (Shared) From $371' (2026: From $357) and 'Student Residence Placement Fee $360' (2026: $355) [2026-11-09]",
+          "accommodation \"Homestay, shared double room\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (Shared Double Room - Couples Only) $700' (2026: $658) [2026-11-09]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 4 errors: newer-fees-published (courses.0.feeYear); newer-fees-published (courses.1.feeYear); fee-year-missing (courses.2.feeYear); fee-year-missing (courses.3.feeYear)",
+      "loadStatus": "ready",
+      "loadStatusReason": "4 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.0.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
         {
           "severity": "warning",
           "code": "min-weeks-missing",
@@ -15359,28 +15500,10 @@
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
         },
         {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.1.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
-        {
           "severity": "warning",
           "code": "min-weeks-missing",
           "path": "courses.1.minWeeks",
           "message": "Weekly price without a minimum number of weeks; the importer would default to 1."
-        },
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.2.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
-        },
-        {
-          "severity": "error",
-          "code": "fee-year-missing",
-          "path": "courses.3.feeYear",
-          "message": "A priced course needs the year its fee belongs to (feeYear), read from the school's page."
         }
       ]
     },
@@ -15551,18 +15674,18 @@
           "lessonsPerWeek": null,
           "minWeeks": 2,
           "maxWeeks": null,
-          "priceAmountMinor": 49500,
+          "priceAmountMinor": 51000,
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026 price NZD 495 per week (2027: 510). 23 hours/week = 20 class hours + 3 supervised independent study; 2+ weeks. Separate: registration NZD 275 once; materials NZD 140 once (2026).",
+          "priceCovers": "2027 price NZD 510 per week (2026: 495). 23 hours/week = 20 class hours + 3 supervised independent study; 2+ weeks. Separate: registration NZD 275 once; materials NZD 145 once (2027; 140 in 2026).",
           "enrolmentFeeMinor": 27500,
           "sourceUrl": "https://www.languages.ac.nz/courses/general-english/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null
         },
         {
           "title": "General English, part-time (13 hours/week)",
@@ -15572,58 +15695,60 @@
           "lessonsPerWeek": null,
           "minWeeks": 2,
           "maxWeeks": null,
-          "priceAmountMinor": 39500,
+          "priceAmountMinor": 41000,
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026 price NZD 395 per week (2027: 410). 13 hours/week = 10 class + 3 supervised study. Registration NZD 275 once; materials NZD 140 once.",
+          "priceCovers": "2027 price NZD 410 per week (2026: 395). 13 hours/week = 10 class + 3 supervised study. Separate: registration NZD 275 once; materials NZD 145 once (2027; 140 in 2026).",
           "enrolmentFeeMinor": 27500,
           "sourceUrl": "https://www.languages.ac.nz/courses/general-english/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2026,
-          "newerFeeYear": 2027
+          "feeYear": 2027,
+          "newerFeeYear": null
         }
       ],
       "accommodation": [
         {
           "name": "Homestay, standard (18+)",
           "accommodationType": "homestay",
-          "priceAmountMinor": 40000,
+          "priceAmountMinor": 41000,
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026: breakfast and dinner on weekdays, all meals at weekends. Separate placement fee NZD 385.",
+          "priceCovers": "2027: breakfast and dinner on weekdays, all meals at weekends. Separate placement fee NZD 385.",
           "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Homestay, private bathroom",
           "accommodationType": "homestay",
-          "priceAmountMinor": 42500,
+          "priceAmountMinor": 43500,
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "2026; same meals; placement fee NZD 385 separate.",
+          "priceCovers": "2027; same meals; placement fee NZD 385 separate.",
           "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
         },
         {
           "name": "Serviced hotel apartments, Quest on Eden",
           "accommodationType": "private_apartment",
-          "priceAmountMinor": 127000,
+          "priceAmountMinor": null,
           "currency": "NZD",
           "priceUnit": "per_week",
-          "priceIsFrom": true,
+          "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Price list says 'from NZD 1,270 per week'; apartment sharing/occupancy not stated.",
+          "priceCovers": "The price list prints 'from NZD 1,270 per week' with no year, while the homestay rows beside it print separate 2026 and 2027 prices; the year of the apartment price is not stated, so no price is stored. Apartment sharing/occupancy not stated.",
           "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
-          "checkedOn": "2026-10-28",
+          "checkedOn": "2026-11-09",
           "confidence": "VERIFIED"
         },
         {
@@ -15724,26 +15849,16 @@
         "originalSlug": "languages-international-auckland",
         "originalIndex": 21,
         "fixes": [
-          "course \"General English, full-time (23 hours/week)\": feeYear, newerFeeYear; row text: '2026 price NZD 495 per week (2027: 510)' and '395 (2027: 410)'; page shows both years [2026-11-03]",
-          "course \"General English, part-time (13 hours/week)\": feeYear, newerFeeYear; row text: '2026 price NZD 495 per week (2027: 510)' and '395 (2027: 410)'; page shows both years [2026-11-03]"
+          "course \"General English, full-time (23 hours/week)\": priceAmountMinor, feeYear, newerFeeYear, priceCovers, checkedOn; languages.ac.nz/courses/general-english/ re-read 2026-11-08 (robots allows it): 'Full-time per week $495 (2026); $510 (2027)', 'Part-time per week $395 (2026); $410 (2027)', 'Registration fee $275', 'Materials fee $140 (2026); $145 (2027)' [2026-11-08]",
+          "course \"General English, part-time (13 hours/week)\": priceAmountMinor, feeYear, newerFeeYear, priceCovers, checkedOn; languages.ac.nz/courses/general-english/ re-read 2026-11-08 (robots allows it): 'Full-time per week $495 (2026); $510 (2027)', 'Part-time per week $395 (2026); $410 (2027)', 'Registration fee $275', 'Materials fee $140 (2026); $145 (2027)' [2026-11-08]",
+          "accommodation \"Homestay, standard (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09 (robots: Allow /): the page is headed 'Prices & Dates 2026 & 2027' and prints this item as 'Homestay family - standard ... $400 per week (2026); $410 per week (2027)' [2026-11-09]",
+          "accommodation \"Homestay, private bathroom\": priceAmountMinor, priceCovers, feeYear, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09 (robots: Allow /): the page is headed 'Prices & Dates 2026 & 2027' and prints this item as 'Homestay family - private bathroom ... $425 per week (2026); $435 per week (2027)' [2026-11-09]",
+          "accommodation \"Serviced hotel apartments, Quest on Eden\": priceAmountMinor, priceIsFrom, priceCovers, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09: 'Quest on Eden ... from $1,270 per week' carries no (2026) or (2027) label, unlike the homestay and extra-night lines, so the year is unclear and the price is emptied [2026-11-09]"
         ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × newer-fees-published: The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.0.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        },
-        {
-          "severity": "error",
-          "code": "newer-fees-published",
-          "path": "courses.1.feeYear",
-          "message": "The stored fee is the 2026 one but the page also publishes 2027 fees, so the stored fee is superseded; re-read the newer list."
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; accreditation verified on the register: English New Zealand.",
+      "issues": []
     },
     {
       "slug": "mount-maunganui-language-centre",
@@ -16343,8 +16458,9 @@
           "priceNote": null,
           "priceCovers": "2026: breakfast and dinner daily, three meals at weekends; lunch on weekdays not included. Placement fee NZD 250 separate; includes GST.",
           "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "studentLife": [
@@ -16441,7 +16557,8 @@
           "course \"General English, Monday-Thursday (20 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
           "course \"General English, part-time mornings (15 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
           "course \"IELTS preparation (25 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
-          "course \"IELTS preparation (25 hours/week)\": priceNote; the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived [2026-11-04]"
+          "course \"IELTS preparation (25 hours/week)\": priceNote; the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived [2026-11-04]",
+          "accommodation \"Homestay (18+)\": feeYear, checkedOn; rela.co.nz/programmes-and-fees-2026/ re-read 2026-11-09 (one connection reset, then 200 on the single retry): 'Programmes and Fees 2026', 'All fees are in New Zealand dollars'; the homestay lines (Weekly Fee (18+) NZ$320) are on the same page as the course fees; the page mentions no 2027 fee [2026-11-09]"
         ]
       },
       "loadStatus": "ready",
@@ -16703,8 +16820,9 @@
           "priceNote": null,
           "priceCovers": "2026 fee sheet: NZD 406/week; placement NZD 450 separate; Christmas supplement NZD 90/week; meals not detailed on the sheet.",
           "sourceUrl": "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
-          "checkedOn": "2026-10-28",
-          "confidence": "VERIFIED"
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
         }
       ],
       "studentLife": [
@@ -16776,7 +16894,8 @@
         "originalIndex": 26,
         "fixes": [
           "course \"General English\": feeYear; course price text: '2026 fee sheet' [2026-11-03]",
-          "course \"Academic English (AE), 10-week block\": feeYear; course price text: '2026 fee sheet' [2026-11-03]"
+          "course \"Academic English (AE), 10-week block\": feeYear; course price text: '2026 fee sheet' [2026-11-03]",
+          "accommodation \"Homestay arranged by ELA\": feeYear, checkedOn; ELA Dates and Fees PDF re-read 2026-11-09 as an image (the file has no text layer): 'Fees 2026'; 'Accommodation Fees: Homestay Accommodation $406 per week' is in the same sheet as the tuition fees [2026-11-09]"
         ]
       },
       "loadStatus": "ready",

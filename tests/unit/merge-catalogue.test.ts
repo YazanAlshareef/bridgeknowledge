@@ -682,6 +682,7 @@ describe("documented fixes", () => {
     accreditationSources: [],
     urlUpgrades: [],
     courseFields: [],
+    accommodationFields: [],
     ...over,
   });
   const run = (c: Row, f: Fixes) =>
@@ -823,6 +824,159 @@ describe("documented fixes", () => {
         fixes({ courseTiers: [], courseFields: [fix] }),
       ),
     ).toThrow(/minWeeks/);
+  });
+
+  describe("accommodationFields", () => {
+    const acc = (over: Row = {}): Row => ({
+      name: "Host family, single room",
+      accommodationType: "homestay",
+      priceAmountMinor: 36000,
+      currency: "EUR",
+      priceUnit: "per_week",
+      priceIsFrom: false,
+      priceCovers: "Prices valid until 31 October 2026.",
+      sourceUrl: "https://www.example-school.ie/prices-2026.pdf",
+      checkedOn: "2026-10-28",
+      confidence: "VERIFIED",
+      ...over,
+    });
+    const fix = {
+      slug: "example-school",
+      name: "Host family, single room",
+      set: {
+        sourceUrl: "https://www.example-school.ie/prices-2027.pdf",
+        priceCovers: "Prices valid until 31 October 2027.",
+      },
+      expect: {
+        sourceUrl: "https://www.example-school.ie/prices-2026.pdf",
+        priceCovers: "Prices valid until 31 October 2026.",
+      },
+      evidence: "the 2027 list prints the same EUR 360",
+      checkedOn: "2026-11-08",
+    };
+    const runAcc = (a: Row, f: Fixes) =>
+      mergeSources([source("a", [school({ accommodation: [a] })])], {}, f)
+        .rows[0]!;
+
+    it("replaces a named accommodation field only where the fix names the value it replaces, and says so", () => {
+      const row0 = runAcc(
+        acc(),
+        fixes({ courseTiers: [], accommodationFields: [fix] }),
+      );
+      expect((row0.accommodation as Row[])[0]?.sourceUrl).toBe(
+        "https://www.example-school.ie/prices-2027.pdf",
+      );
+      expect((row0.provenance as Row).fixes).toEqual([
+        expect.stringContaining('accommodation "Host family, single room"'),
+      ]);
+      expect(() =>
+        runAcc(
+          acc({ priceCovers: "something else" }),
+          fixes({ courseTiers: [], accommodationFields: [fix] }),
+        ),
+      ).toThrow(/priceCovers/);
+    });
+
+    it("throws when the fix matches no accommodation item", () => {
+      expect(() =>
+        runAcc(
+          acc({ name: "Residence" }),
+          fixes({ courseTiers: [], accommodationFields: [fix] }),
+        ),
+      ).toThrow(/matches nothing/);
+    });
+
+    it("appends to an accommodation note, and refuses when the text is already there", () => {
+      const add = {
+        slug: "example-school",
+        name: "Host family, single room",
+        append: { priceCovers: " Placement fee EUR 70 separate." },
+        evidence: "page",
+        checkedOn: "2026-11-09",
+      };
+      const out = runAcc(
+        acc(),
+        fixes({ courseTiers: [], accommodationFields: [add] }),
+      );
+      expect((out.accommodation as Row[])[0]?.priceCovers).toBe(
+        "Prices valid until 31 October 2026. Placement fee EUR 70 separate.",
+      );
+      expect(() =>
+        runAcc(
+          acc({ priceCovers: "Placement fee EUR 70 separate." }),
+          fixes({ courseTiers: [], accommodationFields: [add] }),
+        ),
+      ).toThrow(/cannot append/);
+    });
+
+    it('applies a "*" fix to every accommodation item of the school and to no other school', () => {
+      const wild = {
+        slug: "example-school",
+        name: "*",
+        set: { feeYear: 2026 },
+        evidence: "the page is headed 2026",
+        checkedOn: "2026-11-09",
+      };
+      const out = mergeSources(
+        [
+          source("a", [
+            school({
+              accommodation: [acc({ name: "One" }), acc({ name: "Two" })],
+            }),
+            school({
+              slug: "other-school",
+              name: "Other School",
+              accommodation: [acc({ name: "Three" })],
+            }),
+          ]),
+        ],
+        {},
+        fixes({ courseTiers: [], accommodationFields: [wild] }),
+      );
+      const [first, second] = out.rows as Row[];
+      expect((first!.accommodation as Row[]).map((a) => a.feeYear)).toEqual([
+        2026, 2026,
+      ]);
+      expect((second!.accommodation as Row[])[0]?.feeYear).toBeUndefined();
+    });
+
+    it("applies two fixes to one item, each recorded, and rejects a second that replaces the first's value unnamed", () => {
+      const price = {
+        slug: "example-school",
+        name: "Host family, single room",
+        set: { priceAmountMinor: 38000 },
+        expect: { priceAmountMinor: 36000 },
+        evidence: "2027 list",
+        checkedOn: "2026-11-09",
+      };
+      const year = {
+        slug: "example-school",
+        name: "Host family, single room",
+        set: { feeYear: 2027 },
+        evidence: "2027 list",
+        checkedOn: "2026-11-09",
+      };
+      const out = runAcc(
+        acc(),
+        fixes({ courseTiers: [], accommodationFields: [price, year] }),
+      );
+      const item = (out.accommodation as Row[])[0]!;
+      expect(item.priceAmountMinor).toBe(38000);
+      expect(item.feeYear).toBe(2027);
+      expect((out.provenance as Row).fixes).toHaveLength(2);
+      expect(() =>
+        runAcc(
+          acc(),
+          fixes({
+            courseTiers: [],
+            accommodationFields: [
+              price,
+              { ...price, set: { priceAmountMinor: 39000 }, evidence: "x" },
+            ],
+          }),
+        ),
+      ).toThrow(/priceAmountMinor/);
+    });
   });
 
   it("applies one fix to every course of a school with the wildcard title, and can append to a note", () => {
@@ -1010,6 +1164,25 @@ describe("the committed dataset", () => {
                 restored,
                 `${String(orig.slug)} course ${String(c.title)}`,
               ).toContainEqual(expect.objectContaining(c));
+          } else if (k === "accommodation") {
+            // Undo the documented accommodation fixes so the batch's own value is what is compared.
+            const restored = (merged!.accommodation as Row[]).map((m) => {
+              const out: Row = { ...m };
+              for (const fx of fileFixes.accommodationFields) {
+                if (fx.slug !== merged!.slug) continue;
+                if (fx.name !== "*" && fx.name !== m.name) continue;
+                for (const key of Object.keys(fx.set ?? {}))
+                  out[key] = fx.expect?.[key] ?? null;
+                for (const [key, extra] of Object.entries(fx.append ?? {}))
+                  out[key] = String(out[key]).replace(extra, "");
+              }
+              return out;
+            });
+            for (const a of v as Row[])
+              expect(
+                restored,
+                `${String(orig.slug)} accommodation ${String(a.name)}`,
+              ).toContainEqual(expect.objectContaining(a));
           } else if (k === "websiteUrl" || k === "sourceUrls") {
             let got = JSON.stringify(merged![k]);
             for (const u of fileFixes.urlUpgrades.filter(
