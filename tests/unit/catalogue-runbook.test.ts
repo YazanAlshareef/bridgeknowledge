@@ -114,3 +114,38 @@ describe("the GitHub Actions route is gone", () => {
     expect(runbook).toMatch(/may delete it/);
   });
 });
+
+describe("the last review round (N1, N3, N4, N5)", () => {
+  const flat = runbook.replace(/\s+/g, " ");
+  const decisions = readFileSync("docs/DECISIONS.md", "utf8").replace(
+    /\s+/g,
+    " ",
+  );
+
+  it("N1: a new fingerprint re-applies the whole file, and A, B, A is skipped", () => {
+    for (const text of [flat, decisions]) {
+      expect(text).toMatch(/re-applies the whole file/i);
+      expect(text).toMatch(/republished/);
+      expect(text).toMatch(/overwritten/);
+      expect(text).toMatch(/A, B, A|A, then B, then A/);
+    }
+  });
+
+  it("N3: production needs the direct address, and the lock message is explained", () => {
+    for (const text of [flat, decisions]) {
+      expect(text).toMatch(/DATABASE_URL_UNPOOLED/);
+      expect(text).toMatch(/Another deploy has held the setup lock/);
+    }
+  });
+
+  it("N4: a skipped deploy prints the post-check as warnings, never a failure", () => {
+    expect(flat).toMatch(/lines that start with `warning:`/);
+    expect(decisions).toMatch(/`warning:` lines \(never a failure\)/);
+  });
+
+  it("N5: the readiness note no longer asks for a GitHub secret", () => {
+    const readiness = readFileSync("docs/MVP_READINESS.md", "utf8");
+    expect(readiness).not.toMatch(/GitHub secret and variable/);
+    expect(readiness).toMatch(/No GitHub secret or variable is needed/);
+  });
+});

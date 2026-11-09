@@ -44,6 +44,12 @@ all-or-nothing step as the data. A later deploy that finds the fingerprint alrea
 again, overwrite anything an administrator edited, or undo a rollback. You should still delete both variables as soon as
 the build finishes (step 6), because a _changed_ data file has a new fingerprint and would load again.
 
+**Approving a NEW fingerprint re-applies the WHOLE file.** Every school, course and accommodation row the file lists is
+set back to `published`, any field that differs from the file is overwritten (including edits an administrator made
+since), and the demo schools are archived again. So a school you archived yourself is **republished** if a later
+reviewed file still lists it. Going back to an _earlier_ fingerprint that was already loaded (A, then B, then A again) is
+skipped as already loaded: it does not undo B.
+
 **What it does when both are right.** After the normal migrations, in one all-or-nothing step: it loads the real schools,
 publishes them, archives the 20 invented demo schools (nothing is deleted), then reads the result back and checks it. It
 never runs on a Preview or Development deploy, and never touches a dry run on the live database (there is none on this
@@ -54,6 +60,9 @@ route; the rehearsals were done on scratch databases).
 1. The pull request with this change is merged and the latest **Production** deployment shows **Ready**.
 2. In Neon the backup branch (`before-catalogue-1106`) exists. It is your way back (see "6. Rollback").
 3. The builder has sent you, in chat, the exact words and the 64-character fingerprint (sha256).
+4. Vercel has the **direct** (not pooled) database address for Production: the Neon integration sets it as
+   `DATABASE_URL_UNPOOLED`. If the build waits ten minutes and then says "Another deploy has held the setup lock for too
+   long", that is what is wrong (a pooled address leaves the lock behind). Tell the builder; do not keep redeploying.
 
 ### A. Start the load (about five minutes)
 
@@ -94,7 +103,9 @@ If instead you see `catalogue load skipped (...)`, the reason is in the brackets
 fingerprint is missing, or it does not match the data file in this deploy. Fix the variable and redeploy.
 
 On a later deploy while the variables are still set, you should see
-`catalogue load skipped (this exact file is already loaded)` and nothing else from the load.
+`catalogue load skipped (this exact file is already loaded)` followed by the read-only post-check printed as lines that
+start with `warning:`. Those are only information: they never fail the build, but read them. A `warning: VIOLATION: ...`
+means something no longer matches the loaded file (for example a school was archived), which is yours to decide.
 
 The builder can also check the result without a login: `/api/v1/health` shows `catalogue.publishedSchools` and
 `catalogue.archivedSchools` (whole numbers only).

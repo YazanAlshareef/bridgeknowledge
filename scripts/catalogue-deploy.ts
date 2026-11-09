@@ -173,6 +173,23 @@ export async function runCatalogueDeployLoad({
     for (const part of line.split("\n")) deps.log(redact(part));
   };
 
+  /**
+   * After a skip, still look: print the read-only post-check as WARNINGS, never
+   * a failure, so a red-then-green sequence cannot hide a violation. Anything
+   * that goes wrong here is a warning too.
+   */
+  const warnIfNotAsLoaded = async (database: Database, file: Buffer) => {
+    try {
+      const parsed = parseCatalogueFile(JSON.parse(file.toString("utf8")));
+      const result = await deps.postcheck(database, parsed.rows.length);
+      for (const line of result.summary) log(`warning: ${line}`);
+      for (const w of result.warnings) log(`warning: ${w}`);
+      for (const v of result.violations) log(`warning: VIOLATION: ${v}`);
+    } catch {
+      log("warning: post-check could not run");
+    }
+  };
+
   const bytes = deps.readFile(DATA_FILE);
   const fileSha256 = bytes
     ? createHash("sha256").update(bytes).digest("hex")
@@ -196,16 +213,19 @@ export async function runCatalogueDeployLoad({
     // Overlapping production builds take turns; the second finds the record.
     release = await deps.lock(database);
 
-    if (await deps.alreadyLoaded(database, fileSha256!)) {
-      log("catalogue load skipped (this exact file is already loaded)");
-      return { ran: false };
-    }
-
+    // The migrations first: if 0026 is missing, say so in words rather than
+    // let the record check fail with "relation does not exist".
     const missing = await deps.missingMigrations(database);
     if (missing.length > 0) {
       throw new Error(
         `Migrations not recorded in this database: ${missing.join(", ")}. Nothing was loaded.`,
       );
+    }
+
+    if (await deps.alreadyLoaded(database, fileSha256!)) {
+      log("catalogue load skipped (this exact file is already loaded)");
+      await warnIfNotAsLoaded(database, bytes!);
+      return { ran: false };
     }
 
     const parsed = parseCatalogueFile(JSON.parse(bytes!.toString("utf8")));

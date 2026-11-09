@@ -109,7 +109,12 @@ function setup(
       calls.push("check-loaded");
       return over.loaded ?? false;
     },
-    missingMigrations: over.recorded ?? (async () => []),
+    missingMigrations:
+      over.recorded ??
+      (async () => {
+        calls.push("migrations");
+        return [];
+      }),
     importer:
       over.importer ??
       (async () => {
@@ -191,6 +196,7 @@ describe("runCatalogueDeployLoad: loading", () => {
     expect(s.calls).toEqual([
       "open",
       "lock",
+      "migrations",
       "check-loaded",
       "unlock",
       "close",
@@ -288,21 +294,66 @@ describe("runCatalogueDeployLoad: failing the build", () => {
 describe("runCatalogueDeployLoad: one-shot (D-0067)", () => {
   it("skips, writing nothing, when this exact file is already loaded", async () => {
     const importer = vi.fn(async () => report());
-    const postcheck = vi.fn();
-    const s = setup({ loaded: true, importer, postcheck });
+    const s = setup({ loaded: true, importer });
     await expect(run(s)).resolves.toEqual({ ran: false });
     expect(importer).not.toHaveBeenCalled();
-    expect(postcheck).not.toHaveBeenCalled();
-    expect(s.logs).toEqual([
+    expect(s.logs[0]).toBe(
       "catalogue load skipped (this exact file is already loaded)",
-    ]);
+    );
     expect(s.calls).toEqual([
       "open",
       "lock",
+      "migrations",
       "check-loaded",
+      "postcheck",
       "unlock",
       "close",
     ]);
+  });
+
+  it("on 'already loaded' it still runs the read-only post-check and prints it as WARNINGS only", async () => {
+    const postcheck = vi.fn(async () => ({
+      violations: [
+        "2 school(s) are published but the file's ready rows are 12",
+      ],
+      warnings: ["a warning"],
+      summary: ["Published schools: 10"],
+    }));
+    const s = setup({ loaded: true, postcheck });
+    await expect(run(s)).resolves.toEqual({ ran: false });
+    expect(postcheck).toHaveBeenCalledWith(expect.anything(), 12);
+    const text = s.logs.join("\n");
+    expect(text).toMatch(/warning: Published schools: 10/);
+    expect(text).toMatch(/warning: VIOLATION: 2 school\(s\) are published/);
+    expect(text).not.toMatch(/already live/);
+  });
+
+  it("a post-check that cannot run (or a file that cannot be read) never fails an 'already loaded' deploy", async () => {
+    const broken = setup({
+      loaded: true,
+      postcheck: async () => {
+        throw new Error(`down ${URL_SECRET}`);
+      },
+    });
+    await expect(run(broken)).resolves.toEqual({ ran: false });
+    const text = broken.logs.join("\n");
+    expect(text).toMatch(/warning: post-check could not run/);
+    expect(text).not.toMatch(/s3cr3tPass|ep-live-9|neon/);
+
+    // The decision needs the file, so it is the file's content that is odd here.
+    const odd = setup({ file: Buffer.from("{}"), loaded: true });
+    await expect(run(odd)).resolves.toEqual({ ran: false });
+  });
+
+  it("checks the migrations BEFORE the record, with a friendly message, never a raw 'relation does not exist'", async () => {
+    const s = setup({
+      loaded: true,
+      recorded: async () => ["0026_catalogue_loads"],
+    });
+    const error = (await run(s).catch((e: Error) => e)) as Error;
+    expect(error.message).toMatch(/0026_catalogue_loads/);
+    expect(error.message).toMatch(/Nothing was loaded/);
+    expect(s.calls).not.toContain("check-loaded");
   });
 
   it("takes the deploy lock BEFORE looking at the record, so overlapping builds serialise", async () => {

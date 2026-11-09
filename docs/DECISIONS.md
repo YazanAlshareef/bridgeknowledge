@@ -34,6 +34,16 @@ published_count, archived_demo_count)`. The importer inserts the file's row in t
   recorded logs `catalogue load skipped (this exact file is already loaded)` and writes nothing. Without this, a leftover
   variable would re-publish, overwrite differing fields (including administrators' edits) and re-archive on every deploy,
   undoing any rollback. A changed file has a new sha256 and loads again. A failed import leaves no row.
+- **A new fingerprint re-applies the whole file.** With `--publish` every school, course and accommodation row the file
+  lists is set back to `published`, differing fields are overwritten (including later administrator edits), and the demo
+  schools are re-archived. A school the owner archived is republished if a later reviewed file still lists it. Returning
+  to an earlier recorded fingerprint (A, B, A) is skipped as already loaded. The runbook says all of this to the owner.
+- **Order and visibility.** The required migrations (0024 to 0026) are checked before the record, so a missing 0026 is a
+  plain message, not "relation does not exist". On "already loaded" the read-only post-check still runs and is printed as
+  `warning:` lines (never a failure), so a violation after a successful load cannot be hidden by a later skipped deploy.
+- **Direct address.** Production needs the direct (unpooled) database address (`DATABASE_URL_UNPOOLED` from the Neon
+  integration). A pooled address can leave the advisory lock behind; after the 10-minute wait the build says "Another
+  deploy has held the setup lock for too long".
 - **Serialised (review L1).** The load takes the same advisory lock as the migrations (`DEPLOY_LOCK_KEY`), so two
   overlapping production builds take turns; the second one finds the record and skips.
 - **Errors (review L2).** Opening the connection is inside the same guarded block, closing never hides the result, and
