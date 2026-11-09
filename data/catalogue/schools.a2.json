@@ -381,6 +381,232 @@
         "candidate": false,
         "reason": "Rate table prints no year."
       }
+    },
+    {
+      "slug": "english-path-toronto",
+      "name": "English Path Toronto",
+      "type": "language_school",
+      "city": "Toronto",
+      "region": "Ontario",
+      "country": "ca",
+      "summaryEn": "Toronto school of the English Path group, on Victoria Street. Adult General English runs at 20 to 30 lessons a week from Monday starts, with homestay and residence options.",
+      "websiteUrl": "https://www.englishpath.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): English Path, Toronto ON. List dated 21 October 2026.",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Classic Morning (20 lessons/week, General English or IELTS)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": 24,
+          "priceAmountMinor": 43000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week: CAD 430 for 1 to 6 weeks, 420 for 7 to 12, 410 for 13 to 24 (24 weeks only for ETA holders). 09:00 to 12:15. IELTS entry needs B1+. Registration fee CAD 175 (labelled 'Registration Fee'). Insurance optional, CAD 21 a week. The list's lesson table states 20 lessons = 15 hours.",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Price list header: 'Valid from 01 January 2026 to 31 December 2026'."
+        },
+        {
+          "title": "Semi-intensive Morning (25 lessons/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": 24,
+          "priceAmountMinor": 48000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "CAD 480 for 1 to 6 weeks, 470 for 7 to 12, 460 for 13 to 24. 09:00 to 13:45. Registration fee CAD 175.",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Valid 1 Jan to 31 Dec 2026."
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay (lowest figure in the homestay table)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 34000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Low season (Sept to 25 Apr) first column of the single-room row; the extracted table lost its column headings, so the board type is not confirmed. Homestay placement fee CAD 250.",
+          "sourceUrl": "https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf",
+        "https://www.englishpath.com/",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "The price list covers many cities; only the Toronto block was read. Currency 'CAD' is printed in the bank details of the Toronto block. Languages Canada list shows the Toronto address matching the school's printed address (36 Victoria Street). No Languages Canada claim wording was read on the school's own pages.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Price list prints validity 1 Jan to 31 Dec 2026, currency and unit, registration fee. Homestay board type unclear."
+      }
+    },
+    {
+      "slug": "toronto-metropolitan-university-english-boost",
+      "name": "Toronto Metropolitan University English Language Institute: English Boost",
+      "type": "university_pathway_language_centre",
+      "city": "Toronto",
+      "region": "Ontario",
+      "country": "ca",
+      "summaryEn": "Eight-week intensive English programme at Toronto Metropolitan University's English Language Institute, with 25 to 30 hours of classroom activity a week and a 16-week option that adds a pre-programme.",
+      "websiteUrl": "https://www.torontomu.ca/english-language-institute/programs/english-boost/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Toronto Metropolitan University, Toronto ON. List dated 21 October 2026.",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Boost (8 weeks)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 27.5,
+          "lessonsPerWeek": null,
+          "minWeeks": 8,
+          "maxWeeks": 8,
+          "priceAmountMinor": 989500,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "CAD 9,895, which the page says includes tuition, materials, ancillary fees and health insurance. Entry needs IELTS 6.0 or equivalent. Intakes printed: Oct 19 to Dec 11 2026, Mar 8 to Apr 30 2027, Jun 28 to Aug 20 2027. Weekly hours are published as a range of 25 to 30; the midpoint is stored.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.torontomu.ca/english-language-institute/programs/english-boost/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Fee sits beside the October 19, 2026 intake; no separate effective date printed."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.torontomu.ca/english-language-institute/programs/english-boost/",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Housing and a separate application fee not read. hoursPerWeek is the midpoint of the printed 25 to 30 range.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Fee printed with dated 2026 intake and inclusions; missing application fee label and housing."
+      }
+    },
+    {
+      "slug": "centennial-college-english-language-learning",
+      "name": "Centennial College English Language Learning (ELL)",
+      "type": "university_pathway_language_centre",
+      "city": "Toronto",
+      "region": "Ontario",
+      "country": "ca",
+      "summaryEn": "Centennial College's English Language Learning programme for international students at the Progress campus, in 3 to 15 week durations with over 300 hours of instruction in a full semester. The page says ESL programmes become EAP from Winter 2027.",
+      "websiteUrl": "https://www.centennialcollege.ca/programs-courses/full-time/english-language-learning",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Centennial College, Toronto ON. List dated 21 October 2026.",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "ELL, 15 weeks",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 15,
+          "maxWeeks": 15,
+          "priceAmountMinor": 520000,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition CAD 4,397.50 plus ancillary fees CAD 802.50 = CAD 5,200. Other lengths: 13 weeks CAD 4,507; 9 weeks CAD 3,120; 6 weeks CAD 2,080; 3 weeks CAD 1,040.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.centennialcollege.ca/programs-courses/full-time/english-language-learning",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED",
+          "feeYear": 2025,
+          "feeYearNote": "Table says durations 'beginning Fall 2025'. The page also announces the move to EAP from Winter 2027, so these fees may be superseded."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.centennialcollege.ca/programs-courses/full-time/english-language-learning",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Fee table is dated Fall 2025, a year behind the check date, and the programme is being replaced. Housing (a residence is mentioned) not priced.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Price list is for Fall 2025 and the programme is being replaced by EAP from Winter 2027."
+      }
     }
   ]
 }
