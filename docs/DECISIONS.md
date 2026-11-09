@@ -8,35 +8,91 @@ entry that says so rather than editing history.
 
 ---
 
-## D-0066 — The catalogue load runs as a manually started GitHub Actions workflow
+## D-0067 — The catalogue load runs inside the Vercel production deploy, with no secret in GitHub
 
-**Status:** Proposed on 5 Nov 2026 by Builder 4, branch `claude/catalogue-load-workflow`. Needs the fresh-session review in
-`AGENTS.md` section 13 before it merges, and before the owner adds any secret.
+**Status:** Proposed on 6 Nov 2026 by Builder 4, branch `claude/catalogue-load-on-vercel`. Needs the fresh-session
+(security) review in `AGENTS.md` section 13 before it merges, and before the owner sets any Vercel variable.
 
 **Decided.**
 
-- `.github/workflows/catalogue-load.yml` is `workflow_dispatch` only. **The real gate is the GitHub Environment
-  `catalogue-load`: Required reviewers (the owner) and Deployment branches limited to `main`.** The workflow's own
-  `github.ref == 'refs/heads/main'` and repository checks are a second lock only, because a branch can edit the file.
-  The branch rule holds only if the Environment is limited to `main`; the runbook makes that a mandatory owner step and
-  tells the owner to check their GitHub plan offers both rules (if not, no production secret is added). Main's branch
-  protection is the root of trust.
-- Two jobs. `review` has no Environment and no secret: it validates the inputs and prints the data commit and the file's
-  sha256 before the approval gate. `load` waits for the reviewers, re-reads the file and stops if its sha256 differs.
-- Secrets live in the Environment: `CATALOGUE_BACKUP_DATABASE_URL`, `CATALOGUE_PRODUCTION_DATABASE_URL`,
-  `CATALOGUE_PRODUCTION_HOST` (host only). None is job-level env: only the six steps that need them get them, through
-  step-level `env:`, so install scripts never see one. The script (not a YAML expression) picks the database from the
-  mode and fails when the chosen secret is empty; the importer child sees only the chosen address. Nothing is hardcoded
-  or printed; the importer log is scrubbed before it is uploaded.
-- All four actions are pinned to full commit SHAs; no cache; checkout keeps no credentials. Checked against the upstream
-  repositories with `git ls-remote` on 2026-11-06 (a major tag moves; the pin is what it pointed at that day):
+- `scripts/prepare-database.ts` (the first half of `pnpm vercel-build`) runs the catalogue load **after the migrations and
+  only when `VERCEL_ENV=production`**, through `scripts/catalogue-deploy.ts`.
+- It runs **iff both** Vercel variables are set: `CATALOGUE_LOAD_APPROVAL` exactly `APPROVE CATALOGUE LOAD` and
+  `CATALOGUE_LOAD_SHA256` equal to the sha256 of `data/catalogue/schools.merged.json` in the deployed commit. Anything
+  missing or different logs one line, `catalogue load skipped (reason)` (the reason names a variable, never a value), and
+  the build carries on: a missing variable never fails a build. The approval is the owner setting the two variables.
+- When it runs it applies the file with `--apply --publish --archive-demo` and `--min-published 10`, in the importer's one
+  transaction (all or nothing), then a read-only post-check (`SET TRANSACTION READ ONLY`, SELECT only) with the
+  file's ready-row count as the expected published count. It reuses every existing guard: the denylist, `--min-published`,
+  the file validation, migrations 0024 and 0025 recorded, and the post-check rules.
+- An importer failure **fails the build**: the transaction is rolled back and the last working deployment stays live. A
+  post-check violation after the commit also fails the build, saying the data is **already live** and pointing to the
+  runbook's Rollback.
+- **One-shot (security review M1).** Migration 0026 adds a tiny table `catalogue_loads(file_sha256 primary key, loaded_at,
+published_count, archived_demo_count)`. The importer inserts the file's row in the SAME transaction as the data
+  (`afterApplied` hook), so the row exists iff that file's data was committed. A later deploy that finds the sha256
+  recorded logs `catalogue load skipped (this exact file is already loaded)` and writes nothing. Without this, a leftover
+  variable would re-publish, overwrite differing fields (including administrators' edits) and re-archive on every deploy,
+  undoing any rollback. A changed file has a new sha256 and loads again. A failed import leaves no row.
+- **A new fingerprint re-applies the whole file.** With `--publish` every school, course and accommodation row the file
+  lists is set back to `published`, differing fields are overwritten (including later administrator edits), and the demo
+  schools are re-archived. A school the owner archived is republished if a later reviewed file still lists it. Returning
+  to an earlier recorded fingerprint (A, B, A) is skipped as already loaded. The runbook says all of this to the owner.
+- **Order and visibility.** The required migrations (0024 to 0026) are checked before the record, so a missing 0026 is a
+  plain message, not "relation does not exist". On "already loaded" the read-only post-check still runs and is printed as
+  `warning:` lines (never a failure), so a violation after a successful load cannot be hidden by a later skipped deploy.
+- **Direct address.** Production needs the direct (unpooled) database address (`DATABASE_URL_UNPOOLED` from the Neon
+  integration). A pooled address can leave the advisory lock behind; after the 10-minute wait the build says "Another
+  deploy has held the setup lock for too long".
+- **Serialised (review L1).** The load takes the same advisory lock as the migrations (`DEPLOY_LOCK_KEY`), so two
+  overlapping production builds take turns; the second one finds the record and skips.
+- **Errors (review L2).** Opening the connection is inside the same guarded block, closing never hides the result, and
+  `prepare-database.ts` prints only the scrubbed message of a load failure, never the error object.
+- Every build-log line goes through the same scrubbing as the GitHub workflow's importer log (address, password, user,
+  host), and no line names a host.
+- `/api/v1/health` also returns `catalogue.publishedSchools` and `catalogue.archivedSchools` (two whole numbers), so the
+  result can be checked without a login. A failure to read them never changes the health verdict.
 
-  | Action                    | Tag | Commit pinned                                                                                                                                             |
-  | ------------------------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `actions/checkout`        | v5  | `fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09`                                                                                                                |
-  | `pnpm/action-setup`       | v4  | `b906affcce14559ad1aafd4ab0e942779e9f58b1` (the tag is annotated: this is the commit it points to; its tag object `f40ffcd...` would not work in `uses:`) |
-  | `actions/setup-node`      | v5  | `a0853c24544627f65ddf259abe73b1d18a591444`                                                                                                                |
-  | `actions/upload-artifact` | v4  | `ea165f8d65b6e75b540449e92b4886f43607fa02`                                                                                                                |
+**The reviewed fingerprint.** The sha256 the owner pastes must be computed from the git blob of the commit that will be
+deployed: `git show <commit>:data/catalogue/schools.merged.json | sha256sum`. For the file on `main` when this was
+written (the 19 verified schools), it is `fc0d38b674ec9d595e0514158003818d177e63574976901979803d149ff84f8d`; the builder
+recomputes it at the deployed commit and the reviewer compares. Never run `vercel build --prod` on a laptop while the two
+variables exist.
+
+**Why this replaces the Actions route.** No database secret in GitHub at all: that route's safety depended on an
+Environment with required reviewers and a main-only branch rule, which this repository's plan does not offer (D-0066
+update). Vercel already holds the live `DATABASE_URL` and already runs the migrations in production builds (D-0025), so
+nothing new has to be stored anywhere. The owner's approval is two clicks in Vercel, deleted afterwards.
+
+**What it gives up.** There is no dry run on the live database (a dry run executes the writes and rolls back, so it needs
+write grants and takes locks; D-0064 forbids it on live). The rehearsals were done on scratch Postgres databases by two
+reviewers, with the same file and the same code. The way back is the Neon backup branch the owner cut, named
+`before-catalogue-1106`, or archiving the new schools.
+
+**Costs.** Two Vercel variables to add and delete by hand (delete them as soon as the build finishes, whatever the result,
+and before any rollback step). The load happens during a build, so it is limited by the build
+time. A build log keeps the importer summary (no secrets).
+
+---
+
+## D-0066 — The catalogue load runs as a manually started GitHub Actions workflow
+
+**Status:** Superseded by D-0067 on 6 Nov 2026. The workflow (`.github/workflows/catalogue-load.yml`), its scripts
+(`catalogue-load.ts`, `catalogue-target.ts`, `catalogue-postcheck.ts`) and their tests were removed.
+
+It was safe only if its GitHub Environment had Required reviewers and a "main only" Deployment-branch rule. On a private
+repository those need GitHub Enterprise, which the owner does not have, so it could never hold production secrets. Its
+first run on `main` failed closed with empty secrets and touched nothing. What survives into D-0067: the exact-words
+approval, the file-fingerprint check, the read-only post-check and its rules (`scripts/catalogue-postcheck-rules.ts`,
+`scripts/catalogue-postcheck-facts.ts`), the strict database-address checks in `scripts/catalogue-import-guard.ts`, and
+the secret-scrubbing helper. The secret list this decision once described is gone: **no database secret is ever stored in
+GitHub.**
+
+------------------------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `actions/checkout` | v5 | `fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09` |
+| `pnpm/action-setup` | v4 | `b906affcce14559ad1aafd4ab0e942779e9f58b1` (the tag is annotated: this is the commit it points to; its tag object `f40ffcd...` would not work in `uses:`) |
+| `actions/setup-node` | v5 | `a0853c24544627f65ddf259abe73b1d18a591444` |
+| `actions/upload-artifact` | v4 | `ea165f8d65b6e75b540449e92b4886f43607fa02` |
 
 - Inputs: `mode`, `data_ref` (a full 40-hex commit SHA that is an ancestor of `main` at dispatch: no branch or tag name,
   no network fetch), `approval` (exactly `APPROVE CATALOGUE LOAD`, a typo guard) and `confirm_backup_exists`

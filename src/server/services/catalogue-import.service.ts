@@ -32,6 +32,13 @@ export interface ImportOptions {
   archiveDemo: boolean;
   /** Test seam; production use is always the real demo list. */
   demoSlugs?: readonly string[];
+  /**
+   * Runs inside the import's own transaction, after everything is written and
+   * before it commits, and only on an apply. If it throws, the whole import
+   * rolls back. The deploy load uses it to record "this file is loaded" so the
+   * record and the data commit together or not at all (D-0067).
+   */
+  afterApplied?: (tx: Tx, report: ImportReport) => Promise<void>;
 }
 
 export interface Counts {
@@ -212,6 +219,7 @@ export class CatalogueImportService {
       return await database.transaction(async (tx) => {
         const report = await this.load(tx, parsed, options);
         if (!options.apply) throw new DryRunRollback(report);
+        await options.afterApplied?.(tx, report);
         return report;
       });
     } catch (error) {

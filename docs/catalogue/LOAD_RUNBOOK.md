@@ -27,136 +27,103 @@ Therefore:
 - ELS, ILAC, Bellerbys and Embassy are never loaded (by slug, by name or by website host), whatever the file says.
 - It never prints a password.
 
-## How to run it: GitHub Actions (the owner's steps)
+## How to run it: on Vercel (the owner's steps)
 
-No sandbox can reach the database, so the load runs as a GitHub Actions workflow, **started by you, by hand**. It
-runs the same commands as steps 3 to 5 below. The words in quotes are the labels GitHub shows today; GitHub may word
-them a little differently. On an Android phone, open GitHub in the browser with **Desktop site** switched on: the
-Environment settings are hard to reach in the mobile layout.
+The load runs **inside the Vercel Production deploy**, which already holds the live database address. **No database
+secret is ever put into GitHub.** You ask for the load by setting two Vercel variables, redeploy once, and delete the
+variables. Why this route and what it gives up: `docs/DECISIONS.md` D-0067.
 
-**What is the real gate.** The words `APPROVE CATALOGUE LOAD` are a typo guard, not a security control: anyone who can
-start the workflow can type them. The real gate is the Environment `catalogue-load`: **Required reviewers (you) and
-"main only"**. The workflow file can be edited on any branch, so the checks written in it protect nothing unless the
-Environment itself refuses every branch but `main`. Main's branch protection (a reviewed pull request for every
-change) is the root of trust: whoever can change `main` can change what runs with the secrets.
+**What the two variables are.** `CATALOGUE_LOAD_APPROVAL` is your exact words. `CATALOGUE_LOAD_SHA256` is the
+fingerprint of the data file in the deployed commit, which the builder pastes to you in chat: it makes sure the file that
+loads is the file that was reviewed. If either is missing or wrong, the deploy **skips** the load, prints one line
+saying why, and carries on as normal. A skip never breaks a deploy.
 
-### A. One-off setup (about ten minutes)
+**It is one-shot.** The first time it loads a given file, it writes down that file's fingerprint in the same
+all-or-nothing step as the data. A later deploy that finds the fingerprint already written does nothing and prints
+`catalogue load skipped (this exact file is already loaded)`. So a variable left behind **cannot** publish schools
+again, overwrite anything an administrator edited, or undo a rollback. You should still delete both variables as soon as
+the build finishes (step 6), because a _changed_ data file has a new fingerprint and would load again.
 
-1. **Check your GitHub plan first.** Open the repository, then **Settings**, then **Environments**. Environments with
-   **Required reviewers** and **Deployment branches** need a plan that offers them; a private repository on a free plan
-   may not. If you cannot set both rules in steps 3 and 4, **stop: do not add the production secret** and tell the
-   builder.
-2. **New environment**, named exactly `catalogue-load`, then **Configure environment**.
-3. Tick **Required reviewers**, add yourself, and choose **Save protection rules**. Do **not** tick "Prevent self-review"
-   while you are the only reviewer: you would be locked out of your own load.
-4. Under **Deployment branches and tags**, choose **Selected branches and tags**, then **Add deployment branch or tag
-   rule**, type `main`, and save. This is the lock that keeps any other branch away from the secrets. It must say
-   `main` and nothing else.
-5. Under **Environment secrets** (the Environment's, not the repository's), choose **Add environment secret**. Never
-   paste any of these into a chat, an issue, a pull request or a file. Use the **direct** (not pooled) Neon connection
-   string: in Neon's **Connect** dialog, switch **Connection pooling** off before you copy it.
+**Approving a NEW fingerprint re-applies the WHOLE file.** Every school, course and accommodation row the file lists is
+set back to `published`, any field that differs from the file is overwritten (including edits an administrator made
+since), and the demo schools are archived again. So a school you archived yourself is **republished** if a later
+reviewed file still lists it. Going back to an _earlier_ fingerprint that was already loaded (A, then B, then A again) is
+skipped as already loaded: it does not undo B.
 
-   | Secret name                         | What to paste                                                                                                                                                  | When                                                            |
-   | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-   | `CATALOGUE_BACKUP_DATABASE_URL`     | The full direct connection string of the **backup branch** (starts with `postgresql://`, includes the password)                                                | After the backup branch exists (step 2 of "Each load")          |
-   | `CATALOGUE_PRODUCTION_HOST`         | **Only the host** of the live database, for example `ep-cool-name-123456.eu-central-1.aws.neon.tech`: no `postgresql://`, no user, no password, no `/database` | With the backup secret: every run uses it to tell the two apart |
-   | `CATALOGUE_PRODUCTION_DATABASE_URL` | The full direct connection string of the **live** database                                                                                                     | **Only at the production step**, deleted right after it         |
+**What it does when both are right.** After the normal migrations, in one all-or-nothing step: it loads the real schools,
+publishes them, archives the 20 invented demo schools (nothing is deleted), then reads the result back and checks it. It
+never runs on a Preview or Development deploy, and never touches a dry run on the live database (there is none on this
+route; the rehearsals were done on scratch databases).
 
-   The host secret is not a credential, so it may stay in the Environment from the first run: every run uses it to prove
-   the backup is not the live database. Only the production **URL** (which holds the password) is added at the
-   production step and deleted right after it.
+### Before you start
 
-6. **Recommended: a dedicated limited database role** (about ten minutes, once). The owner role can do anything to the
-   live database; this role can only change the ten catalogue tables, so a mistake or a leaked string does far less
-   damage. Do this **before** you cut the backup branch, so the backup copy contains the role too.
-   1. In Neon, open your project, then **SQL Editor**. Choose the **production** branch and your database.
-   2. Paste this, change only the password (long, random; keep it in your password manager, never in a chat), and run it:
+1. The pull request with this change is merged and the latest **Production** deployment shows **Ready**.
+2. In Neon the backup branch (`before-catalogue-1106`) exists. It is your way back (see "6. Rollback").
+3. The builder has sent you, in chat, the exact words and the 64-character fingerprint (sha256).
+4. Vercel has the **direct** (not pooled) database address for Production: the Neon integration sets it as
+   `DATABASE_URL_UNPOOLED`. If the build waits ten minutes and then says "Another deploy has held the setup lock for too
+   long", that is what is wrong (a pooled address leaves the lock behind). Tell the builder; do not keep redeploying.
 
-      ```sql
-      create role catalogue_loader login password 'CHANGE-THIS-long-random-password';
-      grant usage on schema public, drizzle to catalogue_loader;
-      grant select on all tables in schema public to catalogue_loader;
-      grant select on drizzle.__drizzle_migrations to catalogue_loader;
-      grant insert, update, delete on countries, cities, schools, courses, course_price_tiers, course_intakes,
-        accommodations, school_accreditations, school_faqs, school_sources to catalogue_loader;
-      ```
+### A. Start the load (about five minutes)
 
-   3. Create it with this SQL, **not** on Neon's "Roles & Databases" page: roles made there get extra, broad rights.
-   4. Build the connection string yourself: take the **direct** string from Neon's Connect dialog and replace the user
-      name with `catalogue_loader` and the password with the one you chose. Use it for the backup secret and, at the
-      production step, the production secret.
-   5. These grants were tested on a local Postgres 16 only (dry run, apply, a second apply, `--archive-demo` and the
-      post-check all ran as this role). They were **not** tried on Neon. If a run stops with "permission denied for
-      table ...", do not widen the grants yourself: tell the builder. A table added by a later migration is not covered.
-   6. Afterwards (section C) remove the role. If you would rather not do this, the load also works with the owner role;
-      say so to the builder first.
+1. Open **Vercel**, then your project, then **Settings**, then **Environment Variables**.
+2. Choose **Add**. **Key:** `CATALOGUE_LOAD_APPROVAL`. **Value:** `APPROVE CATALOGUE LOAD` (same capitals, nothing before or
+   after). Under **Environments** tick **Production only**: untick Preview and Development. Choose **Save**.
+3. Choose **Add** again. **Key:** `CATALOGUE_LOAD_SHA256`. **Value:** the 64 characters from the builder's message (the
+   builder computes them from the exact commit that will be deployed). Compare them character by character.
+   **Production only** again. **Save**.
+4. Go to **Deployments**. Find the latest deployment marked **Production**. Choose its **...** menu, then **Redeploy**,
+   then confirm. (You do not need to change any option in the dialog.)
+5. Watch it until it finishes. Then **open the build log** (Deployments, the deployment, **Build Logs**).
+   - **If it says "the data is already live"**: go to "6. Rollback" and **do not redeploy**.
+   - **Otherwise nothing changed.** If the deployment says **Error**, your site is still on the last working version and
+     the data step is all-or-nothing, so nothing was half-loaded: send the builder the last 30 lines of the log (it
+     contains no passwords or addresses).
+   - If it says **Canceled**, do not redeploy yet: ask the builder to check `/api/v1/health` (the `catalogue` counts) and
+     the build log first, because a cancel can land after the data was saved.
+6. **As soon as the build has finished, whatever the result, and before any rollback step, delete both variables:**
+   **Settings**, **Environment Variables**, the **...** menu next to each, **Remove**. (A variable left behind is not
+   dangerous for the same file, see "It is one-shot" above, but a changed file would load again, and a rollback should
+   not be done with the variables still there.)
 
-### B. Each load, in this order
+### B. Read what it did
 
-1. Migrations 0024 and 0025 are applied to the live database by the normal deployment (step 1 below).
-2. In Neon, cut the backup branch from the live database (step 2 below). Paste its direct connection string into
-   `CATALOGUE_BACKUP_DATABASE_URL` and the live host into `CATALOGUE_PRODUCTION_HOST`.
-3. **Dry run, on the backup.** Open the **Actions** tab, choose **Catalogue load** on the left, then **Run workflow**.
-   Leave the branch as `main`, and fill in:
-   - **mode**: `dry-run-on-backup`
-   - **data_ref**: the full 40-character commit SHA (already on `main`) that holds `data/catalogue/schools.merged.json`
-     (you will be told which; a branch or tag name is refused)
-   - **approval**: type exactly `APPROVE CATALOGUE LOAD` (same capitals, nothing before or after)
-   - **confirm_backup_exists**: `no`
+Open **Deployments**, choose the Production deployment, then **Build Logs** (the log of the build). Use the search box
+and type `catalogue load`. You should see, in this order:
 
-   Before you start a new run, **cancel or reject any older run still "waiting for review"** (Actions tab, open the run,
-   **Cancel workflow**): a stale run would otherwise ask for your approval later, with an old commit.
+- `catalogue load starting (one transaction: all or nothing)`
+- `MODE: APPLIED`, then a `Changes:` list: `CREATE school ... (published)` lines for the new schools, and 20
+  `ARCHIVE demo school ...` lines.
+- A `Totals` table, `Demo archived: 20 schools`, `Skipped (...)` rows with reasons (schools that are not ready or are on the
+  never-load list), and `Warnings (...)`.
+- The post-check: `Published schools: 19`, `Archived schools: 20`, `Demo schools still published: 0`, and finally
+  `Post-check clean: no violations.`
 
-   Choose **Run workflow**. A first job, **Review (no secrets)**, runs at once and prints the data commit and the file's
-   **sha256** in its summary. The builder sends you the same sha256 in chat (it is not a secret): compare the two
-   character by character, and **reject** the run if they differ. Then open the run and **Review deployments**:
-   check that the branch shown is `main` (**reject** anything else), and approve. The second job re-reads the file and
-   stops if its sha256 differs. When it finishes, open the run's **Summary** and read the importer output (steps in
-   "Dry run" below say what to expect). The scrubbed output is also saved as an artifact for 14 days.
+If instead you see `catalogue load skipped (...)`, the reason is in the brackets: for example the words are not exact, the
+fingerprint is missing, or it does not match the data file in this deploy. Fix the variable and redeploy.
 
-4. Optional, recommended: run it again with **mode** `apply-on-backup`. It applies to the backup and then runs the
-   read-only post-check.
-5. **Production.** Only when you are happy: add the secret `CATALOGUE_PRODUCTION_DATABASE_URL` now, run the workflow with
-   **mode** `apply-on-production`, **approval** `APPROVE CATALOGUE LOAD`, **confirm_backup_exists** `yes`, and approve
-   the run. It applies once, then runs the read-only post-check. `confirm_backup_exists` is your own statement that the
-   backup branch was cut after migrations 0024 and 0025; nothing can prove it, but production mode also refuses to run
-   unless the backup secret is set, points at a different host than the live one, and has both migrations recorded.
-   **If the run is red after the importer, the data is already live**: go to "6. Rollback" before you do anything else.
-   Then delete the production secret at once.
+On a later deploy while the variables are still set, you should see
+`catalogue load skipped (this exact file is already loaded)` followed by the read-only post-check printed as lines that
+start with `warning:`. Those are only information: they never fail the build, but read them. A `warning: VIOLATION: ...`
+means something no longer matches the loaded file (for example a school was archived), which is yours to decide.
 
-### C. Afterwards
+The builder can also check the result without a login: `/api/v1/health` shows `catalogue.publishedSchools` and
+`catalogue.archivedSchools` (whole numbers only).
 
-1. **Settings**, **Environments**, `catalogue-load`: delete each of the three secrets with its bin icon. **Keep the
-   Environment itself** with its reviewers and its main-only rule. (If you delete the Environment and someone starts the
-   workflow later, GitHub creates an empty, unprotected one with the same name.)
-2. If you made the limited role, remove it: in Neon's **SQL Editor** (production branch) run
-   `drop owned by catalogue_loader; drop role catalogue_loader;`.
-3. Delete the run: **Actions**, the run, **Delete workflow run** (this removes its logs, which otherwise stay for 90
-   days, and its artifacts, which otherwise stay for 14 days).
-4. In Neon, **delete the backup branch promptly** once the load is checked and you no longer need it as a rollback: it
-   holds a full copy of the live database, personal data included.
-5. Do **not** rotate the live database password just for this: it would break the live app until Vercel is updated too.
-   If you rotate it later, change it in Neon and in Vercel together.
+### What makes the deploy FAIL (and what that means)
 
-### What the workflow refuses
+- The importer cannot finish (a bad file, fewer than 10 ready schools, a database error): the build fails, the data step
+  is rolled back and nothing is written down as loaded, the last working site stays live. Nothing changed. Fix the cause
+  and redeploy.
+- The post-check finds a problem **after** the data was saved: the build fails loudly with "the data is already live". Go
+  to "6. Rollback". Do not redeploy first.
+- Two production builds at once take turns (one waits for the other); the second one finds the written-down fingerprint
+  and skips.
 
-- Anything but the exact words as **approval** (a typo guard); **apply-on-production** without `confirm_backup_exists` =
-  `yes`; a **data_ref** that is not a full commit SHA already on `main`.
-- A backup mode whose secret points at the live database, and production mode whose secret is not the live database
-  (it compares the host with `CATALOGUE_PRODUCTION_HOST`; nothing is printed). Production mode also needs the backup
-  secret set, on another host, with both migrations recorded.
-- A database address that is not one plain host name (a trailing dot, a list of hosts, an IP address, a `host=` option)
-  or that carries any option but `sslmode=require|verify-full|verify-ca` and `channel_binding`.
-- A database where migrations 0024 and 0025 are not both recorded: nothing is loaded.
-- A branch other than `main`, or a fork: **only if the Environment is limited to `main` (section A, step 4)**. Without
-  that rule the workflow file can be edited on a branch and these checks bypassed.
-
-It prints no connection string, password, user name or any part of a remote host: a remote database is only ever called
-"a remote database". The values GitHub was told to hide appear as `***`, and the importer log is scrubbed before it is
-saved. The post-check runs on a read-only connection and in a read-only transaction, so it cannot change data; it fails
-if fewer schools are published than the file's ready rows, if a demo school is still published, if an imported school is
-not marked public information, or on the other violations in D-0066. If the post-check cannot connect and the message
-mentions an unsupported startup parameter, use the **direct** (non-pooled) connection string.
+**For the builder.** Compute the fingerprint from the git blob of the commit that will be deployed, not from a working
+copy: `git show <commit>:data/catalogue/schools.merged.json | sha256sum`. The reviewed value is in D-0067. **Never run
+`vercel build --prod` (or any production build) on a laptop while the two variables exist**: it would load into the live
+database from there.
 
 ## 0. Before anything
 
@@ -169,18 +136,18 @@ mentions an unsupported startup parameter, use the **direct** (non-pooled) conne
 Both only add columns and tables (nothing is dropped, renamed or tightened), so they are safe on the populated database.
 Apply them by the normal deployment procedure and confirm both are recorded (`0024_catalogue_provenance` and
 `0025_enrolment_fee_published`). **Do this before the backup**, so the backup branch is a copy that already has the new
-tables and the dry run in step 3 tests the real schema.
+tables and the dry run in step 3 tests the real schema. Migration 0026 (the small `catalogue_loads` table that makes the
+load one-shot) is applied by the same Production deploy that loads, just before the load.
 
 ## 2. Back up (Neon backup branch)
 
 After step 1, in the Neon console, make a branch of the Production database named `before-catalogue-<date>`. Write down its
-connection host (host only). **Do not continue until the branch exists.** This is the rollback, and it is where the
-dry run happens.
+connection host (host only). **Do not continue until the branch exists.** This is the rollback.
 
 ## 3. Dry run, on the BACKUP BRANCH only
 
-In GitHub: the workflow with **mode** `dry-run-on-backup` (see "How to run it"). The command it runs is shown here for
-developers only; **owners use the workflow, not these lines**:
+**Developers and reviewers only; owners do not run this.** The Vercel route (see "How to run it") has no dry run on the
+live database, so the dry run is done beforehand on a scratch Postgres or on the Neon backup branch with these lines:
 
 ```bash
 export DATABASE_URL="<connection string of the BACKUP BRANCH>"
@@ -210,8 +177,8 @@ Point a Preview at the branch and check:
 
 ## 5. Production (only after the owner's exact words)
 
-In GitHub: the workflow with **mode** `apply-on-production`. The one command it runs (shown for developers only; **owners
-use the workflow, not these lines**) is, with the Production `DATABASE_URL`:
+The owner starts this by setting the two Vercel variables (see "How to run it"); the Production deploy then does the
+equivalent of the one command below. The lines are shown for developers only; **owners do not run them**:
 
 ```bash
 export CATALOGUE_IMPORT_ALLOW_REMOTE=1
@@ -220,21 +187,40 @@ pnpm db:import-catalogue --file data/catalogue/schools.merged.json \
   --apply --publish --archive-demo --allow-remote-host --approval "APPROVE CATALOGUE LOAD"
 ```
 
-Do not run a dry run here; the tool refuses it. The dry run was step 3.
+Do not run a dry run on the live database; the tool refuses it. The dry run was step 3.
 
 ## 6. Rollback
 
-**A red run after `apply-on-production` means the data is already live.** The importer committed before the post-check
-ran. Read the post-check's list of violations, then choose the smallest undo below. Do not re-run the workflow.
+First, **delete both Vercel variables** (step 6 of "A. Start the load") if they are still there. Then find your case:
+
+- **The build said "the data is already live"** (or the site shows wrong schools after a Ready deploy). The load committed
+  before the check ran. Do not redeploy. Read the post-check's list of problems in the build log, then choose the
+  smallest undo below.
+- **The build said Error with no such sentence.** Nothing changed: the data step is all-or-nothing and nothing is written
+  down as loaded. Fix the cause and redeploy.
+- **The build said Canceled.** It may have been cancelled before or after the data was saved. Before you redeploy, ask the
+  builder to check `/api/v1/health` (`catalogue.publishedSchools` and `archivedSchools`) and the build log. If the new
+  schools are there, the load is done and a redeploy would only skip it; if not, redeploy.
+
+The undos, smallest first:
 
 - **Just hide the new schools (prefer this):** set their `status` to `archived`. Nothing is deleted by the importer, so
-  this is reversible and keeps everything written since the backup.
-- **Whole load (last resort):** restore from the Neon backup branch made in step 2 (reset the Production branch to it,
-  or point the app at it). This **discards everything written to Production since the backup was cut** (applications,
-  shortlists, sign-ups), so use it only if archiving cannot fix the problem.
+  this is reversible and keeps everything written since the backup. A redeploy with the same file will **not** undo it
+  (the load is one-shot), but delete the variables first anyway.
+- **Whole load (last resort):** restore from the Neon backup branch (`before-catalogue-1106`; reset the Production branch
+  to it, or point the app at it). This **discards everything written to Production since the backup was cut**
+  (applications, shortlists, sign-ups), so use it only if archiving cannot fix the problem. The restore also removes the
+  written-down fingerprint, so the same file could load again if the variables were still set: delete them first.
 - **Bring the demo schools back:** set their `status` (and their courses' and accommodation's) back to `published`.
   Archived rows stay in the database.
-- Migration 0024 itself is additive and needs no rollback; unused columns do no harm.
+- Migrations 0024 to 0026 only add things and need no rollback; unused columns and tables do no harm.
+
+## The GitHub Actions route is gone
+
+An earlier design ran the load as a GitHub Actions workflow (D-0066). It needed a protected GitHub Environment that this
+repository's plan does not offer, so it has been **removed** (D-0067). **Do not add any database secret to GitHub.** The
+empty `catalogue-load` Environment the owner created in GitHub (Settings, Environments) is harmless now that the workflow
+is gone; you may delete it.
 
 ## What this does not do
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getHealth } from "@/server/services/health.service";
+import { getHealth, publicHealth } from "@/server/services/health.service";
 
 describe("getHealth against the test database", () => {
   it("reports the database reachable and every migration applied", async () => {
@@ -12,5 +12,18 @@ describe("getHealth against the test database", () => {
       report.checks.migrations.expected,
     );
     expect(report.checks.migrations.expected).toBeGreaterThan(0);
+  });
+
+  it("adds the published and archived school counts, as whole numbers", async () => {
+    const report = await getHealth();
+    expect(report.catalogue).toEqual({
+      publishedSchools: expect.any(Number),
+      archivedSchools: expect.any(Number),
+    });
+    const body = publicHealth(report);
+    expect(Object.keys(body.catalogue!).sort()).toEqual([
+      "archivedSchools",
+      "publishedSchools",
+    ]);
   });
 });

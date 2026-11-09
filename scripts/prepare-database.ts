@@ -12,9 +12,14 @@
  * - Otherwise it applies migrations. It never loads the demo schools in
  *   production (D-0054): a new production database starts with an empty
  *   catalogue, not 20 invented schools (scripts/database-setup.ts).
+ * - After the migrations, and only in production, it loads the real catalogue
+ *   if (and only if) the owner set BOTH CATALOGUE_LOAD_APPROVAL and
+ *   CATALOGUE_LOAD_SHA256 in Vercel (D-0067, scripts/catalogue-deploy.ts).
+ *   Without them it logs one line and carries on.
  */
 import { migrationDatabaseUrl, vercelEnvironment } from "@/lib/env";
 
+import { runCatalogueDeployLoad } from "./catalogue-deploy";
 import { prepareDatabase } from "./database-setup";
 
 const HOW_TO_FIX = `
@@ -54,6 +59,18 @@ async function main(): Promise<void> {
         ? "empty catalogue, demo schools loaded."
         : "no demo schools loaded (production never loads them); the catalogue is left as it is."),
   );
+
+  try {
+    await runCatalogueDeployLoad({ url: migrationUrl, env: process.env });
+  } catch (error) {
+    // The message only (already scrubbed): never the whole error object,
+    // whose stack and cause can carry what the scrubbing removed.
+    console.error(
+      "[catalogue-load] Failed:",
+      error instanceof Error ? error.message : "unknown error",
+    );
+    process.exit(1);
+  }
 }
 
 main()

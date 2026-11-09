@@ -4,6 +4,7 @@ export * from "./identity";
 export * from "./auth";
 export * from "./admin-auth";
 export * from "./catalog";
+export * from "./catalogue-loads";
 export * from "./promotions";
 export * from "./applications";
 export * from "./documents";

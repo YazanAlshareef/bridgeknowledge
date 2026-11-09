@@ -28,9 +28,25 @@ export interface MigrationsCheck {
   expected: number;
 }
 
+/** Whole numbers only: how many schools are on show and how many are archived. */
+export interface CatalogueCounts {
+  publishedSchools: number;
+  archivedSchools: number;
+}
+
 export interface HealthReport {
   status: "ok" | "degraded";
   checks: { database: DatabaseCheck; migrations: MigrationsCheck };
+  /** Read after the checks pass; absent when it could not be read. */
+  catalogue?: CatalogueCounts | null;
+}
+
+/** The report with the catalogue counts attached (never changes the verdict). */
+export function withCatalogue(
+  report: HealthReport,
+  catalogue: CatalogueCounts | null,
+): HealthReport {
+  return { ...report, catalogue };
 }
 
 /**
@@ -71,6 +87,8 @@ export interface PublicHealthReport {
     database: { status: DatabaseCheck["status"] };
     migrations: { status: MigrationsCheck["status"] };
   };
+  /** Only the two counts: lets a deploy be checked without a login. */
+  catalogue?: CatalogueCounts;
 }
 
 export function publicHealth(report: HealthReport): PublicHealthReport {
@@ -80,6 +98,7 @@ export function publicHealth(report: HealthReport): PublicHealthReport {
       database: { status: report.checks.database.status },
       migrations: { status: report.checks.migrations.status },
     },
+    ...(report.catalogue ? { catalogue: report.catalogue } : {}),
   };
 }
 
@@ -132,12 +151,37 @@ export async function getHealth(): Promise<HealthReport> {
       );
       applied = Number(row?.applied ?? 0);
     }
-    return summariseHealth(database, {
+    const report = summariseHealth(database, {
       applied,
       expected: EXPECTED_MIGRATIONS,
     });
+    return report.checks.migrations.status === "ok"
+      ? withCatalogue(report, await catalogueCounts())
+      : report;
   } catch (caught) {
     console.error("[health] migrations check failed", caught);
     return summariseHealth(database, null);
+  }
+}
+
+/**
+ * Published and archived school counts, or null when they cannot be read. A
+ * failure here never turns the health check red: it is extra information.
+ */
+async function catalogueCounts(): Promise<CatalogueCounts | null> {
+  try {
+    const [row] = await db().execute<{ published: number; archived: number }>(
+      sql`select
+            count(*) filter (where status = 'published')::int as published,
+            count(*) filter (where status = 'archived')::int as archived
+          from schools`,
+    );
+    return {
+      publishedSchools: Number(row?.published ?? 0),
+      archivedSchools: Number(row?.archived ?? 0),
+    };
+  } catch (caught) {
+    console.error("[health] catalogue counts failed", caught);
+    return null;
   }
 }
