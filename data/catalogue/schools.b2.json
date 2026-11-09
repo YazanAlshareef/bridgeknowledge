@@ -1495,6 +1495,932 @@
       },
       "media": [],
       "notes": "Price list PDF titled 'English Path Price List 2026'; Malta is page 10 of 16 and was read from a rendered image because the text layer is jumbled, so a person should re-check it against the PDF. Optional visa-service and visa fees printed in the list are not recorded. English for Academic Purposes and professional-certificate prices exist and are not recorded. EP is a multi-country group; only the Malta page was used."
+    },
+    {
+      "slug": "lewis-school-of-english-southampton",
+      "name": "Lewis School of English",
+      "type": "language_school",
+      "city": "Southampton",
+      "country": "gb",
+      "websiteUrl": "https://lewis-school.co.uk/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "Language school in central Southampton, opposite a park, with a main adult school and separate junior summer centres. Its 2026 adult fees sheet gives weekly prices for General English at 15 and 22.5 hours a week that fall with longer stays, plus homestay prices.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://lewis-school.co.uk/about-us/accreditation/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The school's page says its adult school and UK junior centres are accredited by the British Council (school's own wording). The British Council's own list could not be fetched (HTTP 403).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "English UK (member)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://lewis-school.co.uk/about-us/accreditation/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The school's page says it is a member of English UK (school's own wording).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, 15 hours per week",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 50,
+          "ageMin": null,
+          "priceAmountMinor": 16000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. Enrolment fee GBP 65 for all new students (non-refundable). Start any week; maximum 12 per class; minimum level Elementary (A1). The price list says its 2026 prices include a reduction for the school's 50-year anniversary on selected courses.",
+          "enrolmentFeeMinor": 6500,
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "pageUrl": "https://lewis-school.co.uk/english-courses-for-adults/general-english/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-7",
+              "priceMinor": 16000
+            },
+            {
+              "weeks": "8-13",
+              "priceMinor": 15000
+            },
+            {
+              "weeks": "14-20",
+              "priceMinor": 14000
+            },
+            {
+              "weeks": "21+",
+              "priceMinor": 13000
+            }
+          ]
+        },
+        {
+          "title": "General English Plus, 22.5 hours per week (includes afternoon classes)",
+          "courseType": "intensive_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 50,
+          "ageMin": null,
+          "priceAmountMinor": 24000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. Enrolment fee GBP 65 for all new students (non-refundable). Start any week; maximum 12 per class; minimum level Elementary (A1). The price list says its 2026 prices include a reduction for the school's 50-year anniversary on selected courses.",
+          "enrolmentFeeMinor": 6500,
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "pageUrl": "https://lewis-school.co.uk/english-courses-for-adults/general-english/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-7",
+              "priceMinor": 24000
+            },
+            {
+              "weeks": "8-13",
+              "priceMinor": 22500
+            },
+            {
+              "weeks": "14-20",
+              "priceMinor": 21000
+            },
+            {
+              "weeks": "21+",
+              "priceMinor": 19500
+            }
+          ]
+        },
+        {
+          "title": "Academic Year, 15 hours per week, 33 weeks",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 33,
+          "maxWeeks": 33,
+          "ageMin": null,
+          "priceAmountMinor": 554400,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course price for 33 weeks (a choice of General English or IELTS). Enrolment fee GBP 65 separate.",
+          "enrolmentFeeMinor": 6500,
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "pageUrl": "https://lewis-school.co.uk/english-courses-for-adults/general-english/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Regular homestay, half board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 19000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Breakfast and dinner Monday to Friday plus all meals at weekends. Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "low season (1 Jan-21 Jun, 3 Aug-31 Dec)",
+              "priceMinor": 19000
+            },
+            {
+              "weeks": "high season (22 Jun-2 Aug)",
+              "priceMinor": 21000
+            }
+          ]
+        },
+        {
+          "name": "Regular homestay, full board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 21000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "As half board plus a packed lunch Monday to Friday. Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "low season (1 Jan-21 Jun, 3 Aug-31 Dec)",
+              "priceMinor": 21000
+            },
+            {
+              "weeks": "high season (22 Jun-2 Aug)",
+              "priceMinor": 23000
+            }
+          ]
+        },
+        {
+          "name": "Executive homestay, half board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 23600,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Private bathroom (not necessarily en-suite). Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "low season (1 Jan-21 Jun, 3 Aug-31 Dec)",
+              "priceMinor": 23600
+            },
+            {
+              "weeks": "high season (22 Jun-2 Aug)",
+              "priceMinor": 25600
+            }
+          ]
+        },
+        {
+          "name": "Executive homestay, full board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 25600,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Private bathroom (not necessarily en-suite). Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "low season (1 Jan-21 Jun, 3 Aug-31 Dec)",
+              "priceMinor": 25600
+            },
+            {
+              "weeks": "high season (22 Jun-2 Aug)",
+              "priceMinor": 27600
+            }
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+        "https://lewis-school.co.uk/about-us/accreditation/",
+        "https://lewis-school.co.uk/english-courses-for-adults/general-english/",
+        "https://lewis-school.co.uk/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Fee sheet titled 'Adult Fees & Dates 2026'. Not recorded: IELTS, combination, afternoon-class, one-to-one prices; residential rooms (not arranged by the school); taxi transfers."
+    },
+    {
+      "slug": "rose-of-york-english-school-london",
+      "name": "Rose of York English School",
+      "type": "language_school",
+      "city": "London",
+      "country": "gb",
+      "websiteUrl": "https://www.roseofyork.com/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "English school at 277-281 Oxford Street in central London. Its 2026 price list gives weekly prices for General English at 15 to 35 hours a week and IELTS preparation, falling with longer bookings.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://www.roseofyork.com/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The school's home page says it is accredited by the British Council (school's own wording). The British Council's own list could not be fetched (HTTP 403).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "English UK (member)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://www.roseofyork.com/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The school's home page says it is a member of English UK (school's own wording).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English Standard, morning (09:30-12:45), 15 hours",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 27000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 27000
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 24500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 22500
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 20500
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 18500
+            }
+          ]
+        },
+        {
+          "title": "General English Standard, afternoon (14:15-17:30), 15 hours",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 22500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 22500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 20500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 19000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 17000
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 16000
+            }
+          ]
+        },
+        {
+          "title": "Semi Intensive, morning plus Booster 1, 20 hours",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 34000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 34000
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 31500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 29000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 27000
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 25000
+            }
+          ]
+        },
+        {
+          "title": "Semi Intensive, Booster 1 and 2 plus afternoon, 20 hours",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 29000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 29000
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 25500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 23000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 20500
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 19000
+            }
+          ]
+        },
+        {
+          "title": "Intensive, morning plus Booster 1 and 2, 25 hours",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 25,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 39500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 39500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 37000
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 34500
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 32000
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 28000
+            }
+          ]
+        },
+        {
+          "title": "Super Intensive, 35 hours",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 35,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 52500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 52500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 51500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 48000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 45500
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 44000
+            }
+          ]
+        },
+        {
+          "title": "IELTS Exam Preparation Standard, morning, 15 hours",
+          "courseType": "ielts_preparation",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 29500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 29500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 26500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 24500
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 22500
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 20500
+            }
+          ]
+        },
+        {
+          "title": "IELTS Exam Preparation Semi Intensive, morning plus Booster 1, 20 hours",
+          "courseType": "ielts_preparation",
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 36500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 36500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 33500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 31000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 29000
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 27500
+            }
+          ]
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+        "https://www.roseofyork.com/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Price list is Effective 01 January 2026. No accommodation prices were found in the list. Junior, ESP, online, group and one-to-one prices exist and are not recorded. The site says 'over 30 years'; no founding year is printed."
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "name": "University of Liverpool English Language Centre (pre-sessional)",
+      "type": "university_pathway_language_centre",
+      "city": "Liverpool",
+      "country": "gb",
+      "websiteUrl": "https://www.liverpool.ac.uk/study/english-language-centre/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "The University of Liverpool's English Language Centre. Its dates-and-fees page lists pre-sessional English courses of 6 to 40 weeks, online or on campus, each with a whole-course tuition fee.",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Pre-sessional English, 6 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 6,
+          "maxWeeks": 6,
+          "ageMin": null,
+          "priceAmountMinor": 365400,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 6-week course (courses listed: 2 Nov 2026 (online), 5 Jul 2027 (online), 2 Aug 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 10 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 10,
+          "ageMin": null,
+          "priceAmountMinor": 575000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 10-week course (courses listed: 5 Oct 2026 (online), 7 Jun 2027 (online), 5 Jul 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 12 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 12,
+          "maxWeeks": 12,
+          "ageMin": null,
+          "priceAmountMinor": 682800,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 12-week course (course listed: 20 May 2027 (online)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 20 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 20,
+          "maxWeeks": 20,
+          "ageMin": null,
+          "priceAmountMinor": 1118000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 20-week course (course listed: 5 Apr 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 30 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 30,
+          "maxWeeks": 30,
+          "ageMin": null,
+          "priceAmountMinor": 1584000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 30-week course (course listed: January 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 40 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 40,
+          "maxWeeks": 40,
+          "ageMin": null,
+          "priceAmountMinor": 2112000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 40-week course (course listed: October 2026 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+        "https://www.liverpool.ac.uk/study/english-language-centre/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Fees are the figures printed next to each dated course on the page. No accommodation, accreditation or registration fee was read."
+    },
+    {
+      "slug": "lancaster-university-pre-sessional-english",
+      "name": "Lancaster University, Pre-sessional English",
+      "type": "university_pathway_language_centre",
+      "city": "Lancaster",
+      "country": "gb",
+      "websiteUrl": "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "Lancaster University's 30-week pre-sessional English programme for 2027, with in-person or online study from 22 February to 17 September 2027. The page prints a programme cost and the 2027 weekly rate for a single en-suite room.",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Pre-sessional English, 30 weeks (2027)",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 30,
+          "maxWeeks": 30,
+          "ageMin": null,
+          "priceAmountMinor": 1125000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "2027 programme cost as printed. In-person and online study dates are both 22 February to 17 September 2027.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/",
+          "pageUrl": "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Single en-suite bedroom (private bathroom), pre-sessional programmes",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 20608,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "The page gives the 2027 accommodation cost for the pre-sessional English programmes as GBP 206.08 per week.",
+          "sourceUrl": "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        }
+      ],
+      "sourceUrls": [
+        "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Other Lancaster pre-sessional lengths (for example the 4-week programme) were not read."
+    },
+    {
+      "slug": "university-of-kent-pre-sessional-english",
+      "name": "University of Kent, Pre-sessional English",
+      "type": "university_pathway_language_centre",
+      "city": "Canterbury",
+      "country": "gb",
+      "websiteUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "The University of Kent's pre-sessional English courses of 6, 10 and 16 weeks for 2027, offered online or on campus, each with a printed tuition fee. On-campus accommodation fees are shown as to be confirmed.",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Pre-sessional English, 16 weeks (first five weeks online)",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 16,
+          "maxWeeks": 16,
+          "ageMin": null,
+          "priceAmountMinor": 680000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition fee as printed for the 2027 course (10 May to 27 August 2027). Application deadline 12 April 2027.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "pageUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 10 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 10,
+          "ageMin": null,
+          "priceAmountMinor": 500000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition fee as printed for the 2027 course (21 June to 27 August 2027). Application deadline 24 May 2027 (on campus).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "pageUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 6 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 6,
+          "maxWeeks": 6,
+          "ageMin": null,
+          "priceAmountMinor": 320000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition fee as printed for the 2027 course (19 July to 27 August 2027). Application deadline 21 June 2027 (on campus).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "pageUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "The page lists accommodation fees as TBC, so none is recorded. It says a GBP 250 administration fee is retained if a student does not attend; not recorded as a course fee. The page mentions visa-related test rules for on-campus study; no immigration wording is carried here."
     }
   ]
 }
