@@ -1,0 +1,386 @@
+{
+  "version": "a2",
+  "batch": "A2",
+  "generatedOn": "2026-11-09",
+  "countries": ["us", "ca", "ie"],
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "status": "READY_FOR_REVIEW_NOT_FOR_IMPORT",
+  "statusNote": "Round 2 research. Only schools not in schools.merged.json. Rows with readiness.candidate=false have a price page that prints no year or date and are NOT ready.",
+  "schools": [
+    {
+      "slug": "temple-university-tcalc-ielp",
+      "name": "Temple University Center for American Language and Culture: Intensive English Language Program",
+      "type": "university_pathway_language_centre",
+      "city": "Philadelphia",
+      "region": "Pennsylvania",
+      "country": "us",
+      "summaryEn": "Intensive English programme of Temple University's language centre, taught in 7-week sessions on a Monday to Friday 9:00 to 3:00 schedule, with ten levels. The page publishes full-time prices for academic year 2026-2027.",
+      "websiteUrl": "https://global.temple.edu/center-american-language-culture/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Full-time Intensive English Language Program (7-week session)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 7,
+          "maxWeeks": 7,
+          "priceAmountMinor": 345700,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition USD 3,457 plus fees USD 540 = USD 3,997 per 7-week session, which the page says includes tuition, curriculum and materials, student services, technology and facilities access, initial placement test and tutoring. F-1 students must buy health insurance, USD 400 extra. Paying for two sessions in advance is USD 6,957 (13% saving per the page). The Summer 2 session is 5 weeks at the same tuition.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://global.temple.edu/center-american-language-culture/our-programs/programs-undergraduate-pathway-students/intensive-english-language-program/ielp-program-details",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Page says prices are based on academic year 2026-2027 and may rise for 2027-2028. Part-time prices on the same page are labelled 2024-2025 and 2025-2026 and are not stored."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://global.temple.edu/center-american-language-culture/our-programs/programs-undergraduate-pathway-students/intensive-english-language-program/ielp-program-details"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Hours per week not printed (only the 9:00 to 3:00 schedule). No accreditation statement found on the page read. Enrolment/application fee not on this page.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Price page prints academic year 2026-2027. Missing: enrolment fee, accommodation, hours per week."
+      }
+    },
+    {
+      "slug": "fiu-english-language-institute-iep",
+      "name": "FIU English Language Institute: Intensive English Program",
+      "type": "university_pathway_language_centre",
+      "city": "Miami",
+      "region": "Florida",
+      "country": "us",
+      "summaryEn": "In-person Intensive English Program at Florida International University in Miami with four classes and 280 hours of instruction per term. The page publishes 2026-2027 costs for full and half terms.",
+      "websiteUrl": "https://eli.fiu.edu/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Intensive English Program, full term",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 514900,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition USD 5,149 for a full term; activity fee USD 150, technology fee USD 175 and facilities fee USD 125 are added (page total USD 5,599). Half term: tuition USD 2,575 (total USD 3,025). Fees apply to fall, spring and summer terms. Application fee USD 150, non-refundable.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://eli.fiu.edu/programs/intensive-english-program/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Heading reads '2026 - 2027 Program Costs'."
+        },
+        {
+          "title": "Intensive English Program, half term",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 257500,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition USD 2,575 for a half term; same three fees (USD 450 together) are added, page total USD 3,025.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://eli.fiu.edu/programs/intensive-english-program/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Heading reads '2026 - 2027 Program Costs'."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://eli.fiu.edu/programs/intensive-english-program/",
+        "https://eli.fiu.edu/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Term length in weeks and hours per week are not printed on the page read (280 hours of instruction per term is). No accreditation statement found. The page also states a USD 13,000 bank-letter requirement for visa paperwork; not stored.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Price heading prints 2026-2027; application fee labelled. Missing: weeks per term, accommodation."
+      }
+    },
+    {
+      "slug": "ut-austin-english-language-center",
+      "name": "University of Texas at Austin English Language Center",
+      "type": "university_pathway_language_centre",
+      "city": "Austin",
+      "region": "Texas",
+      "country": "us",
+      "summaryEn": "English programmes at the University of Texas at Austin (Texas Global). The dates-and-costs page lists session prices for the English Language Program and the Academic English Program, with fall and spring terms of 14 weeks and 7-week sessions.",
+      "websiteUrl": "https://global.utexas.edu/english-language-center/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "English Language Program / Academic English Program, 14-week fall or spring term",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 14,
+          "maxWeeks": 14,
+          "priceAmountMinor": 519500,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "USD 5,195 for Fall 2026 (Aug 17 to Dec 7) and the same for Spring 2027 (Jan 5 to Apr 26). Elective courses are listed separately (each course USD 585, 500 or 400 depending on category). Sponsored students pay university fees of USD 800.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "The table is organised by named sessions (Fall 2026 ... Summer 2027); no separate 'effective' date is printed."
+        },
+        {
+          "title": "7-week session (Fall I 2026 / Spring I 2027)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 7,
+          "maxWeeks": 7,
+          "priceAmountMinor": 260000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "USD 2,600 per 7-week session.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Session names Fall I 2026 and Spring I 2027."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Hours per week and application fee not read. The accreditations page guessed from the site menu returned 404, so no accreditation is recorded. The table columns for the 'Intensive ELP' per-course figures were ambiguous, so only the two clear session totals are stored.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Price year is implied by session names, with no effective date or academic-year label printed; application fee and hours missing."
+      }
+    },
+    {
+      "slug": "fau-english-for-academic-purposes",
+      "name": "Florida Atlantic University English for Academic Purposes (Intensive English)",
+      "type": "university_pathway_language_centre",
+      "city": "Boca Raton",
+      "region": "Florida",
+      "country": "us",
+      "summaryEn": "Intensive English and academic-track English programme at Florida Atlantic University. The costs page gives full-time prices per 16-week fall or spring semester, 8-week half semester and 10-week summer term.",
+      "websiteUrl": "https://www.fau.edu/programs/intensive-english/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Levels 1 to 5, full-time (fall or spring)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 8,
+          "maxWeeks": 16,
+          "priceAmountMinor": 480000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "USD 4,800 for 16 weeks or USD 2,400 for 8 weeks, full-time. Summer 10 weeks USD 3,840. Health insurance extra (USD 807 for Fall 2026 per the page).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.fau.edu/programs/intensive-english/payments-and-refunds/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": null,
+          "feeYearNote": "Tuition rows are labelled only 'Fall & Spring Semester' and 'Summer Semester'; the additional-expenses lines name 2026 and 2027 terms but the tuition table prints no year."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.fau.edu/programs/intensive-english/payments-and-refunds/",
+        "https://www.fau.edu/programs/intensive-english/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "City from the 'Boca Raton Campus' staff listing on the programme page. No accreditation or application-fee amount read.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Tuition table prints no year."
+      }
+    },
+    {
+      "slug": "colorado-state-university-place-iep",
+      "name": "Colorado State University PLACE Intensive English Program",
+      "type": "university_pathway_language_centre",
+      "city": "Fort Collins",
+      "region": "Colorado",
+      "country": "us",
+      "summaryEn": "Intensive English Program run by Colorado State University's international programmes unit. The cost page gives estimated expenses per 8-week term and per 16-week semester.",
+      "websiteUrl": "https://international.colostate.edu/place/intensive-english-program/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Programs for Learning Academic and Community English accredited by CEA for April 2025 through April 2035, as the school words it",
+          "claimSourceUrl": "https://international.colostate.edu/place/intensive-english-program/",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English Program",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 8,
+          "maxWeeks": 16,
+          "priceAmountMinor": 403400,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "'Estimated expenses': tuition and fees USD 4,034 per 8-week term, USD 7,893 per 16-week semester. Living expenses and health insurance are separate estimates. Application fee USD 100.",
+          "enrolmentFeeMinor": 10000,
+          "sourceUrl": "https://international.colostate.edu/place/intensive-english-program/intensive-english-program-costs/",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED",
+          "feeYear": null,
+          "feeYearNote": "Page prints no year on the cost table and calls it an estimate."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://international.colostate.edu/place/intensive-english-program/",
+        "https://international.colostate.edu/place/intensive-english-program/intensive-english-program-costs/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "CEA directory not read (robots-disallowed embed). The page labels these 'estimated expenses', not a price list.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Cost table prints no year and is labelled an estimate."
+      }
+    },
+    {
+      "slug": "university-of-west-florida-iep",
+      "name": "University of West Florida Intensive English Program",
+      "type": "university_pathway_language_centre",
+      "city": "Pensacola",
+      "region": "Florida",
+      "country": "us",
+      "summaryEn": "Intensive English Program at the University of West Florida, with Term A and Term B options in fall, spring and summer semesters. The page lists full-time and part-time tuition per term.",
+      "websiteUrl": "https://uwf.edu/student-affairs/departments/global-engagement/prospective-students/intensive-english-program/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Full-time, Term A (fall or spring)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 395000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "USD 3,950 for Term A full-time in fall and spring; Term B full-time USD 1,990; summer Term A USD 3,250, Term B USD 1,650. Application fee USD 150 by card.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://uwf.edu/student-affairs/departments/global-engagement/prospective-students/intensive-english-program/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": null,
+          "feeYearNote": "Tuition rates sit above calendars for Fall 2026 to Summer 2027 but the rate table itself prints no year."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://uwf.edu/student-affairs/departments/global-engagement/prospective-students/intensive-english-program/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "City from the Pensacola address printed on the page. Accreditation, hours and term lengths not read.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Rate table prints no year."
+      }
+    }
+  ]
+}
