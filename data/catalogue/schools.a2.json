@@ -607,6 +607,225 @@
         "candidate": false,
         "reason": "Price list is for Fall 2025 and the programme is being replaced by EAP from Winter 2027."
       }
+    },
+    {
+      "slug": "ibat-college-dublin-english",
+      "name": "IBAT College Dublin: English Language School",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "Dublin city-centre college whose English school teaches General English and IELTS preparation in morning or afternoon classes Monday to Friday. The price list used here is the one for overseas and first-visa applicants.",
+      "websiteUrl": "https://www.ibat.ie/english-language-courses",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "General English and IELTS preparation, morning",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 25,
+          "priceAmountMinor": 16500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 165 a week for 1 to 24 weeks; 25 weeks EUR 2,910. Class times 09:00 to 12:15 with a 15-minute break, Monday to Friday. Extras: registration fee EUR 70 (applicable to all applications), course material lending fee EUR 50, protection for enrolled learners EUR 35, medical insurance EUR 145. Non-refundable deposit EUR 350. IELTS entry needs B2/C1 at placement.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://www.ibat.ie/wp-content/uploads/2026/08/EL-Overseas-and-1st-Visa-Price-List-August-2026V-IBAT-Dublin.pdf.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "List text: 'Course start dates can be any approved intake during 2026'; file named August 2026."
+        },
+        {
+          "title": "General English and IELTS preparation, afternoon",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 25,
+          "priceAmountMinor": 14500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 145 a week for 1 to 24 weeks; 25 weeks EUR 2,495. 13:30 to 16:45. Same extras as morning.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://www.ibat.ie/wp-content/uploads/2026/08/EL-Overseas-and-1st-Visa-Price-List-August-2026V-IBAT-Dublin.pdf.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Intakes 'during 2026'."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.ibat.ie/wp-content/uploads/2026/08/EL-Overseas-and-1st-Visa-Price-List-August-2026V-IBAT-Dublin.pdf.pdf",
+        "https://www.ibat.ie/english-language-courses",
+        "https://www.ibat.ie/english-language-courses/learn-general-english"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "This list is for overseas and first-visa applicants; the page also offers other price lists not read. Hours per week not printed. No ACELS/QQI/TrustEd claim found on the pages read. The school's address (7-12 Dame Street, Dublin 2) appears only in the bank-details block of the price list.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Price list prints 2026 intakes, per-week unit, currency and registration fee. Missing: hours per week, accommodation, accreditation."
+      }
+    },
+    {
+      "slug": "isi-dublin",
+      "name": "ISI Dublin",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "Dublin English school whose fees page lists 25-week Academic Year (work-and-study) programmes for non-EU learners in morning and afternoon versions, plus short-term and junior courses.",
+      "websiteUrl": "https://studyinireland.ie/en/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Academic Year English, morning 15 hours/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 25,
+          "maxWeeks": 25,
+          "priceAmountMinor": 360000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition EUR 3,600 for 25 weeks plus 8 weeks of holiday; also application fee EUR 100, course materials EUR 120, medical insurance EUR 140, learner protection EUR 60 and Oxford Test of English EUR 220 (page total EUR 4,240). Extra week EUR 144. The 09:00 to 12:15 timetable is printed.",
+          "enrolmentFeeMinor": 10000,
+          "sourceUrl": "https://studyinireland.ie/en/isi-dublin-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": null,
+          "feeYearNote": "No fee year on the adult tables; a banner on the page mentions 'November Savings + Black Friday 2026' offers only."
+        },
+        {
+          "title": "Academic Year English, afternoon 15 hours/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 25,
+          "maxWeeks": 25,
+          "priceAmountMinor": 288000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition EUR 2,880; total EUR 3,520 with the same fees; extra week EUR 115. 13:00 to 17:00, Monday to Thursday.",
+          "enrolmentFeeMinor": 10000,
+          "sourceUrl": "https://studyinireland.ie/en/isi-dublin-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": null,
+          "feeYearNote": "No fee year on the adult tables."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": ["https://studyinireland.ie/en/isi-dublin-fees/"],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Column mapping (morning vs afternoon) was checked by arithmetic: EUR 3,600/25 = 144 and 2,880/25 = 115 match the printed extra-week prices. No accreditation statement read.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Fee tables print no year; only a 2026 promotion banner."
+      }
+    },
+    {
+      "slug": "university-of-galway-pre-sessional-eap",
+      "name": "University of Galway English Language: Pre-Sessional EAP",
+      "type": "university_pathway_language_centre",
+      "city": "Galway",
+      "region": "Galway",
+      "country": "ie",
+      "summaryEn": "Pre-sessional English for Academic Purposes courses at the University of Galway, online or on campus, for students who already hold a conditional or unconditional offer to the university.",
+      "websiteUrl": "https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Pre-Sessional EAP, 10 weeks (on campus)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 10,
+          "priceAmountMinor": 350000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 3,500; on campus 7 June to 13 August 2027; online 10 May to 16 July 2027 at the same price. Only for holders of a University of Galway offer.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "feeYearNote": "Course dates printed with 2027; no separate effective date."
+        },
+        {
+          "title": "Pre-Sessional EAP, 7 weeks (on campus)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 7,
+          "maxWeeks": 7,
+          "priceAmountMinor": 250000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 2,500; on campus 28 June to 13 August 2027; online 31 May to 16 July 2027 at the same price.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "feeYearNote": "Course dates printed with 2027."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Not open to students without a University of Galway offer. Hours per week, application fee and accommodation not read. No accreditation statement read.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Fees printed beside dated 2027 courses; limited to offer holders. Missing: enrolment fee, hours, accommodation."
+      }
     }
   ]
 }
