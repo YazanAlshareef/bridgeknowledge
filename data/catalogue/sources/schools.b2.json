@@ -1,0 +1,2426 @@
+{
+  "version": "v0-batch-b2",
+  "generatedOn": "2026-11-09",
+  "status": "READY_FOR_REVIEW_NOT_FOR_IMPORT",
+  "statusNote": "Catalogue research round 2 (Malta, United Kingdom, Cyprus). New schools only; every price is from the school's own page or price-list PDF with the year it prints. Accreditation claims are the school's wording unless a register URL is cited. Cyprus has no new priced school (see NOTES-B2.md). Nothing may be imported until a reviewer has read it.",
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "schools": [
+    {
+      "slug": "maltalingua-school-of-english",
+      "name": "Maltalingua School of English",
+      "type": "language_school",
+      "city": "St Julian's",
+      "country": "mt",
+      "websiteUrl": "https://www.maltalingua.com/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "Small independent school in St Julian's with one campus that has a rooftop pool and a student cafe, per its About page. Its adult price page for 2026 lists General, Business and exam-preparation courses at 20 or 30 lessons a week, with school apartments, homestay and stay-with-a-teacher options.",
+      "yearFounded": 2012,
+      "accreditations": [
+        {
+          "body": "EAQUALS",
+          "kind": "quality",
+          "sourceUrl": "https://www.maltalingua.com/accreditation/",
+          "registerUrl": "https://www.eaquals.org/accredited-members/",
+          "registerShows": "\"Maltalingua School of English\" appears under Malta on Eaquals' public accredited-members page. No expiry date shown on the list.",
+          "claimText": "Maltalingua is a fully accredited member of EAQUALS (school's own wording).",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "ELT Council (Malta) school licence",
+          "kind": "quality",
+          "sourceUrl": "https://eltcouncil.gov.mt/wp-content/uploads/2026/07/Licensed-ELT-Schools-in-Malta-Printable-Version-1.pdf",
+          "registerUrl": "https://eltcouncil.gov.mt/list-of-licensed-elt-schools-in-malta/",
+          "registerShows": "The ELT Council's published list of licensed ELT schools names \"MALTALINGUA SCHOOL OF ENGLISH\". The list shows no licence number or expiry date.",
+          "claimText": null,
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "ELT Council annual inspection (school wording)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://www.maltalingua.com/accreditation/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "We are accredited and inspected annually by the ELT Council (school's own wording).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Standard General English (20 lessons/week)",
+          "courseType": "general_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 23400,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. The page prints a total for 1 to 12 weeks and for 24+ weeks; the weekly tiers here are those totals divided by the weeks (exact, no rounding). Total for 1 week EUR 234. A high-season supplement of EUR 50 per week applies from 22/06/2026 until 28/08/2026. The page says no booking, agency or course-material fees. For 24+ weeks the page prints a total of EUR 4,968 (EUR 207 per week for 24 weeks), not stored as a tier because no 13-23 week price is printed.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "pageUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1",
+              "priceMinor": 23400
+            },
+            {
+              "weeks": "2-3",
+              "priceMinor": 22500
+            },
+            {
+              "weeks": "4-7",
+              "priceMinor": 21900
+            },
+            {
+              "weeks": "8-10",
+              "priceMinor": 21600
+            },
+            {
+              "weeks": "11-12",
+              "priceMinor": 21200
+            }
+          ]
+        },
+        {
+          "title": "Intensive General English (30 lessons/week)",
+          "courseType": "intensive_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 34300,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. The page prints a total for 1 to 12 weeks and for 24+ weeks; the weekly tiers here are those totals divided by the weeks (exact, no rounding). Total for 1 week EUR 343. A high-season supplement of EUR 50 per week applies from 22/06/2026 until 28/08/2026. The page says no booking, agency or course-material fees. For 24+ weeks the page prints a total of EUR 6,768 (EUR 282 per week for 24 weeks), not stored as a tier because no 13-23 week price is printed.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "pageUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1",
+              "priceMinor": 34300
+            },
+            {
+              "weeks": "2-3",
+              "priceMinor": 32300
+            },
+            {
+              "weeks": "4-7",
+              "priceMinor": 31200
+            },
+            {
+              "weeks": "8-10",
+              "priceMinor": 30200
+            },
+            {
+              "weeks": "11-12",
+              "priceMinor": 29200
+            }
+          ]
+        },
+        {
+          "title": "Standard Business English (20 lessons/week)",
+          "courseType": "business_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 38700,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. The page prints a total for 1 to 12 weeks and for 24+ weeks; the weekly tiers here are those totals divided by the weeks (exact, no rounding). Total for 1 week EUR 387. A high-season supplement of EUR 50 per week applies from 22/06/2026 until 28/08/2026. The page says no booking, agency or course-material fees. For 24+ weeks the page prints a total of EUR 7,920 (EUR 330 per week for 24 weeks), not stored as a tier because no 13-23 week price is printed.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "pageUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1",
+              "priceMinor": 38700
+            },
+            {
+              "weeks": "2-3",
+              "priceMinor": 36900
+            },
+            {
+              "weeks": "4-7",
+              "priceMinor": 35900
+            },
+            {
+              "weeks": "8-10",
+              "priceMinor": 34900
+            },
+            {
+              "weeks": "11-12",
+              "priceMinor": 33900
+            }
+          ]
+        },
+        {
+          "title": "Intensive Business English (30 lessons/week)",
+          "courseType": "business_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 47800,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. The page prints a total for 1 to 12 weeks and for 24+ weeks; the weekly tiers here are those totals divided by the weeks (exact, no rounding). Total for 1 week EUR 478. A high-season supplement of EUR 50 per week applies from 22/06/2026 until 28/08/2026. The page says no booking, agency or course-material fees. For 24+ weeks the page prints a total of EUR 9,936 (EUR 414 per week for 24 weeks), not stored as a tier because no 13-23 week price is printed.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "pageUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1",
+              "priceMinor": 47800
+            },
+            {
+              "weeks": "2-3",
+              "priceMinor": 46500
+            },
+            {
+              "weeks": "4-7",
+              "priceMinor": 45200
+            },
+            {
+              "weeks": "8-10",
+              "priceMinor": 43900
+            },
+            {
+              "weeks": "11-12",
+              "priceMinor": 42600
+            }
+          ]
+        },
+        {
+          "title": "Exam Preparation (IELTS / FCE / CAE), 30 lessons/week",
+          "courseType": "ielts_preparation",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 34900,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. The page prints a total for 1 to 12 weeks and for 24+ weeks; the weekly tiers here are those totals divided by the weeks (exact, no rounding). Total for 1 week EUR 349. A high-season supplement of EUR 50 per week applies from 22/06/2026 until 28/08/2026. The page says no booking, agency or course-material fees. For 24+ weeks the page prints a total of EUR 6,912 (EUR 288 per week for 24 weeks), not stored as a tier because no 13-23 week price is printed. The page also lists an IELTS exam fee of EUR 270 per student, not part of the course price.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "pageUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1",
+              "priceMinor": 34900
+            },
+            {
+              "weeks": "2-3",
+              "priceMinor": 33000
+            },
+            {
+              "weeks": "4-7",
+              "priceMinor": 31900
+            },
+            {
+              "weeks": "8-10",
+              "priceMinor": 30800
+            },
+            {
+              "weeks": "11-12",
+              "priceMinor": 29800
+            }
+          ]
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Comfort School Apartments, twin (shared) room",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": 19600,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Self-catering. Price per person per week (7 nights); the lowest of five date bands is stored.",
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "per week, stay starting 01/01-22/03",
+              "priceMinor": 19600
+            },
+            {
+              "weeks": "per week, stay starting 22/03-21/06",
+              "priceMinor": 22400
+            },
+            {
+              "weeks": "per week, stay starting 21/06-30/08",
+              "priceMinor": 27300
+            },
+            {
+              "weeks": "per week, stay starting 30/08-01/11",
+              "priceMinor": 22400
+            },
+            {
+              "weeks": "per week, stay starting 01/11-31/12",
+              "priceMinor": 19600
+            }
+          ]
+        },
+        {
+          "name": "Comfort School Apartments, standard single room",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": 30100,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Self-catering. Price per person per week (7 nights); the lowest of five date bands is stored.",
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "per week, stay starting 01/01-22/03",
+              "priceMinor": 30100
+            },
+            {
+              "weeks": "per week, stay starting 22/03-21/06",
+              "priceMinor": 35700
+            },
+            {
+              "weeks": "per week, stay starting 21/06-30/08",
+              "priceMinor": 44100
+            },
+            {
+              "weeks": "per week, stay starting 30/08-01/11",
+              "priceMinor": 35700
+            },
+            {
+              "weeks": "per week, stay starting 01/11-31/12",
+              "priceMinor": 30100
+            }
+          ]
+        },
+        {
+          "name": "Comfort School Apartments, superior single room",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": 39200,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Self-catering. Price per person per week (7 nights); the lowest of five date bands is stored.",
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "per week, stay starting 01/01-22/03",
+              "priceMinor": 39200
+            },
+            {
+              "weeks": "per week, stay starting 22/03-21/06",
+              "priceMinor": 47600
+            },
+            {
+              "weeks": "per week, stay starting 21/06-30/08",
+              "priceMinor": 58100
+            },
+            {
+              "weeks": "per week, stay starting 30/08-01/11",
+              "priceMinor": 47600
+            },
+            {
+              "weeks": "per week, stay starting 01/11-31/12",
+              "priceMinor": 39200
+            }
+          ]
+        },
+        {
+          "name": "Homestay, twin (shared) room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 28700,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Half-board. Price per person per week (7 nights); the lowest of five date bands is stored.",
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "per week, stay starting 01/01-22/03",
+              "priceMinor": 28700
+            },
+            {
+              "weeks": "per week, stay starting 22/03-21/06",
+              "priceMinor": 32200
+            },
+            {
+              "weeks": "per week, stay starting 21/06-30/08",
+              "priceMinor": 40600
+            },
+            {
+              "weeks": "per week, stay starting 30/08-01/11",
+              "priceMinor": 32200
+            },
+            {
+              "weeks": "per week, stay starting 01/11-31/12",
+              "priceMinor": 28700
+            }
+          ]
+        },
+        {
+          "name": "Homestay, standard single room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 36400,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Half-board. Price per person per week (7 nights); the lowest of five date bands is stored.",
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "per week, stay starting 01/01-22/03",
+              "priceMinor": 36400
+            },
+            {
+              "weeks": "per week, stay starting 22/03-21/06",
+              "priceMinor": 40600
+            },
+            {
+              "weeks": "per week, stay starting 21/06-30/08",
+              "priceMinor": 51100
+            },
+            {
+              "weeks": "per week, stay starting 30/08-01/11",
+              "priceMinor": 40600
+            },
+            {
+              "weeks": "per week, stay starting 01/11-31/12",
+              "priceMinor": 36400
+            }
+          ]
+        },
+        {
+          "name": "Homestay, superior single room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 46900,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Half-board. Price per person per week (7 nights); the lowest of five date bands is stored.",
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "per week, stay starting 01/01-22/03",
+              "priceMinor": 46900
+            },
+            {
+              "weeks": "per week, stay starting 22/03-21/06",
+              "priceMinor": 53200
+            },
+            {
+              "weeks": "per week, stay starting 21/06-30/08",
+              "priceMinor": 66500
+            },
+            {
+              "weeks": "per week, stay starting 30/08-01/11",
+              "priceMinor": 53200
+            },
+            {
+              "weeks": "per week, stay starting 01/11-31/12",
+              "priceMinor": 46900
+            }
+          ]
+        },
+        {
+          "name": "Stay with a Teacher, twin (shared) room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 39900,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Half-board. Price per person per week (7 nights); the lowest of five date bands is stored.",
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "per week, stay starting 01/01-22/03",
+              "priceMinor": 39900
+            },
+            {
+              "weeks": "per week, stay starting 22/03-21/06",
+              "priceMinor": 44800
+            },
+            {
+              "weeks": "per week, stay starting 21/06-30/08",
+              "priceMinor": 53900
+            },
+            {
+              "weeks": "per week, stay starting 30/08-01/11",
+              "priceMinor": 44800
+            },
+            {
+              "weeks": "per week, stay starting 01/11-31/12",
+              "priceMinor": 39900
+            }
+          ]
+        },
+        {
+          "name": "Stay with a Teacher, standard single room",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 49000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Half-board. Price per person per week (7 nights); the lowest of five date bands is stored.",
+          "sourceUrl": "https://www.maltalingua.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "per week, stay starting 01/01-22/03",
+              "priceMinor": 49000
+            },
+            {
+              "weeks": "per week, stay starting 22/03-21/06",
+              "priceMinor": 54600
+            },
+            {
+              "weeks": "per week, stay starting 21/06-30/08",
+              "priceMinor": 66500
+            },
+            {
+              "weeks": "per week, stay starting 30/08-01/11",
+              "priceMinor": 54600
+            },
+            {
+              "weeks": "per week, stay starting 01/11-31/12",
+              "priceMinor": 49000
+            }
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://www.maltalingua.com/prices/",
+        "https://www.maltalingua.com/about-us/",
+        "https://www.maltalingua.com/accreditation/",
+        "https://eltcouncil.gov.mt/wp-content/uploads/2026/07/Licensed-ELT-Schools-in-Malta-Printable-Version-1.pdf",
+        "https://www.eaquals.org/accredited-members/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (Eaquals list; ELT Council list)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "VERIFIED"
+      },
+      "media": [],
+      "notes": "Price page title: 'Maltalingua Adult Prices 2026'. It also announces 2027 bookings with a 20% deposit but prints no 2027 price table. Junior prices are on a separate page, not recorded. Hotel prices are on a separate page, not recorded. Founding year 2012 is stated on the About page."
+    },
+    {
+      "slug": "international-house-malta",
+      "name": "International House Malta",
+      "type": "language_school",
+      "city": "St Julian's",
+      "country": "mt",
+      "websiteUrl": "https://www.ihmalta.com/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "Language school in St Julian's, an affiliate of the International House World Organisation since 2003 per its About page. Its price page prints the 2027 weekly price list for General and Intensive English with low- and high-season rates, plus residence and host-family prices.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "International House World Organisation (affiliate)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://www.ihmalta.com/en/about",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "IH Malta has been an affiliate of the International House World Organisation since 2003 (school's own wording).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "ELT Council (Malta) school licence",
+          "kind": "quality",
+          "sourceUrl": "https://eltcouncil.gov.mt/wp-content/uploads/2026/07/Licensed-ELT-Schools-in-Malta-Printable-Version-1.pdf",
+          "registerUrl": "https://eltcouncil.gov.mt/list-of-licensed-elt-schools-in-malta/",
+          "registerShows": "The ELT Council's published list of licensed ELT schools names \"INTERNATIONAL HOUSE MALTA\". The list shows no licence number or expiry date.",
+          "claimText": null,
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "ELT Council school licence (school wording)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://www.ihmalta.com/en/about",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "Licensed by the ELT Council of Malta, licence no. 242/MB 09 (school's own wording).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "GE10 Lite, 10 lessons in group",
+          "courseType": "general_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 10,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 13000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 180 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "pageUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 13000
+            },
+            {
+              "weeks": "13+",
+              "priceMinor": 11000
+            }
+          ]
+        },
+        {
+          "title": "GE20 General, 20 lessons in group",
+          "courseType": "general_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 20000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 250 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "pageUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 20000
+            },
+            {
+              "weeks": "13+",
+              "priceMinor": 16000
+            }
+          ]
+        },
+        {
+          "title": "IE30 Intensive, 30 lessons in group",
+          "courseType": "intensive_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 27500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 325 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "pageUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 27500
+            },
+            {
+              "weeks": "13+",
+              "priceMinor": 20000
+            }
+          ]
+        },
+        {
+          "title": "CI30 Combined Intensive, 20 group lessons + 10 one-to-one",
+          "courseType": "intensive_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 60000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 650 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
+          "enrolmentFeeMinor": 7500,
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "pageUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-12",
+              "priceMinor": 60000
+            },
+            {
+              "weeks": "13+",
+              "priceMinor": 50000
+            }
+          ]
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Residence, triple shared room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 24500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Self-catering. Price per week; the low-season price is stored.",
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "low season",
+              "priceMinor": 24500
+            },
+            {
+              "weeks": "high season (1 June-31 August)",
+              "priceMinor": 31500
+            }
+          ]
+        },
+        {
+          "name": "Residence, twin shared room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 28000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Self-catering. Price per week; the low-season price is stored.",
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "low season",
+              "priceMinor": 28000
+            },
+            {
+              "weeks": "high season (1 June-31 August)",
+              "priceMinor": 35000
+            }
+          ]
+        },
+        {
+          "name": "Residence, single room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 38500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Self-catering. Price per week; the low-season price is stored.",
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "low season",
+              "priceMinor": 38500
+            },
+            {
+              "weeks": "high season (1 June-31 August)",
+              "priceMinor": 56000
+            }
+          ]
+        },
+        {
+          "name": "Host family, standard sharing room (2-4 beds)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 28000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Half-board. Price per week; the low-season price is stored.",
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "low season",
+              "priceMinor": 28000
+            },
+            {
+              "weeks": "high season (1 June-31 August)",
+              "priceMinor": 38500
+            }
+          ]
+        },
+        {
+          "name": "Host family, single standard",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 38500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Half-board. Price per week; the low-season price is stored.",
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "low season",
+              "priceMinor": 38500
+            },
+            {
+              "weeks": "high season (1 June-31 August)",
+              "priceMinor": 49000
+            }
+          ]
+        },
+        {
+          "name": "Host family, single with private bathroom",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 49000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Half-board. Price per week; the low-season price is stored.",
+          "sourceUrl": "https://www.ihmalta.com/en/price-list",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "low season",
+              "priceMinor": 49000
+            },
+            {
+              "weeks": "high season (1 June-31 August)",
+              "priceMinor": 63000
+            }
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://www.ihmalta.com/en/price-list",
+        "https://www.ihmalta.com/en/about",
+        "https://eltcouncil.gov.mt/wp-content/uploads/2026/07/Licensed-ELT-Schools-in-Malta-Printable-Version-1.pdf"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED for the ELT Council licence listing; IH affiliation is a school claim",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Page says: 'The complete published price list for 2027, exactly as issued by the school' and links an official PDF. Not recorded: exam-preparation, private tuition, teacher-training, long-stay offers and fixed packages; optional visa-document services and fees. Supplements (dietary EUR 105/week, full board EUR 70/week) and the eco-tax note are not recorded."
+    },
+    {
+      "slug": "gateway-school-of-english-malta",
+      "name": "Gateway School of English (GSE)",
+      "type": "language_school",
+      "city": "St Julian's",
+      "country": "mt",
+      "websiteUrl": "https://english-malta.com/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "Family-owned school in the St Julian's / Spinola Bay area with its own school residence next door. Its 2027 adult price list gives weekly prices for General, Business and IELTS courses with low and high season, and residence rates for short and long stays.",
+      "yearFounded": 2002,
+      "accreditations": [
+        {
+          "body": "ELT Council (Malta) school licence",
+          "kind": "quality",
+          "sourceUrl": "https://eltcouncil.gov.mt/wp-content/uploads/2026/07/Licensed-ELT-Schools-in-Malta-Printable-Version-1.pdf",
+          "registerUrl": "https://eltcouncil.gov.mt/list-of-licensed-elt-schools-in-malta/",
+          "registerShows": "The ELT Council's published list of licensed ELT schools names \"GATEWAY SCHOOL OF ENGLISH (GSE)\". The list shows no licence number or expiry date.",
+          "claimText": null,
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        },
+        {
+          "body": "ELT Council licence (school wording)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://english-malta.com/prices/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "GSE says it is fully licensed by the Malta ELT Council (school's own wording on its price list).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English group, 20 lessons per week",
+          "courseType": "general_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 15500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 155 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+          "pageUrl": "https://english-malta.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-7",
+              "priceMinor": 15500
+            },
+            {
+              "weeks": "8-23",
+              "priceMinor": 11000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 10000
+            }
+          ]
+        },
+        {
+          "title": "Intensive General English group, 30 lessons per week",
+          "courseType": "intensive_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 19000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 190 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+          "pageUrl": "https://english-malta.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-7",
+              "priceMinor": 19000
+            },
+            {
+              "weeks": "8-23",
+              "priceMinor": 16000
+            },
+            {
+              "weeks": "24+",
+              "priceMinor": 14500
+            }
+          ]
+        },
+        {
+          "title": "Business English group, 20 lessons per week",
+          "courseType": "business_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 19000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 240 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+          "pageUrl": "https://english-malta.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Intensive Business English group, 30 lessons per week",
+          "courseType": "business_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 30,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 28500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 335 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+          "pageUrl": "https://english-malta.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "IELTS, 20 lessons per week",
+          "courseType": "ielts_preparation",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 19000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 240 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+          "pageUrl": "https://english-malta.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "IELTS, 10 lessons per week",
+          "courseType": "ielts_preparation",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 10,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": null,
+          "priceAmountMinor": 10000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 100 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+          "pageUrl": "https://english-malta.com/prices/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "School Residence, twin room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 19900,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in.",
+          "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-7, low season",
+              "priceMinor": 19900
+            },
+            {
+              "weeks": "1-7, high season",
+              "priceMinor": 28900
+            },
+            {
+              "weeks": "8-23, low season",
+              "priceMinor": 19000
+            },
+            {
+              "weeks": "8-23, high season",
+              "priceMinor": 28000
+            },
+            {
+              "weeks": "24+, low season",
+              "priceMinor": 19000
+            },
+            {
+              "weeks": "24+, high season",
+              "priceMinor": 23000
+            }
+          ]
+        },
+        {
+          "name": "School Residence, triple/quadruple room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 17900,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in.",
+          "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-7, low season",
+              "priceMinor": 17900
+            },
+            {
+              "weeks": "1-7, high season",
+              "priceMinor": 23900
+            },
+            {
+              "weeks": "8-23, low season",
+              "priceMinor": 17000
+            },
+            {
+              "weeks": "8-23, high season",
+              "priceMinor": 23000
+            },
+            {
+              "weeks": "24+, low season",
+              "priceMinor": 17000
+            },
+            {
+              "weeks": "24+, high season",
+              "priceMinor": 18000
+            }
+          ]
+        },
+        {
+          "name": "School Residence, single room",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 38000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in.",
+          "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "priceTiers": [
+            {
+              "weeks": "1-7, low season",
+              "priceMinor": 38000
+            },
+            {
+              "weeks": "1-7, high season",
+              "priceMinor": 45000
+            },
+            {
+              "weeks": "8-23, low season",
+              "priceMinor": 36000
+            },
+            {
+              "weeks": "8-23, high season",
+              "priceMinor": 43000
+            },
+            {
+              "weeks": "24+, low season",
+              "priceMinor": 36000
+            },
+            {
+              "weeks": "24+, high season",
+              "priceMinor": 43000
+            }
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://english-malta.com/prices/",
+        "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
+        "https://eltcouncil.gov.mt/wp-content/uploads/2026/07/Licensed-ELT-Schools-in-Malta-Printable-Version-1.pdf"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (ELT Council list)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED (price list says 'since 2002'; wording is odd)"
+      },
+      "media": [],
+      "notes": "The price list PDF has no text layer; figures were read from rendered page images (page 3 courses, page 4 accommodation) on 2026-11-09 and should be re-checked by a person against the PDF. The address on the ELT Council list is 1 Bosfru Street, San Ġwann. 2026 price list also exists; the page says 2026 prices stay valid for bookings received until 31 December 2026, so both years are live; the 2027 list is recorded. Teacher-training, family and junior prices not recorded."
+    },
+    {
+      "slug": "english-path-malta",
+      "name": "English Path Malta",
+      "type": "language_school",
+      "city": "St Julian's",
+      "country": "mt",
+      "websiteUrl": "https://www.englishpath.com/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "English Path campus on Marguerite Mangion Street in St Julian's. Its 2026 Malta price list gives weekly prices for 20-, 25- and 40-lesson courses that fall with longer stays, a student residence and shared apartments.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "ELT Council (Malta) school licence",
+          "kind": "quality",
+          "sourceUrl": "https://eltcouncil.gov.mt/wp-content/uploads/2026/07/Licensed-ELT-Schools-in-Malta-Printable-Version-1.pdf",
+          "registerUrl": "https://eltcouncil.gov.mt/list-of-licensed-elt-schools-in-malta/",
+          "registerShows": "The ELT Council's published list of licensed ELT schools names \"ENGLISH PATH MALTA\". The list shows no licence number or expiry date.",
+          "claimText": null,
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Classic Morning, General or Business English (20 lessons)",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 29500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. Registration fee EUR 50 and accommodation placement fee EUR 35 (if booking accommodation) are separate; a material fee also applies (EUR 47 for up to 4 weeks, 94 for 5-11, 141 for 12-23, 188 for 24+). Groups 16+, individual lessons 17+. Maximum class size 15. Business English can be booked for up to 10 weeks, minimum level B2.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+          "pageUrl": "https://www.englishpath.com/pricelist/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 29500
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 25500
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 19000
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 16000
+            }
+          ]
+        },
+        {
+          "title": "Classic Afternoon (20 lessons)",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 24000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. Registration fee EUR 50 and accommodation placement fee EUR 35 (if booking accommodation) are separate; a material fee also applies (EUR 47 for up to 4 weeks, 94 for 5-11, 141 for 12-23, 188 for 24+). Groups 16+, individual lessons 17+. Maximum class size 15. The 24-35 and 36+ prices are printed once for both the morning and afternoon courses.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+          "pageUrl": "https://www.englishpath.com/pricelist/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 24000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 20000
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 19000
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 16000
+            }
+          ]
+        },
+        {
+          "title": "Classic Evening (20 lessons)",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 20000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. Registration fee EUR 50 and accommodation placement fee EUR 35 (if booking accommodation) are separate; a material fee also applies (EUR 47 for up to 4 weeks, 94 for 5-11, 141 for 12-23, 188 for 24+). Groups 16+, individual lessons 17+. Maximum class size 15.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+          "pageUrl": "https://www.englishpath.com/pricelist/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 20000
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 16000
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 13000
+            }
+          ]
+        },
+        {
+          "title": "Semi-intensive Morning, including a Skills hour (25 lessons)",
+          "courseType": "intensive_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 40500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. Registration fee EUR 50 and accommodation placement fee EUR 35 (if booking accommodation) are separate; a material fee also applies (EUR 47 for up to 4 weeks, 94 for 5-11, 141 for 12-23, 188 for 24+). Groups 16+, individual lessons 17+. Maximum class size 15.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+          "pageUrl": "https://www.englishpath.com/pricelist/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 40500
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 31500
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 26500
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 20000
+            }
+          ]
+        },
+        {
+          "title": "Semi-intensive Afternoon, including a Skills hour (25 lessons)",
+          "courseType": "intensive_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 28500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. Registration fee EUR 50 and accommodation placement fee EUR 35 (if booking accommodation) are separate; a material fee also applies (EUR 47 for up to 4 weeks, 94 for 5-11, 141 for 12-23, 188 for 24+). Groups 16+, individual lessons 17+. Maximum class size 15. The 24-35 and 36+ prices are printed once for both semi-intensive courses.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+          "pageUrl": "https://www.englishpath.com/pricelist/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-11",
+              "priceMinor": 28500
+            },
+            {
+              "weeks": "12-23",
+              "priceMinor": 24500
+            },
+            {
+              "weeks": "24-35",
+              "priceMinor": 26500
+            },
+            {
+              "weeks": "36+",
+              "priceMinor": 20000
+            }
+          ]
+        },
+        {
+          "title": "Super-intensive (40 lessons)",
+          "courseType": "intensive_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": 40,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 53500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price printed for 1-11 weeks only (no longer-stay prices are printed). Registration fee EUR 50 separate.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+          "pageUrl": "https://www.englishpath.com/pricelist/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Student residence Campus Hub, single en-suite",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 37500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Age 16+; price per week. The list adds a 10% surcharge to accommodation bookings made in 2027. Refundable deposit EUR 150; accommodation placement fee EUR 35.",
+          "sourceUrl": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
+        },
+        {
+          "name": "Student residence Campus Hub, twin en-suite",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 25000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Age 16+; price per week. 10% surcharge on 2027 accommodation bookings. Refundable deposit EUR 150.",
+          "sourceUrl": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
+        },
+        {
+          "name": "Shared apartment, twin room (shared bathroom)",
+          "accommodationType": "shared_apartment",
+          "priceAmountMinor": 22000,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Age 18+; price per week; low-season price stored. Twin rooms are not available for couples. Refundable deposit EUR 150.",
+          "sourceUrl": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "low season 27 Sep-04 Jun",
+              "priceMinor": 22000
+            },
+            {
+              "weeks": "high season 05 Jun-26 Sep",
+              "priceMinor": 31000
+            }
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://www.englishpath.com/pricelist/",
+        "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf",
+        "https://eltcouncil.gov.mt/wp-content/uploads/2026/07/Licensed-ELT-Schools-in-Malta-Printable-Version-1.pdf"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED (ELT Council list)",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Price list PDF titled 'English Path Price List 2026'; Malta is page 10 of 16 and was read from a rendered image because the text layer is jumbled, so a person should re-check it against the PDF. Optional visa-service and visa fees printed in the list are not recorded. English for Academic Purposes and professional-certificate prices exist and are not recorded. EP is a multi-country group; only the Malta page was used."
+    },
+    {
+      "slug": "lewis-school-of-english-southampton",
+      "name": "Lewis School of English",
+      "type": "language_school",
+      "city": "Southampton",
+      "country": "gb",
+      "websiteUrl": "https://lewis-school.co.uk/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "Language school in central Southampton, opposite a park, with a main adult school and separate junior summer centres. Its 2026 adult fees sheet gives weekly prices for General English at 15 and 22.5 hours a week that fall with longer stays, plus homestay prices.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://lewis-school.co.uk/about-us/accreditation/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The school's page says its adult school and UK junior centres are accredited by the British Council (school's own wording). The British Council's own list could not be fetched (HTTP 403).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "English UK (member)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://lewis-school.co.uk/about-us/accreditation/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The school's page says it is a member of English UK (school's own wording).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English, 15 hours per week",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 50,
+          "ageMin": null,
+          "priceAmountMinor": 16000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. Enrolment fee GBP 65 for all new students (non-refundable). Start any week; maximum 12 per class; minimum level Elementary (A1). The price list says its 2026 prices include a reduction for the school's 50-year anniversary on selected courses.",
+          "enrolmentFeeMinor": 6500,
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "pageUrl": "https://lewis-school.co.uk/english-courses-for-adults/general-english/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-7",
+              "priceMinor": 16000
+            },
+            {
+              "weeks": "8-13",
+              "priceMinor": 15000
+            },
+            {
+              "weeks": "14-20",
+              "priceMinor": 14000
+            },
+            {
+              "weeks": "21+",
+              "priceMinor": 13000
+            }
+          ]
+        },
+        {
+          "title": "General English Plus, 22.5 hours per week (includes afternoon classes)",
+          "courseType": "intensive_english",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 50,
+          "ageMin": null,
+          "priceAmountMinor": 24000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price. Enrolment fee GBP 65 for all new students (non-refundable). Start any week; maximum 12 per class; minimum level Elementary (A1). The price list says its 2026 prices include a reduction for the school's 50-year anniversary on selected courses.",
+          "enrolmentFeeMinor": 6500,
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "pageUrl": "https://lewis-school.co.uk/english-courses-for-adults/general-english/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-7",
+              "priceMinor": 24000
+            },
+            {
+              "weeks": "8-13",
+              "priceMinor": 22500
+            },
+            {
+              "weeks": "14-20",
+              "priceMinor": 21000
+            },
+            {
+              "weeks": "21+",
+              "priceMinor": 19500
+            }
+          ]
+        },
+        {
+          "title": "Academic Year, 15 hours per week, 33 weeks",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 33,
+          "maxWeeks": 33,
+          "ageMin": null,
+          "priceAmountMinor": 554400,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course price for 33 weeks (a choice of General English or IELTS). Enrolment fee GBP 65 separate.",
+          "enrolmentFeeMinor": 6500,
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "pageUrl": "https://lewis-school.co.uk/english-courses-for-adults/general-english/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Regular homestay, half board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 19000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Breakfast and dinner Monday to Friday plus all meals at weekends. Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "low season (1 Jan-21 Jun, 3 Aug-31 Dec)",
+              "priceMinor": 19000
+            },
+            {
+              "weeks": "high season (22 Jun-2 Aug)",
+              "priceMinor": 21000
+            }
+          ]
+        },
+        {
+          "name": "Regular homestay, full board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 21000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "As half board plus a packed lunch Monday to Friday. Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "low season (1 Jan-21 Jun, 3 Aug-31 Dec)",
+              "priceMinor": 21000
+            },
+            {
+              "weeks": "high season (22 Jun-2 Aug)",
+              "priceMinor": 23000
+            }
+          ]
+        },
+        {
+          "name": "Executive homestay, half board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 23600,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Private bathroom (not necessarily en-suite). Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "low season (1 Jan-21 Jun, 3 Aug-31 Dec)",
+              "priceMinor": 23600
+            },
+            {
+              "weeks": "high season (22 Jun-2 Aug)",
+              "priceMinor": 25600
+            }
+          ]
+        },
+        {
+          "name": "Executive homestay, full board",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 25600,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Private bathroom (not necessarily en-suite). Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+          "sourceUrl": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "low season (1 Jan-21 Jun, 3 Aug-31 Dec)",
+              "priceMinor": 25600
+            },
+            {
+              "weeks": "high season (22 Jun-2 Aug)",
+              "priceMinor": 27600
+            }
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf",
+        "https://lewis-school.co.uk/about-us/accreditation/",
+        "https://lewis-school.co.uk/english-courses-for-adults/general-english/",
+        "https://lewis-school.co.uk/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Fee sheet titled 'Adult Fees & Dates 2026'. Not recorded: IELTS, combination, afternoon-class, one-to-one prices; residential rooms (not arranged by the school); taxi transfers."
+    },
+    {
+      "slug": "rose-of-york-english-school-london",
+      "name": "Rose of York English School",
+      "type": "language_school",
+      "city": "London",
+      "country": "gb",
+      "websiteUrl": "https://www.roseofyork.com/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "English school at 277-281 Oxford Street in central London. Its 2026 price list gives weekly prices for General English at 15 to 35 hours a week and IELTS preparation, falling with longer bookings.",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "British Council (Accreditation UK)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://www.roseofyork.com/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The school's home page says it is accredited by the British Council (school's own wording). The British Council's own list could not be fetched (HTTP 403).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "English UK (member)",
+          "kind": "claim_unverified",
+          "sourceUrl": "https://www.roseofyork.com/",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The school's home page says it is a member of English UK (school's own wording).",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "General English Standard, morning (09:30-12:45), 15 hours",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 27000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 27000
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 24500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 22500
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 20500
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 18500
+            }
+          ]
+        },
+        {
+          "title": "General English Standard, afternoon (14:15-17:30), 15 hours",
+          "courseType": "general_english",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 22500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 22500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 20500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 19000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 17000
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 16000
+            }
+          ]
+        },
+        {
+          "title": "Semi Intensive, morning plus Booster 1, 20 hours",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 34000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 34000
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 31500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 29000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 27000
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 25000
+            }
+          ]
+        },
+        {
+          "title": "Semi Intensive, Booster 1 and 2 plus afternoon, 20 hours",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 29000,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 29000
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 25500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 23000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 20500
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 19000
+            }
+          ]
+        },
+        {
+          "title": "Intensive, morning plus Booster 1 and 2, 25 hours",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 25,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 39500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 39500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 37000
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 34500
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 32000
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 28000
+            }
+          ]
+        },
+        {
+          "title": "Super Intensive, 35 hours",
+          "courseType": "intensive_english",
+          "hoursPerWeek": 35,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 52500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 52500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 51500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 48000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 45500
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 44000
+            }
+          ]
+        },
+        {
+          "title": "IELTS Exam Preparation Standard, morning, 15 hours",
+          "courseType": "ielts_preparation",
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 29500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 29500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 26500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 24500
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 22500
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 20500
+            }
+          ]
+        },
+        {
+          "title": "IELTS Exam Preparation Semi Intensive, morning plus Booster 1, 20 hours",
+          "courseType": "ielts_preparation",
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": null,
+          "ageMin": 16,
+          "priceAmountMinor": 36500,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored.",
+          "enrolmentFeeMinor": 5000,
+          "sourceUrl": "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+          "pageUrl": "https://www.roseofyork.com/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "priceTiers": [
+            {
+              "weeks": "1-4",
+              "priceMinor": 36500
+            },
+            {
+              "weeks": "5-12",
+              "priceMinor": 33500
+            },
+            {
+              "weeks": "13-24",
+              "priceMinor": 31000
+            },
+            {
+              "weeks": "25-36",
+              "priceMinor": 29000
+            },
+            {
+              "weeks": "37+",
+              "priceMinor": 27500
+            }
+          ]
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.roseofyork.com/wp-content/uploads/2026/01/Rose-of-York-Price-list-2026-1.pdf",
+        "https://www.roseofyork.com/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Price list is Effective 01 January 2026. No accommodation prices were found in the list. Junior, ESP, online, group and one-to-one prices exist and are not recorded. The site says 'over 30 years'; no founding year is printed."
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "name": "University of Liverpool English Language Centre (pre-sessional)",
+      "type": "university_pathway_language_centre",
+      "city": "Liverpool",
+      "country": "gb",
+      "websiteUrl": "https://www.liverpool.ac.uk/study/english-language-centre/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "The University of Liverpool's English Language Centre. Its dates-and-fees page lists pre-sessional English courses of 6 to 40 weeks, online or on campus, each with a whole-course tuition fee.",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Pre-sessional English, 6 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 6,
+          "maxWeeks": 6,
+          "ageMin": null,
+          "priceAmountMinor": 365400,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 6-week course (courses listed: 2 Nov 2026 (online), 5 Jul 2027 (online), 2 Aug 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 10 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 10,
+          "ageMin": null,
+          "priceAmountMinor": 575000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 10-week course (courses listed: 5 Oct 2026 (online), 7 Jun 2027 (online), 5 Jul 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 12 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 12,
+          "maxWeeks": 12,
+          "ageMin": null,
+          "priceAmountMinor": 682800,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 12-week course (course listed: 20 May 2027 (online)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 20 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 20,
+          "maxWeeks": 20,
+          "ageMin": null,
+          "priceAmountMinor": 1118000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 20-week course (course listed: 5 Apr 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 30 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 30,
+          "maxWeeks": 30,
+          "ageMin": null,
+          "priceAmountMinor": 1584000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 30-week course (course listed: January 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 40 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 40,
+          "maxWeeks": 40,
+          "ageMin": null,
+          "priceAmountMinor": 2112000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Whole-course tuition fee for a 40-week course (course listed: October 2026 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
+        "https://www.liverpool.ac.uk/study/english-language-centre/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Fees are the figures printed next to each dated course on the page. No accommodation, accreditation or registration fee was read."
+    },
+    {
+      "slug": "lancaster-university-pre-sessional-english",
+      "name": "Lancaster University, Pre-sessional English",
+      "type": "university_pathway_language_centre",
+      "city": "Lancaster",
+      "country": "gb",
+      "websiteUrl": "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "Lancaster University's 30-week pre-sessional English programme for 2027, with in-person or online study from 22 February to 17 September 2027. The page prints a programme cost and the 2027 weekly rate for a single en-suite room.",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Pre-sessional English, 30 weeks (2027)",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 30,
+          "maxWeeks": 30,
+          "ageMin": null,
+          "priceAmountMinor": 1125000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "2027 programme cost as printed. In-person and online study dates are both 22 February to 17 September 2027.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/",
+          "pageUrl": "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Single en-suite bedroom (private bathroom), pre-sessional programmes",
+          "accommodationType": "student_residence",
+          "priceAmountMinor": 20608,
+          "currency": "GBP",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "The page gives the 2027 accommodation cost for the pre-sessional English programmes as GBP 206.08 per week.",
+          "sourceUrl": "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        }
+      ],
+      "sourceUrls": [
+        "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "VERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "Other Lancaster pre-sessional lengths (for example the 4-week programme) were not read."
+    },
+    {
+      "slug": "university-of-kent-pre-sessional-english",
+      "name": "University of Kent, Pre-sessional English",
+      "type": "university_pathway_language_centre",
+      "city": "Canterbury",
+      "country": "gb",
+      "websiteUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/",
+      "officialSiteFetch": "reachable (robots read; pages fetched 3 s apart)",
+      "summaryEn": "The University of Kent's pre-sessional English courses of 6, 10 and 16 weeks for 2027, offered online or on campus, each with a printed tuition fee. On-campus accommodation fees are shown as to be confirmed.",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Pre-sessional English, 16 weeks (first five weeks online)",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 16,
+          "maxWeeks": 16,
+          "ageMin": null,
+          "priceAmountMinor": 680000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition fee as printed for the 2027 course (10 May to 27 August 2027). Application deadline 12 April 2027.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "pageUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 10 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 10,
+          "ageMin": null,
+          "priceAmountMinor": 500000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition fee as printed for the 2027 course (21 June to 27 August 2027). Application deadline 24 May 2027 (on campus).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "pageUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        },
+        {
+          "title": "Pre-sessional English, 6 weeks",
+          "courseType": "english_for_academic_purposes",
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 6,
+          "maxWeeks": 6,
+          "ageMin": null,
+          "priceAmountMinor": 320000,
+          "currency": "GBP",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition fee as printed for the 2027 course (19 July to 27 August 2027). Application deadline 21 June 2027 (on campus).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "pageUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "notes": "The page lists accommodation fees as TBC, so none is recorded. It says a GBP 250 administration fee is retained if a student does not attend; not recorded as a course fee. The page mentions visa-related test rules for on-campus study; no immigration wording is carried here."
+    }
+  ]
+}

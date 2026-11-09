@@ -845,6 +845,42 @@
           "priceMinor": 20000
         }
       ]
+    },
+    {
+      "slug": "english-path-toronto",
+      "title": "Classic Morning (20 lessons/week, General English or IELTS)",
+      "tiers": [
+        {
+          "weeks": "1-6",
+          "priceMinor": 43000
+        },
+        {
+          "weeks": "7-12",
+          "priceMinor": 42000
+        },
+        {
+          "weeks": "13-24",
+          "priceMinor": 41000
+        }
+      ]
+    },
+    {
+      "slug": "english-path-toronto",
+      "title": "Semi-intensive Morning (25 lessons/week)",
+      "tiers": [
+        {
+          "weeks": "1-6",
+          "priceMinor": 48000
+        },
+        {
+          "weeks": "7-12",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "13-24",
+          "priceMinor": 46000
+        }
+      ]
     }
   ],
   "accreditationSources": [
@@ -1867,6 +1903,42 @@
       },
       "evidence": "dal.ca English in Canada page and its linked brochure PDF re-read 2026-11-08 (robots allows them): the brochure's 'Dates and accommodation' table lists only 2027 course dates, directly followed by 'PROGRAM FEE: $4,950 (CAD)'; the fee is not itself labelled '2027', so the year is taken from the sessions it is the fee for",
       "checkedOn": "2026-11-08"
+    },
+    {
+      "slug": "toronto-metropolitan-university-english-boost",
+      "title": "English Boost (8 weeks)",
+      "set": {
+        "feeYear": 2025
+      },
+      "expect": {
+        "feeYear": 2026
+      },
+      "evidence": "torontomu.ca/english-language-institute/programs/english-boost/ re-read 2026-11-09 (robots allows it): the price line reads '$9,895 CAD (includes tuition, materials, ancillary fees and health insurance)' and the page's own footnote says 'Fees are for the 2025-2026 academic year, expressed in Canadian dollars (CAD). Visit Tuition and Fees for the most accurate figures.' although the intakes listed run from 19 October 2026; the fee year is the 2025-2026 year the page names, stored as 2025 (the first year of the academic year, as for Temple's '2026-2027' = 2026), so the validator holds it as stale",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "title": "Pre-sessional English, 6 weeks",
+      "set": {
+        "feeYear": 2026
+      },
+      "expect": {
+        "feeYear": 2027
+      },
+      "evidence": "liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "university-of-liverpool-english-language-centre",
+      "title": "Pre-sessional English, 10 weeks",
+      "set": {
+        "feeYear": 2026
+      },
+      "expect": {
+        "feeYear": 2027
+      },
+      "evidence": "liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026",
+      "checkedOn": "2026-11-09"
     }
   ],
   "accommodationFields": [
@@ -2247,6 +2319,19 @@
         "checkedOn": "2026-10-28"
       },
       "evidence": "ELA Dates and Fees PDF re-read 2026-11-09 as an image (the file has no text layer): 'Fees 2026'; 'Accommodation Fees: Homestay Accommodation $406 per week' is in the same sheet as the tuition fees",
+      "checkedOn": "2026-11-09"
+    },
+    {
+      "slug": "english-path-toronto",
+      "name": "Homestay (lowest figure in the homestay table)",
+      "set": {
+        "feeYear": 2026,
+        "priceCovers": "Single room, self-catering, low season (Sept to 25 Apr): the first column of the single-room row and the lowest figure of the homestay table, per week. The price list is headed 'Price List 2026, valid from 01 January to 31 December 2026'. Homestay placement fee CAD 250."
+      },
+      "expect": {
+        "priceCovers": "Low season (Sept to 25 Apr) first column of the single-room row; the extracted table lost its column headings, so the board type is not confirmed. Homestay placement fee CAD 250."
+      },
+      "evidence": "ep_adult_price-list_26-v5.pdf re-read 2026-11-09 as a rendered image (the text layer loses the column headings): Homestay 16+ single room, Low Season (Sept to 25 Apr): Self Catering $340, Bed & Breakfast $350, Half Board $360, Full Board $390; the first and last pages say 'Price List 2026, valid from 01 January to 31 December 2026'",
       "checkedOn": "2026-11-09"
     }
   ]

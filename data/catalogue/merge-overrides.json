@@ -98,5 +98,10 @@
     "loadStatus": "needs-review",
     "reason": "The price list page is headed 'Price List October 2026' but also says 'Prices apply to bookings starting until 31/05/2026', a date already past, so the page does not show which dates its prices cover. Missing fact: the dates the October 2026 prices apply to (the school's own statement). Found on re-read 2026-11-09; the earlier read took only the heading.",
     "source": "english.dorset.ie/price-list/ re-read 2026-11-09 (host has no robots.txt: 404)"
+  },
+  "maltalingua-school-of-english": {
+    "loadStatus": "needs-review",
+    "reason": "The prices page (read 2026-11-09, 'Maltalingua Adult Prices 2026') prints TOTALS by length (General English 20 lessons: 1 week EUR 234, 2 weeks 450, 3 weeks 675 ... 12 weeks 2,544, 24+ weeks 4,968), not per-week rates; the per-week tiers in the research (225, 219, 216, 212) are divisions the research session made, and the accommodation has five date bands (twin apartment EUR 196 to 273 a week) of which only the lowest is stored. Same pattern as Patricks and SLI. Missing: a decision on how to store totals-by-length ladders, or per-week rates printed by the school",
+    "source": "maltalingua.com/prices/ re-read 2026-11-09"
   }
 }
