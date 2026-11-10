@@ -1,90 +1,60 @@
 # Owner links
 
-Short. Tap the link, do the one thing next to it.
+Short. Tap the link, do the one thing next to it. Status is as of **10 Nov 2026**, on `main` (`b81cf9b`).
 
-Labels: **REPORTED** = given to the builder by the prompt writer, not opened by the builder. **UNVERIFIED** = a guess from a
-pattern; nobody has opened it. Nothing here was opened from the builder's side (it has no access to your Vercel).
+Labels: **VERIFIED** = the path exists in this repository. **REPORTED** = given to the builder by the prompt writer or the
+owner, not opened by the builder (it has no access to your Vercel or Neon). **UNVERIFIED** = a guess from a pattern;
+nobody has opened it.
 
-## Bookmark these 3
+## Bookmark these 4
 
-1. **Admin (Preview, #42):** https://bridgeknowledge-git-claude-integration-v1-yazanalshareef.vercel.app/admin/agents
-2. **Sign in as administrator:** https://bridgeknowledge-git-claude-integration-v1-yazanalshareef.vercel.app/admin/login
-3. **Live site (old code):** https://bridgeknowledge-nine.vercel.app
+1. **Live site:** https://bridgeknowledge-nine.vercel.app (REPORTED). If the access gate is on, the browser asks for a
+   username and password: type **any username** and `SITE_ACCESS_CODE` as the **password**.
+2. **Health check:** https://bridgeknowledge-nine.vercel.app/api/v1/health (REPORTED address). It shows the database and
+   migration status and, since the catalogue load, `catalogue.publishedSchools` and `catalogue.archivedSchools` (two whole
+   numbers; REPORTED values on 2026-11-10: 42 and 20).
+3. **Administrator sign-in:** https://bridgeknowledge-nine.vercel.app/admin/login (the path VERIFIED in the code; the
+   host REPORTED). Then email, password and the code from your authenticator app.
+4. **The catalogue-load runbook:** https://github.com/YazanAlshareef/bridgeknowledge/blob/main/docs/catalogue/LOAD_RUNBOOK.md
+   (path VERIFIED on `main`).
 
-All three REPORTED. If one does not open, tell the session what the page said. Never the password or a code.
+If one does not open, tell the session what the page said. Never the password or a code.
 
-## 1. The admin link that does not change (Preview of #42)
+## The catalogue (what is loaded, what is next)
 
-This address stays the same for every new deploy of the branch `claude/integration-v1`. REPORTED.
+All paths VERIFIED on `main`.
 
-| What                  | Link                                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| Control Room          | https://bridgeknowledge-git-claude-integration-v1-yazanalshareef.vercel.app/admin/agents |
-| Administrator sign-in | https://bridgeknowledge-git-claude-integration-v1-yazanalshareef.vercel.app/admin/login  |
+| What                                                        | Link                                                                                                                            |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| How to run a load, and the **next load, short path**        | [`docs/catalogue/LOAD_RUNBOOK.md`](catalogue/LOAD_RUNBOOK.md)                                                                   |
+| Validation report (what was checked in the data)            | [`docs/catalogue/VALIDATION_REPORT.md`](catalogue/VALIDATION_REPORT.md)                                                         |
+| Spot-check (pages re-read, figures confirmed)               | [`docs/catalogue/SPOTCHECK.md`](catalogue/SPOTCHECK.md)                                                                         |
+| **NEXT_BATCH:** schools still waiting, and the 2027 re-read | [`docs/catalogue/NEXT_BATCH.md`](catalogue/NEXT_BATCH.md) (section D: prices to re-read on or after 1 January 2027)             |
+| Price-list email templates (need your approval first)       | [`data/catalogue/REQUEST_PRICE_LISTS.md`](../data/catalogue/REQUEST_PRICE_LISTS.md)                                             |
+| The data file that was loaded                               | [`data/catalogue/schools.merged.json`](../data/catalogue/schools.merged.json) (sha256 `967cfdce…c93cb` at `b81cf9b`, as loaded) |
+| Why the load runs inside the Vercel deploy                  | `docs/DECISIONS.md` D-0067 (and D-0064 for the importer)                                                                        |
 
-Steps:
+## Where each document lives
 
-1. Tap the link.
-2. If Vercel asks you to sign in, sign in to **Vercel** first. (REPORTED: previews are behind Vercel login.)
-3. Then the site's own sign-in: email, password, then the code from your authenticator app.
-4. You should see the Control Room (`/admin/agents`).
+| Document                                                          | What it is for                                                     |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`docs/TASKS.md`](TASKS.md)                                       | **The owner's to-do list is at the top**, in plain words.          |
+| [`docs/MVP_READINESS.md`](MVP_READINESS.md)                       | Done / not done / owner-only for a private demo and public launch. |
+| [`docs/PRODUCTION_CHECKLIST_42.md`](PRODUCTION_CHECKLIST_42.md)   | Production variables, steps, checks, rollback (written for #42).   |
+| [`docs/CONTROL_ROOM_ACCESS.md`](CONTROL_ROOM_ACCESS.md)           | Which admin pages exist and what you see today.                    |
+| [`docs/CONTROL_ROOM_WALKTHROUGH.md`](CONTROL_ROOM_WALKTHROUGH.md) | Click-by-click first sign-in and tour.                             |
+| [`docs/AI_HANDOFF.md`](AI_HANDOFF.md)                             | The history: who built what, newest entry first.                   |
+| `docs/LINKS.md`                                                   | This page.                                                         |
 
-Stuck? `docs/CONTROL_ROOM_WALKTHROUGH.md` has the first-time steps.
+On GitHub, every file above is at
+https://github.com/YazanAlshareef/bridgeknowledge/blob/main/docs/ followed by the file name (VERIFIED path form on `main`).
 
-## 2. The public Preview home
+## Older links (REPORTED earlier, not re-checked)
 
-https://bridgeknowledge-git-claude-integration-v1-yazanalshareef.vercel.app (REPORTED)
+#42 is merged into `main` (VERIFIED), so the Preview of the branch `claude/integration-v1` may no longer exist. These came
+from the 26 Oct version of this page. Do not rely on them.
 
-The home page of the #42 Preview. It uses the Preview's own database once `docs/PREVIEW_DATABASE.md` (Route (i)) is done.
-
-## 3. The live site (Production)
-
-https://bridgeknowledge-nine.vercel.app (REPORTED)
-
-- It runs **old code**. #42 is not merged.
-- It is hidden from search engines.
-- There is **no `/admin`** there until #42 merges.
-
-## 4. After #42 merges
-
-Only after the owner says `APPROVE MERGE` and the checklist is done (`docs/PRODUCTION_CHECKLIST_42.md`).
-
-1. The admin link becomes: **\<the Production address\>/admin/login**.
-2. The whole site is behind the access code: the browser asks for a username and password. Type **any username**, and
-   `SITE_ACCESS_CODE` as the **password**.
-3. Then the site's own sign-in and the authenticator code, as above.
-
-## 5. Other Previews (patterns, nobody has opened them)
-
-A Vercel Preview address follows the branch name. Both are **UNVERIFIED**:
-
-| Branch                      | Pattern                                                                         | Status                                             |
-| --------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `claude/design-v2` (design) | https://bridgeknowledge-git-claude-design-v2-yazanalshareef.vercel.app          | UNVERIFIED. Exists only once the branch is pushed. |
-| `claude/control-room-track` | https://bridgeknowledge-git-claude-control-room-track-yazanalshareef.vercel.app | UNVERIFIED. Add `/admin/agents`.                   |
-
-A Preview of a different branch reads the database variables that are not branch-scoped. Until the owner sets the same
-Preview-only database overrides for that branch (`docs/PREVIEW_DATABASE.md`, Route (i)), it may read the **live**
-database. Do not sign in as an administrator on such a Preview.
-
-## 6. Where each document lives
-
-On the branch `claude/integration-v1` (the #42 branch):
-
-| Document                                                          | What it is for                                    |
-| ----------------------------------------------------------------- | ------------------------------------------------- |
-| [`docs/PRODUCTION_CHECKLIST_42.md`](PRODUCTION_CHECKLIST_42.md)   | Production variables, steps, checks, rollback.    |
-| [`docs/CONTROL_ROOM_ACCESS.md`](CONTROL_ROOM_ACCESS.md)           | Which admin pages exist and what you see today.   |
-| [`docs/CONTROL_ROOM_WALKTHROUGH.md`](CONTROL_ROOM_WALKTHROUGH.md) | Click-by-click first sign-in and tour.            |
-| [`docs/MVP_READINESS.md`](MVP_READINESS.md)                       | Done / not done / owner-only for demo and launch. |
-| `docs/LINKS.md`                                                   | This page.                                        |
-
-On the branch `claude/migration-rehearsal` (not merged yet):
-
-| Document                      | What it is for                                                  |
-| ----------------------------- | --------------------------------------------------------------- |
-| `docs/PREVIEW_DATABASE.md`    | Give Preview its own database: Route (i), short taps.           |
-| `docs/MIGRATION_REHEARSAL.md` | How the migration rehearsal works (it passed, run 40277996448). |
-
-On GitHub: https://github.com/YazanAlshareef/bridgeknowledge/blob/claude/integration-v1/docs/ (REPORTED path form; the
-rehearsal documents are under `.../blob/claude/migration-rehearsal/docs/`).
+- Preview home: https://bridgeknowledge-git-claude-integration-v1-yazanalshareef.vercel.app (REPORTED, UNVERIFIED now).
+- A Preview of any other branch may read the **live** database unless it has its own database variables
+  (`docs/PREVIEW_DATABASE.md`, which was on `claude/migration-rehearsal`). Do not sign in as an administrator on such a
+  Preview.
