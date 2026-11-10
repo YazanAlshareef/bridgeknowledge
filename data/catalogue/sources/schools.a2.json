@@ -1,0 +1,831 @@
+{
+  "version": "a2",
+  "batch": "A2",
+  "generatedOn": "2026-11-09",
+  "countries": ["us", "ca", "ie"],
+  "labelText": {
+    "en": "Information from the school's website, checked on <date>. Not yet an official partner.",
+    "ar": "AWAITING_NATIVE_READ"
+  },
+  "status": "READY_FOR_REVIEW_NOT_FOR_IMPORT",
+  "statusNote": "Round 2 research. Only schools not in schools.merged.json. Rows with readiness.candidate=false have a price page that prints no year or date and are NOT ready.",
+  "schools": [
+    {
+      "slug": "temple-university-tcalc-ielp",
+      "name": "Temple University Center for American Language and Culture: Intensive English Language Program",
+      "type": "university_pathway_language_centre",
+      "city": "Philadelphia",
+      "region": "Pennsylvania",
+      "country": "us",
+      "summaryEn": "Intensive English programme of Temple University's language centre, taught in 7-week sessions on a Monday to Friday 9:00 to 3:00 schedule, with ten levels. The page publishes full-time prices for academic year 2026-2027.",
+      "websiteUrl": "https://global.temple.edu/center-american-language-culture/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Full-time Intensive English Language Program (7-week session)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 7,
+          "maxWeeks": 7,
+          "priceAmountMinor": 345700,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition USD 3,457 plus fees USD 540 = USD 3,997 per 7-week session, which the page says includes tuition, curriculum and materials, student services, technology and facilities access, initial placement test and tutoring. F-1 students must buy health insurance, USD 400 extra. Paying for two sessions in advance is USD 6,957 (13% saving per the page). The Summer 2 session is 5 weeks at the same tuition.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://global.temple.edu/center-american-language-culture/our-programs/programs-undergraduate-pathway-students/intensive-english-language-program/ielp-program-details",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Page says prices are based on academic year 2026-2027 and may rise for 2027-2028. Part-time prices on the same page are labelled 2024-2025 and 2025-2026 and are not stored."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://global.temple.edu/center-american-language-culture/our-programs/programs-undergraduate-pathway-students/intensive-english-language-program/ielp-program-details"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Hours per week not printed (only the 9:00 to 3:00 schedule). No accreditation statement found on the page read. Enrolment/application fee not on this page.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Price page prints academic year 2026-2027. Missing: enrolment fee, accommodation, hours per week."
+      }
+    },
+    {
+      "slug": "fiu-english-language-institute-iep",
+      "name": "FIU English Language Institute: Intensive English Program",
+      "type": "university_pathway_language_centre",
+      "city": "Miami",
+      "region": "Florida",
+      "country": "us",
+      "summaryEn": "In-person Intensive English Program at Florida International University in Miami with four classes and 280 hours of instruction per term. The page publishes 2026-2027 costs for full and half terms.",
+      "websiteUrl": "https://eli.fiu.edu/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Intensive English Program, full term",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 514900,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition USD 5,149 for a full term; activity fee USD 150, technology fee USD 175 and facilities fee USD 125 are added (page total USD 5,599). Half term: tuition USD 2,575 (total USD 3,025). Fees apply to fall, spring and summer terms. Application fee USD 150, non-refundable.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://eli.fiu.edu/programs/intensive-english-program/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Heading reads '2026 - 2027 Program Costs'."
+        },
+        {
+          "title": "Intensive English Program, half term",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 257500,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition USD 2,575 for a half term; same three fees (USD 450 together) are added, page total USD 3,025.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://eli.fiu.edu/programs/intensive-english-program/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Heading reads '2026 - 2027 Program Costs'."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://eli.fiu.edu/programs/intensive-english-program/",
+        "https://eli.fiu.edu/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Term length in weeks and hours per week are not printed on the page read (280 hours of instruction per term is). No accreditation statement found. The page also states a USD 13,000 bank-letter requirement for visa paperwork; not stored.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Price heading prints 2026-2027; application fee labelled. Missing: weeks per term, accommodation."
+      }
+    },
+    {
+      "slug": "ut-austin-english-language-center",
+      "name": "University of Texas at Austin English Language Center",
+      "type": "university_pathway_language_centre",
+      "city": "Austin",
+      "region": "Texas",
+      "country": "us",
+      "summaryEn": "English programmes at the University of Texas at Austin (Texas Global). The dates-and-costs page lists session prices for the English Language Program and the Academic English Program, with fall and spring terms of 14 weeks and 7-week sessions.",
+      "websiteUrl": "https://global.utexas.edu/english-language-center/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "English Language Program / Academic English Program, 14-week fall or spring term",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 14,
+          "maxWeeks": 14,
+          "priceAmountMinor": 519500,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "USD 5,195 for Fall 2026 (Aug 17 to Dec 7) and the same for Spring 2027 (Jan 5 to Apr 26). Elective courses are listed separately (each course USD 585, 500 or 400 depending on category). Sponsored students pay university fees of USD 800.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "The table is organised by named sessions (Fall 2026 ... Summer 2027); no separate 'effective' date is printed."
+        },
+        {
+          "title": "7-week session (Fall I 2026 / Spring I 2027)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 7,
+          "maxWeeks": 7,
+          "priceAmountMinor": 260000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "USD 2,600 per 7-week session.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Session names Fall I 2026 and Spring I 2027."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Hours per week and application fee not read. The accreditations page guessed from the site menu returned 404, so no accreditation is recorded. The table columns for the 'Intensive ELP' per-course figures were ambiguous, so only the two clear session totals are stored.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Price year is implied by session names, with no effective date or academic-year label printed; application fee and hours missing."
+      }
+    },
+    {
+      "slug": "fau-english-for-academic-purposes",
+      "name": "Florida Atlantic University English for Academic Purposes (Intensive English)",
+      "type": "university_pathway_language_centre",
+      "city": "Boca Raton",
+      "region": "Florida",
+      "country": "us",
+      "summaryEn": "Intensive English and academic-track English programme at Florida Atlantic University. The costs page gives full-time prices per 16-week fall or spring semester, 8-week half semester and 10-week summer term.",
+      "websiteUrl": "https://www.fau.edu/programs/intensive-english/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Levels 1 to 5, full-time (fall or spring)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 8,
+          "maxWeeks": 16,
+          "priceAmountMinor": 480000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "USD 4,800 for 16 weeks or USD 2,400 for 8 weeks, full-time. Summer 10 weeks USD 3,840. Health insurance extra (USD 807 for Fall 2026 per the page).",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.fau.edu/programs/intensive-english/payments-and-refunds/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": null,
+          "feeYearNote": "Tuition rows are labelled only 'Fall & Spring Semester' and 'Summer Semester'; the additional-expenses lines name 2026 and 2027 terms but the tuition table prints no year."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.fau.edu/programs/intensive-english/payments-and-refunds/",
+        "https://www.fau.edu/programs/intensive-english/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "City from the 'Boca Raton Campus' staff listing on the programme page. No accreditation or application-fee amount read.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Tuition table prints no year."
+      }
+    },
+    {
+      "slug": "colorado-state-university-place-iep",
+      "name": "Colorado State University PLACE Intensive English Program",
+      "type": "university_pathway_language_centre",
+      "city": "Fort Collins",
+      "region": "Colorado",
+      "country": "us",
+      "summaryEn": "Intensive English Program run by Colorado State University's international programmes unit. The cost page gives estimated expenses per 8-week term and per 16-week semester.",
+      "websiteUrl": "https://international.colostate.edu/place/intensive-english-program/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Commission on English Language Program Accreditation (CEA)",
+          "claimedBySchool": "Programs for Learning Academic and Community English accredited by CEA for April 2025 through April 2035, as the school words it",
+          "claimSourceUrl": "https://international.colostate.edu/place/intensive-english-program/",
+          "registerUrl": "https://www.cea-accredit.org/accredited-sites",
+          "registerShows": null,
+          "registerNote": "CEA's directory is an Airtable embed whose robots.txt disallows automated access; not fetched. Check by hand.",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Intensive English Program",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 8,
+          "maxWeeks": 16,
+          "priceAmountMinor": 403400,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "'Estimated expenses': tuition and fees USD 4,034 per 8-week term, USD 7,893 per 16-week semester. Living expenses and health insurance are separate estimates. Application fee USD 100.",
+          "enrolmentFeeMinor": 10000,
+          "sourceUrl": "https://international.colostate.edu/place/intensive-english-program/intensive-english-program-costs/",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED",
+          "feeYear": null,
+          "feeYearNote": "Page prints no year on the cost table and calls it an estimate."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://international.colostate.edu/place/intensive-english-program/",
+        "https://international.colostate.edu/place/intensive-english-program/intensive-english-program-costs/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "CEA directory not read (robots-disallowed embed). The page labels these 'estimated expenses', not a price list.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Cost table prints no year and is labelled an estimate."
+      }
+    },
+    {
+      "slug": "university-of-west-florida-iep",
+      "name": "University of West Florida Intensive English Program",
+      "type": "university_pathway_language_centre",
+      "city": "Pensacola",
+      "region": "Florida",
+      "country": "us",
+      "summaryEn": "Intensive English Program at the University of West Florida, with Term A and Term B options in fall, spring and summer semesters. The page lists full-time and part-time tuition per term.",
+      "websiteUrl": "https://uwf.edu/student-affairs/departments/global-engagement/prospective-students/intensive-english-program/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Full-time, Term A (fall or spring)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": null,
+          "maxWeeks": null,
+          "priceAmountMinor": 395000,
+          "currency": "USD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "USD 3,950 for Term A full-time in fall and spring; Term B full-time USD 1,990; summer Term A USD 3,250, Term B USD 1,650. Application fee USD 150 by card.",
+          "enrolmentFeeMinor": 15000,
+          "sourceUrl": "https://uwf.edu/student-affairs/departments/global-engagement/prospective-students/intensive-english-program/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": null,
+          "feeYearNote": "Tuition rates sit above calendars for Fall 2026 to Summer 2027 but the rate table itself prints no year."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://uwf.edu/student-affairs/departments/global-engagement/prospective-students/intensive-english-program/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "City from the Pensacola address printed on the page. Accreditation, hours and term lengths not read.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Rate table prints no year."
+      }
+    },
+    {
+      "slug": "english-path-toronto",
+      "name": "English Path Toronto",
+      "type": "language_school",
+      "city": "Toronto",
+      "region": "Ontario",
+      "country": "ca",
+      "summaryEn": "Toronto school of the English Path group, on Victoria Street. Adult General English runs at 20 to 30 lessons a week from Monday starts, with homestay and residence options.",
+      "websiteUrl": "https://www.englishpath.com/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): English Path, Toronto ON. List dated 21 October 2026.",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "Classic Morning (20 lessons/week, General English or IELTS)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": 20,
+          "minWeeks": 1,
+          "maxWeeks": 24,
+          "priceAmountMinor": 43000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "Per week: CAD 430 for 1 to 6 weeks, 420 for 7 to 12, 410 for 13 to 24 (24 weeks only for ETA holders). 09:00 to 12:15. IELTS entry needs B1+. Registration fee CAD 175 (labelled 'Registration Fee'). Insurance optional, CAD 21 a week. The list's lesson table states 20 lessons = 15 hours.",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Price list header: 'Valid from 01 January 2026 to 31 December 2026'."
+        },
+        {
+          "title": "Semi-intensive Morning (25 lessons/week)",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 20,
+          "lessonsPerWeek": 25,
+          "minWeeks": 1,
+          "maxWeeks": 24,
+          "priceAmountMinor": 48000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "CAD 480 for 1 to 6 weeks, 470 for 7 to 12, 460 for 13 to 24. 09:00 to 13:45. Registration fee CAD 175.",
+          "enrolmentFeeMinor": 17500,
+          "sourceUrl": "https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Valid 1 Jan to 31 Dec 2026."
+        }
+      ],
+      "accommodation": [
+        {
+          "name": "Homestay (lowest figure in the homestay table)",
+          "accommodationType": "homestay",
+          "priceAmountMinor": 34000,
+          "currency": "CAD",
+          "priceUnit": "per_week",
+          "priceIsFrom": true,
+          "priceCovers": "Low season (Sept to 25 Apr) first column of the single-room row; the extracted table lost its column headings, so the board type is not confirmed. Homestay placement fee CAD 250.",
+          "sourceUrl": "https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED"
+        }
+      ],
+      "sourceUrls": [
+        "https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf",
+        "https://www.englishpath.com/",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "The price list covers many cities; only the Toronto block was read. Currency 'CAD' is printed in the bank details of the Toronto block. Languages Canada list shows the Toronto address matching the school's printed address (36 Victoria Street). No Languages Canada claim wording was read on the school's own pages.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Price list prints validity 1 Jan to 31 Dec 2026, currency and unit, registration fee. Homestay board type unclear."
+      }
+    },
+    {
+      "slug": "toronto-metropolitan-university-english-boost",
+      "name": "Toronto Metropolitan University English Language Institute: English Boost",
+      "type": "university_pathway_language_centre",
+      "city": "Toronto",
+      "region": "Ontario",
+      "country": "ca",
+      "summaryEn": "Eight-week intensive English programme at Toronto Metropolitan University's English Language Institute, with 25 to 30 hours of classroom activity a week and a 16-week option that adds a pre-programme.",
+      "websiteUrl": "https://www.torontomu.ca/english-language-institute/programs/english-boost/",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Toronto Metropolitan University, Toronto ON. List dated 21 October 2026.",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "English Boost (8 weeks)",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 27.5,
+          "lessonsPerWeek": null,
+          "minWeeks": 8,
+          "maxWeeks": 8,
+          "priceAmountMinor": 989500,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "CAD 9,895, which the page says includes tuition, materials, ancillary fees and health insurance. Entry needs IELTS 6.0 or equivalent. Intakes printed: Oct 19 to Dec 11 2026, Mar 8 to Apr 30 2027, Jun 28 to Aug 20 2027. Weekly hours are published as a range of 25 to 30; the midpoint is stored.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.torontomu.ca/english-language-institute/programs/english-boost/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Fee sits beside the October 19, 2026 intake; no separate effective date printed."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.torontomu.ca/english-language-institute/programs/english-boost/",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Housing and a separate application fee not read. hoursPerWeek is the midpoint of the printed 25 to 30 range.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Fee printed with dated 2026 intake and inclusions; missing application fee label and housing."
+      }
+    },
+    {
+      "slug": "centennial-college-english-language-learning",
+      "name": "Centennial College English Language Learning (ELL)",
+      "type": "university_pathway_language_centre",
+      "city": "Toronto",
+      "region": "Ontario",
+      "country": "ca",
+      "summaryEn": "Centennial College's English Language Learning programme for international students at the Progress campus, in 3 to 15 week durations with over 300 hours of instruction in a full semester. The page says ESL programmes become EAP from Winter 2027.",
+      "websiteUrl": "https://www.centennialcollege.ca/programs-courses/full-time/english-language-learning",
+      "yearFounded": null,
+      "accreditations": [
+        {
+          "body": "Languages Canada",
+          "claimedBySchool": null,
+          "claimSourceUrl": null,
+          "registerUrl": "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf",
+          "registerShows": "Listed as a Full member (accredited under the Languages Canada Quality Assurance Framework): Centennial College, Toronto ON. List dated 21 October 2026.",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED"
+        }
+      ],
+      "courses": [
+        {
+          "title": "ELL, 15 weeks",
+          "courseType": "intensive_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 15,
+          "maxWeeks": 15,
+          "priceAmountMinor": 520000,
+          "currency": "CAD",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition CAD 4,397.50 plus ancillary fees CAD 802.50 = CAD 5,200. Other lengths: 13 weeks CAD 4,507; 9 weeks CAD 3,120; 6 weeks CAD 2,080; 3 weeks CAD 1,040.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://www.centennialcollege.ca/programs-courses/full-time/english-language-learning",
+          "checkedOn": "2026-11-09",
+          "confidence": "UNVERIFIED",
+          "feeYear": 2025,
+          "feeYearNote": "Table says durations 'beginning Fall 2025'. The page also announces the move to EAP from Winter 2027, so these fees may be superseded."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.centennialcollege.ca/programs-courses/full-time/english-language-learning",
+        "https://www.languagescanada.ca/web/default/files/membership/languages-canada-membership-list.pdf"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "VERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Fee table is dated Fall 2025, a year behind the check date, and the programme is being replaced. Housing (a residence is mentioned) not priced.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Price list is for Fall 2025 and the programme is being replaced by EAP from Winter 2027."
+      }
+    },
+    {
+      "slug": "ibat-college-dublin-english",
+      "name": "IBAT College Dublin: English Language School",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "Dublin city-centre college whose English school teaches General English and IELTS preparation in morning or afternoon classes Monday to Friday. The price list used here is the one for overseas and first-visa applicants.",
+      "websiteUrl": "https://www.ibat.ie/english-language-courses",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "General English and IELTS preparation, morning",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 25,
+          "priceAmountMinor": 16500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 165 a week for 1 to 24 weeks; 25 weeks EUR 2,910. Class times 09:00 to 12:15 with a 15-minute break, Monday to Friday. Extras: registration fee EUR 70 (applicable to all applications), course material lending fee EUR 50, protection for enrolled learners EUR 35, medical insurance EUR 145. Non-refundable deposit EUR 350. IELTS entry needs B2/C1 at placement.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://www.ibat.ie/wp-content/uploads/2026/08/EL-Overseas-and-1st-Visa-Price-List-August-2026V-IBAT-Dublin.pdf.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "List text: 'Course start dates can be any approved intake during 2026'; file named August 2026."
+        },
+        {
+          "title": "General English and IELTS preparation, afternoon",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 25,
+          "priceAmountMinor": 14500,
+          "currency": "EUR",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 145 a week for 1 to 24 weeks; 25 weeks EUR 2,495. 13:30 to 16:45. Same extras as morning.",
+          "enrolmentFeeMinor": 7000,
+          "sourceUrl": "https://www.ibat.ie/wp-content/uploads/2026/08/EL-Overseas-and-1st-Visa-Price-List-August-2026V-IBAT-Dublin.pdf.pdf",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2026,
+          "feeYearNote": "Intakes 'during 2026'."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://www.ibat.ie/wp-content/uploads/2026/08/EL-Overseas-and-1st-Visa-Price-List-August-2026V-IBAT-Dublin.pdf.pdf",
+        "https://www.ibat.ie/english-language-courses",
+        "https://www.ibat.ie/english-language-courses/learn-general-english"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "This list is for overseas and first-visa applicants; the page also offers other price lists not read. Hours per week not printed. No ACELS/QQI/TrustEd claim found on the pages read. The school's address (7-12 Dame Street, Dublin 2) appears only in the bank-details block of the price list.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Price list prints 2026 intakes, per-week unit, currency and registration fee. Missing: hours per week, accommodation, accreditation."
+      }
+    },
+    {
+      "slug": "isi-dublin",
+      "name": "ISI Dublin",
+      "type": "language_school",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "ie",
+      "summaryEn": "Dublin English school whose fees page lists 25-week Academic Year (work-and-study) programmes for non-EU learners in morning and afternoon versions, plus short-term and junior courses.",
+      "websiteUrl": "https://studyinireland.ie/en/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Academic Year English, morning 15 hours/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 25,
+          "maxWeeks": 25,
+          "priceAmountMinor": 360000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition EUR 3,600 for 25 weeks plus 8 weeks of holiday; also application fee EUR 100, course materials EUR 120, medical insurance EUR 140, learner protection EUR 60 and Oxford Test of English EUR 220 (page total EUR 4,240). Extra week EUR 144. The 09:00 to 12:15 timetable is printed.",
+          "enrolmentFeeMinor": 10000,
+          "sourceUrl": "https://studyinireland.ie/en/isi-dublin-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": null,
+          "feeYearNote": "No fee year on the adult tables; a banner on the page mentions 'November Savings + Black Friday 2026' offers only."
+        },
+        {
+          "title": "Academic Year English, afternoon 15 hours/week",
+          "courseType": "general_english",
+          "cefrLevel": null,
+          "hoursPerWeek": 15,
+          "lessonsPerWeek": null,
+          "minWeeks": 25,
+          "maxWeeks": 25,
+          "priceAmountMinor": 288000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "Tuition EUR 2,880; total EUR 3,520 with the same fees; extra week EUR 115. 13:00 to 17:00, Monday to Thursday.",
+          "enrolmentFeeMinor": 10000,
+          "sourceUrl": "https://studyinireland.ie/en/isi-dublin-fees/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": null,
+          "feeYearNote": "No fee year on the adult tables."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": ["https://studyinireland.ie/en/isi-dublin-fees/"],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "UNVERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Column mapping (morning vs afternoon) was checked by arithmetic: EUR 3,600/25 = 144 and 2,880/25 = 115 match the printed extra-week prices. No accreditation statement read.",
+      "readiness": {
+        "candidate": false,
+        "reason": "Fee tables print no year; only a 2026 promotion banner."
+      }
+    },
+    {
+      "slug": "university-of-galway-pre-sessional-eap",
+      "name": "University of Galway English Language: Pre-Sessional EAP",
+      "type": "university_pathway_language_centre",
+      "city": "Galway",
+      "region": "Galway",
+      "country": "ie",
+      "summaryEn": "Pre-sessional English for Academic Purposes courses at the University of Galway, online or on campus, for students who already hold a conditional or unconditional offer to the university.",
+      "websiteUrl": "https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/",
+      "yearFounded": null,
+      "accreditations": [],
+      "courses": [
+        {
+          "title": "Pre-Sessional EAP, 10 weeks (on campus)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 10,
+          "maxWeeks": 10,
+          "priceAmountMinor": 350000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 3,500; on campus 7 June to 13 August 2027; online 10 May to 16 July 2027 at the same price. Only for holders of a University of Galway offer.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "feeYearNote": "Course dates printed with 2027; no separate effective date."
+        },
+        {
+          "title": "Pre-Sessional EAP, 7 weeks (on campus)",
+          "courseType": "english_for_academic_purposes",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 7,
+          "maxWeeks": 7,
+          "priceAmountMinor": 250000,
+          "currency": "EUR",
+          "priceUnit": "per_course",
+          "priceIsFrom": false,
+          "priceCovers": "EUR 2,500; on campus 28 June to 13 August 2027; online 31 May to 16 July 2027 at the same price.",
+          "enrolmentFeeMinor": null,
+          "sourceUrl": "https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/",
+          "checkedOn": "2026-11-09",
+          "confidence": "VERIFIED",
+          "feeYear": 2027,
+          "feeYearNote": "Course dates printed with 2027."
+        }
+      ],
+      "accommodation": [],
+      "sourceUrls": [
+        "https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/"
+      ],
+      "checkedOn": "2026-11-09",
+      "confidence": {
+        "identity": "VERIFIED",
+        "accreditations": "UNVERIFIED",
+        "courses": "VERIFIED",
+        "accommodation": "UNVERIFIED",
+        "yearFounded": "UNVERIFIED"
+      },
+      "media": [],
+      "siteStatus": "reachable",
+      "notes": "Not open to students without a University of Galway offer. Hours per week, application fee and accommodation not read. No accreditation statement read.",
+      "readiness": {
+        "candidate": true,
+        "reason": "Fees printed beside dated 2027 courses; limited to offer holders. Missing: enrolment fee, hours, accommodation."
+      }
+    }
+  ]
+}

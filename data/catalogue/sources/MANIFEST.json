@@ -35,6 +35,20 @@
       "branch": "claude/catalogue-research-d",
       "commit": "69a7a2873490e489222470453fcf4ffda6c3af0c",
       "originalPath": "data/catalogue/schools.d.json"
+    },
+    {
+      "key": "a2",
+      "file": "data/catalogue/sources/schools.a2.json",
+      "branch": "claude/catalogue-research-a2",
+      "commit": "dfe77ab20ecc5f69f11f043dcb5bf4186511f1f6",
+      "originalPath": "data/catalogue/schools.a2.json"
+    },
+    {
+      "key": "b2",
+      "file": "data/catalogue/sources/schools.b2.json",
+      "branch": "claude/catalogue-research-b2",
+      "commit": "13af26dcae5b949687a390bf60a3eed52f3d19c6",
+      "originalPath": "data/catalogue/schools.b2.json"
     }
   ]
 }

@@ -165,6 +165,14 @@ const MONEY_IN_TEXT =
 const CUR = "(?:[£€$]|\\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\\s?)";
 const FEE_NOUN =
   "(?:enrol(?:l)?ment|registration|application|admission|admin(?:istration)?|sign[- ]?up)";
+/** "high season ... EUR 180" and "EUR 180 per week if the start date is in high season". */
+const HIGH_SEASON_FIGURE = new RegExp(
+  [
+    `high[- ]season[^.;]{0,60}?${CUR}\\s?(\\d[\\d,]*(?:\\.\\d+)?)`,
+    `${CUR}\\s?(\\d[\\d,]*(?:\\.\\d+)?)[^.;]{0,40}?(?:in|during)\\s+(?:the\\s+)?high[- ]season`,
+  ].join("|"),
+  "gi",
+);
 const ENROLMENT_FEE_IN_TEXT = new RegExp(
   [
     // "Enrolment fee £85", "Registration costs GBP 100", "sign-up fee of EUR 100"
@@ -502,6 +510,22 @@ function checkPrice(
   const text0 = [item.priceCovers, item.priceNote]
     .filter((x) => typeof x === "string")
     .join(" ");
+  if (Number.isInteger(amount) && item.priceIsFrom !== true) {
+    // A price that is higher in the high season is a "from" price: the stored one is only the low-season figure.
+    const higher = [...text0.matchAll(HIGH_SEASON_FIGURE)]
+      .map((m) => Number((m[1] ?? m[2] ?? "0").replace(/,/g, "")))
+      .find((n) => Math.round(n * 100) > amount);
+    if (higher !== undefined) {
+      out.push(
+        issue(
+          "error",
+          "seasonal-price-not-from",
+          `${path}.priceIsFrom`,
+          `The text prints a higher high-season figure (${higher}) than the stored price, so the stored price is the lowest of several and must be marked "from".`,
+        ),
+      );
+    }
+  }
   if (isCourse && Number.isInteger(amount)) {
     // "1-12 weeks" and "1 to 12 weeks" are one range.
     const ranges = [

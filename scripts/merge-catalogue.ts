@@ -86,6 +86,15 @@ export interface Fixes {
     evidence: string;
     checkedOn: string;
   }[];
+  /** The same guarded field fixes for the school's own row (for example `summaryEn`). */
+  rowFields: {
+    slug: string;
+    set?: Record<string, unknown>;
+    expect?: Record<string, unknown>;
+    append?: Record<string, string>;
+    evidence: string;
+    checkedOn: string;
+  }[];
   /** An http address replaced by its https form, only where https was seen to answer. */
   urlUpgrades: {
     slug: string;
@@ -111,6 +120,7 @@ const NO_FIXES: Fixes = {
   urlUpgrades: [],
   courseFields: [],
   accommodationFields: [],
+  rowFields: [],
 };
 
 export interface AccreditationEntry {
@@ -416,19 +426,23 @@ function withFieldFixes(
   item: Loose,
   slug: string,
   list: readonly FieldFix[],
-  kind: "course" | "accommodation",
+  kind: "course" | "accommodation" | "row",
   used: Set<object>,
   applied: string[],
 ): Loose {
-  const label = kind === "course" ? "title" : "name";
+  const label =
+    kind === "course" ? "title" : kind === "accommodation" ? "name" : null;
   let out = item;
   for (const fx of list) {
-    const target = fx[label];
-    if (fx.slug !== slug || (target !== "*" && target !== item[label]))
+    const target = label === null ? "*" : fx[label];
+    if (
+      fx.slug !== slug ||
+      (label !== null && target !== "*" && target !== item[label])
+    )
       continue;
     used.add(fx);
     out = { ...out };
-    const who = `${slug} "${String(item[label])}"`;
+    const who = label === null ? slug : `${slug} "${String(item[label])}"`;
     for (const [key, value] of Object.entries(fx.set ?? {})) {
       const current = out[key];
       const expected = fx.expect?.[key];
@@ -448,8 +462,14 @@ function withFieldFixes(
       }
       out[key] = `${current}${extra}`;
     }
+    const fields = [
+      ...Object.keys(fx.set ?? {}),
+      ...Object.keys(fx.append ?? {}),
+    ].join(", ");
     applied.push(
-      `${kind} "${String(item[label])}": ${[...Object.keys(fx.set ?? {}), ...Object.keys(fx.append ?? {})].join(", ")}; ${fx.evidence} [${fx.checkedOn}]`,
+      label === null
+        ? `row: ${fields}; ${fx.evidence} [${fx.checkedOn}]`
+        : `${kind} "${String(item[label])}": ${fields}; ${fx.evidence} [${fx.checkedOn}]`,
     );
   }
   return out;
@@ -635,6 +655,14 @@ export function mergeSources(
             ),
           )
         : original.accommodation;
+      const patched = withFieldFixes(
+        original,
+        slug,
+        fixes.rowFields,
+        "row",
+        usedFixes,
+        applied,
+      );
       const provenance: Loose = {
         batch: src.key,
         branch: src.branch,
@@ -649,7 +677,7 @@ export function mergeSources(
       if ("loadStatusReason" in original)
         provenance.originalLoadStatusReason = original.loadStatusReason;
       rows.push({
-        ...original,
+        ...patched,
         ...(websiteUrl !== undefined ? { websiteUrl } : {}),
         ...(sourceUrls !== undefined ? { sourceUrls } : {}),
         slug,
@@ -680,6 +708,7 @@ export function mergeSources(
     ...fixes.courseTiers,
     ...fixes.courseFields,
     ...fixes.accommodationFields,
+    ...fixes.rowFields,
     ...fixes.accreditationSources,
     ...fixes.urlUpgrades,
   ]) {
@@ -691,7 +720,9 @@ export function mergeSources(
             ? `accommodation "${fx.name}"`
             : "body" in fx
               ? `accreditation "${fx.body}"`
-              : `address ${fx.was}`;
+              : "was" in fx
+                ? `address ${fx.was}`
+                : "row";
       throw new Error(
         `fix for ${fx.slug} ${what} matches nothing in the merged dataset`,
       );
