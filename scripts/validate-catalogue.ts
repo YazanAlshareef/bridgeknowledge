@@ -165,11 +165,12 @@ const MONEY_IN_TEXT =
 const CUR = "(?:[£€$]|\\b(?:AUD|CAD|EUR|GBP|NZD|USD|ZAR|SGD|MYR|PHP)\\s?)";
 const FEE_NOUN =
   "(?:enrol(?:l)?ment|registration|application|admission|admin(?:istration)?|sign[- ]?up)";
-/** "high season ... EUR 180" and "EUR 180 per week if the start date is in high season". */
+/** "high season ... EUR 180", "peak rate NZD 495", "EUR 180 per week if the start date is in high season" and "EUR 350 a week in the summer peak". */
+const SEASON = "(?:high[- ]season|summer peak|peak[- ](?:season|rate|period))";
 const HIGH_SEASON_FIGURE = new RegExp(
   [
-    `high[- ]season[^.;]{0,60}?${CUR}\\s?(\\d[\\d,]*(?:\\.\\d+)?)`,
-    `${CUR}\\s?(\\d[\\d,]*(?:\\.\\d+)?)[^.;]{0,40}?(?:in|during)\\s+(?:the\\s+)?high[- ]season`,
+    `${SEASON}[^.;]{0,60}?${CUR}\\s?(\\d[\\d,]*(?:\\.\\d+)?)`,
+    `${CUR}\\s?(\\d[\\d,]*(?:\\.\\d+)?)[^.;]{0,40}?(?:in|during)\\s+(?:the\\s+)?${SEASON}`,
   ].join("|"),
   "gi",
 );

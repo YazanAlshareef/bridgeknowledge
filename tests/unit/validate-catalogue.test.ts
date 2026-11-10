@@ -1069,6 +1069,32 @@ describe("fresh-review rules", () => {
         ),
       ).not.toContain("seasonal-price-not-from");
     });
+    it("reads peak wording the same way as high season", () => {
+      expect(
+        errs(
+          withText(
+            "Standard rate NZD 455 per week; peak rate NZD 495 per week from 5 Jan to 26 Mar.",
+            { priceAmountMinor: 45500 },
+          ),
+        ),
+      ).toContain("seasonal-price-not-from");
+      expect(
+        errs(
+          withText(
+            "1 Oct to 10 May; EUR 350 a week in the summer peak (10 May to 28 Aug 2027).",
+            { priceAmountMinor: 29400 },
+          ),
+        ),
+      ).toContain("seasonal-price-not-from");
+      expect(
+        errs(
+          withText("Peak rate NZD 495 per week.", {
+            priceAmountMinor: 45500,
+            priceIsFrom: true,
+          }),
+        ),
+      ).not.toContain("seasonal-price-not-from");
+    });
     it("applies to accommodation too", () => {
       const stay = (over: Row) =>
         row({

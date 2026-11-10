@@ -932,7 +932,7 @@ export function buildFile(root = "."): {
     version: 1,
     generatedOn,
     status:
-      "MERGED_NOT_LOADED. Only loadStatus ready rows are loadable; see docs/catalogue/VALIDATION_REPORT.md.",
+      "LOADED_2026-11-10_42. Only loadStatus ready rows are loadable; see docs/catalogue/VALIDATION_REPORT.md.",
     countries,
     cities: [...cities.values()].sort((a, b) => a.slug.localeCompare(b.slug)),
     schools: rows,
