@@ -151,6 +151,12 @@ to `published`, fields that differ are overwritten (including edits an administr
 by hand is republished if the file still lists it. Tell the builder about any change made by hand first. The same file
 twice is skipped (it is one-shot).
 
+**The `status` field in the data file is informational.** The header of `data/catalogue/schools.merged.json` has a
+`"status"` line (today it still says `MERGED_NOT_LOADED`). The loader reads it but never uses it (VERIFIED in
+`src/server/domain/catalogue-import.ts`): it is **not part of the gate**. What decides what loads is each row's own
+`loadStatus` (only `ready` rows load), the exact words, and the fingerprint. Editing that line still changes the file's
+fingerprint, like any other edit, so change it only together with a real data change and compute a new fingerprint.
+
 **The 1 January 2027 re-read.** Rows stored from a 2026 price list must be read again on or after 1 January 2027, because a
 school that publishes a 2027 list changes the price. The list of those rows is `docs/catalogue/NEXT_BATCH.md`, section D
 ("Re-read on 1 January 2027"). That re-read is research work that ends in a new reviewed data file and then this short path.

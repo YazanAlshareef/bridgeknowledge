@@ -22,7 +22,8 @@ variables removed by the owner. No database secret was ever stored in GitHub (th
 - **File and commit.** The data file's sha256 was `967cfdce2d0f96b2b3f9676ef41c8835db2900405e0508dd6c1d88cb2dcc93cb`,
   at `main` `b81cf9b`. VERIFIED here: `sha256sum data/catalogue/schools.merged.json` at `b81cf9b` gives exactly that value.
 - **Result (REPORTED, from the build log).** `MODE: APPLIED`; Published 42, Draft 0, Archived 20, demo schools still
-  published 0; `Post-check clean`. `/api/v1/health` shows `publishedSchools` 42 and `archivedSchools` 20.
+  published 0; `Post-check clean`. the owner opened `/api/v1/health` (it is behind the access code: HTTP 401 without it, VERIFIED by the prompt writer) and
+  reported `publishedSchools` 42, `archivedSchools` 20, database and migrations `ok`.
 - **Migrations.** The load refuses to run unless migrations 0024, 0025 and 0026 are all recorded, so 0026
   (`catalogue_loads`) being recorded is implied by the load having run (REPORTED; not checked on the database by the builder).
 - **What the 42 are.** VERIFIED from the file: 42 rows with `loadStatus` `ready` in Ireland 5, Australia 9, United States 3,

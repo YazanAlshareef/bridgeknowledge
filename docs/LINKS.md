@@ -8,13 +8,15 @@ nobody has opened it.
 
 ## Bookmark these 4
 
-1. **Live site:** https://bridgeknowledge-nine.vercel.app (REPORTED). If the access gate is on, the browser asks for a
-   username and password: type **any username** and `SITE_ACCESS_CODE` as the **password**.
-2. **Health check:** https://bridgeknowledge-nine.vercel.app/api/v1/health (REPORTED address). It shows the database and
-   migration status and, since the catalogue load, `catalogue.publishedSchools` and `catalogue.archivedSchools` (two whole
-   numbers; REPORTED values on 2026-11-10: 42 and 20).
+1. **Live site:** https://bridgeknowledge-nine.vercel.app (VERIFIED on 2026-11-10: it answers HTTP 401 "This site is
+   private" with a Basic realm). The site is private: the browser asks for the access code first. Type **any username**
+   and `SITE_ACCESS_CODE` as the **password**.
+2. **Health check:** https://bridgeknowledge-nine.vercel.app/api/v1/health. **It is not reachable without the code** (VERIFIED:
+   HTTP 401): sign in to the site first, then open it. It shows the database and migration status and, since the
+   catalogue load, `catalogue.publishedSchools` and `catalogue.archivedSchools` (two whole numbers; the owner reported
+   42 and 20 on 2026-11-10, with the database and migrations `ok`).
 3. **Administrator sign-in:** https://bridgeknowledge-nine.vercel.app/admin/login (the path VERIFIED in the code; the
-   host REPORTED). Then email, password and the code from your authenticator app.
+   host VERIFIED as above). Then email, password and the code from your authenticator app.
 4. **The catalogue-load runbook:** https://github.com/YazanAlshareef/bridgeknowledge/blob/main/docs/catalogue/LOAD_RUNBOOK.md
    (path VERIFIED on `main`).
 

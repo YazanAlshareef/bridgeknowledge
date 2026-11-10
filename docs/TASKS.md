@@ -28,8 +28,8 @@ hidden (archived, not deleted), and the two Vercel variables for the load were r
 - [ ] **Then delete the Neon backup branch `before-catalogue-1106`**, but only once you are happy with the live site. It is
       a full copy of the live database, personal data included, so it should not sit there. (Once it is gone, the way back
       is archiving the new schools; the runbook, section 6, explains.)
-- [ ] **Check the access gate.** Open the live site in a private browser window. It should ask for a username and a code.
-      If it does not, the gate is off: set `SITE_ACCESS_CODE` in Vercel (Production only) and redeploy.
+- [x] **The access gate is on** (VERIFIED 2026-11-10: the live address answers 401 "This site is private"). Keep the
+      code safe, and do not switch the gate off until every row of part B of `docs/MVP_READINESS.md` is done.
 - [ ] **Check an administrator can sign in** (`docs/CONTROL_ROOM_WALKTHROUGH.md`). Nobody is known to have done this on the
       live database with a real authenticator app.
 
