@@ -1355,7 +1355,7 @@
       "title": "NZ Certificate in English Language (Academic) Level 4",
       "set": {
         "priceNote": "Fee table layout: the NZD 260 one-off enrolment fee is printed on this Level 4 row and the NZD 650 materials fee only on the Level 5 row; the page does not say whether the materials fee also applies to Level 4.",
-        "priceCovers": "Extra: enrolment NZD 260 (once) and materials NZD 650.\n\n2026-27 fee sheet: NZD 7,800 for the 16-week programme, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650.",
+        "priceCovers": "Fees printed beside one level each: enrolment NZD 260 on Level 4, materials NZD 650 on Level 5; whether each also applies to the other level is not stated.\n\n2026-27 fee sheet: NZD 7,800 for the 16-week programme, 25 h/week including 5h self-study.",
         "intakeNote": "Intake dates as printed on the 2026-27 fee sheet.",
         "intakes": [
           {
@@ -1386,7 +1386,7 @@
       "title": "NZ Certificate in English Language (Academic) Level 5",
       "set": {
         "priceNote": "Fee table layout: the NZD 650 materials fee is printed on this Level 5 row and the NZD 260 one-off enrolment fee only on the Level 4 row; the page does not say whether the enrolment fee also applies to Level 5.",
-        "priceCovers": "Extra: enrolment NZD 260 (once) and materials NZD 650.\n\n2026-27 fee sheet: NZD 8,400 for 16 weeks, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650.",
+        "priceCovers": "Fees printed beside one level each: enrolment NZD 260 on Level 4, materials NZD 650 on Level 5; whether each also applies to the other level is not stated.\n\n2026-27 fee sheet: NZD 8,400 for 16 weeks, 25 h/week including 5h self-study.",
         "intakeNote": "Intake dates as printed on the 2026-27 fee sheet.",
         "intakes": [
           {
@@ -1426,7 +1426,7 @@
       "title": "IELTS preparation (25 hours/week)",
       "set": {
         "priceNote": "NZD 460 is the weekly price printed for 1 to 12 weeks. The page says longer bookings get the same discounts as General English but prints no amounts for this course, so none are stored.",
-        "priceCovers": "The exam fee is not included.\n\n2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included."
+        "priceCovers": "The exam fee is not included. The page says stays longer than 12 weeks get the same discounts as General English but prints no amounts for IELTS, so only the 1-12 week price is stored.\n\n2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included."
       },
       "evidence": "the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact)",
       "checkedOn": "2026-11-04",
@@ -3734,16 +3734,19 @@
       "name": "Homestay (18+)",
       "set": {
         "priceAmountMinor": 39900,
-        "priceCovers": "2027. Accommodation placement fee NZD 300 separate; winter supplement NZD 35/week 1 May-31 Aug 2027 (the page prints 'weel').",
+        "priceCovers": "Winter supplement NZD 35 per week applies 1 May to 31 Aug 2027, on top of the stored price of NZD 399 per week (the page prints 'weel').\n\n2027. Accommodation placement fee NZD 300 separate.",
         "feeYear": 2027,
-        "checkedOn": "2026-11-09"
+        "checkedOn": "2026-11-09",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
       },
       "expect": {
         "priceAmountMinor": 38500,
         "priceCovers": "2026. Accommodation placement fee NZD 250 separate; winter supplement NZD 21/week 1 May-31 Aug 2026.",
-        "checkedOn": "2026-10-28"
+        "checkedOn": "2026-10-28",
+        "priceIsFrom": false
       },
-      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (age 18+) $399' against the 2026 table's $385, 'Accommodation Placement Fee (18+) $300' (2026: $250) and 'Winter Supplement (01/05/2027-31/08/2027) $35 per weel' (2026: $21)",
+      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (age 18+) $399' against the 2026 table's $385, 'Accommodation Placement Fee (18+) $300' (2026: $250) and 'Winter Supplement (01/05/2027-31/08/2027) $35 per weel' (2026: $21); winter supplement moved to the front of the note 2026-11-11; no figure changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4000,14 +4003,17 @@
       "name": "Homestay (lowest figure in the homestay table)",
       "set": {
         "feeYear": 2026,
-        "priceCovers": "Per week, single room, self-catering, low season (Sept to 25 Apr): the first cell of the single-room row and the lowest single-room figure. Other low-season single rooms: bed and breakfast 350, half board 360, full board 390. Twin room (shared): half board 312, full board 336. High season (26 Apr to 5 Sept): single 370, 380, 390, 420; twin 336, 360. The price list is headed 'Price List 2026, valid from 01 January to 31 December 2026'. Homestay placement fee CAD 250.",
-        "name": "Homestay, single room, self-catering (low season)"
+        "priceCovers": "Low season (Sept to 25 Apr): CAD 340 per week, single room, self-catering, the stored price (the first cell of the single-room row and the lowest single-room figure). High season (26 Apr to 5 Sept): single room CAD 370, 380, 390, 420.\n\nOther low-season single rooms: bed and breakfast 350, half board 360, full board 390. Twin room (shared): half board 312, full board 336; high season twin 336, 360. The price list is headed 'Price List 2026, valid from 01 January to 31 December 2026'. Homestay placement fee CAD 250.",
+        "name": "Homestay, single room, self-catering (low season)",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
       },
       "expect": {
         "priceCovers": "Low season (Sept to 25 Apr) first column of the single-room row; the extracted table lost its column headings, so the board type is not confirmed. Homestay placement fee CAD 250.",
-        "name": "Homestay (lowest figure in the homestay table)"
+        "name": "Homestay (lowest figure in the homestay table)",
+        "priceIsFrom": true
       },
-      "evidence": "ep_adult_price-list_26-v5.pdf re-read 2026-11-09 as a rendered image (the text layer loses the column headings): Homestay 16+ single room, Low Season (Sept to 25 Apr): Self Catering $340, Bed & Breakfast $350, Half Board $360, Full Board $390; the first and last pages say 'Price List 2026, valid from 01 January to 31 December 2026'; the twin-room cells read from the same image: low season half board 312, full board 336; high season (26 Apr to 05 Sept) single 370 / 380 / 390 / 420, twin 336 / 360",
+      "evidence": "ep_adult_price-list_26-v5.pdf re-read 2026-11-09 as a rendered image (the text layer loses the column headings): Homestay 16+ single room, Low Season (Sept to 25 Apr): Self Catering $340, Bed & Breakfast $350, Half Board $360, Full Board $390; the first and last pages say 'Price List 2026, valid from 01 January to 31 December 2026'; the twin-room cells read from the same image: low season half board 312, full board 336; high season (26 Apr to 05 Sept) single 370 / 380 / 390 / 420, twin 336 / 360; seasonal figures moved to the front of the note 2026-11-11; no figure changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4129,6 +4135,156 @@
       },
       "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
       "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "lewis-school-of-english-southampton",
+      "name": "Regular homestay, half board",
+      "set": {
+        "priceCovers": "High season (22 Jun to 2 Aug): GBP 210 per week; low season (1 Jan to 21 Jun and 3 Aug to 31 Dec): GBP 190 per week, the stored price.\n\nBreakfast and dinner Monday to Friday plus all meals at weekends. Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "Breakfast and dinner Monday to Friday plus all meals at weekends. Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceIsFrom": true
+      },
+      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "lewis-school-of-english-southampton",
+      "name": "Regular homestay, full board",
+      "set": {
+        "priceCovers": "High season (22 Jun to 2 Aug): GBP 230 per week; low season (1 Jan to 21 Jun and 3 Aug to 31 Dec): GBP 210 per week, the stored price.\n\nAs half board plus a packed lunch Monday to Friday. Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "As half board plus a packed lunch Monday to Friday. Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceIsFrom": true
+      },
+      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "lewis-school-of-english-southampton",
+      "name": "Executive homestay, half board",
+      "set": {
+        "priceCovers": "High season (22 Jun to 2 Aug): GBP 256 per week; low season (1 Jan to 21 Jun and 3 Aug to 31 Dec): GBP 236 per week, the stored price.\n\nPrivate bathroom (not necessarily en-suite). Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "Private bathroom (not necessarily en-suite). Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceIsFrom": true
+      },
+      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "lewis-school-of-english-southampton",
+      "name": "Executive homestay, full board",
+      "set": {
+        "priceCovers": "High season (22 Jun to 2 Aug): GBP 276 per week; low season (1 Jan to 21 Jun and 3 Aug to 31 Dec): GBP 256 per week, the stored price.\n\nPrivate bathroom (not necessarily en-suite). Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "Private bathroom (not necessarily en-suite). Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceIsFrom": true
+      },
+      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "english-path-malta",
+      "name": "Shared apartment, twin room (shared bathroom)",
+      "set": {
+        "priceCovers": "Low season (27 Sep to 4 Jun): EUR 220 per week, the stored price; high season (5 Jun to 26 Sep): EUR 310 per week.\n\nAge 18+; price per week. Twin rooms are not available for couples. Refundable deposit EUR 150.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "Age 18+; price per week; low-season price stored. Twin rooms are not available for couples. Refundable deposit EUR 150.",
+        "priceIsFrom": true
+      },
+      "evidence": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf read 2026-11-11 (robots allows it), Malta page: 'Shared apartments 18+ ... Low season 27 Sep-04 Jun, High season 05 Jun-26 Sep: Twin room (shared bathroom) EUR 220, EUR 310'",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "english-path-malta",
+      "name": "Student residence Campus Hub, single en-suite",
+      "set": {
+        "priceCovers": "A 10% surcharge applies to accommodation bookings made in 2027, on top of the stored price.\n\nAge 16+; price per week. Refundable deposit EUR 150; accommodation placement fee EUR 35.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "Age 16+; price per week. The list adds a 10% surcharge to accommodation bookings made in 2027. Refundable deposit EUR 150; accommodation placement fee EUR 35.",
+        "priceIsFrom": false
+      },
+      "evidence": "same price list: 'For accommodation bookings made in 2027, a 10% surcharge applies.' Judgement: flagged because a stay booked in 2027 costs 10% more than the stored price",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "english-path-malta",
+      "name": "Student residence Campus Hub, twin en-suite",
+      "set": {
+        "priceCovers": "A 10% surcharge applies to accommodation bookings made in 2027, on top of the stored price.\n\nAge 16+; price per week. Refundable deposit EUR 150.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "Age 16+; price per week. 10% surcharge on 2027 accommodation bookings. Refundable deposit EUR 150.",
+        "priceIsFrom": false
+      },
+      "evidence": "same price list: 'For accommodation bookings made in 2027, a 10% surcharge applies.' Judgement: flagged because a stay booked in 2027 costs 10% more than the stored price",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "cork-english-college",
+      "name": "Standard host family",
+      "set": {
+        "priceCovers": "Summer Host Family Supplement EUR 50 per week applies 31 May to 30 Aug, on top of the stored price of EUR 280 per week.\n\nSingle room, half board Mon-Fri, full board Sat-Sun. Accommodation placement fee EUR 70 per person.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "Single room, half board Mon-Fri, full board Sat-Sun. Summer supplement EUR 50/week applies 31 May to 30 Aug. Accommodation placement fee EUR 70 per person.",
+        "priceIsFrom": false
+      },
+      "evidence": "Cork price list 2026 (CEC-Cork-English-College-2026-Price-List-2.pdf) read 2026-11-11: 'Summer supplement EUR 50/week applies 31 May to 30 Aug' for host families",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "cork-english-college",
+      "name": "Executive host family",
+      "set": {
+        "priceCovers": "Summer Host Family Supplement EUR 50 per week applies 31 May to 30 Aug, on top of the stored price of EUR 340 per week.\n\nSingle ensuite room, half board Mon-Fri, full board at weekends (price list wording, abridged). Same placement fee.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "Single ensuite room, half board Mon-Fri, full board at weekends (price list wording, abridged). Same summer supplement and placement fee.",
+        "priceIsFrom": false
+      },
+      "evidence": "Cork price list 2026 (CEC-Cork-English-College-2026-Price-List-2.pdf) read 2026-11-11: 'Summer supplement EUR 50/week applies 31 May to 30 Aug' for host families",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "university-of-auckland-english-language-academy",
+      "name": "Homestay arranged by ELA",
+      "set": {
+        "priceCovers": "Christmas supplement NZD 90 per week, on top of the stored NZD 406 per week. Judgement: flagged because a stay over Christmas costs more than the stored price.\n\n2026 fee sheet: placement fee NZD 450 separate; meals not detailed on the sheet.",
+        "priceVariesBySeason": true,
+        "priceIsFrom": true
+      },
+      "expect": {
+        "priceCovers": "2026 fee sheet: NZD 406/week; placement NZD 450 separate; Christmas supplement NZD 90/week; meals not detailed on the sheet.",
+        "priceIsFrom": false
+      },
+      "evidence": "Christmas supplement moved to the front of the note 2026-11-11; no figure changed",
+      "checkedOn": "2026-11-11"
     }
   ],
   "rowFields": [
@@ -4212,7 +4368,7 @@
     {
       "slug": "ilsc-sydney",
       "set": {
-        "summaryAr": "مدرسة لغات في شارع ⁨George Street⁩ وسط مدينة ⁨Sydney⁩ (⁨CBD⁩)، تتبع مجموعة ⁨ILSC⁩، وتقدّم اللغة الإنجليزية العامة و⁨IELTS⁩ و⁨Cambridge⁩ والإنجليزية للمسار الجامعي بجداول دوام كامل ودوام جزئي، مع خيارات الإقامة لدى عائلة مضيفة والسكن الطلابي ونادٍ للتوظيف.",
+        "summaryAr": "مدرسة لغات في شارع ⁨George Street⁩ وسط مدينة ⁨Sydney⁩ (⁨CBD⁩)، تتبع مجموعة ⁨ILSC⁩، وتقدّم اللغة الإنجليزية العامة و⁨IELTS⁩ و⁨Cambridge⁩ والإنجليزية للمسار الجامعي بجداول دوام كامل ودوام جزئي، مع خيارات الإقامة لدى عائلة مضيفة والسكن الطلابي ونادٍ للبحث عن عمل.",
         "summaryArStatus": "machine-drafted, needs native read"
       },
       "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
@@ -4230,7 +4386,7 @@
     {
       "slug": "la-trobe-college-australia",
       "set": {
-        "summaryAr": "كلية التهيئة الجامعية التابعة لجامعة ⁨La Trobe⁩ في ⁨Melbourne⁩، وبرنامجها للغة الإنجليزية العامة (5 أسابيع كحدّ أدنى، وبدايات الدفعات كل 5 أسابيع) يؤدي إلى برنامج ⁨La Trobe English for further studies⁩ والقبول الجامعي.",
+        "summaryAr": "كلية التهيئة الجامعية التابعة لجامعة ⁨La Trobe⁩ في ⁨Melbourne⁩، وبرنامجها للغة الإنجليزية العامة (5 أسابيع كحدّ أدنى، وتبدأ دفعات جديدة كل 5 أسابيع) يؤدي إلى برنامج ⁨La Trobe English for further studies⁩ والقبول الجامعي.",
         "summaryArStatus": "machine-drafted, needs native read"
       },
       "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
@@ -4239,7 +4395,7 @@
     {
       "slug": "uts-college-academic-english",
       "set": {
-        "summaryAr": "الكلية التمهيدية التابعة لجامعة ⁨University of Technology Sydney⁩، وبرنامج الإنجليزية الأكاديمية فيها (نحو 200 ساعة دراسة لكل مستوى) يُباع بالأسبوع ويمكن ضمّه إلى برامج السنة التأسيسية أو الدبلوم أو الدرجات الجامعية في ⁨UTS⁩.",
+        "summaryAr": "الكلية التمهيدية التابعة لجامعة ⁨University of Technology Sydney⁩، وبرنامج الإنجليزية الأكاديمية فيها (نحو 200 ساعة دراسة لكل مستوى) يُسعَّر بالأسبوع ويمكن ضمّه إلى برامج السنة التأسيسية أو الدبلوم أو الدرجات الجامعية في ⁨UTS⁩.",
         "summaryArStatus": "machine-drafted, needs native read"
       },
       "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
@@ -4320,7 +4476,7 @@
     {
       "slug": "lewis-school-of-english-southampton",
       "set": {
-        "summaryAr": "مدرسة لغات في وسط ⁨Southampton⁩ مقابل حديقة، فيها مدرسة رئيسية للبالغين ومراكز صيفية منفصلة للناشئين. تعرض قائمة رسوم البالغين لعام 2026 أسعارًا أسبوعية للغة الإنجليزية العامة بمعدل 15 و22.5 ساعة أسبوعيًا تنخفض مع طول الإقامة، إضافة إلى أسعار الإقامة لدى عائلة مضيفة.",
+        "summaryAr": "مدرسة لغات في وسط ⁨Southampton⁩ مقابل حديقة، فيها مدرسة رئيسية للبالغين ومراكز صيفية منفصلة للفئات العمرية الأصغر. تعرض قائمة رسوم البالغين لعام 2026 أسعارًا أسبوعية للغة الإنجليزية العامة بمعدل 15 و22.5 ساعة أسبوعيًا تنخفض مع طول الإقامة، إضافة إلى أسعار الإقامة لدى عائلة مضيفة.",
         "summaryArStatus": "machine-drafted, needs native read"
       },
       "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
@@ -4374,7 +4530,7 @@
     {
       "slug": "cork-english-college",
       "set": {
-        "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية في مدينة ⁨Cork⁩ بأيرلندا، تقدّم الإنجليزية العامة والمكثفة والتحضير للاختبارات وإنجليزية الأعمال للبالغين من عمر 16 عامًا فأكثر، إضافة إلى برامج للناشئين. تذكر صفحة الدورات أن متوسط عدد الطلاب في الفصل من 6 إلى 8 (والحد الأقصى 12)، وأن الدراسة تبدأ كل يوم اثنين.",
+        "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية في مدينة ⁨Cork⁩ بأيرلندا، تقدّم الإنجليزية العامة والمكثفة والتحضير للاختبارات وإنجليزية الأعمال للبالغين من عمر 16 عامًا فأكثر، إضافة إلى برامج للفئات العمرية الأصغر. تذكر صفحة الدورات أن متوسط عدد الطلاب في الفصل من 6 إلى 8 (والحد الأقصى 12)، وأن الدراسة تبدأ كل يوم اثنين.",
         "summaryArStatus": "machine-drafted, needs native read"
       },
       "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",

@@ -696,6 +696,42 @@ describe("Arabic summary of a ready row", () => {
       ),
     ).toMatch(/numbers/);
   });
+  it("fails a claim word the English line does not make", () => {
+    const en = "A language school in Dublin, 20 hours a week.";
+    const bad = [
+      "مدرسة لغات رسمية في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+      "مدرسة لغات معتمدة في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+      "أفضل مدرسة لغات في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+      "مدرسة لغات رائدة في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+      "المدرسة الأولى في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+    ];
+    for (const line of bad)
+      expect(ar(line, en).join(" "), line).toMatch(/claim word/);
+    // The same word is fine when the English line makes the claim.
+    expect(
+      ar(
+        "مدرسة لغات معتمدة في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+        "An accredited language school in Dublin, 20 hours a week.",
+      ),
+    ).toEqual([]);
+    // "first" in "first-visa applicants" is in the English line.
+    expect(
+      ar(
+        "مقدّمو طلب التأشيرة الأولى في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+        "First-visa applicants in Dublin, 20 hours a week.",
+      ),
+    ).toEqual([]);
+  });
+  it("requires summaryArStatus on a ready row", () => {
+    const ready = row({ summaryArStatus: undefined });
+    expect(validateDataset([ready] as never[]).violations.join(" ")).toMatch(
+      /summaryArStatus/,
+    );
+    const blank = row({ summaryArStatus: "  " });
+    expect(validateDataset([blank] as never[]).violations.join(" ")).toMatch(
+      /summaryArStatus/,
+    );
+  });
   it("is a dataset violation on a ready row only", () => {
     const ready = row({ summaryAr: undefined });
     expect(validateDataset([ready] as never[]).violations.join(" ")).toMatch(
@@ -1151,6 +1187,39 @@ describe("fresh-review rules", () => {
             priceAmountMinor: 15500,
           }),
         ),
+      ).not.toContain("seasonal-price-not-flagged");
+    });
+    it("asks for the flag on wordings the figure-after-symbol rule misses", () => {
+      const flagged = (text: string) =>
+        errs(withText(text, { priceAmountMinor: 19000, priceIsFrom: true }));
+      const cases = [
+        "Per week; the low-season price is stored.",
+        "High season 22 Jun to 2 Aug: 210/230/256/276 per week.",
+        "EUR 310 per week (high season, 5 Jun to 26 Sep).",
+        "Summer rate EUR 340 per week from 1 Jun.",
+        "Winter supplement NZD 35/week 1 May to 31 Aug 2027.",
+        "Summer Host Family Supplement EUR 50/week 31 May to 30 Aug.",
+        "Christmas supplement NZD 90/week.",
+        "A 10% surcharge applies to accommodation bookings made in 2027.",
+      ];
+      for (const text of cases) {
+        expect(flagged(text), text).toContain("seasonal-price-not-flagged");
+        expect(
+          errs(
+            withText(text, {
+              priceAmountMinor: 19000,
+              priceIsFrom: true,
+              priceVariesBySeason: true,
+            }),
+          ),
+          text,
+        ).not.toContain("seasonal-price-not-flagged");
+      }
+      expect(flagged("Per week, single room, half board.")).not.toContain(
+        "seasonal-price-not-flagged",
+      );
+      expect(
+        flagged("Low season runs 1 Oct to 10 May; one price all year."),
       ).not.toContain("seasonal-price-not-flagged");
     });
     it("reads peak wording the same way as high season", () => {

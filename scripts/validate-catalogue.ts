@@ -174,6 +174,22 @@ const HIGH_SEASON_FIGURE = new RegExp(
   ].join("|"),
   "gi",
 );
+/**
+ * Wordings that say the stored price is not the whole story by date, even where no higher figure is
+ * printed after a currency symbol: a season word with a number near it ("high season 22 Jun to 2 Aug:
+ * 210/230"), a figure before the season word ("EUR 310 (high season)"), a summer/winter/Christmas rate,
+ * supplement or surcharge, a percentage surcharge tied to a year or season, and "the low-season price
+ * is stored" with no figure. Any of these means the quote must be indicative.
+ */
+const SEASON_NEAR_NUMBER: RegExp[] = [
+  /\blow[- ]season\s+(?:price|rate|figure)[^.;]{0,20}?\bstored\b/i,
+  new RegExp(`${SEASON}[^.;]{0,60}?\\d`, "i"),
+  new RegExp(`${CUR}\\s?\\d[\\d,]*[^.;]{0,40}?\\(?\\s*${SEASON}`, "i"),
+];
+const SEASONAL_SIGNALS: RegExp[] = [
+  /\b(?:summer|winter|christmas|holiday|peak)\b[^.;]{0,25}?\b(?:rate|supplement|surcharge)\b[^.;]{0,40}?\d/i,
+  /\b\d+\s*%\s*(?:surcharge|supplement)[^.;]{0,60}?(?:20\d\d|season)/i,
+];
 const ENROLMENT_FEE_IN_TEXT = new RegExp(
   [
     // "Enrolment fee £85", "Registration costs GBP 100", "sign-up fee of EUR 100"
@@ -516,13 +532,23 @@ function checkPrice(
     const higher = [...text0.matchAll(HIGH_SEASON_FIGURE)]
       .map((m) => Number((m[1] ?? m[2] ?? "0").replace(/,/g, "")))
       .find((n) => Math.round(n * 100) > amount);
-    if (higher !== undefined && item.priceVariesBySeason !== true) {
+    // A season figure the currency-aware rule parsed is judged by that rule (equal to the stored price is fine).
+    const parsedSeasonFigure = new RegExp(HIGH_SEASON_FIGURE.source, "i").test(
+      text0,
+    );
+    const seasonalWording =
+      higher !== undefined ||
+      SEASONAL_SIGNALS.some((re) => re.test(text0)) ||
+      (!parsedSeasonFigure && SEASON_NEAR_NUMBER.some((re) => re.test(text0)));
+    if (seasonalWording && item.priceVariesBySeason !== true) {
       out.push(
         issue(
           "error",
           "seasonal-price-not-flagged",
           `${path}.priceVariesBySeason`,
-          `The text prints a higher high-season figure (${higher}); the item must carry priceVariesBySeason: true so the quote is indicative.`,
+          higher !== undefined
+            ? `The text prints a higher high-season figure (${higher}); the item must carry priceVariesBySeason: true so the quote is indicative.`
+            : "The text says the price depends on the season or date (a season figure, a summer/winter/Christmas rate or supplement, or a surcharge); the item must carry priceVariesBySeason: true so the quote is indicative.",
         ),
       );
     }
@@ -1405,6 +1431,26 @@ export interface DatasetReport {
  * The Arabic summary of a row that will be loaded: present, Arabic (Latin names are allowed, a Latin copy is not),
  * in Western digits, and carrying exactly the numbers of the English line it was translated from.
  */
+/** Arabic claim words and the English words that must be in the English summary for them to stand. */
+const NOT_AR = "(?<![\\u0600-\\u06FF])";
+const AR_END = "(?![\\u0600-\\u06FF])";
+const AR_CLAIM_WORDS: [RegExp, RegExp, string][] = [
+  [/رسمي/, /official/i, "official"],
+  [
+    /معتمد|اعتماد|اعتُمد/,
+    /accredit|approved|recogni[sz]|certified|endorse/i,
+    "accredited",
+  ],
+  [/أفضل/, /\b(?:best|better|top)\b/i, "best"],
+  [/رائد/, /\b(?:leading|pioneer\w*|premier|top)\b/i, "leading"],
+  [
+    new RegExp(`${NOT_AR}(?:ال)?أول(?:ى)?${AR_END}`),
+    /\b(?:first|leading|top|premier)\b/i,
+    "first",
+  ],
+  [/مضمون|ضمان/, /guarantee/i, "guarantee"],
+];
+
 export function summaryArProblems(row: Loose): string[] {
   const ar = typeof row.summaryAr === "string" ? row.summaryAr.trim() : "";
   if (ar === "") return ["summaryAr is missing or empty"];
@@ -1425,6 +1471,11 @@ export function summaryArProblems(row: Loose): string[] {
     problems.push(
       `summaryAr numbers (${nums(ar) || "none"}) differ from the English summary (${nums(en) || "none"})`,
     );
+  for (const [arabicWord, englishWord, label] of AR_CLAIM_WORDS)
+    if (arabicWord.test(ar) && !englishWord.test(en))
+      problems.push(
+        `summaryAr has a claim word (${label}) that the English summary does not make`,
+      );
   return problems;
 }
 
@@ -1459,6 +1510,13 @@ export function validateDataset(rows: unknown[]): DatasetReport {
     }
     if (status !== "ready") continue;
 
+    if (
+      status === "ready" &&
+      (typeof r.summaryArStatus !== "string" || r.summaryArStatus.trim() === "")
+    )
+      violations.push(
+        `${slug}: summaryArStatus is missing; a ready row must say whether its Arabic line has been read by a native speaker`,
+      );
     for (const problem of summaryArProblems(r))
       violations.push(`${slug}: ${problem}`);
     const blocked = blockedReason(r);
