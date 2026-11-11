@@ -264,3 +264,7 @@ No images, no personal data, no emails, no network calls: it reads one local fil
 anyone a partner (`partner_status` stays `public_information`). A school that an earlier import created and a later
 file omits is **left untouched** and named in the summary; a human decides. A promotion's end date is compared as a UTC
 calendar date. Arabic wording needs a native read before it ships.
+
+## The `priceVariesBySeason` flag (developers and the data chat)
+
+`priceVariesBySeason: true` on a course or accommodation row forces the price basis to `estimate`: the quote is indicative and the card shows "(estimate)". `estimate` therefore has two meanings, an inferred currency or unit and a price that varies by season, and the database cannot tell them apart.
