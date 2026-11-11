@@ -7,6 +7,29 @@ const LABEL: Record<Locale, string> = {
 };
 const MORE: Record<Locale, string> = { en: "more", ar: "المزيد" };
 
+/**
+ * `text` cut at the last WORD boundary at or before `max` characters, or null
+ * when it already fits. Words come from Intl.Segmenter (never a slice through a
+ * word or a surrogate pair); a first word longer than `max` is cut by code
+ * points as a last resort.
+ */
+export function clipAtWord(text: string, max: number): string | null {
+  if (Array.from(text).length <= max) return null;
+  let end = 0;
+  let count = 0;
+  const segments = new Intl.Segmenter("en", { granularity: "word" }).segment(
+    text,
+  );
+  for (const { segment, index } of segments) {
+    const size = Array.from(segment).length;
+    if (count + size > max) break;
+    count += size;
+    end = index + segment.length;
+  }
+  const cut = text.slice(0, end).trimEnd();
+  return cut || Array.from(text).slice(0, max).join("");
+}
+
 /** A card shows this many characters before "more". */
 export const PRICE_NOTE_CARD_CHARS = 140;
 
@@ -63,9 +86,8 @@ export function PriceNote({
   );
 
   if (variant === "card") {
-    // Cut by code points: slice() can end inside a surrogate pair (emoji).
-    const points = Array.from(text);
-    const long = points.length > PRICE_NOTE_CARD_CHARS;
+    const clipped = clipAtWord(text, PRICE_NOTE_CARD_CHARS);
+    const long = clipped !== null;
     return (
       <div
         dir={direction(locale)}
@@ -75,11 +97,11 @@ export function PriceNote({
       >
         {long ? (
           <details>
-            <summary>
-              {run(
-                `${points.slice(0, PRICE_NOTE_CARD_CHARS).join("").trimEnd()}… `,
-              )}
-              <span className="text-ink underline">{MORE[locale]}</span>
+            {/* No disclosure triangle (it shows as a stray "◄" in Arabic), and
+                "more" is on its own line, so it never lands mid-sentence. */}
+            <summary className="list-none [&::-webkit-details-marker]:hidden">
+              <span className="block">{run(`${clipped}…`)}</span>
+              <span className="text-ink block underline">{MORE[locale]}</span>
             </summary>
             {block(text, "mt-1")}
           </details>

@@ -72,7 +72,7 @@ describe("CourseDetailHeader", () => {
     expect(nav).toContain('href="/schools?country=gb&amp;city=london"');
     expect(nav).toContain('href="/schools/a-school"');
     expect(nav).toMatch(
-      /aria-current="page"[^>]*><bdi>General English 20<\/bdi>/,
+      /aria-current="page"[^>]*dir="auto"[^>]*>General English 20<\/span>/,
     );
   });
 
@@ -85,7 +85,8 @@ describe("CourseDetailHeader", () => {
       />,
     );
     const nav = html.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
-    expect(nav).toContain("<bdi>IELTS (riyal price)</bdi>");
+    // The leaf takes its own direction (dir="auto", Q8); the others are isolates.
+    expect(nav).toMatch(/dir="auto"[^>]*>IELTS \(riyal price\)<\/span>/);
     expect(nav).toContain("<bdi>A School</bdi>");
     expect(nav).toContain("<bdi>المملكة المتحدة</bdi>");
   });

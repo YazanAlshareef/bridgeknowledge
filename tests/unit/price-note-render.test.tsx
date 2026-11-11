@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   PriceNote,
   PRICE_NOTE_CARD_CHARS,
+  clipAtWord,
 } from "@/components/discovery/PriceNote";
 import { QuoteSummary } from "@/components/discovery/QuoteSummary";
 import { CourseCard } from "@/components/discovery/CourseCard";
@@ -49,13 +50,32 @@ describe("PriceNote", () => {
     expect(full).not.toMatch(/lang="ar"[^>]*>[^<]*Applicants only/);
   });
 
-  it("cuts a long card note by code points, never through a surrogate pair", () => {
-    const emoji = "😀".repeat(PRICE_NOTE_CARD_CHARS + 5);
+  it("cuts a long card note at a word boundary and puts 'more' on its own line (Q7)", () => {
+    const words =
+      "Applicants must apply through the school's own portal. ".repeat(5);
     const html = renderToStaticMarkup(
-      <PriceNote note={emoji} locale="en" variant="card" />,
+      <PriceNote note={words} locale="en" variant="card" />,
     );
-    expect(html).toContain("😀".repeat(PRICE_NOTE_CARD_CHARS) + "…");
-    expect(html).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+    const shown = html
+      .match(/<span class="block"><bdi>([^<]*)…<\/bdi>/)?.[1]
+      ?.replace(/&#x27;/g, "'");
+    expect(shown).toBeTruthy();
+    // The cut ends on a whole word: the shown text is a prefix ending where a
+    // word (or its punctuation) ends in the source.
+    expect(words.startsWith(shown!)).toBe(true);
+    expect(/\s|[.]/.test(words[shown!.length] ?? " ")).toBe(true);
+    expect(html).toMatch(/<span[^>]*block[^>]*underline[^>]*>more<\/span>/);
+    expect(html).toContain("list-none");
+  });
+
+  it("clipAtWord never cuts a surrogate pair or a word", () => {
+    expect(clipAtWord("short", 140)).toBeNull();
+    const emoji = "😀".repeat(PRICE_NOTE_CARD_CHARS + 5);
+    const cut = clipAtWord(emoji, PRICE_NOTE_CARD_CHARS)!;
+    expect(Array.from(cut).length).toBeLessThanOrEqual(PRICE_NOTE_CARD_CHARS);
+    expect(cut).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+    expect(clipAtWord("alpha beta gamma", 8)).toBe("alpha");
+    expect(clipAtWord("supercalifragilistic", 5)).toBe("super");
   });
 
   it("never renders the note as HTML", () => {
@@ -166,7 +186,7 @@ describe("the breadcrumb leaf is clamped to one line (item G)", () => {
       />,
     );
     expect(html).toMatch(/aria-current="page"[^>]*title="Temple[^"]*"/);
-    expect(html).toMatch(/class="[^"]*\btruncate\b[^"]*"[^>]*><bdi>Temple/);
+    expect(html).toMatch(/class="[^"]*\btruncate\b[^"]*"[^>]*>Temple/);
   });
 });
 
@@ -187,5 +207,26 @@ describe("the overview sentence in Arabic (Q1)", () => {
     expect(html).toContain("<bdi>4 دورات</bdi> و <bdi>6 خيارات سكن</bdi>");
     // The digit is never directly after the conjunction.
     expect(html).not.toMatch(/و\s*\d/);
+  });
+});
+
+describe("the Arabic breadcrumb clips an English leaf at its end (Q8)", () => {
+  it("the leaf is dir=auto with no <bdi>, so Temple, Dalhousie and Liverpool read left to right", async () => {
+    const { Breadcrumbs } = await import("@/components/ui/breadcrumbs");
+    for (const name of [
+      "Temple University: Intensive English Language Program and Culture",
+      "Dalhousie University English in Canada",
+      "University of Liverpool Pre-sessional English 10 weeks",
+    ]) {
+      const html = renderToStaticMarkup(
+        <Breadcrumbs
+          locale="ar"
+          items={[{ label: "المعاهد", href: "/schools" }, { label: name }]}
+        />,
+      );
+      expect(html).toMatch(
+        new RegExp(`aria-current="page"[^>]*dir="auto"[^>]*>${name}</span>`),
+      );
+    }
   });
 });

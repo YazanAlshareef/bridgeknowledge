@@ -110,7 +110,7 @@ export function ComparisonTable({
       render: (school) =>
         school.ageRange
           ? card.ageRange(school.ageRange.min, school.ageRange.max)
-          : copy.noAgeLimit,
+          : copy.ageNotPublished,
     },
     {
       key: "types",

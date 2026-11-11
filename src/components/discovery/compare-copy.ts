@@ -27,7 +27,8 @@ export interface CompareCopy {
   noneReported: string;
   location: string;
   notSpecified: string;
-  noAgeLimit: string;
+  /** No age rule in the data is NOT "no limit": we do not know (Q5). */
+  ageNotPublished: string;
 }
 
 export const COMPARE_COPY = {
@@ -46,7 +47,7 @@ export const COMPARE_COPY = {
     noneReported: "None reported",
     location: "Location",
     notSpecified: "Not specified",
-    noAgeLimit: "No age limit",
+    ageNotPublished: "Not published by the school",
   },
   ar: {
     title: "قارن المعاهد اللي حفظتها",
@@ -63,7 +64,7 @@ export const COMPARE_COPY = {
     noneReported: "لم تُذكر",
     location: "الموقع",
     notSpecified: "غير محدد",
-    noAgeLimit: "ما فيه حد للعمر",
+    ageNotPublished: "لم ينشره المعهد",
   },
 } satisfies Record<Locale, CompareCopy>;
 

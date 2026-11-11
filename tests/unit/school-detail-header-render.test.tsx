@@ -177,7 +177,7 @@ describe("SchoolDetailHeader identity", () => {
     expect(html).toContain('href="/schools?country=xa"');
     expect(html).toContain('href="/schools?country=xa&amp;city=test-city"');
     expect(html).toMatch(
-      /aria-current="page"[^>]*><bdi>Page Test School<\/bdi></,
+      /aria-current="page"[^>]*dir="auto"[^>]*>Page Test School<\/span>/,
     );
   });
 

@@ -64,13 +64,18 @@ export function Breadcrumbs({
                     // The current page is one line with an ellipsis: a long
                     // school name already wraps in the heading below.
                     title={isLast ? item.label : undefined}
+                    // The leaf takes its own direction from its text: an English
+                    // name in an Arabic page is clipped at its END (the ellipsis
+                    // on the right), not at its start (Q8). No <bdi> here: a
+                    // dir="auto" box ignores a <bdi>'s text when it decides.
+                    dir={isLast ? "auto" : undefined}
                     className={cn(
                       "py-2 font-medium",
                       isLast && "min-w-0 truncate",
                       band ? "text-band-ink" : "text-ink",
                     )}
                   >
-                    <bdi>{item.label}</bdi>
+                    {isLast ? item.label : <bdi>{item.label}</bdi>}
                   </span>
                 ) : (
                   <Link
