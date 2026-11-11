@@ -13038,6 +13038,19 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
+          "intakeNote": "From 8 February 2027 courses start every Monday, with orientation the same day (Tuesday when Monday is a public holiday), as the Navitas English course-calendar page prints for Griffith English Language Institute. Before that, dated 5-week blocks.",
+          "intakes": [
+            {
+              "startsOn": "2026-11-16",
+              "endsOn": "2026-12-18",
+              "placesNote": "5-week block"
+            },
+            {
+              "startsOn": "2027-01-04",
+              "endsOn": "2027-02-05",
+              "placesNote": "5-week block"
+            }
+          ],
           "priceTiers": [
             {
               "weeks": "1-10",
@@ -13109,7 +13122,7 @@
         "originalSlug": "griffith-english-language-institute",
         "originalIndex": 4,
         "fixes": [
-          "course \"General English\": priceAmountMinor, feeYear, enrolmentFeeMinor, priceNote, checkedOn, priceCovers; navitasenglish.edu.au/apply/fees/ re-read 2026-11-08 (robots allows it): under the 'Griffith English Language Institute' heading the 2026 tab reads enrolment $230, tuition up to 25 weeks $470, 26+ weeks $440, and the 2027 tab reads enrolment $250, General English / IELTS Preparation / Cambridge Preparation 01-10 weeks $512 per week, 11-30 weeks $490, 31+ weeks $480, materials $20 per week ($400 for 20+ weeks); the page says 2026 fees apply to applications made until 31 December 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "course \"General English\": priceAmountMinor, feeYear, enrolmentFeeMinor, priceNote, checkedOn, priceCovers, intakeNote, intakes; navitasenglish.edu.au/apply/fees/ re-read 2026-11-08 (robots allows it): under the 'Griffith English Language Institute' heading the 2026 tab reads enrolment $230, tuition up to 25 weeks $470, 26+ weeks $440, and the 2027 tab reads enrolment $250, General English / IELTS Preparation / Cambridge Preparation 01-10 weeks $512 per week, 11-30 weeks $490, 31+ weeks $480, materials $20 per week ($400 for 20+ weeks); the page says 2026 fees apply to applications made until 31 December 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.navitasenglish.edu.au/courses/course-calendar/ read 2026-11-11 (robots allows it): 'Study at Griffith English Language Institute, General English: 16 November, start 16 November, end 18 December, 5 weeks; 4 January, start 4 January, end 5 February, 5 weeks; From 8 February: Courses start every Monday with Orientation the same day' [2026-11-08]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -13187,6 +13200,7 @@
           "confidence": "VERIFIED",
           "feeYear": 2027,
           "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand.",
           "priceTiers": [
             {
               "weeks": "1-12",
@@ -13221,7 +13235,8 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "newerFeeYear": null
+          "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
         }
       ],
       "accommodation": [
@@ -13328,8 +13343,8 @@
         "originalIndex": 5,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/adelaide read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
+          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/adelaide read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
           "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 400 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
@@ -13420,6 +13435,7 @@
           "confidence": "VERIFIED",
           "feeYear": 2027,
           "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand.",
           "priceTiers": [
             {
               "weeks": "1-12",
@@ -13454,7 +13470,8 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "newerFeeYear": null
+          "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
         }
       ],
       "accommodation": [
@@ -13561,8 +13578,8 @@
         "originalIndex": 6,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/brisbane read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
+          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/brisbane read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
           "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 415 against the stored 2026 AUD 395; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
@@ -13653,6 +13670,7 @@
           "confidence": "VERIFIED",
           "feeYear": 2027,
           "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand.",
           "priceTiers": [
             {
               "weeks": "1-12",
@@ -13687,7 +13705,8 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "newerFeeYear": null
+          "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
         }
       ],
       "accommodation": [
@@ -13794,8 +13813,8 @@
         "originalIndex": 7,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/melbourne read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
+          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/melbourne read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
           "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
@@ -13866,6 +13885,7 @@
           "confidence": "VERIFIED",
           "feeYear": 2027,
           "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand.",
           "priceTiers": [
             {
               "weeks": "1-12",
@@ -13900,7 +13920,8 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "newerFeeYear": null
+          "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
         }
       ],
       "accommodation": [
@@ -13996,8 +14017,8 @@
         "originalIndex": 8,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/perth read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
+          "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/perth read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
           "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/perth re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 410 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
@@ -14088,6 +14109,7 @@
           "confidence": "VERIFIED",
           "feeYear": 2027,
           "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand.",
           "priceTiers": [
             {
               "weeks": "1-12",
@@ -14122,7 +14144,8 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "newerFeeYear": null
+          "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
         },
         {
           "title": "IELTS Mastery, full-time morning (20 hours/week)",
@@ -14144,6 +14167,65 @@
           "confidence": "VERIFIED",
           "feeYear": 2027,
           "newerFeeYear": null,
+          "intakeNote": "Session start dates for IELTS Mastery as the Sydney page prints them (4-week sessions); closed and open class availability is subject to enrolment. The page lists dates up to 2028; only those from 30 Nov 2026 to 6 Dec 2027 are stored.",
+          "intakes": [
+            {
+              "startsOn": "2026-11-30",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-01-04",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-02-01",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-03-01",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-03-30",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-04-27",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-05-24",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-06-21",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-07-19",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-08-16",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-09-13",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-10-11",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-11-08",
+              "placesNote": "4-week session start"
+            },
+            {
+              "startsOn": "2027-12-06",
+              "placesNote": "4-week session start"
+            }
+          ],
           "priceTiers": [
             {
               "weeks": "1-12",
@@ -14178,7 +14260,8 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "newerFeeYear": null
+          "newerFeeYear": null,
+          "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
         }
       ],
       "accommodation": [
@@ -14291,10 +14374,10 @@
         "originalIndex": 9,
         "fixes": [
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
-          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"General English, full-time afternoon/evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"IELTS Mastery, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"General English, part-time morning (12 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/sydney read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
+          "course \"General English, full-time afternoon/evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/sydney read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
+          "course \"IELTS Mastery, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote, intakes; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/sydney read 2026-11-11: the 'UNIVERSITY PATHWAY, GREYSTONE COLLEGE PATHWAY, IELTS MASTERY, IELTS & CAMBRIDGE OPEN CLASSES' list prints 2027 JAN 4, FEB 1, MAR 1, 30, APR 27, MAY 24, JUN 21, JULY 19, AUG 16, SEP 13, OCT 11, NOV 8, DEC 6 and 2026 NOV 2, 30 [2026-11-08]",
+          "course \"General English, part-time morning (12 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/sydney read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday' [2026-11-08]",
           "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/sydney re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
@@ -15029,7 +15112,35 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "newerFeeYear": null
+          "newerFeeYear": null,
+          "intakeNote": "Five study blocks as the UTS College academic-calendar page prints them for its 2027 tab (block 1 starts in December 2026); orientation is compulsory on the Thursday and Friday before each block. The same page marks its 2026 dates as indicative and subject to change.",
+          "intakes": [
+            {
+              "startsOn": "2026-12-07",
+              "endsOn": "2027-02-26",
+              "placesNote": "Block 1"
+            },
+            {
+              "startsOn": "2027-03-01",
+              "endsOn": "2027-05-07",
+              "placesNote": "Block 2"
+            },
+            {
+              "startsOn": "2027-05-10",
+              "endsOn": "2027-07-16",
+              "placesNote": "Block 3"
+            },
+            {
+              "startsOn": "2027-07-19",
+              "endsOn": "2027-09-24",
+              "placesNote": "Block 4"
+            },
+            {
+              "startsOn": "2027-09-27",
+              "endsOn": "2027-12-03",
+              "placesNote": "Block 5"
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -15099,7 +15210,7 @@
         "originalSlug": "uts-college-academic-english",
         "originalIndex": 16,
         "fixes": [
-          "course \"Academic English (AE)\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, checkedOn, priceCovers; utscollege.edu.au/how-to-apply/program-fees re-read 2026-11-08 (robots allows it): the 2026 and 2027 columns read 'Academic English (AE) A$640 per week | A$660 per week'; non-tuition fees are listed for 2026 only; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "course \"Academic English (AE)\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, checkedOn, priceCovers, intakeNote, intakes; utscollege.edu.au/how-to-apply/program-fees re-read 2026-11-08 (robots allows it): the 2026 and 2027 columns read 'Academic English (AE) A$640 per week | A$660 per week'; non-tuition fees are listed for 2026 only; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://utscollege.edu.au/current-students/course-management/academic-calendar read 2026-11-11 (robots allows it): 'Academic English program - dates' 2027 tab: Classes commence Mon 7 Dec 2026, Mon 1 Mar, Mon 10 May, Mon 19 Jul, Mon 27 Sep; Classes end Fri 26 Feb, Fri 7 May, Fri 16 Jul, Fri 24 Sept, Fri 3 Dec [2026-11-08]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -15578,6 +15689,7 @@
           "confidence": "VERIFIED",
           "feeYear": 2027,
           "newerFeeYear": null,
+          "intakeNote": "Starts every Monday (Tuesday when Monday is a public holiday), as the school's course-dates page prints. All classes are subject to minimum student numbers and dates may change.",
           "priceTiers": [
             {
               "weeks": "2-12",
@@ -15609,6 +15721,7 @@
           "confidence": "VERIFIED",
           "feeYear": 2027,
           "newerFeeYear": null,
+          "intakeNote": "Starts every Monday (Tuesday when Monday is a public holiday), as the school's course-dates page prints. All classes are subject to minimum student numbers and dates may change.",
           "priceTiers": [
             {
               "weeks": "2-12",
@@ -15638,7 +15751,23 @@
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "The 12-week intakes the course-dates page prints for 2027; 2026 intakes are also printed. Classes are subject to minimum student numbers and dates may change.",
+          "intakes": [
+            {
+              "startsOn": "2027-02-22",
+              "endsOn": "2027-05-14"
+            },
+            {
+              "startsOn": "2027-06-28",
+              "endsOn": "2027-09-17"
+            },
+            {
+              "startsOn": "2027-10-11",
+              "endsOn": "2028-01-14",
+              "placesNote": "Includes Christmas break"
+            }
+          ]
         },
         {
           "title": "English for Academic Purposes 2 (EAP 2)",
@@ -15658,7 +15787,23 @@
           "sourceUrl": "https://www.ccel.co.nz/courses/fees/",
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "The 12-week intakes the course-dates page prints for 2027; 2026 intakes are also printed. Classes are subject to minimum student numbers and dates may change.",
+          "intakes": [
+            {
+              "startsOn": "2027-03-22",
+              "endsOn": "2027-06-11"
+            },
+            {
+              "startsOn": "2027-06-21",
+              "endsOn": "2027-09-10"
+            },
+            {
+              "startsOn": "2027-10-11",
+              "endsOn": "2028-01-14",
+              "placesNote": "Includes Christmas break"
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -15796,10 +15941,10 @@
         "originalSlug": "ccel-christchurch",
         "originalIndex": 19,
         "fixes": [
-          "course \"General English, full-time day\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, priceNote, checkedOn, priceCovers; ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses); first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"IELTS Exam Preparation\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, priceNote, checkedOn, priceCovers; ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses); first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"English for Academic Purposes 1 (EAP 1)\": priceAmountMinor, feeYear, enrolmentFeeMinor, checkedOn, priceCovers; ccel.co.nz/courses/fees/ re-read 2026-11-08: 'Course Fees 2027' lists English for Academic Purposes 1 (EAP 1) $5,760 per 12 week course and EAP 2 $6,300 per 12 week course; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"English for Academic Purposes 2 (EAP 2)\": priceAmountMinor, feeYear, enrolmentFeeMinor, checkedOn, priceCovers; ccel.co.nz/courses/fees/ re-read 2026-11-08: 'Course Fees 2027' lists English for Academic Purposes 1 (EAP 1) $5,760 per 12 week course and EAP 2 $6,300 per 12 week course; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "course \"General English, full-time day\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, priceNote, checkedOn, priceCovers, intakeNote; ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses); first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ccel.co.nz/courses/dates/ read 2026-11-11 (robots allows it): 'General English (Day Time): 2026 – 05 January; 2027 – 04 January (Monday 4 January is a public holiday). Then every Monday (Tuesday when Monday is a public holiday)' [2026-11-08]",
+          "course \"IELTS Exam Preparation\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, priceNote, checkedOn, priceCovers, intakeNote; ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses); first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ccel.co.nz/courses/dates/ read 2026-11-11 (robots allows it): 'IELTS Exam Preparation (up to 10 weeks): 2026 – 05 January; 2027 – 04 January (Monday 4 January is a public holiday). Then every Monday (Tuesday when Monday is a public holiday)' [2026-11-08]",
+          "course \"English for Academic Purposes 1 (EAP 1)\": priceAmountMinor, feeYear, enrolmentFeeMinor, checkedOn, priceCovers, intakeNote, intakes; ccel.co.nz/courses/fees/ re-read 2026-11-08: 'Course Fees 2027' lists English for Academic Purposes 1 (EAP 1) $5,760 per 12 week course and EAP 2 $6,300 per 12 week course; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ccel.co.nz/courses/dates/ read 2026-11-11 (robots allows it): 'English for Academic Purposes 1 (EAP 1) (12 weeks) ... 2027: 22 February – 14 May; 28 June – 17 September; 11 October – 14 January 2028 (includes Christmas break)' [2026-11-08]",
+          "course \"English for Academic Purposes 2 (EAP 2)\": priceAmountMinor, feeYear, enrolmentFeeMinor, checkedOn, priceCovers, intakeNote, intakes; ccel.co.nz/courses/fees/ re-read 2026-11-08: 'Course Fees 2027' lists English for Academic Purposes 1 (EAP 1) $5,760 per 12 week course and EAP 2 $6,300 per 12 week course; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ccel.co.nz/courses/dates/ read 2026-11-11 (robots allows it): 'English for Academic Purposes 2 (EAP 2) (12 weeks) ... 2027: 22 March – 11 June; 21 June – 10 September; 11 October – 14 January 2028 (includes Christmas break)' [2026-11-08]",
           "accommodation \"Homestay (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (age 18+) $399' against the 2026 table's $385, 'Accommodation Placement Fee (18+) $300' (2026: $250) and 'Winter Supplement (01/05/2027-31/08/2027) $35 per weel' (2026: $21) [2026-11-09]",
           "accommodation \"Student residence (shared)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Student Residence (Shared) From $371' (2026: From $357) and 'Student Residence Placement Fee $360' (2026: $355) [2026-11-09]",
           "accommodation \"Homestay, shared double room\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (Shared Double Room - Couples Only) $700' (2026: $658) [2026-11-09]",
