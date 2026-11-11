@@ -103,8 +103,9 @@ export interface SchoolPriceEntry {
   basis?: PriceBasis | null;
   /**
    * Cheapest and dearest weekly rate of the LOWEST-priced course's ladder, in
-   * the same currency; null when that course has no ladder. Filters and sorts
-   * still use `lowestPriceMinor` (the list price): this is for display only.
+   * the same currency; null when that course has no ladder. `lowestPriceMinor`
+   * is already that ladder's minimum (the filter, the sort, the card and the
+   * page header all use it); the range only adds the top of the ladder.
    */
   tierRange?: { minMinor: number; maxMinor: number } | null;
 }
@@ -128,6 +129,8 @@ export interface SchoolSearchResult {
   city: CityRef;
   country: CountryRef;
   summary: string | null;
+  /** The Arabic summary; null until one is written (show the English one, marked). */
+  summaryAr?: string | null;
   /**
    * Bodies the school SAYS it is accredited by. These are claims, never
    * platform-verified facts, and the UI must not present them as verified.

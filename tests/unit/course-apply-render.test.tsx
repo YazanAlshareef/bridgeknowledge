@@ -487,8 +487,8 @@ describe("Arabic grammar and register in the course copy", () => {
   });
 
   it("reads the total first in the bar, not as a translated English line", () => {
-    expect(COURSE_COPY.ar.apply.barTotal("UK£ 540.00", "أسبوعان")).toBe(
-      "الإجمالي UK£ 540.00 · أسبوعان",
+    expect(COURSE_COPY.ar.apply.barTotal("£ 540.00", "أسبوعان")).toBe(
+      "الإجمالي £ 540.00 · أسبوعان",
     );
   });
 

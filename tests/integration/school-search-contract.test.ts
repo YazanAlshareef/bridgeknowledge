@@ -49,6 +49,7 @@ const REQUIRED_SEARCH_KEYS: Record<keyof SchoolSearchResult, true> = {
   city: true,
   country: true,
   summary: true,
+  summaryAr: true,
   accreditations: true,
   yearFounded: true,
   partnerStatus: true,

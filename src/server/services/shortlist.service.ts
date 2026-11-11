@@ -22,6 +22,7 @@ import type {
   SchoolPriceEntry,
   SchoolSearchResult,
 } from "./school-search.types";
+import { courseLowMinor } from "./course-price-sql";
 
 const PUBLISHED = "published" satisfies PublicationStatus;
 
@@ -104,7 +105,8 @@ export class ShortlistService {
         schoolId: courses.schoolId,
         currency: courses.priceCurrency,
         priceUnit: courses.priceUnit,
-        amount: courses.priceAmountMinor,
+        // The cheapest rate (ladder minimum), like search and the school page.
+        amount: courseLowMinor,
         basis: courses.priceBasis,
       })
       .from(courses)

@@ -56,6 +56,16 @@ const PRICE_UNAVAILABLE: Record<Locale, string> = {
  */
 const exponentCache = new Map<string, number>();
 
+/** Currencies whose Arabic CLDR symbol ("UK£", "AU$") differs from the English one. */
+function englishSymbol(code: string, arabicSymbol: string): string {
+  if (/[\u0600-\u06FF]/.test(arabicSymbol)) return arabicSymbol;
+  return (
+    new Intl.NumberFormat("en-US", { style: "currency", currency: code })
+      .formatToParts(0)
+      .find((p) => p.type === "currency")?.value ?? arabicSymbol
+  );
+}
+
 /** ISO 4217 codes are exactly three letters. Anything else is not a currency. */
 function normaliseCurrency(code: string): string | null {
   const upper = code.trim().toUpperCase();
@@ -165,14 +175,18 @@ export function formatMoney(
 
     if (locale !== "ar") return parts.map((part) => part.value).join("");
 
-    // Arabic output is "240.00 UK£". In a right-to-left line the "£" is a
+    // Arabic CLDR output is "240.00 UK£"; the English symbol ("£") is what the
+    // site shows everywhere else, so a Latin-symbol currency keeps it
+    // (real-data QA item 6). Arabic-script symbols (ر.س.) are left alone.
     // weak character stranded between Latin "UK" and the Arabic paragraph
     // edge, so the bidi algorithm moves it and the screen reads "£UK 240.00".
     // A first-strong isolate (U+2068 … U+2069) around the symbol lays it out
     // in its own direction: "UK£" stays whole, "ر.س." stays right to left.
     return parts
       .map((part) =>
-        part.type === "currency" ? `⁨${part.value}⁩` : part.value,
+        part.type === "currency"
+          ? `⁨${englishSymbol(code, part.value)}⁩`
+          : part.value,
       )
       .join("");
   } catch {

@@ -20,23 +20,27 @@ export function accreditationList(accreditations: string[], locale: Locale) {
   });
   const parts = formatter.formatToParts(accreditations);
   let index = 0;
+  // A conjunction written against the next name ("و" in Arabic) travels with
+  // it: otherwise a line can end on the bare "و" ("...(member list)و").
+  let carry = "";
   return parts.map((part, position) => {
     if (part.type === "element") {
-      // Each name stays whole when the line wraps: a phone broke "English UK"
-      // into "English" over "UK".
-      const name = (
-        <bdi className="inline-block">{accreditations[index++]}</bdi>
-      );
+      const lead = carry;
+      carry = "";
+      // One shrink-wrapped group per name: the carried conjunction, the
+      // isolated name and the punctuation after it. The group is a single
+      // break unit, so a phone never splits "English UK" and a comma never
+      // wraps alone onto a line of its own (the name is plain inline inside
+      // the group: an inline-block name was its own break opportunity).
       const next = parts[position + 1];
       const punctuation =
         next?.type === "literal" ? (next.value.match(/^\S*/)?.[0] ?? "") : "";
-      return punctuation ? (
+      return (
         <span key={position} className="inline-block max-w-full">
-          {name}
+          {lead}
+          <bdi>{accreditations[index++]}</bdi>
           {punctuation}
         </span>
-      ) : (
-        <span key={position}>{name}</span>
       );
     }
     // The literal after a name: its leading punctuation went with the name.
@@ -45,6 +49,10 @@ export function accreditationList(accreditations: string[], locale: Locale) {
       previous?.type === "element"
         ? part.value.slice(part.value.match(/^\S*/)?.[0].length ?? 0)
         : part.value;
-    return rest ? <span key={position}>{rest}</span> : null;
+    const glued = rest.match(/^([\s\S]*\s)?(\S+)$/);
+    const spaced = glued ? (glued[1] ?? "") : rest;
+    if (glued && parts[position + 1]?.type === "element") carry = glued[2]!;
+    else if (glued) return <span key={position}>{rest}</span>;
+    return spaced ? <span key={position}>{spaced}</span> : null;
   });
 }

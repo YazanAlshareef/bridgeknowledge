@@ -15,6 +15,7 @@ import { accreditationList } from "./accreditation-list";
 import { courseTypeLabel } from "./catalog-labels";
 import { MetaLine } from "./meta-line";
 import { SaveSchoolButton } from "./SaveSchoolButton";
+import { SchoolProse } from "./SchoolProse";
 import { SchoolLink } from "./SchoolLink";
 import { localisedName, schoolFacts } from "./school-facts";
 import { safeAssetUrl } from "./school-sections";
@@ -192,19 +193,19 @@ export function SchoolCard({
           )}
         </div>
 
-        {school.summary && (
-          <p
-            className={cn(
-              "text-ink-muted line-clamp-2 text-sm leading-relaxed",
-              CARD_TEXT_CLASS,
-            )}
-          >
-            {/* Listings are written by the school, usually in English. <bdi>
-                isolates that run inside an Arabic card, so its full stop
-                stays at the end of the sentence. */}
-            <bdi>{school.summary}</bdi>
-          </p>
-        )}
+        {/* Listings are written by the school, usually in English. Until an
+            Arabic summary exists the English one is drawn in its own LTR
+            element and marked (SchoolProse), so its full stop and the
+            clamp's ellipsis stay at the end of the line. */}
+        <SchoolProse
+          en={school.summary}
+          ar={school.summaryAr}
+          locale={locale}
+          className={cn(
+            "text-ink-muted line-clamp-2 text-sm leading-relaxed",
+            CARD_TEXT_CLASS,
+          )}
+        />
 
         <FactList
           items={facts}

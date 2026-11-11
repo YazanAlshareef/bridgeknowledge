@@ -18,6 +18,8 @@ export interface ApplicationCopy {
    * when it was started, not a quote the school has accepted.
    */
   quotedDraft: string;
+  /** No stored total (an indicative quote): the school confirms the price. */
+  priceToConfirm: string;
   /** "Quoted total for 4 weeks": the unit the figure covers, in the label. */
   quotedTotalFor: (weeks: number) => string;
   /** The line under the figure on the application page. */
@@ -37,6 +39,7 @@ export const APPLICATION_COPY: Record<Locale, ApplicationCopy> = {
   en: {
     quotedTotal: "Quoted total",
     quotedDraft: "Total when you started",
+    priceToConfirm: "Price to be confirmed by the school",
     quotedTotalFor: (weeks) =>
       `Quoted total for ${weeks} ${weeks === 1 ? "week" : "weeks"}`,
     coversWeeks: (weeks) => `For ${weeks} ${weeks === 1 ? "week" : "weeks"}`,
@@ -52,6 +55,7 @@ export const APPLICATION_COPY: Record<Locale, ApplicationCopy> = {
     // "السعر المعروض" (the price shown), so the cards do too.
     quotedTotal: "السعر المعروض",
     quotedDraft: "الإجمالي وقت ما بدأت الطلب",
+    priceToConfirm: "السعر يؤكده المعهد",
     quotedTotalFor: (weeks) =>
       `السعر المعروض لمدة ${arabicCount(weeks, ARABIC_NOUNS.week, { oblique: true })}`,
     coversWeeks: (weeks) =>

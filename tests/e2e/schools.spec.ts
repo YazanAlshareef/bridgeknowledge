@@ -657,19 +657,15 @@ test.describe("saving schools from the results", () => {
     page,
   }) => {
     await registerStudent(page, "Detail");
-    // One constant name, with aria-pressed saying whether it is on.
-    const unsaved = page.getByRole("button", {
-      name: "Save school",
-      pressed: false,
-    });
-    const saved = page.getByRole("button", {
-      name: "Save school",
-      pressed: true,
-    });
+    // The visible word is the name: "Save school", then "Saved".
+    const unsaved = page.getByRole("button", { name: "Save school" });
+    const saved = page.getByRole("button", { name: "Saved", exact: true });
     await page.goto("/schools");
     await openSchool(page);
 
-    const button = page.getByRole("button", { name: "Save school" });
+    const button = page.locator("main button[type=button]", {
+      hasText: /Save school|Saved/,
+    });
     await unsaved.click();
     await expect(saved).toBeVisible();
     await settled(button);

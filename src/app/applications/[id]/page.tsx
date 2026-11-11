@@ -46,6 +46,7 @@ const COPY = {
     backApplicant: "Dashboard",
     quotedTotal: "Quoted total",
     quotedTotalSchool: "Quoted total",
+    priceToConfirm: "Price to be confirmed by the school",
     quoteNoteSchool:
       "This is the price quoted to the applicant when they applied. A later change to the course's published price does not change what they were quoted.",
     quoteNoteApplicant:
@@ -61,6 +62,7 @@ const COPY = {
     backApplicant: "لوحتي",
     quotedTotal: "السعر المعروض عليك",
     quotedTotalSchool: "السعر المعروض على مقدّم الطلب",
+    priceToConfirm: "السعر يؤكده المعهد",
     quoteNoteSchool:
       "هذا هو السعر الذي عُرض على مقدّم الطلب وقت التقديم. أي تغيير لاحق في سعر الدورة لا يغيّر ما عُرض عليه.",
     quoteNoteApplicant:
@@ -172,18 +174,26 @@ export default async function ApplicationDetailPage({ params }: Props) {
                 locale={locale}
               />
             )}
+            {application.quotedTotalMinor === null && (
+              // Indicative quote: no total is stored, so none is shown.
+              <p className="border-line bg-surface text-ink rounded-card border p-5 text-base font-medium sm:shrink-0 lg:min-w-64">
+                {copy.priceToConfirm}
+              </p>
+            )}
           </div>
 
           {facts.length > 0 && (
             <FactList items={facts} columns={3} className="mt-6" />
           )}
 
-          <p className="bg-surface-sunken text-ink-muted rounded-control mt-6 flex gap-3 p-4 text-sm">
-            <Icon name="info" size={18} className="mt-0.5" />
-            <span>
-              {isSchool ? copy.quoteNoteSchool : copy.quoteNoteApplicant}
-            </span>
-          </p>
+          {application.quotedTotalMinor !== null && (
+            <p className="bg-surface-sunken text-ink-muted rounded-control mt-6 flex gap-3 p-4 text-sm">
+              <Icon name="info" size={18} className="mt-0.5" />
+              <span>
+                {isSchool ? copy.quoteNoteSchool : copy.quoteNoteApplicant}
+              </span>
+            </p>
+          )}
 
           <section aria-labelledby="progress-heading" className="mt-12">
             <Heading level={2} size="h3" id="progress-heading">

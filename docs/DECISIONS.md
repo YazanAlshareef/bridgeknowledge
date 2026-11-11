@@ -8,6 +8,32 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0068 — A course's "from" price is its ladder minimum, and price filters match by range overlap
+
+**Status:** Proposed on 10 Nov 2026 by Builder 4, branch `claude/real-data-fixes`. Supersedes the "Known limitation:
+search price filters and sorts use the list price" bullet of D-0064 (that record is otherwise unchanged).
+
+**Decided.**
+
+- `courses.price_amount_minor` stays the LIST price (the top of the ladder). What a course costs "from" is
+  `least(list price, min(ladder))`, and "up to" is `greatest(list price, max(ladder))`; both are SQL fragments in
+  `src/server/services/course-price-sql.ts`. A course with no ladder is its list price both ways.
+- One figure everywhere: the school page header, the search card (`lowestPriceMinor`), the shortlist, the price sort
+  and the price filter all use the ladder minimum, so the header cannot say "From 290" while the card says "From 260 to
+  290" (real-data QA, items 1 and 2).
+- A price filter `[min, max]` matches a course when its `[from, up to]` range overlaps it (`up to >= min` and `from <=
+max`), so a window inside a ladder matches although it contains neither end. Price sort uses the ladder minimum for
+  both directions. All amounts are integer minor units.
+- The school's own `price_note` is shown as plain text (never HTML): visibly above the quote and the Apply button on the
+  course page, in the price block of the course header, and as a short line with "more" on course cards.
+  An applicant-only programme says so there; the wording is data, not code.
+- Display fixes shipped with it: Arabic uses the same currency symbols as English (GBP is "£", not "UK£"); course lists
+  are in natural order (shortest first, then names with numbers read as numbers).
+
+**Consequences.** A "max 250 a week" filter now finds a school whose long-stay rate is 195 although its list price is 295. Result totals can rise on existing price-filtered searches; that is intended.
+
+---
+
 ## D-0067 — The catalogue load runs inside the Vercel production deploy, with no secret in GitHub
 
 **Status:** Proposed on 6 Nov 2026 by Builder 4, branch `claude/catalogue-load-on-vercel`. Needs the fresh-session
@@ -259,7 +285,7 @@ fits a page.
 - **Known limitation: about 38% of real courses have no published enrolment fee** (a figure reported by the prompt
   writer from the catalogue data; not re-counted in this change), so their quotes are indicative: the
   total leaves the fee out, no total is stored on the application, and the school confirms the total.
-- **Known limitation: search price filters and sorts use the list price.** `min_price`/`max_price` filters and the
+- **Known limitation (superseded by D-0068): search price filters and sorts use the list price.** `min_price`/`max_price` filters and the
   price sort read `courses.price_amount_minor`, not the cheapest ladder rate. A "max 250 a week" filter therefore hides
   a school whose list price is 295 but whose long-stay rate is 195, and the card shows the range ("From 195 to 295 /
   week") while the school sits where its list price puts it. Changing this touches every price condition in the search

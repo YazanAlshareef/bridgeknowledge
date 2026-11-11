@@ -273,7 +273,11 @@ export default async function SchoolDetailPage({ params }: Props) {
           )}
 
           <SchoolSection id="requirements" title={extra.requirements.heading}>
-            <RequirementsContent courses={school.courses} locale={locale} />
+            <RequirementsContent
+              courses={school.courses}
+              locale={locale}
+              websiteUrl={school.websiteUrl}
+            />
           </SchoolSection>
 
           <SchoolSection id="accreditation" title={extra.accreditation.heading}>

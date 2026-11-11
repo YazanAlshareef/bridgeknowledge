@@ -9,12 +9,14 @@ import type {
 } from "@/server/services/school-search.types";
 
 import { COURSE_COPY } from "./course-copy";
+import { PriceNote } from "./PriceNote";
 import { priceTagUnit } from "./price-list";
 
 type PriceFields = Pick<
   CourseSummary,
   "priceCurrency" | "priceAmountMinor" | "priceUnit"
->;
+> &
+  Partial<Pick<CourseSummary, "priceNote">>;
 
 /** Why there is no figure: the weeks are missing or wrong, or no total can be given. */
 export type NoQuote = "enter_weeks" | "choose_in_range" | "unavailable";
@@ -132,6 +134,7 @@ export function QuoteSummary({
       lang={locale}
       className={cn("space-y-4", className)}
     >
+      <PriceNote note={course.priceNote} locale={locale} />
       <div>
         {quote && (
           <dl className="text-ink space-y-2 text-sm tabular-nums">
