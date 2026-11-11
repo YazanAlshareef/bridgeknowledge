@@ -746,6 +746,7 @@
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Start every Monday throughout the year, as the school's General English page words it.",
           "priceIsFromOriginal": true
         },
         {
@@ -803,7 +804,8 @@
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Start every Monday, as the price list words it."
         },
         {
           "title": "Business English (20 hours per week)",
@@ -820,7 +822,8 @@
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "The price list says to contact the school for start dates."
         }
       ],
       "accommodation": [
@@ -928,6 +931,8 @@
         "note": "Presence on QQI's Interim List of Eligible Programmes (ILEP) was not checked.",
         "checkedOn": "2026-10-25"
       },
+      "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية في مدينة ⁨Cork⁩ بأيرلندا، تقدّم الإنجليزية العامة والمكثفة والتحضير للاختبارات وإنجليزية الأعمال للبالغين من عمر 16 عامًا فأكثر، إضافة إلى برامج للناشئين. تذكر صفحة الدورات أن متوسط عدد الطلاب في الفصل من 6 إلى 8 (والحد الأقصى 12)، وأن الدراسة تبدأ كل يوم اثنين.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "cork-english-college",
       "citySlug": "cork",
       "originalAccreditations": [
@@ -986,17 +991,18 @@
         "originalIndex": 4,
         "fixes": [
           "course \"General English (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
-          "course \"General English (20 hours per week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"General English (20 hours per week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf read 2026-11-11 (robots allows it): General English course page: 'Start Dates: Every Monday throughout the year' [2026-11-10]",
           "course \"Intensive General English (26 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
           "course \"Intensive General English (26 hours per week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
           "course \"IELTS Exam Preparation (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
-          "course \"IELTS Exam Preparation (20 hours per week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"IELTS Exam Preparation (20 hours per week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf read 2026-11-10 (robots allows it): price list: 'AE-IELTS IELTS Exam Preparation Course (20 hours per week) ... Every Monday' [2026-11-10]",
           "course \"Business English (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
-          "course \"Business English (20 hours per week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Business English (20 hours per week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf read 2026-11-10 (robots allows it): price list: 'AE112 Business English Course (20 hours per week) EUR 300 per week ... Contact us for start dates' [2026-11-10]",
           "accommodation \"Standard host family\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
           "accommodation \"Executive host family\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
           "accommodation \"Residential apartment, single room with private bathroom (summer)\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
-          "accommodation \"Self-catering apartment, single room with private bathroom (academic year)\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]"
+          "accommodation \"Self-catering apartment, single room with private bathroom (academic year)\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ],
         "originalLoadStatus": "ready",
         "originalLoadStatusReason": "Priced from the school's own 2026 price list; Eaquals listing verified. ACELS claim must not be shown as official recognition."
@@ -1950,7 +1956,8 @@
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
           "currencyInferred": true,
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Start every Monday, as the price list words it."
         },
         {
           "title": "Business English",
@@ -1969,7 +1976,8 @@
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
           "currencyInferred": true,
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Start every Monday, as the price list words it."
         },
         {
           "title": "IELTS/EAP",
@@ -1988,7 +1996,8 @@
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
           "currencyInferred": true,
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Start every Monday, as the price list words it."
         }
       ],
       "accommodation": [
@@ -2081,6 +2090,8 @@
           "confidence": "REPORTED"
         }
       ],
+      "summaryAr": "كلية خاصة لتعليم اللغة الإنجليزية في وسط مدينة ⁨Melbourne⁩ (ولها فرع ثانٍ في ⁨Brisbane⁩)، تدرّس اللغة الإنجليزية العامة وإنجليزية الأعمال و⁨IELTS⁩/⁨EAP⁩ والتحضير لاختبارات ⁨Cambridge⁩ وبعض الدورات المتخصصة. الحد الأقصى للفصل 18 طالبًا، والدورات للبالغين من عمر 18 عامًا فأكثر (ويُنظر في عمر 17 حالةً بحالة).",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "impact-english-college",
       "citySlug": "melbourne",
       "originalAccreditations": [],
@@ -2119,15 +2130,16 @@
         "originalIndex": 9,
         "fixes": [
           "course \"General English\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]",
-          "course \"General English\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"General English\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.impactenglish.edu.au/2026-intake-dates--fees.html read 2026-11-10 (robots allows it): fees page: 'Every Monday' beside each course [2026-11-10]",
           "course \"Business English\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]",
-          "course \"Business English\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Business English\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.impactenglish.edu.au/2026-intake-dates--fees.html read 2026-11-10 (robots allows it): fees page: 'Every Monday' beside each course [2026-11-10]",
           "course \"IELTS/EAP\": feeYear; course price text: 'same for all courses on the 2026 price list' [2026-11-03]",
-          "course \"IELTS/EAP\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"IELTS/EAP\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.impactenglish.edu.au/2026-intake-dates--fees.html read 2026-11-10 (robots allows it): fees page: 'Every Monday' beside each course [2026-11-10]",
           "accommodation \"Homestay, single room\": feeYear, checkedOn; impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees [2026-11-09]",
           "accommodation \"Homestay, double room\": feeYear, checkedOn; impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees [2026-11-09]",
           "accommodation \"Student residence, Iglu Flagstaff Gardens (single)\": feeYear, checkedOn; impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees [2026-11-09]",
-          "accommodation \"Student residence, Iglu Melbourne City (single)\": feeYear, checkedOn; impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees [2026-11-09]"
+          "accommodation \"Student residence, Iglu Melbourne City (single)\": feeYear, checkedOn; impactenglish.edu.au/2026-intake-dates--fees.html re-read 2026-11-09 (robots allows the page; the Disallow: / lines are for named crawlers only): 'Dates and Fees 2026 Intake' / '2026 Impact English College Price List'; the 'Accommodation & Airport Pick-Up Fees' table is in the same list; the linked 2027 page lists intake dates only and no fees [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ],
         "originalLoadStatus": "ready",
         "originalLoadStatusReason": "AUD prices from its own 2026 list; CRICOS provider code REPORTED (school pages only). Not in the owner's named first set (Cork, Atlas, EC Malta): owner to confirm it may load. NEAS unverified."
@@ -3290,6 +3302,34 @@
           "sourceUrl": "https://www.colorado.edu/center/iec/dates-prices-2026-2027",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
+          "intakeNote": "The 8-week sessions as printed; 4-week sessions also exist.",
+          "intakes": [
+            {
+              "startsOn": "2026-08-17",
+              "endsOn": "2026-10-09",
+              "placesNote": "Fall 1 2026"
+            },
+            {
+              "startsOn": "2026-10-12",
+              "endsOn": "2026-12-11",
+              "placesNote": "Fall 2 2026"
+            },
+            {
+              "startsOn": "2027-01-04",
+              "endsOn": "2027-02-26",
+              "placesNote": "Spring 1 2027"
+            },
+            {
+              "startsOn": "2027-03-01",
+              "endsOn": "2027-04-30",
+              "placesNote": "Spring 2 2027"
+            },
+            {
+              "startsOn": "2027-05-18",
+              "endsOn": "2027-07-16",
+              "placesNote": "Summer 2027"
+            }
+          ],
           "feeYear": 2026
         }
       ],
@@ -3323,6 +3363,8 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "Founding year not read. Estimated living costs on the page (personal expenses USD 1,350; total USD 10,421) are estimates, not stored.",
+      "summaryAr": "مركز اللغة الإنجليزية في جامعة ⁨Colorado Boulder⁩. يعمل برنامج اللغة الإنجليزية المكثف بدورات مدتها 4 و8 أسابيع بمعدل 20 ساعة أسبوعيًا، ومستوياته مرتبطة بإطار ⁨CEFR⁩؛ وتقول الصفحة إن المستوى 3 فما فوق فقط متاح حاليًا.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "cu-boulder-international-english-center",
       "citySlug": "boulder",
       "originalAccreditations": [
@@ -3359,8 +3401,9 @@
         "originalSlug": "cu-boulder-international-english-center",
         "originalIndex": 9,
         "fixes": [
-          "course \"Intensive English Program (8-week session)\": minWeeks, priceCovers; colorado.edu/center/iec/dates-prices-2026-2027 labels the USD 4,270 tuition '8-week session'; the 4-week sessions are priced separately and not stored; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-03]",
-          "course \"Intensive English Program (8-week session)\": feeYear; course text '2026-27 tuition'; page colorado.edu/center/iec/dates-prices-2026-2027 is the 2026-2027 list [2026-11-03]"
+          "course \"Intensive English Program (8-week session)\": minWeeks, priceCovers, intakeNote, intakes; colorado.edu/center/iec/dates-prices-2026-2027 labels the USD 4,270 tuition '8-week session'; the 4-week sessions are priced separately and not stored; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.colorado.edu/center/iec/dates-prices-2026-2027 read 2026-11-10 (robots allows it): '8-Week Sessions' table: Fall 1 2026 August 17 - October 9; Fall 2 2026 October 12 - December 11; Spring 1 2027 January 4 - February 26; Spring 2 2027 March 1 - April 30; Summer 2027 May 18 - July 16 [2026-11-03]",
+          "course \"Intensive English Program (8-week session)\": feeYear; course text '2026-27 tuition'; page colorado.edu/center/iec/dates-prices-2026-2027 is the 2026-2027 list [2026-11-03]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -3913,7 +3956,25 @@
           "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "2027 programme dates as printed.",
+          "intakes": [
+            {
+              "startsOn": "2027-01-04",
+              "endsOn": "2027-03-31",
+              "placesNote": "January ELPI"
+            },
+            {
+              "startsOn": "2027-04-05",
+              "endsOn": "2027-06-30",
+              "placesNote": "April ELPI"
+            },
+            {
+              "startsOn": "2027-09-07",
+              "endsOn": "2027-12-01",
+              "placesNote": "September ELPI"
+            }
+          ]
         },
         {
           "title": "Summer Intensive English (ELPI), 10 weeks",
@@ -3932,7 +3993,15 @@
           "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "2027 programme dates as printed.",
+          "intakes": [
+            {
+              "startsOn": "2027-06-28",
+              "endsOn": "2027-09-02",
+              "placesNote": "Summer ELPI"
+            }
+          ]
         },
         {
           "title": "Language and Culture, 4 weeks (January 2027)",
@@ -3951,7 +4020,15 @@
           "sourceUrl": "https://continuingstudies.uvic.ca/elc/fees-dates",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "2027 programme dates as printed.",
+          "intakes": [
+            {
+              "startsOn": "2027-01-04",
+              "endsOn": "2027-01-29",
+              "placesNote": "January Language and Culture"
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -4000,6 +4077,8 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "Prices are labelled 2027 programme year on the page; all fees in CAD and subject to change. Homestay amounts differ by intake. Founding year not stated on pages read. Accreditation: the Languages Canada list names the University of Victoria as a Full member; the ELC page says the ELC is accredited by Languages Canada.",
+      "summaryAr": "وحدة التعليم المستمر في جامعة ⁨University of Victoria⁩ تدرّس اللغة الإنجليزية للطلاب الدوليين. يُقام برنامج اللغة الإنجليزية المكثف لمدة 12 أسبوعًا في يناير وأبريل وسبتمبر، بستة مستويات دراسية تشمل التحضير للجامعة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "uvic-english-language-centre",
       "citySlug": "victoria",
       "originalAccreditations": [
@@ -4036,13 +4115,14 @@
         "originalIndex": 15,
         "fixes": [
           "course \"Intensive English (ELPI), 12 weeks\": feeYear; course price text: '2027 programme fee' [2026-11-03]",
-          "course \"Intensive English (ELPI), 12 weeks\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Intensive English (ELPI), 12 weeks\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://continuingstudies.uvic.ca/elc/fees-dates read 2026-11-09 (robots allows it): '2027 Programs' table: January ELPI 12 weeks Jan. 4 - Mar. 31; April ELPI 12 weeks April 5 - June 30; September ELPI 12 weeks Sept. 7 - Dec. 1 [2026-11-10]",
           "course \"Summer Intensive English (ELPI), 10 weeks\": feeYear; course price text: '2027 programme fee' [2026-11-03]",
-          "course \"Summer Intensive English (ELPI), 10 weeks\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Summer Intensive English (ELPI), 10 weeks\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://continuingstudies.uvic.ca/elc/fees-dates read 2026-11-09 (robots allows it): '2027 Programs' table: Summer ELPI 10 weeks June 28 - Sept. 2 [2026-11-10]",
           "course \"Language and Culture, 4 weeks (January 2027)\": feeYear; course price text: '2027 programme fee' [2026-11-03]",
-          "course \"Language and Culture, 4 weeks (January 2027)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Language and Culture, 4 weeks (January 2027)\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://continuingstudies.uvic.ca/elc/fees-dates read 2026-11-09 (robots allows it): '2027 Programs' table: January Language and Culture 4 weeks Jan. 4 - Jan. 29 [2026-11-10]",
           "accommodation \"Homestay with meals, 12-week programme (April 2027 intake)\": feeYear, checkedOn; continuingstudies.uvic.ca/elc/fees-dates re-read 2026-11-09 (robots does not disallow /elc/): the '2027 Programs' table prints the housing and meals column (H $4,005 for the April ELPI, D $2,495 for the July programme) beside the 2027 tuition; a separate '2026 Programs' table exists above it [2026-11-09]",
-          "accommodation \"Dormitory, 4-week Language and Culture (July 2027)\": feeYear, checkedOn; continuingstudies.uvic.ca/elc/fees-dates re-read 2026-11-09 (robots does not disallow /elc/): the '2027 Programs' table prints the housing and meals column (H $4,005 for the April ELPI, D $2,495 for the July programme) beside the 2027 tuition; a separate '2026 Programs' table exists above it [2026-11-09]"
+          "accommodation \"Dormitory, 4-week Language and Culture (July 2027)\": feeYear, checkedOn; continuingstudies.uvic.ca/elc/fees-dates re-read 2026-11-09 (robots does not disallow /elc/): the '2027 Programs' table prints the housing and meals column (H $4,005 for the April ELPI, D $2,495 for the July programme) beside the 2027 tuition; a separate '2026 Programs' table exists above it [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -4549,7 +4629,25 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "priceNote": "One programme fee for every session listed; all listed sessions are in 2027."
+          "priceNote": "One programme fee for every session listed; all listed sessions are in 2027.",
+          "intakeNote": "Three 2027 sessions as printed in the programme brochure, with the accommodation and application deadline of each.",
+          "intakes": [
+            {
+              "startsOn": "2027-02-15",
+              "endsOn": "2027-03-12",
+              "placesNote": "Homestay; application deadline Nov. 15, 2026"
+            },
+            {
+              "startsOn": "2027-07-12",
+              "endsOn": "2027-08-06",
+              "placesNote": "Dalhousie Residence; application deadline Apr. 15, 2027"
+            },
+            {
+              "startsOn": "2027-08-09",
+              "endsOn": "2027-09-03",
+              "placesNote": "Homestay; application deadline Apr. 30, 2027"
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -4581,6 +4679,8 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "Short summer programme only; Dalhousie's longer English for Academic Purposes pages were not opened. Founding year not read.",
+      "summaryAr": "برنامج صيفي مكثف مدته أربعة أسابيع ضمن دراسات اللغة الإنجليزية في جامعة ⁨Dalhousie⁩ بمدينة ⁨Halifax⁩، يضم حصصًا صباحية لمهارات التواصل ومهام مجتمعية بعد الظهر. يجب ألا يقل عمر المشارك عن 19 عامًا.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "dalhousie-english-in-canada",
       "citySlug": "halifax",
       "originalAccreditations": [
@@ -4616,7 +4716,8 @@
         "originalSlug": "dalhousie-english-in-canada",
         "originalIndex": 18,
         "fixes": [
-          "course \"English in Canada (4-week immersion)\": feeYear, checkedOn, priceNote, priceCovers; dal.ca English in Canada page and its linked brochure PDF re-read 2026-11-08 (robots allows them): the brochure's 'Dates and accommodation' table lists only 2027 course dates, directly followed by 'PROGRAM FEE: $4,950 (CAD)'; the fee is not itself labelled '2027', so the year is taken from the sessions it is the fee for; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]"
+          "course \"English in Canada (4-week immersion)\": feeYear, checkedOn, priceNote, priceCovers, intakeNote, intakes; dal.ca English in Canada page and its linked brochure PDF re-read 2026-11-08 (robots allows them): the brochure's 'Dates and accommodation' table lists only 2027 course dates, directly followed by 'PROGRAM FEE: $4,950 (CAD)'; the fee is not itself labelled '2027', so the year is taken from the sessions it is the fee for; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html read 2026-11-09 (robots allows it): brochure table 'Course Dates / Application Deadline / Accommodation / Meals': Feb. 15 - Mar. 12, 2027 (Nov. 15, 2026, Homestay); July 12 - Aug. 6, 2027 (Apr. 15, 2027, Dalhousie Residence); Aug. 9 - Sep. 3, 2027 (Apr. 30, 2027, Homestay) [2026-11-08]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -4764,7 +4865,30 @@
           "sourceUrl": "https://www.uottawa.ca/about-us/official-languages-bilingualism-institute/centre-language-learning/session-dates-fees",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Terms as printed. New students must take part in Integration Days before starting (Fall 2026: September 8, 2026).",
+          "intakes": [
+            {
+              "startsOn": "2026-09-09",
+              "endsOn": "2026-12-11",
+              "placesNote": "Fall 2026"
+            },
+            {
+              "startsOn": "2027-01-12",
+              "endsOn": "2027-04-16",
+              "placesNote": "Winter 2027"
+            },
+            {
+              "startsOn": "2027-05-11",
+              "endsOn": "2027-08-13",
+              "placesNote": "Spring-Summer 2027"
+            },
+            {
+              "startsOn": "2027-09-08",
+              "endsOn": "2027-12-10",
+              "placesNote": "Fall 2027"
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -4784,6 +4908,8 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "No accommodation prices on the pages read. Founding year not read. Class hours per week not recorded.",
+      "summaryAr": "برنامج اللغة الإنجليزية المكثف في ⁨Official Languages and Bilingualism Institute⁩ التابع لجامعة ⁨Ottawa⁩: خمسة مستويات من المبتدئ إلى المتوسط المتقدم، و14 أسبوعًا في كل فصل دراسي، وثلاثة فصول في السنة، بالتدريس الحضوري.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "uottawa-english-intensive-program",
       "citySlug": "ottawa",
       "originalAccreditations": [
@@ -4820,7 +4946,8 @@
         "originalIndex": 20,
         "fixes": [
           "course \"English Intensive Program\": feeYear; course price text: 'Fall 2026 to Fall 2027 all CAD 6,985'; the fee does not change over the span [2026-11-03]",
-          "course \"English Intensive Program\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]"
+          "course \"English Intensive Program\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.uottawa.ca/about-us/official-languages-bilingualism-institute/centre-language-learning/session-dates-fees read 2026-11-10 (robots allows it): term table: Fall 2026 September 9 - December 11, 2026; Winter 2027 January 12 - April 16, 2027; Spring-Summer 2027 May 11 - August 13, 2027; Fall 2027 September 8 - December 10, 2027; 'New students must participate in Integration Days ... Fall 2026: September 8, 2026' [2026-11-10]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -4944,6 +5071,8 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "Prices are under a '2027-2028' heading, which is ahead of the check date; confirm the applicable year. Founding year not read.",
+      "summaryAr": "برنامج اللغة الإنجليزية الذي تقدمه كلية التعليم المستمر في جامعة ⁨Calgary⁩: برنامج فصلي مدته 12/13 أسبوعًا، وشهادة التواصل الأكاديمي لمدة 13 أسبوعًا، ودورات مكثفة من 4 إلى 5 أسابيع. تتوفر الإقامة لدى عائلة مضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "ucalgary-english-language-program",
       "citySlug": "calgary",
       "originalAccreditations": [
@@ -4983,7 +5112,8 @@
           "course \"Semester Program\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
           "course \"Academic Communication Certificate (ACC)\": feeYear; course price text: listed under '2027-2028 English Language Programs' [2026-11-03]",
           "course \"Academic Communication Certificate (ACC)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Intensive Program (4 weeks)\": feeYear; course price text: listed under '2027-2028 English Language Programs' [2026-11-03]"
+          "course \"Intensive Program (4 weeks)\": feeYear; course price text: listed under '2027-2028 English Language Programs' [2026-11-03]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -5268,6 +5398,7 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
+          "intakeNote": "A start date every Monday, except bank holidays, as the price list words it.",
           "priceTiers": [
             {
               "weeks": "1-11",
@@ -5297,6 +5428,7 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
+          "intakeNote": "A start date every Monday, except bank holidays, as the price list words it.",
           "priceTiers": [
             {
               "weeks": "1-11",
@@ -5326,6 +5458,7 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
+          "intakeNote": "A start date every Monday, except bank holidays, as the price list words it.",
           "priceTiers": [
             {
               "weeks": "1-11",
@@ -5354,7 +5487,8 @@
           "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "A start date every Monday, except bank holidays, as the price list words it."
         }
       ],
       "accommodation": [
@@ -5402,6 +5536,8 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "Founded 1989 per the About page ('Since 1989 ... has provided English language programmes'). The PDF text extraction mixed up some accommodation blocks (a EUR 270 'Homestay' figure sits beside the residence supplements); only the clearly labelled host-family and single-residence rows are stored.",
+      "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية في ⁨Salthill⁩ بمدينة ⁨Galway⁩، وتدير أيضًا كلية أعمال. تقدّم اللغة الإنجليزية العامة والتحضير لاختباري ⁨Cambridge⁩ و⁨IELTS⁩ وبرنامج دراسة وعمل مدته 25 أسبوعًا والإنجليزية الأكاديمية.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "galway-cultural-institute",
       "citySlug": "galway",
       "originalAccreditations": [
@@ -5438,14 +5574,15 @@
         "originalSlug": "galway-cultural-institute",
         "originalIndex": 24,
         "fixes": [
-          "course \"General English 20 (morning)\": priceAmountMinor, sourceUrl, feeYear, checkedOn, priceCovers; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"General English 26 (morning)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
-          "course \"General English 20 PM (afternoon)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
-          "course \"Study & Work Programme (SAY20, morning)\": priceCovers, sourceUrl, feeYear, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027' [2026-11-08]",
+          "course \"General English 20 (morning)\": priceAmountMinor, sourceUrl, feeYear, checkedOn, priceCovers, intakeNote; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)' [2026-11-08]",
+          "course \"General English 26 (morning)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn, intakeNote; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)' [2026-11-08]",
+          "course \"General English 20 PM (afternoon)\": priceAmountMinor, priceCovers, sourceUrl, feeYear, checkedOn, intakeNote; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)' [2026-11-08]",
+          "course \"Study & Work Programme (SAY20, morning)\": priceCovers, sourceUrl, feeYear, checkedOn, intakeNote; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)' [2026-11-08]",
           "accommodation \"Host family, single room\": sourceUrl, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; the 2027 list prints the same price for this room [2026-11-08]",
           "accommodation \"Host family, single room\": feeYear; gci_pricelist_2027.pdf, read 2026-11-08 (see the entries above for this school): 'Price List 2027', 'Prices valid until 31 October 2027'; the accommodation prices are in the same list as the courses [2026-11-09]",
           "accommodation \"Residence, single room (self-catering)\": sourceUrl, checkedOn; gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; the 2027 list prints the same price for this room [2026-11-08]",
-          "accommodation \"Residence, single room (self-catering)\": feeYear; gci_pricelist_2027.pdf, read 2026-11-08 (see the entries above for this school): 'Price List 2027', 'Prices valid until 31 October 2027'; the accommodation prices are in the same list as the courses [2026-11-09]"
+          "accommodation \"Residence, single room (self-catering)\": feeYear; gci_pricelist_2027.pdf, read 2026-11-08 (see the entries above for this school): 'Price List 2027', 'Prices valid until 31 October 2027'; the accommodation prices are in the same list as the courses [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -5498,7 +5635,8 @@
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "1-2 intakes per month, as the price list words it."
         },
         {
           "title": "IELTS Exam Preparation",
@@ -5536,7 +5674,8 @@
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "10-week programme: June 2027, as the price list words it (a month, no day)."
         },
         {
           "title": "Work and Study Programme (25 weeks)",
@@ -5555,7 +5694,8 @@
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "1-2 intakes per month, as the price list words it."
         }
       ],
       "accommodation": [
@@ -5600,6 +5740,8 @@
       "media": [],
       "siteStatus": "reachable",
       "notes": "The PDF says the Academy was established in 1992; that is the Academy, not necessarily its English courses, so yearFounded is null. Weekly class hours are not in the price list and the school's course pages were not opened, so hoursPerWeek is null. No QQI/ACELS/Eaquals statement found in the price list.",
+      "summaryAr": "أكاديمية دولية في حرم ⁨Glasnevin⁩ بجامعة ⁨Dublin City University⁩ شمال ⁨Dublin⁩. تقدّم اللغة الإنجليزية العامة قصيرة المدة والتحضير لاختبار ⁨IELTS⁩ وبرنامج عمل ودراسة مدته 25 أسبوعًا ودورات تحضيرية قبل الجامعة وسنة تأسيسية.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "dcu-international-academy",
       "citySlug": "dublin",
       "originalAccreditations": [
@@ -5637,12 +5779,16 @@
         "originalIndex": 25,
         "fixes": [
           "course \"Short Term General English\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
+          "course \"Short Term General English\": intakeNote; start dates: https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-10 (robots allows it): price list, 'Intake Dates' column: '1-2 intakes per month' [2026-11-10]",
           "course \"IELTS Exam Preparation\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
           "course \"Pre-Sessional (10 week, June 2027)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
+          "course \"Pre-Sessional (10 week, June 2027)\": intakeNote; start dates: https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-10 (robots allows it): price list, 'Intake Dates' column: '10 Week Programme: June 2027' [2026-11-10]",
           "course \"Work and Study Programme (25 weeks)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
+          "course \"Work and Study Programme (25 weeks)\": intakeNote; start dates: https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-10 (robots allows it): price list, 'Intake Dates' column: '1-2 intakes per month' [2026-11-10]",
           "accommodation \"Host family, half board\": feeYear, checkedOn; DCUIA_Pricelist_.pdf re-read 2026-11-09 (robots disallows only /accommodation/become-host-family): one file for courses and accommodation, cover '2027' and 'EFFECTIVE 1 OCTOBER 2026 UNTIL FURTHER NOTICE'; the host-family rate EUR 294 for 1/10/26 to 10/05/27 and the residence rate EUR 322 for 09/05/27 to 28/08/27 are in that file; the courses are stored with the same fee year because they come from the same list [2026-11-09]",
           "accommodation \"Host family, half board\": priceIsFrom, priceCovers; DCUIA_Pricelist_.pdf, read 2026-11-09 (Round 11): 'Host Family ... EUR 294 per week for period 01/10/26 to 10/05/27; EUR 350 per week for period 10/05/27 to 28/08/27 (Summer Peak Rate); EUR 294 per week from 28/08/27 until further notice'; the seasonal rule flagged it on 2026-11-10 [2026-11-10]",
-          "accommodation \"DCU residence, self-catering\": feeYear, checkedOn; DCUIA_Pricelist_.pdf re-read 2026-11-09 (robots disallows only /accommodation/become-host-family): one file for courses and accommodation, cover '2027' and 'EFFECTIVE 1 OCTOBER 2026 UNTIL FURTHER NOTICE'; the host-family rate EUR 294 for 1/10/26 to 10/05/27 and the residence rate EUR 322 for 09/05/27 to 28/08/27 are in that file; the courses are stored with the same fee year because they come from the same list [2026-11-09]"
+          "accommodation \"DCU residence, self-catering\": feeYear, checkedOn; DCUIA_Pricelist_.pdf re-read 2026-11-09 (robots disallows only /accommodation/become-host-family): one file for courses and accommodation, cover '2027' and 'EFFECTIVE 1 OCTOBER 2026 UNTIL FURTHER NOTICE'; the host-family rate EUR 294 for 1/10/26 to 10/05/27 and the residence rate EUR 322 for 09/05/27 to 28/08/27 are in that file; the courses are stored with the same fee year because they come from the same list [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -7347,6 +7493,8 @@
       },
       "media": [],
       "notes": "Other residence room types and transfer fees (£100-£200) exist on the pages but are not recorded. School site says ‘Accredited by the British Council’; not recorded as verified.",
+      "summaryAr": "مدرسة لغات في ⁨City of London⁩، تابعة لـ⁨David Game College⁩، ببرنامج اجتماعي وخيارات سكن وإقامة لدى عائلة مضيفة. تعرض صفحة الأسعار اللغة الإنجليزية العامة بعدة كثافات أسبوعية ودورات الأعمال والاختبارات والتدريس الفردي، وتنخفض الأسعار مع طول مدة الإقامة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "kensington-academy-of-english-london",
       "citySlug": "london",
       "originalAccreditations": [
@@ -7418,7 +7566,8 @@
           "accommodation \"Urbanest City: single standard, self-catering\": priceAmountMinor, priceIsFrom, checkedOn, priceCovers; kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied [2026-11-09]",
           "accommodation \"Penywern House: standard single, self-catering\": priceAmountMinor, priceIsFrom, checkedOn, priceCovers; kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied [2026-11-09]",
           "accommodation \"Fairholme House: standard single, self-catering\": priceAmountMinor, priceIsFrom, checkedOn, priceCovers; kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied [2026-11-09]",
-          "accommodation \"Homestay: standard single, half-board\": priceAmountMinor, priceIsFrom, checkedOn, priceCovers; kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied [2026-11-09]"
+          "accommodation \"Homestay: standard single, half-board\": priceAmountMinor, priceIsFrom, checkedOn, priceCovers; kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -7474,6 +7623,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2027,
+          "intakeNote": "Every Monday, as the fees table words it.",
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -7511,6 +7661,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2027,
+          "intakeNote": "Every Monday, as the fees table words it.",
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -7569,6 +7720,8 @@
       },
       "media": [],
       "notes": "The school's own site and the 2027 price table were read on 2026-11-01. The fees page also lists business, legal, exam and one-to-one prices, not recorded here.",
+      "summaryAr": "مدرسة تركّز على البالغين في ⁨Holland Park⁩. تعرض صفحة رسومها اللغة الإنجليزية العامة بـ24 أو 12 ساعة أسبوعيًا، وتوليفات التدريس الفردي، ودورات الأعمال والقانون والاختبارات؛ وتنخفض الأسعار كلما طالت مدة الحجز. تتوفر الإقامة لدى عائلات مضيفة والسكن الطلابي.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "london-school-of-english",
       "citySlug": "london",
       "originalAccreditations": [
@@ -7626,9 +7779,10 @@
         "originalIndex": 1,
         "fixes": [
           "course \"General English, 24 hours per week\": feeYear; course price text: '2027 weekly fee' (the 2026 fee is quoted beside it) [2026-11-03]",
-          "course \"General English, 24 hours per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"General English, 24 hours per week\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.londonschool.com/information/fees/ read 2026-11-10 (robots allows it): fees table 'Start dates' column: 'Every Monday' [2026-11-10]",
           "course \"General English, 12 hours per week (mornings)\": feeYear; course price text: '2027 weekly fee' (the 2026 fee is quoted beside it) [2026-11-03]",
-          "course \"General English, 12 hours per week (mornings)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]"
+          "course \"General English, 12 hours per week (mornings)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.londonschool.com/information/fees/ read 2026-11-10 (robots allows it): fees table 'Start dates' column: 'Every Monday' [2026-11-10]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -7693,6 +7847,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2027,
+          "intakeNote": "Any Monday, as the price list's start-date column words it.",
           "priceTiers": [
             {
               "weeks": "1-5",
@@ -7730,6 +7885,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2027,
+          "intakeNote": "Any Monday, as the price list's start-date column words it.",
           "priceTiers": [
             {
               "weeks": "1-5",
@@ -7767,6 +7923,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2027,
+          "intakeNote": "Any Monday, as the price list's start-date column words it.",
           "priceTiers": [
             {
               "weeks": "1-5",
@@ -7829,6 +7986,8 @@
       },
       "media": [],
       "notes": "Site says 'over 65 years' of teaching but no founding year. The page also holds a 2026 table and evening, teacher-training and young-learner prices, not recorded.",
+      "summaryAr": "مدرسة لغات في وسط ⁨London⁩، عضو في ⁨English UK⁩ وفي شبكة ⁨Eaquals⁩ (بحسب القائمة العامة لـ⁨Eaquals⁩). تعرض قائمة أسعارها الرسوم الأسبوعية لدورات اللغة الإنجليزية العامة بـ15 و20 و24 حصة، وتبدأ كل يوم اثنين، مع سكن طلابي في ⁨Kings Cross⁩ و⁨Islington⁩ و⁨Tufnell Park⁩ وشبكة عائلات مضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "international-house-london",
       "citySlug": "london",
       "originalAccreditations": [
@@ -7907,11 +8066,12 @@
         "originalIndex": 2,
         "fixes": [
           "course \"Learn English 24\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]",
-          "course \"Learn English 24\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Learn English 24\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday' [2026-11-10]",
           "course \"Learn English 20\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]",
-          "course \"Learn English 20\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Learn English 20\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday' [2026-11-10]",
           "course \"Learn English 15\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]",
-          "course \"Learn English 15\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]"
+          "course \"Learn English 15\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday' [2026-11-10]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -9163,6 +9323,8 @@
       },
       "media": [],
       "notes": "Price list is dated 2026; a 2027 list may exist. Address on About page: Oxford OX1 2BZ.",
+      "summaryAr": "مدرسة لغات في وسط ⁨Oxford⁩ تقدّم اللغة الإنجليزية العامة بعدة كثافات أسبوعية، والتحضير لاختباري ⁨IELTS⁩ و⁨Cambridge⁩، وإنجليزية الأعمال، ودروسًا خاصة. يمكن للطلاب الإقامة لدى عائلة مضيفة (تقول المدرسة إن لديها نحو 400 عائلة مضيفة) أو في سكن داخلي. تنشر المدرسة قائمة أسعار لعام 2026 بصيغة ⁨PDF⁩.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "oxford-school-of-english",
       "citySlug": "oxford",
       "originalAccreditations": [
@@ -9205,7 +9367,8 @@
           "course \"General English, Intensive 30\": feeYear; course price text: '2026 price list' [2026-11-03]",
           "course \"General English, Intensive 30\": enrolmentFeeMinor, priceCovers; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-03]",
           "course \"Standard IELTS, 20 hours per week\": feeYear; course price text: '2026 price list' [2026-11-03]",
-          "course \"Standard IELTS, 20 hours per week\": enrolmentFeeMinor, priceCovers; OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-04]"
+          "course \"Standard IELTS, 20 hours per week\": enrolmentFeeMinor, priceCovers; OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-04]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -12919,6 +13082,8 @@
         "robots": "navitasenglish.edu.au/robots.txt allows all.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "معهد اللغة الإنجليزية التابع لجامعة ⁨Griffith⁩، ويُدار بالتعاون مع ⁨Navitas English⁩، وله فرعان في ⁨Brisbane⁩ وفي ⁨Gold Coast⁩. دورة اللغة الإنجليزية العامة 20 ساعة أسبوعيًا (حتى 18 طالبًا في الفصل)، ويقدّم المعهد أيضًا الإنجليزية الأكاديمية والتحضير لاختباري ⁨IELTS⁩ و⁨Cambridge⁩.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "griffith-english-language-institute",
       "citySlug": "brisbane",
       "originalAccreditations": [],
@@ -12944,7 +13109,8 @@
         "originalSlug": "griffith-english-language-institute",
         "originalIndex": 4,
         "fixes": [
-          "course \"General English\": priceAmountMinor, feeYear, enrolmentFeeMinor, priceNote, checkedOn, priceCovers; navitasenglish.edu.au/apply/fees/ re-read 2026-11-08 (robots allows it): under the 'Griffith English Language Institute' heading the 2026 tab reads enrolment $230, tuition up to 25 weeks $470, 26+ weeks $440, and the 2027 tab reads enrolment $250, General English / IELTS Preparation / Cambridge Preparation 01-10 weeks $512 per week, 11-30 weeks $490, 31+ weeks $480, materials $20 per week ($400 for 20+ weeks); the page says 2026 fees apply to applications made until 31 December 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]"
+          "course \"General English\": priceAmountMinor, feeYear, enrolmentFeeMinor, priceNote, checkedOn, priceCovers; navitasenglish.edu.au/apply/fees/ re-read 2026-11-08 (robots allows it): under the 'Griffith English Language Institute' heading the 2026 tab reads enrolment $230, tuition up to 25 weeks $470, 26+ weeks $440, and the 2027 tab reads enrolment $250, General English / IELTS Preparation / Cambridge Preparation 01-10 weeks $512 per week, 11-30 weeks $490, 31+ weeks $480, materials $20 per week ($400 for 20+ weeks); the page says 2026 fees apply to applications made until 31 December 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -13122,6 +13288,8 @@
         "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "فرع من مجموعة مدارس ⁨ILSC⁩ للغات في ⁨Adelaide⁩، يقدّم اللغة الإنجليزية العامة و⁨IELTS⁩ والإنجليزية للمسار الجامعي بجداول دوام كامل (20 ساعة أسبوعيًا) ودوام جزئي، مع الإقامة لدى عائلة مضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "ilsc-adelaide",
       "citySlug": "adelaide",
       "originalAccreditations": [],
@@ -13162,7 +13330,8 @@
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
           "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
           "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 400 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/adelaide re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 400 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -13352,6 +13521,8 @@
         "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "فرع من مجموعة مدارس ⁨ILSC⁩ للغات في ⁨Brisbane⁩، يقدّم اللغة الإنجليزية العامة و⁨IELTS⁩ والإنجليزية للمسار الجامعي بجداول دوام كامل (20 ساعة أسبوعيًا) ودوام جزئي، مع الإقامة لدى عائلة مضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "ilsc-brisbane",
       "citySlug": "brisbane",
       "originalAccreditations": [],
@@ -13392,7 +13563,8 @@
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
           "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
           "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 415 against the stored 2026 AUD 395; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/brisbane re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 415 against the stored 2026 AUD 395; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -13582,6 +13754,8 @@
         "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "فرع من مجموعة مدارس ⁨ILSC⁩ للغات في ⁨Melbourne⁩، يقدّم اللغة الإنجليزية العامة و⁨IELTS⁩ والإنجليزية للمسار الجامعي بجداول دوام كامل (20 ساعة أسبوعيًا) ودوام جزئي، مع الإقامة لدى عائلة مضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "ilsc-melbourne",
       "citySlug": "melbourne",
       "originalAccreditations": [],
@@ -13622,7 +13796,8 @@
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
           "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
           "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/melbourne re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -13793,6 +13968,8 @@
         "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "فرع من مجموعة مدارس ⁨ILSC⁩ للغات في ⁨Perth⁩، يقدّم اللغة الإنجليزية العامة و⁨IELTS⁩ والإنجليزية للمسار الجامعي بجداول دوام كامل (20 ساعة أسبوعيًا) ودوام جزئي، مع الإقامة لدى عائلة مضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "ilsc-perth",
       "citySlug": "perth",
       "originalAccreditations": [],
@@ -13821,7 +13998,8 @@
           "accreditation \"CRICOS provider code (registration to enrol international students, not a quality accreditation) 02137M\": source https://www.ilsc.com/; page text contains '02137M': \"…ILSC-Perth, Greystone College and ILSC Australia RTO Number 31564, CRICOS Code: 02137M Tara International Educ…\" [2026-11-02]",
           "course \"General English, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
           "course \"General English, full-time evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/perth re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 410 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/perth re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 410 against the stored 2026 AUD 385; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -14073,6 +14251,8 @@
         "robots": "ilsc.com/robots.txt disallows /language-schools/pricing-tables/ only; price-list page used is not on that path.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "مدرسة لغات في شارع ⁨George Street⁩ وسط مدينة ⁨Sydney⁩ (⁨CBD⁩)، تتبع مجموعة ⁨ILSC⁩، وتقدّم اللغة الإنجليزية العامة و⁨IELTS⁩ و⁨Cambridge⁩ والإنجليزية للمسار الجامعي بجداول دوام كامل ودوام جزئي، مع خيارات الإقامة لدى عائلة مضيفة والسكن الطلابي ونادٍ للتوظيف.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "ilsc-sydney",
       "citySlug": "sydney",
       "originalAccreditations": [],
@@ -14115,7 +14295,8 @@
           "course \"General English, full-time afternoon/evening (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
           "course \"IELTS Mastery, full-time morning (20 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
           "course \"General English, part-time morning (12 hours/week)\": priceAmountMinor, priceIsFrom, priceNote, feeYear, newerFeeYear, checkedOn, priceCovers; ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/sydney re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]"
+          "accommodation \"Homestay, half board (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ilsc.com/language-schools/price-list/sydney re-read 2026-11-09 (robots allows it; only /language-schools/pricing-tables/ is disallowed): the HOMESTAY block has a 2026 tab and a 2027 tab; half board, 2 meals a day, no lunch, '18 yrs +' is the stored price per tab, and the 2027 tab prints AUD 430 against the stored 2026 AUD 415; 'Fee validity: ... 2027 Homestay fees are valid for registrations received between Jan 1 - Dec 31, 2027'; the 'Accommodation Administration Fee' is $370 in both tabs [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -14178,7 +14359,8 @@
           "sourceUrl": "https://www.latrobecollegeaustralia.edu.au/study-options/english/general-english/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Intake dates: every 5 weeks, subject to availability (the page links a separate list of important dates)."
         }
       ],
       "accommodation": [],
@@ -14205,6 +14387,8 @@
         "robots": "No restrictions.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "كلية التهيئة الجامعية التابعة لجامعة ⁨La Trobe⁩ في ⁨Melbourne⁩، وبرنامجها للغة الإنجليزية العامة (5 أسابيع كحدّ أدنى، وبدايات الدفعات كل 5 أسابيع) يؤدي إلى برنامج ⁨La Trobe English for further studies⁩ والقبول الجامعي.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "la-trobe-college-australia",
       "citySlug": "melbourne",
       "originalAccreditations": [],
@@ -14218,7 +14402,8 @@
         "originalIndex": 10,
         "fixes": [
           "course \"General English\": feeYear; course price text: 'General English 2026 fees' [2026-11-03]",
-          "course \"General English\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]"
+          "course \"General English\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.latrobecollegeaustralia.edu.au/study-options/english/general-english/ read 2026-11-10 (robots allows it): course page: 'Intake Dates: Every 5 weeks. Subject to availability' [2026-11-10]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -14900,6 +15085,8 @@
         "robots": "Only HubSpot preview/preferences paths disallowed.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "الكلية التمهيدية التابعة لجامعة ⁨University of Technology Sydney⁩، وبرنامج الإنجليزية الأكاديمية فيها (نحو 200 ساعة دراسة لكل مستوى) يُباع بالأسبوع ويمكن ضمّه إلى برامج السنة التأسيسية أو الدبلوم أو الدرجات الجامعية في ⁨UTS⁩.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "uts-college-academic-english",
       "citySlug": "sydney",
       "originalAccreditations": [],
@@ -14912,7 +15099,8 @@
         "originalSlug": "uts-college-academic-english",
         "originalIndex": 16,
         "fixes": [
-          "course \"Academic English (AE)\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, checkedOn, priceCovers; utscollege.edu.au/how-to-apply/program-fees re-read 2026-11-08 (robots allows it): the 2026 and 2027 columns read 'Academic English (AE) A$640 per week | A$660 per week'; non-tuition fees are listed for 2026 only; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]"
+          "course \"Academic English (AE)\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, checkedOn, priceCovers; utscollege.edu.au/how-to-apply/program-fees re-read 2026-11-08 (robots allows it): the 2026 and 2027 columns read 'Academic English (AE) A$640 per week | A$660 per week'; non-tuition fees are listed for 2026 only; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -14982,7 +15170,8 @@
           "sourceUrl": "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Start any Monday (or Tuesday if Monday falls on a public holiday), as the fee sheet words it."
         },
         {
           "title": "IELTS Preparation",
@@ -15002,7 +15191,8 @@
           "sourceUrl": "https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Start any Monday (or Tuesday if Monday falls on a public holiday), as the fee sheet words it."
         }
       ],
       "accommodation": [
@@ -15046,6 +15236,8 @@
         "robots": "Only /wp-admin/ disallowed.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "مدرسة إنجليزية في وسط ⁨Auckland⁩ (مركز ⁨ICL Education Centre⁩ في شارع ⁨Lorne Street⁩) تقدّم ⁨Communication English⁩ و⁨IELTS⁩ و⁨PTE⁩ وإنجليزية الأعمال بمعدل 20 ساعة أسبوعيًا مع بدايات كل يوم اثنين، ويُرتَّب السكن لدى عائلة مضيفة عند الطلب.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "auckland-english-academy",
       "citySlug": "auckland",
       "originalAccreditations": [
@@ -15105,9 +15297,10 @@
         "originalIndex": 17,
         "fixes": [
           "course \"Communication English (General English)\": feeYear; fee sheet is 'AEA 2026 Course Fees' (its address); course text '2026 fee sheet' [2026-11-03]",
-          "course \"Communication English (General English)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Communication English (General English)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf read 2026-11-10 (robots allows it): 'Start any MONDAY *' with the footnote 'Or Tuesday if Monday falls on a public holiday' [2026-11-10]",
           "course \"IELTS Preparation\": feeYear; fee sheet is 'AEA 2026 Course Fees' (its address); course text '2026 fee sheet' [2026-11-03]",
-          "course \"IELTS Preparation\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]"
+          "course \"IELTS Preparation\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf read 2026-11-10 (robots allows it): 'Start any MONDAY *' with the footnote 'Or Tuesday if Monday falls on a public holiday' [2026-11-10]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -15177,7 +15370,25 @@
           "sourceUrl": "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Intake dates as printed on the 2026-27 fee sheet.",
+          "intakes": [
+            {
+              "startsOn": "2026-10-26"
+            },
+            {
+              "startsOn": "2027-01-04"
+            },
+            {
+              "startsOn": "2027-03-08"
+            },
+            {
+              "startsOn": "2027-05-03"
+            },
+            {
+              "startsOn": "2027-07-05"
+            }
+          ]
         },
         {
           "title": "NZ Certificate in English Language (Academic) Level 5",
@@ -15197,7 +15408,25 @@
           "sourceUrl": "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Intake dates as printed on the 2026-27 fee sheet.",
+          "intakes": [
+            {
+              "startsOn": "2026-10-26"
+            },
+            {
+              "startsOn": "2027-01-04"
+            },
+            {
+              "startsOn": "2027-03-08"
+            },
+            {
+              "startsOn": "2027-05-03"
+            },
+            {
+              "startsOn": "2027-07-05"
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -15226,6 +15455,8 @@
         "robots": "Only /wp-admin/ disallowed.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "كلية في وسط ⁨Auckland⁩ (في مركز ⁨ICL Education Centre⁩ نفسه الذي تقع فيه ⁨Auckland English Academy⁩) تقدّم برامج ⁨New Zealand Certificate in English Language (Academic)⁩ لمدة 16 أسبوعًا في المستويين 4 و5 للطلاب الذين يستعدون للدراسة بعد الثانوية.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "bridge-international-college",
       "citySlug": "auckland",
       "originalAccreditations": [
@@ -15285,9 +15516,10 @@
         "originalIndex": 18,
         "fixes": [
           "course \"NZ Certificate in English Language (Academic) Level 4\": feeYear; course price text: '2026-27 fee sheet' [2026-11-03]",
-          "course \"NZ Certificate in English Language (Academic) Level 4\": priceNote, priceCovers; bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-03]",
+          "course \"NZ Certificate in English Language (Academic) Level 4\": priceNote, priceCovers, intakeNote, intakes; bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf read 2026-11-10 (robots allows it): fee sheet 'Intakes Dates': 2026: 26 October; 2027: 04 January, 08 March, 03 May, 05 July [2026-11-03]",
           "course \"NZ Certificate in English Language (Academic) Level 5\": feeYear; course price text: '2026-27 fee sheet' [2026-11-03]",
-          "course \"NZ Certificate in English Language (Academic) Level 5\": priceNote, priceCovers; bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-03]"
+          "course \"NZ Certificate in English Language (Academic) Level 5\": priceNote, priceCovers, intakeNote, intakes; bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf read 2026-11-10 (robots allows it): fee sheet 'Intakes Dates': 2026: 26 October; 2027: 04 January, 08 March, 03 May, 05 July [2026-11-03]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -15504,6 +15736,8 @@
         "robots": "No restrictions.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "كلية لتعليم اللغة الإنجليزية في حرم جامعة ⁨Canterbury⁩ بمنطقة ⁨Ilam⁩، على بُعد أقل من 10 كم من وسط ⁨Christchurch⁩، تدرّس الإنجليزية العامة و⁨IELTS⁩ والتحضير للمدرسة الثانوية والإنجليزية للأغراض الأكاديمية.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "ccel-christchurch",
       "citySlug": "christchurch",
       "originalAccreditations": [
@@ -15568,7 +15802,8 @@
           "course \"English for Academic Purposes 2 (EAP 2)\": priceAmountMinor, feeYear, enrolmentFeeMinor, checkedOn, priceCovers; ccel.co.nz/courses/fees/ re-read 2026-11-08: 'Course Fees 2027' lists English for Academic Purposes 1 (EAP 1) $5,760 per 12 week course and EAP 2 $6,300 per 12 week course; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
           "accommodation \"Homestay (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (age 18+) $399' against the 2026 table's $385, 'Accommodation Placement Fee (18+) $300' (2026: $250) and 'Winter Supplement (01/05/2027-31/08/2027) $35 per weel' (2026: $21) [2026-11-09]",
           "accommodation \"Student residence (shared)\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Student Residence (Shared) From $371' (2026: From $357) and 'Student Residence Placement Fee $360' (2026: $355) [2026-11-09]",
-          "accommodation \"Homestay, shared double room\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (Shared Double Room - Couples Only) $700' (2026: $658) [2026-11-09]"
+          "accommodation \"Homestay, shared double room\": priceAmountMinor, priceCovers, feeYear, checkedOn; ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (Shared Double Room - Couples Only) $700' (2026: $658) [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -15766,7 +16001,8 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "newerFeeYear": null
+          "newerFeeYear": null,
+          "intakeNote": "Any Monday, as the General English course page words it."
         },
         {
           "title": "General English, part-time (13 hours/week)",
@@ -15787,7 +16023,8 @@
           "checkedOn": "2026-11-08",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "newerFeeYear": null
+          "newerFeeYear": null,
+          "intakeNote": "Any Monday, as the General English course page words it."
         }
       ],
       "accommodation": [
@@ -15872,6 +16109,8 @@
         "robots": "No restrictions found on languages.ac.nz that affect these pages (robots read).",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية في وسط ⁨Auckland⁩ تعمل منذ عام 1978، وفيها الإنجليزية العامة (دوام كامل 23 ساعة أسبوعيًا) و⁨IELTS⁩ و⁨Cambridge⁩ وخيارات التدريب العملي في سوق العمل، إضافة إلى الإقامة لدى عائلة مضيفة وسكن طلابي قريب.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "languages-international-auckland",
       "citySlug": "auckland",
       "originalAccreditations": [
@@ -15930,11 +16169,12 @@
         "originalSlug": "languages-international-auckland",
         "originalIndex": 21,
         "fixes": [
-          "course \"General English, full-time (23 hours/week)\": priceAmountMinor, feeYear, newerFeeYear, checkedOn, priceCovers; languages.ac.nz/courses/general-english/ re-read 2026-11-08 (robots allows it): 'Full-time per week $495 (2026); $510 (2027)', 'Part-time per week $395 (2026); $410 (2027)', 'Registration fee $275', 'Materials fee $140 (2026); $145 (2027)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
-          "course \"General English, part-time (13 hours/week)\": priceAmountMinor, feeYear, newerFeeYear, checkedOn, priceCovers; languages.ac.nz/courses/general-english/ re-read 2026-11-08 (robots allows it): 'Full-time per week $495 (2026); $510 (2027)', 'Part-time per week $395 (2026); $410 (2027)', 'Registration fee $275', 'Materials fee $140 (2026); $145 (2027)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-08]",
+          "course \"General English, full-time (23 hours/week)\": priceAmountMinor, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; languages.ac.nz/courses/general-english/ re-read 2026-11-08 (robots allows it): 'Full-time per week $495 (2026); $510 (2027)', 'Part-time per week $395 (2026); $410 (2027)', 'Registration fee $275', 'Materials fee $140 (2026); $145 (2027)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.languages.ac.nz/courses/general-english/ read 2026-11-10 (robots allows it): General English course page: 'Any Monday' [2026-11-08]",
+          "course \"General English, part-time (13 hours/week)\": priceAmountMinor, feeYear, newerFeeYear, checkedOn, priceCovers, intakeNote; languages.ac.nz/courses/general-english/ re-read 2026-11-08 (robots allows it): 'Full-time per week $495 (2026); $510 (2027)', 'Part-time per week $395 (2026); $410 (2027)', 'Registration fee $275', 'Materials fee $140 (2026); $145 (2027)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.languages.ac.nz/courses/general-english/ read 2026-11-10 (robots allows it): General English course page: 'Any Monday' [2026-11-08]",
           "accommodation \"Homestay, standard (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09 (robots: Allow /): the page is headed 'Prices & Dates 2026 & 2027' and prints this item as 'Homestay family - standard ... $400 per week (2026); $410 per week (2027)' [2026-11-09]",
           "accommodation \"Homestay, private bathroom\": priceAmountMinor, priceCovers, feeYear, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09 (robots: Allow /): the page is headed 'Prices & Dates 2026 & 2027' and prints this item as 'Homestay family - private bathroom ... $425 per week (2026); $435 per week (2027)' [2026-11-09]",
-          "accommodation \"Serviced hotel apartments, Quest on Eden\": priceAmountMinor, priceIsFrom, priceCovers, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09: 'Quest on Eden ... from $1,270 per week' carries no (2026) or (2027) label, unlike the homestay and extra-night lines, so the year is unclear and the price is emptied [2026-11-09]"
+          "accommodation \"Serviced hotel apartments, Quest on Eden\": priceAmountMinor, priceIsFrom, priceCovers, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09: 'Quest on Eden ... from $1,270 per week' carries no (2026) or (2027) label, unlike the homestay and extra-night lines, so the year is unclear and the price is emptied [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -15991,7 +16231,8 @@
           "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Students may start classes any Monday (examination preparation classes have set start dates), as the page words it."
         },
         {
           "title": "General English, part-time (15 hours/week)",
@@ -16011,7 +16252,8 @@
           "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Students may start classes any Monday (examination preparation classes have set start dates), as the page words it."
         },
         {
           "title": "IELTS Preparation",
@@ -16031,7 +16273,8 @@
           "sourceUrl": "https://mmlc.co.nz/course-fees-2026",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "The page says examination preparation classes have set start dates; none are printed on this page."
         }
       ],
       "accommodation": [],
@@ -16066,6 +16309,8 @@
         "robots": "No restrictions.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية في بلدة ⁨Mount Maunganui⁩ الشاطئية، تقدّم الإنجليزية العامة بدوام كامل (23 ساعة أسبوعيًا مع نشاطين مجانيين بعد الدوام) وصفوفًا بدوام جزئي والتحضير لاختبار ⁨IELTS⁩ وحزمًا إضافية للأنشطة وركوب الأمواج.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "mount-maunganui-language-centre",
       "citySlug": "mount-maunganui",
       "originalAccreditations": [
@@ -16125,8 +16370,12 @@
         "originalIndex": 22,
         "fixes": [
           "course \"General English, full-time (23 hours/week), standard season\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]",
+          "course \"General English, full-time (23 hours/week), standard season\": intakeNote; start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': 'Students may start classes any Monday, except for examination preparation classes which have set start dates.' [2026-11-10]",
           "course \"General English, part-time (15 hours/week)\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]",
-          "course \"IELTS Preparation\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]"
+          "course \"General English, part-time (15 hours/week)\": intakeNote; start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': 'Students may start classes any Monday, except for examination preparation classes which have set start dates.' [2026-11-10]",
+          "course \"IELTS Preparation\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]",
+          "course \"IELTS Preparation\": intakeNote; start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': '... except for examination preparation classes which have set start dates.' [2026-11-10]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -16203,6 +16452,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Any week, on a Monday, as the fee sheet words it.",
           "priceTiers": [
             {
               "weeks": "1-11",
@@ -16241,6 +16491,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Any week, on a Monday, as the fee sheet words it.",
           "priceTiers": [
             {
               "weeks": "1-11",
@@ -16320,6 +16571,8 @@
         "robots": "No restrictions.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "مدرسة إنجليزية في شارع ⁨Queen Street⁩ بمدينة ⁨Auckland⁩، دوام الإنجليزية العامة الصباحي فيها 20 ساعة أسبوعيًا مع مواد اختيارية بعد الظهر، وتقدّم أيضًا ⁨IELTS⁩ وإنجليزية الأعمال والتحضير لاختبارات ⁨Cambridge⁩ وتدريب المعلمين.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "nzlc-auckland",
       "citySlug": "auckland",
       "originalAccreditations": [
@@ -16379,9 +16632,10 @@
         "originalIndex": 23,
         "fixes": [
           "course \"General English, morning full-time (20 hours/week)\": feeYear; fee sheet is 'NZLC Fees and Courses 2026' (its address); course text '2026 fee sheet' [2026-11-03]",
-          "course \"General English, morning full-time (20 hours/week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"General English, morning full-time (20 hours/week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf read 2026-11-10 (robots allows it): fee sheet: 'Any week, on Monday' [2026-11-10]",
           "course \"IELTS preparation, morning full-time (20 hours/week)\": feeYear; fee sheet is 'NZLC Fees and Courses 2026' (its address); course text '2026 fee sheet' [2026-11-03]",
-          "course \"IELTS preparation, morning full-time (20 hours/week)\": priceCovers; NZLC-Fees-and-Courses-2026-V19r.pdf, re-read 2026-11-04: the fee column is headed 'GE/IELTS' and lists 1-11 weeks $480/w, 12-23 weeks $470/w, 24-35 weeks $460/w, 36+ weeks $450/w; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-04]"
+          "course \"IELTS preparation, morning full-time (20 hours/week)\": priceCovers, intakeNote; NZLC-Fees-and-Courses-2026-V19r.pdf, re-read 2026-11-04: the fee column is headed 'GE/IELTS' and lists 1-11 weeks $480/w, 12-23 weeks $470/w, 24-35 weeks $460/w, 36+ weeks $450/w; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf read 2026-11-10 (robots allows it): fee sheet: 'Any week, on Monday' [2026-11-04]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -16577,6 +16831,8 @@
         "robots": "No restrictions.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "أكاديمية إنجليزية صغيرة في ⁨Rotorua⁩ تقدّم الإنجليزية العامة (15 أو 20 أو 25 ساعة أسبوعيًا) والتحضير لاختباري ⁨IELTS⁩ و⁨Cambridge⁩ والتحضير للمدرسة الثانوية وخيارًا للإنجليزية مع الأنشطة، مع ترتيب الإقامة لدى عائلة مضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "rotorua-english-language-academy",
       "citySlug": "rotorua",
       "originalAccreditations": [
@@ -16643,7 +16899,8 @@
           "course \"General English, part-time mornings (15 hours/week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
           "course \"IELTS preparation (25 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
           "course \"IELTS preparation (25 hours/week)\": priceNote, priceCovers; the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-04]",
-          "accommodation \"Homestay (18+)\": feeYear, checkedOn; rela.co.nz/programmes-and-fees-2026/ re-read 2026-11-09 (one connection reset, then 200 on the single retry): 'Programmes and Fees 2026', 'All fees are in New Zealand dollars'; the homestay lines (Weekly Fee (18+) NZ$320) are on the same page as the course fees; the page mentions no 2027 fee [2026-11-09]"
+          "accommodation \"Homestay (18+)\": feeYear, checkedOn; rela.co.nz/programmes-and-fees-2026/ re-read 2026-11-09 (one connection reset, then 200 on the single retry): 'Programmes and Fees 2026', 'All fees are in New Zealand dollars'; the homestay lines (Weekly Fee (18+) NZ$320) are on the same page as the course fees; the page mentions no 2027 fee [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -16861,6 +17118,69 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Course dates as printed on the 2026 dates page (2026 only).",
+          "intakes": [
+            {
+              "startsOn": "2026-01-05",
+              "endsOn": "2026-01-16"
+            },
+            {
+              "startsOn": "2026-01-19",
+              "endsOn": "2026-02-06"
+            },
+            {
+              "startsOn": "2026-02-09",
+              "endsOn": "2026-03-06"
+            },
+            {
+              "startsOn": "2026-03-09",
+              "endsOn": "2026-04-03"
+            },
+            {
+              "startsOn": "2026-04-06",
+              "endsOn": "2026-04-24"
+            },
+            {
+              "startsOn": "2026-04-27",
+              "endsOn": "2026-05-22"
+            },
+            {
+              "startsOn": "2026-05-25",
+              "endsOn": "2026-06-19"
+            },
+            {
+              "startsOn": "2026-06-22",
+              "endsOn": "2026-07-10"
+            },
+            {
+              "startsOn": "2026-07-13",
+              "endsOn": "2026-08-07"
+            },
+            {
+              "startsOn": "2026-08-10",
+              "endsOn": "2026-09-04"
+            },
+            {
+              "startsOn": "2026-09-07",
+              "endsOn": "2026-09-18"
+            },
+            {
+              "startsOn": "2026-09-21",
+              "endsOn": "2026-10-16"
+            },
+            {
+              "startsOn": "2026-10-19",
+              "endsOn": "2026-11-13"
+            },
+            {
+              "startsOn": "2026-11-16",
+              "endsOn": "2026-12-04"
+            },
+            {
+              "startsOn": "2026-12-07",
+              "endsOn": "2026-12-18"
+            }
+          ],
           "priceTiers": [
             {
               "weeks": "2-11",
@@ -16891,7 +17211,30 @@
           "sourceUrl": "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Course dates as printed on the 2026 dates page (2026 only).",
+          "intakes": [
+            {
+              "startsOn": "2026-01-19",
+              "endsOn": "2026-03-27"
+            },
+            {
+              "startsOn": "2026-04-06",
+              "endsOn": "2026-06-12"
+            },
+            {
+              "startsOn": "2026-06-22",
+              "endsOn": "2026-08-28"
+            },
+            {
+              "startsOn": "2026-09-07",
+              "endsOn": "2026-11-13"
+            },
+            {
+              "startsOn": "2026-11-16",
+              "endsOn": "2027-01-15"
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -16942,6 +17285,8 @@
         "robots": "robots.txt returned no restrictions on these pages.",
         "checkedOn": "2026-10-28"
       },
+      "summaryAr": "مركز اللغة الإنجليزية في جامعة ⁨Auckland⁩ يقدّم الإنجليزية العامة ودورة إنجليزية أكاديمية مدتها 10 أسابيع (200 ساعة) ودورات تمهيدية للدراسة الجامعية والدراسات العليا ودورة ⁨CELTA⁩ لتدريب المعلمين، إضافة إلى الإقامة لدى عائلة مضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "university-of-auckland-english-language-academy",
       "citySlug": "auckland",
       "originalAccreditations": [
@@ -16979,10 +17324,11 @@
         "originalIndex": 26,
         "fixes": [
           "course \"General English\": feeYear; course price text: '2026 fee sheet' [2026-11-03]",
-          "course \"General English\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"General English\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf read 2026-11-09 (robots allows it): 'Dates 2026' page, General English (GE): 05 January - 16 January 2026 (2 weeks) through 07 December - 18 December 2026 (2 weeks), fifteen blocks, read from the rendered PDF [2026-11-10]",
           "course \"Academic English (AE), 10-week block\": feeYear; course price text: '2026 fee sheet' [2026-11-03]",
-          "course \"Academic English (AE), 10-week block\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "accommodation \"Homestay arranged by ELA\": feeYear, checkedOn; ELA Dates and Fees PDF re-read 2026-11-09 as an image (the file has no text layer): 'Fees 2026'; 'Accommodation Fees: Homestay Accommodation $406 per week' is in the same sheet as the tuition fees [2026-11-09]"
+          "course \"Academic English (AE), 10-week block\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf read 2026-11-09 (robots allows it): 'Dates 2026' page, Academic English (AE): 19 January - 27 March; 06 April - 12 June; 22 June - 28 August; 07 September - 13 November 2026 (10 weeks each); 16 November 2026 - 15 January 2027 (7 weeks), read from the rendered PDF [2026-11-10]",
+          "accommodation \"Homestay arranged by ELA\": feeYear, checkedOn; ELA Dates and Fees PDF re-read 2026-11-09 as an image (the file has no text layer): 'Fees 2026'; 'Accommodation Fees: Homestay Accommodation $406 per week' is in the same sheet as the tuition fees [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -20621,7 +20967,50 @@
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
           "feeYear": 2026,
-          "feeYearNote": "Page says prices are based on academic year 2026-2027 and may rise for 2027-2028. Part-time prices on the same page are labelled 2024-2025 and 2025-2026 and are not stored."
+          "feeYearNote": "Page says prices are based on academic year 2026-2027 and may rise for 2027-2028. Part-time prices on the same page are labelled 2024-2025 and 2025-2026 and are not stored.",
+          "intakeNote": "Sessions are printed with their class dates and an application deadline; the Summer 2 session is a 5-week schedule at the same tuition.",
+          "intakes": [
+            {
+              "startsOn": "2026-08-24",
+              "endsOn": "2026-10-09",
+              "placesNote": "Fall 1 2026; application deadline July 19, 2026"
+            },
+            {
+              "startsOn": "2026-10-19",
+              "endsOn": "2026-12-11",
+              "placesNote": "Fall 2 2026; application deadline September 14, 2026"
+            },
+            {
+              "startsOn": "2027-01-11",
+              "endsOn": "2027-02-26",
+              "placesNote": "Spring 1 2027; application deadline December 7, 2026"
+            },
+            {
+              "startsOn": "2027-03-08",
+              "endsOn": "2027-04-23",
+              "placesNote": "Spring 2 2027; application deadline February 4, 2027"
+            },
+            {
+              "startsOn": "2027-05-03",
+              "endsOn": "2027-06-18",
+              "placesNote": "Summer 1 2027; application deadline March 29, 2027"
+            },
+            {
+              "startsOn": "2027-07-12",
+              "endsOn": "2027-08-13",
+              "placesNote": "Summer 2 2027 (5-week schedule, same tuition); application deadline June 8, 2027"
+            },
+            {
+              "startsOn": "2027-08-23",
+              "endsOn": "2027-10-08",
+              "placesNote": "Fall 1 2027; application deadline July 19, 2027"
+            },
+            {
+              "startsOn": "2027-10-18",
+              "endsOn": "2027-12-10",
+              "placesNote": "Fall 2 2027; application deadline September 14, 2027"
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -20643,6 +21032,8 @@
         "candidate": true,
         "reason": "Price page prints academic year 2026-2027. Missing: enrolment fee, accommodation, hours per week."
       },
+      "summaryAr": "برنامج اللغة الإنجليزية المكثف في مركز اللغة والثقافة الأمريكية بجامعة ⁨Temple University⁩ في ⁨Philadelphia⁩، يُدرَّس في دورات مدتها 7 أسابيع بجدول من الاثنين إلى الجمعة من 9:00 إلى 3:00، بعشرة مستويات. تنشر الصفحة أسعار الدوام الكامل للعام الأكاديمي 2026-2027.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "temple-university-tcalc-ielp",
       "citySlug": "philadelphia",
       "originalAccreditations": [],
@@ -20655,7 +21046,8 @@
         "originalSlug": "temple-university-tcalc-ielp",
         "originalIndex": 0,
         "fixes": [
-          "course \"Full-time Intensive English Language Program (7-week session)\": priceAmountMinor, priceCovers; global.temple.edu IELP program details re-read 2026-11-09: the full-time cost block prints 'Tuition: $3,457.00, Fees: $540.00, Total: $3,997.00' per 7-week session, 'Students on an F1 Visa must purchase health insurance for an additional $400' and 'Pay only $6,957' for two sessions; the part-time blocks on the same page are dated 2024-2025 and 2025-2026 and are not stored; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]"
+          "course \"Full-time Intensive English Language Program (7-week session)\": priceAmountMinor, priceCovers, intakeNote, intakes; global.temple.edu IELP program details re-read 2026-11-09: the full-time cost block prints 'Tuition: $3,457.00, Fees: $540.00, Total: $3,997.00' per 7-week session, 'Students on an F1 Visa must purchase health insurance for an additional $400' and 'Pay only $6,957' for two sessions; the part-time blocks on the same page are dated 2024-2025 and 2025-2026 and are not stored; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://global.temple.edu/center-american-language-culture/our-programs/programs-undergraduate-pathway-students/intensive-english-language-program/ielp-program-details read 2026-11-10 (robots allows it): 'Fall 1 2026 Class Dates: August 24 - October 9, 2026 / Application Deadline: July 19, 2026' and the seven sessions after it; 'The Summer 2 schedule is a 5-week schedule ... the tuition is the same' [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -20807,7 +21199,20 @@
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
           "feeYear": 2026,
-          "feeYearNote": "The table is organised by named sessions (Fall 2026 ... Summer 2027); no separate 'effective' date is printed."
+          "feeYearNote": "The table is organised by named sessions (Fall 2026 ... Summer 2027); no separate 'effective' date is printed.",
+          "intakeNote": "Sessions as printed on the dates-and-costs page.",
+          "intakes": [
+            {
+              "startsOn": "2026-08-17",
+              "endsOn": "2026-12-07",
+              "placesNote": "Fall 2026"
+            },
+            {
+              "startsOn": "2027-01-05",
+              "endsOn": "2027-04-26",
+              "placesNote": "Spring 2027"
+            }
+          ]
         },
         {
           "title": "7-week session (Fall I 2026 / Spring I 2027)",
@@ -20827,7 +21232,20 @@
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
           "feeYear": 2026,
-          "feeYearNote": "Session names Fall I 2026 and Spring I 2027."
+          "feeYearNote": "Session names Fall I 2026 and Spring I 2027.",
+          "intakeNote": "Sessions as printed on the dates-and-costs page.",
+          "intakes": [
+            {
+              "startsOn": "2026-08-17",
+              "endsOn": "2026-10-09",
+              "placesNote": "Fall I 2026"
+            },
+            {
+              "startsOn": "2027-01-05",
+              "endsOn": "2027-02-26",
+              "placesNote": "Spring I 2027"
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -20849,6 +21267,8 @@
         "candidate": false,
         "reason": "Price year is implied by session names, with no effective date or academic-year label printed; application fee and hours missing."
       },
+      "summaryAr": "برامج اللغة الإنجليزية في جامعة ⁨Texas at Austin⁩ (⁨Texas Global⁩). تعرض صفحة المواعيد والتكاليف أسعار الدورات لبرنامج اللغة الإنجليزية وبرنامج الإنجليزية الأكاديمية، بفصلي الخريف والربيع (14 أسبوعًا) ودورات مدتها 7 أسابيع.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "ut-austin-english-language-center",
       "citySlug": "austin",
       "originalAccreditations": [],
@@ -20861,8 +21281,9 @@
         "originalSlug": "ut-austin-english-language-center",
         "originalIndex": 2,
         "fixes": [
-          "course \"English Language Program / Academic English Program, 14-week fall or spring term\": priceCovers; global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]",
-          "course \"7-week session (Fall I 2026 / Spring I 2027)\": priceCovers; global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]"
+          "course \"English Language Program / Academic English Program, 14-week fall or spring term\": priceCovers, intakeNote, intakes; global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep read 2026-11-10 (robots allows it): session table: 'Fall 2026 August 17 - December 7 ... 14 weeks' and 'Spring 2027 January 5 - April 26 ... 14 weeks' [2026-11-09]",
+          "course \"7-week session (Fall I 2026 / Spring I 2027)\": priceCovers, intakeNote, intakes; global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep read 2026-11-10 (robots allows it): session table: 'Fall I 2026 August 17 - October 9 ... 7 weeks' and 'Spring I 2027 January 5 - February 26 ... 7 weeks' [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -21202,6 +21623,7 @@
           "confidence": "VERIFIED",
           "feeYear": 2026,
           "feeYearNote": "Price list header: 'Valid from 01 January 2026 to 31 December 2026'.",
+          "intakeNote": "Start every Monday, as the price list words it.",
           "priceTiers": [
             {
               "weeks": "1-6",
@@ -21236,6 +21658,7 @@
           "confidence": "VERIFIED",
           "feeYear": 2026,
           "feeYearNote": "Valid 1 Jan to 31 Dec 2026.",
+          "intakeNote": "Start every Monday, as the price list words it.",
           "priceTiers": [
             {
               "weeks": "1-6",
@@ -21287,6 +21710,8 @@
         "candidate": true,
         "reason": "Price list prints validity 1 Jan to 31 Dec 2026, currency and unit, registration fee. Homestay board type unclear."
       },
+      "summaryAr": "فرع ⁨Toronto⁩ من مجموعة ⁨English Path⁩، في شارع ⁨Victoria Street⁩. تُقدَّم اللغة الإنجليزية العامة للبالغين بمعدل 20 إلى 30 حصة أسبوعيًا مع بدايات كل يوم اثنين، وتتوفر الإقامة لدى عائلة مضيفة والسكن الطلابي.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "english-path-toronto",
       "citySlug": "toronto",
       "originalAccreditations": [
@@ -21322,9 +21747,10 @@
         "originalSlug": "english-path-toronto",
         "originalIndex": 6,
         "fixes": [
-          "course \"Classic Morning (20 lessons/week, General English or IELTS)\": priceCovers; EP Toronto page of the adult price list read as an image 2026-11-09: 'Material Fee: up to 4 weeks $85, 5 to 11 weeks $170, 12 to 24 weeks $250; Custodianship Letter $125 (mandatory for Under 18s)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]",
-          "course \"Semi-intensive Morning (25 lessons/week)\": priceCovers; EP Toronto page of the adult price list read as an image 2026-11-09: 'Material Fee: up to 4 weeks $85, 5 to 11 weeks $170, 12 to 24 weeks $250; Custodianship Letter $125 (mandatory for Under 18s)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]",
-          "accommodation \"Homestay (lowest figure in the homestay table)\": feeYear, priceCovers, name; ep_adult_price-list_26-v5.pdf re-read 2026-11-09 as a rendered image (the text layer loses the column headings): Homestay 16+ single room, Low Season (Sept to 25 Apr): Self Catering $340, Bed & Breakfast $350, Half Board $360, Full Board $390; the first and last pages say 'Price List 2026, valid from 01 January to 31 December 2026'; the twin-room cells read from the same image: low season half board 312, full board 336; high season (26 Apr to 05 Sept) single 370 / 380 / 390 / 420, twin 336 / 360 [2026-11-09]"
+          "course \"Classic Morning (20 lessons/week, General English or IELTS)\": priceCovers, intakeNote; EP Toronto page of the adult price list read as an image 2026-11-09: 'Material Fee: up to 4 weeks $85, 5 to 11 weeks $170, 12 to 24 weeks $250; Custodianship Letter $125 (mandatory for Under 18s)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf read 2026-11-10 (robots allows it): price list, Toronto page: 'Start dates: Every Monday' [2026-11-09]",
+          "course \"Semi-intensive Morning (25 lessons/week)\": priceCovers, intakeNote; EP Toronto page of the adult price list read as an image 2026-11-09: 'Material Fee: up to 4 weeks $85, 5 to 11 weeks $170, 12 to 24 weeks $250; Custodianship Letter $125 (mandatory for Under 18s)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.englishpath.com/media/h12lv4oe/ep_adult_price-list_26-v5.pdf read 2026-11-10 (robots allows it): price list, Toronto page: 'Start dates: Every Monday' [2026-11-09]",
+          "accommodation \"Homestay (lowest figure in the homestay table)\": feeYear, priceCovers, name; ep_adult_price-list_26-v5.pdf re-read 2026-11-09 as a rendered image (the text layer loses the column headings): Homestay 16+ single room, Low Season (Sept to 25 Apr): Self Catering $340, Bed & Breakfast $350, Half Board $360, Full Board $390; the first and last pages say 'Price List 2026, valid from 01 January to 31 December 2026'; the twin-room cells read from the same image: low season half board 312, full board 336; high season (26 Apr to 05 Sept) single 370 / 380 / 390 / 420, twin 336 / 360 [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -21584,7 +22010,8 @@
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
           "feeYear": 2026,
-          "feeYearNote": "List text: 'Course start dates can be any approved intake during 2026'; file named August 2026."
+          "feeYearNote": "List text: 'Course start dates can be any approved intake during 2026'; file named August 2026.",
+          "intakeNote": "Course start dates can be any approved intake during 2026, subject to availability, as the price list words it."
         },
         {
           "title": "General English and IELTS preparation, afternoon",
@@ -21604,7 +22031,8 @@
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
           "feeYear": 2026,
-          "feeYearNote": "Intakes 'during 2026'."
+          "feeYearNote": "Intakes 'during 2026'.",
+          "intakeNote": "Course start dates can be any approved intake during 2026, subject to availability, as the price list words it."
         }
       ],
       "accommodation": [],
@@ -21628,6 +22056,8 @@
         "candidate": true,
         "reason": "Price list prints 2026 intakes, per-week unit, currency and registration fee. Missing: hours per week, accommodation, accreditation."
       },
+      "summaryAr": "كلية في وسط مدينة ⁨Dublin⁩ تدرّس مدرستها اللغة الإنجليزية العامة والتحضير لاختبار ⁨IELTS⁩ في حصص صباحية أو بعد الظهر من الاثنين إلى الجمعة. قائمة الأسعار المستخدمة هنا هي الخاصة بمقدّمي الطلب من الخارج وأصحاب التأشيرة الأولى.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "ibat-college-dublin-english",
       "citySlug": "dublin",
       "originalAccreditations": [],
@@ -21640,8 +22070,9 @@
         "originalSlug": "ibat-college-dublin-english",
         "originalIndex": 9,
         "fixes": [
-          "course \"General English and IELTS preparation, morning\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"General English and IELTS preparation, afternoon\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]"
+          "course \"General English and IELTS preparation, morning\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ibat.ie/wp-content/uploads/2026/08/EL-Overseas-and-1st-Visa-Price-List-August-2026V-IBAT-Dublin.pdf.pdf read 2026-11-10 (robots allows it): price list: 'Course start dates can be any approved intake during 2026, subject to availability.' [2026-11-10]",
+          "course \"General English and IELTS preparation, afternoon\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ibat.ie/wp-content/uploads/2026/08/EL-Overseas-and-1st-Visa-Price-List-August-2026V-IBAT-Dublin.pdf.pdf read 2026-11-10 (robots allows it): price list: 'Course start dates can be any approved intake during 2026, subject to availability.' [2026-11-10]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -21790,7 +22221,20 @@
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "feeYearNote": "Course dates printed with 2027; no separate effective date."
+          "feeYearNote": "Course dates printed with 2027; no separate effective date.",
+          "intakeNote": "Online and on-campus dates as printed.",
+          "intakes": [
+            {
+              "startsOn": "2027-05-10",
+              "endsOn": "2027-07-16",
+              "placesNote": "Online"
+            },
+            {
+              "startsOn": "2027-06-07",
+              "endsOn": "2027-08-13",
+              "placesNote": "On campus"
+            }
+          ]
         },
         {
           "title": "Pre-Sessional EAP, 7 weeks (on campus)",
@@ -21810,7 +22254,20 @@
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "feeYearNote": "Course dates printed with 2027."
+          "feeYearNote": "Course dates printed with 2027.",
+          "intakeNote": "Online and on-campus dates as printed.",
+          "intakes": [
+            {
+              "startsOn": "2027-05-31",
+              "endsOn": "2027-07-16",
+              "placesNote": "Online"
+            },
+            {
+              "startsOn": "2027-06-28",
+              "endsOn": "2027-08-13",
+              "placesNote": "On campus"
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -21832,6 +22289,8 @@
         "candidate": true,
         "reason": "Fees printed beside dated 2027 courses; limited to offer holders. Missing: enrolment fee, hours, accommodation."
       },
+      "summaryAr": "دورات اللغة الإنجليزية للأغراض الأكاديمية التحضيرية في جامعة ⁨Galway⁩، عبر الإنترنت أو في الحرم الجامعي، للطلاب الذين يحملون بالفعل عرضًا مشروطًا أو غير مشروط من الجامعة. وليست تسجيلًا مفتوحًا: فهي فقط للطلاب الذين يحملون بالفعل عرضًا للدراسة في الجامعة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "university-of-galway-pre-sessional-eap",
       "citySlug": "galway",
       "originalAccreditations": [],
@@ -21844,9 +22303,10 @@
         "originalSlug": "university-of-galway-pre-sessional-eap",
         "originalIndex": 11,
         "fixes": [
-          "course \"Pre-Sessional EAP, 10 weeks (on campus)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Pre-Sessional EAP, 7 weeks (on campus)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "row: summaryEn; universityofgalway.ie pre-sessional page: 'intended for students who already hold a conditional or unconditional offer to study at the University of Galway', read 2026-11-09 [2026-11-09]"
+          "course \"Pre-Sessional EAP, 10 weeks (on campus)\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/ read 2026-11-10 (robots allows it): '10-Week Online 10th May 2027 - 16th July 2027; 10-Week On Campus 7th June 2027 - 13th August 2027' [2026-11-10]",
+          "course \"Pre-Sessional EAP, 7 weeks (on campus)\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://universityofgalway.ie/englishlanguage/pre-sessionalenglishforacademicpurposeseapprogrammes/ read 2026-11-10 (robots allows it): '7 Week Online 31st May 2027 - 16th July 2027; 7 Week On Campus 28th June 2027 - 13th August 2027' [2026-11-10]",
+          "row: summaryEn; universityofgalway.ie pre-sessional page: 'intended for students who already hold a conditional or unconditional offer to study at the University of Galway', read 2026-11-09 [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -22562,7 +23022,8 @@
               "weeks": "13+",
               "priceMinor": 11000
             }
-          ]
+          ],
+          "intakeNote": "Start day: any Monday, as the price list words it."
         },
         {
           "title": "GE20 General, 20 lessons in group",
@@ -22592,7 +23053,8 @@
               "weeks": "13+",
               "priceMinor": 16000
             }
-          ]
+          ],
+          "intakeNote": "Start day: any Monday, as the price list words it."
         },
         {
           "title": "IE30 Intensive, 30 lessons in group",
@@ -22622,7 +23084,8 @@
               "weeks": "13+",
               "priceMinor": 20000
             }
-          ]
+          ],
+          "intakeNote": "Start day: any Monday, as the price list words it."
         },
         {
           "title": "CI30 Combined Intensive, 20 group lessons + 10 one-to-one",
@@ -22652,7 +23115,8 @@
               "weeks": "13+",
               "priceMinor": 50000
             }
-          ]
+          ],
+          "intakeNote": "Start day: any Monday, as the price list words it."
         }
       ],
       "accommodation": [
@@ -22810,6 +23274,8 @@
       },
       "media": [],
       "notes": "Page says: 'The complete published price list for 2027, exactly as issued by the school' and links an official PDF. Not recorded: exam-preparation, private tuition, teacher-training, long-stay offers and fixed packages; optional visa-document services and fees. Supplements (dietary EUR 105/week, full board EUR 70/week) and the eco-tax note are not recorded.",
+      "summaryAr": "مدرسة لغات في ⁨St Julian's⁩، منتسبة إلى ⁨International House World Organisation⁩ منذ عام 2003 بحسب صفحة «عن المدرسة» لديها. تنشر صفحة الأسعار قائمة 2027 الأسبوعية للإنجليزية العامة والمكثفة بأسعار الموسمين المنخفض والمرتفع، إضافة إلى أسعار السكن الطلابي والعائلات المضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "international-house-malta",
       "citySlug": "st-julians",
       "originalAccreditations": [
@@ -22890,10 +23356,11 @@
         "originalSlug": "international-house-malta",
         "originalIndex": 1,
         "fixes": [
-          "course \"GE10 Lite, 10 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE10 as Low season EUR 130, High season EUR 180, Additional week EUR 110; 'High season runs from 1 June to 31 August' [2026-11-09]",
-          "course \"GE20 General, 20 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE20 as Low season EUR 200, High season EUR 250, Additional week EUR 160; 'High season runs from 1 June to 31 August' [2026-11-09]",
-          "course \"IE30 Intensive, 30 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists IE30 as Low season EUR 275, High season EUR 325, Additional week EUR 200; 'High season runs from 1 June to 31 August' [2026-11-09]",
-          "course \"CI30 Combined Intensive, 20 group lessons + 10 one-to-one\": priceAmountMinor, priceIsFrom, priceCovers; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists CI30 as Low season EUR 600, High season EUR 650, Additional week EUR 500; 'High season runs from 1 June to 31 August' [2026-11-09]"
+          "course \"GE10 Lite, 10 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE10 as Low season EUR 130, High season EUR 180, Additional week EUR 110; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday' [2026-11-09]",
+          "course \"GE20 General, 20 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE20 as Low season EUR 200, High season EUR 250, Additional week EUR 160; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday' [2026-11-09]",
+          "course \"IE30 Intensive, 30 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists IE30 as Low season EUR 275, High season EUR 325, Additional week EUR 200; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday' [2026-11-09]",
+          "course \"CI30 Combined Intensive, 20 group lessons + 10 one-to-one\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists CI30 as Low season EUR 600, High season EUR 650, Additional week EUR 500; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday' [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -23214,6 +23681,8 @@
       },
       "media": [],
       "notes": "The price list PDF has no text layer; figures were read from rendered page images (page 3 courses, page 4 accommodation) on 2026-11-09 and should be re-checked by a person against the PDF. The address on the ELT Council list is 1 Bosfru Street, San Ġwann. 2026 price list also exists; the page says 2026 prices stay valid for bookings received until 31 December 2026, so both years are live; the 2027 list is recorded. Teacher-training, family and junior prices not recorded.",
+      "summaryAr": "مدرسة عائلية في منطقة ⁨St Julian's⁩ / ⁨Spinola Bay⁩ ولها سكنها المدرسي المجاور. تعرض قائمة أسعار البالغين لعام 2027 أسعارًا أسبوعية للدورات العامة والأعمال و⁨IELTS⁩ بموسمين منخفض ومرتفع، وأسعار السكن للإقامات القصيرة والطويلة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "gateway-school-of-english-malta",
       "citySlug": "st-julians",
       "originalAccreditations": [
@@ -23280,7 +23749,8 @@
           "course \"IELTS, 10 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
           "accommodation \"School Residence, twin room\": priceAmountMinor, priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence twin room as 199/289 (1 to 7 weeks), 190/280 (8 weeks plus) and 190/230 (24 weeks plus), low/high season [2026-11-09]",
           "accommodation \"School Residence, triple/quadruple room\": priceAmountMinor, priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence triple/quadruple room as 179/239 (1 to 7 weeks), 170/230 (8 weeks plus) and 170/180 (24 weeks plus), low/high season [2026-11-09]",
-          "accommodation \"School Residence, single room\": priceAmountMinor, priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season [2026-11-09]"
+          "accommodation \"School Residence, single room\": priceAmountMinor, priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -23345,7 +23815,8 @@
               "weeks": "36+",
               "priceMinor": 16000
             }
-          ]
+          ],
+          "intakeNote": "Start every Monday ('Every Mon' on the price list); when the school is closed on a Monday, new students start on the Tuesday."
         },
         {
           "title": "Classic Afternoon (20 lessons)",
@@ -23383,7 +23854,8 @@
               "weeks": "36+",
               "priceMinor": 16000
             }
-          ]
+          ],
+          "intakeNote": "Start every Monday ('Every Mon' on the price list); when the school is closed on a Monday, new students start on the Tuesday."
         },
         {
           "title": "Classic Evening (20 lessons)",
@@ -23417,7 +23889,8 @@
               "weeks": "24-35",
               "priceMinor": 13000
             }
-          ]
+          ],
+          "intakeNote": "Start every Monday ('Every Mon' on the price list); when the school is closed on a Monday, new students start on the Tuesday."
         },
         {
           "title": "Semi-intensive Morning, including a Skills hour (25 lessons)",
@@ -23455,7 +23928,8 @@
               "weeks": "36+",
               "priceMinor": 20000
             }
-          ]
+          ],
+          "intakeNote": "Start every Monday ('Every Mon' on the price list); when the school is closed on a Monday, new students start on the Tuesday."
         },
         {
           "title": "Semi-intensive Afternoon, including a Skills hour (25 lessons)",
@@ -23493,7 +23967,8 @@
               "weeks": "36+",
               "priceMinor": 20000
             }
-          ]
+          ],
+          "intakeNote": "Start every Monday ('Every Mon' on the price list); when the school is closed on a Monday, new students start on the Tuesday."
         },
         {
           "title": "Super-intensive (40 lessons)",
@@ -23513,7 +23988,8 @@
           "pageUrl": "https://www.englishpath.com/pricelist/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Start every Monday ('Every Mon' on the price list); when the school is closed on a Monday, new students start on the Tuesday."
         }
       ],
       "accommodation": [
@@ -23582,6 +24058,8 @@
       },
       "media": [],
       "notes": "Price list PDF titled 'English Path Price List 2026'; Malta is page 10 of 16 and was read from a rendered image because the text layer is jumbled, so a person should re-check it against the PDF. Optional visa-service and visa fees printed in the list are not recorded. English for Academic Purposes and professional-certificate prices exist and are not recorded. EP is a multi-country group; only the Malta page was used.",
+      "summaryAr": "حرم ⁨English Path⁩ في شارع ⁨Marguerite Mangion Street⁩ بمنطقة ⁨St Julian's⁩. تعرض قائمة أسعاره لعام 2026 في مالطا أسعارًا أسبوعية لدورات من 20 و25 و40 حصة تنخفض مع طول الإقامة، إضافة إلى سكن طلابي وشقق مشتركة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "english-path-malta",
       "citySlug": "st-julians",
       "originalAccreditations": [
@@ -23618,12 +24096,13 @@
         "originalSlug": "english-path-malta",
         "originalIndex": 3,
         "fixes": [
-          "course \"Classic Morning, General or Business English (20 lessons)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Classic Afternoon (20 lessons)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Classic Evening (20 lessons)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Semi-intensive Morning, including a Skills hour (25 lessons)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Semi-intensive Afternoon, including a Skills hour (25 lessons)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Super-intensive (40 lessons)\": priceCovers; EP price list 2026 PDF, Malta page read as an image 2026-11-09: 'Material fee: Super-intensive material fee EUR 94 (up to 4 weeks), EUR 188 (5-11)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]"
+          "course \"Classic Morning, General or Business English (20 lessons)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf read 2026-11-09 (robots allows it): price list, Malta page: 'Start dates: Every Mon' and 'When the school is closed on a Mon, new students start on Tue.', read from the rendered PDF [2026-11-10]",
+          "course \"Classic Afternoon (20 lessons)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf read 2026-11-09 (robots allows it): price list, Malta page: 'Start dates: Every Mon' and 'When the school is closed on a Mon, new students start on Tue.', read from the rendered PDF [2026-11-10]",
+          "course \"Classic Evening (20 lessons)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf read 2026-11-09 (robots allows it): price list, Malta page: 'Start dates: Every Mon' and 'When the school is closed on a Mon, new students start on Tue.', read from the rendered PDF [2026-11-10]",
+          "course \"Semi-intensive Morning, including a Skills hour (25 lessons)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf read 2026-11-09 (robots allows it): price list, Malta page: 'Start dates: Every Mon' and 'When the school is closed on a Mon, new students start on Tue.', read from the rendered PDF [2026-11-10]",
+          "course \"Semi-intensive Afternoon, including a Skills hour (25 lessons)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf read 2026-11-09 (robots allows it): price list, Malta page: 'Start dates: Every Mon' and 'When the school is closed on a Mon, new students start on Tue.', read from the rendered PDF [2026-11-10]",
+          "course \"Super-intensive (40 lessons)\": priceCovers, intakeNote; EP price list 2026 PDF, Malta page read as an image 2026-11-09: 'Material fee: Super-intensive material fee EUR 94 (up to 4 weeks), EUR 188 (5-11)'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf read 2026-11-09 (robots allows it): price list, Malta page: 'Start dates: Every Mon' and 'When the school is closed on a Mon, new students start on Tue.', read from the rendered PDF [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -23697,7 +24176,8 @@
               "weeks": "21+",
               "priceMinor": 13000
             }
-          ]
+          ],
+          "intakeNote": "Start any week, as the fees sheet words it."
         },
         {
           "title": "General English Plus, 22.5 hours per week (includes afternoon classes)",
@@ -23735,7 +24215,8 @@
               "weeks": "21+",
               "priceMinor": 19500
             }
-          ]
+          ],
+          "intakeNote": "Start any week, as the fees sheet words it."
         },
         {
           "title": "Academic Year, 15 hours per week, 33 weeks",
@@ -23755,7 +24236,8 @@
           "pageUrl": "https://lewis-school.co.uk/english-courses-for-adults/general-english/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Start any week, as the fees sheet words it."
         }
       ],
       "accommodation": [
@@ -23868,6 +24350,8 @@
       },
       "media": [],
       "notes": "Fee sheet titled 'Adult Fees & Dates 2026'. Not recorded: IELTS, combination, afternoon-class, one-to-one prices; residential rooms (not arranged by the school); taxi transfers.",
+      "summaryAr": "مدرسة لغات في وسط ⁨Southampton⁩ مقابل حديقة، فيها مدرسة رئيسية للبالغين ومراكز صيفية منفصلة للناشئين. تعرض قائمة رسوم البالغين لعام 2026 أسعارًا أسبوعية للغة الإنجليزية العامة بمعدل 15 و22.5 ساعة أسبوعيًا تنخفض مع طول الإقامة، إضافة إلى أسعار الإقامة لدى عائلة مضيفة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "lewis-school-of-english-southampton",
       "citySlug": "southampton",
       "originalAccreditations": [
@@ -23926,9 +24410,10 @@
         "originalSlug": "lewis-school-of-english-southampton",
         "originalIndex": 4,
         "fixes": [
-          "course \"General English, 15 hours per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"General English Plus, 22.5 hours per week (includes afternoon classes)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Academic Year, 15 hours per week, 33 weeks\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]"
+          "course \"General English, 15 hours per week\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-10 (robots allows it): fees sheet: 'Start any week' [2026-11-10]",
+          "course \"General English Plus, 22.5 hours per week (includes afternoon classes)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-10 (robots allows it): fees sheet: 'Start any week' [2026-11-10]",
+          "course \"Academic Year, 15 hours per week, 33 weeks\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-10 (robots allows it): fees sheet: 'Start any week' [2026-11-10]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -24325,6 +24810,8 @@
       },
       "media": [],
       "notes": "Price list is Effective 01 January 2026. No accommodation prices were found in the list. Junior, ESP, online, group and one-to-one prices exist and are not recorded. The site says 'over 30 years'; no founding year is printed.",
+      "summaryAr": "مدرسة إنجليزية في ⁨277-281 Oxford Street⁩ وسط ⁨London⁩. تعرض قائمة أسعارها لعام 2026 أسعارًا أسبوعية للغة الإنجليزية العامة من 15 إلى 35 ساعة أسبوعيًا وللتحضير لاختبار ⁨IELTS⁩، وتنخفض مع الحجوزات الأطول.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "rose-of-york-english-school-london",
       "citySlug": "london",
       "originalAccreditations": [
@@ -24390,7 +24877,8 @@
           "course \"Intensive, morning plus Booster 1 and 2, 25 hours\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
           "course \"Super Intensive, 35 hours\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
           "course \"IELTS Exam Preparation Standard, morning, 15 hours\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"IELTS Exam Preparation Semi Intensive, morning plus Booster 1, 20 hours\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]"
+          "course \"IELTS Exam Preparation Semi Intensive, morning plus Booster 1, 20 hours\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -24482,7 +24970,25 @@
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Courses as listed on the dates-and-fees page.",
+          "intakes": [
+            {
+              "startsOn": "2026-11-02",
+              "endsOn": "2026-12-11",
+              "placesNote": "Online"
+            },
+            {
+              "startsOn": "2027-07-05",
+              "endsOn": "2027-08-13",
+              "placesNote": "Online"
+            },
+            {
+              "startsOn": "2027-08-02",
+              "endsOn": "2027-09-10",
+              "placesNote": "On campus"
+            }
+          ]
         },
         {
           "title": "Pre-sessional English, 10 weeks",
@@ -24502,7 +25008,25 @@
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Courses as listed on the dates-and-fees page.",
+          "intakes": [
+            {
+              "startsOn": "2026-10-05",
+              "endsOn": "2026-12-11",
+              "placesNote": "Online"
+            },
+            {
+              "startsOn": "2027-06-07",
+              "endsOn": "2027-08-13",
+              "placesNote": "Online"
+            },
+            {
+              "startsOn": "2027-07-05",
+              "endsOn": "2027-09-10",
+              "placesNote": "On campus"
+            }
+          ]
         },
         {
           "title": "Pre-sessional English, 12 weeks",
@@ -24522,7 +25046,15 @@
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Course as listed on the dates-and-fees page.",
+          "intakes": [
+            {
+              "startsOn": "2027-05-20",
+              "endsOn": "2027-08-13",
+              "placesNote": "Online"
+            }
+          ]
         },
         {
           "title": "Pre-sessional English, 20 weeks",
@@ -24542,7 +25074,15 @@
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Course as listed on the dates-and-fees page.",
+          "intakes": [
+            {
+              "startsOn": "2027-04-05",
+              "endsOn": "2027-09-10",
+              "placesNote": "On campus"
+            }
+          ]
         },
         {
           "title": "Pre-sessional English, 30 weeks",
@@ -24562,7 +25102,15 @@
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Course as listed on the dates-and-fees page.",
+          "intakes": [
+            {
+              "startsOn": "2027-01-11",
+              "endsOn": "2027-09-10",
+              "placesNote": "On campus"
+            }
+          ]
         },
         {
           "title": "Pre-sessional English, 40 weeks",
@@ -24582,7 +25130,15 @@
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Course as listed on the dates-and-fees page.",
+          "intakes": [
+            {
+              "startsOn": "2026-10-05",
+              "endsOn": "2027-09-10",
+              "placesNote": "On campus"
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -24600,6 +25156,8 @@
       },
       "media": [],
       "notes": "Fees are the figures printed next to each dated course on the page. No accommodation, accreditation or registration fee was read.",
+      "summaryAr": "مركز اللغة الإنجليزية في جامعة ⁨Liverpool⁩. تعرض صفحة المواعيد والرسوم دورات اللغة الإنجليزية التحضيرية من 6 إلى 40 أسبوعًا، عبر الإنترنت أو في الحرم الجامعي، لكل منها رسوم دراسية للدورة كاملة. وهي لمقدّمي الطلب إلى جامعة ⁨Liverpool⁩ (عنوان الصفحة '⁨Pre-sessional English courses for applicants⁩' وفيها مواعيد قبول العرض)، وليست تسجيلًا مفتوحًا.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "university-of-liverpool-english-language-centre",
       "citySlug": "liverpool",
       "originalAccreditations": [],
@@ -24612,13 +25170,14 @@
         "originalSlug": "university-of-liverpool-english-language-centre",
         "originalIndex": 6,
         "fixes": [
-          "course \"Pre-sessional English, 6 weeks\": feeYear, priceCovers; liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]",
-          "course \"Pre-sessional English, 10 weeks\": feeYear, priceCovers; liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]",
-          "course \"Pre-sessional English, 12 weeks\": priceCovers; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]",
-          "course \"Pre-sessional English, 20 weeks\": priceCovers; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]",
-          "course \"Pre-sessional English, 30 weeks\": priceCovers; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]",
-          "course \"Pre-sessional English, 40 weeks\": priceCovers; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-09]",
-          "row: summaryEn; liverpool.ac.uk dates-and-fees: the heading 'Pre-sessional English courses for applicants' and 'Offer acceptance deadline' lines, read 2026-11-09 [2026-11-09]"
+          "course \"Pre-sessional English, 6 weeks\": feeYear, priceCovers, intakeNote, intakes; liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 6 weeks: Nov 2026 online (2 Nov-11 Dec), July 2027 online (5 Jul-13 Aug), August 2027 on campus (2 Aug-10 Sep), each 'Course starts / Course ends' as printed [2026-11-09]",
+          "course \"Pre-sessional English, 10 weeks\": feeYear, priceCovers, intakeNote, intakes; liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 10 weeks: Oct 2026 online (5 Oct-11 Dec), June 2027 online (7 Jun-13 Aug), July 2027 on campus (5 Jul-10 Sep), as printed [2026-11-09]",
+          "course \"Pre-sessional English, 12 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 12 weeks: May 2027 online, 'Course starts: 20 May 2027', as printed [2026-11-09]",
+          "course \"Pre-sessional English, 20 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 20 weeks: April 2027 on campus, 'Course starts: 5 April 2027 / Course ends: 10 September 2027' [2026-11-09]",
+          "course \"Pre-sessional English, 30 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 30 weeks: January 2027 on campus, 'Course starts: 11 January 2027 / Course ends: 10 September 2027' [2026-11-09]",
+          "course \"Pre-sessional English, 40 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 40 weeks: October 2026 on campus, 'Course starts: 5 October 2026 / Course ends: 10 September 2027' [2026-11-09]",
+          "row: summaryEn; liverpool.ac.uk dates-and-fees: the heading 'Pre-sessional English courses for applicants' and 'Offer acceptance deadline' lines, read 2026-11-09 [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -24662,7 +25221,14 @@
           "pageUrl": "https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "One 30-week programme; in-person and online study dates are the same.",
+          "intakes": [
+            {
+              "startsOn": "2027-02-22",
+              "endsOn": "2027-09-17"
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -24693,6 +25259,8 @@
       },
       "media": [],
       "notes": "Other Lancaster pre-sessional lengths (for example the 4-week programme) were not read.",
+      "summaryAr": "برنامج اللغة الإنجليزية التحضيري (30 أسبوعًا) في جامعة ⁨Lancaster⁩ لعام 2027، بدراسة حضورية أو عبر الإنترنت من 22 فبراير إلى 17 سبتمبر 2027. تنشر الصفحة تكلفة البرنامج والسعر الأسبوعي لعام 2027 لغرفة فردية بحمام خاص. يؤخذ البرنامج شرطًا ضمن عرض من جامعة ⁨Lancaster⁩ (تقول الصفحة: '⁨If you are taking the 30-week pre-sessional as a condition of your offer⁩')، وليس تسجيلًا مفتوحًا.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "lancaster-university-pre-sessional-english",
       "citySlug": "lancaster",
       "originalAccreditations": [],
@@ -24705,8 +25273,9 @@
         "originalSlug": "lancaster-university-pre-sessional-english",
         "originalIndex": 7,
         "fixes": [
-          "course \"Pre-sessional English, 30 weeks (2027)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "row: summaryEn; lancaster.ac.uk 30-week pre-sessional page: 'If you are taking the 30-week pre-sessional as a condition of your offer, you will need to successfully complete the programme', read 2026-11-09 [2026-11-09]"
+          "course \"Pre-sessional English, 30 weeks (2027)\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.lancaster.ac.uk/study/entry-requirements/pre-sessional-english/30-week/ read 2026-11-10 (robots allows it): 'In-person study dates: Monday 22 February - Friday 17 September 2027. Online study dates: Monday 22 February - Friday 17 September 2027' [2026-11-10]",
+          "row: summaryEn; lancaster.ac.uk 30-week pre-sessional page: 'If you are taking the 30-week pre-sessional as a condition of your offer, you will need to successfully complete the programme', read 2026-11-09 [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -24750,7 +25319,15 @@
           "pageUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Course dates and application deadlines as printed.",
+          "intakes": [
+            {
+              "startsOn": "2027-05-10",
+              "endsOn": "2027-08-27",
+              "placesNote": "Break w/c 14 June; application deadline Monday 12 April 2027 (on campus), Monday 3 May 2027 (online)"
+            }
+          ]
         },
         {
           "title": "Pre-sessional English, 10 weeks",
@@ -24770,7 +25347,15 @@
           "pageUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Course dates and application deadlines as printed.",
+          "intakes": [
+            {
+              "startsOn": "2027-06-21",
+              "endsOn": "2027-08-27",
+              "placesNote": "Application deadline Monday 24 May 2027 (on campus), Thursday 10 June 2027 (online)"
+            }
+          ]
         },
         {
           "title": "Pre-sessional English, 6 weeks",
@@ -24790,7 +25375,15 @@
           "pageUrl": "https://www.kent.ac.uk/international-pathways/pre-sessional/index.html",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Course dates and application deadlines as printed.",
+          "intakes": [
+            {
+              "startsOn": "2027-07-19",
+              "endsOn": "2027-08-27",
+              "placesNote": "Application deadline Monday 21 June 2027 (on campus), Monday 12 July 2027 (online)"
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -24807,6 +25400,8 @@
       },
       "media": [],
       "notes": "The page lists accommodation fees as TBC, so none is recorded. It says a GBP 250 administration fee is retained if a student does not attend; not recorded as a course fee. The page mentions visa-related test rules for on-campus study; no immigration wording is carried here.",
+      "summaryAr": "دورات اللغة الإنجليزية التحضيرية في جامعة ⁨Kent⁩ مدتها 6 و10 و16 أسبوعًا لعام 2027، عبر الإنترنت أو في الحرم الجامعي، ولكل منها رسوم دراسية معلنة. تظهر رسوم السكن داخل الحرم بعبارة «يُحدَّد لاحقًا». وهي لمقدّمي الطلب إلى جامعة ⁨Kent⁩ وليست تسجيلًا مفتوحًا؛ وتشترط شهادة ⁨CAS⁩ المشتركة استيفاء جميع شروط العرض باستثناء اللغة الإنجليزية.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "university-of-kent-pre-sessional-english",
       "citySlug": "canterbury",
       "originalAccreditations": [],
@@ -24819,10 +25414,11 @@
         "originalSlug": "university-of-kent-pre-sessional-english",
         "originalIndex": 8,
         "fixes": [
-          "course \"Pre-sessional English, 16 weeks (first five weeks online)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Pre-sessional English, 10 weeks\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Pre-sessional English, 6 weeks\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "row: summaryEn; kent.ac.uk pre-sessional page: 'You need to have met all conditions of your offer, except English Language, to be eligible for a combined CAS', read 2026-11-09 [2026-11-09]"
+          "course \"Pre-sessional English, 16 weeks (first five weeks online)\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.kent.ac.uk/international-pathways/pre-sessional/index.html read 2026-11-10 (robots allows it): 'Course dates: Monday 10th May 2027 - Friday 27th August 2027 (Break: w/c 14th June) Application deadline: Monday 12th April 2027 (on campus) Monday 3rd May 2027 (online)' [2026-11-10]",
+          "course \"Pre-sessional English, 10 weeks\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.kent.ac.uk/international-pathways/pre-sessional/index.html read 2026-11-10 (robots allows it): 'Course dates: Monday 21st June 2027 - Friday 27th August 2027 Application deadline: Monday 24th May 2027 (on campus) Thursday 10th June 2027 (online)' [2026-11-10]",
+          "course \"Pre-sessional English, 6 weeks\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.kent.ac.uk/international-pathways/pre-sessional/index.html read 2026-11-10 (robots allows it): 'Course dates: Monday 19th July 2027 - Friday 27th August 2027 Application deadline: Monday 21st June 2027 (on campus) Monday 12th July 2027 (online)' [2026-11-10]",
+          "row: summaryEn; kent.ac.uk pre-sessional page: 'You need to have met all conditions of your offer, except English Language, to be eligible for a combined CAS', read 2026-11-09 [2026-11-09]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
       "loadStatus": "ready",

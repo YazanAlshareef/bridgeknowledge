@@ -49,6 +49,7 @@ function school(over: Row = {}): Row {
     city: "Dublin",
     country: "ie",
     summaryEn: "A school.",
+    summaryAr: "مدرسة.",
     websiteUrl: "https://www.example-school.ie/",
     yearFounded: 2003,
     accreditations: [],

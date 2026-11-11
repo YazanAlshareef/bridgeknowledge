@@ -1391,6 +1391,33 @@ export interface DatasetReport {
   counts: CountryCounts;
 }
 
+/**
+ * The Arabic summary of a row that will be loaded: present, Arabic (Latin names are allowed, a Latin copy is not),
+ * in Western digits, and carrying exactly the numbers of the English line it was translated from.
+ */
+export function summaryArProblems(row: Loose): string[] {
+  const ar = typeof row.summaryAr === "string" ? row.summaryAr.trim() : "";
+  if (ar === "") return ["summaryAr is missing or empty"];
+  const problems: string[] = [];
+  const arabic = (ar.match(/[\u0600-\u06FF]/g) ?? []).length;
+  const latin = (ar.match(/[A-Za-z]/g) ?? []).length;
+  if (arabic === 0 || arabic < latin)
+    problems.push(
+      "summaryAr is not Arabic (a Latin copy, or mostly Latin: names may stay Latin, the sentence may not)",
+    );
+  if (/[\u0660-\u0669\u06F0-\u06F9]/.test(ar))
+    problems.push(
+      "summaryAr uses Arabic-Indic digits; numbers must be Western digits",
+    );
+  const nums = (t: string) => (t.match(/\d+/g) ?? []).sort().join(",");
+  const en = typeof row.summaryEn === "string" ? row.summaryEn : "";
+  if (nums(ar) !== nums(en))
+    problems.push(
+      `summaryAr numbers (${nums(ar) || "none"}) differ from the English summary (${nums(en) || "none"})`,
+    );
+  return problems;
+}
+
 export function validateDataset(rows: unknown[]): DatasetReport {
   const issues = collectIssues(rows);
   const violations: string[] = [];
@@ -1422,6 +1449,8 @@ export function validateDataset(rows: unknown[]): DatasetReport {
     }
     if (status !== "ready") continue;
 
+    for (const problem of summaryArProblems(r))
+      violations.push(`${slug}: ${problem}`);
     const blocked = blockedReason(r);
     if (blocked)
       violations.push(

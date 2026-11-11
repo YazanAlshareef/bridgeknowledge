@@ -4,6 +4,7 @@ import {
   blockedReason,
   collectIssues,
   countByCountry,
+  summaryArProblems,
   validateDataset,
   validateImporterContract,
   validateRow,
@@ -61,6 +62,8 @@ function row(over: Row = {}): Row {
     country: "ie",
     websiteUrl: "https://www.example-school.ie/",
     summaryEn: "A language school in Dublin.",
+    summaryAr: "مدرسة لغات في \u2068Dublin\u2069.",
+    summaryArStatus: "machine-drafted, needs native read",
     yearFounded: 2003,
     courses: [course()],
     accommodation: [],
@@ -647,6 +650,65 @@ describe("blocked and excluded schools", () => {
         "error",
       ),
     ).toContain("identity-unverified");
+  });
+});
+
+describe("Arabic summary of a ready row", () => {
+  const ar = (
+    summaryAr: unknown,
+    summaryEn = "A language school in Dublin, 20 hours a week.",
+  ) => summaryArProblems({ summaryEn, summaryAr });
+
+  it("accepts an Arabic line with the same numbers, Latin names and Western digits", () => {
+    expect(
+      ar("مدرسة لغات في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا."),
+    ).toEqual([]);
+  });
+  it("fails a missing or empty summaryAr", () => {
+    expect(ar(undefined).join(" ")).toMatch(/missing/);
+    expect(ar("   ").join(" ")).toMatch(/missing/);
+  });
+  it("fails a Latin-only or mostly Latin 'translation'", () => {
+    expect(
+      ar("A language school in Dublin, 20 hours a week.").join(" "),
+    ).toMatch(/not Arabic/);
+    expect(ar("مدرسة Language School Dublin Ireland 20").join(" ")).toMatch(
+      /not Arabic/,
+    );
+  });
+  it("fails Arabic-Indic digits", () => {
+    expect(ar("مدرسة لغات في دبلن بمعدل ٢٠ ساعة أسبوعيًا.").join(" ")).toMatch(
+      /Western digits/,
+    );
+  });
+  it("fails numbers that differ from the English line, in either direction", () => {
+    expect(
+      ar("مدرسة لغات في \u2068Dublin\u2069 بمعدل 18 ساعة أسبوعيًا.").join(" "),
+    ).toMatch(/numbers/);
+    expect(
+      ar("مدرسة لغات في \u2068Dublin\u2069 بمعدل 20 و30 ساعة أسبوعيًا.").join(
+        " ",
+      ),
+    ).toMatch(/numbers/);
+    expect(
+      ar("مدرسة لغات في \u2068Dublin\u2069 بمعدل عشرين ساعة أسبوعيًا.").join(
+        " ",
+      ),
+    ).toMatch(/numbers/);
+  });
+  it("is a dataset violation on a ready row only", () => {
+    const ready = row({ summaryAr: undefined });
+    expect(validateDataset([ready] as never[]).violations.join(" ")).toMatch(
+      /summaryAr/,
+    );
+    const held = row({
+      summaryAr: undefined,
+      loadStatus: "needs-review",
+      loadStatusReason: "held",
+    });
+    expect(validateDataset([held] as never[]).violations.join(" ")).not.toMatch(
+      /summaryAr/,
+    );
   });
 });
 
