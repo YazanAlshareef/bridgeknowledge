@@ -11,7 +11,7 @@ test("the first control on /register shows a visible focus ring", async ({
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   await expect(radio).toBeFocused();
-  const label = page.locator("label", { has: radio });
+  const label = radio.locator("xpath=ancestor::label");
   const outline = await label.evaluate((el) => {
     const s = getComputedStyle(el);
     return { width: s.outlineWidth, style: s.outlineStyle };
