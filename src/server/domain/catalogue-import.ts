@@ -156,6 +156,8 @@ const courseSchema = z.object({
   currency,
   priceUnit: z.enum(PRICE_UNITS),
   priceIsFrom: z.boolean().nullish(),
+  /** The published price moves with the season: stored as an estimate. */
+  priceVariesBySeason: z.boolean().nullish(),
   currencyInferred: z.boolean().nullish(),
   unitInferred: z.boolean().nullish(),
   priceCovers: z.string().nullish(),
@@ -191,6 +193,8 @@ const accommodationSchema = z.object({
   currency: currency.nullish(),
   priceUnit: z.enum(PRICE_UNITS).nullish(),
   priceIsFrom: z.boolean().nullish(),
+  /** The published price moves with the season: stored as an estimate. */
+  priceVariesBySeason: z.boolean().nullish(),
   currencyInferred: z.boolean().nullish(),
   priceCovers: z.string().nullish(),
   isFemaleOnly: z.boolean().nullish(),
@@ -509,11 +513,14 @@ function normaliseRow(row: z.infer<typeof schoolRowSchema>): {
   const normalisedCourses: NormalisedCourse[] = courses.map((c, i) => {
     const label = `courses.${i} ("${c.title}")`;
     const inferred = c.currencyInferred || c.unitInferred;
-    const basis: PriceBasis = c.priceIsFrom
-      ? "from"
-      : inferred
+    const basis: PriceBasis =
+      c.priceVariesBySeason || (!c.priceIsFrom && inferred)
         ? "estimate"
-        : "exact";
+        : c.priceIsFrom
+          ? "from"
+          : "exact";
+    if (c.priceVariesBySeason)
+      warnings.push(`${label}: price varies by season, basis estimate`);
     const notes = [c.priceCovers?.trim()].filter(Boolean) as string[];
     // Absent is not free: stored as 0 with enrolmentFeePublished false, so
     // every display and quote says "not published" rather than "no fee".
@@ -614,6 +621,8 @@ function normaliseRow(row: z.infer<typeof schoolRowSchema>): {
     if (a.isFemaleOnly && a.isMaleOnly)
       problems.push(`${label}: cannot be both female-only and male-only`);
     const inferred = a.currencyInferred;
+    if (a.priceVariesBySeason)
+      warnings.push(`${label}: price varies by season, basis estimate`);
     if (inferred)
       warnings.push(`${label}: currency inferred, not stated by the school`);
     accommodations.push({
@@ -622,7 +631,13 @@ function normaliseRow(row: z.infer<typeof schoolRowSchema>): {
       priceAmountMinor: a.priceAmountMinor,
       priceCurrency: a.currency,
       priceUnit: a.priceUnit,
-      priceBasis: a.priceIsFrom ? "from" : inferred ? "estimate" : "exact",
+      priceBasis: a.priceVariesBySeason
+        ? "estimate"
+        : a.priceIsFrom
+          ? "from"
+          : inferred
+            ? "estimate"
+            : "exact",
       priceNote: a.priceCovers?.trim() || null,
       priceSourceUrl: a.sourceUrl,
       priceCheckedOn: a.checkedOn,
