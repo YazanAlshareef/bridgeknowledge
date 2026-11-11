@@ -285,13 +285,10 @@ Written 2026-11-09. Every ready row below is stored at a 2026 fee year, so its p
 
 ## E. Start dates not stored (ready courses whose price page prints none)
 
-Written 2026-11-11; CCEL, Griffith, the five ILSC campuses and UTS College were then filled from their own start-dates pages (read 2026-11-11) and removed from this list. A course with no intake data shows "start dates are not published" on its school page. These are the ready courses for which the price or course page I read printed no start date or start rule. Nothing is inferred: each needs the school's own dates page or a written statement.
+Written 2026-11-11; CCEL, Griffith, the five ILSC campuses and UTS College were then filled from their own start-dates pages (read 2026-11-11), and Oxford, Cork, UCalgary, DCU IELTS and three of RELA's four courses from the price list or course pages, and removed from this list. UCalgary and DCU print months only, so they are stored as a note, not dated intakes. A course with no intake data shows "start dates are not published" on its school page. These are the ready courses for which the price or course page I read printed no start date or start rule. Nothing is inferred: each needs the school's own dates page or a written statement.
 
 - **Cork English College** (`cork-english-college`): 1 of 4 courses. Why: the Intensive General English course is on a separate page that I did not read (the General English page says 'Every Monday throughout the year').
-- **DCU International Academy** (`dcu-international-academy`): 1 of 4 courses. Why: the IELTS preparation row lists intake months ('January, March, ...') that I did not read in full.
-- **Gateway School of English (GSE)** (`gateway-school-of-english-malta`): 6 of 6 courses. Why: the 2027 price list prints no start dates.
-- **Kensington Academy of English** (`kensington-academy-of-english-london`): 6 of 6 courses. Why: the course-fees page prints no start dates.
-- **Oxford School of English** (`oxford-school-of-english`): 4 of 4 courses. Why: the price list has a 'Course start dates' column that mixes 'Any Monday' and 'Contact us', and the text cannot be matched to courses; read the PDF table as an image.
-- **Rose of York English School** (`rose-of-york-english-school-london`): 8 of 8 courses. Why: the 2026 price list prints no start dates.
-- **Rotorua English Language Academy (RELA)** (`rotorua-english-language-academy`): 4 of 4 courses. Why: the programmes-and-fees page prints no start dates.
-- **University of Calgary English Language Program** (`ucalgary-english-language-program`): 3 of 3 courses. Why: the programme-comparison page prints no start dates.
+- **Gateway School of English (GSE)** (`gateway-school-of-english-malta`): 6 of 6 courses. Why: the 2027 price list and the course, prices and booking pages read on 2026-11-11 print no start rule.
+- **Kensington Academy of English** (`kensington-academy-of-english-london`): 6 of 6 courses. Why: the course-fees, courses and choose-a-course pages read on 2026-11-11 say courses run all year but print no start day.
+- **Rose of York English School** (`rose-of-york-english-school-london`): 8 of 8 courses. Why: the 2026 price list and the timetable, package and booking pages read on 2026-11-11 print no start dates.
+- **Rotorua English Language Academy (RELA)** (`rotorua-english-language-academy`): 1 of 4 courses (IELTS preparation). Why: the General English page prints 'any Monday', but no page read prints an IELTS start rule.

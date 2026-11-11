@@ -787,6 +787,7 @@
           "checkedOn": "2026-10-25",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Every Monday throughout the year, as the school's Intensive General English course page says.",
           "priceIsFromOriginal": true
         },
         {
@@ -993,7 +994,7 @@
           "course \"General English (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
           "course \"General English (20 hours per week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf read 2026-11-11 (robots allows it): General English course page: 'Start Dates: Every Monday throughout the year' [2026-11-10]",
           "course \"Intensive General English (26 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
-          "course \"Intensive General English (26 hours per week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Intensive General English (26 hours per week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://corkenglishcollege.com/adult/general-english/intensive-general-english-course/ read 2026-11-11 (robots allows it): 'Start Dates: Every Monday throughout the year' [2026-11-10]",
           "course \"IELTS Exam Preparation (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
           "course \"IELTS Exam Preparation (20 hours per week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf read 2026-11-10 (robots allows it): price list: 'AE-IELTS IELTS Exam Preparation Course (20 hours per week) ... Every Monday' [2026-11-10]",
           "course \"Business English (20 hours per week)\": feeYear; price-list PDF is titled 'Cork English College 2026 Price List' (its address) [2026-11-03]",
@@ -5000,7 +5001,8 @@
           "sourceUrl": "https://esl.ucalgary.ca/programs/compare-programs",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Three terms a year, given as months only on the school's 2027-2028 programme page: Winter (January to March, 12 weeks), Spring (April to July, 13 weeks) and Fall (September to December, 13 weeks). Exact start days are not printed there."
         },
         {
           "title": "Academic Communication Certificate (ACC)",
@@ -5019,7 +5021,8 @@
           "sourceUrl": "https://esl.ucalgary.ca/programs/compare-programs",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Three terms a year, given as months only on the school's 2027-2028 programme page: Winter (January to March, 12 weeks), Spring (April to July, 13 weeks) and Fall (September to December, 13 weeks). Exact start days are not printed there."
         },
         {
           "title": "Intensive Program (4 weeks)",
@@ -5038,7 +5041,8 @@
           "sourceUrl": "https://esl.ucalgary.ca/programs/compare-programs",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "intakeNote": "Given as months only on the school's 2027-2028 programme page: Winter (January to February or February to March, 4 or 5 weeks) and Summer (July and August, 4 weeks). Exact start days are not printed there."
         }
       ],
       "accommodation": [
@@ -5109,10 +5113,11 @@
         "originalIndex": 21,
         "fixes": [
           "course \"Semester Program\": feeYear; course price text: listed under '2027-2028 English Language Programs' [2026-11-03]",
-          "course \"Semester Program\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Semester Program\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://esl.ucalgary.ca/programs/compare-programs read 2026-11-11 (robots allows it): page headed '2027-2028 English Language Programs'; 'Dates Winter (January – March) 12 weeks Spring (April – July) 13 weeks Fall (September – December) 13 weeks' [2026-11-10]",
           "course \"Academic Communication Certificate (ACC)\": feeYear; course price text: listed under '2027-2028 English Language Programs' [2026-11-03]",
-          "course \"Academic Communication Certificate (ACC)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"Academic Communication Certificate (ACC)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://esl.ucalgary.ca/programs/compare-programs read 2026-11-11 (robots allows it): page headed '2027-2028 English Language Programs'; the Dates line for the Academic Communication Certificate lists 'Winter (January – March) Spring (April – July) Fall (September – December)' [2026-11-10]",
           "course \"Intensive Program (4 weeks)\": feeYear; course price text: listed under '2027-2028 English Language Programs' [2026-11-03]",
+          "course \"Intensive Program (4 weeks)\": intakeNote; start dates: https://esl.ucalgary.ca/programs/compare-programs read 2026-11-11 (robots allows it): page headed '2027-2028 English Language Programs'; 'Winter (January – February or February – March) 4 or 5 weeks Summer (July & August) 4 weeks' [2026-11-11]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -5655,7 +5660,8 @@
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
           "checkedOn": "2026-11-01",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Intakes in January, March, May, June, August and October 2027 (8-week course), as the price list prints; it gives months, not days."
         },
         {
           "title": "Pre-Sessional (10 week, June 2027)",
@@ -5781,6 +5787,7 @@
           "course \"Short Term General English\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
           "course \"Short Term General English\": intakeNote; start dates: https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-10 (robots allows it): price list, 'Intake Dates' column: '1-2 intakes per month' [2026-11-10]",
           "course \"IELTS Exam Preparation\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
+          "course \"IELTS Exam Preparation\": intakeNote; start dates: DCU price list https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-11: 'IELTS Exam Preparation Programme: January, March, May, June, August, October 2027 ... (8-week duration)' [2026-11-11]",
           "course \"Pre-Sessional (10 week, June 2027)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
           "course \"Pre-Sessional (10 week, June 2027)\": intakeNote; start dates: https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-10 (robots allows it): price list, 'Intake Dates' column: '10 Week Programme: June 2027' [2026-11-10]",
           "course \"Work and Study Programme (25 weeks)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
@@ -9132,6 +9139,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Any Monday, as the school's 2026 price list prints under 'Course start dates'.",
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -9181,6 +9189,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Any Monday, as the school's 2026 price list prints under 'Course start dates'.",
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -9230,6 +9239,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Any Monday, as the school's 2026 price list prints under 'Course start dates'.",
           "priceTiers": [
             {
               "weeks": "1-4",
@@ -9278,7 +9288,8 @@
           "sourceUrl": "https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "The school's price list gives no start day for IELTS courses: it says 'Contact us for dates'."
         }
       ],
       "accommodation": [
@@ -9361,13 +9372,13 @@
         "originalIndex": 10,
         "fixes": [
           "course \"General English, Morning 15\": feeYear; course price text: '2026 price list' [2026-11-03]",
-          "course \"General English, Morning 15\": enrolmentFeeMinor, priceCovers; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-03]",
+          "course \"General English, Morning 15\": enrolmentFeeMinor, priceCovers, intakeNote; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 (https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf) read as an image 2026-11-11: 'Course start dates: General English, TOEFL and Standard Business English: Any Monday' [2026-11-03]",
           "course \"General English, Morning 20\": feeYear; course price text: '2026 price list' [2026-11-03]",
-          "course \"General English, Morning 20\": enrolmentFeeMinor, priceCovers; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-03]",
+          "course \"General English, Morning 20\": enrolmentFeeMinor, priceCovers, intakeNote; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 (https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf) read as an image 2026-11-11: 'Course start dates: General English, TOEFL and Standard Business English: Any Monday' [2026-11-03]",
           "course \"General English, Intensive 30\": feeYear; course price text: '2026 price list' [2026-11-03]",
-          "course \"General English, Intensive 30\": enrolmentFeeMinor, priceCovers; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-03]",
+          "course \"General English, Intensive 30\": enrolmentFeeMinor, priceCovers, intakeNote; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 (https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf) read as an image 2026-11-11: 'Course start dates: General English, TOEFL and Standard Business English: Any Monday' [2026-11-03]",
           "course \"Standard IELTS, 20 hours per week\": feeYear; course price text: '2026 price list' [2026-11-03]",
-          "course \"Standard IELTS, 20 hours per week\": enrolmentFeeMinor, priceCovers; OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-04]",
+          "course \"Standard IELTS, 20 hours per week\": enrolmentFeeMinor, priceCovers, intakeNote; OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 read as an image 2026-11-11: 'Course start dates: IELTS (all 4-week courses): Contact us for dates' [2026-11-04]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -16838,6 +16849,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Any Monday, if the course is available that week, as the school's General English page says.",
           "priceTiers": [
             {
               "weeks": "2-12",
@@ -16872,6 +16884,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2026,
+          "intakeNote": "Any Monday, if the course is available that week, as the school's General English page says.",
           "priceTiers": [
             {
               "weeks": "2-12",
@@ -16905,7 +16918,8 @@
           "sourceUrl": "https://rela.co.nz/programmes-and-fees-2026/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "intakeNote": "Any Monday, if the course is available that week, as the school's General English page says."
         },
         {
           "title": "IELTS preparation (25 hours/week)",
@@ -17037,11 +17051,11 @@
         "originalIndex": 24,
         "fixes": [
           "course \"General English, full-time intensive (25 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
-          "course \"General English, full-time intensive (25 hours/week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"General English, full-time intensive (25 hours/week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://rela.co.nz/courses/general-english-course/ read 2026-11-11: 'Students can begin any General English course on Monday in any week, if the course is available that week.' [2026-11-10]",
           "course \"General English, Monday-Thursday (20 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
-          "course \"General English, Monday-Thursday (20 hours/week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"General English, Monday-Thursday (20 hours/week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://rela.co.nz/courses/general-english-course/ read 2026-11-11: 'Students can begin any General English course on Monday in any week, if the course is available that week.' [2026-11-10]",
           "course \"General English, part-time mornings (15 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
-          "course \"General English, part-time mornings (15 hours/week)\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"General English, part-time mornings (15 hours/week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://rela.co.nz/courses/general-english-course/ read 2026-11-11: 'Students can begin any General English course on Monday in any week, if the course is available that week.' [2026-11-10]",
           "course \"IELTS preparation (25 hours/week)\": feeYear; course price text: '2026: NZD ...' [2026-11-03]",
           "course \"IELTS preparation (25 hours/week)\": priceNote, priceCovers; the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact) [2026-11-04]",
           "accommodation \"Homestay (18+)\": feeYear, checkedOn; rela.co.nz/programmes-and-fees-2026/ re-read 2026-11-09 (one connection reset, then 200 on the single retry): 'Programmes and Fees 2026', 'All fees are in New Zealand dollars'; the homestay lines (Weekly Fee (18+) NZ$320) are on the same page as the course fees; the page mentions no 2027 fee [2026-11-09]",

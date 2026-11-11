@@ -1313,9 +1313,10 @@
       "title": "General English, Morning 15",
       "set": {
         "enrolmentFeeMinor": 8500,
-        "priceCovers": "Extra: enrolment fee £85. No course includes an exam fee.\n\n2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £337; 9-12 £322; 13-19 £306; 20-27 £288; 28-35 £272; 36+ £245). No course includes an exam fee. Enrolment fee £85 (separate)."
+        "priceCovers": "Extra: enrolment fee £85. No course includes an exam fee.\n\n2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £337; 9-12 £322; 13-19 £306; 20-27 £288; 28-35 £272; 36+ £245). No course includes an exam fee. Enrolment fee £85 (separate).",
+        "intakeNote": "Any Monday, as the school's 2026 price list prints under 'Course start dates'."
       },
-      "evidence": "oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact)",
+      "evidence": "oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 (https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf) read as an image 2026-11-11: 'Course start dates: General English, TOEFL and Standard Business English: Any Monday'",
       "checkedOn": "2026-11-03",
       "expect": {
         "priceCovers": "2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £337; 9-12 £322; 13-19 £306; 20-27 £288; 28-35 £272; 36+ £245). No course includes an exam fee. Enrolment fee £85 (separate)."
@@ -1326,9 +1327,10 @@
       "title": "General English, Morning 20",
       "set": {
         "enrolmentFeeMinor": 8500,
-        "priceCovers": "Extra: enrolment fee £85. No course includes an exam fee.\n\n2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £399; 9-12 £381; 13-19 £361; 20-27 £342; 28-35 £321; 36+ £290). No course includes an exam fee. Enrolment fee £85 (separate)."
+        "priceCovers": "Extra: enrolment fee £85. No course includes an exam fee.\n\n2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £399; 9-12 £381; 13-19 £361; 20-27 £342; 28-35 £321; 36+ £290). No course includes an exam fee. Enrolment fee £85 (separate).",
+        "intakeNote": "Any Monday, as the school's 2026 price list prints under 'Course start dates'."
       },
-      "evidence": "oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact)",
+      "evidence": "oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 (https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf) read as an image 2026-11-11: 'Course start dates: General English, TOEFL and Standard Business English: Any Monday'",
       "checkedOn": "2026-11-03",
       "expect": {
         "priceCovers": "2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £399; 9-12 £381; 13-19 £361; 20-27 £342; 28-35 £321; 36+ £290). No course includes an exam fee. Enrolment fee £85 (separate)."
@@ -1339,9 +1341,10 @@
       "title": "General English, Intensive 30",
       "set": {
         "enrolmentFeeMinor": 8500,
-        "priceCovers": "Extra: enrolment fee £85. No course includes an exam fee.\n\n2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £501; 9-12 £476; 13-19 £450; 20-27 £425; 28-35 £400; 36+ £363). No course includes an exam fee. Enrolment fee £85 (separate)."
+        "priceCovers": "Extra: enrolment fee £85. No course includes an exam fee.\n\n2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £501; 9-12 £476; 13-19 £450; 20-27 £425; 28-35 £400; 36+ £363). No course includes an exam fee. Enrolment fee £85 (separate).",
+        "intakeNote": "Any Monday, as the school's 2026 price list prints under 'Course start dates'."
       },
-      "evidence": "oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact)",
+      "evidence": "oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 (https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf) read as an image 2026-11-11: 'Course start dates: General English, TOEFL and Standard Business English: Any Monday'",
       "checkedOn": "2026-11-03",
       "expect": {
         "priceCovers": "2026 price list, weekly fee for 1-4 weeks; longer bookings cost less (5-8 wks £501; 9-12 £476; 13-19 £450; 20-27 £425; 28-35 £400; 36+ £363). No course includes an exam fee. Enrolment fee £85 (separate)."
@@ -1436,9 +1439,10 @@
       "title": "Standard IELTS, 20 hours per week",
       "set": {
         "enrolmentFeeMinor": 8500,
-        "priceCovers": "Extra: enrolment fee £85 (all enrolments); the IELTS exam fee is not included.\n\n2026 price list: £750 per week (15 hours General English + 5 hours one-to-one). IELTS exam fee not included. Enrolment fee (all enrolments): GBP 85, per the price list."
+        "priceCovers": "Extra: enrolment fee £85 (all enrolments); the IELTS exam fee is not included.\n\n2026 price list: £750 per week (15 hours General English + 5 hours one-to-one). IELTS exam fee not included. Enrolment fee (all enrolments): GBP 85, per the price list.",
+        "intakeNote": "The school's price list gives no start day for IELTS courses: it says 'Contact us for dates'."
       },
-      "evidence": "OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact)",
+      "evidence": "OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 read as an image 2026-11-11: 'Course start dates: IELTS (all 4-week courses): Contact us for dates'",
       "checkedOn": "2026-11-04",
       "expect": {
         "priceCovers": "2026 price list: £750 per week (15 hours General English + 5 hours one-to-one). IELTS exam fee not included."
@@ -2834,24 +2838,26 @@
       "slug": "ucalgary-english-language-program",
       "title": "Semester Program",
       "set": {
-        "priceCovers": "Extra: a one-time CAD 200 application fee and a deposit.\n\nListed under '2027-2028 English Language Programs'; 275 hours. CAD 200 one-time application fee and a deposit also apply."
+        "priceCovers": "Extra: a one-time CAD 200 application fee and a deposit.\n\nListed under '2027-2028 English Language Programs'; 275 hours. CAD 200 one-time application fee and a deposit also apply.",
+        "intakeNote": "Three terms a year, given as months only on the school's 2027-2028 programme page: Winter (January to March, 12 weeks), Spring (April to July, 13 weeks) and Fall (September to December, 13 weeks). Exact start days are not printed there."
       },
       "expect": {
         "priceCovers": "Listed under '2027-2028 English Language Programs'; 275 hours. CAD 200 one-time application fee and a deposit also apply."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://esl.ucalgary.ca/programs/compare-programs read 2026-11-11 (robots allows it): page headed '2027-2028 English Language Programs'; 'Dates Winter (January – March) 12 weeks Spring (April – July) 13 weeks Fall (September – December) 13 weeks'",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "ucalgary-english-language-program",
       "title": "Academic Communication Certificate (ACC)",
       "set": {
-        "priceCovers": "Extra: a one-time CAD 200 application fee.\n\n250 hours; 2027-2028 listing; application fee CAD 200 once."
+        "priceCovers": "Extra: a one-time CAD 200 application fee.\n\n250 hours; 2027-2028 listing; application fee CAD 200 once.",
+        "intakeNote": "Three terms a year, given as months only on the school's 2027-2028 programme page: Winter (January to March, 12 weeks), Spring (April to July, 13 weeks) and Fall (September to December, 13 weeks). Exact start days are not printed there."
       },
       "expect": {
         "priceCovers": "250 hours; 2027-2028 listing; application fee CAD 200 once."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://esl.ucalgary.ca/programs/compare-programs read 2026-11-11 (robots allows it): page headed '2027-2028 English Language Programs'; the Dates line for the Academic Communication Certificate lists 'Winter (January – March) Spring (April – July) Fall (September – December)'",
       "checkedOn": "2026-11-10"
     },
     {
@@ -3178,12 +3184,13 @@
       "slug": "cork-english-college",
       "title": "Intensive General English (26 hours per week)",
       "set": {
-        "priceCovers": "Extra: registration EUR 75 and materials EUR 75.\n\nPer week, 26 hours. Registration EUR 75 and materials EUR 75 are extra."
+        "priceCovers": "Extra: registration EUR 75 and materials EUR 75.\n\nPer week, 26 hours. Registration EUR 75 and materials EUR 75 are extra.",
+        "intakeNote": "Every Monday throughout the year, as the school's Intensive General English course page says."
       },
       "expect": {
         "priceCovers": "Per week, 26 hours. Registration EUR 75 and materials EUR 75 are extra."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://corkenglishcollege.com/adult/general-english/intensive-general-english-course/ read 2026-11-11 (robots allows it): 'Start Dates: Every Monday throughout the year'",
       "checkedOn": "2026-11-10"
     },
     {
@@ -3382,36 +3389,39 @@
       "slug": "rotorua-english-language-academy",
       "title": "General English, full-time intensive (25 hours/week)",
       "set": {
-        "priceCovers": "Includes 15% GST. Extra: enrolment NZD 250 and materials NZD 120.\n\n2026: NZD 460/week for 2-12 weeks, 440 for 13-24, 410 for 25+ (lowest stored as 'from'); includes 15% GST. Separate: enrolment NZD 250, materials NZD 120."
+        "priceCovers": "Includes 15% GST. Extra: enrolment NZD 250 and materials NZD 120.\n\n2026: NZD 460/week for 2-12 weeks, 440 for 13-24, 410 for 25+ (lowest stored as 'from'); includes 15% GST. Separate: enrolment NZD 250, materials NZD 120.",
+        "intakeNote": "Any Monday, if the course is available that week, as the school's General English page says."
       },
       "expect": {
         "priceCovers": "2026: NZD 460/week for 2-12 weeks, 440 for 13-24, 410 for 25+ (lowest stored as 'from'); includes 15% GST. Separate: enrolment NZD 250, materials NZD 120."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://rela.co.nz/courses/general-english-course/ read 2026-11-11: 'Students can begin any General English course on Monday in any week, if the course is available that week.'",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rotorua-english-language-academy",
       "title": "General English, Monday-Thursday (20 hours/week)",
       "set": {
-        "priceCovers": "Includes 15% GST. Extra: enrolment NZD 250 and materials NZD 120.\n\n2026: NZD 430 (2-12 wks), 410 (13-24), 390 (25+); includes GST; enrolment NZD 250, materials NZD 120."
+        "priceCovers": "Includes 15% GST. Extra: enrolment NZD 250 and materials NZD 120.\n\n2026: NZD 430 (2-12 wks), 410 (13-24), 390 (25+); includes GST; enrolment NZD 250, materials NZD 120.",
+        "intakeNote": "Any Monday, if the course is available that week, as the school's General English page says."
       },
       "expect": {
         "priceCovers": "2026: NZD 430 (2-12 wks), 410 (13-24), 390 (25+); includes GST; enrolment NZD 250, materials NZD 120."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://rela.co.nz/courses/general-english-course/ read 2026-11-11: 'Students can begin any General English course on Monday in any week, if the course is available that week.'",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rotorua-english-language-academy",
       "title": "General English, part-time mornings (15 hours/week)",
       "set": {
-        "priceCovers": "Includes 15% GST.\n\n2026: NZD 345/week; includes GST."
+        "priceCovers": "Includes 15% GST.\n\n2026: NZD 345/week; includes GST.",
+        "intakeNote": "Any Monday, if the course is available that week, as the school's General English page says."
       },
       "expect": {
         "priceCovers": "2026: NZD 345/week; includes GST."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://rela.co.nz/courses/general-english-course/ read 2026-11-11: 'Students can begin any General English course on Monday in any week, if the course is available that week.'",
       "checkedOn": "2026-11-10"
     },
     {
@@ -3577,6 +3587,24 @@
       },
       "evidence": "start dates: https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-10 (robots allows it): price list, 'Intake Dates' column: '10 Week Programme: June 2027'",
       "checkedOn": "2026-11-10"
+    },
+    {
+      "slug": "ucalgary-english-language-program",
+      "title": "Intensive Program (4 weeks)",
+      "set": {
+        "intakeNote": "Given as months only on the school's 2027-2028 programme page: Winter (January to February or February to March, 4 or 5 weeks) and Summer (July and August, 4 weeks). Exact start days are not printed there."
+      },
+      "evidence": "start dates: https://esl.ucalgary.ca/programs/compare-programs read 2026-11-11 (robots allows it): page headed '2027-2028 English Language Programs'; 'Winter (January – February or February – March) 4 or 5 weeks Summer (July & August) 4 weeks'",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "dcu-international-academy",
+      "title": "IELTS Exam Preparation",
+      "set": {
+        "intakeNote": "Intakes in January, March, May, June, August and October 2027 (8-week course), as the price list prints; it gives months, not days."
+      },
+      "evidence": "start dates: DCU price list https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-11: 'IELTS Exam Preparation Programme: January, March, May, June, August, October 2027 ... (8-week duration)'",
+      "checkedOn": "2026-11-11"
     }
   ],
   "accommodationFields": [
