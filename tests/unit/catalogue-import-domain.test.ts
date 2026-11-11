@@ -94,6 +94,40 @@ describe("parseCatalogueFile on the fixture", () => {
   });
 });
 
+describe("priceVariesBySeason", () => {
+  it("makes a course and an accommodation an estimate, even with a 'from' price, and warns", () => {
+    const parsed = withSchool((s) => {
+      s.courses[0].priceVariesBySeason = true; // alpha's course 0 is priceIsFrom
+      s.accommodation[0].priceVariesBySeason = true;
+    });
+    const row = parsed.rows[0]!;
+    expect(row.courses[0]!.priceBasis).toBe("estimate");
+    expect(row.accommodations[0]!.priceBasis).toBe("estimate");
+    expect(
+      row.warnings.filter((w) =>
+        /price varies by season, basis estimate/.test(w),
+      ),
+    ).toHaveLength(2);
+  });
+
+  it("is off by default, and a file without the field loads as before", () => {
+    const row = withSchool(() => {}).rows[0]!;
+    expect(row.courses[0]!.priceBasis).toBe("from");
+    expect(row.warnings.join(" ")).not.toMatch(/varies by season/);
+    const off = withSchool((s) => {
+      s.courses[0].priceVariesBySeason = false;
+    }).rows[0]!;
+    expect(off.courses[0]!.priceBasis).toBe("from");
+  });
+
+  it("rejects a non-boolean", () => {
+    const parsed = withSchool((s) => {
+      s.courses[0].priceVariesBySeason = "yes";
+    });
+    expect(parsed.invalid.length).toBe(1);
+  });
+});
+
 describe("parseCatalogueFile rejections", () => {
   const invalid = (change: (s: Loose) => void) =>
     withSchool(change).invalid[0]?.problems.join(" | ") ?? "";
