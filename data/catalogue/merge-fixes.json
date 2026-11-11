@@ -4395,6 +4395,20 @@
       },
       "evidence": "note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "cork-english-college",
+      "name": "Residential apartment, single room with private bathroom (summer)",
+      "set": {
+        "priceAmountMinor": null,
+        "priceCovers": "The school's list shows this apartment price only for 24 May to 16 Aug 2026, a period that has ended, so no price is shown here. Placement fee EUR 70 per person."
+      },
+      "expect": {
+        "priceAmountMinor": 30000,
+        "priceCovers": "Applies 24 May to 16 Aug 2026 only. Placement fee EUR 70 per person."
+      },
+      "evidence": "Cork price list 2026: 'Applies 24 May to 16 Aug 2026 only' for the summer apartment; the period ended before the row was checked (2026-10-25), so the price is not shown to parents, 2026-11-11",
+      "checkedOn": "2026-11-11"
     }
   ],
   "rowFields": [

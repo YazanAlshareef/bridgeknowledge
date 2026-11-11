@@ -1463,6 +1463,93 @@ export function editorWordProblems(row: Loose): string[] {
   return out;
 }
 
+const MONTH_INDEX: Record<string, number> = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+const MONTH = "[A-Za-z]{3,9}";
+function periodIso(y: string, m: string, d: string): string | null {
+  const month = MONTH_INDEX[m.slice(0, 3).toLowerCase()];
+  if (!month || !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(m))
+    return null;
+  return `${y}-${String(month).padStart(2, "0")}-${d.padStart(2, "0")}`;
+}
+/**
+ * A price note that says it applies, is available or is valid for a period whose end date is before the
+ * day the row was checked: a parent must not see a past period as a current price. Reads "D Mon to D Mon
+ * YYYY", "D Mon - D Mon YYYY", "Mon D-Mon D, YYYY" and "valid until D Month YYYY" in a sentence that
+ * also says applies/available/valid/only. Limits: it judges against the row's own checkedOn, not today,
+ * so a period that ends after the check is not caught later; wording outside these shapes is not read; an item with no price shown is skipped, so it can explain that its period has ended.
+ */
+export function expiredPeriodProblems(row: Loose): string[] {
+  const asOf = typeof row.checkedOn === "string" ? row.checkedOn : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return [];
+  const out: string[] = [];
+  const ends = (segment: string): string[] => {
+    const found: string[] = [];
+    const patterns: [RegExp, (m: RegExpMatchArray) => string | null][] = [
+      [
+        new RegExp(
+          `(\\d{1,2})\\s+(${MONTH})\\.?\\s*(?:\\d{4})?\\s*(?:to|-|–|—|until|through)\\s*(\\d{1,2})\\s+(${MONTH})\\.?,?\\s+(\\d{4})`,
+          "gi",
+        ),
+        (m) => periodIso(m[5]!, m[4]!, m[3]!),
+      ],
+      [
+        new RegExp(
+          `(${MONTH})\\.?\\s+(\\d{1,2})\\s*(?:to|-|–|—)\\s*(${MONTH})\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})`,
+          "gi",
+        ),
+        (m) => periodIso(m[5]!, m[3]!, m[4]!),
+      ],
+      [
+        new RegExp(
+          `\\b(?:until|through)\\s+(\\d{1,2})\\s+(${MONTH})\\.?\\s+(\\d{4})`,
+          "gi",
+        ),
+        (m) => periodIso(m[3]!, m[2]!, m[1]!),
+      ],
+    ];
+    for (const [re, toIso] of patterns)
+      for (const m of segment.matchAll(re)) {
+        const iso = toIso(m);
+        if (iso) found.push(iso);
+      }
+    return found;
+  };
+  for (const kind of ["courses", "accommodation"] as const) {
+    const items = Array.isArray(row[kind]) ? (row[kind] as Loose[]) : [];
+    items.forEach((item, i) => {
+      // An item with no price shown may explain that its period has ended.
+      if (!Number.isInteger(item?.priceAmountMinor)) return;
+      const text =
+        typeof item?.priceCovers === "string" ? item.priceCovers : "";
+      for (const segment of text.split(/[.;]\s|\n/)) {
+        if (!/\b(?:applies|applicable|available|valid|only)\b/i.test(segment))
+          continue;
+        const dates = ends(segment);
+        if (dates.length === 0) continue;
+        const last = dates.sort().at(-1)!;
+        if (last < asOf)
+          out.push(
+            `${kind}.${i}.priceCovers applies to a period that ended on ${last}, before the row was checked on ${asOf}: ${segment.trim().slice(0, 80)}`,
+          );
+      }
+    });
+  }
+  return out;
+}
+
 /** Arabic claim words and the English words that must be in the English summary for them to stand. */
 const NOT_AR = "(?<![\\u0600-\\u06FF])";
 const AR_END = "(?![\\u0600-\\u06FF])";
@@ -1542,6 +1629,9 @@ export function validateDataset(rows: unknown[]): DatasetReport {
     }
     if (status !== "ready") continue;
 
+    if (status === "ready")
+      for (const problem of expiredPeriodProblems(r))
+        violations.push(`${slug}: ${problem}`);
     if (status === "ready")
       for (const problem of editorWordProblems(r))
         violations.push(`${slug}: editor word: ${problem}`);

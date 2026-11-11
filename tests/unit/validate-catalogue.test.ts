@@ -5,6 +5,7 @@ import {
   collectIssues,
   countByCountry,
   editorWordProblems,
+  expiredPeriodProblems,
   summaryArProblems,
   validateDataset,
   validateImporterContract,
@@ -715,6 +716,82 @@ describe("Editor words in parent-facing notes", () => {
         }),
       ] as never[]).violations.join(" "),
     ).not.toMatch(/editor word/);
+  });
+});
+
+describe("A price that applies only to a period that has already ended", () => {
+  const acc = (priceCovers: string) => ({
+    name: "Apartment",
+    priceCovers,
+    priceAmountMinor: 30000,
+  });
+  const forRow = (priceCovers: string, checkedOn = "2026-10-25") =>
+    expiredPeriodProblems(
+      row({ checkedOn, accommodation: [acc(priceCovers)] }),
+    );
+  it("flags a period that ended before the row was checked", () => {
+    for (const text of [
+      "Applies 24 May to 16 Aug 2026 only. Placement fee EUR 70.",
+      "Applies 24 May - 16 Aug 2026 only.",
+      "Available 24 May to 16 Aug 2026.",
+      "Valid from 1 Jan to 30 Jun 2026.",
+      "Applies May 24-Aug 16, 2026 only.",
+      "Price valid until 31 August 2026.",
+    ])
+      expect(forRow(text).length, text).toBeGreaterThan(0);
+  });
+  it("accepts a period that has not ended, with or without 'only'", () => {
+    for (const text of [
+      "Available 9 May to 28 Aug 2027 only, plus EUR 110 placement fee.",
+      "Applies 1 Jan to 23 May and 17 Aug to 31 Dec 2026.",
+      "Price valid until 31 October 2027.",
+      "A summer supplement of EUR 50 a week applies from 31 May to 30 Aug.",
+      "High season (27 June to 29 August 2027) costs EUR 289 a week.",
+      "Plain note with no dates.",
+    ])
+      expect(forRow(text), text).toEqual([]);
+  });
+  it("reads courses too, and is a dataset violation on a ready row only", () => {
+    const r = row({
+      checkedOn: "2026-10-25",
+      courses: [course({ priceCovers: "Applies 1 Jan to 30 Jun 2026 only." })],
+    });
+    expect(expiredPeriodProblems(r).length).toBeGreaterThan(0);
+    expect(validateDataset([r] as never[]).violations.join(" ")).toMatch(
+      /period that ended/,
+    );
+    expect(
+      validateDataset([
+        { ...r, loadStatus: "needs-review", loadStatusReason: "held" },
+      ] as never[]).violations.join(" "),
+    ).not.toMatch(/period that ended/);
+  });
+  it("skips an item that shows no price, so it can explain the ended period", () => {
+    expect(
+      expiredPeriodProblems(
+        row({
+          checkedOn: "2026-10-25",
+          accommodation: [
+            {
+              name: "Apartment",
+              priceAmountMinor: null,
+              priceCovers:
+                "This price applied only 24 May to 16 Aug 2026, a period that has ended, so no price is shown here.",
+            },
+          ],
+        }),
+      ),
+    ).toEqual([]);
+  });
+  it("does nothing without a checkedOn date", () => {
+    expect(
+      expiredPeriodProblems(
+        row({
+          checkedOn: undefined,
+          accommodation: [acc("Applies 24 May to 16 Aug 2026 only.")],
+        }),
+      ),
+    ).toEqual([]);
   });
 });
 

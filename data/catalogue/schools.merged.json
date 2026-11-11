@@ -859,11 +859,11 @@
         {
           "name": "Residential apartment, single room with private bathroom (summer)",
           "accommodationType": "student_residence",
-          "priceAmountMinor": 30000,
+          "priceAmountMinor": null,
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Applies 24 May to 16 Aug 2026 only. Placement fee EUR 70 per person.",
+          "priceCovers": "The school's list shows this apartment price only for 24 May to 16 Aug 2026, a period that has ended, so no price is shown here. Placement fee EUR 70 per person.",
           "sourceUrl": "https://corkenglishcollege.com/wp-content/uploads/CEC-Cork-English-College-2026-Price-List-2.pdf",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
@@ -1006,6 +1006,7 @@
           "accommodation \"Executive host family\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
           "accommodation \"Executive host family\": priceCovers, priceVariesBySeason, priceIsFrom; Cork price list 2026 (CEC-Cork-English-College-2026-Price-List-2.pdf) read 2026-11-11: 'Summer supplement EUR 50/week applies 31 May to 30 Aug' for host families; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-11]",
           "accommodation \"Residential apartment, single room with private bathroom (summer)\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
+          "accommodation \"Residential apartment, single room with private bathroom (summer)\": priceAmountMinor, priceCovers; Cork price list 2026: 'Applies 24 May to 16 Aug 2026 only' for the summer apartment; the period ended before the row was checked (2026-10-25), so the price is not shown to parents, 2026-11-11 [2026-11-11]",
           "accommodation \"Self-catering apartment, single room with private bathroom (academic year)\": feeYear, checkedOn; CEC-Cork-English-College-2026-Price-List-2.pdf re-read 2026-11-09 (robots: Disallow empty): 'FEES & DATES 2026' / 'COURSE FEES AND DATES 2026'; the accommodation block is headed 'Adult Accommodation Fees 2026' in the same file as the course fees [2026-11-09]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ],
