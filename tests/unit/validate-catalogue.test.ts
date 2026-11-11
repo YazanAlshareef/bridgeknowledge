@@ -4,6 +4,7 @@ import {
   blockedReason,
   collectIssues,
   countByCountry,
+  summaryArProblems,
   validateDataset,
   validateImporterContract,
   validateRow,
@@ -61,6 +62,8 @@ function row(over: Row = {}): Row {
     country: "ie",
     websiteUrl: "https://www.example-school.ie/",
     summaryEn: "A language school in Dublin.",
+    summaryAr: "مدرسة لغات في \u2068Dublin\u2069.",
+    summaryArStatus: "machine-drafted, needs native read",
     yearFounded: 2003,
     courses: [course()],
     accommodation: [],
@@ -650,6 +653,101 @@ describe("blocked and excluded schools", () => {
   });
 });
 
+describe("Arabic summary of a ready row", () => {
+  const ar = (
+    summaryAr: unknown,
+    summaryEn = "A language school in Dublin, 20 hours a week.",
+  ) => summaryArProblems({ summaryEn, summaryAr });
+
+  it("accepts an Arabic line with the same numbers, Latin names and Western digits", () => {
+    expect(
+      ar("مدرسة لغات في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا."),
+    ).toEqual([]);
+  });
+  it("fails a missing or empty summaryAr", () => {
+    expect(ar(undefined).join(" ")).toMatch(/missing/);
+    expect(ar("   ").join(" ")).toMatch(/missing/);
+  });
+  it("fails a Latin-only or mostly Latin 'translation'", () => {
+    expect(
+      ar("A language school in Dublin, 20 hours a week.").join(" "),
+    ).toMatch(/not Arabic/);
+    expect(ar("مدرسة Language School Dublin Ireland 20").join(" ")).toMatch(
+      /not Arabic/,
+    );
+  });
+  it("fails Arabic-Indic digits", () => {
+    expect(ar("مدرسة لغات في دبلن بمعدل ٢٠ ساعة أسبوعيًا.").join(" ")).toMatch(
+      /Western digits/,
+    );
+  });
+  it("fails numbers that differ from the English line, in either direction", () => {
+    expect(
+      ar("مدرسة لغات في \u2068Dublin\u2069 بمعدل 18 ساعة أسبوعيًا.").join(" "),
+    ).toMatch(/numbers/);
+    expect(
+      ar("مدرسة لغات في \u2068Dublin\u2069 بمعدل 20 و30 ساعة أسبوعيًا.").join(
+        " ",
+      ),
+    ).toMatch(/numbers/);
+    expect(
+      ar("مدرسة لغات في \u2068Dublin\u2069 بمعدل عشرين ساعة أسبوعيًا.").join(
+        " ",
+      ),
+    ).toMatch(/numbers/);
+  });
+  it("fails a claim word the English line does not make", () => {
+    const en = "A language school in Dublin, 20 hours a week.";
+    const bad = [
+      "مدرسة لغات رسمية في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+      "مدرسة لغات معتمدة في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+      "أفضل مدرسة لغات في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+      "مدرسة لغات رائدة في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+      "المدرسة الأولى في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+    ];
+    for (const line of bad)
+      expect(ar(line, en).join(" "), line).toMatch(/claim word/);
+    // The same word is fine when the English line makes the claim.
+    expect(
+      ar(
+        "مدرسة لغات معتمدة في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+        "An accredited language school in Dublin, 20 hours a week.",
+      ),
+    ).toEqual([]);
+    // "first" in "first-visa applicants" is in the English line.
+    expect(
+      ar(
+        "مقدّمو طلب التأشيرة الأولى في \u2068Dublin\u2069 بمعدل 20 ساعة أسبوعيًا.",
+        "First-visa applicants in Dublin, 20 hours a week.",
+      ),
+    ).toEqual([]);
+  });
+  it("requires summaryArStatus on a ready row", () => {
+    const ready = row({ summaryArStatus: undefined });
+    expect(validateDataset([ready] as never[]).violations.join(" ")).toMatch(
+      /summaryArStatus/,
+    );
+    const blank = row({ summaryArStatus: "  " });
+    expect(validateDataset([blank] as never[]).violations.join(" ")).toMatch(
+      /summaryArStatus/,
+    );
+  });
+  it("is a dataset violation on a ready row only", () => {
+    const ready = row({ summaryAr: undefined });
+    expect(validateDataset([ready] as never[]).violations.join(" ")).toMatch(
+      /summaryAr/,
+    );
+    const held = row({
+      summaryAr: undefined,
+      loadStatus: "needs-review",
+      loadStatusReason: "held",
+    });
+    expect(validateDataset([held] as never[]).violations.join(" ")).not.toMatch(
+      /summaryAr/,
+    );
+  });
+});
+
 describe("validateDataset", () => {
   it("rejects a duplicate slug or id", () => {
     const report = validateDataset([row(), row()] as never[]);
@@ -1066,6 +1164,87 @@ describe("fresh-review rules", () => {
               priceAmountMinor: 23400,
             },
           ),
+        ),
+      ).not.toContain("seasonal-price-not-from");
+    });
+    it("also asks a seasonal price to carry priceVariesBySeason", () => {
+      const text = "High season: EUR 340 per week.";
+      expect(
+        errs(withText(text, { priceAmountMinor: 29000, priceIsFrom: true })),
+      ).toContain("seasonal-price-not-flagged");
+      expect(
+        errs(
+          withText(text, {
+            priceAmountMinor: 29000,
+            priceIsFrom: true,
+            priceVariesBySeason: true,
+          }),
+        ),
+      ).not.toContain("seasonal-price-not-flagged");
+      expect(
+        errs(
+          withText("High season: EUR 155 per week.", {
+            priceAmountMinor: 15500,
+          }),
+        ),
+      ).not.toContain("seasonal-price-not-flagged");
+    });
+    it("asks for the flag on wordings the figure-after-symbol rule misses", () => {
+      const flagged = (text: string) =>
+        errs(withText(text, { priceAmountMinor: 19000, priceIsFrom: true }));
+      const cases = [
+        "Per week; the low-season price is stored.",
+        "High season 22 Jun to 2 Aug: 210/230/256/276 per week.",
+        "EUR 310 per week (high season, 5 Jun to 26 Sep).",
+        "Summer rate EUR 340 per week from 1 Jun.",
+        "Winter supplement NZD 35/week 1 May to 31 Aug 2027.",
+        "Summer Host Family Supplement EUR 50/week 31 May to 30 Aug.",
+        "Christmas supplement NZD 90/week.",
+        "A 10% surcharge applies to accommodation bookings made in 2027.",
+      ];
+      for (const text of cases) {
+        expect(flagged(text), text).toContain("seasonal-price-not-flagged");
+        expect(
+          errs(
+            withText(text, {
+              priceAmountMinor: 19000,
+              priceIsFrom: true,
+              priceVariesBySeason: true,
+            }),
+          ),
+          text,
+        ).not.toContain("seasonal-price-not-flagged");
+      }
+      expect(flagged("Per week, single room, half board.")).not.toContain(
+        "seasonal-price-not-flagged",
+      );
+      expect(
+        flagged("Low season runs 1 Oct to 10 May; one price all year."),
+      ).not.toContain("seasonal-price-not-flagged");
+    });
+    it("reads peak wording the same way as high season", () => {
+      expect(
+        errs(
+          withText(
+            "Standard rate NZD 455 per week; peak rate NZD 495 per week from 5 Jan to 26 Mar.",
+            { priceAmountMinor: 45500 },
+          ),
+        ),
+      ).toContain("seasonal-price-not-from");
+      expect(
+        errs(
+          withText(
+            "1 Oct to 10 May; EUR 350 a week in the summer peak (10 May to 28 Aug 2027).",
+            { priceAmountMinor: 29400 },
+          ),
+        ),
+      ).toContain("seasonal-price-not-from");
+      expect(
+        errs(
+          withText("Peak rate NZD 495 per week.", {
+            priceAmountMinor: 45500,
+            priceIsFrom: true,
+          }),
         ),
       ).not.toContain("seasonal-price-not-from");
     });
