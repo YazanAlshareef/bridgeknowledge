@@ -8,6 +8,28 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0069 — `lowestPriceMinor` means the cheapest ladder rate, not the list price
+
+**Status:** Proposed on 11 Nov 2026 by Builder 4, branch `claude/real-data-fixes`. Records the API consequence of D-0068.
+
+**Decided.**
+
+- In `SchoolPriceEntry` (search results, the school page, the shortlist and Compare), `lowestPriceMinor` is now the
+  cheapest rate the school publishes in that currency and unit: per course `least(list price, ladder minimum)`, then the
+  minimum over courses. It used to be the lowest LIST price (the top of each course's ladder). A school whose course lists
+  at 295.00 but falls to 230.00 on a long stay now reports 23000, not 29500.
+- `tierRange` is unchanged in shape: the cheapest and dearest weekly rate of the lowest-priced course's ladder, null with
+  no ladder. Its `minMinor` equals `lowestPriceMinor` whenever it is set.
+- The LIST price is still available on each course: `CourseSummary.priceAmountMinor` (and, in the course detail,
+  `priceTiers`). Nothing about a course row changed; only the school-level "from" figure did.
+- API consumers that read `lowestPriceMinor` as a list price must switch to the course fields. Integer minor units, no
+  conversion, as before. Existing API tests that asserted the old figure were updated with their reason in a comment.
+
+**Consequences.** One figure for a school's "from" price across every surface (D-0068). A client that cached the old figure
+sees it fall for ladder courses; that is intended.
+
+---
+
 ## D-0068 — A course's "from" price is its ladder minimum, and price filters match by range overlap
 
 **Status:** Proposed on 10 Nov 2026 by Builder 4, branch `claude/real-data-fixes`. Supersedes the "Known limitation:

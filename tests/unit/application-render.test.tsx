@@ -217,6 +217,13 @@ describe("ApplicationCard", () => {
       ),
     );
     expect(ar).toContain(APPLICATION_COPY.ar.priceToConfirm);
+    // A school viewer is told what to do, not that the school will confirm.
+    const school = text(card({ quoted: null, audience: "school" }));
+    expect(school).toContain(
+      "No total stored: confirm the price with the applicant",
+    );
+    expect(school).not.toContain("confirmed by the school");
+    expect(APPLICATION_COPY.ar.priceToConfirmSchool).toBeTruthy();
     // A draft has no price line at all, and a quoted card keeps its figure.
     expect(text(card({ quoted: null, status: "draft" }))).not.toContain(
       "to be confirmed",

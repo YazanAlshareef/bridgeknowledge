@@ -1857,7 +1857,7 @@ test.describe("round two review fixes", () => {
       locale: "ar",
     });
     await visitCourse(page, RICH, "general-20");
-    const names = page.locator("header[dir] bdi.inline-block");
+    const names = page.locator("header[dir] span.inline-block:has(> bdi)");
     expect(await names.count()).toBeGreaterThan(0);
     for (const box of await names.evaluateAll((els) =>
       els.map((el) => el.getClientRects().length),

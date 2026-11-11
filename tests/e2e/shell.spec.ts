@@ -322,9 +322,11 @@ test.describe("header", () => {
     ] as const) {
       await page.goto("/schools");
       await openSchool(page, index);
-      const save = page.getByRole("button", { name: "Save school" });
+      const save = page.locator("main button", {
+        hasText: /Save school|Saved/,
+      });
       await save.click();
-      await expect(save).toHaveAttribute("aria-pressed", "true");
+      await expect(save).toHaveText(/Saved/);
       await settled(save);
       await expect(
         header.getByRole("link", { name: `Saved schools, ${count}` }),

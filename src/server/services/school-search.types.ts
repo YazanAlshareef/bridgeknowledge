@@ -81,7 +81,10 @@ export interface SchoolImage {
 /**
  * The lowest published-course price in one currency AND price unit.
  *
- * `lowestPriceMinor` is an integer in that currency's own minor unit — and
+ * `lowestPriceMinor` is the CHEAPEST rate (the lowest ladder rate where a course
+ * has a ladder, else its price; D-0068, D-0069), not the list price: the list
+ * price stays on the course (`CourseSummary.priceAmountMinor`). It is an integer
+ * in that currency's own minor unit — and
  * minor units differ: a Kuwaiti dinar is 1000 fils, a Saudi riyal 100 halalas.
  * Format with `formatMoney`, which derives the exponent from the currency
  * code. Never do arithmetic between two entries.

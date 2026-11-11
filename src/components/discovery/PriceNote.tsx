@@ -33,11 +33,39 @@ export function PriceNote({
   const text = note?.trim();
   if (!text) return null;
 
-  const body = <bdi>{text}</bdi>;
   const tone = variant === "band" ? "text-band-muted" : "text-ink-muted";
+  const arabic = locale === "ar";
+  // The note is the school's English text. On an Arabic page it is its own
+  // left-to-right, start-aligned run marked lang="en" (like SchoolProse), with
+  // a cue; inside `<bdi>` on an English page.
+  const run = (value: string) =>
+    arabic ? (
+      <span lang="en" dir="ltr" className="text-start">
+        {value}
+      </span>
+    ) : (
+      <bdi>{value}</bdi>
+    );
+  const block = (value: string, extra?: string) =>
+    arabic ? (
+      <p lang="en" dir="ltr" className={cn("text-start", extra)}>
+        {value}
+      </p>
+    ) : (
+      <p className={extra}>
+        <bdi>{value}</bdi>
+      </p>
+    );
+  const cue = arabic && (
+    <span className="block text-xs">
+      <bdi lang="en">English only</bdi> · <bdi lang="ar">بالإنجليزية فقط</bdi>
+    </span>
+  );
 
   if (variant === "card") {
-    const long = text.length > PRICE_NOTE_CARD_CHARS;
+    // Cut by code points: slice() can end inside a surrogate pair (emoji).
+    const points = Array.from(text);
+    const long = points.length > PRICE_NOTE_CARD_CHARS;
     return (
       <div
         dir={direction(locale)}
@@ -48,14 +76,17 @@ export function PriceNote({
         {long ? (
           <details>
             <summary>
-              <bdi>{`${text.slice(0, PRICE_NOTE_CARD_CHARS).trimEnd()}… `}</bdi>
+              {run(
+                `${points.slice(0, PRICE_NOTE_CARD_CHARS).join("").trimEnd()}… `,
+              )}
               <span className="text-ink underline">{MORE[locale]}</span>
             </summary>
-            <p className="mt-1">{body}</p>
+            {block(text, "mt-1")}
           </details>
         ) : (
-          <p>{body}</p>
+          block(text)
         )}
+        {cue}
       </div>
     );
   }
@@ -75,7 +106,8 @@ export function PriceNote({
       >
         {LABEL[locale]}
       </p>
-      <p className={cn("mt-1 leading-relaxed", tone)}>{body}</p>
+      {block(text, cn("mt-1 leading-relaxed", tone))}
+      {cue && <span className={cn("block text-xs", tone)}>{cue}</span>}
     </div>
   );
 }

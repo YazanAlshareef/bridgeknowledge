@@ -30,7 +30,32 @@ describe("PriceNote", () => {
     const ar = renderToStaticMarkup(<PriceNote note={NOTE} locale="ar" />);
     expect(ar).toContain("ملاحظة من قائمة أسعار المعهد");
     expect(ar).toContain('dir="rtl"');
-    expect(ar).toContain("<bdi>");
+    expect(ar).toContain('lang="en" dir="ltr"');
+  });
+
+  it("in Arabic the English note is its own LTR, start-aligned element marked English only; the label stays Arabic", () => {
+    for (const variant of ["full", "band", "card"] as const) {
+      const ar = renderToStaticMarkup(
+        <PriceNote note={NOTE} locale="ar" variant={variant} />,
+      );
+      expect(ar, variant).toMatch(/<[a-z]+[^>]*lang="en"[^>]*dir="ltr"/);
+      expect(ar, variant).toContain("text-start");
+      expect(ar, variant).toContain("English only");
+      expect(ar, variant).toContain("بالإنجليزية فقط");
+    }
+    const full = renderToStaticMarkup(<PriceNote note={NOTE} locale="ar" />);
+    expect(full).toContain("ملاحظة من قائمة أسعار المعهد");
+    // The label is Arabic and the English note is not inside a lang="ar" run.
+    expect(full).not.toMatch(/lang="ar"[^>]*>[^<]*Applicants only/);
+  });
+
+  it("cuts a long card note by code points, never through a surrogate pair", () => {
+    const emoji = "😀".repeat(PRICE_NOTE_CARD_CHARS + 5);
+    const html = renderToStaticMarkup(
+      <PriceNote note={emoji} locale="en" variant="card" />,
+    );
+    expect(html).toContain("😀".repeat(PRICE_NOTE_CARD_CHARS) + "…");
+    expect(html).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
   });
 
   it("never renders the note as HTML", () => {
@@ -63,6 +88,18 @@ describe("PriceNote", () => {
 
 describe("where the note appears", () => {
   const withNote = course({ priceNote: NOTE });
+
+  it("the course page shows the note once above Apply: the header copy yields at lg", () => {
+    const header = renderToStaticMarkup(
+      <PriceNote
+        note={NOTE}
+        locale="en"
+        variant="band"
+        className="lg:hidden"
+      />,
+    );
+    expect(header).toContain("lg:hidden");
+  });
 
   it("on the quote summary, above the total", () => {
     const html = renderToStaticMarkup(

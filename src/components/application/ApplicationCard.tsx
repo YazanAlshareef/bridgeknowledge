@@ -37,6 +37,7 @@ export function ApplicationCard({
   statusLabel,
   unread,
   quoted,
+  audience = "applicant",
   locale,
   className,
 }: {
@@ -50,6 +51,8 @@ export function ApplicationCard({
   statusLabel: string;
   unread: number;
   quoted: Quoted | null;
+  /** Who is reading: a school is asked to settle an unquoted price. */
+  audience?: "applicant" | "school";
   locale: Locale;
   className?: string;
 }) {
@@ -126,7 +129,9 @@ export function ApplicationCard({
             id={`${id}-quote`}
             className="border-line text-ink-muted mt-auto block border-t pt-3 text-sm"
           >
-            {APPLICATION_COPY[locale].priceToConfirm}
+            {audience === "school"
+              ? APPLICATION_COPY[locale].priceToConfirmSchool
+              : APPLICATION_COPY[locale].priceToConfirm}
           </span>
         )
       )}

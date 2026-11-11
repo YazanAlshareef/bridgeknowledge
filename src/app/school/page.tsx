@@ -219,6 +219,7 @@ export default async function SchoolDashboardPage() {
                         status={application.status}
                         statusLabel={statusLabel[application.status]}
                         unread={unread.get(application.id) ?? 0}
+                        audience="school"
                         // The figure the applicant was quoted, as stored.
                         quoted={
                           application.quotedTotalMinor !== null

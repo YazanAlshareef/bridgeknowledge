@@ -114,7 +114,8 @@ export function CourseDetailHeader({
             note={course.priceNote}
             locale={locale}
             variant="band"
-            className="mt-3 max-w-prose"
+            // Above Apply the note is shown once: from lg the apply card carries it.
+            className="mt-3 max-w-prose lg:hidden"
           />
         </>
       ),
