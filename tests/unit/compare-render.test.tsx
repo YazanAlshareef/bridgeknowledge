@@ -273,7 +273,7 @@ describe("facts and accreditations", () => {
       />,
     );
     expect(ar).toMatch(
-      /<span class="inline-block max-w-full"><bdi[^>]*>British Council<\/bdi>،<\/span>/,
+      /<span class="inline-block max-w-full"><bdi[^>]*>British Council<\/bdi>،\s*<\/span>/,
     );
   });
 

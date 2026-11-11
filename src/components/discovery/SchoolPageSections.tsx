@@ -43,7 +43,25 @@ export function OverviewContent({
   return (
     <div className="space-y-5">
       <p className="text-ink text-lg">
-        {copy.offers(school.courses.length, school.accommodations.length)}
+        {(() => {
+          const parts = copy.offerParts(
+            school.courses.length,
+            school.accommodations.length,
+          );
+          // Each number+noun pair is its own isolate and the conjunction sits
+          // outside, set off by spaces, so no digit can pull a "و" after it.
+          return (
+            <>
+              <bdi>{parts.courses}</bdi>
+              {parts.accommodations && (
+                <>
+                  {" "}
+                  {parts.and} <bdi>{parts.accommodations}</bdi>
+                </>
+              )}
+            </>
+          );
+        })()}
       </p>
       {school.courseTypes.length > 0 && (
         <div>

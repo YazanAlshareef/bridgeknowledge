@@ -169,3 +169,23 @@ describe("the breadcrumb leaf is clamped to one line (item G)", () => {
     expect(html).toMatch(/class="[^"]*\btruncate\b[^"]*"[^>]*><bdi>Temple/);
   });
 });
+
+describe("the overview sentence in Arabic (Q1)", () => {
+  it("renders each pair in its own <bdi> with the conjunction outside", async () => {
+    const { OverviewContent } =
+      await import("@/components/discovery/SchoolPageSections");
+    const html = renderToStaticMarkup(
+      <OverviewContent
+        locale="ar"
+        school={{
+          courses: Array.from({ length: 4 }, () => course()),
+          accommodations: Array.from({ length: 6 }, () => ({}) as never),
+          courseTypes: [],
+        }}
+      />,
+    );
+    expect(html).toContain("<bdi>4 دورات</bdi> و <bdi>6 خيارات سكن</bdi>");
+    // The digit is never directly after the conjunction.
+    expect(html).not.toMatch(/و\s*\d/);
+  });
+});
