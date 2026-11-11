@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { isIsoDate } from "@/components/discovery/requirements";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog } from "@/components/ui/dialog";
@@ -808,16 +809,24 @@ function VisaStage({
   return (
     <div className="space-y-3">
       <p className="text-ink-muted text-sm">{copy.visaGuidance}</p>
+      {/* A text field with a fixed format, not type="date": the native control
+          shows the BROWSER's mm/dd/yyyy even on an Arabic page (Q10). */}
       <Input
         id="visa-date"
-        type="date"
+        type="text"
+        inputMode="numeric"
+        dir="ltr"
+        placeholder="YYYY-MM-DD"
+        maxLength={10}
+        autoComplete="off"
         label={copy.visaDateLabel}
+        hint={copy.visaDateHint}
         value={date}
-        onChange={(event) => setDate(event.target.value)}
+        onChange={(event) => setDate(event.target.value.trim())}
         wrapperClassName="sm:max-w-xs"
       />
       <Button
-        disabled={pending || !date}
+        disabled={pending || !isIsoDate(date)}
         onClick={() =>
           onSetStep(
             "visa",

@@ -223,6 +223,31 @@ describe("JourneyTimeline", () => {
     expect(text(html)).not.toMatch(/simulated flight search/i);
   });
 
+  it("the visa appointment date is a locale-neutral YYYY-MM-DD field, not a native date input (Q10)", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html = timeline(
+        {
+          status: "offer_accepted",
+          currentStage: "visa",
+          journey: journeySteps({
+            discovery: "complete",
+            application: "complete",
+            visa: "in_progress",
+          }),
+        },
+        "student",
+        locale,
+      );
+      const input = html.match(/<input[^>]*id="visa-date"[^>]*>/)?.[0] ?? "";
+      expect(input, locale).not.toBe("");
+      expect(input).toContain('type="text"');
+      expect(input).toContain('placeholder="YYYY-MM-DD"');
+      expect(input).toContain('inputMode="numeric"');
+      expect(input).toContain('dir="ltr"');
+      expect(input).not.toContain('type="date"');
+    }
+  });
+
   it("renders in Arabic with Arabic stage names", () => {
     const html = timeline({}, "student", "ar");
     expect(html).toContain("أرسل الطلب");

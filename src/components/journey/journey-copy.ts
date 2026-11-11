@@ -56,6 +56,7 @@ export const JOURNEY_COPY = {
     visaGuidance:
       "A typical student visa appointment asks for: your passport, the school’s offer letter, proof of accommodation, and proof of funds. Bridge Knowledge does not book the appointment or issue the visa; the relevant consulate does.",
     visaDateLabel: "Appointment date (once booked with the consulate)",
+    visaDateHint: "Write it as year-month-day, for example 2027-03-15.",
     recordAppointment: "Record appointment",
 
     accommodationConfirmed: "Confirmed.",
@@ -165,6 +166,7 @@ export const JOURNEY_COPY = {
     visaGuidance:
       "موعد تأشيرة الطالب عادةً يطلب: جوازك، وخطاب القبول من المعهد، وإثبات السكن، وإثبات القدرة المالية. بريدج نولدج ما تحجز الموعد ولا تصدر التأشيرة، هذا شغل القنصلية المختصة.",
     visaDateLabel: "تاريخ الموعد (بعد ما تحجزه مع القنصلية)",
+    visaDateHint: "اكتبه بالصيغة سنة-شهر-يوم بأرقام، مثل 2027-03-15.",
     recordAppointment: "سجّل الموعد",
 
     accommodationConfirmed: "تم التأكيد.",
