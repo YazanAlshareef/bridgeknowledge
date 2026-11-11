@@ -94,6 +94,8 @@ export interface QuoteSummaryProps {
   noQuote?: NoQuote;
   /** Leave the total to the caller (the sheet pins it in its footer). */
   showTotal?: boolean;
+  /** False where the page already shows the note beside the card (CourseGlance). */
+  showNote?: boolean;
   className?: string;
 }
 
@@ -119,6 +121,7 @@ export function QuoteSummary({
   locale,
   noQuote = "enter_weeks",
   showTotal = true,
+  showNote = true,
   className,
 }: QuoteSummaryProps) {
   const copy = COURSE_COPY[locale];
@@ -134,7 +137,7 @@ export function QuoteSummary({
       lang={locale}
       className={cn("space-y-4", className)}
     >
-      <PriceNote note={course.priceNote} locale={locale} />
+      {showNote && <PriceNote note={course.priceNote} locale={locale} />}
       <div>
         {quote && (
           <dl className="text-ink space-y-2 text-sm tabular-nums">
