@@ -8,6 +8,12 @@ Replaces the 20 invented demo schools with real ones. Nothing here loads anythin
 schools still published 0, post-check clean). This runbook is now mainly for the **next** load: see "The next load, short
 path" below.
 
+**Status (11 Nov 2026):** the second load ran on Production on 2026-11-11 (REPORTED by the prompt writer, from the owner:
+file sha256 `ac7e1f4cb36176a5ced73200a44d6d77ef0b3c1440bed3e8c3004de35b9c2f6b` at `main` `1f52aec`, PR #53; `MODE:
+APPLIED`, post-check clean, 42 published, 20 archived, 0 draft or demo; both variables deleted). The fingerprint is VERIFIED
+from the git blob. A redeploy of that file now skips. Nothing is waiting to be loaded; the next load needs new reviewed
+data and a new fingerprint.
+
 Read first: `docs/DECISIONS.md` D-0064. The importer is `pnpm db:import-catalogue`; it is a **dry run unless `--apply`
 is given**.
 
