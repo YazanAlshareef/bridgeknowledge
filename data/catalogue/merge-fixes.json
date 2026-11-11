@@ -1072,7 +1072,7 @@
       "title": "Intensive English Program (8-week session)",
       "set": {
         "minWeeks": 8,
-        "priceCovers": "Mandatory charges of USD 130 are extra (page total USD 4,400); tuition may rise about 3% at the start of the academic year.\n\n2026-27 tuition for one 8-week full-time session; mandatory charges USD 130 are extra (page total USD 4,400). Tuition may rise about 3% at the start of the academic year. 4-week sessions also exist; their price was not recorded.",
+        "priceCovers": "Mandatory charges of USD 130 are extra (page total USD 4,400); tuition may rise about 3% at the start of the academic year.\n\n2026-27 tuition for one 8-week full-time session; mandatory charges USD 130 are extra (page total USD 4,400). Tuition may rise about 3% at the start of the academic year. 4-week sessions also exist; their price is not given here.",
         "intakeNote": "The 8-week sessions as printed; 4-week sessions also exist.",
         "intakes": [
           {
@@ -1106,7 +1106,7 @@
         "minWeeks": 4,
         "priceCovers": "2026-27 tuition for one 8-week full-time session; mandatory charges USD 130 are extra (page total USD 4,400). Tuition may rise about 3% at the start of the academic year. 4-week sessions also exist; their price was not recorded."
       },
-      "evidence": "colorado.edu/center/iec/dates-prices-2026-2027 labels the USD 4,270 tuition '8-week session'; the 4-week sessions are priced separately and not stored; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.colorado.edu/center/iec/dates-prices-2026-2027 read 2026-11-10 (robots allows it): '8-Week Sessions' table: Fall 1 2026 August 17 - October 9; Fall 2 2026 October 12 - December 11; Spring 1 2027 January 4 - February 26; Spring 2 2027 March 1 - April 30; Summer 2027 May 18 - July 16",
+      "evidence": "colorado.edu/center/iec/dates-prices-2026-2027 labels the USD 4,270 tuition '8-week session'; the 4-week sessions are priced separately and not stored; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.colorado.edu/center/iec/dates-prices-2026-2027 read 2026-11-10 (robots allows it): '8-Week Sessions' table: Fall 1 2026 August 17 - October 9; Fall 2 2026 October 12 - December 11; Spring 1 2027 January 4 - February 26; Spring 2 2027 March 1 - April 30; Summer 2027 May 18 - July 16; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-03"
     },
     {
@@ -1428,9 +1428,9 @@
       "title": "IELTS preparation (25 hours/week)",
       "set": {
         "priceNote": "NZD 460 is the weekly price printed for 1 to 12 weeks. The page says longer bookings get the same discounts as General English but prints no amounts for this course, so none are stored.",
-        "priceCovers": "The exam fee is not included. The page says stays longer than 12 weeks get the same discounts as General English but prints no amounts for IELTS, so only the 1-12 week price is stored.\n\n2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included."
+        "priceCovers": "The exam fee is not included. The page says stays longer than 12 weeks get the same discounts as General English but prints no amounts for IELTS, so only the 1-12 week price is shown.\n\n2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included."
       },
-      "evidence": "the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact)",
+      "evidence": "the course's own text says '460/week for 1-12 weeks, same discounts as General English'; the discount amounts for this course are not printed, so no tiers are derived; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-04",
       "expect": {
         "priceCovers": "2026: NZD 460/week for 1-12 weeks, same discounts as General English; exam fee not included."
@@ -1473,7 +1473,7 @@
         "feeYear": 2027,
         "newerFeeYear": null,
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
+        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the price shown is the lowest tier.",
         "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
       },
       "expect": {
@@ -1485,7 +1485,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks."
       },
-      "evidence": "ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/adelaide read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'",
+      "evidence": "ilsc.com/language-schools/price-list/adelaide re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/adelaide read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -1522,7 +1522,7 @@
         "feeYear": 2027,
         "newerFeeYear": null,
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
+        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the price shown is the lowest tier.",
         "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
       },
       "expect": {
@@ -1534,7 +1534,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks."
       },
-      "evidence": "ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/brisbane read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'",
+      "evidence": "ilsc.com/language-schools/price-list/brisbane re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/brisbane read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -1571,7 +1571,7 @@
         "feeYear": 2027,
         "newerFeeYear": null,
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
+        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the price shown is the lowest tier.",
         "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
       },
       "expect": {
@@ -1583,7 +1583,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks."
       },
-      "evidence": "ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/melbourne read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'",
+      "evidence": "ilsc.com/language-schools/price-list/melbourne re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/melbourne read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -1620,7 +1620,7 @@
         "feeYear": 2027,
         "newerFeeYear": null,
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
+        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the price shown is the lowest tier.",
         "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
       },
       "expect": {
@@ -1632,7 +1632,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks."
       },
-      "evidence": "ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/perth read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'",
+      "evidence": "ilsc.com/language-schools/price-list/perth re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/perth read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -1669,7 +1669,7 @@
         "feeYear": 2027,
         "newerFeeYear": null,
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
+        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the price shown is the lowest tier.",
         "intakeNote": "Every Monday, year-round, in 4-week sessions, as the school's start-dates page prints; the page advises not starting in week four of a session, and says availability can vary with enrolment, location and demand."
       },
       "expect": {
@@ -1681,7 +1681,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning timetable 8:30-1:00, 24 lessons (50 min) = 20 hours/week; price shown for 24+ weeks."
       },
-      "evidence": "ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/sydney read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'",
+      "evidence": "ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/sydney read 2026-11-11 (robots allows it): 'Programs run in 4-week sessions ... students taking General programs can start on any Monday year-round' and 'GENERAL ENGLISH, ENGLISH FOR ACADEMIC PURPOSES (EAP)... Every Monday'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -1718,8 +1718,8 @@
         "feeYear": 2027,
         "newerFeeYear": null,
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the lowest tier is stored as 'from'.",
-        "intakeNote": "Session start dates for IELTS Mastery as the Sydney page prints them (4-week sessions); closed and open class availability is subject to enrolment. The page lists dates up to 2028; only those from 30 Nov 2026 to 6 Dec 2027 are stored.",
+        "priceCovers": "Extra: registration fee AUD 250 (one-time) and materials AUD 15/week from week 5 (maximum AUD 450; AUD 60 for 1-4 weeks). 2027 price list.\n\nPrices are per week in AUD and fall with course length: the 2027 list is AUD 470 (1-12 weeks), 450 (13-25) and 430 (26+). Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). 2027 fees are valid for registrations received 1 Jan-31 Dec 2027; the 2026 list (AUD 460 / 440 / 420) is valid for registrations received to 31 Dec 2026. Morning 8:30-1:00, 24 lessons (50 min) = 20 hours/week; the price shown is the lowest tier.",
+        "intakeNote": "Session start dates for IELTS Mastery as the Sydney page prints them (4-week sessions); closed and open class availability is subject to enrolment. The page lists dates up to 2028; only those from 30 Nov 2026 to 6 Dec 2027 are listed here.",
         "intakes": [
           {
             "startsOn": "2026-11-30",
@@ -1788,7 +1788,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "Prices are per week in AUD and fall with course length. Separate: registration fee AUD 250 (one-time), materials AUD 15/week from week 5 (max AUD 450; AUD 60 for 1-4 weeks). Fees valid for registrations received 1 Jan-31 Dec 2026. Block read as the 2026 list (the page also carries a 2027 list). Morning 24 lessons/20 hours; evening option also listed."
       },
-      "evidence": "ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/sydney read 2026-11-11: the 'UNIVERSITY PATHWAY, GREYSTONE COLLEGE PATHWAY, IELTS MASTERY, IELTS & CAMBRIDGE OPEN CLASSES' list prints 2027 JAN 4, FEB 1, MAR 1, 30, APR 27, MAY 24, JUN 21, JULY 19, AUG 16, SEP 13, OCT 11, NOV 8, DEC 6 and 2026 NOV 2, 30",
+      "evidence": "ilsc.com/language-schools/price-list/sydney re-read 2026-11-08 (robots allows it): the page has 2026 and 2027 tabs (the first panel is 2026, the second 2027, from the page's own slider script); the 2027 table is stored, the 2026 one is quoted in the text; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ilsc.com/language-schools/start-dates/sydney read 2026-11-11: the 'UNIVERSITY PATHWAY, GREYSTONE COLLEGE PATHWAY, IELTS MASTERY, IELTS & CAMBRIDGE OPEN CLASSES' list prints 2027 JAN 4, FEB 1, MAR 1, 30, APR 27, MAY 24, JUN 21, JULY 19, AUG 16, SEP 13, OCT 11, NOV 8, DEC 6 and 2026 NOV 2, 30; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -1824,7 +1824,7 @@
         "newerFeeYear": null,
         "enrolmentFeeMinor": null,
         "checkedOn": "2026-11-08",
-        "priceCovers": "No enrolment or processing fee is stored for 2027: the page prints a one-time A$300 international student processing fee only under 'Non-tuition fees in 2026'.\n\n2027: A$660 per week (2026: A$640). 200 hours of study per level. The page lists a one-time international student processing fee of A$300 only under 'Non-tuition fees in 2026' (shared with packaged programs); no 2027 non-tuition fee is published, so none is stored.",
+        "priceCovers": "A one-time international student processing fee of A$300 is listed for 2026 only (under 'Non-tuition fees in 2026'); the page lists no non-tuition fee for 2027, so ask the school what applies.\n\n2027: A$660 per week (2026: A$640). 200 hours of study per level. The processing fee is shared with packaged programs.",
         "intakeNote": "Five study blocks as the UTS College academic-calendar page prints them for its 2027 tab (block 1 starts in December 2026); orientation is compulsory on the Thursday and Friday before each block. The same page marks its 2026 dates as indicative and subject to change.",
         "intakes": [
           {
@@ -1862,7 +1862,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "2026: A$640 per week (2027: A$660). 200 hours of study per level. One-time international student processing fee A$300 (shared with packaged programs)."
       },
-      "evidence": "utscollege.edu.au/how-to-apply/program-fees re-read 2026-11-08 (robots allows it): the 2026 and 2027 columns read 'Academic English (AE) A$640 per week | A$660 per week'; non-tuition fees are listed for 2026 only; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://utscollege.edu.au/current-students/course-management/academic-calendar read 2026-11-11 (robots allows it): 'Academic English program - dates' 2027 tab: Classes commence Mon 7 Dec 2026, Mon 1 Mar, Mon 10 May, Mon 19 Jul, Mon 27 Sep; Classes end Fri 26 Feb, Fri 7 May, Fri 16 Jul, Fri 24 Sept, Fri 3 Dec",
+      "evidence": "utscollege.edu.au/how-to-apply/program-fees re-read 2026-11-08 (robots allows it): the 2026 and 2027 columns read 'Academic English (AE) A$640 per week | A$660 per week'; non-tuition fees are listed for 2026 only; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://utscollege.edu.au/current-students/course-management/academic-calendar read 2026-11-11 (robots allows it): 'Academic English program - dates' 2027 tab: Classes commence Mon 7 Dec 2026, Mon 1 Mar, Mon 10 May, Mon 19 Jul, Mon 27 Sep; Classes end Fri 26 Feb, Fri 7 May, Fri 16 Jul, Fri 24 Sept, Fri 3 Dec; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -1917,7 +1917,7 @@
         "enrolmentFeeMinor": 27000,
         "priceNote": "Tiered by length (2027 list): NZD 480 (2-12 weeks), 455 (13+). Lowest tier stored as 'from'.",
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: enrolment NZD 270 and materials NZD 105 (2-12 weeks) or 150 (13+ weeks). 2027 list.\n\nPer week, 2027 list: NZD 480 for 2-12 weeks and 455 for 13+ weeks (lowest stored as 'from'); the 2026 list was 466 / 444. Separate: enrolment NZD 270 (the page says it applies to all courses); materials NZD 105 (2-12 weeks) or 150 (13+ weeks).",
+        "priceCovers": "Extra: enrolment NZD 270 and materials NZD 105 (2-12 weeks) or 150 (13+ weeks). 2027 list.\n\nPer week, 2027 list: NZD 480 for 2-12 weeks and 455 for 13+ weeks (the price shown is the lowest); the 2026 list was 466 / 444. Separate: enrolment NZD 270 (the page says it applies to all courses); materials NZD 105 (2-12 weeks) or 150 (13+ weeks).",
         "intakeNote": "Starts every Monday (Tuesday when Monday is a public holiday), as the school's course-dates page prints. All classes are subject to minimum student numbers and dates may change."
       },
       "expect": {
@@ -1929,7 +1929,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "2026 list: NZD 466 per week for 2-12 weeks, 444 for 13+ weeks (lowest stored as 'from'); the 2026 table does not print the unit, the 2027 table says per week. 2027: 480 / 455. Separate: enrolment NZD 265; materials NZD 100 (2026)."
       },
-      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses); first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ccel.co.nz/courses/dates/ read 2026-11-11 (robots allows it): 'General English (Day Time): 2026 – 05 January; 2027 – 04 January (Monday 4 January is a public holiday). Then every Monday (Tuesday when Monday is a public holiday)'",
+      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses); first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ccel.co.nz/courses/dates/ read 2026-11-11 (robots allows it): 'General English (Day Time): 2026 – 05 January; 2027 – 04 January (Monday 4 January is a public holiday). Then every Monday (Tuesday when Monday is a public holiday)'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -1942,7 +1942,7 @@
         "enrolmentFeeMinor": 27000,
         "priceNote": "Tiered by length (2027 list): NZD 480 (2-12 weeks), 455 (13+). Lowest tier stored as 'from'.",
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: enrolment NZD 270 and materials NZD 105 (2-12 weeks) or 150 (13+ weeks); the IELTS exam fee is not included. 2027 list.\n\nSame tiers as General English, 2027 list: NZD 480 for 2-12 weeks and 455 for 13+ weeks (lowest stored as 'from'); the 2026 list was 466 / 444. IELTS exam fee not included. Separate: enrolment NZD 270 (all courses); materials NZD 105 (2-12 weeks) or 150 (13+ weeks).",
+        "priceCovers": "Extra: enrolment NZD 270 and materials NZD 105 (2-12 weeks) or 150 (13+ weeks); the IELTS exam fee is not included. 2027 list.\n\nSame tiers as General English, 2027 list: NZD 480 for 2-12 weeks and 455 for 13+ weeks (the price shown is the lowest); the 2026 list was 466 / 444. IELTS exam fee not included. Separate: enrolment NZD 270 (all courses); materials NZD 105 (2-12 weeks) or 150 (13+ weeks).",
         "intakeNote": "Starts every Monday (Tuesday when Monday is a public holiday), as the school's course-dates page prints. All classes are subject to minimum student numbers and dates may change."
       },
       "expect": {
@@ -1954,7 +1954,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "Same tiers as General English (466 / 444 in 2026)."
       },
-      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses); first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ccel.co.nz/courses/dates/ read 2026-11-11 (robots allows it): 'IELTS Exam Preparation (up to 10 weeks): 2026 – 05 January; 2027 – 04 January (Monday 4 January is a public holiday). Then every Monday (Tuesday when Monday is a public holiday)'",
+      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-08 (robots allows it): 'Course Fees 2027' lists General English Full-time Day (2-12 weeks) $480 per week and (13+ weeks) $455 per week, IELTS Exam Preparation the same, Enrolment Fee $270 (applies to all courses); first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.ccel.co.nz/courses/dates/ read 2026-11-11 (robots allows it): 'IELTS Exam Preparation (up to 10 weeks): 2026 – 05 January; 2027 – 04 January (Monday 4 January is a public holiday). Then every Monday (Tuesday when Monday is a public holiday)'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -2036,7 +2036,7 @@
         "enrolmentFeeMinor": 25000,
         "priceNote": "Tiered 2027 list: AUD 512 (1-10 weeks), 490 (11-30), 480 (31+). Lowest tier stored as 'from'.",
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: enrolment fee AUD 250 and materials AUD 20/week (AUD 400 for 20+ weeks). This is the 2027 list; the 2026 list applies only to applications made until 31 December 2026.\n\nNavitas English fee page, GELI section, 2027 list: tuition AUD 512/week for 1-10 weeks, 490 for 11-30 and 480 for 31+ (lowest stored as 'from'); the 2026 list (AUD 470 up to 25 weeks, 440 from 26) applies to applications made until 31 December 2026. Separate: enrolment fee AUD 250 (2027; 230 in 2026), materials AUD 20/week (AUD 400 for 20+ weeks). 20 hours a week, face-to-face, up to 18 per class, age 16+, 1 to 60 weeks, CRICOS course 0101937. The page shows '$' only; AUD inferred from Australian provider.",
+        "priceCovers": "Extra: enrolment fee AUD 250 and materials AUD 20/week (AUD 400 for 20+ weeks). This is the 2027 list; the 2026 list applies only to applications made until 31 December 2026.\n\nNavitas English fee page, GELI section, 2027 list: tuition AUD 512/week for 1-10 weeks, 490 for 11-30 and 480 for 31+ (the price shown is the lowest); the 2026 list (AUD 470 up to 25 weeks, 440 from 26) applies to applications made until 31 December 2026. Separate: enrolment fee AUD 250 (2027; 230 in 2026), materials AUD 20/week (AUD 400 for 20+ weeks). 20 hours a week, face-to-face, up to 18 per class, age 16+, 1 to 60 weeks, CRICOS course 0101937. The page shows only '$'; the currency is taken to be AUD because the provider is in Australia.",
         "intakeNote": "From 8 February 2027 courses start every Monday, with orientation the same day (Tuesday when Monday is a public holiday), as the Navitas English course-calendar page prints for Griffith English Language Institute. Before that, dated 5-week blocks.",
         "intakes": [
           {
@@ -2058,7 +2058,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "Navitas English fee page, GELI section, 2026: tuition AUD 470/week up to 25 weeks, 440/week from 26 weeks (stored: lowest as 'from'). Separate: enrolment fee AUD 230, materials AUD 20/week (AUD 400 for 20+ weeks). 20 hours a week, face-to-face, up to 18 per class, age 16+, 1 to 60 weeks, CRICOS course 0101937. The page shows '$' only; AUD inferred from Australian provider."
       },
-      "evidence": "navitasenglish.edu.au/apply/fees/ re-read 2026-11-08 (robots allows it): under the 'Griffith English Language Institute' heading the 2026 tab reads enrolment $230, tuition up to 25 weeks $470, 26+ weeks $440, and the 2027 tab reads enrolment $250, General English / IELTS Preparation / Cambridge Preparation 01-10 weeks $512 per week, 11-30 weeks $490, 31+ weeks $480, materials $20 per week ($400 for 20+ weeks); the page says 2026 fees apply to applications made until 31 December 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.navitasenglish.edu.au/courses/course-calendar/ read 2026-11-11 (robots allows it): 'Study at Griffith English Language Institute, General English: 16 November, start 16 November, end 18 December, 5 weeks; 4 January, start 4 January, end 5 February, 5 weeks; From 8 February: Courses start every Monday with Orientation the same day'",
+      "evidence": "navitasenglish.edu.au/apply/fees/ re-read 2026-11-08 (robots allows it): under the 'Griffith English Language Institute' heading the 2026 tab reads enrolment $230, tuition up to 25 weeks $470, 26+ weeks $440, and the 2027 tab reads enrolment $250, General English / IELTS Preparation / Cambridge Preparation 01-10 weeks $512 per week, 11-30 weeks $490, 31+ weeks $480, materials $20 per week ($400 for 20+ weeks); the page says 2026 fees apply to applications made until 31 December 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.navitasenglish.edu.au/courses/course-calendar/ read 2026-11-11 (robots allows it): 'Study at Griffith English Language Institute, General English: 16 November, start 16 November, end 18 December, 5 weeks; 4 January, start 4 January, end 5 February, 5 weeks; From 8 February: Courses start every Monday with Orientation the same day'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -2069,7 +2069,7 @@
         "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
         "feeYear": 2027,
         "checkedOn": "2026-11-08",
-        "priceCovers": "Extra: enrolment fee EUR 70.\n\nEUR 290 a week for 1 to 11 weeks and EUR 270 for 12 to 24 weeks (lowest stored as 'from'). Enrolment fee EUR 70. 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
+        "priceCovers": "Extra: enrolment fee EUR 70.\n\nEUR 290 a week for 1 to 11 weeks and EUR 270 for 12 to 24 weeks (the price shown is the lowest). Enrolment fee EUR 70. 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
         "intakeNote": "A start date every Monday, except bank holidays, as the price list words it."
       },
       "expect": {
@@ -2078,7 +2078,7 @@
         "checkedOn": "2026-11-01",
         "priceCovers": "EUR 290 a week for 1 to 11 weeks, EUR 270 for 12 to 24 weeks. Enrolment fee EUR 70. Price list says prices valid until 31 October 2026, so it had expired at the check date."
       },
-      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)'",
+      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -2086,7 +2086,7 @@
       "title": "General English 26 (morning)",
       "set": {
         "priceAmountMinor": 34500,
-        "priceCovers": "EUR 360 a week for 1 to 11 weeks and EUR 345 for 12 to 24 weeks (lowest stored as 'from'). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
+        "priceCovers": "EUR 360 a week for 1 to 11 weeks and EUR 345 for 12 to 24 weeks (the price shown is the lowest). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
         "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
         "feeYear": 2027,
         "checkedOn": "2026-11-08",
@@ -2098,7 +2098,7 @@
         "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
         "checkedOn": "2026-11-01"
       },
-      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)'",
+      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -2106,7 +2106,7 @@
       "title": "General English 20 PM (afternoon)",
       "set": {
         "priceAmountMinor": 20000,
-        "priceCovers": "EUR 220 a week for 1 to 11 weeks and EUR 200 for 12 to 24 weeks (lowest stored as 'from'). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
+        "priceCovers": "EUR 220 a week for 1 to 11 weeks and EUR 200 for 12 to 24 weeks (the price shown is the lowest). 2027 price list, prices valid until 31 October 2027 (the 2026 list had the same prices).",
         "sourceUrl": "https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf",
         "feeYear": 2027,
         "checkedOn": "2026-11-08",
@@ -2118,7 +2118,7 @@
         "sourceUrl": "https://www.gci.ie/media/filer_public/7e/79/7e79d6bd-1875-4dd6-b04b-60fd590db219/gci_pricelist_2026.pdf",
         "checkedOn": "2026-11-01"
       },
-      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)'",
+      "evidence": "gci.ie/brochures-fees/ and gci_pricelist_2027.pdf re-read 2026-11-08 (robots allows them): the fees page says '2026 fees apply to courses with start dates in 2026 that are booked before 31 October, 2026. 2027 fees apply for all courses booked after 1st November 2026'; the 2027 list is headed 'Price List 2027' and says 'Prices valid until 31 October 2027'; start dates: https://www.gci.ie/media/filer_public/74/5f/745fb4ed-1aaf-4020-9e7d-1734bf1dbc21/gci_pricelist_2027.pdf read 2026-11-10 (robots allows it): price list: 'Flexible courses for every level, with a start date every Monday (except bank holidays*)'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -2146,7 +2146,7 @@
         "feeYear": 2027,
         "checkedOn": "2026-11-08",
         "priceNote": "One programme fee for every session listed; all listed sessions are in 2027.",
-        "priceCovers": "The programme fee includes tuition and materials, residence or homestay accommodation, 3 meals a day, all activities and excursions, airport pick-up and drop-off, local bus tickets and health insurance.\n\nTuition and materials, accommodation (university residence or homestay), 3 meals a day, activities and excursions, airport transfers, local bus tickets and health insurance. Summer 2027 dates: 12 Jul to 6 Aug and 9 Aug to 3 Sep. The programme brochure (olcd-eic-brochure.pdf, read 2026-11-08) lists three sessions, all in 2027 (15 Feb-12 Mar, 12 Jul-6 Aug, 9 Aug-3 Sep) and one 'PROGRAM FEE: $4,950 (CAD)'.",
+        "priceCovers": "The programme fee includes tuition and materials, residence or homestay accommodation, 3 meals a day, all activities and excursions, airport pick-up and drop-off, local bus tickets and health insurance.\n\nOne programme fee applies to every session listed, all in 2027.",
         "intakeNote": "Three 2027 sessions as printed in the programme brochure, with the accommodation and application deadline of each.",
         "intakes": [
           {
@@ -2170,7 +2170,7 @@
         "checkedOn": "2026-10-28",
         "priceCovers": "Tuition and materials, accommodation (university residence or homestay), 3 meals a day, activities and excursions, airport transfers, local bus tickets and health insurance. Summer 2027 dates: 12 Jul to 6 Aug and 9 Aug to 3 Sep."
       },
-      "evidence": "dal.ca English in Canada page and its linked brochure PDF re-read 2026-11-08 (robots allows them): the brochure's 'Dates and accommodation' table lists only 2027 course dates, directly followed by 'PROGRAM FEE: $4,950 (CAD)'; the fee is not itself labelled '2027', so the year is taken from the sessions it is the fee for; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html read 2026-11-09 (robots allows it): brochure table 'Course Dates / Application Deadline / Accommodation / Meals': Feb. 15 - Mar. 12, 2027 (Nov. 15, 2026, Homestay); July 12 - Aug. 6, 2027 (Apr. 15, 2027, Dalhousie Residence); Aug. 9 - Sep. 3, 2027 (Apr. 30, 2027, Homestay)",
+      "evidence": "dal.ca English in Canada page and its linked brochure PDF re-read 2026-11-08 (robots allows them): the brochure's 'Dates and accommodation' table lists only 2027 course dates, directly followed by 'PROGRAM FEE: $4,950 (CAD)'; the fee is not itself labelled '2027', so the year is taken from the sessions it is the fee for; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html read 2026-11-09 (robots allows it): brochure table 'Course Dates / Application Deadline / Accommodation / Meals': Feb. 15 - Mar. 12, 2027 (Nov. 15, 2026, Homestay); July 12 - Aug. 6, 2027 (Apr. 15, 2027, Dalhousie Residence); Aug. 9 - Sep. 3, 2027 (Apr. 30, 2027, Homestay); note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-08"
     },
     {
@@ -2190,7 +2190,7 @@
       "title": "Pre-sessional English, 6 weeks",
       "set": {
         "feeYear": 2026,
-        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 6-week course (courses listed: 2 Nov 2026 (online), 5 Jul 2027 (online), 2 Aug 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 6-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
         "intakeNote": "Courses as listed on the dates-and-fees page.",
         "intakes": [
           {
@@ -2214,7 +2214,7 @@
         "feeYear": 2027,
         "priceCovers": "Whole-course tuition fee for a 6-week course (courses listed: 2 Nov 2026 (online), 5 Jul 2027 (online), 2 Aug 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
       },
-      "evidence": "liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 6 weeks: Nov 2026 online (2 Nov-11 Dec), July 2027 online (5 Jul-13 Aug), August 2027 on campus (2 Aug-10 Sep), each 'Course starts / Course ends' as printed",
+      "evidence": "liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 6 weeks: Nov 2026 online (2 Nov-11 Dec), July 2027 online (5 Jul-13 Aug), August 2027 on campus (2 Aug-10 Sep), each 'Course starts / Course ends' as printed; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2222,7 +2222,7 @@
       "title": "Pre-sessional English, 10 weeks",
       "set": {
         "feeYear": 2026,
-        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 10-week course (courses listed: 5 Oct 2026 (online), 7 Jun 2027 (online), 5 Jul 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 10-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
         "intakeNote": "Courses as listed on the dates-and-fees page.",
         "intakes": [
           {
@@ -2246,7 +2246,7 @@
         "feeYear": 2027,
         "priceCovers": "Whole-course tuition fee for a 10-week course (courses listed: 5 Oct 2026 (online), 7 Jun 2027 (online), 5 Jul 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read."
       },
-      "evidence": "liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 10 weeks: Oct 2026 online (5 Oct-11 Dec), June 2027 online (7 Jun-13 Aug), July 2027 on campus (5 Jul-10 Sep), as printed",
+      "evidence": "liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 10 weeks: Oct 2026 online (5 Oct-11 Dec), June 2027 online (7 Jun-13 Aug), July 2027 on campus (5 Jul-10 Sep), as printed; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2254,7 +2254,7 @@
       "title": "Full-time Intensive English Language Program (7-week session)",
       "set": {
         "priceAmountMinor": 399700,
-        "priceCovers": "Mandatory fees of USD 540 are added to tuition of USD 3,457: the page's total, stored here, is USD 3,997 per 7-week session. F-1 students must also buy health insurance (USD 400 extra).\n\nThe page says the cost includes tuition, curriculum and materials, student services support and activities, technology and facilities access, the initial placement test (if applicable) and academic tutoring. Paying for two sessions in advance is USD 6,957 (13% saving per the page). The Summer 2 session is 5 weeks at the same tuition. The page says its prices are based on academic year 2026-2027 and may increase for 2027-2028.",
+        "priceCovers": "Mandatory fees of USD 540 are added to tuition of USD 3,457: the page's total is USD 3,997 per 7-week session. F-1 students must also buy health insurance (USD 400 extra).\n\nThe page says the cost includes tuition, curriculum and materials, student services support and activities, technology and facilities access, the initial placement test (if applicable) and academic tutoring. Paying for two sessions in advance is USD 6,957 (13% saving per the page). The Summer 2 session is 5 weeks at the same tuition. The page says its prices are based on academic year 2026-2027 and may increase for 2027-2028.",
         "intakeNote": "Sessions are printed with their class dates and an application deadline; the Summer 2 session is a 5-week schedule at the same tuition.",
         "intakes": [
           {
@@ -2303,16 +2303,16 @@
         "priceAmountMinor": 345700,
         "priceCovers": "Tuition USD 3,457 plus fees USD 540 = USD 3,997 per 7-week session, which the page says includes tuition, curriculum and materials, student services, technology and facilities access, initial placement test and tutoring. F-1 students must buy health insurance, USD 400 extra. Paying for two sessions in advance is USD 6,957 (13% saving per the page). The Summer 2 session is 5 weeks at the same tuition."
       },
-      "evidence": "global.temple.edu IELP program details re-read 2026-11-09: the full-time cost block prints 'Tuition: $3,457.00, Fees: $540.00, Total: $3,997.00' per 7-week session, 'Students on an F1 Visa must purchase health insurance for an additional $400' and 'Pay only $6,957' for two sessions; the part-time blocks on the same page are dated 2024-2025 and 2025-2026 and are not stored; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://global.temple.edu/center-american-language-culture/our-programs/programs-undergraduate-pathway-students/intensive-english-language-program/ielp-program-details read 2026-11-10 (robots allows it): 'Fall 1 2026 Class Dates: August 24 - October 9, 2026 / Application Deadline: July 19, 2026' and the seven sessions after it; 'The Summer 2 schedule is a 5-week schedule ... the tuition is the same'",
+      "evidence": "global.temple.edu IELP program details re-read 2026-11-09: the full-time cost block prints 'Tuition: $3,457.00, Fees: $540.00, Total: $3,997.00' per 7-week session, 'Students on an F1 Visa must purchase health insurance for an additional $400' and 'Pay only $6,957' for two sessions; the part-time blocks on the same page are dated 2024-2025 and 2025-2026 and are not stored; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://global.temple.edu/center-american-language-culture/our-programs/programs-undergraduate-pathway-students/intensive-english-language-program/ielp-program-details read 2026-11-10 (robots allows it): 'Fall 1 2026 Class Dates: August 24 - October 9, 2026 / Application Deadline: July 19, 2026' and the seven sessions after it; 'The Summer 2 schedule is a 5-week schedule ... the tuition is the same'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
       "slug": "ut-austin-english-language-center",
       "title": "English Language Program / Academic English Program, 14-week fall or spring term",
-      "evidence": "global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep read 2026-11-10 (robots allows it): session table: 'Fall 2026 August 17 - December 7 ... 14 weeks' and 'Spring 2027 January 5 - April 26 ... 14 weeks'",
+      "evidence": "global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep read 2026-11-10 (robots allows it): session table: 'Fall 2026 August 17 - December 7 ... 14 weeks' and 'Spring 2027 January 5 - April 26 ... 14 weeks'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09",
       "set": {
-        "priceCovers": "Tuition only. Health insurance through the university is required of all students on F-1/F-2 or J-1/J-2 visas unless they show a qualifying private policy (the page's typical-expense table: USD 1,548 for 14 weeks, USD 928 for 7 weeks); room and board and books are extra.\n\nThe page states no fee year: the fee is printed against the Fall 2026 and Spring 2027 sessions, and 2026 in the data is a convention. USD 5,195 for Fall 2026 (Aug 17 to Dec 7) and the same for Spring 2027 (Jan 5 to Apr 26). Elective courses are listed separately (each course USD 585, 500 or 400 depending on category). Sponsored students pay university fees of USD 800.",
+        "priceCovers": "Tuition only. Health insurance through the university is required of all students on F-1/F-2 or J-1/J-2 visas unless they show a qualifying private policy (the page's typical-expense table: USD 1,548 for 14 weeks, USD 928 for 7 weeks); room and board and books are extra.\n\nThe page does not print the year of these fees: the fee is printed against the Fall 2026 and Spring 2027 sessions. USD 5,195 for Fall 2026 (Aug 17 to Dec 7) and the same for Spring 2027 (Jan 5 to Apr 26). Elective courses are listed separately (each course USD 585, 500 or 400 depending on category). Sponsored students pay university fees of USD 800.",
         "intakeNote": "Sessions as printed on the dates-and-costs page.",
         "intakes": [
           {
@@ -2334,10 +2334,10 @@
     {
       "slug": "ut-austin-english-language-center",
       "title": "7-week session (Fall I 2026 / Spring I 2027)",
-      "evidence": "global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep read 2026-11-10 (robots allows it): session table: 'Fall I 2026 August 17 - October 9 ... 7 weeks' and 'Spring I 2027 January 5 - February 26 ... 7 weeks'",
+      "evidence": "global.utexas.edu dates-and-costs-elp-and-aep re-read 2026-11-09: the 'Estimated Expenses by Program Term' table lists health insurance $1,548 (14 weeks) and $928 (7 weeks) with the footnote 'Health insurance through The University of Texas is required of all students on F-1/F-2 or J-1/J-2 visas, unless they provide proof of a private policy that meets or exceeds university requirements'; the session table prints Fall 2026, Fall I 2026, Spring 2027 and Spring I 2027 and no separate fee year; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://global.utexas.edu/english-language-center/programs/english-language/dates-and-costs-elp-and-aep read 2026-11-10 (robots allows it): session table: 'Fall I 2026 August 17 - October 9 ... 7 weeks' and 'Spring I 2027 January 5 - February 26 ... 7 weeks'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09",
       "set": {
-        "priceCovers": "Tuition only. Health insurance through the university is required of all students on F-1/F-2 or J-1/J-2 visas unless they show a qualifying private policy (the page's typical-expense table: USD 1,548 for 14 weeks, USD 928 for 7 weeks); room and board and books are extra.\n\nThe page states no fee year: the fee is printed against the Fall 2026 and Spring 2027 sessions, and 2026 in the data is a convention. USD 2,600 per 7-week session.",
+        "priceCovers": "Tuition only. Health insurance through the university is required of all students on F-1/F-2 or J-1/J-2 visas unless they show a qualifying private policy (the page's typical-expense table: USD 1,548 for 14 weeks, USD 928 for 7 weeks); room and board and books are extra.\n\nThe page does not print the year of these fees: the fee is printed against the Fall 2026 and Spring 2027 sessions. USD 2,600 per 7-week session.",
         "intakeNote": "Sessions as printed on the dates-and-costs page.",
         "intakes": [
           {
@@ -2359,10 +2359,10 @@
     {
       "slug": "university-of-liverpool-english-language-centre",
       "title": "Pre-sessional English, 12 weeks",
-      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 12 weeks: May 2027 online, 'Course starts: 20 May 2027', as printed",
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 12 weeks: May 2027 online, 'Course starts: 20 May 2027', as printed; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09",
       "set": {
-        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 12-week course (course listed: 20 May 2027 (online)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 12-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
         "intakeNote": "Course as listed on the dates-and-fees page.",
         "intakes": [
           {
@@ -2379,10 +2379,10 @@
     {
       "slug": "university-of-liverpool-english-language-centre",
       "title": "Pre-sessional English, 20 weeks",
-      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 20 weeks: April 2027 on campus, 'Course starts: 5 April 2027 / Course ends: 10 September 2027'",
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 20 weeks: April 2027 on campus, 'Course starts: 5 April 2027 / Course ends: 10 September 2027'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09",
       "set": {
-        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 20-week course (course listed: 5 Apr 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 20-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
         "intakeNote": "Course as listed on the dates-and-fees page.",
         "intakes": [
           {
@@ -2399,10 +2399,10 @@
     {
       "slug": "university-of-liverpool-english-language-centre",
       "title": "Pre-sessional English, 30 weeks",
-      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 30 weeks: January 2027 on campus, 'Course starts: 11 January 2027 / Course ends: 10 September 2027'",
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 30 weeks: January 2027 on campus, 'Course starts: 11 January 2027 / Course ends: 10 September 2027'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09",
       "set": {
-        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 30-week course (course listed: January 2027 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 30-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
         "intakeNote": "Course as listed on the dates-and-fees page.",
         "intakes": [
           {
@@ -2419,10 +2419,10 @@
     {
       "slug": "university-of-liverpool-english-language-centre",
       "title": "Pre-sessional English, 40 weeks",
-      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 40 weeks: October 2026 on campus, 'Course starts: 5 October 2026 / Course ends: 10 September 2027'",
+      "evidence": "liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 40 weeks: October 2026 on campus, 'Course starts: 5 October 2026 / Course ends: 10 September 2027'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09",
       "set": {
-        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe page states no fee year: the fee applies to the starts listed below, and the year held in the data is a convention (the earliest listed start), not a year the school printed. Whole-course tuition fee for a 40-week course (course listed: October 2026 (on campus)). The page is for applicants to the University of Liverpool; entry rules were not read.",
+        "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 40-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
         "intakeNote": "Course as listed on the dates-and-fees page.",
         "intakes": [
           {
@@ -2442,7 +2442,7 @@
       "set": {
         "priceAmountMinor": 11000,
         "priceIsFrom": true,
-        "priceCovers": "Per week for the first 12 weeks: low season EUR 130, high season (a start date from 1 June to 31 August) EUR 180; from week 13 each further week is EUR 110, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
+        "priceCovers": "Summer starts (1 June to 31 August) cost EUR 180 a week for the first 12 weeks; other start dates cost EUR 130 a week. From week 13 each further week is EUR 110, the lowest rate published.\n\nAdministration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
         "intakeNote": "Start day: any Monday, as the price list words it.",
         "priceVariesBySeason": true
       },
@@ -2451,7 +2451,7 @@
         "priceIsFrom": false,
         "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 180 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
       },
-      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE10 as Low season EUR 130, High season EUR 180, Additional week EUR 110; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10",
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE10 as Low season EUR 130, High season EUR 180, Additional week EUR 110; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2460,7 +2460,7 @@
       "set": {
         "priceAmountMinor": 16000,
         "priceIsFrom": true,
-        "priceCovers": "Per week for the first 12 weeks: low season EUR 200, high season (a start date from 1 June to 31 August) EUR 250; from week 13 each further week is EUR 160, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
+        "priceCovers": "Summer starts (1 June to 31 August) cost EUR 250 a week for the first 12 weeks; other start dates cost EUR 200 a week. From week 13 each further week is EUR 160, the lowest rate published.\n\nAdministration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
         "intakeNote": "Start day: any Monday, as the price list words it.",
         "priceVariesBySeason": true
       },
@@ -2469,7 +2469,7 @@
         "priceIsFrom": false,
         "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 250 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
       },
-      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE20 as Low season EUR 200, High season EUR 250, Additional week EUR 160; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10",
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE20 as Low season EUR 200, High season EUR 250, Additional week EUR 160; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2478,7 +2478,7 @@
       "set": {
         "priceAmountMinor": 20000,
         "priceIsFrom": true,
-        "priceCovers": "Per week for the first 12 weeks: low season EUR 275, high season (a start date from 1 June to 31 August) EUR 325; from week 13 each further week is EUR 200, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
+        "priceCovers": "Summer starts (1 June to 31 August) cost EUR 325 a week for the first 12 weeks; other start dates cost EUR 275 a week. From week 13 each further week is EUR 200, the lowest rate published.\n\nAdministration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
         "intakeNote": "Start day: any Monday, as the price list words it.",
         "priceVariesBySeason": true
       },
@@ -2487,7 +2487,7 @@
         "priceIsFrom": false,
         "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 325 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
       },
-      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists IE30 as Low season EUR 275, High season EUR 325, Additional week EUR 200; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10",
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists IE30 as Low season EUR 275, High season EUR 325, Additional week EUR 200; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2496,7 +2496,7 @@
       "set": {
         "priceAmountMinor": 50000,
         "priceIsFrom": true,
-        "priceCovers": "Per week for the first 12 weeks: low season EUR 600, high season (a start date from 1 June to 31 August) EUR 650; from week 13 each further week is EUR 500, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
+        "priceCovers": "Summer starts (1 June to 31 August) cost EUR 650 a week for the first 12 weeks; other start dates cost EUR 600 a week. From week 13 each further week is EUR 500, the lowest rate published.\n\nAdministration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
         "intakeNote": "Start day: any Monday, as the price list words it.",
         "priceVariesBySeason": true
       },
@@ -2505,7 +2505,7 @@
         "priceIsFrom": false,
         "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 650 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
       },
-      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists CI30 as Low season EUR 600, High season EUR 650, Additional week EUR 500; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10",
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists CI30 as Low season EUR 600, High season EUR 650, Additional week EUR 500; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2513,14 +2513,14 @@
       "title": "Business English group, 20 lessons per week",
       "set": {
         "priceIsFrom": true,
-        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 190, high season (28 June to 27 August 2027) EUR 240; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+        "priceCovers": "High season (28 June to 27 August 2027) costs EUR 240 a week for 1 to 7 weeks; the price shown, EUR 190 a week, is for the rest of the year.\n\nPrices are for 1 to 7 weeks, per person per week (1 week = 5 days). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
         "priceVariesBySeason": true
       },
       "expect": {
         "priceIsFrom": false,
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 240 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027)",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027); note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2528,14 +2528,14 @@
       "title": "Intensive Business English group, 30 lessons per week",
       "set": {
         "priceIsFrom": true,
-        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 285, high season (28 June to 27 August 2027) EUR 335; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+        "priceCovers": "High season (28 June to 27 August 2027) costs EUR 335 a week for 1 to 7 weeks; the price shown, EUR 285 a week, is for the rest of the year.\n\nPrices are for 1 to 7 weeks, per person per week (1 week = 5 days). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
         "priceVariesBySeason": true
       },
       "expect": {
         "priceIsFrom": false,
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 335 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 285 and High Season 335 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027)",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 285 and High Season 335 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027); note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2543,14 +2543,14 @@
       "title": "IELTS, 20 lessons per week",
       "set": {
         "priceIsFrom": true,
-        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 190, high season (28 June to 27 August 2027) EUR 240; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+        "priceCovers": "High season (28 June to 27 August 2027) costs EUR 240 a week for 1 to 7 weeks; the price shown, EUR 190 a week, is for the rest of the year.\n\nPrices are for 1 to 7 weeks, per person per week (1 week = 5 days). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
         "priceVariesBySeason": true
       },
       "expect": {
         "priceIsFrom": false,
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 240 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027)",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027); note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2725,39 +2725,39 @@
       "slug": "impact-english-college",
       "title": "General English",
       "set": {
-        "priceCovers": "Extra: application fee AUD 200 (once), textbook and materials AUD 15 a week (minimum AUD 60 per course), Overseas Student Health Cover AUD 54 a month (single) and accommodation placement fee AUD 350. The 2026 fee is valid for applications made by 31 Dec 2026.\n\nTuition per week, same for all courses on the 2026 price list. Levels Elementary to Advanced; start every Monday; minimum 4 weeks; a level takes about 10 weeks; weekly lesson hours not stated on the pages read. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+        "priceCovers": "Extra: application fee AUD 200 (once), textbook and materials AUD 15 a week (minimum AUD 60 per course), Overseas Student Health Cover AUD 54 a month (single) and accommodation placement fee AUD 350. The 2026 fee is valid for applications made by 31 Dec 2026.\n\nTuition per week, same for all courses on the 2026 price list. Levels Elementary to Advanced; start every Monday; minimum 4 weeks; a level takes about 10 weeks; weekly lesson hours not stated on the pages read. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. The page shows only \"$\"; the currency is taken to be AUD because the school is in Australia.",
         "intakeNote": "Start every Monday, as the price list words it."
       },
       "expect": {
         "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Levels Elementary to Advanced; start every Monday; minimum 4 weeks; a level takes about 10 weeks; weekly lesson hours not stated on the pages read. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.impactenglish.edu.au/2026-intake-dates--fees.html read 2026-11-10 (robots allows it): fees page: 'Every Monday' beside each course",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.impactenglish.edu.au/2026-intake-dates--fees.html read 2026-11-10 (robots allows it): fees page: 'Every Monday' beside each course; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "impact-english-college",
       "title": "Business English",
       "set": {
-        "priceCovers": "Extra: application fee AUD 200 (once), textbook and materials AUD 15 a week (minimum AUD 60 per course), Overseas Student Health Cover AUD 54 a month (single) and accommodation placement fee AUD 350. The 2026 fee is valid for applications made by 31 Dec 2026.\n\nTuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+        "priceCovers": "Extra: application fee AUD 200 (once), textbook and materials AUD 15 a week (minimum AUD 60 per course), Overseas Student Health Cover AUD 54 a month (single) and accommodation placement fee AUD 350. The 2026 fee is valid for applications made by 31 Dec 2026.\n\nTuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. The page shows only \"$\"; the currency is taken to be AUD because the school is in Australia.",
         "intakeNote": "Start every Monday, as the price list words it."
       },
       "expect": {
         "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.impactenglish.edu.au/2026-intake-dates--fees.html read 2026-11-10 (robots allows it): fees page: 'Every Monday' beside each course",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.impactenglish.edu.au/2026-intake-dates--fees.html read 2026-11-10 (robots allows it): fees page: 'Every Monday' beside each course; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "impact-english-college",
       "title": "IELTS/EAP",
       "set": {
-        "priceCovers": "Extra: application fee AUD 200 (once), textbook and materials AUD 15 a week (minimum AUD 60 per course), Overseas Student Health Cover AUD 54 a month (single) and accommodation placement fee AUD 350. The 2026 fee is valid for applications made by 31 Dec 2026.\n\nTuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate+; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page.",
+        "priceCovers": "Extra: application fee AUD 200 (once), textbook and materials AUD 15 a week (minimum AUD 60 per course), Overseas Student Health Cover AUD 54 a month (single) and accommodation placement fee AUD 350. The 2026 fee is valid for applications made by 31 Dec 2026.\n\nTuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate+; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. The page shows only \"$\"; the currency is taken to be AUD because the school is in Australia.",
         "intakeNote": "Start every Monday, as the price list words it."
       },
       "expect": {
         "priceCovers": "Tuition per week, same for all courses on the 2026 price list. Entry requirement Upper Intermediate+; minimum 5 weeks; start every Monday. Extra: application fee AUD 200 (once), textbook and materials AUD 15 per week (minimum AUD 60 per course), Overseas Student Health Cover (AUD 54 per month single), accommodation placement fee AUD 350. The 2026 tuition fee is stated as valid for applications made by 31 Dec 2026; fees may change. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.impactenglish.edu.au/2026-intake-dates--fees.html read 2026-11-10 (robots allows it): fees page: 'Every Monday' beside each course",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.impactenglish.edu.au/2026-intake-dates--fees.html read 2026-11-10 (robots allows it): fees page: 'Every Monday' beside each course; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
@@ -3058,96 +3058,96 @@
       "slug": "rose-of-york-english-school-london",
       "title": "General English Standard, morning (09:30-12:45), 15 hours",
       "set": {
-        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; list prices are stored.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
+        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; the prices shown are the list prices.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; the prices shown are the list prices."
       },
       "expect": {
         "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rose-of-york-english-school-london",
       "title": "General English Standard, afternoon (14:15-17:30), 15 hours",
       "set": {
-        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; list prices are stored.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
+        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; the prices shown are the list prices.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; the prices shown are the list prices."
       },
       "expect": {
         "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rose-of-york-english-school-london",
       "title": "Semi Intensive, morning plus Booster 1, 20 hours",
       "set": {
-        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; list prices are stored.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
+        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; the prices shown are the list prices.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; the prices shown are the list prices."
       },
       "expect": {
         "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rose-of-york-english-school-london",
       "title": "Semi Intensive, Booster 1 and 2 plus afternoon, 20 hours",
       "set": {
-        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; list prices are stored.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
+        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; the prices shown are the list prices.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; the prices shown are the list prices."
       },
       "expect": {
         "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rose-of-york-english-school-london",
       "title": "Intensive, morning plus Booster 1 and 2, 25 hours",
       "set": {
-        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; list prices are stored.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
+        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; the prices shown are the list prices.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; the prices shown are the list prices."
       },
       "expect": {
         "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rose-of-york-english-school-london",
       "title": "Super Intensive, 35 hours",
       "set": {
-        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; list prices are stored.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
+        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; the prices shown are the list prices.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; the prices shown are the list prices."
       },
       "expect": {
         "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rose-of-york-english-school-london",
       "title": "IELTS Exam Preparation Standard, morning, 15 hours",
       "set": {
-        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; list prices are stored.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
+        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; the prices shown are the list prices.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; the prices shown are the list prices."
       },
       "expect": {
         "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rose-of-york-english-school-london",
       "title": "IELTS Exam Preparation Semi Intensive, morning plus Booster 1, 20 hours",
       "set": {
-        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; list prices are stored.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
+        "priceCovers": "Extra: registration fee GBP 50 and course books GBP 45 each. The sheet also advertises a winter promotion; the prices shown are the list prices.\n\nWeekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; the prices shown are the list prices."
       },
       "expect": {
         "priceCovers": "Weekly price; the price list is headed 'Effective 01 January 2026'. Registration fee GBP 50 and course books GBP 45 each are extra. Maximum class size 16; minimum booking 1 week; adult group classes 16+. The sheet also advertises a winter promotion; list prices are stored."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
@@ -3323,36 +3323,36 @@
       "slug": "gateway-school-of-english-malta",
       "title": "General English group, 20 lessons per week",
       "set": {
-        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is stored (high season, 28 June to 27 August 2027: EUR 155 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
+        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is the one shown (high season, 28 June to 27 August 2027: EUR 155 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
       },
       "expect": {
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 155 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "gateway-school-of-english-malta",
       "title": "Intensive General English group, 30 lessons per week",
       "set": {
-        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is stored (high season, 28 June to 27 August 2027: EUR 190 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
+        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is the one shown (high season, 28 June to 27 August 2027: EUR 190 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
       },
       "expect": {
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 190 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "gateway-school-of-english-malta",
       "title": "IELTS, 10 lessons per week",
       "set": {
-        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is stored (high season, 28 June to 27 August 2027: EUR 100 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is the one shown (high season, 28 June to 27 August 2027: EUR 100 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
       "expect": {
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 100 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
@@ -3385,26 +3385,26 @@
       "slug": "nzlc-auckland",
       "title": "General English, morning full-time (20 hours/week)",
       "set": {
-        "priceCovers": "Extra: a textbook/material fee per the school's 2026 policy (amount not stored).\n\n2026 fee sheet: NZD 480/week for 1-11 weeks, 470 for 12-23, 460 for 24-35, 450 for 36+ (lowest stored as 'from'). 8:30-13:30 Mon-Fri; 1-52 weeks; adults 18+ (16+ by approval). Textbook/material fee per the school's 2026 policy (not stored).",
+        "priceCovers": "Extra: a textbook/material fee per the school's 2026 policy (the amount is not given here).\n\n2026 fee sheet: NZD 480/week for 1-11 weeks, 470 for 12-23, 460 for 24-35, 450 for 36+ (the price shown is the lowest). 8:30-13:30 Mon-Fri; 1-52 weeks; adults 18+ (16+ by approval). Textbook/material fee per the school's 2026 policy (the amount is not given here).",
         "intakeNote": "Any week, on a Monday, as the fee sheet words it."
       },
       "expect": {
         "priceCovers": "2026 fee sheet: NZD 480/week for 1-11 weeks, 470 for 12-23, 460 for 24-35, 450 for 36+ (lowest stored as 'from'). 8:30-13:30 Mon-Fri; 1-52 weeks; adults 18+ (16+ by approval). Textbook/material fee per the school's 2026 policy (not stored)."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf read 2026-11-10 (robots allows it): fee sheet: 'Any week, on Monday'",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf read 2026-11-10 (robots allows it): fee sheet: 'Any week, on Monday'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "rotorua-english-language-academy",
       "title": "General English, full-time intensive (25 hours/week)",
       "set": {
-        "priceCovers": "Includes 15% GST. Extra: enrolment NZD 250 and materials NZD 120.\n\n2026: NZD 460/week for 2-12 weeks, 440 for 13-24, 410 for 25+ (lowest stored as 'from'); includes 15% GST. Separate: enrolment NZD 250, materials NZD 120.",
+        "priceCovers": "Includes 15% GST. Extra: enrolment NZD 250 and materials NZD 120.\n\n2026: NZD 460/week for 2-12 weeks, 440 for 13-24, 410 for 25+ (the price shown is the lowest); includes 15% GST. Separate: enrolment NZD 250, materials NZD 120.",
         "intakeNote": "Any Monday, if the course is available that week, as the school's General English page says."
       },
       "expect": {
         "priceCovers": "2026: NZD 460/week for 2-12 weeks, 440 for 13-24, 410 for 25+ (lowest stored as 'from'); includes 15% GST. Separate: enrolment NZD 250, materials NZD 120."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://rela.co.nz/courses/general-english-course/ read 2026-11-11: 'Students can begin any General English course on Monday in any week, if the course is available that week.'",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://rela.co.nz/courses/general-english-course/ read 2026-11-11: 'Students can begin any General English course on Monday in any week, if the course is available that week.'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
@@ -3437,7 +3437,7 @@
       "slug": "university-of-auckland-english-language-academy",
       "title": "General English",
       "set": {
-        "priceCovers": "Extra: registration NZD 320 and resource fee NZD 110.\n\n2026 fee sheet: NZD 515/week for 2-11 weeks, 505/week for 12+ weeks (lowest stored as 'from'); '$' printed, NZD inferred. Separate: registration NZD 320, resource fee NZD 110.",
+        "priceCovers": "Extra: registration NZD 320 and resource fee NZD 110.\n\n2026 fee sheet: NZD 515/week for 2-11 weeks, 505/week for 12+ weeks (the price shown is the lowest); the page prints only '$', taken to be NZD. Separate: registration NZD 320, resource fee NZD 110.",
         "intakeNote": "Course dates as printed on the 2026 dates page (2026 only).",
         "intakes": [
           {
@@ -3505,7 +3505,7 @@
       "expect": {
         "priceCovers": "2026 fee sheet: NZD 515/week for 2-11 weeks, 505/week for 12+ weeks (lowest stored as 'from'); '$' printed, NZD inferred. Separate: registration NZD 320, resource fee NZD 110."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf read 2026-11-09 (robots allows it): 'Dates 2026' page, General English (GE): 05 January - 16 January 2026 (2 weeks) through 07 December - 18 December 2026 (2 weeks), fifteen blocks, read from the rendered PDF",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf read 2026-11-09 (robots allows it): 'Dates 2026' page, General English (GE): 05 January - 16 January 2026 (2 weeks) through 07 December - 18 December 2026 (2 weeks), fifteen blocks, read from the rendered PDF; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
@@ -3548,10 +3548,14 @@
       "title": "General English, full-time (23 hours/week), standard season",
       "set": {
         "intakeNote": "Students may start classes any Monday (examination preparation classes have set start dates), as the page words it.",
-        "priceVariesBySeason": true
+        "priceVariesBySeason": true,
+        "priceCovers": "Peak rate NZD 495 a week (5 Jan to 26 Mar and 6 Sep to 24 Dec 2027); the standard rate, NZD 455 a week, applies 30 Mar to 3 Sep 2027.\n\n2027 list (the page is titled 2027). Includes two free after-school activities. Separate: registration NZD 275 once; materials base NZD 75 plus NZD 5/week after 12 weeks."
       },
-      "evidence": "start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': 'Students may start classes any Monday, except for examination preparation classes which have set start dates.'; priceVariesBySeason: the fees page prints a standard rate (NZD 455 a week, 30 Mar-3 Sep 2027) and a peak rate (NZD 495, 5 Jan-26 Mar and 6 Sep-24 Dec 2027); found by the seasonal rule 2026-11-11",
-      "checkedOn": "2026-11-10"
+      "evidence": "start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': 'Students may start classes any Monday, except for examination preparation classes which have set start dates.'; priceVariesBySeason: the fees page prints a standard rate (NZD 455 a week, 30 Mar-3 Sep 2027) and a peak rate (NZD 495, 5 Jan-26 Mar and 6 Sep-24 Dec 2027); found by the seasonal rule 2026-11-11; note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-10",
+      "expect": {
+        "priceCovers": "2027 list (the page is titled 2027): standard rate NZD 455/week 30 Mar-3 Sep 2027; peak rate NZD 495/week 5 Jan-26 Mar and 6 Sep-24 Dec 2027. Includes two free after-school activities. Separate: registration NZD 275 once; materials base NZD 75 plus NZD 5/week after 12 weeks."
+      }
     },
     {
       "slug": "mount-maunganui-language-centre",
@@ -3736,7 +3740,7 @@
       "name": "Homestay (18+)",
       "set": {
         "priceAmountMinor": 39900,
-        "priceCovers": "Winter supplement NZD 35 per week applies 1 May to 31 Aug 2027, on top of the stored price of NZD 399 per week (the page prints 'weel').\n\n2027. Accommodation placement fee NZD 300 separate.",
+        "priceCovers": "A winter supplement of NZD 35 a week applies from 1 May to 31 Aug 2027, on top of the NZD 399 a week shown.\n\n2027. Accommodation placement fee NZD 300 separate.",
         "feeYear": 2027,
         "checkedOn": "2026-11-09",
         "priceVariesBySeason": true,
@@ -3748,7 +3752,7 @@
         "checkedOn": "2026-10-28",
         "priceIsFrom": false
       },
-      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (age 18+) $399' against the 2026 table's $385, 'Accommodation Placement Fee (18+) $300' (2026: $250) and 'Winter Supplement (01/05/2027-31/08/2027) $35 per weel' (2026: $21); winter supplement moved to the front of the note 2026-11-11; no figure changed",
+      "evidence": "ccel.co.nz/courses/fees/ re-read 2026-11-09 (robots allows everything): the page holds a '2026 Fees' block and a '2027 Fees' block; the 'Accommodation Fees 2027' table prints 'Homestay (age 18+) $399' against the 2026 table's $385, 'Accommodation Placement Fee (18+) $300' (2026: $250) and 'Winter Supplement (01/05/2027-31/08/2027) $35 per weel' (2026: $21); winter supplement moved to the front of the note 2026-11-11; no figure changed; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -3825,7 +3829,7 @@
       "set": {
         "priceAmountMinor": null,
         "priceIsFrom": false,
-        "priceCovers": "The price list prints 'from NZD 1,270 per week' with no year, while the homestay rows beside it print separate 2026 and 2027 prices; the year of the apartment price is not stated, so no price is stored. Apartment sharing/occupancy not stated.",
+        "priceCovers": "The price list prints 'from NZD 1,270 per week' with no year, while the homestay prices beside it show separate 2026 and 2027 figures; the year of the apartment price is not stated, so no price is shown here. Apartment sharing/occupancy not stated.",
         "checkedOn": "2026-11-09"
       },
       "expect": {
@@ -3834,7 +3838,7 @@
         "priceCovers": "Price list says 'from NZD 1,270 per week'; apartment sharing/occupancy not stated.",
         "checkedOn": "2026-10-28"
       },
-      "evidence": "languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09: 'Quest on Eden ... from $1,270 per week' carries no (2026) or (2027) label, unlike the homestay and extra-night lines, so the year is unclear and the price is emptied",
+      "evidence": "languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09: 'Quest on Eden ... from $1,270 per week' carries no (2026) or (2027) label, unlike the homestay and extra-night lines, so the year is unclear and the price is emptied; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -3843,17 +3847,16 @@
       "set": {
         "priceAmountMinor": null,
         "priceIsFrom": false,
-        "checkedOn": "2026-11-09"
+        "checkedOn": "2026-11-09",
+        "priceCovers": "Table header 'Price from'; unit not printed for this residence (weekly assumed); £100 kitchen and bedding pack fee. Age 18+. Summer supplement £20/week. No price is shown here: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be matched to the list the courses come from."
       },
       "expect": {
         "priceAmountMinor": 37500,
         "priceIsFrom": true,
-        "checkedOn": "2026-10-28"
+        "checkedOn": "2026-10-28",
+        "priceCovers": "Table header 'Price from'; unit not printed for this residence (weekly assumed); £100 kitchen and bedding pack fee. Age 18+. Summer supplement £20/week."
       },
-      "append": {
-        "priceCovers": " No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from."
-      },
-      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied",
+      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -3862,17 +3865,16 @@
       "set": {
         "priceAmountMinor": null,
         "priceIsFrom": false,
-        "checkedOn": "2026-11-09"
+        "checkedOn": "2026-11-09",
+        "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week. No price is shown here: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be matched to the list the courses come from."
       },
       "expect": {
         "priceAmountMinor": 20000,
         "priceIsFrom": true,
-        "checkedOn": "2026-10-28"
+        "checkedOn": "2026-10-28",
+        "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week."
       },
-      "append": {
-        "priceCovers": " No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from."
-      },
-      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied",
+      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -3881,17 +3883,16 @@
       "set": {
         "priceAmountMinor": null,
         "priceIsFrom": false,
-        "checkedOn": "2026-11-09"
+        "checkedOn": "2026-11-09",
+        "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week. No price is shown here: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be matched to the list the courses come from."
       },
       "expect": {
         "priceAmountMinor": 20000,
         "priceIsFrom": true,
-        "checkedOn": "2026-10-28"
+        "checkedOn": "2026-10-28",
+        "priceCovers": "Per week, 'Price from'. Age 18+. Summer supplement £20/week."
       },
-      "append": {
-        "priceCovers": " No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from."
-      },
-      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied",
+      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -3900,17 +3901,16 @@
       "set": {
         "priceAmountMinor": null,
         "priceIsFrom": false,
-        "checkedOn": "2026-11-09"
+        "checkedOn": "2026-11-09",
+        "priceCovers": "Per week, 'Price from'; breakfast and dinner. Age 16+. £30/week dietary supplement; summer supplement £20/week. No price is shown here: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be matched to the list the courses come from."
       },
       "expect": {
         "priceAmountMinor": 28500,
         "priceIsFrom": true,
-        "checkedOn": "2026-10-28"
+        "checkedOn": "2026-10-28",
+        "priceCovers": "Per week, 'Price from'; breakfast and dinner. Age 16+. £30/week dietary supplement; summer supplement £20/week."
       },
-      "append": {
-        "priceCovers": " No price is stored: the accommodation page prints no year (the 2026 fee scale is on the course-fees page only), so these 'Price from' figures cannot be tied to the list the courses come from."
-      },
-      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied",
+      "evidence": "kensingtonacademy.com/accommodation-fees/ and /course-fees/ re-read 2026-11-09 (robots allows both): the accommodation tables ('Price from') carry no year, season or date; the course-fees page says 'Download our feescale for 2026. Prices valid from 1st January 2026.'; the year of the accommodation price is unclear, so it is emptied; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4005,7 +4005,7 @@
       "name": "Homestay (lowest figure in the homestay table)",
       "set": {
         "feeYear": 2026,
-        "priceCovers": "Low season (Sept to 25 Apr): CAD 340 per week, single room, self-catering, the stored price (the first cell of the single-room row and the lowest single-room figure). High season (26 Apr to 5 Sept): single room CAD 370, 380, 390, 420.\n\nOther low-season single rooms: bed and breakfast 350, half board 360, full board 390. Twin room (shared): half board 312, full board 336; high season twin 336, 360. The price list is headed 'Price List 2026, valid from 01 January to 31 December 2026'. Homestay placement fee CAD 250.",
+        "priceCovers": "High season (26 Apr to 5 Sept) costs CAD 370, 380, 390 or 420 a week for a single room, depending on meals; the price shown, CAD 340 a week for a self-catering single room, is the low-season price (Sept to 25 Apr).\n\nOther low-season single rooms: bed and breakfast 350, half board 360, full board 390. Twin room (shared): half board 312, full board 336; high season twin 336, 360. The price list is headed 'Price List 2026, valid from 01 January to 31 December 2026'. Homestay placement fee CAD 250.",
         "name": "Homestay, single room, self-catering (low season)",
         "priceVariesBySeason": true,
         "priceIsFrom": true
@@ -4015,7 +4015,7 @@
         "name": "Homestay (lowest figure in the homestay table)",
         "priceIsFrom": true
       },
-      "evidence": "ep_adult_price-list_26-v5.pdf re-read 2026-11-09 as a rendered image (the text layer loses the column headings): Homestay 16+ single room, Low Season (Sept to 25 Apr): Self Catering $340, Bed & Breakfast $350, Half Board $360, Full Board $390; the first and last pages say 'Price List 2026, valid from 01 January to 31 December 2026'; the twin-room cells read from the same image: low season half board 312, full board 336; high season (26 Apr to 05 Sept) single 370 / 380 / 390 / 420, twin 336 / 360; seasonal figures moved to the front of the note 2026-11-11; no figure changed",
+      "evidence": "ep_adult_price-list_26-v5.pdf re-read 2026-11-09 as a rendered image (the text layer loses the column headings): Homestay 16+ single room, Low Season (Sept to 25 Apr): Self Catering $340, Bed & Breakfast $350, Half Board $360, Full Board $390; the first and last pages say 'Price List 2026, valid from 01 January to 31 December 2026'; the twin-room cells read from the same image: low season half board 312, full board 336; high season (26 Apr to 05 Sept) single 370 / 380 / 390 / 420, twin 336 / 360; seasonal figures moved to the front of the note 2026-11-11; no figure changed; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4024,7 +4024,7 @@
       "set": {
         "priceAmountMinor": 19000,
         "priceIsFrom": true,
-        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Twin room: 1 to 7 weeks EUR 199 low season, EUR 289 high season (27 June to 29 August 2027); 8 weeks plus EUR 190 / 280; 24 weeks plus EUR 190 / 230. The lowest, EUR 190, is stored. A EUR 50 refundable cash security deposit is charged on check-in.",
+        "priceCovers": "High season (27 June to 29 August 2027) costs EUR 289 a week for 1 to 7 weeks, EUR 280 for 8 weeks or more and EUR 230 for 24 weeks or more; the price shown, EUR 190 a week, is the lowest low-season price.\n\nGSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Twin room in low season: EUR 199 for 1 to 7 weeks, EUR 190 for 8 weeks or more, EUR 190 for 24 weeks or more. A EUR 50 refundable cash security deposit is charged on check-in.",
         "priceVariesBySeason": true
       },
       "expect": {
@@ -4032,7 +4032,7 @@
         "priceIsFrom": false,
         "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence twin room as 199/289 (1 to 7 weeks), 190/280 (8 weeks plus) and 190/230 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027)",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence twin room as 199/289 (1 to 7 weeks), 190/280 (8 weeks plus) and 190/230 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027); note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4041,7 +4041,7 @@
       "set": {
         "priceAmountMinor": 17000,
         "priceIsFrom": true,
-        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Triple/quadruple room: 1 to 7 weeks EUR 179 low season, EUR 239 high season (27 June to 29 August 2027); 8 weeks plus EUR 170 / 230; 24 weeks plus EUR 170 / 180. The lowest, EUR 170, is stored. A EUR 50 refundable cash security deposit is charged on check-in.",
+        "priceCovers": "High season (27 June to 29 August 2027) costs EUR 239 a week for 1 to 7 weeks, EUR 230 for 8 weeks or more and EUR 180 for 24 weeks or more; the price shown, EUR 170 a week, is the lowest low-season price.\n\nGSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Triple/quadruple room in low season: EUR 179 for 1 to 7 weeks, EUR 170 for 8 weeks or more, EUR 170 for 24 weeks or more. A EUR 50 refundable cash security deposit is charged on check-in.",
         "priceVariesBySeason": true
       },
       "expect": {
@@ -4049,7 +4049,7 @@
         "priceIsFrom": false,
         "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence triple/quadruple room as 179/239 (1 to 7 weeks), 170/230 (8 weeks plus) and 170/180 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027)",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence triple/quadruple room as 179/239 (1 to 7 weeks), 170/230 (8 weeks plus) and 170/180 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027); note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4058,7 +4058,7 @@
       "set": {
         "priceAmountMinor": 36000,
         "priceIsFrom": true,
-        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Single room: 1 to 7 weeks EUR 380 low season, EUR 450 high season (27 June to 29 August 2027); 8 weeks plus EUR 360 / 430; 24 weeks plus EUR 360 / 430. The lowest, EUR 360, is stored. A EUR 50 refundable cash security deposit is charged on check-in.",
+        "priceCovers": "High season (27 June to 29 August 2027) costs EUR 450 a week for 1 to 7 weeks, EUR 430 for 8 weeks or more and EUR 430 for 24 weeks or more; the price shown, EUR 360 a week, is the lowest low-season price.\n\nGSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Single room in low season: EUR 380 for 1 to 7 weeks, EUR 360 for 8 weeks or more, EUR 360 for 24 weeks or more. A EUR 50 refundable cash security deposit is charged on check-in.",
         "priceVariesBySeason": true
       },
       "expect": {
@@ -4066,7 +4066,7 @@
         "priceIsFrom": false,
         "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027)",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027); note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4074,75 +4074,99 @@
       "name": "Host family, half board",
       "set": {
         "priceIsFrom": true,
-        "priceCovers": "EUR 294 a week from 1 Oct 2026 to 10 May 2027 and again from 28 Aug 2027; EUR 350 a week in the summer peak (10 May to 28 Aug 2027); the lowest is stored. Placement fee EUR 110 on all accommodation.",
+        "priceCovers": "A summer peak (10 May to 28 Aug 2027) costs EUR 350 a week; the price shown, EUR 294 a week, is for 1 Oct 2026 to 10 May 2027 and again from 28 Aug 2027.\n\nPlacement fee EUR 110 on all accommodation.",
         "priceVariesBySeason": true
       },
       "expect": {
         "priceIsFrom": false,
         "priceCovers": "1 Oct 2026 to 10 May 2027; EUR 350 a week in the summer peak (10 May to 28 Aug 2027). Placement fee EUR 110 on all accommodation."
       },
-      "evidence": "DCUIA_Pricelist_.pdf, read 2026-11-09 (Round 11): 'Host Family ... EUR 294 per week for period 01/10/26 to 10/05/27; EUR 350 per week for period 10/05/27 to 28/08/27 (Summer Peak Rate); EUR 294 per week from 28/08/27 until further notice'; the seasonal rule flagged it on 2026-11-10; priceVariesBySeason: the price list prints EUR 294 and a EUR 350 summer peak rate (10 May to 28 Aug 2027)",
+      "evidence": "DCUIA_Pricelist_.pdf, read 2026-11-09 (Round 11): 'Host Family ... EUR 294 per week for period 01/10/26 to 10/05/27; EUR 350 per week for period 10/05/27 to 28/08/27 (Summer Peak Rate); EUR 294 per week from 28/08/27 until further notice'; the seasonal rule flagged it on 2026-11-10; priceVariesBySeason: the price list prints EUR 294 and a EUR 350 summer peak rate (10 May to 28 Aug 2027); note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "international-house-malta",
       "name": "Residence, triple shared room",
       "set": {
-        "priceVariesBySeason": true
+        "priceVariesBySeason": true,
+        "priceCovers": "A stay starting in high season (1 June to 31 August) costs EUR 315 a week; the price shown, EUR 245 a week, is for other start dates.\n\nSelf-catering. Price per week."
       },
-      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
-      "checkedOn": "2026-11-11"
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored); note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11",
+      "expect": {
+        "priceCovers": "Self-catering. Price per week; the low-season price is stored."
+      }
     },
     {
       "slug": "international-house-malta",
       "name": "Residence, twin shared room",
       "set": {
-        "priceVariesBySeason": true
+        "priceVariesBySeason": true,
+        "priceCovers": "A stay starting in high season (1 June to 31 August) costs EUR 350 a week; the price shown, EUR 280 a week, is for other start dates.\n\nSelf-catering. Price per week."
       },
-      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
-      "checkedOn": "2026-11-11"
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored); note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11",
+      "expect": {
+        "priceCovers": "Self-catering. Price per week; the low-season price is stored."
+      }
     },
     {
       "slug": "international-house-malta",
       "name": "Residence, single room",
       "set": {
-        "priceVariesBySeason": true
+        "priceVariesBySeason": true,
+        "priceCovers": "A stay starting in high season (1 June to 31 August) costs EUR 560 a week; the price shown, EUR 385 a week, is for other start dates.\n\nSelf-catering. Price per week."
       },
-      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
-      "checkedOn": "2026-11-11"
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored); note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11",
+      "expect": {
+        "priceCovers": "Self-catering. Price per week; the low-season price is stored."
+      }
     },
     {
       "slug": "international-house-malta",
       "name": "Host family, standard sharing room (2-4 beds)",
       "set": {
-        "priceVariesBySeason": true
+        "priceVariesBySeason": true,
+        "priceCovers": "A stay starting in high season (1 June to 31 August) costs EUR 385 a week; the price shown, EUR 280 a week, is for other start dates.\n\nHalf-board. Price per week."
       },
-      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
-      "checkedOn": "2026-11-11"
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored); note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11",
+      "expect": {
+        "priceCovers": "Half-board. Price per week; the low-season price is stored."
+      }
     },
     {
       "slug": "international-house-malta",
       "name": "Host family, single standard",
       "set": {
-        "priceVariesBySeason": true
+        "priceVariesBySeason": true,
+        "priceCovers": "A stay starting in high season (1 June to 31 August) costs EUR 490 a week; the price shown, EUR 385 a week, is for other start dates.\n\nHalf-board. Price per week."
       },
-      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
-      "checkedOn": "2026-11-11"
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored); note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11",
+      "expect": {
+        "priceCovers": "Half-board. Price per week; the low-season price is stored."
+      }
     },
     {
       "slug": "international-house-malta",
       "name": "Host family, single with private bathroom",
       "set": {
-        "priceVariesBySeason": true
+        "priceVariesBySeason": true,
+        "priceCovers": "A stay starting in high season (1 June to 31 August) costs EUR 630 a week; the price shown, EUR 490 a week, is for other start dates.\n\nHalf-board. Price per week."
       },
-      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
-      "checkedOn": "2026-11-11"
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored); note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11",
+      "expect": {
+        "priceCovers": "Half-board. Price per week; the low-season price is stored."
+      }
     },
     {
       "slug": "lewis-school-of-english-southampton",
       "name": "Regular homestay, half board",
       "set": {
-        "priceCovers": "High season (22 Jun to 2 Aug): GBP 210 per week; low season (1 Jan to 21 Jun and 3 Aug to 31 Dec): GBP 190 per week, the stored price.\n\nBreakfast and dinner Monday to Friday plus all meals at weekends. Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceCovers": "High season (22 Jun to 2 Aug) costs GBP 210 a week; the price shown, GBP 190 a week, is for the rest of the year (1 Jan to 21 Jun and 3 Aug to 31 Dec).\n\nBreakfast and dinner Monday to Friday plus all meals at weekends. Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4150,14 +4174,14 @@
         "priceCovers": "Breakfast and dinner Monday to Friday plus all meals at weekends. Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
         "priceIsFrom": true
       },
-      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'",
+      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     },
     {
       "slug": "lewis-school-of-english-southampton",
       "name": "Regular homestay, full board",
       "set": {
-        "priceCovers": "High season (22 Jun to 2 Aug): GBP 230 per week; low season (1 Jan to 21 Jun and 3 Aug to 31 Dec): GBP 210 per week, the stored price.\n\nAs half board plus a packed lunch Monday to Friday. Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceCovers": "High season (22 Jun to 2 Aug) costs GBP 230 a week; the price shown, GBP 210 a week, is for the rest of the year (1 Jan to 21 Jun and 3 Aug to 31 Dec).\n\nAs half board plus a packed lunch Monday to Friday. Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4165,14 +4189,14 @@
         "priceCovers": "As half board plus a packed lunch Monday to Friday. Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
         "priceIsFrom": true
       },
-      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'",
+      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     },
     {
       "slug": "lewis-school-of-english-southampton",
       "name": "Executive homestay, half board",
       "set": {
-        "priceCovers": "High season (22 Jun to 2 Aug): GBP 256 per week; low season (1 Jan to 21 Jun and 3 Aug to 31 Dec): GBP 236 per week, the stored price.\n\nPrivate bathroom (not necessarily en-suite). Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceCovers": "High season (22 Jun to 2 Aug) costs GBP 256 a week; the price shown, GBP 236 a week, is for the rest of the year (1 Jan to 21 Jun and 3 Aug to 31 Dec).\n\nPrivate bathroom (not necessarily en-suite). Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4180,14 +4204,14 @@
         "priceCovers": "Private bathroom (not necessarily en-suite). Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
         "priceIsFrom": true
       },
-      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'",
+      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     },
     {
       "slug": "lewis-school-of-english-southampton",
       "name": "Executive homestay, full board",
       "set": {
-        "priceCovers": "High season (22 Jun to 2 Aug): GBP 276 per week; low season (1 Jan to 21 Jun and 3 Aug to 31 Dec): GBP 256 per week, the stored price.\n\nPrivate bathroom (not necessarily en-suite). Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
+        "priceCovers": "High season (22 Jun to 2 Aug) costs GBP 276 a week; the price shown, GBP 256 a week, is for the rest of the year (1 Jan to 21 Jun and 3 Aug to 31 Dec).\n\nPrivate bathroom (not necessarily en-suite). Per week. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4195,14 +4219,14 @@
         "priceCovers": "Private bathroom (not necessarily en-suite). Per week; the low-season price is stored. Halal, vegan, coeliac or lactose-free diets cost an extra GBP 30 per week.",
         "priceIsFrom": true
       },
-      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'",
+      "evidence": "https://lewis-school.co.uk/pdf/adult/ADULT2026/Adult_Fees_2026.pdf read 2026-11-11: 'Homestay Accommodation: Low Season 1 Jan - 21 Jun & 3 Aug - 31 Dec; High Season 22 Jun - 2 Aug; Regular Homestay 190 / 210 per week half/full board low, 210 / 230 high; Executive Homestay 236 / 256 low, 256 / 276 high'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     },
     {
       "slug": "english-path-malta",
       "name": "Shared apartment, twin room (shared bathroom)",
       "set": {
-        "priceCovers": "Low season (27 Sep to 4 Jun): EUR 220 per week, the stored price; high season (5 Jun to 26 Sep): EUR 310 per week.\n\nAge 18+; price per week. Twin rooms are not available for couples. Refundable deposit EUR 150.",
+        "priceCovers": "High season (5 Jun to 26 Sep) costs EUR 310 a week; the price shown, EUR 220 a week, is for 27 Sep to 4 Jun.\n\nAge 18+; price per week. Twin rooms are not available for couples. Refundable deposit EUR 150.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4210,14 +4234,14 @@
         "priceCovers": "Age 18+; price per week; low-season price stored. Twin rooms are not available for couples. Refundable deposit EUR 150.",
         "priceIsFrom": true
       },
-      "evidence": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf read 2026-11-11 (robots allows it), Malta page: 'Shared apartments 18+ ... Low season 27 Sep-04 Jun, High season 05 Jun-26 Sep: Twin room (shared bathroom) EUR 220, EUR 310'",
+      "evidence": "https://www.englishpath.com/media/vryonry5/ep_price_list_2026-v9i.pdf read 2026-11-11 (robots allows it), Malta page: 'Shared apartments 18+ ... Low season 27 Sep-04 Jun, High season 05 Jun-26 Sep: Twin room (shared bathroom) EUR 220, EUR 310'; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     },
     {
       "slug": "english-path-malta",
       "name": "Student residence Campus Hub, single en-suite",
       "set": {
-        "priceCovers": "A 10% surcharge applies to accommodation bookings made in 2027, on top of the stored price.\n\nAge 16+; price per week. Refundable deposit EUR 150; accommodation placement fee EUR 35.",
+        "priceCovers": "A 10% surcharge applies to accommodation bookings made in 2027, on top of the price shown.\n\nAge 16+; price per week. Refundable deposit EUR 150; accommodation placement fee EUR 35.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4225,14 +4249,14 @@
         "priceCovers": "Age 16+; price per week. The list adds a 10% surcharge to accommodation bookings made in 2027. Refundable deposit EUR 150; accommodation placement fee EUR 35.",
         "priceIsFrom": false
       },
-      "evidence": "same price list: 'For accommodation bookings made in 2027, a 10% surcharge applies.' Judgement: flagged because a stay booked in 2027 costs 10% more than the stored price",
+      "evidence": "same price list: 'For accommodation bookings made in 2027, a 10% surcharge applies.' Judgement: flagged because a stay booked in 2027 costs 10% more than the stored price; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     },
     {
       "slug": "english-path-malta",
       "name": "Student residence Campus Hub, twin en-suite",
       "set": {
-        "priceCovers": "A 10% surcharge applies to accommodation bookings made in 2027, on top of the stored price.\n\nAge 16+; price per week. Refundable deposit EUR 150.",
+        "priceCovers": "A 10% surcharge applies to accommodation bookings made in 2027, on top of the price shown.\n\nAge 16+; price per week. Refundable deposit EUR 150.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4240,14 +4264,14 @@
         "priceCovers": "Age 16+; price per week. 10% surcharge on 2027 accommodation bookings. Refundable deposit EUR 150.",
         "priceIsFrom": false
       },
-      "evidence": "same price list: 'For accommodation bookings made in 2027, a 10% surcharge applies.' Judgement: flagged because a stay booked in 2027 costs 10% more than the stored price",
+      "evidence": "same price list: 'For accommodation bookings made in 2027, a 10% surcharge applies.' Judgement: flagged because a stay booked in 2027 costs 10% more than the stored price; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     },
     {
       "slug": "cork-english-college",
       "name": "Standard host family",
       "set": {
-        "priceCovers": "Summer Host Family Supplement EUR 50 per week applies 31 May to 30 Aug, on top of the stored price of EUR 280 per week.\n\nSingle room, half board Mon-Fri, full board Sat-Sun. Accommodation placement fee EUR 70 per person.",
+        "priceCovers": "A summer supplement of EUR 50 a week applies from 31 May to 30 Aug, on top of the EUR 280 a week shown.\n\nSingle room, half board Mon-Fri, full board Sat-Sun. Accommodation placement fee EUR 70 per person.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4255,14 +4279,14 @@
         "priceCovers": "Single room, half board Mon-Fri, full board Sat-Sun. Summer supplement EUR 50/week applies 31 May to 30 Aug. Accommodation placement fee EUR 70 per person.",
         "priceIsFrom": false
       },
-      "evidence": "Cork price list 2026 (CEC-Cork-English-College-2026-Price-List-2.pdf) read 2026-11-11: 'Summer supplement EUR 50/week applies 31 May to 30 Aug' for host families",
+      "evidence": "Cork price list 2026 (CEC-Cork-English-College-2026-Price-List-2.pdf) read 2026-11-11: 'Summer supplement EUR 50/week applies 31 May to 30 Aug' for host families; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     },
     {
       "slug": "cork-english-college",
       "name": "Executive host family",
       "set": {
-        "priceCovers": "Summer Host Family Supplement EUR 50 per week applies 31 May to 30 Aug, on top of the stored price of EUR 340 per week.\n\nSingle ensuite room, half board Mon-Fri, full board at weekends (price list wording, abridged). Same placement fee.",
+        "priceCovers": "A summer supplement of EUR 50 a week applies from 31 May to 30 Aug, on top of the EUR 340 a week shown.\n\nSingle ensuite room, half board Mon-Fri, full board at weekends (price list wording, abridged). Same placement fee.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4270,14 +4294,14 @@
         "priceCovers": "Single ensuite room, half board Mon-Fri, full board at weekends (price list wording, abridged). Same summer supplement and placement fee.",
         "priceIsFrom": false
       },
-      "evidence": "Cork price list 2026 (CEC-Cork-English-College-2026-Price-List-2.pdf) read 2026-11-11: 'Summer supplement EUR 50/week applies 31 May to 30 Aug' for host families",
+      "evidence": "Cork price list 2026 (CEC-Cork-English-College-2026-Price-List-2.pdf) read 2026-11-11: 'Summer supplement EUR 50/week applies 31 May to 30 Aug' for host families; note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     },
     {
       "slug": "university-of-auckland-english-language-academy",
       "name": "Homestay arranged by ELA",
       "set": {
-        "priceCovers": "Christmas supplement NZD 90 per week, charged over the holiday period the sheet prints as 20 Dec 2025 to 5 Jan 2026 (the sheet says 'All dates and fees are correct as of 14th August 2025'; it prints no period for the next holiday), on top of the stored NZD 406 per week. Judgement: flagged because a stay over Christmas costs more than the stored price.\n\n2026 fee sheet: placement fee NZD 450 separate; meals not detailed on the sheet.",
+        "priceCovers": "A Christmas supplement of NZD 90 a week is charged over the holiday period, on top of the NZD 406 a week shown. The fee sheet prints that period as 20 Dec 2025 to 5 Jan 2026 and says its dates and fees are correct as of 14 August 2025; it prints no period for the next holiday.\n\n2026 fee sheet: placement fee NZD 450 separate; meals not detailed on the sheet.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4285,7 +4309,91 @@
         "priceCovers": "2026 fee sheet: NZD 406/week; placement NZD 450 separate; Christmas supplement NZD 90/week; meals not detailed on the sheet.",
         "priceIsFrom": false
       },
-      "evidence": "Christmas supplement moved to the front of the note 2026-11-11; no figure changed; Christmas period read in the fee sheet footnote 2 2026-11-11",
+      "evidence": "Christmas supplement moved to the front of the note 2026-11-11; no figure changed; Christmas period read in the fee sheet footnote 2 2026-11-11; note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "impact-english-college",
+      "name": "Homestay, single room",
+      "set": {
+        "priceCovers": "Weekly rate; 2 meals on weekdays and 3 on weekends. Accommodation placement fee AUD 350 is separate. The page shows only \"$\"; the currency is taken to be AUD because the school is in Australia."
+      },
+      "expect": {
+        "priceCovers": "Weekly rate; 2 meals on weekdays and 3 on weekends. Accommodation placement fee AUD 350 is separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page."
+      },
+      "evidence": "note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "impact-english-college",
+      "name": "Homestay, double room",
+      "set": {
+        "priceCovers": "Weekly rate (price list wording \"double\"); 2 meals on weekdays and 3 on weekends. Placement fee AUD 350 separate. The page shows only \"$\"; the currency is taken to be AUD because the school is in Australia."
+      },
+      "expect": {
+        "priceCovers": "Weekly rate (price list wording \"double\"); 2 meals on weekdays and 3 on weekends. Placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page."
+      },
+      "evidence": "note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "impact-english-college",
+      "name": "Student residence, Iglu Flagstaff Gardens (single)",
+      "set": {
+        "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. The page shows only \"$\"; the currency is taken to be AUD because the school is in Australia."
+      },
+      "expect": {
+        "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page."
+      },
+      "evidence": "note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "impact-english-college",
+      "name": "Student residence, Iglu Melbourne City (single)",
+      "set": {
+        "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. The page shows only \"$\"; the currency is taken to be AUD because the school is in Australia."
+      },
+      "expect": {
+        "priceCovers": "Weekly single rate. Exit cleaning fee AUD 250 and placement fee AUD 350 separate. Currency shown on the page only as \"$\"; AUD inferred (Australian school), not stated on page."
+      },
+      "evidence": "note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "cu-boulder-international-english-center",
+      "name": "Housing and meals (school's estimate only)",
+      "set": {
+        "priceCovers": "The page estimates housing and meals at USD 4,671 for an 8-week session as part of a cost-of-attendance estimate; it is not a price list, so no price is shown here."
+      },
+      "expect": {
+        "priceCovers": "The page estimates housing and meals at USD 4,671 for an 8-week session as part of a cost-of-attendance estimate; it is not a price list, so no price is stored."
+      },
+      "evidence": "note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "name": "Homestay",
+      "set": {
+        "priceCovers": "Weekly prices appear in the 2026 price list PDF, but the room-type labels did not extract as text, so no price is shown here."
+      },
+      "expect": {
+        "priceCovers": "Weekly prices appear in the 2026 price list PDF, but the room-type labels did not extract as text, so no price is recorded here."
+      },
+      "evidence": "note rewritten in plain parent language 2026-11-11; no figure or date changed",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "oxford-school-of-english",
+      "name": "Residential accommodation (university residence / school residence)",
+      "set": {
+        "priceCovers": "Price list shows a refundable deposit (£360 university residences, £389 school residence) but labels did not extract, so no weekly price is shown here."
+      },
+      "expect": {
+        "priceCovers": "Price list shows a refundable deposit (£360 university residences, £389 school residence) but labels did not extract, so no weekly price is recorded."
+      },
+      "evidence": "note rewritten in plain parent language 2026-11-11; no figure or date changed",
       "checkedOn": "2026-11-11"
     }
   ],

@@ -1431,6 +1431,38 @@ export interface DatasetReport {
  * The Arabic summary of a row that will be loaded: present, Arabic (Latin names are allowed, a Latin copy is not),
  * in Western digits, and carrying exactly the numbers of the English line it was translated from.
  */
+/**
+ * Words from how we keep the catalogue, not from how a parent reads a fee: a note shown to a parent must
+ * say what is included, what is extra and when it applies, without "stored", "data", "row", "field",
+ * "convention", "importer", field names, "recorded" or "inferred".
+ */
+const EDITOR_WORDS =
+  /\b(?:stored|data|dataset|rows?|fields?|convention|importer|priceNote|priceCovers|recorded|inferred|held in)\b/gi;
+export function editorWordProblems(row: Loose): string[] {
+  const out: string[] = [];
+  const check = (where: string, text: unknown) => {
+    if (typeof text !== "string") return;
+    const hits = [
+      ...new Set(
+        [...text.matchAll(EDITOR_WORDS)].map((m) => m[0].toLowerCase()),
+      ),
+    ];
+    if (hits.length)
+      out.push(
+        `${where} uses editor word(s) ${hits.map((h) => `"${h}"`).join(", ")}: write it in plain parent language`,
+      );
+  };
+  check("summaryEn", row.summaryEn);
+  for (const kind of ["courses", "accommodation"] as const) {
+    const items = Array.isArray(row[kind]) ? (row[kind] as Loose[]) : [];
+    items.forEach((item, i) => {
+      check(`${kind}.${i}.priceCovers`, item?.priceCovers);
+      check(`${kind}.${i}.intakeNote`, item?.intakeNote);
+    });
+  }
+  return out;
+}
+
 /** Arabic claim words and the English words that must be in the English summary for them to stand. */
 const NOT_AR = "(?<![\\u0600-\\u06FF])";
 const AR_END = "(?![\\u0600-\\u06FF])";
@@ -1510,6 +1542,9 @@ export function validateDataset(rows: unknown[]): DatasetReport {
     }
     if (status !== "ready") continue;
 
+    if (status === "ready")
+      for (const problem of editorWordProblems(r))
+        violations.push(`${slug}: editor word: ${problem}`);
     if (
       status === "ready" &&
       (typeof r.summaryArStatus !== "string" || r.summaryArStatus.trim() === "")

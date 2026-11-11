@@ -4,6 +4,7 @@ import {
   blockedReason,
   collectIssues,
   countByCountry,
+  editorWordProblems,
   summaryArProblems,
   validateDataset,
   validateImporterContract,
@@ -650,6 +651,70 @@ describe("blocked and excluded schools", () => {
         "error",
       ),
     ).toContain("identity-unverified");
+  });
+});
+
+describe("Editor words in parent-facing notes", () => {
+  const withNote = (over: Row) => row(over);
+  it("accepts plain parent language", () => {
+    const r = withNote({
+      courses: [
+        course({
+          priceCovers:
+            "Summer starts (1 June to 31 August) cost EUR 250 a week; the price shown is for the rest of the year.",
+          intakeNote: "Starts every Monday.",
+        }),
+      ],
+    });
+    expect(editorWordProblems(r)).toEqual([]);
+  });
+  it.each([
+    "The page's total, stored here, is USD 3,997.",
+    "The year held in the data is a convention.",
+    "Lowest tier stored as 'from'.",
+    "This row has no fee.",
+    "The importer reads this field.",
+    "See priceNote for details.",
+    "The price was recorded from the page.",
+    "Currency inferred from the provider.",
+  ])("rejects %s in a course note", (text) => {
+    const r = withNote({ courses: [course({ priceCovers: text })] });
+    expect(editorWordProblems(r).length).toBeGreaterThan(0);
+  });
+  it("reads accommodation notes, intake notes and the English summary", () => {
+    expect(
+      editorWordProblems(
+        withNote({
+          accommodation: [{ name: "Homestay", priceCovers: "Price stored." }],
+        }),
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      editorWordProblems(
+        withNote({ courses: [course({ intakeNote: "Dates in the data." })] }),
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      editorWordProblems(withNote({ summaryEn: "A school; fields stored." }))
+        .length,
+    ).toBeGreaterThan(0);
+  });
+  it("is a dataset violation on a ready row only", () => {
+    const bad = {
+      courses: [course({ priceCovers: "Price stored as from." })],
+    };
+    expect(
+      validateDataset([withNote(bad)] as never[]).violations.join(" "),
+    ).toMatch(/editor word/);
+    expect(
+      validateDataset([
+        withNote({
+          ...bad,
+          loadStatus: "needs-review",
+          loadStatusReason: "held",
+        }),
+      ] as never[]).violations.join(" "),
+    ).not.toMatch(/editor word/);
   });
 });
 
