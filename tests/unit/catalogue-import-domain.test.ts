@@ -110,6 +110,14 @@ describe("priceVariesBySeason", () => {
     ).toHaveLength(2);
   });
 
+  it("wins over 'from' on an accommodation too (priceIsFrom and priceVariesBySeason both true)", () => {
+    const row = withSchool((s) => {
+      s.accommodation[0].priceIsFrom = true;
+      s.accommodation[0].priceVariesBySeason = true;
+    }).rows[0]!;
+    expect(row.accommodations[0]!.priceBasis).toBe("estimate");
+  });
+
   it("is off by default, and a file without the field loads as before", () => {
     const row = withSchool(() => {}).rows[0]!;
     expect(row.courses[0]!.priceBasis).toBe("from");
