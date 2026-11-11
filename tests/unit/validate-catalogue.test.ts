@@ -1131,6 +1131,28 @@ describe("fresh-review rules", () => {
         ),
       ).not.toContain("seasonal-price-not-from");
     });
+    it("also asks a seasonal price to carry priceVariesBySeason", () => {
+      const text = "High season: EUR 340 per week.";
+      expect(
+        errs(withText(text, { priceAmountMinor: 29000, priceIsFrom: true })),
+      ).toContain("seasonal-price-not-flagged");
+      expect(
+        errs(
+          withText(text, {
+            priceAmountMinor: 29000,
+            priceIsFrom: true,
+            priceVariesBySeason: true,
+          }),
+        ),
+      ).not.toContain("seasonal-price-not-flagged");
+      expect(
+        errs(
+          withText("High season: EUR 155 per week.", {
+            priceAmountMinor: 15500,
+          }),
+        ),
+      ).not.toContain("seasonal-price-not-flagged");
+    });
     it("reads peak wording the same way as high season", () => {
       expect(
         errs(

@@ -511,12 +511,22 @@ function checkPrice(
   const text0 = [item.priceCovers, item.priceNote]
     .filter((x) => typeof x === "string")
     .join(" ");
-  if (Number.isInteger(amount) && item.priceIsFrom !== true) {
+  if (Number.isInteger(amount)) {
     // A price that is higher in the high season is a "from" price: the stored one is only the low-season figure.
     const higher = [...text0.matchAll(HIGH_SEASON_FIGURE)]
       .map((m) => Number((m[1] ?? m[2] ?? "0").replace(/,/g, "")))
       .find((n) => Math.round(n * 100) > amount);
-    if (higher !== undefined) {
+    if (higher !== undefined && item.priceVariesBySeason !== true) {
+      out.push(
+        issue(
+          "error",
+          "seasonal-price-not-flagged",
+          `${path}.priceVariesBySeason`,
+          `The text prints a higher high-season figure (${higher}); the item must carry priceVariesBySeason: true so the quote is indicative.`,
+        ),
+      );
+    }
+    if (higher !== undefined && item.priceIsFrom !== true) {
       out.push(
         issue(
           "error",

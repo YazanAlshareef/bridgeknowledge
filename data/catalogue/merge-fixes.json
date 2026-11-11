@@ -2441,14 +2441,15 @@
         "priceAmountMinor": 11000,
         "priceIsFrom": true,
         "priceCovers": "Per week for the first 12 weeks: low season EUR 130, high season (a start date from 1 June to 31 August) EUR 180; from week 13 each further week is EUR 110, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
-        "intakeNote": "Start day: any Monday, as the price list words it."
+        "intakeNote": "Start day: any Monday, as the price list words it.",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceAmountMinor": 13000,
         "priceIsFrom": false,
         "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 180 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
       },
-      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE10 as Low season EUR 130, High season EUR 180, Additional week EUR 110; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'",
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE10 as Low season EUR 130, High season EUR 180, Additional week EUR 110; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2458,14 +2459,15 @@
         "priceAmountMinor": 16000,
         "priceIsFrom": true,
         "priceCovers": "Per week for the first 12 weeks: low season EUR 200, high season (a start date from 1 June to 31 August) EUR 250; from week 13 each further week is EUR 160, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
-        "intakeNote": "Start day: any Monday, as the price list words it."
+        "intakeNote": "Start day: any Monday, as the price list words it.",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceAmountMinor": 20000,
         "priceIsFrom": false,
         "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 250 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
       },
-      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE20 as Low season EUR 200, High season EUR 250, Additional week EUR 160; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'",
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE20 as Low season EUR 200, High season EUR 250, Additional week EUR 160; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2475,14 +2477,15 @@
         "priceAmountMinor": 20000,
         "priceIsFrom": true,
         "priceCovers": "Per week for the first 12 weeks: low season EUR 275, high season (a start date from 1 June to 31 August) EUR 325; from week 13 each further week is EUR 200, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
-        "intakeNote": "Start day: any Monday, as the price list words it."
+        "intakeNote": "Start day: any Monday, as the price list words it.",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceAmountMinor": 27500,
         "priceIsFrom": false,
         "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 325 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
       },
-      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists IE30 as Low season EUR 275, High season EUR 325, Additional week EUR 200; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'",
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists IE30 as Low season EUR 275, High season EUR 325, Additional week EUR 200; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2492,14 +2495,15 @@
         "priceAmountMinor": 50000,
         "priceIsFrom": true,
         "priceCovers": "Per week for the first 12 weeks: low season EUR 600, high season (a start date from 1 June to 31 August) EUR 650; from week 13 each further week is EUR 500, the lowest published rate, stored as the 'from' price. Administration fee EUR 75 one-off, free for returning students. Maximum class size 15.",
-        "intakeNote": "Start day: any Monday, as the price list words it."
+        "intakeNote": "Start day: any Monday, as the price list words it.",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceAmountMinor": 60000,
         "priceIsFrom": false,
         "priceCovers": "Weekly price for the first 12 weeks (low season; EUR 650 per week if the start date is in high season, 1 June to 31 August); from week 13 each further week is charged at the additional-week rate (the 13+ tier). Administration fee EUR 75 one-off, free for returning students. Maximum class size 15."
       },
-      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists CI30 as Low season EUR 600, High season EUR 650, Additional week EUR 500; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'",
+      "evidence": "ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists CI30 as Low season EUR 600, High season EUR 650, Additional week EUR 500; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2507,13 +2511,14 @@
       "title": "Business English group, 20 lessons per week",
       "set": {
         "priceIsFrom": true,
-        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 190, high season (28 June to 27 August 2027) EUR 240; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 190, high season (28 June to 27 August 2027) EUR 240; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceIsFrom": false,
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 240 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027)",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2521,13 +2526,14 @@
       "title": "Intensive Business English group, 30 lessons per week",
       "set": {
         "priceIsFrom": true,
-        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 285, high season (28 June to 27 August 2027) EUR 335; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 285, high season (28 June to 27 August 2027) EUR 335; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceIsFrom": false,
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 335 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 285 and High Season 335 for this course; 'High Season: 28th June until 27th August 2027'",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 285 and High Season 335 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027)",
       "checkedOn": "2026-11-09"
     },
     {
@@ -2535,13 +2541,14 @@
       "title": "IELTS, 20 lessons per week",
       "set": {
         "priceIsFrom": true,
-        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 190, high season (28 June to 27 August 2027) EUR 240; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+        "priceCovers": "1 to 7 weeks, per person per week (1 week = 5 days): low season EUR 190, high season (28 June to 27 August 2027) EUR 240; the lowest is stored. Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceIsFrom": false,
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 240 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027)",
       "checkedOn": "2026-11-09"
     },
     {
@@ -3538,9 +3545,10 @@
       "slug": "mount-maunganui-language-centre",
       "title": "General English, full-time (23 hours/week), standard season",
       "set": {
-        "intakeNote": "Students may start classes any Monday (examination preparation classes have set start dates), as the page words it."
+        "intakeNote": "Students may start classes any Monday (examination preparation classes have set start dates), as the page words it.",
+        "priceVariesBySeason": true
       },
-      "evidence": "start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': 'Students may start classes any Monday, except for examination preparation classes which have set start dates.'",
+      "evidence": "start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': 'Students may start classes any Monday, except for examination preparation classes which have set start dates.'; priceVariesBySeason: the fees page prints a standard rate (NZD 455 a week, 30 Mar-3 Sep 2027) and a peak rate (NZD 495, 5 Jan-26 Mar and 6 Sep-24 Dec 2027); found by the seasonal rule 2026-11-11",
       "checkedOn": "2026-11-10"
     },
     {
@@ -4008,14 +4016,15 @@
       "set": {
         "priceAmountMinor": 19000,
         "priceIsFrom": true,
-        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Twin room: 1 to 7 weeks EUR 199 low season, EUR 289 high season (27 June to 29 August 2027); 8 weeks plus EUR 190 / 280; 24 weeks plus EUR 190 / 230. The lowest, EUR 190, is stored. A EUR 50 refundable cash security deposit is charged on check-in."
+        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Twin room: 1 to 7 weeks EUR 199 low season, EUR 289 high season (27 June to 29 August 2027); 8 weeks plus EUR 190 / 280; 24 weeks plus EUR 190 / 230. The lowest, EUR 190, is stored. A EUR 50 refundable cash security deposit is charged on check-in.",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceAmountMinor": 19900,
         "priceIsFrom": false,
         "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence twin room as 199/289 (1 to 7 weeks), 190/280 (8 weeks plus) and 190/230 (24 weeks plus), low/high season",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence twin room as 199/289 (1 to 7 weeks), 190/280 (8 weeks plus) and 190/230 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027)",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4024,14 +4033,15 @@
       "set": {
         "priceAmountMinor": 17000,
         "priceIsFrom": true,
-        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Triple/quadruple room: 1 to 7 weeks EUR 179 low season, EUR 239 high season (27 June to 29 August 2027); 8 weeks plus EUR 170 / 230; 24 weeks plus EUR 170 / 180. The lowest, EUR 170, is stored. A EUR 50 refundable cash security deposit is charged on check-in."
+        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Triple/quadruple room: 1 to 7 weeks EUR 179 low season, EUR 239 high season (27 June to 29 August 2027); 8 weeks plus EUR 170 / 230; 24 weeks plus EUR 170 / 180. The lowest, EUR 170, is stored. A EUR 50 refundable cash security deposit is charged on check-in.",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceAmountMinor": 17900,
         "priceIsFrom": false,
         "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence triple/quadruple room as 179/239 (1 to 7 weeks), 170/230 (8 weeks plus) and 170/180 (24 weeks plus), low/high season",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence triple/quadruple room as 179/239 (1 to 7 weeks), 170/230 (8 weeks plus) and 170/180 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027)",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4040,14 +4050,15 @@
       "set": {
         "priceAmountMinor": 36000,
         "priceIsFrom": true,
-        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Single room: 1 to 7 weeks EUR 380 low season, EUR 450 high season (27 June to 29 August 2027); 8 weeks plus EUR 360 / 430; 24 weeks plus EUR 360 / 430. The lowest, EUR 360, is stored. A EUR 50 refundable cash security deposit is charged on check-in."
+        "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom, per person per week (1 week = 7 nights). Single room: 1 to 7 weeks EUR 380 low season, EUR 450 high season (27 June to 29 August 2027); 8 weeks plus EUR 360 / 430; 24 weeks plus EUR 360 / 430. The lowest, EUR 360, is stored. A EUR 50 refundable cash security deposit is charged on check-in.",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceAmountMinor": 38000,
         "priceIsFrom": false,
         "priceCovers": "GSE School Residence, bed and breakfast (Monday to Friday) with shared cooking facilities and a shared bathroom; per person per week (1 week = 7 nights), 1 to 7 weeks low season stored. High season: 27 June to 29 August 2027. A EUR 50 refundable cash security deposit is charged on check-in."
       },
-      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season",
+      "evidence": "Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027)",
       "checkedOn": "2026-11-09"
     },
     {
@@ -4055,14 +4066,69 @@
       "name": "Host family, half board",
       "set": {
         "priceIsFrom": true,
-        "priceCovers": "EUR 294 a week from 1 Oct 2026 to 10 May 2027 and again from 28 Aug 2027; EUR 350 a week in the summer peak (10 May to 28 Aug 2027); the lowest is stored. Placement fee EUR 110 on all accommodation."
+        "priceCovers": "EUR 294 a week from 1 Oct 2026 to 10 May 2027 and again from 28 Aug 2027; EUR 350 a week in the summer peak (10 May to 28 Aug 2027); the lowest is stored. Placement fee EUR 110 on all accommodation.",
+        "priceVariesBySeason": true
       },
       "expect": {
         "priceIsFrom": false,
         "priceCovers": "1 Oct 2026 to 10 May 2027; EUR 350 a week in the summer peak (10 May to 28 Aug 2027). Placement fee EUR 110 on all accommodation."
       },
-      "evidence": "DCUIA_Pricelist_.pdf, read 2026-11-09 (Round 11): 'Host Family ... EUR 294 per week for period 01/10/26 to 10/05/27; EUR 350 per week for period 10/05/27 to 28/08/27 (Summer Peak Rate); EUR 294 per week from 28/08/27 until further notice'; the seasonal rule flagged it on 2026-11-10",
+      "evidence": "DCUIA_Pricelist_.pdf, read 2026-11-09 (Round 11): 'Host Family ... EUR 294 per week for period 01/10/26 to 10/05/27; EUR 350 per week for period 10/05/27 to 28/08/27 (Summer Peak Rate); EUR 294 per week from 28/08/27 until further notice'; the seasonal rule flagged it on 2026-11-10; priceVariesBySeason: the price list prints EUR 294 and a EUR 350 summer peak rate (10 May to 28 Aug 2027)",
       "checkedOn": "2026-11-10"
+    },
+    {
+      "slug": "international-house-malta",
+      "name": "Residence, triple shared room",
+      "set": {
+        "priceVariesBySeason": true
+      },
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "international-house-malta",
+      "name": "Residence, twin shared room",
+      "set": {
+        "priceVariesBySeason": true
+      },
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "international-house-malta",
+      "name": "Residence, single room",
+      "set": {
+        "priceVariesBySeason": true
+      },
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "international-house-malta",
+      "name": "Host family, standard sharing room (2-4 beds)",
+      "set": {
+        "priceVariesBySeason": true
+      },
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "international-house-malta",
+      "name": "Host family, single standard",
+      "set": {
+        "priceVariesBySeason": true
+      },
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
+      "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "international-house-malta",
+      "name": "Host family, single with private bathroom",
+      "set": {
+        "priceVariesBySeason": true
+      },
+      "evidence": "priceVariesBySeason: the price list prints low and high season (the low-season price is stored)",
+      "checkedOn": "2026-11-11"
     }
   ],
   "rowFields": [

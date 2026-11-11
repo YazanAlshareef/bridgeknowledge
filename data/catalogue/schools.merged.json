@@ -5716,7 +5716,8 @@
           "sourceUrl": "https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2026
+          "feeYear": 2026,
+          "priceVariesBySeason": true
         },
         {
           "name": "DCU residence, self-catering",
@@ -5793,7 +5794,7 @@
           "course \"Work and Study Programme (25 weeks)\": feeYear; price list 'effective 1 October 2026 until further notice' (DCUIA_Pricelist_ PDF, one list for all courses) [2026-11-03]",
           "course \"Work and Study Programme (25 weeks)\": intakeNote; start dates: https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-10 (robots allows it): price list, 'Intake Dates' column: '1-2 intakes per month' [2026-11-10]",
           "accommodation \"Host family, half board\": feeYear, checkedOn; DCUIA_Pricelist_.pdf re-read 2026-11-09 (robots disallows only /accommodation/become-host-family): one file for courses and accommodation, cover '2027' and 'EFFECTIVE 1 OCTOBER 2026 UNTIL FURTHER NOTICE'; the host-family rate EUR 294 for 1/10/26 to 10/05/27 and the residence rate EUR 322 for 09/05/27 to 28/08/27 are in that file; the courses are stored with the same fee year because they come from the same list [2026-11-09]",
-          "accommodation \"Host family, half board\": priceIsFrom, priceCovers; DCUIA_Pricelist_.pdf, read 2026-11-09 (Round 11): 'Host Family ... EUR 294 per week for period 01/10/26 to 10/05/27; EUR 350 per week for period 10/05/27 to 28/08/27 (Summer Peak Rate); EUR 294 per week from 28/08/27 until further notice'; the seasonal rule flagged it on 2026-11-10 [2026-11-10]",
+          "accommodation \"Host family, half board\": priceIsFrom, priceCovers, priceVariesBySeason; DCUIA_Pricelist_.pdf, read 2026-11-09 (Round 11): 'Host Family ... EUR 294 per week for period 01/10/26 to 10/05/27; EUR 350 per week for period 10/05/27 to 28/08/27 (Summer Peak Rate); EUR 294 per week from 28/08/27 until further notice'; the seasonal rule flagged it on 2026-11-10; priceVariesBySeason: the price list prints EUR 294 and a EUR 350 summer peak rate (10 May to 28 Aug 2027) [2026-11-10]",
           "accommodation \"DCU residence, self-catering\": feeYear, checkedOn; DCUIA_Pricelist_.pdf re-read 2026-11-09 (robots disallows only /accommodation/become-host-family): one file for courses and accommodation, cover '2027' and 'EFFECTIVE 1 OCTOBER 2026 UNTIL FURTHER NOTICE'; the host-family rate EUR 294 for 1/10/26 to 10/05/27 and the residence rate EUR 322 for 09/05/27 to 28/08/27 are in that file; the courses are stored with the same fee year because they come from the same list [2026-11-09]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
@@ -16388,7 +16389,8 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "intakeNote": "Students may start classes any Monday (examination preparation classes have set start dates), as the page words it."
+          "intakeNote": "Students may start classes any Monday (examination preparation classes have set start dates), as the page words it.",
+          "priceVariesBySeason": true
         },
         {
           "title": "General English, part-time (15 hours/week)",
@@ -16526,7 +16528,7 @@
         "originalIndex": 22,
         "fixes": [
           "course \"General English, full-time (23 hours/week), standard season\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]",
-          "course \"General English, full-time (23 hours/week), standard season\": intakeNote; start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': 'Students may start classes any Monday, except for examination preparation classes which have set start dates.' [2026-11-10]",
+          "course \"General English, full-time (23 hours/week), standard season\": intakeNote, priceVariesBySeason; start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': 'Students may start classes any Monday, except for examination preparation classes which have set start dates.'; priceVariesBySeason: the fees page prints a standard rate (NZD 455 a week, 30 Mar-3 Sep 2027) and a peak rate (NZD 495, 5 Jan-26 Mar and 6 Sep-24 Dec 2027); found by the seasonal rule 2026-11-11 [2026-11-10]",
           "course \"General English, part-time (15 hours/week)\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]",
           "course \"General English, part-time (15 hours/week)\": intakeNote; start dates: https://mmlc.co.nz/course-fees-2026 read 2026-11-10 (robots allows it): fees page 'Start Dates and Holidays': 'Students may start classes any Monday, except for examination preparation classes which have set start dates.' [2026-11-10]",
           "course \"IELTS Preparation\": feeYear; course price text: '2027 list (the page is titled 2027)' [2026-11-03]",
@@ -23182,7 +23184,8 @@
               "priceMinor": 11000
             }
           ],
-          "intakeNote": "Start day: any Monday, as the price list words it."
+          "intakeNote": "Start day: any Monday, as the price list words it.",
+          "priceVariesBySeason": true
         },
         {
           "title": "GE20 General, 20 lessons in group",
@@ -23213,7 +23216,8 @@
               "priceMinor": 16000
             }
           ],
-          "intakeNote": "Start day: any Monday, as the price list words it."
+          "intakeNote": "Start day: any Monday, as the price list words it.",
+          "priceVariesBySeason": true
         },
         {
           "title": "IE30 Intensive, 30 lessons in group",
@@ -23244,7 +23248,8 @@
               "priceMinor": 20000
             }
           ],
-          "intakeNote": "Start day: any Monday, as the price list words it."
+          "intakeNote": "Start day: any Monday, as the price list words it.",
+          "priceVariesBySeason": true
         },
         {
           "title": "CI30 Combined Intensive, 20 group lessons + 10 one-to-one",
@@ -23275,7 +23280,8 @@
               "priceMinor": 50000
             }
           ],
-          "intakeNote": "Start day: any Monday, as the price list words it."
+          "intakeNote": "Start day: any Monday, as the price list words it.",
+          "priceVariesBySeason": true
         }
       ],
       "accommodation": [
@@ -23300,7 +23306,8 @@
               "weeks": "high season (1 June-31 August)",
               "priceMinor": 31500
             }
-          ]
+          ],
+          "priceVariesBySeason": true
         },
         {
           "name": "Residence, twin shared room",
@@ -23323,7 +23330,8 @@
               "weeks": "high season (1 June-31 August)",
               "priceMinor": 35000
             }
-          ]
+          ],
+          "priceVariesBySeason": true
         },
         {
           "name": "Residence, single room",
@@ -23346,7 +23354,8 @@
               "weeks": "high season (1 June-31 August)",
               "priceMinor": 56000
             }
-          ]
+          ],
+          "priceVariesBySeason": true
         },
         {
           "name": "Host family, standard sharing room (2-4 beds)",
@@ -23369,7 +23378,8 @@
               "weeks": "high season (1 June-31 August)",
               "priceMinor": 38500
             }
-          ]
+          ],
+          "priceVariesBySeason": true
         },
         {
           "name": "Host family, single standard",
@@ -23392,7 +23402,8 @@
               "weeks": "high season (1 June-31 August)",
               "priceMinor": 49000
             }
-          ]
+          ],
+          "priceVariesBySeason": true
         },
         {
           "name": "Host family, single with private bathroom",
@@ -23415,7 +23426,8 @@
               "weeks": "high season (1 June-31 August)",
               "priceMinor": 63000
             }
-          ]
+          ],
+          "priceVariesBySeason": true
         }
       ],
       "sourceUrls": [
@@ -23515,10 +23527,16 @@
         "originalSlug": "international-house-malta",
         "originalIndex": 1,
         "fixes": [
-          "course \"GE10 Lite, 10 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE10 as Low season EUR 130, High season EUR 180, Additional week EUR 110; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday' [2026-11-09]",
-          "course \"GE20 General, 20 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE20 as Low season EUR 200, High season EUR 250, Additional week EUR 160; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday' [2026-11-09]",
-          "course \"IE30 Intensive, 30 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists IE30 as Low season EUR 275, High season EUR 325, Additional week EUR 200; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday' [2026-11-09]",
-          "course \"CI30 Combined Intensive, 20 group lessons + 10 one-to-one\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists CI30 as Low season EUR 600, High season EUR 650, Additional week EUR 500; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday' [2026-11-09]",
+          "course \"GE10 Lite, 10 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote, priceVariesBySeason; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE10 as Low season EUR 130, High season EUR 180, Additional week EUR 110; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10 [2026-11-09]",
+          "course \"GE20 General, 20 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote, priceVariesBySeason; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists GE20 as Low season EUR 200, High season EUR 250, Additional week EUR 160; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10 [2026-11-09]",
+          "course \"IE30 Intensive, 30 lessons in group\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote, priceVariesBySeason; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists IE30 as Low season EUR 275, High season EUR 325, Additional week EUR 200; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10 [2026-11-09]",
+          "course \"CI30 Combined Intensive, 20 group lessons + 10 one-to-one\": priceAmountMinor, priceIsFrom, priceCovers, intakeNote, priceVariesBySeason; ihmalta.com/en/price-list re-read 2026-11-09: the 'Price per week for the first 12 weeks' table lists CI30 as Low season EUR 600, High season EUR 650, Additional week EUR 500; 'High season runs from 1 June to 31 August'; start dates: https://www.ihmalta.com/en/price-list read 2026-11-10 (robots allows it): price list: 'Start day: Any Monday'; priceVariesBySeason: the price list prints a low-season and a high-season rate (high season 1 June to 31 August); QA D2, field name agreed with the integrator 2026-11-10 [2026-11-09]",
+          "accommodation \"Residence, triple shared room\": priceVariesBySeason; priceVariesBySeason: the price list prints low and high season (the low-season price is stored) [2026-11-11]",
+          "accommodation \"Residence, twin shared room\": priceVariesBySeason; priceVariesBySeason: the price list prints low and high season (the low-season price is stored) [2026-11-11]",
+          "accommodation \"Residence, single room\": priceVariesBySeason; priceVariesBySeason: the price list prints low and high season (the low-season price is stored) [2026-11-11]",
+          "accommodation \"Host family, standard sharing room (2-4 beds)\": priceVariesBySeason; priceVariesBySeason: the price list prints low and high season (the low-season price is stored) [2026-11-11]",
+          "accommodation \"Host family, single standard\": priceVariesBySeason; priceVariesBySeason: the price list prints low and high season (the low-season price is stored) [2026-11-11]",
+          "accommodation \"Host family, single with private bathroom\": priceVariesBySeason; priceVariesBySeason: the price list prints low and high season (the low-season price is stored) [2026-11-11]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -23643,7 +23661,8 @@
           "pageUrl": "https://english-malta.com/prices/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "priceVariesBySeason": true
         },
         {
           "title": "Intensive Business English group, 30 lessons per week",
@@ -23663,7 +23682,8 @@
           "pageUrl": "https://english-malta.com/prices/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "priceVariesBySeason": true
         },
         {
           "title": "IELTS, 20 lessons per week",
@@ -23683,7 +23703,8 @@
           "pageUrl": "https://english-malta.com/prices/",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "priceVariesBySeason": true
         },
         {
           "title": "IELTS, 10 lessons per week",
@@ -23744,7 +23765,8 @@
               "weeks": "24+, high season",
               "priceMinor": 23000
             }
-          ]
+          ],
+          "priceVariesBySeason": true
         },
         {
           "name": "School Residence, triple/quadruple room",
@@ -23783,7 +23805,8 @@
               "weeks": "24+, high season",
               "priceMinor": 18000
             }
-          ]
+          ],
+          "priceVariesBySeason": true
         },
         {
           "name": "School Residence, single room",
@@ -23822,7 +23845,8 @@
               "weeks": "24+, high season",
               "priceMinor": 43000
             }
-          ]
+          ],
+          "priceVariesBySeason": true
         }
       ],
       "sourceUrls": [
@@ -23902,13 +23926,13 @@
         "fixes": [
           "course \"General English group, 20 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
           "course \"Intensive General English group, 30 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Business English group, 20 lessons per week\": priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027' [2026-11-09]",
-          "course \"Intensive Business English group, 30 lessons per week\": priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 285 and High Season 335 for this course; 'High Season: 28th June until 27th August 2027' [2026-11-09]",
-          "course \"IELTS, 20 lessons per week\": priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027' [2026-11-09]",
+          "course \"Business English group, 20 lessons per week\": priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027) [2026-11-09]",
+          "course \"Intensive Business English group, 30 lessons per week\": priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 285 and High Season 335 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027) [2026-11-09]",
+          "course \"IELTS, 20 lessons per week\": priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027) [2026-11-09]",
           "course \"IELTS, 10 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "accommodation \"School Residence, twin room\": priceAmountMinor, priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence twin room as 199/289 (1 to 7 weeks), 190/280 (8 weeks plus) and 190/230 (24 weeks plus), low/high season [2026-11-09]",
-          "accommodation \"School Residence, triple/quadruple room\": priceAmountMinor, priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence triple/quadruple room as 179/239 (1 to 7 weeks), 170/230 (8 weeks plus) and 170/180 (24 weeks plus), low/high season [2026-11-09]",
-          "accommodation \"School Residence, single room\": priceAmountMinor, priceIsFrom, priceCovers; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season [2026-11-09]",
+          "accommodation \"School Residence, twin room\": priceAmountMinor, priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence twin room as 199/289 (1 to 7 weeks), 190/280 (8 weeks plus) and 190/230 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027) [2026-11-09]",
+          "accommodation \"School Residence, triple/quadruple room\": priceAmountMinor, priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence triple/quadruple room as 179/239 (1 to 7 weeks), 170/230 (8 weeks plus) and 170/180 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027) [2026-11-09]",
+          "accommodation \"School Residence, single room\": priceAmountMinor, priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027) [2026-11-09]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
