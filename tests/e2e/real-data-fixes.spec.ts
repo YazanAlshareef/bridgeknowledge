@@ -37,3 +37,20 @@ test("a page past the last one lands on the last page", async ({ page }) => {
   await expect(page).not.toHaveURL(/page=99/);
   await expect(page.locator("main article").first()).toBeVisible();
 });
+
+test("'/ week' stays on one line at 390px (Q11)", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  await page.goto(`${baseURL}/schools`);
+  const rects = await page
+    .locator("main span.whitespace-nowrap", { hasText: "/ week" })
+    .evaluateAll((els) => els.map((el) => el.getClientRects().length));
+  expect(rects.length).toBeGreaterThan(0);
+  for (const count of rects) expect(count).toBe(1);
+  await context.close();
+});

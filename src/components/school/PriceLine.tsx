@@ -125,10 +125,12 @@ export function PriceLine({
             <bdi>{formatMoney(range.maxMinor, currency, locale)}</bdi>
           </span>
           {per && (
-            <span className={cn(muted, "text-sm whitespace-nowrap")}>
+            <>
               {" "}
-              {per}
-            </span>
+              <span className={cn(muted, "text-sm whitespace-nowrap")}>
+                {per}
+              </span>
+            </>
           )}
           {basis === "estimate" && (
             <span className={cn(hint, "text-sm")}> {copy.estimate}</span>

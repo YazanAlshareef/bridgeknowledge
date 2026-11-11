@@ -83,10 +83,15 @@ export function PriceTag({
       <span className="font-semibold">{text}</span>
       {unit && (
         // One unit: "/ week" never splits across two lines.
-        <span className={cn(muted, "text-sm whitespace-nowrap")}>
+        // The space BEFORE the unit stays outside the no-wrap span (a space
+        // inside it was left behind on the previous line, giving the span two
+        // line boxes), and nowrap keeps "/ week" whole (Q11).
+        <>
           {" "}
-          {copy.per[unit]}
-        </span>
+          <span className={cn(muted, "text-sm whitespace-nowrap")}>
+            {copy.per[unit]}
+          </span>
+        </>
       )}
     </span>
   );

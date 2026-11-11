@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { ApplicantOnlyNotice } from "@/components/discovery/ApplicantOnly";
 import { isIsoDate } from "@/components/discovery/requirements";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -505,9 +506,19 @@ function StageBody({
       }
       if (application.status === "draft") {
         return (
-          <Button disabled={pending} onClick={() => onTransition("submitted")}>
-            {pending ? copy.submitting : copy.submitApplication}
-          </Button>
+          <div className="space-y-3">
+            {/* An applicant-only course says so before Submit (Q4). */}
+            <ApplicantOnlyNotice
+              note={application.course.priceNote}
+              locale={locale}
+            />
+            <Button
+              disabled={pending}
+              onClick={() => onTransition("submitted")}
+            >
+              {pending ? copy.submitting : copy.submitApplication}
+            </Button>
+          </div>
         );
       }
       if (

@@ -161,7 +161,7 @@ describe("the unit never wraps alone (item E)", () => {
         locale="en"
       />,
     );
-    expect(html).toMatch(/whitespace-nowrap[^>]*>\s*\/ week/);
+    expect(html).toMatch(/ <span[^>]*whitespace-nowrap[^>]*>\/ week/);
     const plain = renderToStaticMarkup(
       <PriceLine
         amountMinor={43000}
@@ -171,7 +171,7 @@ describe("the unit never wraps alone (item E)", () => {
         locale="en"
       />,
     );
-    expect(plain).toMatch(/whitespace-nowrap[^>]*> \/ week/);
+    expect(plain).toMatch(/ <span[^>]*whitespace-nowrap[^>]*>\/ week/);
   });
 });
 

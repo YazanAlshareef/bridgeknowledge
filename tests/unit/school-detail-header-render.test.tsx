@@ -84,8 +84,8 @@ describe("SchoolDetailHeader prices", () => {
       }),
     );
 
-    expect(html).toMatch(/£200\.00<\/span><span[^>]*> \/ week/);
-    expect(html).toMatch(/£900\.00<\/span><span[^>]*> per course/);
+    expect(html).toMatch(/£200\.00<\/span> <span[^>]*>\/ week/);
+    expect(html).toMatch(/£900\.00<\/span> <span[^>]*>per course/);
   });
 
   it("respects a three-decimal currency", () => {

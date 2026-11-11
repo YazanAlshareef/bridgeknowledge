@@ -248,6 +248,37 @@ describe("JourneyTimeline", () => {
     }
   });
 
+  it("a draft of an applicant-only course shows the restriction directly above Submit, in both languages (Q4)", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html = timeline(
+        {
+          course: {
+            ...applicationDetail().course,
+            priceNote: "Only for Liverpool applicants. Fees include materials.",
+          },
+        },
+        "student",
+        locale,
+      );
+      const notice = html.indexOf("data-applicant-only");
+      const submit = html.indexOf(JOURNEY_COPY[locale].submitApplication);
+      expect(notice, locale).toBeGreaterThan(-1);
+      expect(submit, locale).toBeGreaterThan(notice);
+      expect(html).toContain("Only for Liverpool applicants.");
+      expect(html).not.toContain("Fees include materials");
+    }
+    // An ordinary course, a school viewer and a submitted application: no box.
+    expect(timeline()).not.toContain("data-applicant-only");
+    expect(
+      timeline(
+        {
+          course: { ...applicationDetail().course, priceNote: "Only for X." },
+        },
+        "school",
+      ),
+    ).not.toContain("data-applicant-only");
+  });
+
   it("renders in Arabic with Arabic stage names", () => {
     const html = timeline({}, "student", "ar");
     expect(html).toContain("أرسل الطلب");
