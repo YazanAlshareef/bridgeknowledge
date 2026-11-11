@@ -398,6 +398,9 @@ export interface CourseDetailResult {
     coverImageAlt: string | null;
     partnerStatus: PartnerStatus;
     checkedOn: string | null;
+    /** The school's own summary, for a course page with no description of its own. */
+    summary?: string | null;
+    summaryAr?: string | null;
   };
   /** The school's published accommodation, ordered as on the school page. */
   accommodations: AccommodationSummary[];

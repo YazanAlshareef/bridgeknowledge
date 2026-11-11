@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { cache } from "react";
 
+import { ApplicantOnlyNotice } from "@/components/discovery/ApplicantOnly";
+import { CourseGlance } from "@/components/discovery/CourseGlance";
 import { CourseApply } from "@/components/discovery/CourseApply";
 import { CourseDetailHeader } from "@/components/discovery/CourseDetailHeader";
 import { CourseList } from "@/components/discovery/CourseList";
@@ -153,13 +155,27 @@ export default async function CourseDetailPage({
 
       <Container className="grid gap-10 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
         <div className="min-w-0 space-y-12 sm:space-y-14">
-          {course.description && (
-            <SchoolSection id="about" title={copy.about.heading}>
+          {/* A phone has no apply card: the applicant-only box sits up here. */}
+          <ApplicantOnlyNotice
+            note={course.priceNote}
+            locale={locale}
+            className="lg:hidden"
+          />
+
+          <SchoolSection id="about" title={copy.about.heading}>
+            {course.description ? (
               <p className="text-ink max-w-prose leading-relaxed whitespace-pre-line">
                 <bdi>{course.description}</bdi>
               </p>
-            </SchoolSection>
-          )}
+            ) : (
+              <CourseGlance
+                course={course}
+                schoolSummary={school.summary}
+                schoolSummaryAr={school.summaryAr}
+                locale={locale}
+              />
+            )}
+          </SchoolSection>
 
           {accommodations.length > 0 && (
             <SchoolSection

@@ -1303,6 +1303,8 @@ export class SchoolSearchService {
         coverImageAlt: school.coverImageAlt,
         partnerStatus: school.partnerStatus as PartnerStatus,
         checkedOn: school.checkedOn,
+        summary: school.summary,
+        summaryAr: school.summaryAr,
       },
       accommodations: accommodationResults,
       // Whole summaries, so the course page can draw a sibling as a card with
