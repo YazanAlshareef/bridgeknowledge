@@ -553,6 +553,28 @@ describe("CourseApply, as the server draws it", () => {
     expect(html).toContain("£2,460.00");
   });
 
+  it("shows the price note exactly once at lg for every viewer: in the apply card when it can apply, in the explanation card when it cannot", () => {
+    const NOTE = "Applicants only: apply through the school's portal.";
+    const noted = { ...base, course: { ...weekly, priceNote: NOTE } };
+    const count = (html: string) =>
+      (html.match(/Applicants only: apply through/g) ?? []).length;
+    // Applicant: the apply card (quote summary) carries it; the sheet is not drawn.
+    const applicant = renderWithToasts(
+      <CourseApply {...noted} viewer="applicant" locale="en" />,
+    );
+    expect(count(applicant)).toBe(1);
+    // A viewer who cannot apply: the explanation card carries it, lg only
+    // (on a phone the header copy shows, so it is not repeated there).
+    const other = renderWithToasts(
+      <CourseApply {...noted} viewer="other" locale="en" />,
+    );
+    expect(count(other)).toBe(1);
+    expect(other).toMatch(
+      /data-price-note="full"[^>]*>|class="[^"]*hidden lg:block/,
+    );
+    expect(other).toContain("hidden lg:block");
+  });
+
   it("explains instead of offering a button the server would refuse", () => {
     const other = text(
       renderWithToasts(<CourseApply {...base} viewer="other" locale="en" />),

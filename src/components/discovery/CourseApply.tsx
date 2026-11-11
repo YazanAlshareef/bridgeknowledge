@@ -41,6 +41,7 @@ import {
   weeksPresets,
   type ParsedCourseApplyChoice,
 } from "./course-page";
+import { PriceNote } from "./PriceNote";
 import { QuoteSummary, QuoteTotal, type NoQuote } from "./QuoteSummary";
 import { applicationErrorMessage, SCHOOL_COPY } from "./school-copy";
 import { loginHref } from "./school-sections";
@@ -629,7 +630,16 @@ export function CourseApply({
               </p>
             </>
           ) : (
-            explanation
+            <>
+              {/* No apply card to carry the note, so it sits here from lg (the
+                  header copy yields at lg; on a phone the header shows it). */}
+              <PriceNote
+                note={course.priceNote}
+                locale={locale}
+                className="mt-3 hidden lg:block"
+              />
+              {explanation}
+            </>
           )}
         </section>
       </div>
