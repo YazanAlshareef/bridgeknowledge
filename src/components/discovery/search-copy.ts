@@ -95,6 +95,8 @@ export interface DiscoveryCopy {
   };
   save: {
     saveLabel: string;
+    /** The labelled button once the school is saved. */
+    savedLabel: string;
     savedToast: string;
     removedToast: string;
     /** When removing also removed a course saved from the school's page. */
@@ -225,6 +227,7 @@ const EN: DiscoveryCopy = {
   },
   save: {
     saveLabel: "Save school",
+    savedLabel: "Saved",
     savedToast: "School saved",
     removedToast: "Removed from saved schools",
     removedWithCoursesToast:
@@ -365,6 +368,7 @@ const AR: DiscoveryCopy = {
   },
   save: {
     saveLabel: "احفظ المعهد",
+    savedLabel: "تم الحفظ",
     savedToast: "تم حفظ المعهد",
     removedToast: "تمت الإزالة من المعاهد المحفوظة",
     removedWithCoursesToast:

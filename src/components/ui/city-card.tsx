@@ -127,11 +127,22 @@ export function CityCard({
       />
       {/* A scrim of the band colour behind the words: a contour line that crosses
           the small "Illustration" label took it below 4.5:1 in dark mode. */}
-      <div className="from-band col-start-1 row-start-1 min-w-0 self-end bg-linear-to-t from-70% to-transparent p-4 sm:p-6">
+      <div
+        className={cn(
+          "from-band col-start-1 row-start-1 min-w-0 self-end bg-linear-to-t from-70% to-transparent p-4",
+          variant !== "card" && "sm:p-6",
+        )}
+      >
         <p
           className={cn(
             "text-band-ink font-semibold text-balance break-words rtl:tracking-normal",
-            variant === "banner" ? "text-display" : "text-h3 sm:text-h2",
+            variant === "banner"
+              ? "text-display"
+              : // The "card" tile is only 16rem wide beside a school card: at the
+                // larger size "Southampton" did not fit and broke mid-word.
+                variant === "card"
+                ? "text-h3"
+                : "text-h3 sm:text-h2",
           )}
         >
           {cityName}

@@ -195,6 +195,42 @@ describe("ApplicationCard", () => {
     );
   }
 
+  it("says the price is to be confirmed by the school when there is no stored total (EN and AR)", () => {
+    expect(text(card({ quoted: null }))).toContain(
+      "Price to be confirmed by the school",
+    );
+    const ar = text(
+      renderToStaticMarkup(
+        <ToastProvider locale="ar">
+          <ApplicationCard
+            href="/applications/app-1"
+            reference="BK-7F3K9Q"
+            title="x"
+            subtitle="y"
+            status="submitted"
+            statusLabel="s"
+            unread={0}
+            quoted={null}
+            locale="ar"
+          />
+        </ToastProvider>,
+      ),
+    );
+    expect(ar).toContain(APPLICATION_COPY.ar.priceToConfirm);
+    // A school viewer is told what to do, not that the school will confirm.
+    const school = text(card({ quoted: null, audience: "school" }));
+    expect(school).toContain(
+      "No total stored: confirm the price with the applicant",
+    );
+    expect(school).not.toContain("confirmed by the school");
+    expect(APPLICATION_COPY.ar.priceToConfirmSchool).toBeTruthy();
+    // A draft has no price line at all, and a quoted card keeps its figure.
+    expect(text(card({ quoted: null, status: "draft" }))).not.toContain(
+      "to be confirmed",
+    );
+    expect(text(card())).not.toContain("to be confirmed");
+  });
+
   it("is one link on the school's name, named by the reference, school, course, status and quote", () => {
     const html = card({ unread: 2 });
     const links = html.match(/<a\b[^>]*>/g) ?? [];

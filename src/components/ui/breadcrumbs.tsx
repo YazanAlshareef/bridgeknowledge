@@ -52,12 +52,21 @@ export function Breadcrumbs({
           const isLast = index === items.length - 1;
           return (
             <Fragment key={`${index}-${item.label}`}>
-              <li className="flex items-center">
+              <li
+                className={cn(
+                  "flex items-center",
+                  isLast && "max-w-full min-w-0",
+                )}
+              >
                 {isLast || !item.href ? (
                   <span
                     aria-current={isLast ? "page" : undefined}
+                    // The current page is one line with an ellipsis: a long
+                    // school name already wraps in the heading below.
+                    title={isLast ? item.label : undefined}
                     className={cn(
                       "py-2 font-medium",
+                      isLast && "min-w-0 truncate",
                       band ? "text-band-ink" : "text-ink",
                     )}
                   >

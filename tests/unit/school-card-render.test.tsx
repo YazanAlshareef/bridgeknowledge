@@ -388,9 +388,13 @@ describe("SchoolCard rendering", () => {
     expect(html).toContain("من 15 إلى 20");
     expect(html).not.toContain("15–20");
     expect(html).toContain("تأسس عام 2001");
-    // The school's own English summary is isolated, so its full stop does
-    // not jump to the front of the line in a right-to-left card.
-    expect(html).toContain(`<bdi>${school.summary}</bdi>`);
+    // With no Arabic summary the school's English one is drawn in its own
+    // left-to-right element (so its full stop and the clamp's ellipsis stay at
+    // the end of the line) and marked English only (AR1).
+    expect(html).toMatch(
+      new RegExp(`<p[^>]*lang="en"[^>]*dir="ltr"[^>]*>${school.summary}</p>`),
+    );
+    expect(html).toContain("English only");
     // No physical left or right in the card's own classes.
     const own = html.replace(/<svg[\s\S]*?<\/svg>/g, "");
     expect(own).not.toMatch(

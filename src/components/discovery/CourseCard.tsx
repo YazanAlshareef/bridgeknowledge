@@ -13,6 +13,7 @@ import { direction, type Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
 import { courseTypeLabel } from "./catalog-labels";
+import { PriceNote } from "./PriceNote";
 import { SCHOOL_COPY } from "./school-copy";
 import { DISCOVERY_COPY } from "./search-copy";
 
@@ -116,6 +117,12 @@ export function CourseCard({
               className="text-xl"
             />
           </p>
+          <PriceNote
+            note={course.priceNote}
+            locale={locale}
+            variant="card"
+            className="mt-1 max-w-prose"
+          />
           {!course.enrolmentFeePublished && (
             <p className="text-ink-muted mt-1 text-sm">
               {copy.enrolmentFeeNotPublished}

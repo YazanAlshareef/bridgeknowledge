@@ -12,6 +12,7 @@ import { priceTagUnit } from "./price-list";
 import { SCHOOL_COPY } from "./school-copy";
 import { barPrice, safeWebsiteUrl } from "./school-sections";
 import { DISCOVERY_COPY } from "./search-copy";
+import { SchoolProse } from "./SchoolProse";
 
 /**
  * What the school offers, in the school's own terms: how many courses and
@@ -73,7 +74,8 @@ export function AboutContent({
   school,
   locale,
 }: {
-  school: Pick<SchoolDetailResult, "summary" | "description" | "websiteUrl">;
+  school: Pick<SchoolDetailResult, "summary" | "description" | "websiteUrl"> &
+    Partial<Pick<SchoolDetailResult, "summaryAr" | "descriptionAr">>;
   locale: Locale;
 }) {
   const copy = SCHOOL_COPY[locale].about;
@@ -81,16 +83,18 @@ export function AboutContent({
 
   return (
     <div className="max-w-prose space-y-4">
-      {school.summary && (
-        <p className="text-ink text-lg leading-relaxed">
-          <bdi>{school.summary}</bdi>
-        </p>
-      )}
-      {school.description && (
-        <p className="text-ink-muted leading-relaxed whitespace-pre-line">
-          <bdi>{school.description}</bdi>
-        </p>
-      )}
+      <SchoolProse
+        en={school.summary}
+        ar={school.summaryAr}
+        locale={locale}
+        className="text-ink text-lg leading-relaxed"
+      />
+      <SchoolProse
+        en={school.description}
+        ar={school.descriptionAr}
+        locale={locale}
+        className="text-ink-muted leading-relaxed whitespace-pre-line"
+      />
       {website && (
         <p>
           <TextLink href={website} external locale={locale}>

@@ -175,7 +175,10 @@ export function SaveSchoolButton({
     <button
       type="button"
       onClick={toggle}
-      aria-pressed={saved}
+      // The icon button keeps one name and says on/off with aria-pressed. The
+      // labelled button changes its visible word ("Saved"), which IS its
+      // name, so it carries no aria-pressed (it would be announced twice).
+      aria-pressed={variant === "icon" ? saved : undefined}
       aria-disabled={pending || undefined}
       aria-busy={pending || undefined}
       aria-label={variant === "icon" ? copy.card.save(schoolName) : undefined}
@@ -189,9 +192,8 @@ export function SaveSchoolButton({
           saved && (onBand ? "text-band-accent" : "text-accent"),
         )}
       />
-      {/* A constant name: the heart and aria-pressed say whether it is on. A
-          label that also changed ("Saved") would be announced twice over. */}
-      {variant === "labelled" && copy.save.saveLabel}
+      {variant === "labelled" &&
+        (saved ? copy.save.savedLabel : copy.save.saveLabel)}
     </button>
   );
 }

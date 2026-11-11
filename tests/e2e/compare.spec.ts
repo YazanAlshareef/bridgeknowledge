@@ -39,9 +39,9 @@ test("saves two schools and compares them side by side", async ({ page }) => {
     await page.goto("/schools");
     await openSchool(page, index);
     names.push(await page.getByRole("heading", { level: 1 }).innerText());
-    const save = page.getByRole("button", { name: "Save school" });
+    const save = page.locator("main button", { hasText: /Save school|Saved/ });
     await save.click();
-    await expect(save).toHaveAttribute("aria-pressed", "true");
+    await expect(save).toHaveText(/Saved/);
     // The heart flips at once; wait for the server's answer before leaving
     // the page, or the request is abandoned.
     await settled(save);

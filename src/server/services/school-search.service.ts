@@ -1,7 +1,6 @@
 import {
   and,
   eq,
-  gte,
   ilike,
   inArray,
   isNull,
@@ -54,6 +53,7 @@ import type {
   SchoolPriceEntry,
   SchoolSearchResult,
 } from "./school-search.types";
+import { courseHighMinor, courseLowMinor } from "./course-price-sql";
 
 /** Longest slug accepted by the by-slug reads; slugs are short identifiers. */
 const MAX_SLUG_LENGTH = 200;
@@ -243,14 +243,17 @@ export function lowestPerCurrencyAndUnit(
   for (const row of rows) {
     const key = `${row.priceCurrency}|${row.priceUnit}`;
     const current = lowest.get(key);
-    if (
-      current === undefined ||
-      row.priceAmountMinor < current.lowestPriceMinor
-    ) {
+    // A course's cheapest rate is its ladder minimum when it has a ladder: the
+    // stored price is its LIST price (the top), which is not what it costs from.
+    const low = Math.min(
+      row.priceAmountMinor,
+      ...(row.priceTiers ?? []).map((t) => t.priceMinor),
+    );
+    if (current === undefined || low < current.lowestPriceMinor) {
       lowest.set(key, {
         currency: row.priceCurrency,
         unit: row.priceUnit as PriceUnit,
-        lowestPriceMinor: row.priceAmountMinor,
+        lowestPriceMinor: low,
         basis: row.priceBasis,
         tierRange: tierRangeOf(row.priceTiers),
       });
@@ -391,11 +394,13 @@ function buildSchoolConditions(params: SchoolSearchQuery): SQL[] {
   // Price bounds apply WITHIN the requested currency only (Zod requires
   // currency whenever a price bound is present). Amounts are never compared
   // across currencies.
+  // A course matches when its published range [cheapest rate, dearest rate]
+  // (its price ladder, else its price) OVERLAPS the requested [min, max].
   if (params.minPrice !== undefined) {
-    courseConditions.push(gte(courses.priceAmountMinor, params.minPrice));
+    courseConditions.push(sql`${courseHighMinor} >= ${params.minPrice}`);
   }
   if (params.maxPrice !== undefined) {
-    courseConditions.push(lte(courses.priceAmountMinor, params.maxPrice));
+    courseConditions.push(sql`${courseLowMinor} <= ${params.maxPrice}`);
   }
 
   // English level: the course admits a student at `level` when it has no
@@ -472,11 +477,13 @@ function priceFocusConditions(
     if (params.currency) {
       conditions.push(eq(courses.priceCurrency, params.currency.toUpperCase()));
     }
+    // The same overlap rule as the filter, so the line a card shows is made
+    // of the courses that made the school match.
     if (params.minPrice !== undefined) {
-      conditions.push(gte(courses.priceAmountMinor, params.minPrice));
+      conditions.push(sql`${courseHighMinor} >= ${params.minPrice}`);
     }
     if (params.maxPrice !== undefined) {
-      conditions.push(lte(courses.priceAmountMinor, params.maxPrice));
+      conditions.push(sql`${courseLowMinor} <= ${params.maxPrice}`);
     }
   }
   return conditions;
@@ -508,7 +515,7 @@ function buildOrderBy(params: SchoolSearchQuery): SQL[] {
   const orderBy = priceSortCurrency
     ? [
         sql`(
-          select min(${courses.priceAmountMinor}) from ${courses}
+          select min(${courseLowMinor}) from ${courses}
            where ${eq(courses.schoolId, schools.id)}
              and ${eq(courses.status, PUBLISHED)}
              and ${eq(courses.priceCurrency, priceSortCurrency)}
@@ -545,13 +552,11 @@ async function fetchPricesBySchool(
       schoolId: courses.schoolId,
       currency: courses.priceCurrency,
       unit: courses.priceUnit,
-      lowestPriceMinor: sql<number>`min(${courses.priceAmountMinor})`.mapWith(
-        Number,
-      ),
+      lowestPriceMinor: sql<number>`min(${courseLowMinor})`.mapWith(Number),
       // The basis of the course that IS the lowest price (ties: lowest id),
       // so a "from" price is never presented as exact.
-      basis: sql<PriceBasis | null>`(array_agg(${courses.priceBasis} order by ${courses.priceAmountMinor} asc, ${courses.id} asc))[1]`,
-      lowestCourseId: sql<string>`(array_agg(${courses.id} order by ${courses.priceAmountMinor} asc, ${courses.id} asc))[1]`,
+      basis: sql<PriceBasis | null>`(array_agg(${courses.priceBasis} order by ${courseLowMinor} asc, ${courses.id} asc))[1]`,
+      lowestCourseId: sql<string>`(array_agg(${courses.id} order by ${courseLowMinor} asc, ${courses.id} asc))[1]`,
     })
     .from(courses)
     .where(
@@ -701,6 +706,7 @@ async function selectSchoolResults(
       slug: schools.slug,
       name: schools.name,
       summary: schools.summary,
+      summaryAr: schools.summaryAr,
       accreditations: schools.accreditations,
       yearFounded: schools.yearFounded,
       partnerStatus: schools.partnerStatus,
@@ -753,6 +759,7 @@ async function selectSchoolResults(
       city: toCityRef(row),
       country: toCountryRef(row),
       summary: row.summary,
+      summaryAr: row.summaryAr,
       accreditations: row.accreditations ?? [],
       yearFounded: row.yearFounded,
       partnerStatus: row.partnerStatus as PartnerStatus,
@@ -887,7 +894,15 @@ async function selectPublishedCourses(
     // moment later. A course list that reshuffles between two identical
     // requests is a page the reader cannot trust. `id` breaks ties, since
     // nothing stops a school naming two courses the same.
-    .orderBy(courses.name, courses.id);
+    .orderBy(courses.minWeeks, courses.name, courses.id);
+
+  // Natural order (item 7): "6 weeks" before "10 weeks". The query order is
+  // only a stable base; shortest course first, then names with numbers read as
+  // numbers. A stable sort keeps the id tie-break.
+  const collator = new Intl.Collator("en", { numeric: true });
+  rows.sort(
+    (a, b) => a.minWeeks - b.minWeeks || collator.compare(a.name, b.name),
+  );
 
   const ids = rows.map((r) => r.id);
   const [tierRows, intakeRows] =

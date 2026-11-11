@@ -18,6 +18,7 @@ import { courseTypeLabel } from "./catalog-labels";
 import { courseFacts } from "./CourseCard";
 import { COURSE_COPY } from "./course-copy";
 import { MetaLine } from "./meta-line";
+import { PriceNote } from "./PriceNote";
 import { SaveSchoolButton } from "./SaveSchoolButton";
 import { localisedName } from "./school-facts";
 import { SCHOOL_COPY } from "./school-copy";
@@ -97,17 +98,26 @@ export function CourseDetailHeader({
       label: copy.facts.price,
       wide: true,
       value: (
-        <PriceLine
-          amountMinor={course.priceAmountMinor}
-          currency={course.priceCurrency}
-          unit={course.priceUnit}
-          basis={course.priceBasis}
-          tierRange={courseTierRange(course.priceTiers)}
-          promo={course.promo}
-          checkedOn={course.priceCheckedOn}
-          locale={locale}
-          tone="band"
-        />
+        <>
+          <PriceLine
+            amountMinor={course.priceAmountMinor}
+            currency={course.priceCurrency}
+            unit={course.priceUnit}
+            basis={course.priceBasis}
+            tierRange={courseTierRange(course.priceTiers)}
+            promo={course.promo}
+            checkedOn={course.priceCheckedOn}
+            locale={locale}
+            tone="band"
+          />
+          <PriceNote
+            note={course.priceNote}
+            locale={locale}
+            variant="band"
+            // Above Apply the note is shown once: from lg the apply card carries it.
+            className="mt-3 max-w-prose lg:hidden"
+          />
+        </>
       ),
     },
     ...courseFacts(course, locale),

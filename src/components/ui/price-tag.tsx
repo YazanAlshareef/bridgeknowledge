@@ -81,7 +81,13 @@ export function PriceTag({
     <span className={cn(main, "tabular-nums", className)}>
       {from && <span className={cn(muted, "text-sm")}>{copy.from} </span>}
       <span className="font-semibold">{text}</span>
-      {unit && <span className={cn(muted, "text-sm")}> {copy.per[unit]}</span>}
+      {unit && (
+        // One unit: "/ week" never splits across two lines.
+        <span className={cn(muted, "text-sm whitespace-nowrap")}>
+          {" "}
+          {copy.per[unit]}
+        </span>
+      )}
     </span>
   );
 }

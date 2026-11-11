@@ -157,7 +157,8 @@ describe("GET /api/v1/schools/[slug]", () => {
       {
         currency: "EUR",
         unit: "per_week",
-        lowestPriceMinor: 29500,
+        // The cheapest rate (the ladder's minimum), not the 1-week list price.
+        lowestPriceMinor: 23000,
         basis: "from",
         tierRange: { minMinor: 23000, maxMinor: 29500 },
       },
@@ -169,10 +170,10 @@ describe("price basis follows the lowest-priced course", () => {
   it("search results label the lowest price with the basis of THAT course", async () => {
     const result = await search.search(anonymousActor, { name: "Fixture" });
     const byslug = new Map(result.data.map((s) => [s.slug, s]));
-    // Alpha's EUR/week courses are 29 500 ('from') and 30 000 (exact): the
-    // lowest wins, and so does its basis.
+    // Alpha's EUR/week courses are a 'from' ladder of 23 000 to 29 500 and a
+    // flat 30 000 (exact): the cheapest rate wins, and so does its basis.
     expect(byslug.get(ALPHA)!.prices[0]).toMatchObject({
-      lowestPriceMinor: 29500,
+      lowestPriceMinor: 23000,
       basis: "from",
     });
     expect(byslug.get(BETA)!.prices[0]).toMatchObject({
@@ -263,7 +264,7 @@ describe("tierRange on a school's price line", () => {
     const result = await search.search(anonymousActor, { name: "Fixture" });
     const byslug = new Map(result.data.map((s) => [s.slug, s]));
     expect(byslug.get(ALPHA)!.prices[0]).toMatchObject({
-      lowestPriceMinor: 29500,
+      lowestPriceMinor: 23000,
       tierRange: { minMinor: 23000, maxMinor: 29500 },
     });
     expect(byslug.get(BETA)!.prices[0]!.tierRange).toBeNull();

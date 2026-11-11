@@ -17,13 +17,18 @@ import { safeWebsiteUrl } from "./school-sections";
 export function RequirementsContent({
   courses,
   locale,
+  websiteUrl = null,
 }: {
   courses: CourseSummary[];
   locale: Locale;
+  /** The school's own site, linked from the empty start-dates state. */
+  websiteUrl?: string | null;
 }) {
   const copy = SCHOOL_EXTRA_COPY[locale].requirements;
   const rows = requirementRows(courses, locale);
   const intakes = intakeRows(courses);
+  const noDateNotes = courses.filter((c) => c.intakeNote?.trim());
+  const datesLink = safeWebsiteUrl(websiteUrl);
   const format = new Intl.DateTimeFormat(
     // Western digits in Arabic too, like every date on the site.
     locale === "ar" ? "ar-u-nu-latn-ca-gregory" : "en-GB",
@@ -115,7 +120,27 @@ export function RequirementsContent({
               </p>
             </>
           ) : (
-            <p className="text-ink-muted mt-1 text-sm">{copy.startDates}</p>
+            <>
+              <p className="text-ink-muted mt-1 text-sm">{copy.startDates}</p>
+              {noDateNotes.length > 0 && (
+                <ul className="text-ink mt-2 space-y-1 text-sm">
+                  {noDateNotes.map((c) => (
+                    <li key={c.id}>
+                      <bdi className="font-medium">{c.name}</bdi>
+                      {": "}
+                      <bdi>{c.intakeNote}</bdi>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {datesLink && (
+                <p className="mt-2 text-sm">
+                  <TextLink href={datesLink} external locale={locale}>
+                    {copy.startDatesLink}
+                  </TextLink>
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>

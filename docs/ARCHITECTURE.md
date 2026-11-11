@@ -223,7 +223,8 @@ Anonymous access is allowed; only published records are ever returned.
   unchanged. The web filters send `priceUnit=per_week` whenever they send a
   price or a price sort.
   Each result's `prices` is one entry per currency AND unit
-  (`{ currency, unit, lowestPriceMinor }`, sorted by currency, then
+  (`{ currency, unit, lowestPriceMinor }`, where `lowestPriceMinor` is the
+  cheapest ladder rate, not the list price (D-0069), sorted by currency, then
   `per_week`, `per_course`, `per_night`), so a weekly price and a package are
   never merged into one "lowest": a UI labels each line with its own unit. When
   `priceUnit` is in the query the entries are limited to that unit, and, when

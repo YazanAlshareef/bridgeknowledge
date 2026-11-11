@@ -143,7 +143,21 @@ describe("formatMoney", () => {
     // is a weak character between Latin "UK" and the Arabic paragraph edge,
     // so the bidi algorithm moved it and the card read "£UK 240.00". A
     // first-strong isolate around the symbol keeps "UK£" in one piece.
-    expect(formatMoney(24_000, "GBP", "ar")).toContain("\u2068UK£\u2069");
+    expect(formatMoney(24_000, "GBP", "ar")).toContain("\u2068£\u2069");
+    // Item 6: the same symbols as English, for every currency the catalogue uses.
+    for (const [code, symbol] of [
+      ["EUR", "€"],
+      ["GBP", "£"],
+      ["AUD", "A$"],
+      ["NZD", "NZ$"],
+      ["CAD", "CA$"],
+      ["USD", "$"],
+    ] as const) {
+      expect(formatMoney(24_000, code, "ar")).toContain(
+        `\u2068${symbol}\u2069`,
+      );
+      expect(formatMoney(24_000, code, "en")).toContain(symbol);
+    }
     // An Arabic symbol is isolated too; the isolate resolves it right to left.
     expect(formatMoney(24_000, "SAR", "ar")).toMatch(
       /\u2068ر\.س\.?\u200f?\u2069/,

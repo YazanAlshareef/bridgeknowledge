@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/locale";
 import type { ApplicationStatus } from "@/server/domain/enums";
 
 import { CopyReferenceButton } from "./CopyReferenceButton";
+import { APPLICATION_COPY } from "./application-copy";
 import { QuotedTotalLine, type Quoted } from "./QuotedTotal";
 import { StatusBadge } from "./StatusBadge";
 import { UnreadBadge } from "./UnreadBadge";
@@ -36,6 +37,7 @@ export function ApplicationCard({
   statusLabel,
   unread,
   quoted,
+  audience = "applicant",
   locale,
   className,
 }: {
@@ -49,6 +51,8 @@ export function ApplicationCard({
   statusLabel: string;
   unread: number;
   quoted: Quoted | null;
+  /** Who is reading: a school is asked to settle an unquoted price. */
+  audience?: "applicant" | "school";
   locale: Locale;
   className?: string;
 }) {
@@ -60,7 +64,7 @@ export function ApplicationCard({
     `${id}-subtitle`,
     forPerson && `${id}-for`,
     `${id}-state`,
-    quoted && `${id}-quote`,
+    (quoted || status !== "draft") && `${id}-quote`,
   ].filter(Boolean);
 
   return (
@@ -108,7 +112,7 @@ export function ApplicationCard({
         <StatusBadge status={status} label={statusLabel} />
         <UnreadBadge count={unread} locale={locale} />
       </span>
-      {quoted && (
+      {quoted ? (
         <span id={`${id}-quote`} className="mt-auto block pt-4">
           <QuotedTotalLine
             quoted={quoted}
@@ -118,6 +122,18 @@ export function ApplicationCard({
             className="border-line border-t pt-3"
           />
         </span>
+      ) : (
+        status !== "draft" && (
+          // An indicative quote stores no total (NULL): say so, not nothing.
+          <span
+            id={`${id}-quote`}
+            className="border-line text-ink-muted mt-auto block border-t pt-3 text-sm"
+          >
+            {audience === "school"
+              ? APPLICATION_COPY[locale].priceToConfirmSchool
+              : APPLICATION_COPY[locale].priceToConfirm}
+          </span>
+        )
       )}
     </div>
   );

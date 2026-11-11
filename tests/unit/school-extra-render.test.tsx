@@ -16,7 +16,7 @@ describe("school page: requirements and start dates", () => {
       <RequirementsContent courses={[course({ minAge: null })]} locale="en" />,
     );
     expect(html.match(/Not published by the school/g)?.length).toBe(2);
-    expect(html).toContain("Start dates are not published by the school yet");
+    expect(html).toContain("Start dates are not listed here");
   });
 
   it("shows a published level and age range", () => {
@@ -86,7 +86,10 @@ describe("school page: requirements and start dates", () => {
     const en = renderToStaticMarkup(
       <RequirementsContent courses={[past]} locale="en" />,
     );
-    expect(en).toContain("Start dates are not published by the school yet");
+    expect(en).toContain(
+      "Start dates are not listed here. See the school&#x27;s own page for dates.",
+    );
+    expect(en).not.toMatch(/which Monday/i);
     expect(en).not.toContain("Dates the school published");
     expect(en).not.toContain("2020");
     const ar = renderToStaticMarkup(
@@ -95,6 +98,23 @@ describe("school page: requirements and start dates", () => {
     expect(ar).toContain(SCHOOL_EXTRA_COPY.ar.requirements.startDates);
     expect(ar).not.toContain(SCHOOL_EXTRA_COPY.ar.requirements.startDatesNote);
     expect(ar).not.toContain("2020");
+  });
+
+  it("links the school's own page and shows an intake note when there are no dates", () => {
+    const noDates = course({ intakeNote: "Fixed sessions: 22 Feb 2027." });
+    const html = renderToStaticMarkup(
+      <RequirementsContent
+        courses={[noDates]}
+        locale="en"
+        websiteUrl="https://school.example/dates"
+      />,
+    );
+    expect(html).toContain('href="https://school.example/dates"');
+    expect(html).toContain("Fixed sessions: 22 Feb 2027.");
+    const none = renderToStaticMarkup(
+      <RequirementsContent courses={[course()]} locale="en" />,
+    );
+    expect(none).not.toContain("<a ");
   });
 
   it("lists only the future dates when a school has both", () => {
