@@ -7809,7 +7809,7 @@
       "country": "gb",
       "websiteUrl": "https://www.ihlondon.com/",
       "officialSiteFetch": "reachable",
-      "summaryEn": "Central London language school, a member of English UK and of the Eaquals network (per Eaquals' public list). Its price list gives weekly fees for 15-, 20- and 24-lesson General English courses that start every Monday, with student residences in Kings Cross, Islington and Tufnell Park and a homestay network.",
+      "summaryEn": "Central London language school. Its website says it is a member of English UK, and Eaquals' public accredited-members list includes it. Its price list gives weekly fees for 15-, 20- and 24-lesson General English courses that start every Monday, with student residences in Kings Cross, Islington and Tufnell Park and a homestay network.",
       "yearFounded": null,
       "accreditations": [
         {
@@ -7998,7 +7998,7 @@
       },
       "media": [],
       "notes": "Site says 'over 65 years' of teaching but no founding year. The page also holds a 2026 table and evening, teacher-training and young-learner prices, not recorded.",
-      "summaryAr": "مدرسة لغات في وسط ⁨London⁩، عضو في ⁨English UK⁩ وفي شبكة ⁨Eaquals⁩ (بحسب القائمة العامة لـ⁨Eaquals⁩). تعرض قائمة أسعارها الرسوم الأسبوعية لدورات اللغة الإنجليزية العامة بـ15 و20 و24 حصة، وتبدأ كل يوم اثنين، مع سكن طلابي في ⁨Kings Cross⁩ و⁨Islington⁩ و⁨Tufnell Park⁩ وشبكة عائلات مضيفة.",
+      "summaryAr": "مدرسة لغات في وسط ⁨London⁩. يذكر موقعها أنها عضو في ⁨English UK⁩، وتظهر في قائمة ⁨Eaquals⁩ العامة للأعضاء المعتمدين. تعرض قائمة أسعارها الرسوم الأسبوعية لدورات اللغة الإنجليزية العامة بـ15 و20 و24 حصة، وتبدأ كل يوم اثنين، مع سكن طلابي في ⁨Kings Cross⁩ و⁨Islington⁩ و⁨Tufnell Park⁩ وشبكة عائلات مضيفة.",
       "summaryArStatus": "machine-drafted, needs native read",
       "id": "international-house-london",
       "citySlug": "london",
@@ -8083,7 +8083,7 @@
           "course \"Learn English 20\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday' [2026-11-10]",
           "course \"Learn English 15\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]",
           "course \"Learn English 15\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday' [2026-11-10]",
-          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
+          "row: summaryAr, summaryArStatus, summaryEn; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md); English UK membership is the school's own website claim only (directory not readable); Eaquals' accredited-members list includes the school (eaquals.org), per the delta review 2026-11-11 [2026-11-11]"
         ]
       },
       "loadStatus": "ready",
@@ -15531,7 +15531,7 @@
           "priceIsFrom": false,
           "priceNote": "Fee table layout: the NZD 650 materials fee is printed on this Level 5 row and the NZD 260 one-off enrolment fee only on the Level 4 row; the page does not say whether the enrolment fee also applies to Level 5.",
           "priceCovers": "Fees printed beside one level each: enrolment NZD 260 on Level 4, materials NZD 650 on Level 5; whether each also applies to the other level is not stated.\n\n2026-27 fee sheet: NZD 8,400 for 16 weeks, 25 h/week including 5h self-study.",
-          "enrolmentFeeMinor": 26000,
+          "enrolmentFeeMinor": null,
           "sourceUrl": "https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
@@ -15645,7 +15645,7 @@
           "course \"NZ Certificate in English Language (Academic) Level 4\": feeYear; course price text: '2026-27 fee sheet' [2026-11-03]",
           "course \"NZ Certificate in English Language (Academic) Level 4\": priceNote, priceCovers, intakeNote, intakes; bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf read 2026-11-10 (robots allows it): fee sheet 'Intakes Dates': 2026: 26 October; 2027: 04 January, 08 March, 03 May, 05 July [2026-11-03]",
           "course \"NZ Certificate in English Language (Academic) Level 5\": feeYear; course price text: '2026-27 fee sheet' [2026-11-03]",
-          "course \"NZ Certificate in English Language (Academic) Level 5\": priceNote, priceCovers, intakeNote, intakes; bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf read 2026-11-10 (robots allows it): fee sheet 'Intakes Dates': 2026: 26 October; 2027: 04 January, 08 March, 03 May, 05 July [2026-11-03]",
+          "course \"NZ Certificate in English Language (Academic) Level 5\": priceNote, priceCovers, intakeNote, intakes, enrolmentFeeMinor; bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf read 2026-11-10 (robots allows it): fee sheet 'Intakes Dates': 2026: 26 October; 2027: 04 January, 08 March, 03 May, 05 July; enrolment fee NZD 260 is printed only on the Level 4 row of the fee sheet and the page does not say it also applies to Level 5, so Level 5 is stored as not published, 2026-11-11 [2026-11-03]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -17412,7 +17412,7 @@
           "priceUnit": "per_week",
           "priceIsFrom": true,
           "priceNote": null,
-          "priceCovers": "Christmas supplement NZD 90 per week, on top of the stored NZD 406 per week. Judgement: flagged because a stay over Christmas costs more than the stored price.\n\n2026 fee sheet: placement fee NZD 450 separate; meals not detailed on the sheet.",
+          "priceCovers": "Christmas supplement NZD 90 per week, charged over the holiday period the sheet prints as 20 Dec 2025 to 5 Jan 2026 (the sheet says 'All dates and fees are correct as of 14th August 2025'; it prints no period for the next holiday), on top of the stored NZD 406 per week. Judgement: flagged because a stay over Christmas costs more than the stored price.\n\n2026 fee sheet: placement fee NZD 450 separate; meals not detailed on the sheet.",
           "sourceUrl": "https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf",
           "checkedOn": "2026-11-09",
           "confidence": "VERIFIED",
@@ -17495,7 +17495,7 @@
           "course \"Academic English (AE), 10-week block\": feeYear; course price text: '2026 fee sheet' [2026-11-03]",
           "course \"Academic English (AE), 10-week block\": priceCovers, intakeNote, intakes; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://cdn.prod.website-files.com/65529643ec56b0b09fabe83b/6a859a298506e44164f13967_ELA%20Dates%20and%20Fees_20260819.pdf read 2026-11-09 (robots allows it): 'Dates 2026' page, Academic English (AE): 19 January - 27 March; 06 April - 12 June; 22 June - 28 August; 07 September - 13 November 2026 (10 weeks each); 16 November 2026 - 15 January 2027 (7 weeks), read from the rendered PDF [2026-11-10]",
           "accommodation \"Homestay arranged by ELA\": feeYear, checkedOn; ELA Dates and Fees PDF re-read 2026-11-09 as an image (the file has no text layer): 'Fees 2026'; 'Accommodation Fees: Homestay Accommodation $406 per week' is in the same sheet as the tuition fees [2026-11-09]",
-          "accommodation \"Homestay arranged by ELA\": priceCovers, priceVariesBySeason, priceIsFrom; Christmas supplement moved to the front of the note 2026-11-11; no figure changed [2026-11-11]",
+          "accommodation \"Homestay arranged by ELA\": priceCovers, priceVariesBySeason, priceIsFrom; Christmas supplement moved to the front of the note 2026-11-11; no figure changed; Christmas period read in the fee sheet footnote 2 2026-11-11 [2026-11-11]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -23595,7 +23595,7 @@
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 155 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only.",
+          "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is stored (high season, 28 June to 27 August 2027: EUR 155 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only.",
           "enrolmentFeeMinor": 5000,
           "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
           "pageUrl": "https://english-malta.com/prices/",
@@ -23629,7 +23629,7 @@
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 190 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only.",
+          "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is stored (high season, 28 June to 27 August 2027: EUR 190 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only.",
           "enrolmentFeeMinor": 5000,
           "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
           "pageUrl": "https://english-malta.com/prices/",
@@ -23726,7 +23726,7 @@
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 100 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
+          "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is stored (high season, 28 June to 27 August 2027: EUR 100 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list).",
           "enrolmentFeeMinor": 5000,
           "sourceUrl": "https://english-malta.com/wp-content/uploads/2016/11/Adults-Courses-and-Accommmodation-and-Family-Programmes-Pricelist-2027-Gateway-School-of-English-GSE.pdf",
           "pageUrl": "https://english-malta.com/prices/",
@@ -23932,12 +23932,12 @@
         "originalSlug": "gateway-school-of-english-malta",
         "originalIndex": 2,
         "fixes": [
-          "course \"General English group, 20 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
-          "course \"Intensive General English group, 30 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"General English group, 20 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11 [2026-11-10]",
+          "course \"Intensive General English group, 30 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11 [2026-11-10]",
           "course \"Business English group, 20 lessons per week\": priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027) [2026-11-09]",
           "course \"Intensive Business English group, 30 lessons per week\": priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 285 and High Season 335 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027) [2026-11-09]",
           "course \"IELTS, 20 lessons per week\": priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images (no text layer): 'Courses Price List ... Short stays (1 to 7 Weeks)' prints Low Season 190 and High Season 240 for this course; 'High Season: 28th June until 27th August 2027'; priceVariesBySeason: the 2027 price list prints low and high season (28 June to 27 August 2027) [2026-11-09]",
-          "course \"IELTS, 10 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK [2026-11-10]",
+          "course \"IELTS, 10 lessons per week\": priceCovers; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11 [2026-11-10]",
           "accommodation \"School Residence, twin room\": priceAmountMinor, priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence twin room as 199/289 (1 to 7 weeks), 190/280 (8 weeks plus) and 190/230 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027) [2026-11-09]",
           "accommodation \"School Residence, triple/quadruple room\": priceAmountMinor, priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence triple/quadruple room as 179/239 (1 to 7 weeks), 170/230 (8 weeks plus) and 170/180 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027) [2026-11-09]",
           "accommodation \"School Residence, single room\": priceAmountMinor, priceIsFrom, priceCovers, priceVariesBySeason; Gateway 2027 price list PDF re-read 2026-11-09 from rendered images: 'Accommodation Price List' prints the school residence single room as 380/450 (1 to 7 weeks), 360/430 (8 weeks plus) and 360/430 (24 weeks plus), low/high season; priceVariesBySeason: the 2027 price list prints low and high season (27 June to 29 August 2027) [2026-11-09]",

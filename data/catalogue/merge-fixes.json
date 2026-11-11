@@ -1404,12 +1404,14 @@
           {
             "startsOn": "2027-07-05"
           }
-        ]
+        ],
+        "enrolmentFeeMinor": null
       },
-      "evidence": "bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf read 2026-11-10 (robots allows it): fee sheet 'Intakes Dates': 2026: 26 October; 2027: 04 January, 08 March, 03 May, 05 July",
+      "evidence": "bridge.ac.nz fee table as read on 2026-11-03: 'Enrolment Fee: $260 (One-off)' beside Level 4, 'Material Fee: $650' beside Level 5; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://bridge.ac.nz/wp-content/uploads/2026/10/Bridge-Fees-2026-27.pdf read 2026-11-10 (robots allows it): fee sheet 'Intakes Dates': 2026: 26 October; 2027: 04 January, 08 March, 03 May, 05 July; enrolment fee NZD 260 is printed only on the Level 4 row of the fee sheet and the page does not say it also applies to Level 5, so Level 5 is stored as not published, 2026-11-11",
       "checkedOn": "2026-11-03",
       "expect": {
-        "priceCovers": "2026-27 fee sheet: NZD 8,400 for 16 weeks, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650."
+        "priceCovers": "2026-27 fee sheet: NZD 8,400 for 16 weeks, 25 h/week including 5h self-study; enrolment NZD 260 once; materials NZD 650.",
+        "enrolmentFeeMinor": 26000
       }
     },
     {
@@ -3321,36 +3323,36 @@
       "slug": "gateway-school-of-english-malta",
       "title": "General English group, 20 lessons per week",
       "set": {
-        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 155 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
+        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is stored (high season, 28 June to 27 August 2027: EUR 155 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
       },
       "expect": {
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 155 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "gateway-school-of-english-malta",
       "title": "Intensive General English group, 30 lessons per week",
       "set": {
-        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 190 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
+        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is stored (high season, 28 June to 27 August 2027: EUR 190 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
       },
       "expect": {
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 190 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list). Lower figures for stays of 8 weeks plus and 24 weeks plus are printed for the General English courses only."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11",
       "checkedOn": "2026-11-10"
     },
     {
       "slug": "gateway-school-of-english-malta",
       "title": "IELTS, 10 lessons per week",
       "set": {
-        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 100 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
+        "priceCovers": "Same price in low and high season (high season: 28 June to 27 August 2027). Extra: registration fee EUR 50 and course material fee EUR 35.\n\nPer person per week (1 week = 5 days); the 1-7 week price is stored (high season, 28 June to 27 August 2027: EUR 100 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
       "expect": {
         "priceCovers": "Per person per week (1 week = 5 days); the 1-7 week low-season price is stored (high season, 28 June to 27 August 2027: EUR 100 per week). Registration fee EUR 50 and course material fee EUR 35 are extra (printed in the price list)."
       },
-      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK",
+      "evidence": "price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; 'low-season' dropped where the high-season figure printed equals the stored one (same price all year), 2026-11-11",
       "checkedOn": "2026-11-10"
     },
     {
@@ -4275,7 +4277,7 @@
       "slug": "university-of-auckland-english-language-academy",
       "name": "Homestay arranged by ELA",
       "set": {
-        "priceCovers": "Christmas supplement NZD 90 per week, on top of the stored NZD 406 per week. Judgement: flagged because a stay over Christmas costs more than the stored price.\n\n2026 fee sheet: placement fee NZD 450 separate; meals not detailed on the sheet.",
+        "priceCovers": "Christmas supplement NZD 90 per week, charged over the holiday period the sheet prints as 20 Dec 2025 to 5 Jan 2026 (the sheet says 'All dates and fees are correct as of 14th August 2025'; it prints no period for the next holiday), on top of the stored NZD 406 per week. Judgement: flagged because a stay over Christmas costs more than the stored price.\n\n2026 fee sheet: placement fee NZD 450 separate; meals not detailed on the sheet.",
         "priceVariesBySeason": true,
         "priceIsFrom": true
       },
@@ -4283,7 +4285,7 @@
         "priceCovers": "2026 fee sheet: NZD 406/week; placement NZD 450 separate; Christmas supplement NZD 90/week; meals not detailed on the sheet.",
         "priceIsFrom": false
       },
-      "evidence": "Christmas supplement moved to the front of the note 2026-11-11; no figure changed",
+      "evidence": "Christmas supplement moved to the front of the note 2026-11-11; no figure changed; Christmas period read in the fee sheet footnote 2 2026-11-11",
       "checkedOn": "2026-11-11"
     }
   ],
@@ -4449,11 +4451,15 @@
     {
       "slug": "international-house-london",
       "set": {
-        "summaryAr": "مدرسة لغات في وسط ⁨London⁩، عضو في ⁨English UK⁩ وفي شبكة ⁨Eaquals⁩ (بحسب القائمة العامة لـ⁨Eaquals⁩). تعرض قائمة أسعارها الرسوم الأسبوعية لدورات اللغة الإنجليزية العامة بـ15 و20 و24 حصة، وتبدأ كل يوم اثنين، مع سكن طلابي في ⁨Kings Cross⁩ و⁨Islington⁩ و⁨Tufnell Park⁩ وشبكة عائلات مضيفة.",
-        "summaryArStatus": "machine-drafted, needs native read"
+        "summaryAr": "مدرسة لغات في وسط ⁨London⁩. يذكر موقعها أنها عضو في ⁨English UK⁩، وتظهر في قائمة ⁨Eaquals⁩ العامة للأعضاء المعتمدين. تعرض قائمة أسعارها الرسوم الأسبوعية لدورات اللغة الإنجليزية العامة بـ15 و20 و24 حصة، وتبدأ كل يوم اثنين، مع سكن طلابي في ⁨Kings Cross⁩ و⁨Islington⁩ و⁨Tufnell Park⁩ وشبكة عائلات مضيفة.",
+        "summaryArStatus": "machine-drafted, needs native read",
+        "summaryEn": "Central London language school. Its website says it is a member of English UK, and Eaquals' public accredited-members list includes it. Its price list gives weekly fees for 15-, 20- and 24-lesson General English courses that start every Monday, with student residences in Kings Cross, Islington and Tufnell Park and a homestay network."
       },
-      "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
-      "checkedOn": "2026-11-11"
+      "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md); English UK membership is the school's own website claim only (directory not readable); Eaquals' accredited-members list includes the school (eaquals.org), per the delta review 2026-11-11",
+      "checkedOn": "2026-11-11",
+      "expect": {
+        "summaryEn": "Central London language school, a member of English UK and of the Eaquals network (per Eaquals' public list). Its price list gives weekly fees for 15-, 20- and 24-lesson General English courses that start every Monday, with student residences in Kings Cross, Islington and Tufnell Park and a homestay network."
+      }
     },
     {
       "slug": "kensington-academy-of-english-london",
