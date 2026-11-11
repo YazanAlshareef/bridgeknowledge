@@ -3,6 +3,11 @@
 Replaces the 20 invented demo schools with real ones. Nothing here loads anything by itself.
 **A Production load needs the owner's exact words: `APPROVE CATALOGUE LOAD`.** Without them, stop.
 
+**Status (10 Nov 2026):** the first load ran on Production on 2026-11-10 (REPORTED by the prompt writer: file sha256
+`967cfdce2d0f96b2b3f9676ef41c8835db2900405e0508dd6c1d88cb2dcc93cb` at `main` `b81cf9b`; Published 42, Archived 20, demo
+schools still published 0, post-check clean). This runbook is now mainly for the **next** load: see "The next load, short
+path" below.
+
 Read first: `docs/DECISIONS.md` D-0064. The importer is `pnpm db:import-catalogue`; it is a **dry run unless `--apply`
 is given**.
 
@@ -124,6 +129,37 @@ The builder can also check the result without a login: `/api/v1/health` shows `c
 copy: `git show <commit>:data/catalogue/schools.merged.json | sha256sum`. The reviewed value is in D-0067. **Never run
 `vercel build --prod` (or any production build) on a laptop while the two variables exist**: it would load into the live
 database from there.
+
+### The next load (short path)
+
+For when there is new, reviewed data. Five steps; the tap-by-tap detail is in A above.
+
+1. **Merge the reviewed data into `main`** by a normal pull request (the file is `data/catalogue/schools.merged.json`).
+   Wait until the Production deployment of that merge is **Ready**. It will say `catalogue load skipped (not requested)`:
+   that is correct, nothing is loaded yet.
+2. **The builder computes the fingerprint from the git blob** of the commit that is deployed, not from a working copy:
+   `git show <commit>:data/catalogue/schools.merged.json | sha256sum`. It is sent to the owner in chat, with the exact
+   words. (It changes whenever the data file changes.)
+3. **Owner: add the two Production-only variables** `CATALOGUE_LOAD_APPROVAL` and `CATALOGUE_LOAD_SHA256` (A, steps 2 and 3),
+   then **Redeploy** the latest Production deployment (A, step 4).
+4. **Read the build log** (A, step 5 and B): `catalogue load starting`, `MODE: APPLIED`, `Post-check clean`. "The data is
+   already live" means Rollback (section 6), no redeploy.
+5. **Delete both variables as soon as the build has finished, whatever the result** (A, step 6).
+
+Before step 3, remember what a new fingerprint does: it **re-applies the whole file**. Everything the file lists is set back
+to `published`, fields that differ are overwritten (including edits an administrator made since), and a school you archived
+by hand is republished if the file still lists it. Tell the builder about any change made by hand first. The same file
+twice is skipped (it is one-shot).
+
+**The `status` field in the data file is informational.** The header of `data/catalogue/schools.merged.json` has a
+`"status"` line (today it still says `MERGED_NOT_LOADED`). The loader reads it but never uses it (VERIFIED in
+`src/server/domain/catalogue-import.ts`): it is **not part of the gate**. What decides what loads is each row's own
+`loadStatus` (only `ready` rows load), the exact words, and the fingerprint. Editing that line still changes the file's
+fingerprint, like any other edit, so change it only together with a real data change and compute a new fingerprint.
+
+**The 1 January 2027 re-read.** Rows stored from a 2026 price list must be read again on or after 1 January 2027, because a
+school that publishes a 2027 list changes the price. The list of those rows is `docs/catalogue/NEXT_BATCH.md`, section D
+("Re-read on 1 January 2027"). That re-read is research work that ends in a new reviewed data file and then this short path.
 
 ## 0. Before anything
 

@@ -10,6 +10,45 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-11-10 — Claude Code (Builder 4) — The first catalogue load ran on Production; docs brought up to date
+
+**Branch:** `claude/docs-after-load` (docs only, no code change). Status labels: VERIFIED = read in this repository;
+REPORTED = told to the builder by the prompt writer (the builder has no access to Vercel or Neon).
+
+**What ran.** REPORTED: on 2026-11-10 the owner started the load on Production **inside the Vercel Production deploy**
+(D-0067, PR #49): two Production-only variables (`CATALOGUE_LOAD_APPROVAL`, `CATALOGUE_LOAD_SHA256`), a Redeploy, then both
+variables removed by the owner. No database secret was ever stored in GitHub (the Actions route, D-0066, was removed).
+
+- **File and commit.** The data file's sha256 was `967cfdce2d0f96b2b3f9676ef41c8835db2900405e0508dd6c1d88cb2dcc93cb`,
+  at `main` `b81cf9b`. VERIFIED here: `sha256sum data/catalogue/schools.merged.json` at `b81cf9b` gives exactly that value.
+- **Result (REPORTED, from the build log).** `MODE: APPLIED`; Published 42, Draft 0, Archived 20, demo schools still
+  published 0; `Post-check clean`. the owner opened `/api/v1/health` (it is behind the access code: HTTP 401 without it, VERIFIED by the prompt writer) and
+  reported `publishedSchools` 42, `archivedSchools` 20, database and migrations `ok`.
+- **Migrations.** The load refuses to run unless migrations 0024, 0025 and 0026 are all recorded, so 0026
+  (`catalogue_loads`) being recorded is implied by the load having run (REPORTED; not checked on the database by the builder).
+- **What the 42 are.** VERIFIED from the file: 42 rows with `loadStatus` `ready` in Ireland 5, Australia 9, United States 3,
+  Canada 5, United Kingdom 9, New Zealand 8, Malta 3. The other schools in the file are not loaded (they wait for a price
+  list or a review): `docs/catalogue/NEXT_BATCH.md`.
+- **The 20 invented demo schools** were archived, not deleted (D-0064). They are still in the database.
+- **Rollback.** The Neon backup branch `before-catalogue-1106` still exists (REPORTED); the owner deletes it after
+  checking the live site, because it holds a full copy of live data. The runbook's Rollback section prefers archiving.
+
+**How the next load works** (`docs/catalogue/LOAD_RUNBOOK.md`, "The next load, short path"). The load is **one-shot per
+file**: the table `catalogue_loads` records each loaded file's sha256, in the same transaction as the data. A deploy of the
+same file skips. A **new** fingerprint (any change to the data file) re-applies the **whole file**: with `--publish`
+every school, course and accommodation row the file lists is set back to `published`, fields that differ are overwritten
+(including later administrator edits), and the demo schools are archived again; a school the owner archived is
+republished if the file still lists it. Going back to an earlier recorded fingerprint (A, B, A) is skipped.
+
+**Known and not changed here (docs only).** `data/catalogue/schools.merged.json` still says
+`"status": "MERGED_NOT_LOADED"` in its header; changing the file would change its fingerprint, so it was left alone.
+Rows stored at a 2026 fee year need a re-read on or after 1 January 2027 (`docs/catalogue/NEXT_BATCH.md`, section D).
+
+**Docs updated in this entry's branch:** `docs/MVP_READINESS.md` (every stale line), `docs/LINKS.md`, `docs/TASKS.md`
+(owner list at the top), `docs/catalogue/LOAD_RUNBOOK.md` (next-load short path).
+
+---
+
 ## 2026-10-19 — Claude Code — Cursors, selection and interaction states (Wave 1)
 
 **Branch:** `claude/fe-wave1-states` (from `claude/integration-v1` at `16fdb5b`), local

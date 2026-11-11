@@ -1,6 +1,6 @@
 # Tasks
 
-**Updated:** 2026-10-19 by Claude Code (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
+**Updated:** 2026-11-10 (owner list at the top, after the catalogue load); 2026-10-19 by Claude Code (Arabic style guide, glossary and checks, D-0056; cursors, selection and states, D-0055); 2026-10-17 (administrator sign-in, D-0052); the rest 2026-10-07 (W10).
 
 What is done is summarised in `docs/PROJECT_STATE.md`; this file is what is
 **left**, in the order it should be done. Each item says why it is where it
@@ -12,6 +12,51 @@ headed W0 to W9 are the record of what each wave deferred; **"W10: final QA"
 (near the end of this file) is the current list to prioritise from**, with a
 severity and a page on every item, and the one place that collects every
 Arabic string still waiting for a native reader.
+
+---
+
+## Owner: what you still have to do (plain words, 10 Nov 2026)
+
+**Already done** (REPORTED by the prompt writer): the real catalogue is loaded (42 schools), the 20 invented schools are
+hidden (archived, not deleted), and the two Vercel variables for the load were removed. Where things stand on one page:
+`docs/MVP_READINESS.md`. Your links: `docs/LINKS.md`.
+
+**Do these first (a few minutes each):**
+
+- [ ] **Look at the live site.** Open it, search for schools, open three or four school pages, and check the prices and
+      dates look right. Tell the session anything that looks wrong. Do not paste a password or a code into the chat.
+- [ ] **Then delete the Neon backup branch `before-catalogue-1106`**, but only once you are happy with the live site. It is
+      a full copy of the live database, personal data included, so it should not sit there. (Once it is gone, the way back
+      is archiving the new schools; the runbook, section 6, explains.)
+- [x] **The access gate is on** (VERIFIED 2026-11-10: the live address answers 401 "This site is private"). Keep the
+      code safe, and do not switch the gate off until every row of part B of `docs/MVP_READINESS.md` is done.
+- [ ] **Check an administrator can sign in** (`docs/CONTROL_ROOM_WALKTHROUGH.md`). Nobody is known to have done this on the
+      live database with a real authenticator app.
+
+**Needs a person, not code:**
+
+- [ ] **A native Arabic reader** goes through the pages and the new wording (see "Needs the human developer" below).
+- [ ] **A lawyer** reads the privacy notice and the terms. The company (legal entity) has to exist. Contracts with schools
+      are needed before showing prices or taking applications on their behalf. Use no school photo until the
+      school agrees in writing.
+- [ ] **Price-list emails to the schools that are waiting.** The list is `docs/catalogue/NEXT_BATCH.md`; the templates are
+      `data/catalogue/REQUEST_PRICE_LISTS.md`. **Nothing is sent until you approve the wording.**
+- [ ] **From 1 January 2027:** ask the session to read again the prices that were stored from a 2026 list
+      (`docs/catalogue/NEXT_BATCH.md`, section D). Then a new load: `docs/catalogue/LOAD_RUNBOOK.md`, "The next load,
+      short path". A new load re-applies the whole file, so tell the session about any change you made by hand first.
+
+**Before the public launch (not now; none of it is code):**
+
+- [ ] A domain; a paid Vercel plan (the project is on Hobby, REPORTED); an email provider; error and uptime monitoring; a
+      tested backup restore; the database passwords changed just before real families arrive.
+- [ ] Gemini: a paid tier with a spending cap, then a pilot with one agent and no real student text. Agents stay off
+      until then.
+- [ ] Search engines stay shut out (`SITE_INDEXING` unset) and the gate stays on until every row of part B of
+      `docs/MVP_READINESS.md` is done. There are no payments in the product, on purpose.
+
+**Please do not:** put the two load variables (`CATALOGUE_LOAD_APPROVAL`, `CATALOGUE_LOAD_SHA256`) back in Vercel unless
+you want another load; add any database password to GitHub; or paste a password, a code or a connection string into a
+chat.
 
 ---
 
