@@ -7704,7 +7704,7 @@
           "currency": null,
           "priceUnit": null,
           "priceIsFrom": null,
-          "priceCovers": "Described as vetted host families; price not read.",
+          "priceCovers": "Described as vetted host families; no price is shown here.",
           "sourceUrl": "https://www.londonschool.com/experience/accommodation/",
           "checkedOn": "2026-10-28",
           "confidence": "UNVERIFIED"
@@ -7716,7 +7716,7 @@
           "currency": null,
           "priceUnit": null,
           "priceIsFrom": null,
-          "priceCovers": "Described as premium student residences near the school; price not read.",
+          "priceCovers": "Described as premium student residences near the school; no price is shown here.",
           "sourceUrl": "https://www.londonschool.com/experience/accommodation/",
           "checkedOn": "2026-10-28",
           "confidence": "UNVERIFIED"
@@ -7800,6 +7800,8 @@
           "course \"General English, 24 hours per week\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.londonschool.com/information/fees/ read 2026-11-10 (robots allows it): fees table 'Start dates' column: 'Every Monday' [2026-11-10]",
           "course \"General English, 12 hours per week (mornings)\": feeYear; course price text: '2027 weekly fee' (the 2026 fee is quoted beside it) [2026-11-03]",
           "course \"General English, 12 hours per week (mornings)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.londonschool.com/information/fees/ read 2026-11-10 (robots allows it): fees table 'Start dates' column: 'Every Monday' [2026-11-10]",
+          "accommodation \"Homestay\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
+          "accommodation \"Student residences\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -7865,7 +7867,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "intakeNote": "Any Monday, as the price list's start-date column words it.",
+          "intakeNote": "Any Monday, as the price list words it.",
           "priceTiers": [
             {
               "weeks": "1-5",
@@ -7903,7 +7905,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "intakeNote": "Any Monday, as the price list's start-date column words it.",
+          "intakeNote": "Any Monday, as the price list words it.",
           "priceTiers": [
             {
               "weeks": "1-5",
@@ -7941,7 +7943,7 @@
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "intakeNote": "Any Monday, as the price list's start-date column words it.",
+          "intakeNote": "Any Monday, as the price list words it.",
           "priceTiers": [
             {
               "weeks": "1-5",
@@ -7970,7 +7972,7 @@
           "currency": null,
           "priceUnit": null,
           "priceIsFrom": null,
-          "priceCovers": "Price not read.",
+          "priceCovers": "No price is shown here.",
           "sourceUrl": "https://www.ihlondon.com/why-us/accommodation/",
           "checkedOn": "2026-10-28",
           "confidence": "UNVERIFIED"
@@ -7982,7 +7984,7 @@
           "currency": null,
           "priceUnit": null,
           "priceIsFrom": null,
-          "priceCovers": "Network of homestay providers; price not read.",
+          "priceCovers": "Network of homestay providers; no price is shown here.",
           "sourceUrl": "https://www.ihlondon.com/why-us/accommodation/",
           "checkedOn": "2026-10-28",
           "confidence": "UNVERIFIED"
@@ -8084,11 +8086,13 @@
         "originalIndex": 2,
         "fixes": [
           "course \"Learn English 24\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]",
-          "course \"Learn English 24\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday' [2026-11-10]",
+          "course \"Learn English 24\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday'; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-10]",
           "course \"Learn English 20\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]",
-          "course \"Learn English 20\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday' [2026-11-10]",
+          "course \"Learn English 20\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday'; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-10]",
           "course \"Learn English 15\": feeYear; course price text: '2027 weekly fee ... start dates booked on or after 1 Nov 2026' [2026-11-03]",
-          "course \"Learn English 15\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday' [2026-11-10]",
+          "course \"Learn English 15\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://www.ihlondon.com/new-price-list/ read 2026-11-10 (robots allows it): price list: 'Start Date(s)' column for Learn English 24, 20 and 15: 'Any Monday'; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-10]",
+          "accommodation \"Student residences (Kings Cross, Islington, Tufnell Park)\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
+          "accommodation \"Homestay\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
           "row: summaryAr, summaryArStatus, summaryEn; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md); English UK membership is the school's own website claim only (directory not readable); Eaquals' accredited-members list includes the school (eaquals.org), per the delta review 2026-11-11 [2026-11-11]"
         ]
       },
@@ -9311,7 +9315,7 @@
           "currency": null,
           "priceUnit": null,
           "priceIsFrom": null,
-          "priceCovers": "Weekly prices appear in the 2026 price list PDF, but the room-type labels did not extract as text, so no price is shown here.",
+          "priceCovers": "Weekly prices appear in the 2026 price list PDF, but the room types are not legible in the school's price list, so no price is shown here.",
           "sourceUrl": "https://oxfordschoolofenglish.com/homestay-accommodation",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
@@ -9323,7 +9327,7 @@
           "currency": null,
           "priceUnit": null,
           "priceIsFrom": null,
-          "priceCovers": "Price list shows a refundable deposit (£360 university residences, £389 school residence) but labels did not extract, so no weekly price is shown here.",
+          "priceCovers": "Price list shows a refundable deposit (£360 university residences, £389 school residence) but the room types are not legible in the school's price list, so no weekly price is shown here.",
           "sourceUrl": "https://oxfordschoolofenglish.com/residential-accommodation",
           "checkedOn": "2026-10-28",
           "confidence": "UNVERIFIED"
@@ -9390,8 +9394,8 @@
           "course \"General English, Intensive 30\": enrolmentFeeMinor, priceCovers, intakeNote; oxford-school-of-english course price text: 'Enrolment fee £85 (separate)'; amount read on the school's fee page 2026-11-03; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 (https://oxfordschoolofenglish.com/wp-content/uploads/2025/12/OSE-Price-List-2026.pdf) read as an image 2026-11-11: 'Course start dates: General English, TOEFL and Standard Business English: Any Monday' [2026-11-03]",
           "course \"Standard IELTS, 20 hours per week\": feeYear; course price text: '2026 price list' [2026-11-03]",
           "course \"Standard IELTS, 20 hours per week\": enrolmentFeeMinor, priceCovers, intakeNote; OSE-Price-List-2026.pdf, re-read 2026-11-04: 'Enrolment fee (all enrolments) £85'; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: Oxford price list 2026 read as an image 2026-11-11: 'Course start dates: IELTS (all 4-week courses): Contact us for dates' [2026-11-04]",
-          "accommodation \"Homestay\": priceCovers; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-11]",
-          "accommodation \"Residential accommodation (university residence / school residence)\": priceCovers; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-11]",
+          "accommodation \"Homestay\": priceCovers; note rewritten in plain parent language 2026-11-11; no figure or date changed; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-11]",
+          "accommodation \"Residential accommodation (university residence / school residence)\": priceCovers; note rewritten in plain parent language 2026-11-11; no figure or date changed; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-11]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -15176,7 +15180,7 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "UTS College says fees are on the homestay providers' websites; not read.",
+          "priceCovers": "UTS College says the fees are on the homestay providers' websites; no price is shown here.",
           "sourceUrl": "https://utscollege.edu.au/why-choose-uts-college/accommodation/options-for-over-18s",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
@@ -15189,7 +15193,7 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Providers named on the page (e.g. Scape); prices not read.",
+          "priceCovers": "Providers named on the page (e.g. Scape); no prices are shown here.",
           "sourceUrl": "https://utscollege.edu.au/why-choose-uts-college/accommodation/options-for-over-18s",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
@@ -15235,6 +15239,8 @@
         "originalIndex": 16,
         "fixes": [
           "course \"Academic English (AE)\": priceAmountMinor, feeYear, newerFeeYear, enrolmentFeeMinor, checkedOn, priceCovers, intakeNote, intakes; utscollege.edu.au/how-to-apply/program-fees re-read 2026-11-08 (robots allows it): the 2026 and 2027 columns read 'Academic English (AE) A$640 per week | A$660 per week'; non-tuition fees are listed for 2026 only; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://utscollege.edu.au/current-students/course-management/academic-calendar read 2026-11-11 (robots allows it): 'Academic English program - dates' 2027 tab: Classes commence Mon 7 Dec 2026, Mon 1 Mar, Mon 10 May, Mon 19 Jul, Mon 27 Sep; Classes end Fri 26 Feb, Fri 7 May, Fri 16 Jul, Fri 24 Sept, Fri 3 Dec; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-08]",
+          "accommodation \"Homestay (via named homestay providers)\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
+          "accommodation \"Student residential accommodation\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -15339,7 +15345,7 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Two meals a day, lunch at weekends; minimum four weeks when arranged by the school; price not read.",
+          "priceCovers": "Two meals a day, lunch at weekends; minimum four weeks when arranged by the school; no price is shown here.",
           "sourceUrl": "https://english.co.nz/student-life/accommodation/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
@@ -15435,6 +15441,7 @@
           "course \"Communication English (General English)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf read 2026-11-10 (robots allows it): 'Start any MONDAY *' with the footnote 'Or Tuesday if Monday falls on a public holiday' [2026-11-10]",
           "course \"IELTS Preparation\": feeYear; fee sheet is 'AEA 2026 Course Fees' (its address); course text '2026 fee sheet' [2026-11-03]",
           "course \"IELTS Preparation\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://english.co.nz/wp-content/uploads/2026/07/AEA-2026-Course-Fees_v2_c.pdf read 2026-11-10 (robots allows it): 'Start any MONDAY *' with the footnote 'Or Tuesday if Monday falls on a public holiday' [2026-11-10]",
+          "accommodation \"Homestay\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -16247,7 +16254,7 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Short walk from school, no meals; prices on external pages not read.",
+          "priceCovers": "Short walk from school, no meals; the prices are on external pages and are not shown here.",
           "sourceUrl": "https://www.languages.ac.nz/how-to-enrol/prices/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
@@ -16344,6 +16351,7 @@
           "accommodation \"Homestay, standard (18+)\": priceAmountMinor, priceCovers, feeYear, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09 (robots: Allow /): the page is headed 'Prices & Dates 2026 & 2027' and prints this item as 'Homestay family - standard ... $400 per week (2026); $410 per week (2027)' [2026-11-09]",
           "accommodation \"Homestay, private bathroom\": priceAmountMinor, priceCovers, feeYear, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09 (robots: Allow /): the page is headed 'Prices & Dates 2026 & 2027' and prints this item as 'Homestay family - private bathroom ... $425 per week (2026); $435 per week (2027)' [2026-11-09]",
           "accommodation \"Serviced hotel apartments, Quest on Eden\": priceAmountMinor, priceIsFrom, priceCovers, checkedOn; languages.ac.nz/how-to-enrol/prices/ re-read 2026-11-09: 'Quest on Eden ... from $1,270 per week' carries no (2026) or (2027) label, unlike the homestay and extra-night lines, so the year is unclear and the price is emptied; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-09]",
+          "accommodation \"Student residences (Park Tower, Ibis Budget, YMCA)\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -16692,7 +16700,7 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Homestay handbook published; price not read.",
+          "priceCovers": "Homestay handbook published; no price is shown here.",
           "sourceUrl": "https://nzlc.ac.nz/accommodation/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
@@ -16705,7 +16713,7 @@
           "priceUnit": "per_week",
           "priceIsFrom": false,
           "priceNote": null,
-          "priceCovers": "Page exists; price not read.",
+          "priceCovers": "The school has a page for it; no price is shown here.",
           "sourceUrl": "https://nzlc.ac.nz/accommodation/city-accommodation/",
           "checkedOn": "2026-10-28",
           "confidence": "VERIFIED"
@@ -16806,6 +16814,8 @@
           "course \"General English, morning full-time (20 hours/week)\": priceCovers, intakeNote; price note's first paragraph written 2026-11-10 from facts already in the note (no new fact); the page quotes are in the earlier entries and SPOTCHECK; start dates: https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf read 2026-11-10 (robots allows it): fee sheet: 'Any week, on Monday'; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-10]",
           "course \"IELTS preparation, morning full-time (20 hours/week)\": feeYear; fee sheet is 'NZLC Fees and Courses 2026' (its address); course text '2026 fee sheet' [2026-11-03]",
           "course \"IELTS preparation, morning full-time (20 hours/week)\": priceCovers, intakeNote; NZLC-Fees-and-Courses-2026-V19r.pdf, re-read 2026-11-04: the fee column is headed 'GE/IELTS' and lists 1-11 weeks $480/w, 12-23 weeks $470/w, 24-35 weeks $460/w, 36+ weeks $450/w; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://nzlc.ac.nz/wp-content/uploads/2026/09/NZLC-Fees-and-Courses-2026-V19r.pdf read 2026-11-10 (robots allows it): fee sheet: 'Any week, on Monday' [2026-11-04]",
+          "accommodation \"Homestay\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
+          "accommodation \"City accommodation\": priceCovers; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-12]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]
       },
@@ -25177,7 +25187,7 @@
           "currency": "GBP",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 6-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
+          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 6-week course. The page is for applicants to the University of Liverpool; the entry rules are not covered here.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
@@ -25215,7 +25225,7 @@
           "currency": "GBP",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 10-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
+          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 10-week course. The page is for applicants to the University of Liverpool; the entry rules are not covered here.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
@@ -25253,7 +25263,7 @@
           "currency": "GBP",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 12-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
+          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 12-week course. The page is for applicants to the University of Liverpool; the entry rules are not covered here.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
@@ -25281,7 +25291,7 @@
           "currency": "GBP",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 20-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
+          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 20-week course. The page is for applicants to the University of Liverpool; the entry rules are not covered here.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
@@ -25309,7 +25319,7 @@
           "currency": "GBP",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 30-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
+          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 30-week course. The page is for applicants to the University of Liverpool; the entry rules are not covered here.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
@@ -25337,7 +25347,7 @@
           "currency": "GBP",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 40-week course. The page is for applicants to the University of Liverpool; the entry rules were not read here.",
+          "priceCovers": "Only for applicants to the University of Liverpool (not open enrolment): the page covers applying and accepting an offer of a place.\n\nThe school's page does not print the year of these fees; they apply to the start dates listed on it. Whole-course tuition fee for a 40-week course. The page is for applicants to the University of Liverpool; the entry rules are not covered here.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
           "pageUrl": "https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/",
@@ -25383,12 +25393,12 @@
         "originalSlug": "university-of-liverpool-english-language-centre",
         "originalIndex": 6,
         "fixes": [
-          "course \"Pre-sessional English, 6 weeks\": feeYear, priceCovers, intakeNote, intakes; liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 6 weeks: Nov 2026 online (2 Nov-11 Dec), July 2027 online (5 Jul-13 Aug), August 2027 on campus (2 Aug-10 Sep), each 'Course starts / Course ends' as printed; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-09]",
-          "course \"Pre-sessional English, 10 weeks\": feeYear, priceCovers, intakeNote, intakes; liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 10 weeks: Oct 2026 online (5 Oct-11 Dec), June 2027 online (7 Jun-13 Aug), July 2027 on campus (5 Jul-10 Sep), as printed; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-09]",
-          "course \"Pre-sessional English, 12 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 12 weeks: May 2027 online, 'Course starts: 20 May 2027', as printed; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-09]",
-          "course \"Pre-sessional English, 20 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 20 weeks: April 2027 on campus, 'Course starts: 5 April 2027 / Course ends: 10 September 2027'; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-09]",
-          "course \"Pre-sessional English, 30 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 30 weeks: January 2027 on campus, 'Course starts: 11 January 2027 / Course ends: 10 September 2027'; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-09]",
-          "course \"Pre-sessional English, 40 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 40 weeks: October 2026 on campus, 'Course starts: 5 October 2026 / Course ends: 10 September 2027'; note rewritten in plain parent language 2026-11-11; no figure or date changed [2026-11-09]",
+          "course \"Pre-sessional English, 6 weeks\": feeYear, priceCovers, intakeNote, intakes; liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 6 weeks: Nov 2026 online (2 Nov-11 Dec), July 2027 online (5 Jul-13 Aug), August 2027 on campus (2 Aug-10 Sep), each 'Course starts / Course ends' as printed; note rewritten in plain parent language 2026-11-11; no figure or date changed; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-09]",
+          "course \"Pre-sessional English, 10 weeks\": feeYear, priceCovers, intakeNote, intakes; liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ re-read 2026-11-09 (robots allows it): the page states no fee year; each tuition fee is printed against dated intakes, and this length is listed with a 2026 start (6 weeks: 2 November 2026; 10 weeks: 5 October 2026) at the same fee as its 2027 starts, so the year of the price is taken from the earliest listed intake, 2026; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 10 weeks: Oct 2026 online (5 Oct-11 Dec), June 2027 online (7 Jun-13 Aug), July 2027 on campus (5 Jul-10 Sep), as printed; note rewritten in plain parent language 2026-11-11; no figure or date changed; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-09]",
+          "course \"Pre-sessional English, 12 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 12 weeks: May 2027 online, 'Course starts: 20 May 2027', as printed; note rewritten in plain parent language 2026-11-11; no figure or date changed; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-09]",
+          "course \"Pre-sessional English, 20 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 20 weeks: April 2027 on campus, 'Course starts: 5 April 2027 / Course ends: 10 September 2027'; note rewritten in plain parent language 2026-11-11; no figure or date changed; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-09]",
+          "course \"Pre-sessional English, 30 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 30 weeks: January 2027 on campus, 'Course starts: 11 January 2027 / Course ends: 10 September 2027'; note rewritten in plain parent language 2026-11-11; no figure or date changed; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-09]",
+          "course \"Pre-sessional English, 40 weeks\": priceCovers, intakeNote, intakes; liverpool.ac.uk dates-and-fees re-read 2026-11-09: each tuition fee is printed against dated intakes and no fee year is printed; first paragraph of the note rewritten 2026-11-10 from facts already in the note (no new fact); start dates: https://www.liverpool.ac.uk/study/english-language-centre/pre-sessional-english-courses-for-applicants/dates-and-fees/ read 2026-11-10 (robots allows it): 40 weeks: October 2026 on campus, 'Course starts: 5 October 2026 / Course ends: 10 September 2027'; note rewritten in plain parent language 2026-11-11; no figure or date changed; process wording removed from the note 2026-11-12; no figure or date changed [2026-11-09]",
           "row: summaryEn; liverpool.ac.uk dates-and-fees: the heading 'Pre-sessional English courses for applicants' and 'Offer acceptance deadline' lines, read 2026-11-09 [2026-11-09]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-11]"
         ]

@@ -1428,16 +1428,35 @@ export interface DatasetReport {
 }
 
 /**
- * The Arabic summary of a row that will be loaded: present, Arabic (Latin names are allowed, a Latin copy is not),
- * in Western digits, and carrying exactly the numbers of the English line it was translated from.
+ * Wording from how we keep the catalogue, not from how a parent reads a fee: a note shown to a parent must
+ * say what is included, what is extra and when it applies. Matched as phrases ("stored here", "held in the
+ * data", "this row", "the field", "did not extract", "not read", field and code names), not as bare words,
+ * so ordinary text ("stored luggage", "sports fields", "data protection fee") passes. Limit: it is a list of
+ * phrases; a new way of talking about our records is not caught until it is added.
  */
-/**
- * Words from how we keep the catalogue, not from how a parent reads a fee: a note shown to a parent must
- * say what is included, what is extra and when it applies, without "stored", "data", "row", "field",
- * "convention", "importer", field names, "recorded" or "inferred".
- */
-const EDITOR_WORDS =
-  /\b(?:stored|data|dataset|rows?|fields?|convention|importer|priceNote|priceCovers|recorded|inferred|held in)\b/gi;
+const EDITOR_WORDS = new RegExp(
+  [
+    // Code and process words that never belong in a parent's note.
+    "\\b(?:importer|priceNote|priceCovers|dataset|inferred)\\b",
+    "\\bextract(?:ed|ion|s)?\\b",
+    "\\bnot read\\b",
+    "\\ba convention\\b",
+    // Phrases that talk about our records, not the school's fees.
+    "\\b(?:is|are|was|were)\\s+stored\\b",
+    "\\bstored\\s+(?:here|as|in)\\b",
+    "\\b(?:prices?|fees?|amounts?|figures?)\\s+stored\\b",
+    "\\bthe stored\\b",
+    "\\bheld in (?:the |our )?(?:data|dataset|catalogue|database)\\b",
+    "\\b(?:in|from) the data\\b",
+    "\\bour data\\b",
+    "\\b(?:the|this|that|each)\\s+(?:[A-Za-z-]+\\s+)?(?:row|field)\\b",
+    "\\b(?:the|these|those)\\s+(?:[A-Za-z-]+\\s+)?(?:rows|fields)\\b",
+    "\\bfields?\\s+stored\\b",
+    "\\b(?:prices?|fees?|amounts?|figures?)\\b[^.;]{0,30}\\brecorded\\b",
+    "\\bnot recorded\\b",
+  ].join("|"),
+  "gi",
+);
 export function editorWordProblems(row: Loose): string[] {
   const out: string[] = [];
   const check = (where: string, text: unknown) => {
@@ -1570,6 +1589,10 @@ const AR_CLAIM_WORDS: [RegExp, RegExp, string][] = [
   [/مضمون|ضمان/, /guarantee/i, "guarantee"],
 ];
 
+/**
+ * The Arabic summary of a row that will be loaded: present, Arabic (Latin names are allowed, a Latin copy is not),
+ * in Western digits, and carrying exactly the numbers of the English line it was translated from.
+ */
 export function summaryArProblems(row: Loose): string[] {
   const ar = typeof row.summaryAr === "string" ? row.summaryAr.trim() : "";
   if (ar === "") return ["summaryAr is missing or empty"];

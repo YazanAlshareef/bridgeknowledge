@@ -682,6 +682,32 @@ describe("Editor words in parent-facing notes", () => {
     const r = withNote({ courses: [course({ priceCovers: text })] });
     expect(editorWordProblems(r).length).toBeGreaterThan(0);
   });
+  it.each([
+    "Students can use stored luggage rooms.",
+    "Classes are held in the school's main building.",
+    "Lockers are arranged in 3 rows of lockers.",
+    "Fields of study include law and engineering.",
+    "A data protection fee of EUR 20 applies.",
+    "Every recorded lesson is available for a week.",
+    "The campus has sports fields.",
+    "Classes are held in the city centre.",
+  ])("accepts ordinary wording: %s", (text) => {
+    expect(
+      editorWordProblems(
+        withNote({ courses: [course({ priceCovers: text })] }),
+      ),
+    ).toEqual([]);
+  });
+  it.each([
+    "The price list's room labels did not extract as text.",
+    "The price was not read.",
+    "Entry rules were not read here.",
+  ])("rejects process wording: %s", (text) => {
+    expect(
+      editorWordProblems(withNote({ courses: [course({ priceCovers: text })] }))
+        .length,
+    ).toBeGreaterThan(0);
+  });
   it("reads accommodation notes, intake notes and the English summary", () => {
     expect(
       editorWordProblems(
