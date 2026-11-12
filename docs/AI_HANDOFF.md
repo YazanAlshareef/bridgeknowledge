@@ -10,6 +10,45 @@ worth far more than one that claims success.
 
 ---
 
+## 2026-11-11 — Claude Code (Builder 4) — The second catalogue load ran on Production; docs brought up to date
+
+**Branch:** `claude/docs-after-load2` (docs only, no code change). Status labels: VERIFIED = read in this repository;
+REPORTED = told to the builder by the prompt writer, who had it from the owner (the builder has no access to Vercel or Neon).
+
+**What ran.** REPORTED: on 2026-11-11 the owner ran the second Production load through the same Vercel route as the first
+(D-0067): two Production-only variables, a Redeploy, then both variables deleted. The owner dismissed Vercel's "redeploy
+needed" banner without redeploying; a redeploy would skip ("this exact file is already loaded").
+
+- **File and commit.** Fingerprint `ac7e1f4cb36176a5ced73200a44d6d77ef0b3c1440bed3e8c3004de35b9c2f6b` at `main` `1f52aec`
+  (PR #53). VERIFIED here: `git show 1f52aec:data/catalogue/schools.merged.json | sha256sum` gives exactly that value.
+- **Result (REPORTED, from the build log as the owner read it).** `MODE: APPLIED`; `Post-check clean`; 42 published, 20
+  archived, 0 draft or demo. The owner did not count the UPDATE and CREATE lines or the "price varies by season" warnings,
+  so those counts are not confirmed by anyone.
+- **What changed on the live site** (code: PR #54 `708ce50`, importer flag: PR #55; data: PR #53). VERIFIED from the file at
+  `1f52aec` unless marked: 42 ready schools, 121 courses; **Arabic summaries** on all 42 schools (`summaryAr`); **30
+  seasonal estimates** (`priceVariesBySeason`: 8 courses and 22 accommodations, so the card shows "(estimate)" and an
+  application quote is indicative); **intake notes on 100 courses** and **dated intakes on 30**; **21 courses carry
+  neither dates nor a note**; a **price note on all 121 courses**. REPORTED by the prompt writer: the first paragraph of
+  some notes was edited in this batch. VERIFIED in code (PR #54, D-0068 and D-0069): the school header, card, shortlist,
+  price sort and filters use the cheapest ladder rate and filters match by range overlap; the course's price note is shown
+  on the course page, the quote summary and cards; an application with no stored total says "Price to be confirmed by the
+  school" (and tells a school viewer to confirm the price with the applicant); an empty start-dates state links the school's
+  own page and shows intake notes; Arabic pages show the English summary honestly (marked "English only") until an Arabic
+  one exists. Not checked on the live site by the builder.
+- **Rollback.** The Neon backup branch `before-catalogue-1106` still exists (REPORTED; it predates this load). It is a full
+  copy of live data from before the first load; the owner deletes it after checking the live site.
+
+**Things the next AI should know.** The load is one-shot per file: a redeploy of the same file skips. A new fingerprint
+re-applies the whole file (`docs/catalogue/LOAD_RUNBOOK.md`, "The next load"). The 20 demo schools are archived, not
+deleted. `estimate` now has two meanings the database cannot tell apart: an inferred currency or unit, and a price that
+varies by season.
+
+**Recommended next action.** The owner looks at the live site (Arabic pages especially) and tells the session what is
+wrong; then the native Arabic read of the 42 summaries (`docs/catalogue/ARABIC_REVIEW.md`); then price-list emails
+(`docs/catalogue/NEXT_BATCH.md`) once the owner approves the wording.
+
+---
+
 ## 2026-11-10 — Claude Code (Builder 4) — The first catalogue load ran on Production; docs brought up to date
 
 **Branch:** `claude/docs-after-load` (docs only, no code change). Status labels: VERIFIED = read in this repository;
