@@ -9,14 +9,17 @@ const html = (items: string[], locale: "en" | "ar") =>
 describe("accreditationList", () => {
   const items = ["English UK", "Languages Canada", "ACE (member list)"];
 
-  it("keeps the Arabic conjunction with the name it introduces, never at a line end", () => {
-    const ar = html(items, "ar");
-    // "و" sits inside the same inline-block as the name that follows it.
-    expect(ar).toMatch(
-      /<span class="inline-block max-w-full">و<bdi>ACE \(member list\)<\/bdi><\/span>/,
-    );
-    // ...and no bare "و" is left as its own text run.
-    expect(ar).not.toMatch(/<span>[^<]*و<\/span>/);
+  it("Arabic uses '،' only, never a 'و' beside an English name (Q2, the exact cards)", () => {
+    for (const list of [
+      ["English UK", "Languages Canada", "ACE (member list)"],
+      ["Education New Zealand", "Quality English (member list)"],
+      ["Only One (member list)"],
+    ]) {
+      const ar = html(list, "ar");
+      expect(ar).not.toContain("و");
+      expect(ar).toContain(`<bdi>${list[list.length - 1]}</bdi></span>`);
+    }
+    expect(html(items, "ar")).toContain("<bdi>English UK</bdi>،");
   });
 
   it("isolates every English name and leaves the separator outside it", () => {
@@ -32,7 +35,7 @@ describe("accreditationList", () => {
     const en = html(items, "en");
     expect(en).toContain("<bdi>English UK</bdi>,</span>");
     const ar = html(items, "ar");
-    expect(ar).toContain("<bdi>English UK</bdi>،</span>");
+    expect(ar).toContain("<bdi>English UK</bdi>،");
   });
 
   it("English reads 'A, B, and C' with the comma against the name before it", () => {

@@ -430,7 +430,9 @@ describe("OverviewContent and AboutContent", () => {
       />,
     );
 
-    expect(html).toContain("2 courses and 1 accommodation option");
+    expect(html.replace(/<\/?bdi>/g, "")).toContain(
+      "2 courses and 1 accommodation option",
+    );
     expect(html).toContain("never convert");
     expect(html).not.toMatch(/popular|best|top-rated|trusted/i);
   });

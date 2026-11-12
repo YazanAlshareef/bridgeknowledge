@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { ApplicantOnlyNotice } from "@/components/discovery/ApplicantOnly";
+import { isIsoDate } from "@/components/discovery/requirements";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog } from "@/components/ui/dialog";
@@ -504,9 +506,19 @@ function StageBody({
       }
       if (application.status === "draft") {
         return (
-          <Button disabled={pending} onClick={() => onTransition("submitted")}>
-            {pending ? copy.submitting : copy.submitApplication}
-          </Button>
+          <div className="space-y-3">
+            {/* An applicant-only course says so before Submit (Q4). */}
+            <ApplicantOnlyNotice
+              note={application.course.priceNote}
+              locale={locale}
+            />
+            <Button
+              disabled={pending}
+              onClick={() => onTransition("submitted")}
+            >
+              {pending ? copy.submitting : copy.submitApplication}
+            </Button>
+          </div>
         );
       }
       if (
@@ -800,6 +812,13 @@ function VisaStage({
 }) {
   const { copy } = useJourney();
   const [date, setDate] = useState("");
+  const [touched, setTouched] = useState(false);
+  // Say what is wrong once the entry looks finished (10 characters) or the
+  // field is left: not on the first keystroke.
+  const dateError =
+    date !== "" && !isIsoDate(date) && (touched || date.length >= 10)
+      ? copy.visaDateInvalid
+      : undefined;
 
   if (step.status === "complete") {
     return <DoneNote>{copy.recorded}</DoneNote>;
@@ -808,16 +827,27 @@ function VisaStage({
   return (
     <div className="space-y-3">
       <p className="text-ink-muted text-sm">{copy.visaGuidance}</p>
+      {/* A text field with a fixed format, not type="date": the native control
+          shows the BROWSER's mm/dd/yyyy even on an Arabic page (Q10). */}
       <Input
         id="visa-date"
-        type="date"
+        type="text"
+        inputMode="numeric"
+        dir="ltr"
+        placeholder="YYYY-MM-DD"
+        // 12, not 10: a pasted " 2027-01-05 " is trimmed, never cut short.
+        maxLength={12}
+        autoComplete="off"
         label={copy.visaDateLabel}
+        hint={copy.visaDateHint}
+        error={dateError}
         value={date}
-        onChange={(event) => setDate(event.target.value)}
+        onBlur={() => setTouched(true)}
+        onChange={(event) => setDate(event.target.value.trim())}
         wrapperClassName="sm:max-w-xs"
       />
       <Button
-        disabled={pending || !date}
+        disabled={pending || !isIsoDate(date)}
         onClick={() =>
           onSetStep(
             "visa",

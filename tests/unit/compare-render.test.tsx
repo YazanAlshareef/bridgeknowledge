@@ -221,8 +221,9 @@ describe("facts and accreditations", () => {
     );
   });
 
-  it("says plainly when a school sets no age limit or lessons", () => {
-    expect(html).toContain("No age limit");
+  it("says not published for ages (never no limit) and not specified for lessons", () => {
+    expect(html).toContain("Not published by the school");
+    expect(html).not.toContain("No age limit");
     expect(html).toContain("Not specified");
     expect(html).toContain("All levels");
     expect(html).not.toContain("null");
@@ -273,7 +274,7 @@ describe("facts and accreditations", () => {
       />,
     );
     expect(ar).toMatch(
-      /<span class="inline-block max-w-full"><bdi[^>]*>British Council<\/bdi>،<\/span>/,
+      /<span class="inline-block max-w-full"><bdi[^>]*>British Council<\/bdi>،\s*<\/span>/,
     );
   });
 

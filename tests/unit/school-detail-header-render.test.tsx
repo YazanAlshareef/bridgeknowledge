@@ -84,8 +84,8 @@ describe("SchoolDetailHeader prices", () => {
       }),
     );
 
-    expect(html).toMatch(/£200\.00<\/span><span[^>]*> \/ week/);
-    expect(html).toMatch(/£900\.00<\/span><span[^>]*> per course/);
+    expect(html).toMatch(/£200\.00<\/span> <span[^>]*>\/ week/);
+    expect(html).toMatch(/£900\.00<\/span> <span[^>]*>per course/);
   });
 
   it("respects a three-decimal currency", () => {
@@ -177,7 +177,7 @@ describe("SchoolDetailHeader identity", () => {
     expect(html).toContain('href="/schools?country=xa"');
     expect(html).toContain('href="/schools?country=xa&amp;city=test-city"');
     expect(html).toMatch(
-      /aria-current="page"[^>]*><bdi>Page Test School<\/bdi></,
+      /aria-current="page"[^>]*dir="auto"[^>]*>Page Test School<\/span>/,
     );
   });
 

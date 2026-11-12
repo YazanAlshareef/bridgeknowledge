@@ -82,7 +82,8 @@ export interface ApplicationSummary {
   /** `nameAr` is null where the catalogue has no Arabic name yet. */
   city: { nameEn: string; nameAr: string | null };
   country: { nameEn: string; nameAr: string | null };
-  course: { id: string; name: string; slug: string };
+  /** `priceNote` is the school's course note (an applicant-only course starts "Only for"). */
+  course: { id: string; name: string; slug: string; priceNote?: string | null };
   /** Who applied. A school reviewing a list of applications needs to know this. */
   student: { firstName: string; lastName: string };
 }
@@ -834,6 +835,7 @@ export class ApplicationService {
       courseId: courses.id,
       courseSlug: courses.slug,
       courseName: courses.name,
+      coursePriceNote: courses.priceNote,
       studentFirstName:
         sql<string>`coalesce(${studentProfiles.firstName}, ${parentProfiles.firstName})`.as(
           "student_first_name",
@@ -868,6 +870,7 @@ export class ApplicationService {
           courseId: string;
           courseSlug: string;
           courseName: string;
+          coursePriceNote: string | null;
           studentFirstName: string;
           studentLastName: string;
         }
@@ -891,6 +894,7 @@ export class ApplicationService {
         id: row.courseId,
         slug: row.courseSlug,
         name: row.courseName,
+        priceNote: row.coursePriceNote,
       },
       student: {
         firstName: row.studentFirstName,

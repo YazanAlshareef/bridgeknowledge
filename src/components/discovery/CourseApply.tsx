@@ -41,6 +41,7 @@ import {
   weeksPresets,
   type ParsedCourseApplyChoice,
 } from "./course-page";
+import { ApplicantOnlyNotice } from "./ApplicantOnly";
 import { PriceNote } from "./PriceNote";
 import { QuoteSummary, QuoteTotal, type NoQuote } from "./QuoteSummary";
 import { applicationErrorMessage, SCHOOL_COPY } from "./school-copy";
@@ -622,8 +623,14 @@ export function CourseApply({
                   accommodation={selectedAccommodation}
                   locale={locale}
                   noQuote={noQuote}
+                  showNote={Boolean(course.description?.trim())}
                 />
               </div>
+              <ApplicantOnlyNotice
+                note={course.priceNote}
+                locale={locale}
+                className="mt-5"
+              />
               <div className="mt-5">{actions}</div>
               <p className="text-ink-muted mt-3 text-sm">
                 {school.apply.priceLocked}
@@ -633,11 +640,13 @@ export function CourseApply({
             <>
               {/* No apply card to carry the note, so it sits here from lg (the
                   header copy yields at lg; on a phone the header shows it). */}
-              <PriceNote
-                note={course.priceNote}
-                locale={locale}
-                className="mt-3 hidden lg:block"
-              />
+              {course.description?.trim() && (
+                <PriceNote
+                  note={course.priceNote}
+                  locale={locale}
+                  className="mt-3 hidden lg:block"
+                />
+              )}
               {explanation}
             </>
           )}
@@ -709,6 +718,10 @@ export function CourseApply({
                     quote={quote}
                     locale={locale}
                     noQuote={noQuote}
+                  />
+                  <ApplicantOnlyNotice
+                    note={course.priceNote}
+                    locale={locale}
                   />
                   {actions}
                 </div>

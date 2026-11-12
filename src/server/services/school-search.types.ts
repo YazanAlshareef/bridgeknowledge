@@ -179,8 +179,8 @@ export interface SchoolSearchResult {
    */
   minEntryLevel: CefrLevel | null;
   /**
-   * Ages the school's published courses cover, or null when the school
-   * imposes no age limit overall.
+   * Ages the school's published courses cover, or null when the data has no
+   * age rule for it (NOT "no age limit": a UI says "not published", Q5).
    *
    * `min` is the smallest `min_age`, and `max` the largest `max_age`. Either
    * is null when ANY published course leaves that side unset (a course with
@@ -398,6 +398,9 @@ export interface CourseDetailResult {
     coverImageAlt: string | null;
     partnerStatus: PartnerStatus;
     checkedOn: string | null;
+    /** The school's own summary, for a course page with no description of its own. */
+    summary?: string | null;
+    summaryAr?: string | null;
   };
   /** The school's published accommodation, ordered as on the school page. */
   accommodations: AccommodationSummary[];

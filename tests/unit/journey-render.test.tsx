@@ -223,6 +223,71 @@ describe("JourneyTimeline", () => {
     expect(text(html)).not.toMatch(/simulated flight search/i);
   });
 
+  it("the visa appointment date is a locale-neutral YYYY-MM-DD field, not a native date input (Q10)", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html = timeline(
+        {
+          status: "offer_accepted",
+          currentStage: "visa",
+          journey: journeySteps({
+            discovery: "complete",
+            application: "complete",
+            visa: "in_progress",
+          }),
+        },
+        "student",
+        locale,
+      );
+      const input = html.match(/<input[^>]*id="visa-date"[^>]*>/)?.[0] ?? "";
+      expect(input, locale).not.toBe("");
+      expect(input).toContain('type="text"');
+      expect(input).toContain('placeholder="YYYY-MM-DD"');
+      expect(input).toContain('inputMode="numeric"');
+      expect(input).toContain('dir="ltr"');
+      // 12, so a pasted " 2027-01-05 " is trimmed rather than cut at 10.
+      expect(input).toContain('maxLength="12"');
+      expect(input).not.toContain('type="date"');
+    }
+  });
+
+  it("a draft of an applicant-only course shows the restriction directly above Submit, in both languages (Q4)", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html = timeline(
+        {
+          course: {
+            ...applicationDetail().course,
+            priceNote: "Only for Liverpool applicants. Fees include materials.",
+          },
+        },
+        "student",
+        locale,
+      );
+      const notice = html.indexOf("data-applicant-only");
+      const submit = html.indexOf(JOURNEY_COPY[locale].submitApplication);
+      expect(notice, locale).toBeGreaterThan(-1);
+      expect(submit, locale).toBeGreaterThan(notice);
+      expect(html).toContain("Only for Liverpool applicants.");
+      expect(html).not.toContain("Fees include materials");
+    }
+    // An ordinary course, a school viewer and a submitted application: no box.
+    expect(timeline()).not.toContain("data-applicant-only");
+    expect(
+      timeline(
+        {
+          course: { ...applicationDetail().course, priceNote: "Only for X." },
+        },
+        "school",
+      ),
+    ).not.toContain("data-applicant-only");
+  });
+
+  it("has an error message for an impossible date, in both languages, linked to the field", () => {
+    for (const locale of ["en", "ar"] as const) {
+      expect(JOURNEY_COPY[locale].visaDateInvalid).toContain("2027-03-15");
+    }
+    expect(JOURNEY_COPY.en.visaDateInvalid).toMatch(/does not exist/);
+  });
+
   it("renders in Arabic with Arabic stage names", () => {
     const html = timeline({}, "student", "ar");
     expect(html).toContain("أرسل الطلب");

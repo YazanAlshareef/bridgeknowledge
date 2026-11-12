@@ -553,26 +553,41 @@ describe("CourseApply, as the server draws it", () => {
     expect(html).toContain("£2,460.00");
   });
 
-  it("shows the price note exactly once at lg for every viewer: in the apply card when it can apply, in the explanation card when it cannot", () => {
+  it("shows the price note exactly once at lg for every viewer, with or without a description", () => {
     const NOTE = "Applicants only: apply through the school's portal.";
-    const noted = { ...base, course: { ...weekly, priceNote: NOTE } };
     const count = (html: string) =>
       (html.match(/Applicants only: apply through/g) ?? []).length;
-    // Applicant: the apply card (quote summary) carries it; the sheet is not drawn.
-    const applicant = renderWithToasts(
-      <CourseApply {...noted} viewer="applicant" locale="en" />,
-    );
-    expect(count(applicant)).toBe(1);
-    // A viewer who cannot apply: the explanation card carries it, lg only
-    // (on a phone the header copy shows, so it is not repeated there).
+    const withDescription = {
+      ...base,
+      course: { ...weekly, priceNote: NOTE, description: "A course." },
+    };
+    // A description: the page's left column has no note, so the card carries
+    // it (apply card for an applicant, explanation card for anyone else).
+    expect(
+      count(
+        renderWithToasts(
+          <CourseApply {...withDescription} viewer="applicant" locale="en" />,
+        ),
+      ),
+    ).toBe(1);
     const other = renderWithToasts(
-      <CourseApply {...noted} viewer="other" locale="en" />,
+      <CourseApply {...withDescription} viewer="other" locale="en" />,
     );
     expect(count(other)).toBe(1);
-    expect(other).toMatch(
-      /data-price-note="full"[^>]*>|class="[^"]*hidden lg:block/,
-    );
     expect(other).toContain("hidden lg:block");
+    // No description: CourseGlance already shows the note in the left column
+    // at lg, so the card must NOT repeat it (it would show twice).
+    const bare = { ...base, course: { ...weekly, priceNote: NOTE } };
+    for (const viewer of ["applicant", "other"] as const) {
+      expect(
+        count(
+          renderWithToasts(
+            <CourseApply {...bare} viewer={viewer} locale="en" />,
+          ),
+        ),
+        viewer,
+      ).toBe(0);
+    }
   });
 
   it("explains instead of offering a button the server would refuse", () => {

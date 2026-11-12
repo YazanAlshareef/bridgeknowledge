@@ -42,8 +42,16 @@ function todayUtc(): string {
 }
 
 /** A real calendar date written YYYY-MM-DD (Date.parse rejects 2026-13-45). */
-function isIsoDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  // Date rolls 2026-02-31 over to March, so read it back: only a date that
+  // survives the round trip is a real calendar day (and year 0000 is not one).
+  const d = new Date(`${value}T00:00:00Z`);
+  return (
+    Number(value.slice(0, 4)) >= 1 &&
+    !Number.isNaN(+d) &&
+    d.toISOString().slice(0, 10) === value
+  );
 }
 
 /**

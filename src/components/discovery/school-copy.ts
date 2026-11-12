@@ -36,6 +36,15 @@ export interface SchoolCopy {
   overview: {
     heading: string;
     offers: (courses: number, accommodations: number) => string;
+    /**
+     * The same sentence in parts, so the page can isolate each number+noun pair
+     * and keep the conjunction OUTSIDE them: "6 خيارات سكن" glued to "و" came
+     * out as "6و خيارات سكن" under bidi (Q1).
+     */
+    offerParts: (
+      courses: number,
+      accommodations: number,
+    ) => { courses: string; accommodations: string | null; and: string };
     noCourses: string;
     courseTypes: string;
     priceNote: string;
@@ -137,6 +146,14 @@ const EN: SchoolCopy = {
       if (accommodations === 0) return c;
       return `${c} and ${accommodations} accommodation ${accommodations === 1 ? "option" : "options"}`;
     },
+    offerParts: (courses, accommodations) => ({
+      courses: `${courses} ${courses === 1 ? "course" : "courses"}`,
+      accommodations:
+        accommodations === 0
+          ? null
+          : `${accommodations} accommodation ${accommodations === 1 ? "option" : "options"}`,
+      and: "and",
+    }),
     noCourses: "This school has no courses listed yet.",
     courseTypes: "Course types",
     priceNote:
@@ -250,6 +267,14 @@ const AR: SchoolCopy = {
       const a = arabicCount(accommodations, ARABIC_NOUNS.accommodationOption);
       return `${c} و${a}`;
     },
+    offerParts: (courses, accommodations) => ({
+      courses: arabicCount(courses, ARABIC_NOUNS.course),
+      accommodations:
+        accommodations === 0
+          ? null
+          : arabicCount(accommodations, ARABIC_NOUNS.accommodationOption),
+      and: "و",
+    }),
     noCourses: "ما فيه دورات معروضة لهذا المعهد للحين.",
     courseTypes: "أنواع الدورات",
     priceNote:

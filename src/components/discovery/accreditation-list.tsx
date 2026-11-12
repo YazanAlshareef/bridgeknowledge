@@ -14,6 +14,18 @@ import { intlLocale, type Locale } from "@/lib/locale";
  * ("and") stays breakable text between the groups.
  */
 export function accreditationList(accreditations: string[], locale: Locale) {
+  if (locale === "ar") {
+    // Arabic: names separated by "،" only, no "و". A conjunction written
+    // against an English name lands beside its closing bracket under bidi
+    // ("(member list)و"), whichever way it is wrapped (Q2).
+    return accreditations.map((name, position) => (
+      <span key={position} className="inline-block max-w-full">
+        <bdi>{name}</bdi>
+        {position < accreditations.length - 1 ? "،" : ""}
+        {position < accreditations.length - 1 ? " " : ""}
+      </span>
+    ));
+  }
   const formatter = new Intl.ListFormat(intlLocale(locale), {
     style: "short",
     type: "unit",

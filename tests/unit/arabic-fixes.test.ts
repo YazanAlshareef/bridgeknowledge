@@ -163,6 +163,31 @@ describe("the counted strings that bypassed the helper now use it", () => {
     expect(accommodation.count(11)).toBe("11 خيارًا");
   });
 
+  it("the overview sentence isolates each number+noun pair and keeps 'و' outside (Q1)", () => {
+    const { overview } = SCHOOL_COPY.ar;
+    for (const courses of [1, 2, 3, 4, 10, 11, 100]) {
+      for (const accommodations of [0, 1, 2, 3, 6, 10, 11, 25]) {
+        const parts = overview.offerParts(courses, accommodations);
+        expect(parts.and).toBe("و");
+        // No part carries the conjunction, so no digit can be glued to it.
+        expect(parts.courses).not.toMatch(/^و/);
+        if (accommodations === 0) expect(parts.accommodations).toBeNull();
+        else expect(parts.accommodations).not.toMatch(/^و/);
+      }
+    }
+    expect(overview.offerParts(4, 6)).toEqual({
+      courses: "4 دورات",
+      accommodations: "6 خيارات سكن",
+      and: "و",
+    });
+    expect(overview.offerParts(6, 3).accommodations).toBe("3 خيارات سكن");
+    expect(SCHOOL_COPY.en.overview.offerParts(1, 1)).toEqual({
+      courses: "1 course",
+      accommodations: "1 accommodation option",
+      and: "and",
+    });
+  });
+
   it("the decimal-places message puts no digit before a dual", () => {
     expect(ar.errors.priceInvalid("1,000", 2)).toContain(
       "بحد أقصى خانتين عشريتين",

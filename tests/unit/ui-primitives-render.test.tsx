@@ -309,7 +309,7 @@ describe("Breadcrumbs", () => {
     const html = render(<Breadcrumbs items={items} locale="en" />);
     expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).toMatch(
-      /<span[^>]*aria-current="page"[^>]*><bdi>Oxford English<\/bdi></,
+      /<span[^>]*aria-current="page"[^>]*dir="auto"[^>]*>Oxford English<\/span>/,
     );
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     expect(html).toContain('href="/schools"');
