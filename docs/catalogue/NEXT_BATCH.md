@@ -266,7 +266,7 @@ Written 2026-11-09. Every ready row below is stored at a 2026 fee year, so its p
 
 - Auckland English Academy (`auckland-english-academy`, New Zealand)
 - Bridge International College (`bridge-international-college`, New Zealand)
-- Cork English College (`cork-english-college`, Ireland)
+- Cork English College (`cork-english-college`, Ireland). Also on 1 Jan 2027: the self-catering apartment (academic year) price says 'Applies 1 Jan to 23 May and 17 Aug to 31 Dec 2026' and runs only to 31 Dec 2026; its summer apartment price (24 May to 16 Aug 2026) is already hidden because that period has ended.
 - DCU International Academy (`dcu-international-academy`, Ireland)
 - IBAT College Dublin: English Language School (`ibat-college-dublin-english`, Ireland)
 - Kensington Academy of English (`kensington-academy-of-english-london`, United Kingdom)

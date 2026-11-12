@@ -4,6 +4,8 @@ import {
   blockedReason,
   collectIssues,
   countByCountry,
+  editorWordProblems,
+  expiredPeriodProblems,
   summaryArProblems,
   validateDataset,
   validateImporterContract,
@@ -653,6 +655,172 @@ describe("blocked and excluded schools", () => {
   });
 });
 
+describe("Editor words in parent-facing notes", () => {
+  const withNote = (over: Row) => row(over);
+  it("accepts plain parent language", () => {
+    const r = withNote({
+      courses: [
+        course({
+          priceCovers:
+            "Summer starts (1 June to 31 August) cost EUR 250 a week; the price shown is for the rest of the year.",
+          intakeNote: "Starts every Monday.",
+        }),
+      ],
+    });
+    expect(editorWordProblems(r)).toEqual([]);
+  });
+  it.each([
+    "The page's total, stored here, is USD 3,997.",
+    "The year held in the data is a convention.",
+    "Lowest tier stored as 'from'.",
+    "This row has no fee.",
+    "The importer reads this field.",
+    "See priceNote for details.",
+    "The price was recorded from the page.",
+    "Currency inferred from the provider.",
+  ])("rejects %s in a course note", (text) => {
+    const r = withNote({ courses: [course({ priceCovers: text })] });
+    expect(editorWordProblems(r).length).toBeGreaterThan(0);
+  });
+  it.each([
+    "Students can use stored luggage rooms.",
+    "Classes are held in the school's main building.",
+    "Lockers are arranged in 3 rows of lockers.",
+    "Fields of study include law and engineering.",
+    "A data protection fee of EUR 20 applies.",
+    "Every recorded lesson is available for a week.",
+    "The campus has sports fields.",
+    "Classes are held in the city centre.",
+  ])("accepts ordinary wording: %s", (text) => {
+    expect(
+      editorWordProblems(
+        withNote({ courses: [course({ priceCovers: text })] }),
+      ),
+    ).toEqual([]);
+  });
+  it.each([
+    "The price list's room labels did not extract as text.",
+    "The price was not read.",
+    "Entry rules were not read here.",
+  ])("rejects process wording: %s", (text) => {
+    expect(
+      editorWordProblems(withNote({ courses: [course({ priceCovers: text })] }))
+        .length,
+    ).toBeGreaterThan(0);
+  });
+  it("reads accommodation notes, intake notes and the English summary", () => {
+    expect(
+      editorWordProblems(
+        withNote({
+          accommodation: [{ name: "Homestay", priceCovers: "Price stored." }],
+        }),
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      editorWordProblems(
+        withNote({ courses: [course({ intakeNote: "Dates in the data." })] }),
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      editorWordProblems(withNote({ summaryEn: "A school; fields stored." }))
+        .length,
+    ).toBeGreaterThan(0);
+  });
+  it("is a dataset violation on a ready row only", () => {
+    const bad = {
+      courses: [course({ priceCovers: "Price stored as from." })],
+    };
+    expect(
+      validateDataset([withNote(bad)] as never[]).violations.join(" "),
+    ).toMatch(/editor word/);
+    expect(
+      validateDataset([
+        withNote({
+          ...bad,
+          loadStatus: "needs-review",
+          loadStatusReason: "held",
+        }),
+      ] as never[]).violations.join(" "),
+    ).not.toMatch(/editor word/);
+  });
+});
+
+describe("A price that applies only to a period that has already ended", () => {
+  const acc = (priceCovers: string) => ({
+    name: "Apartment",
+    priceCovers,
+    priceAmountMinor: 30000,
+  });
+  const forRow = (priceCovers: string, checkedOn = "2026-10-25") =>
+    expiredPeriodProblems(
+      row({ checkedOn, accommodation: [acc(priceCovers)] }),
+    );
+  it("flags a period that ended before the row was checked", () => {
+    for (const text of [
+      "Applies 24 May to 16 Aug 2026 only. Placement fee EUR 70.",
+      "Applies 24 May - 16 Aug 2026 only.",
+      "Available 24 May to 16 Aug 2026.",
+      "Valid from 1 Jan to 30 Jun 2026.",
+      "Applies May 24-Aug 16, 2026 only.",
+      "Price valid until 31 August 2026.",
+    ])
+      expect(forRow(text).length, text).toBeGreaterThan(0);
+  });
+  it("accepts a period that has not ended, with or without 'only'", () => {
+    for (const text of [
+      "Available 9 May to 28 Aug 2027 only, plus EUR 110 placement fee.",
+      "Applies 1 Jan to 23 May and 17 Aug to 31 Dec 2026.",
+      "Price valid until 31 October 2027.",
+      "A summer supplement of EUR 50 a week applies from 31 May to 30 Aug.",
+      "High season (27 June to 29 August 2027) costs EUR 289 a week.",
+      "Plain note with no dates.",
+    ])
+      expect(forRow(text), text).toEqual([]);
+  });
+  it("reads courses too, and is a dataset violation on a ready row only", () => {
+    const r = row({
+      checkedOn: "2026-10-25",
+      courses: [course({ priceCovers: "Applies 1 Jan to 30 Jun 2026 only." })],
+    });
+    expect(expiredPeriodProblems(r).length).toBeGreaterThan(0);
+    expect(validateDataset([r] as never[]).violations.join(" ")).toMatch(
+      /period that ended/,
+    );
+    expect(
+      validateDataset([
+        { ...r, loadStatus: "needs-review", loadStatusReason: "held" },
+      ] as never[]).violations.join(" "),
+    ).not.toMatch(/period that ended/);
+  });
+  it("skips an item that shows no price, so it can explain the ended period", () => {
+    expect(
+      expiredPeriodProblems(
+        row({
+          checkedOn: "2026-10-25",
+          accommodation: [
+            {
+              name: "Apartment",
+              priceAmountMinor: null,
+              priceCovers:
+                "This price applied only 24 May to 16 Aug 2026, a period that has ended, so no price is shown here.",
+            },
+          ],
+        }),
+      ),
+    ).toEqual([]);
+  });
+  it("does nothing without a checkedOn date", () => {
+    expect(
+      expiredPeriodProblems(
+        row({
+          checkedOn: undefined,
+          accommodation: [acc("Applies 24 May to 16 Aug 2026 only.")],
+        }),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("Arabic summary of a ready row", () => {
   const ar = (
     summaryAr: unknown,
@@ -695,6 +863,35 @@ describe("Arabic summary of a ready row", () => {
         " ",
       ),
     ).toMatch(/numbers/);
+  });
+  it("fails an English hyphenated phrase or a quoted English title inside Arabic", () => {
+    const en =
+      "A school whose page is headed 'Pre-sessional courses' for 20 students.";
+    expect(
+      ar(
+        "مدرسة عنوان صفحتها \u2068Pre-sessional courses\u2069 لـ20 طالبًا.",
+        en,
+      ).join(" "),
+    ).toMatch(/English phrase/);
+    expect(
+      ar(
+        "مدرسة عنوان صفحتها '\u2068Our courses for applicants\u2069' لـ20 طالبًا.",
+        en,
+      ).join(" "),
+    ).toMatch(/English phrase/);
+    // A name or a numeric range stays fine.
+    expect(
+      ar(
+        "مدرسة في \u2068277-281 Oxford Street\u2069 لـ20 طالبًا.",
+        "A school at 277-281 Oxford Street for 20 students.",
+      ),
+    ).toEqual([]);
+    expect(
+      ar(
+        "مدرسة لغات تقدّم دورات تؤدي إلى برنامج \u2068La Trobe English for further studies\u2069 لـ20 طالبًا في المدينة.",
+        "La Trobe English for further studies, for 20 students.",
+      ),
+    ).toEqual([]);
   });
   it("fails a claim word the English line does not make", () => {
     const en = "A language school in Dublin, 20 hours a week.";

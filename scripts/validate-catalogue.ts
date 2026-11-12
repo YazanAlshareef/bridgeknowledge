@@ -1428,9 +1428,147 @@ export interface DatasetReport {
 }
 
 /**
- * The Arabic summary of a row that will be loaded: present, Arabic (Latin names are allowed, a Latin copy is not),
- * in Western digits, and carrying exactly the numbers of the English line it was translated from.
+ * Wording from how we keep the catalogue, not from how a parent reads a fee: a note shown to a parent must
+ * say what is included, what is extra and when it applies. Matched as phrases ("stored here", "held in the
+ * data", "this row", "the field", "did not extract", "not read", field and code names), not as bare words,
+ * so ordinary text ("stored luggage", "sports fields", "data protection fee") passes. Limit: it is a list of
+ * phrases; a new way of talking about our records is not caught until it is added.
  */
+const EDITOR_WORDS = new RegExp(
+  [
+    // Code and process words that never belong in a parent's note.
+    "\\b(?:importer|priceNote|priceCovers|dataset|inferred)\\b",
+    "\\bextract(?:ed|ion|s)?\\b",
+    "\\bnot read\\b",
+    "\\ba convention\\b",
+    // Phrases that talk about our records, not the school's fees.
+    "\\b(?:is|are|was|were)\\s+stored\\b",
+    "\\bstored\\s+(?:here|as|in)\\b",
+    "\\b(?:prices?|fees?|amounts?|figures?)\\s+stored\\b",
+    "\\bthe stored\\b",
+    "\\bheld in (?:the |our )?(?:data|dataset|catalogue|database)\\b",
+    "\\b(?:in|from) the data\\b",
+    "\\bour data\\b",
+    "\\b(?:the|this|that|each)\\s+(?:[A-Za-z-]+\\s+)?(?:row|field)\\b",
+    "\\b(?:the|these|those)\\s+(?:[A-Za-z-]+\\s+)?(?:rows|fields)\\b",
+    "\\bfields?\\s+stored\\b",
+    "\\b(?:prices?|fees?|amounts?|figures?)\\b[^.;]{0,30}\\brecorded\\b",
+    "\\bnot recorded\\b",
+  ].join("|"),
+  "gi",
+);
+export function editorWordProblems(row: Loose): string[] {
+  const out: string[] = [];
+  const check = (where: string, text: unknown) => {
+    if (typeof text !== "string") return;
+    const hits = [
+      ...new Set(
+        [...text.matchAll(EDITOR_WORDS)].map((m) => m[0].toLowerCase()),
+      ),
+    ];
+    if (hits.length)
+      out.push(
+        `${where} uses editor word(s) ${hits.map((h) => `"${h}"`).join(", ")}: write it in plain parent language`,
+      );
+  };
+  check("summaryEn", row.summaryEn);
+  for (const kind of ["courses", "accommodation"] as const) {
+    const items = Array.isArray(row[kind]) ? (row[kind] as Loose[]) : [];
+    items.forEach((item, i) => {
+      check(`${kind}.${i}.priceCovers`, item?.priceCovers);
+      check(`${kind}.${i}.intakeNote`, item?.intakeNote);
+    });
+  }
+  return out;
+}
+
+const MONTH_INDEX: Record<string, number> = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+const MONTH = "[A-Za-z]{3,9}";
+function periodIso(y: string, m: string, d: string): string | null {
+  const month = MONTH_INDEX[m.slice(0, 3).toLowerCase()];
+  if (!month || !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(m))
+    return null;
+  return `${y}-${String(month).padStart(2, "0")}-${d.padStart(2, "0")}`;
+}
+/**
+ * A price note that says it applies, is available or is valid for a period whose end date is before the
+ * day the row was checked: a parent must not see a past period as a current price. Reads "D Mon to D Mon
+ * YYYY", "D Mon - D Mon YYYY", "Mon D-Mon D, YYYY" and "valid until D Month YYYY" in a sentence that
+ * also says applies/available/valid/only. Limits: it judges against the row's own checkedOn, not today,
+ * so a period that ends after the check is not caught later; wording outside these shapes is not read; an item with no price shown is skipped, so it can explain that its period has ended.
+ */
+export function expiredPeriodProblems(row: Loose): string[] {
+  const asOf = typeof row.checkedOn === "string" ? row.checkedOn : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return [];
+  const out: string[] = [];
+  const ends = (segment: string): string[] => {
+    const found: string[] = [];
+    const patterns: [RegExp, (m: RegExpMatchArray) => string | null][] = [
+      [
+        new RegExp(
+          `(\\d{1,2})\\s+(${MONTH})\\.?\\s*(?:\\d{4})?\\s*(?:to|-|–|—|until|through)\\s*(\\d{1,2})\\s+(${MONTH})\\.?,?\\s+(\\d{4})`,
+          "gi",
+        ),
+        (m) => periodIso(m[5]!, m[4]!, m[3]!),
+      ],
+      [
+        new RegExp(
+          `(${MONTH})\\.?\\s+(\\d{1,2})\\s*(?:to|-|–|—)\\s*(${MONTH})\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})`,
+          "gi",
+        ),
+        (m) => periodIso(m[5]!, m[3]!, m[4]!),
+      ],
+      [
+        new RegExp(
+          `\\b(?:until|through)\\s+(\\d{1,2})\\s+(${MONTH})\\.?\\s+(\\d{4})`,
+          "gi",
+        ),
+        (m) => periodIso(m[3]!, m[2]!, m[1]!),
+      ],
+    ];
+    for (const [re, toIso] of patterns)
+      for (const m of segment.matchAll(re)) {
+        const iso = toIso(m);
+        if (iso) found.push(iso);
+      }
+    return found;
+  };
+  for (const kind of ["courses", "accommodation"] as const) {
+    const items = Array.isArray(row[kind]) ? (row[kind] as Loose[]) : [];
+    items.forEach((item, i) => {
+      // An item with no price shown may explain that its period has ended.
+      if (!Number.isInteger(item?.priceAmountMinor)) return;
+      const text =
+        typeof item?.priceCovers === "string" ? item.priceCovers : "";
+      for (const segment of text.split(/[.;]\s|\n/)) {
+        if (!/\b(?:applies|applicable|available|valid|only)\b/i.test(segment))
+          continue;
+        const dates = ends(segment);
+        if (dates.length === 0) continue;
+        const last = dates.sort().at(-1)!;
+        if (last < asOf)
+          out.push(
+            `${kind}.${i}.priceCovers applies to a period that ended on ${last}, before the row was checked on ${asOf}: ${segment.trim().slice(0, 80)}`,
+          );
+      }
+    });
+  }
+  return out;
+}
+
 /** Arabic claim words and the English words that must be in the English summary for them to stand. */
 const NOT_AR = "(?<![\\u0600-\\u06FF])";
 const AR_END = "(?![\\u0600-\\u06FF])";
@@ -1451,6 +1589,10 @@ const AR_CLAIM_WORDS: [RegExp, RegExp, string][] = [
   [/مضمون|ضمان/, /guarantee/i, "guarantee"],
 ];
 
+/**
+ * The Arabic summary of a row that will be loaded: present, Arabic (Latin names are allowed, a Latin copy is not),
+ * in Western digits, and carrying exactly the numbers of the English line it was translated from.
+ */
 export function summaryArProblems(row: Loose): string[] {
   const ar = typeof row.summaryAr === "string" ? row.summaryAr.trim() : "";
   if (ar === "") return ["summaryAr is missing or empty"];
@@ -1470,6 +1612,23 @@ export function summaryArProblems(row: Loose): string[] {
   if (nums(ar) !== nums(en))
     problems.push(
       `summaryAr numbers (${nums(ar) || "none"}) differ from the English summary (${nums(en) || "none"})`,
+    );
+  // An English phrase with a hyphen between letters ("Pre-sessional") or a quoted English title breaks
+  // and mirrors when the Arabic line wraps: describe it in Arabic. Names and numeric ranges ("277-281") stay.
+  const latinRuns = [...ar.matchAll(/\u2068([^\u2069]*)\u2069/g)].map(
+    (m) => m[1]!,
+  );
+  if (latinRuns.some((run) => /[A-Za-z]-[A-Za-z]/.test(run)))
+    problems.push(
+      "summaryAr has an English phrase with a hyphen inside the Arabic text: describe it in Arabic",
+    );
+  if (
+    /['"“«]\s*\u2068[^\u2069]*[A-Za-z]+\s+[A-Za-z]+\s+[A-Za-z]+[^\u2069]*\u2069\s*['"”»]/.test(
+      ar,
+    )
+  )
+    problems.push(
+      "summaryAr has a quoted English phrase inside the Arabic text: describe it in Arabic",
     );
   for (const [arabicWord, englishWord, label] of AR_CLAIM_WORDS)
     if (arabicWord.test(ar) && !englishWord.test(en))
@@ -1510,6 +1669,12 @@ export function validateDataset(rows: unknown[]): DatasetReport {
     }
     if (status !== "ready") continue;
 
+    if (status === "ready")
+      for (const problem of expiredPeriodProblems(r))
+        violations.push(`${slug}: ${problem}`);
+    if (status === "ready")
+      for (const problem of editorWordProblems(r))
+        violations.push(`${slug}: editor word: ${problem}`);
     if (
       status === "ready" &&
       (typeof r.summaryArStatus !== "string" || r.summaryArStatus.trim() === "")
