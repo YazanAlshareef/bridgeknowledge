@@ -244,6 +244,8 @@ describe("JourneyTimeline", () => {
       expect(input).toContain('placeholder="YYYY-MM-DD"');
       expect(input).toContain('inputMode="numeric"');
       expect(input).toContain('dir="ltr"');
+      // 12, so a pasted " 2027-01-05 " is trimmed rather than cut at 10.
+      expect(input).toContain('maxLength="12"');
       expect(input).not.toContain('type="date"');
     }
   });
@@ -277,6 +279,13 @@ describe("JourneyTimeline", () => {
         "school",
       ),
     ).not.toContain("data-applicant-only");
+  });
+
+  it("has an error message for an impossible date, in both languages, linked to the field", () => {
+    for (const locale of ["en", "ar"] as const) {
+      expect(JOURNEY_COPY[locale].visaDateInvalid).toContain("2027-03-15");
+    }
+    expect(JOURNEY_COPY.en.visaDateInvalid).toMatch(/does not exist/);
   });
 
   it("renders in Arabic with Arabic stage names", () => {

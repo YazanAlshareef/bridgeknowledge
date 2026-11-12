@@ -812,6 +812,13 @@ function VisaStage({
 }) {
   const { copy } = useJourney();
   const [date, setDate] = useState("");
+  const [touched, setTouched] = useState(false);
+  // Say what is wrong once the entry looks finished (10 characters) or the
+  // field is left: not on the first keystroke.
+  const dateError =
+    date !== "" && !isIsoDate(date) && (touched || date.length >= 10)
+      ? copy.visaDateInvalid
+      : undefined;
 
   if (step.status === "complete") {
     return <DoneNote>{copy.recorded}</DoneNote>;
@@ -828,11 +835,14 @@ function VisaStage({
         inputMode="numeric"
         dir="ltr"
         placeholder="YYYY-MM-DD"
-        maxLength={10}
+        // 12, not 10: a pasted " 2027-01-05 " is trimmed, never cut short.
+        maxLength={12}
         autoComplete="off"
         label={copy.visaDateLabel}
         hint={copy.visaDateHint}
+        error={dateError}
         value={date}
+        onBlur={() => setTouched(true)}
         onChange={(event) => setDate(event.target.value.trim())}
         wrapperClassName="sm:max-w-xs"
       />
