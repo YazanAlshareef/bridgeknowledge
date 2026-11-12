@@ -864,6 +864,35 @@ describe("Arabic summary of a ready row", () => {
       ),
     ).toMatch(/numbers/);
   });
+  it("fails an English hyphenated phrase or a quoted English title inside Arabic", () => {
+    const en =
+      "A school whose page is headed 'Pre-sessional courses' for 20 students.";
+    expect(
+      ar(
+        "مدرسة عنوان صفحتها \u2068Pre-sessional courses\u2069 لـ20 طالبًا.",
+        en,
+      ).join(" "),
+    ).toMatch(/English phrase/);
+    expect(
+      ar(
+        "مدرسة عنوان صفحتها '\u2068Our courses for applicants\u2069' لـ20 طالبًا.",
+        en,
+      ).join(" "),
+    ).toMatch(/English phrase/);
+    // A name or a numeric range stays fine.
+    expect(
+      ar(
+        "مدرسة في \u2068277-281 Oxford Street\u2069 لـ20 طالبًا.",
+        "A school at 277-281 Oxford Street for 20 students.",
+      ),
+    ).toEqual([]);
+    expect(
+      ar(
+        "مدرسة لغات تقدّم دورات تؤدي إلى برنامج \u2068La Trobe English for further studies\u2069 لـ20 طالبًا في المدينة.",
+        "La Trobe English for further studies, for 20 students.",
+      ),
+    ).toEqual([]);
+  });
   it("fails a claim word the English line does not make", () => {
     const en = "A language school in Dublin, 20 hours a week.";
     const bad = [

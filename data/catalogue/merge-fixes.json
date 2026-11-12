@@ -4715,7 +4715,7 @@
     {
       "slug": "lancaster-university-pre-sessional-english",
       "set": {
-        "summaryAr": "برنامج اللغة الإنجليزية التحضيري (30 أسبوعًا) في جامعة ⁨Lancaster⁩ لعام 2027، بدراسة حضورية أو عبر الإنترنت من 22 فبراير إلى 17 سبتمبر 2027. تنشر الصفحة تكلفة البرنامج والسعر الأسبوعي لعام 2027 لغرفة فردية بحمام خاص. ويُدرَس البرنامج بوصفه شرطًا في عرض القبول من جامعة ⁨Lancaster⁩ (تقول الصفحة: '⁨If you are taking the 30-week pre-sessional as a condition of your offer⁩')، وليس تسجيلًا مفتوحًا.",
+        "summaryAr": "برنامج اللغة الإنجليزية التحضيري (30 أسبوعًا) في جامعة ⁨Lancaster⁩ لعام 2027، بدراسة حضورية أو عبر الإنترنت من 22 فبراير إلى 17 سبتمبر 2027. تنشر الصفحة تكلفة البرنامج والسعر الأسبوعي لعام 2027 لغرفة فردية بحمام خاص. ويُدرَس البرنامج بوصفه شرطًا في عرض القبول من جامعة ⁨Lancaster⁩ (تقول الصفحة إن من يدرس البرنامج التحضيري البالغة مدته 30 أسبوعًا شرطًا في عرضه)، وليس تسجيلًا مفتوحًا.",
         "summaryArStatus": "machine-drafted, needs native read"
       },
       "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
@@ -4769,7 +4769,7 @@
     {
       "slug": "university-of-liverpool-english-language-centre",
       "set": {
-        "summaryAr": "مركز اللغة الإنجليزية في جامعة ⁨Liverpool⁩. تعرض صفحة المواعيد والرسوم دورات اللغة الإنجليزية التحضيرية من 6 إلى 40 أسبوعًا، عبر الإنترنت أو في الحرم الجامعي، لكل منها رسوم دراسية للدورة كاملة. وهي لمقدّمي الطلب إلى جامعة ⁨Liverpool⁩ (عنوان الصفحة '⁨Pre-sessional English courses for applicants⁩' وفيها مواعيد قبول العرض)، وليست تسجيلًا مفتوحًا.",
+        "summaryAr": "مركز اللغة الإنجليزية في جامعة ⁨Liverpool⁩. تعرض صفحة المواعيد والرسوم دورات اللغة الإنجليزية التحضيرية من 6 إلى 40 أسبوعًا، عبر الإنترنت أو في الحرم الجامعي، لكل منها رسوم دراسية للدورة كاملة. وهي لمقدّمي الطلب إلى جامعة ⁨Liverpool⁩ (تصف الصفحة الدورات بأنها دورات اللغة الإنجليزية التمهيدية للمتقدمين وتذكر مواعيد قبول العرض)، وليست تسجيلًا مفتوحًا.",
         "summaryArStatus": "machine-drafted, needs native read"
       },
       "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",

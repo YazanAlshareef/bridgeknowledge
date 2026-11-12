@@ -1613,6 +1613,23 @@ export function summaryArProblems(row: Loose): string[] {
     problems.push(
       `summaryAr numbers (${nums(ar) || "none"}) differ from the English summary (${nums(en) || "none"})`,
     );
+  // An English phrase with a hyphen between letters ("Pre-sessional") or a quoted English title breaks
+  // and mirrors when the Arabic line wraps: describe it in Arabic. Names and numeric ranges ("277-281") stay.
+  const latinRuns = [...ar.matchAll(/\u2068([^\u2069]*)\u2069/g)].map(
+    (m) => m[1]!,
+  );
+  if (latinRuns.some((run) => /[A-Za-z]-[A-Za-z]/.test(run)))
+    problems.push(
+      "summaryAr has an English phrase with a hyphen inside the Arabic text: describe it in Arabic",
+    );
+  if (
+    /['"“«]\s*\u2068[^\u2069]*[A-Za-z]+\s+[A-Za-z]+\s+[A-Za-z]+[^\u2069]*\u2069\s*['"”»]/.test(
+      ar,
+    )
+  )
+    problems.push(
+      "summaryAr has a quoted English phrase inside the Arabic text: describe it in Arabic",
+    );
   for (const [arabicWord, englishWord, label] of AR_CLAIM_WORDS)
     if (arabicWord.test(ar) && !englishWord.test(en))
       problems.push(
