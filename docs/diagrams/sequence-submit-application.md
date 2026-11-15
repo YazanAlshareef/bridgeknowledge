@@ -28,7 +28,7 @@ sequenceDiagram
   R->>R: readJsonBody: 422 if not JSON, 413 if over 64 KiB
   R->>S: create(actor, JSON body)
   S->>S: requireUser (401), Zod parse (422), role check (403)
-  alt agent names no student or itself, or parent names a student not in guardedStudentIds
+  alt agent names no student or itself, student names someone else, or parent names a student not in guardedStudentIds
     S-->>R: 403 forbidden
   end
   S->>DB: BEGIN
@@ -51,7 +51,7 @@ sequenceDiagram
   end
   S->>DB: select the course's price tiers
   S->>S: computeQuote(course, tiers, weeks)
-  alt weeks missing, not whole, or outside the course limits
+  alt weeks missing, not whole or outside the limits, or total invalid or too large
     S-->>R: 422 validation_failed
   else price unit unsupported or course limits unusable
     S-->>R: 500 internal (a catalogue fault)
