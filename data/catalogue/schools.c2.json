@@ -5,13 +5,13 @@
  "status": "RESEARCH DATA ONLY. Not reviewed. Nothing here may be imported until a reviewer has read it.",
  "statusNote": "New schools not in schools.merged.json. Every fact group carries sourceUrl and checkedOn. Accreditation entries are school claims (UNVERIFIED) unless a register was read. candidateReady means the row meets the validator's price/year/basis tests as far as could be judged by reading; notReadyReason says why not. priceTiers lists every length tier printed; priceAmountMinor is the lowest tier. Prices are integer minor units of the school's currency.",
  "counts": {
-  "total": 9,
+  "total": 10,
   "candidateReady": 8,
-  "notReady": 1,
+  "notReady": 2,
   "byCountry": {
    "au": 7,
    "nz": 2,
-   "sg": 0
+   "sg": 1
   }
  },
  "schools": [
@@ -1816,6 +1816,81 @@
    },
    "candidateReady": true,
    "notReadyReason": null
+  },
+  {
+   "slug": "lsbf-singapore-weekly-general-english",
+   "name": "London School of Business & Finance Singapore (Weekly General English)",
+   "type": "other",
+   "city": "Singapore",
+   "country": "sg",
+   "summaryEn": "A Singapore business and finance college that also offers a one-week General English course, held Monday to Friday, five hours a day, in person or online, with a placement test and a minimum age of 14.",
+   "websiteUrl": "https://www.lsbf.edu.sg/",
+   "yearFounded": null,
+   "yearFoundedNote": "Not recorded.",
+   "accreditations": [],
+   "accreditationClaims": [],
+   "courses": [
+    {
+     "title": "Weekly General English",
+     "courseType": "general_english",
+     "cefrLevel": null,
+     "hoursPerWeek": 25,
+     "lessonsPerWeek": null,
+     "minWeeks": 1,
+     "maxWeeks": 1,
+     "priceAmountMinor": 65000,
+     "currency": "SGD",
+     "priceUnit": "per_course",
+     "priceIsFrom": false,
+     "priceTiers": [
+      {
+       "label": "1 week, 25 hours",
+       "total": 650
+      }
+     ],
+     "priceNote": "Price page prints no year or date.",
+     "priceCovers": "'TUITION FEES (inclusive of gst) SGD$650.00' for the 1-week course (25 hours: Monday-Friday, 5 hours a day). The page prints no year or effective date and no other lengths. A 'Payment of Application Fee' step is listed for admission but no amount is printed. A search-engine snippet of the same page showed SGD 545 earlier, so the figure on the live page has changed; this row records the live page read on the checked date.",
+     "enrolmentFeeMinor": null,
+     "enrolmentFeeLabel": "Application fee: step listed, amount not printed",
+     "feeYear": null,
+     "priceEffective": null,
+     "seasonalPrices": "No low/high season prices stated on the page read.",
+     "mandatoryFees": "Not stated.",
+     "included": "Price stated inclusive of GST.",
+     "startDates": "'According to timetable' (no dates printed).",
+     "currencyInferred": false,
+     "sourceUrl": "https://www.lsbf.edu.sg/programmes/english-courses/weekly-general-english/",
+     "checkedOn": "2026-11-11",
+     "confidence": "VERIFIED"
+    }
+   ],
+   "accommodation": [],
+   "studentLife": [],
+   "registrations": [],
+   "sourceUrls": [
+    "https://www.lsbf.edu.sg/programmes/english-courses/weekly-general-english/",
+    "https://www.lsbf.edu.sg/programmes/languages/weekly-general-english"
+   ],
+   "checkedOn": "2026-11-11",
+   "confidence": {
+    "identity": "VERIFIED",
+    "accreditations": "none stated",
+    "courses": "VERIFIED",
+    "accommodation": "not read"
+   },
+   "gaps": [
+    "No year or effective date printed on the fee.",
+    "Application fee amount not printed.",
+    "Awards & Accreditation page not read; EduTrust status not stated on the course page.",
+    "Only one length (1 week) is priced; no multi-week tiers."
+   ],
+   "media": [],
+   "robotsAndTerms": {
+    "robots": "robots.txt: 'User-agent: * Disallow: /wp-admin/' then 'Disallow:' (nothing relevant disallowed).",
+    "checkedOn": "2026-11-11"
+   },
+   "candidateReady": false,
+   "notReadyReason": "The price page prints no year or effective date, and the application fee amount is not printed."
   }
  ]
 }
