@@ -107,9 +107,21 @@
       "nameAr": null
     },
     {
+      "countryCode": "au",
+      "slug": "gold-coast",
+      "nameEn": "Gold Coast",
+      "nameAr": null
+    },
+    {
       "countryCode": "ca",
       "slug": "halifax",
       "nameEn": "Halifax",
+      "nameAr": null
+    },
+    {
+      "countryCode": "nz",
+      "slug": "hamilton",
+      "nameEn": "Hamilton",
       "nameAr": null
     },
     {
@@ -25701,80 +25713,32 @@
           "priceIsFrom": true,
           "priceTiers": [
             {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 510,
-              "year": 2026
+              "weeks": "1-4",
+              "priceMinor": 51000
             },
             {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 500,
-              "year": 2026
+              "weeks": "5-12",
+              "priceMinor": 50000
             },
             {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 490,
-              "year": 2026
+              "weeks": "13-17",
+              "priceMinor": 49000
             },
             {
-              "fromWeek": 18,
-              "toWeek": 24,
-              "pricePerWeek": 480,
-              "year": 2026
+              "weeks": "18-24",
+              "priceMinor": 48000
             },
             {
-              "fromWeek": 25,
-              "toWeek": 36,
-              "pricePerWeek": 470,
-              "year": 2026
+              "weeks": "25-36",
+              "priceMinor": 47000
             },
             {
-              "fromWeek": 37,
-              "toWeek": null,
-              "pricePerWeek": 450,
-              "year": 2026
-            },
-            {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 520,
-              "year": 2027
-            },
-            {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 510,
-              "year": 2027
-            },
-            {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 490,
-              "year": 2027
-            },
-            {
-              "fromWeek": 18,
-              "toWeek": 24,
-              "pricePerWeek": 480,
-              "year": 2027
-            },
-            {
-              "fromWeek": 25,
-              "toWeek": 36,
-              "pricePerWeek": 470,
-              "year": 2027
-            },
-            {
-              "fromWeek": 37,
-              "toWeek": null,
-              "pricePerWeek": 450,
-              "year": 2027
+              "weeks": "37+",
+              "priceMinor": 45000
             }
           ],
           "priceNote": null,
-          "priceCovers": "AUD per week by length of booking; both the 2026 list (information correct at August 2026) and the 2027 list (information correct at October 2026) are printed. 2026 tiers (weeks:AUD) 1-4:510, 5-12:500, 13-17:490, 18-24:480, 25-36:470, 37-+:450; 2027 tiers 1-4:520, 5-12:510, 13-17:490, 18-24:480, 25-36:470, 37-+:450. Stored amount is the lowest 2026 tier (37+ weeks). Application fee (once per application), resource fee by length (2026: 1-8 wks AUD 195, 9-17 AUD 285, 18-24 AUD 375, 25+ AUD 450). Hours per week are not printed on the price list. All fees stated to be in Australian dollars and subject to change at any time.",
+          "priceCovers": "Extra: application fee AUD 260 (once per application) and a resource fee that depends on length (AUD 195 for 1 to 8 weeks, 285 for 9 to 17, 375 for 18 to 24 and 450 for 25 weeks or more, once).\n\nWeekly price for the Melbourne campus by length of booking: 1 to 4 weeks AUD 510, 5 to 12 weeks AUD 500, 13 to 17 weeks AUD 490, 18 to 24 weeks AUD 480, 25 to 36 weeks AUD 470 and 37 weeks or more AUD 450; the price shown is the lowest. This is the school's 2026 adult price list (information correct at August 2026); a 2027 list is also published. Hours per week are not printed. All fees are in Australian dollars and may change at any time.",
           "enrolmentFeeMinor": 26000,
           "enrolmentFeeLabel": "Application Fee (OTC, one time charge per application): AUD 260 (2026 list); AUD 270 (2027 list)",
           "feeYear": 2026,
@@ -25802,78 +25766,26 @@
           "priceIsFrom": true,
           "priceTiers": [
             {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 485,
-              "year": 2026
+              "weeks": "1-4",
+              "priceMinor": 48500
             },
             {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 455,
-              "year": 2026
+              "weeks": "5-12",
+              "priceMinor": 45500
             },
             {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 445,
-              "year": 2026
-            },
-            {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 495,
-              "year": 2027
-            },
-            {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 465,
-              "year": 2027
-            },
-            {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 450,
-              "year": 2027
+              "weeks": "13-17",
+              "priceMinor": 44500
             }
           ],
           "priceNote": null,
-          "priceCovers": "AUD per week; 2026 tiers: 1-4 wks 485, 5-12 wks 455, 13-17 wks 445; 2027 tiers: 495, 465, 450. Stored amount is the lowest 2026 tier. Same application and resource fees as the full-time course.",
+          "priceCovers": "Extra: application fee AUD 260 (once per application) and the same length-based resource fee as the full-time course.\n\nWeekly price by length of booking, the same on all three campuses: 1 to 4 weeks AUD 485, 5 to 12 weeks AUD 455 and 13 to 17 weeks AUD 445; the price shown is the lowest. 2026 adult price list (information correct at August 2026).",
           "enrolmentFeeMinor": 26000,
           "enrolmentFeeLabel": "Application Fee (OTC): AUD 260 (2026 list); AUD 270 (2027 list)",
           "feeYear": 2026,
           "priceEffective": "2026 adult price list, August 2026",
           "seasonalPrices": "No low/high season prices stated on the page read.",
           "mandatoryFees": "Resource Fee as for the full-time course.",
-          "included": null,
-          "startDates": null,
-          "currencyInferred": false,
-          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
-          "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
-        },
-        {
-          "title": "IELTS Exam Preparation (1-20 weeks)",
-          "courseType": "ielts_preparation",
-          "cefrLevel": null,
-          "hoursPerWeek": null,
-          "lessonsPerWeek": null,
-          "minWeeks": 1,
-          "maxWeeks": 20,
-          "priceAmountMinor": null,
-          "currency": "AUD",
-          "priceUnit": "per_week",
-          "priceIsFrom": false,
-          "priceTiers": [],
-          "priceNote": null,
-          "priceCovers": "The list gives the course (CRICOS 091581J, 1 to 20 weeks) in the same table as Intensive General English but does not print a separate price for it; no price stored.",
-          "enrolmentFeeMinor": null,
-          "enrolmentFeeLabel": null,
-          "feeYear": 2026,
-          "priceEffective": null,
-          "seasonalPrices": "No low/high season prices stated on the page read.",
-          "mandatoryFees": null,
           "included": null,
           "startDates": null,
           "currencyInferred": false,
@@ -25890,7 +25802,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 350 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 350 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -25903,7 +25815,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 350 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 350 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -25916,7 +25828,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 350 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 350 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -25929,7 +25841,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 350 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 350 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -25983,6 +25895,8 @@
       "candidateReady": true,
       "notReadyReason": null,
       "group": "BROWNS English Language School",
+      "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية لها فروع في ⁨Melbourne⁩ و⁨Brisbane⁩ و⁨Gold Coast⁩. تعرض قائمة أسعارها المنشورة للبالغين رسومًا أسبوعية بحسب مدة الحجز لفرع ⁨Melbourne⁩، وخيار اللغة الإنجليزية العامة بدوام جزئي، وأسعار الإقامة لدى عائلة مضيفة والشقق الطلابية.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "browns-english-melbourne",
       "citySlug": "melbourne",
       "originalAccreditations": [],
@@ -25990,7 +25904,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider number 02663M",
-          "sourceUrl": null,
+          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -26002,7 +25916,7 @@
         {
           "kind": "registration",
           "body": "CRICOS course code (Intensive General English) 076222B",
-          "sourceUrl": null,
+          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -26018,28 +25932,57 @@
         "commit": "e00b277d608ec3cd1962d2f62c51539a7b61fa73",
         "file": "data/catalogue/schools.c2.json",
         "originalSlug": "browns-english-melbourne",
-        "originalIndex": 0
+        "originalIndex": 0,
+        "fixes": [
+          "accreditation \"CRICOS provider number 02663M\": source https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf; price list text contains 'CRICOS Provider Number: 02663M' (footer, 'Information correct at time of printing (August 2026)') [2026-11-15]",
+          "accreditation \"CRICOS course code (Intensive General English) 076222B\": source https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf; price list table row 'Intensive General English - Beginner to Advanced 076222B' [2026-11-15]",
+          "course \"Intensive General English (Beginner to Advanced)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "course \"General English (Part-Time)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Single Homestay, full board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Single Homestay, half board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Twin-Share Homestay, full board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Twin-Share Homestay, half board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-15]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × accreditation-source-missing: This accreditation or registration entry has no source page; the merge never invents one.",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "campus-clone",
           "path": "courses",
           "message": "Same priced courses as browns-english-brisbane, browns-english-gold-coast: one price list copied to several campuses; confirm each campus really charges it."
+        }
+      ],
+      "unpricedCourses": [
+        {
+          "title": "IELTS Exam Preparation (1-20 weeks)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 20,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceTiers": [],
+          "priceNote": null,
+          "priceCovers": "The list gives the course (CRICOS 091581J, 1 to 20 weeks) in the same table as Intensive General English but does not print a separate price for it; no price stored.",
+          "enrolmentFeeMinor": null,
+          "enrolmentFeeLabel": null,
+          "feeYear": 2026,
+          "priceEffective": null,
+          "seasonalPrices": "No low/high season prices stated on the page read.",
+          "mandatoryFees": null,
+          "included": null,
+          "startDates": null,
+          "currencyInferred": false,
+          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
+          "checkedOn": "2026-11-11",
+          "confidence": "VERIFIED"
         }
       ]
     },
@@ -26089,80 +26032,32 @@
           "priceIsFrom": true,
           "priceTiers": [
             {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 550,
-              "year": 2026
+              "weeks": "1-4",
+              "priceMinor": 55000
             },
             {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 525,
-              "year": 2026
+              "weeks": "5-12",
+              "priceMinor": 52500
             },
             {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 500,
-              "year": 2026
+              "weeks": "13-17",
+              "priceMinor": 50000
             },
             {
-              "fromWeek": 18,
-              "toWeek": 24,
-              "pricePerWeek": 480,
-              "year": 2026
+              "weeks": "18-24",
+              "priceMinor": 48000
             },
             {
-              "fromWeek": 25,
-              "toWeek": 36,
-              "pricePerWeek": 470,
-              "year": 2026
+              "weeks": "25-36",
+              "priceMinor": 47000
             },
             {
-              "fromWeek": 37,
-              "toWeek": null,
-              "pricePerWeek": 450,
-              "year": 2026
-            },
-            {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 560,
-              "year": 2027
-            },
-            {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 535,
-              "year": 2027
-            },
-            {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 500,
-              "year": 2027
-            },
-            {
-              "fromWeek": 18,
-              "toWeek": 24,
-              "pricePerWeek": 480,
-              "year": 2027
-            },
-            {
-              "fromWeek": 25,
-              "toWeek": 36,
-              "pricePerWeek": 470,
-              "year": 2027
-            },
-            {
-              "fromWeek": 37,
-              "toWeek": null,
-              "pricePerWeek": 450,
-              "year": 2027
+              "weeks": "37+",
+              "priceMinor": 45000
             }
           ],
           "priceNote": null,
-          "priceCovers": "AUD per week by length of booking; both the 2026 list (information correct at August 2026) and the 2027 list (information correct at October 2026) are printed. 2026 tiers (weeks:AUD) 1-4:550, 5-12:525, 13-17:500, 18-24:480, 25-36:470, 37-+:450; 2027 tiers 1-4:560, 5-12:535, 13-17:500, 18-24:480, 25-36:470, 37-+:450. Stored amount is the lowest 2026 tier (37+ weeks). Application fee (once per application), resource fee by length (2026: 1-8 wks AUD 195, 9-17 AUD 285, 18-24 AUD 375, 25+ AUD 450). Hours per week are not printed on the price list. All fees stated to be in Australian dollars and subject to change at any time.",
+          "priceCovers": "Extra: application fee AUD 260 (once per application) and a resource fee that depends on length (AUD 195 for 1 to 8 weeks, 285 for 9 to 17, 375 for 18 to 24 and 450 for 25 weeks or more, once).\n\nWeekly price for the Brisbane campus by length of booking: 1 to 4 weeks AUD 550, 5 to 12 weeks AUD 525, 13 to 17 weeks AUD 500, 18 to 24 weeks AUD 480, 25 to 36 weeks AUD 470 and 37 weeks or more AUD 450; the price shown is the lowest. This is the school's 2026 adult price list (information correct at August 2026); a 2027 list is also published. Hours per week are not printed. All fees are in Australian dollars and may change at any time.",
           "enrolmentFeeMinor": 26000,
           "enrolmentFeeLabel": "Application Fee (OTC, one time charge per application): AUD 260 (2026 list); AUD 270 (2027 list)",
           "feeYear": 2026,
@@ -26190,78 +26085,26 @@
           "priceIsFrom": true,
           "priceTiers": [
             {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 485,
-              "year": 2026
+              "weeks": "1-4",
+              "priceMinor": 48500
             },
             {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 455,
-              "year": 2026
+              "weeks": "5-12",
+              "priceMinor": 45500
             },
             {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 445,
-              "year": 2026
-            },
-            {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 495,
-              "year": 2027
-            },
-            {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 465,
-              "year": 2027
-            },
-            {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 450,
-              "year": 2027
+              "weeks": "13-17",
+              "priceMinor": 44500
             }
           ],
           "priceNote": null,
-          "priceCovers": "AUD per week; 2026 tiers: 1-4 wks 485, 5-12 wks 455, 13-17 wks 445; 2027 tiers: 495, 465, 450. Stored amount is the lowest 2026 tier. Same application and resource fees as the full-time course.",
+          "priceCovers": "Extra: application fee AUD 260 (once per application) and the same length-based resource fee as the full-time course.\n\nWeekly price by length of booking, the same on all three campuses: 1 to 4 weeks AUD 485, 5 to 12 weeks AUD 455 and 13 to 17 weeks AUD 445; the price shown is the lowest. 2026 adult price list (information correct at August 2026).",
           "enrolmentFeeMinor": 26000,
           "enrolmentFeeLabel": "Application Fee (OTC): AUD 260 (2026 list); AUD 270 (2027 list)",
           "feeYear": 2026,
           "priceEffective": "2026 adult price list, August 2026",
           "seasonalPrices": "No low/high season prices stated on the page read.",
           "mandatoryFees": "Resource Fee as for the full-time course.",
-          "included": null,
-          "startDates": null,
-          "currencyInferred": false,
-          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
-          "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
-        },
-        {
-          "title": "IELTS Exam Preparation (1-20 weeks)",
-          "courseType": "ielts_preparation",
-          "cefrLevel": null,
-          "hoursPerWeek": null,
-          "lessonsPerWeek": null,
-          "minWeeks": 1,
-          "maxWeeks": 20,
-          "priceAmountMinor": null,
-          "currency": "AUD",
-          "priceUnit": "per_week",
-          "priceIsFrom": false,
-          "priceTiers": [],
-          "priceNote": null,
-          "priceCovers": "The list gives the course (CRICOS 091581J, 1 to 20 weeks) in the same table as Intensive General English but does not print a separate price for it; no price stored.",
-          "enrolmentFeeMinor": null,
-          "enrolmentFeeLabel": null,
-          "feeYear": 2026,
-          "priceEffective": null,
-          "seasonalPrices": "No low/high season prices stated on the page read.",
-          "mandatoryFees": null,
           "included": null,
           "startDates": null,
           "currencyInferred": false,
@@ -26278,7 +26121,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -26291,7 +26134,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -26304,7 +26147,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -26317,7 +26160,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -26371,6 +26214,8 @@
       "candidateReady": true,
       "notReadyReason": null,
       "group": "BROWNS English Language School",
+      "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية لها فروع في ⁨Melbourne⁩ و⁨Brisbane⁩ و⁨Gold Coast⁩. تعرض قائمة أسعارها المنشورة للبالغين رسومًا أسبوعية بحسب مدة الحجز لفرع ⁨Brisbane⁩، وخيار اللغة الإنجليزية العامة بدوام جزئي، وأسعار الإقامة لدى عائلة مضيفة والشقق الطلابية.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "browns-english-brisbane",
       "citySlug": "brisbane",
       "originalAccreditations": [],
@@ -26378,7 +26223,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider number 02663M",
-          "sourceUrl": null,
+          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -26390,7 +26235,7 @@
         {
           "kind": "registration",
           "body": "CRICOS course code (Intensive General English) 076222B",
-          "sourceUrl": null,
+          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -26406,28 +26251,57 @@
         "commit": "e00b277d608ec3cd1962d2f62c51539a7b61fa73",
         "file": "data/catalogue/schools.c2.json",
         "originalSlug": "browns-english-brisbane",
-        "originalIndex": 1
+        "originalIndex": 1,
+        "fixes": [
+          "accreditation \"CRICOS provider number 02663M\": source https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf; price list text contains 'CRICOS Provider Number: 02663M' (footer, 'Information correct at time of printing (August 2026)') [2026-11-15]",
+          "accreditation \"CRICOS course code (Intensive General English) 076222B\": source https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf; price list table row 'Intensive General English - Beginner to Advanced 076222B' [2026-11-15]",
+          "course \"Intensive General English (Beginner to Advanced)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "course \"General English (Part-Time)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Single Homestay, full board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Single Homestay, half board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Twin-Share Homestay, full board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Twin-Share Homestay, half board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-15]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × accreditation-source-missing: This accreditation or registration entry has no source page; the merge never invents one.",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "campus-clone",
           "path": "courses",
           "message": "Same priced courses as browns-english-melbourne, browns-english-gold-coast: one price list copied to several campuses; confirm each campus really charges it."
+        }
+      ],
+      "unpricedCourses": [
+        {
+          "title": "IELTS Exam Preparation (1-20 weeks)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 20,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceTiers": [],
+          "priceNote": null,
+          "priceCovers": "The list gives the course (CRICOS 091581J, 1 to 20 weeks) in the same table as Intensive General English but does not print a separate price for it; no price stored.",
+          "enrolmentFeeMinor": null,
+          "enrolmentFeeLabel": null,
+          "feeYear": 2026,
+          "priceEffective": null,
+          "seasonalPrices": "No low/high season prices stated on the page read.",
+          "mandatoryFees": null,
+          "included": null,
+          "startDates": null,
+          "currencyInferred": false,
+          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
+          "checkedOn": "2026-11-11",
+          "confidence": "VERIFIED"
         }
       ]
     },
@@ -26477,80 +26351,32 @@
           "priceIsFrom": true,
           "priceTiers": [
             {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 550,
-              "year": 2026
+              "weeks": "1-4",
+              "priceMinor": 55000
             },
             {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 525,
-              "year": 2026
+              "weeks": "5-12",
+              "priceMinor": 52500
             },
             {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 500,
-              "year": 2026
+              "weeks": "13-17",
+              "priceMinor": 50000
             },
             {
-              "fromWeek": 18,
-              "toWeek": 24,
-              "pricePerWeek": 480,
-              "year": 2026
+              "weeks": "18-24",
+              "priceMinor": 48000
             },
             {
-              "fromWeek": 25,
-              "toWeek": 36,
-              "pricePerWeek": 470,
-              "year": 2026
+              "weeks": "25-36",
+              "priceMinor": 47000
             },
             {
-              "fromWeek": 37,
-              "toWeek": null,
-              "pricePerWeek": 450,
-              "year": 2026
-            },
-            {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 560,
-              "year": 2027
-            },
-            {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 535,
-              "year": 2027
-            },
-            {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 500,
-              "year": 2027
-            },
-            {
-              "fromWeek": 18,
-              "toWeek": 24,
-              "pricePerWeek": 480,
-              "year": 2027
-            },
-            {
-              "fromWeek": 25,
-              "toWeek": 36,
-              "pricePerWeek": 470,
-              "year": 2027
-            },
-            {
-              "fromWeek": 37,
-              "toWeek": null,
-              "pricePerWeek": 450,
-              "year": 2027
+              "weeks": "37+",
+              "priceMinor": 45000
             }
           ],
           "priceNote": null,
-          "priceCovers": "AUD per week by length of booking; both the 2026 list (information correct at August 2026) and the 2027 list (information correct at October 2026) are printed. 2026 tiers (weeks:AUD) 1-4:550, 5-12:525, 13-17:500, 18-24:480, 25-36:470, 37-+:450; 2027 tiers 1-4:560, 5-12:535, 13-17:500, 18-24:480, 25-36:470, 37-+:450. Stored amount is the lowest 2026 tier (37+ weeks). Application fee (once per application), resource fee by length (2026: 1-8 wks AUD 195, 9-17 AUD 285, 18-24 AUD 375, 25+ AUD 450). Hours per week are not printed on the price list. All fees stated to be in Australian dollars and subject to change at any time.",
+          "priceCovers": "Extra: application fee AUD 260 (once per application) and a resource fee that depends on length (AUD 195 for 1 to 8 weeks, 285 for 9 to 17, 375 for 18 to 24 and 450 for 25 weeks or more, once).\n\nWeekly price for the Gold Coast campus by length of booking: 1 to 4 weeks AUD 550, 5 to 12 weeks AUD 525, 13 to 17 weeks AUD 500, 18 to 24 weeks AUD 480, 25 to 36 weeks AUD 470 and 37 weeks or more AUD 450; the price shown is the lowest. This is the school's 2026 adult price list (information correct at August 2026); a 2027 list is also published. Hours per week are not printed. All fees are in Australian dollars and may change at any time.",
           "enrolmentFeeMinor": 26000,
           "enrolmentFeeLabel": "Application Fee (OTC, one time charge per application): AUD 260 (2026 list); AUD 270 (2027 list)",
           "feeYear": 2026,
@@ -26578,78 +26404,26 @@
           "priceIsFrom": true,
           "priceTiers": [
             {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 485,
-              "year": 2026
+              "weeks": "1-4",
+              "priceMinor": 48500
             },
             {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 455,
-              "year": 2026
+              "weeks": "5-12",
+              "priceMinor": 45500
             },
             {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 445,
-              "year": 2026
-            },
-            {
-              "fromWeek": 1,
-              "toWeek": 4,
-              "pricePerWeek": 495,
-              "year": 2027
-            },
-            {
-              "fromWeek": 5,
-              "toWeek": 12,
-              "pricePerWeek": 465,
-              "year": 2027
-            },
-            {
-              "fromWeek": 13,
-              "toWeek": 17,
-              "pricePerWeek": 450,
-              "year": 2027
+              "weeks": "13-17",
+              "priceMinor": 44500
             }
           ],
           "priceNote": null,
-          "priceCovers": "AUD per week; 2026 tiers: 1-4 wks 485, 5-12 wks 455, 13-17 wks 445; 2027 tiers: 495, 465, 450. Stored amount is the lowest 2026 tier. Same application and resource fees as the full-time course.",
+          "priceCovers": "Extra: application fee AUD 260 (once per application) and the same length-based resource fee as the full-time course.\n\nWeekly price by length of booking, the same on all three campuses: 1 to 4 weeks AUD 485, 5 to 12 weeks AUD 455 and 13 to 17 weeks AUD 445; the price shown is the lowest. 2026 adult price list (information correct at August 2026).",
           "enrolmentFeeMinor": 26000,
           "enrolmentFeeLabel": "Application Fee (OTC): AUD 260 (2026 list); AUD 270 (2027 list)",
           "feeYear": 2026,
           "priceEffective": "2026 adult price list, August 2026",
           "seasonalPrices": "No low/high season prices stated on the page read.",
           "mandatoryFees": "Resource Fee as for the full-time course.",
-          "included": null,
-          "startDates": null,
-          "currencyInferred": false,
-          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
-          "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
-        },
-        {
-          "title": "IELTS Exam Preparation (1-20 weeks)",
-          "courseType": "ielts_preparation",
-          "cefrLevel": null,
-          "hoursPerWeek": null,
-          "lessonsPerWeek": null,
-          "minWeeks": 1,
-          "maxWeeks": 20,
-          "priceAmountMinor": null,
-          "currency": "AUD",
-          "priceUnit": "per_week",
-          "priceIsFrom": false,
-          "priceTiers": [],
-          "priceNote": null,
-          "priceCovers": "The list gives the course (CRICOS 091581J, 1 to 20 weeks) in the same table as Intensive General English but does not print a separate price for it; no price stored.",
-          "enrolmentFeeMinor": null,
-          "enrolmentFeeLabel": null,
-          "feeYear": 2026,
-          "priceEffective": null,
-          "seasonalPrices": "No low/high season prices stated on the page read.",
-          "mandatoryFees": null,
           "included": null,
           "startDates": null,
           "currencyInferred": false,
@@ -26666,7 +26440,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -26679,7 +26453,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -26692,7 +26466,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -26705,7 +26479,7 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list).",
+          "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate.",
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -26759,6 +26533,8 @@
       "candidateReady": true,
       "notReadyReason": null,
       "group": "BROWNS English Language School",
+      "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية لها فروع في ⁨Melbourne⁩ و⁨Brisbane⁩ و⁨Gold Coast⁩. تعرض قائمة أسعارها المنشورة للبالغين رسومًا أسبوعية بحسب مدة الحجز لفرع ⁨Gold Coast⁩، وخيار اللغة الإنجليزية العامة بدوام جزئي، وأسعار الإقامة لدى عائلة مضيفة والشقق الطلابية.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "browns-english-gold-coast",
       "citySlug": "gold-coast",
       "originalAccreditations": [],
@@ -26766,7 +26542,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider number 02663M",
-          "sourceUrl": null,
+          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -26778,7 +26554,7 @@
         {
           "kind": "registration",
           "body": "CRICOS course code (Intensive General English) 076222B",
-          "sourceUrl": null,
+          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -26794,28 +26570,57 @@
         "commit": "e00b277d608ec3cd1962d2f62c51539a7b61fa73",
         "file": "data/catalogue/schools.c2.json",
         "originalSlug": "browns-english-gold-coast",
-        "originalIndex": 2
+        "originalIndex": 2,
+        "fixes": [
+          "accreditation \"CRICOS provider number 02663M\": source https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf; price list text contains 'CRICOS Provider Number: 02663M' (footer, 'Information correct at time of printing (August 2026)') [2026-11-15]",
+          "accreditation \"CRICOS course code (Intensive General English) 076222B\": source https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf; price list table row 'Intensive General English - Beginner to Advanced 076222B' [2026-11-15]",
+          "course \"Intensive General English (Beginner to Advanced)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "course \"General English (Part-Time)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Single Homestay, full board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Single Homestay, half board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Twin-Share Homestay, full board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "accommodation \"Twin-Share Homestay, half board (2026)\": priceCovers; https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)' [2026-11-15]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-15]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × accreditation-source-missing: This accreditation or registration entry has no source page; the merge never invents one.",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
       "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
         {
           "severity": "warning",
           "code": "campus-clone",
           "path": "courses",
           "message": "Same priced courses as browns-english-melbourne, browns-english-brisbane: one price list copied to several campuses; confirm each campus really charges it."
+        }
+      ],
+      "unpricedCourses": [
+        {
+          "title": "IELTS Exam Preparation (1-20 weeks)",
+          "courseType": "ielts_preparation",
+          "cefrLevel": null,
+          "hoursPerWeek": null,
+          "lessonsPerWeek": null,
+          "minWeeks": 1,
+          "maxWeeks": 20,
+          "priceAmountMinor": null,
+          "currency": "AUD",
+          "priceUnit": "per_week",
+          "priceIsFrom": false,
+          "priceTiers": [],
+          "priceNote": null,
+          "priceCovers": "The list gives the course (CRICOS 091581J, 1 to 20 weeks) in the same table as Intensive General English but does not print a separate price for it; no price stored.",
+          "enrolmentFeeMinor": null,
+          "enrolmentFeeLabel": null,
+          "feeYear": 2026,
+          "priceEffective": null,
+          "seasonalPrices": "No low/high season prices stated on the page read.",
+          "mandatoryFees": null,
+          "included": null,
+          "startDates": null,
+          "currencyInferred": false,
+          "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
+          "checkedOn": "2026-11-11",
+          "confidence": "VERIFIED"
         }
       ]
     },
@@ -26979,7 +26784,7 @@
         "originalIndex": 3
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × accreditation-source-missing: This accreditation or registration entry has no source page; the merge never invents one.",
+      "loadStatusReason": "The only price the page offers new applicants is a promotion (AUD 325 a week for applications up to Term 4 2027, new applicants only, up to 40 weeks); the published rate of AUD 415 is named only inside the deferral conditions, so the list price the quote should use is not printed as a price (tafesa.edu.au/campaigns/elicos read 2026-11-15; data/catalogue/sources/NOTES-C2.md)",
       "issues": [
         {
           "severity": "error",
@@ -27036,18 +26841,9 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceTiers": [
-            {
-              "year": 2026,
-              "pricePerWeek": 630
-            },
-            {
-              "year": 2027,
-              "pricePerWeek": 655
-            }
-          ],
+          "priceTiers": [],
           "priceNote": null,
-          "priceCovers": "'Course fee: AUD$630 per week' under the 2026 GEAP fees heading and 'AUD$655 per week' under the 2027 GEAP fees heading. Enrolment must be in five-week blocks. Overseas Student Health Cover is required for student-visa holders and is separate. CRICOS course code 115633M. Hours per week and any enrolment fee are not stated on the page.",
+          "priceCovers": "AUD 630 a week in 2026 and AUD 655 a week in 2027, as the page's two fee tables print them (the price shown is the 2026 fee). Enrolment is in five-week blocks. Overseas Student Health Cover for student-visa holders is separate. The page gives no enrolment fee and does not say how many hours a week the course runs.",
           "enrolmentFeeMinor": null,
           "enrolmentFeeLabel": null,
           "feeYear": 2026,
@@ -27059,7 +26855,49 @@
           "currencyInferred": false,
           "sourceUrl": "https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "intakes": [
+            {
+              "startsOn": "2026-11-16",
+              "placesNote": "Orientation and start date"
+            },
+            {
+              "startsOn": "2027-01-04",
+              "placesNote": "Orientation and start date"
+            },
+            {
+              "startsOn": "2027-02-15",
+              "placesNote": "Orientation and start date"
+            },
+            {
+              "startsOn": "2027-03-22",
+              "placesNote": "Orientation and start date"
+            },
+            {
+              "startsOn": "2027-05-03",
+              "placesNote": "Orientation and start date"
+            },
+            {
+              "startsOn": "2027-06-07",
+              "placesNote": "Orientation and start date"
+            },
+            {
+              "startsOn": "2027-07-19",
+              "placesNote": "Orientation and start date"
+            },
+            {
+              "startsOn": "2027-08-23",
+              "placesNote": "Orientation and start date"
+            },
+            {
+              "startsOn": "2027-10-05",
+              "placesNote": "Orientation and start date"
+            },
+            {
+              "startsOn": "2027-11-15",
+              "placesNote": "Orientation and start date"
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -27098,6 +26936,8 @@
       },
       "candidateReady": true,
       "notReadyReason": null,
+      "summaryAr": "مركز للغة الإنجليزية تابع لجامعة في وسط مدينة ⁨Adelaide⁩ يقدّم اللغة الإنجليزية العامة للأغراض الأكاديمية بخمسة مستويات، مع تخصصات اختيارية (مهارات الحياة، الثقافة الأسترالية، الاستعداد الأكاديمي، التحضير للاختبارات). التسجيل في دفعات مدة كل منها خمسة أسابيع.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "adelaide-university-english-language-centre",
       "citySlug": "adelaide",
       "originalAccreditations": [],
@@ -27105,7 +26945,7 @@
         {
           "kind": "registration",
           "body": "CRICOS course code (GEAP) 115633M",
-          "sourceUrl": null,
+          "sourceUrl": "https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -27121,18 +26961,16 @@
         "commit": "e00b277d608ec3cd1962d2f62c51539a7b61fa73",
         "file": "data/catalogue/schools.c2.json",
         "originalSlug": "adelaide-university-english-language-centre",
-        "originalIndex": 4
+        "originalIndex": 4,
+        "fixes": [
+          "accreditation \"CRICOS course code (GEAP) 115633M\": source https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/; page text contains 'CRICOS Code: 115633M' under the 2026 and 2027 GEAP intake dates [2026-11-15]",
+          "course \"General English for Academic Purposes (GEAP)\": priceCovers, intakes; https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/ (robots allows it) read 2026-11-15: '2026 GEAP fees: Course fee: AUD$630 per week.', '2027 GEAP fees: Course fee: AUD$655 per week.', 'Enrolment for GEAP must be in five-week blocks', the 2026 and 2027 GEAP intake dates tables (Orientation and Start date: Monday, 16 November; 2027: 4 Jan, 15 Feb, 22 Mar, 3 May, 7 Jun, 19 Jul, 23 Aug, 5 Oct, 15 Nov) [2026-11-15]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-15]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × accreditation-source-missing: This accreditation or registration entry has no source page; the merge never invents one.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "1 course price read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "issues": []
     },
     {
       "slug": "rmit-university-pathways-english-language",
@@ -27178,14 +27016,9 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceTiers": [
-            {
-              "year": 2026,
-              "pricePerWeek": 545
-            }
-          ],
+          "priceTiers": [],
           "priceNote": null,
-          "priceCovers": "2026: tuition AU$545 per week of study, enrolment fee AU$260. 20 hours of scheduled classes per week; Beginner level 5 weeks (100 hours), other levels 10 weeks (200 hours). CRICOS course code 120098J.",
+          "priceCovers": "Extra: enrolment fee AU$260.\n\n2026: tuition AU$545 per week of study. 20 hours of scheduled classes per week; the Beginner level takes 5 weeks (100 hours) and the other levels 10 weeks (200 hours).",
           "enrolmentFeeMinor": 26000,
           "enrolmentFeeLabel": "Enrolment fee: AU$260",
           "feeYear": 2026,
@@ -27197,7 +27030,50 @@
           "currencyInferred": false,
           "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "intakes": [
+            {
+              "startsOn": "2027-01-05",
+              "endsOn": "2027-03-12"
+            },
+            {
+              "startsOn": "2027-02-08",
+              "endsOn": "2027-04-16"
+            },
+            {
+              "startsOn": "2027-03-15",
+              "endsOn": "2027-05-28"
+            },
+            {
+              "startsOn": "2027-04-26",
+              "endsOn": "2027-07-02"
+            },
+            {
+              "startsOn": "2027-05-31",
+              "endsOn": "2027-08-13"
+            },
+            {
+              "startsOn": "2027-07-12",
+              "endsOn": "2027-09-17"
+            },
+            {
+              "startsOn": "2027-08-16",
+              "endsOn": "2027-11-05"
+            },
+            {
+              "startsOn": "2027-10-04",
+              "endsOn": "2027-12-10"
+            },
+            {
+              "startsOn": "2027-11-08",
+              "endsOn": "2028-02-11"
+            },
+            {
+              "startsOn": "2027-12-13",
+              "endsOn": "2028-02-25",
+              "placesNote": "Special 10-week summer course for students starting an award pathway"
+            }
+          ]
         },
         {
           "title": "IELTS Preparation",
@@ -27211,18 +27087,9 @@
           "currency": "AUD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceTiers": [
-            {
-              "year": 2026,
-              "pricePerWeek": 545
-            },
-            {
-              "year": 2027,
-              "pricePerWeek": 565
-            }
-          ],
+          "priceTiers": [],
           "priceNote": null,
-          "priceCovers": "2026: AU$545 per week, enrolment fee AU$260; the apply page also prints 2027 tuition AU$565 per week. 20 hours per week; each of two levels is 200 hours (10 weeks). CRICOS 120099H.",
+          "priceCovers": "Extra: enrolment fee AU$260.\n\n2026: AU$545 a week; the apply page also prints 2027 tuition of AU$565 a week. 20 hours a week; there are two levels of 200 hours (10 weeks) each. CRICOS course code 120099H.",
           "enrolmentFeeMinor": 26000,
           "enrolmentFeeLabel": "Enrolment fee: AU$260",
           "feeYear": 2026,
@@ -27283,6 +27150,8 @@
       },
       "candidateReady": true,
       "notReadyReason": null,
+      "summaryAr": "دورات اللغة الإنجليزية (الإنجليزية العامة والإنجليزية الأكاديمية والتحضير لاختبار ⁨IELTS⁩) التي تقدمها ⁨RMIT University Pathways⁩ في ⁨Melbourne⁩. تُدرَّس الدورات 20 ساعة أسبوعيًا في مستويات مدتها 10 أسابيع (5 أسابيع للمستوى المبتدئ)، بمواعيد التحاق محددة.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "rmit-university-pathways-english-language",
       "citySlug": "melbourne",
       "originalAccreditations": [],
@@ -27290,7 +27159,7 @@
         {
           "kind": "registration",
           "body": "CRICOS provider code (RMIT UP) 01912G",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -27302,7 +27171,7 @@
         {
           "kind": "registration",
           "body": "CRICOS course code (General English / English Language Pathways) 120098J",
-          "sourceUrl": null,
+          "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -27318,24 +27187,18 @@
         "commit": "e00b277d608ec3cd1962d2f62c51539a7b61fa73",
         "file": "data/catalogue/schools.c2.json",
         "originalSlug": "rmit-university-pathways-english-language",
-        "originalIndex": 5
+        "originalIndex": 5,
+        "fixes": [
+          "accreditation \"CRICOS provider code (RMIT UP) 01912G\": source https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english; page text contains 'RMIT UP (CRICOS Provider No. 01912G)' [2026-11-15]",
+          "accreditation \"CRICOS course code (General English / English Language Pathways) 120098J\": source https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english; page text contains 'English Language Pathways (CRICOS course code 120098J)' [2026-11-15]",
+          "course \"General English\": priceCovers, intakes; https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english (robots allows it) read 2026-11-15: '2026 fees: Tuition fees per week of study: AU$545, Enrolment fee: AU$260', '2027 important dates' table (Intake 1 start Tuesday, 5 January 2027 ... Intake 10* start Monday, 13 December, special 10-week summer course) [2026-11-15]",
+          "course \"IELTS Preparation\": priceCovers; rmit.edu.au IELTS preparation and apply pages read 2026-11-15: '2026 fees ... AU$545', enrolment fee AU$260, 2027 AU$565 [2026-11-15]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-15]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 2 × accreditation-source-missing: This accreditation or registration entry has no source page; the merge never invents one.",
-      "issues": [
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.0.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        },
-        {
-          "severity": "error",
-          "code": "accreditation-source-missing",
-          "path": "accreditationEntries.1.sourceUrl",
-          "message": "This accreditation or registration entry has no source page; the merge never invents one."
-        }
-      ]
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; registration recorded; no quality accreditation verified.",
+      "issues": []
     },
     {
       "slug": "scu-college-general-english-gold-coast",
@@ -27456,7 +27319,7 @@
         "originalIndex": 6
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × accreditation-source-missing: This accreditation or registration entry has no source page; the merge never invents one.",
+      "loadStatusReason": "The 2026 price (AUD 460 a week) is stated only for courses of 15 weeks or less; the line for 16 weeks or more is a 2025 figure, so the lowest 2026 tier is unknown, and the page shows '$' only (AUD assumed) (data/catalogue/sources/NOTES-C2.md)",
       "issues": [
         {
           "severity": "error",
@@ -27497,18 +27360,9 @@
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceTiers": [
-            {
-              "year": 2026,
-              "pricePerWeek": 499
-            },
-            {
-              "year": 2027,
-              "pricePerWeek": 499
-            }
-          ],
+          "priceTiers": [],
           "priceNote": "Hours per week not stated on the General English page.",
-          "priceCovers": "NZ$499 per week stated for 2026 (applications received on or after 26 September 2025) and again for 2027 (applications received on or after 21 September 2026); fees are stated inclusive of GST. The programme page gives duration 5 weeks and intakes Jan, Feb, Mar, Apr, May, Jul, Aug, Oct, Nov. Textbook material fee NZ$80 per 10-week block (2026). A Student Services levy and insurance may also apply (EAP levy figures printed; General English levy not stated).",
+          "priceCovers": "Extra: registration fee NZ$400 and a textbook material fee of NZ$80 per 10-week block (2026).\n\nNZ$499 a week for 2026 (applications received on or after 26 September 2025) and again for 2027 (applications received on or after 21 September 2026); fees include GST. A 5-week programme. A Student Services levy and insurance may also apply; the levy is printed for the English for Academic Purposes module only. Hours per week are not stated.",
           "enrolmentFeeMinor": 40000,
           "enrolmentFeeLabel": "Registration fee: NZ$400 (2026 and 2027 additional-fees tables)",
           "feeYear": 2026,
@@ -27520,7 +27374,8 @@
           "currencyInferred": false,
           "sourceUrl": "https://college.massey.ac.nz/fees-key-dates",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "intakeNote": "Intakes in January, February, March, April, May, July, August, October and November, as the programme page lists them; the page gives months, not days."
         },
         {
           "title": "English for Academic Purposes (10-week module)",
@@ -27534,18 +27389,9 @@
           "currency": "NZD",
           "priceUnit": "per_course",
           "priceIsFrom": true,
-          "priceTiers": [
-            {
-              "year": 2026,
-              "total": 6288
-            },
-            {
-              "year": 2027,
-              "total": 6800
-            }
-          ],
+          "priceTiers": [],
           "priceNote": null,
-          "priceCovers": "NZ$6,288 for the 10-week module (2026) and NZ$6,800 (2027), inclusive of GST. EAP 1 page: 30 hours of study a week, 20 hours of classroom instruction and 10 hours of self-study. Student Services levy NZ$291 (2026) / NZ$308 (2027) for EAP 10 weeks.",
+          "priceCovers": "Extra: registration fee NZ$400 and a Student Services levy of NZ$291 (2026) or NZ$308 (2027) for the 10-week module.\n\nNZ$6,288 for the 10-week module in 2026 and NZ$6,800 in 2027, including GST. 30 hours of study a week: 20 hours of classroom teaching and 10 hours of self-study.",
           "enrolmentFeeMinor": 40000,
           "enrolmentFeeLabel": "Registration fee: NZ$400",
           "feeYear": 2026,
@@ -27568,7 +27414,7 @@
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "NZ$400 per week paid directly to the homestay provider (2026 table); homestay administration fee NZ$385 one-off and 2 weeks advance board NZ$800 are separate.",
+          "priceCovers": "NZ$400 a week, paid directly to the homestay provider (2026 table). A homestay administration fee of NZ$385 (once) and 2 weeks of board in advance, NZ$800, are separate.",
           "sourceUrl": "https://college.massey.ac.nz/fees-key-dates",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -27601,6 +27447,8 @@
       },
       "candidateReady": true,
       "notReadyReason": null,
+      "summaryAr": "الكلية التمهيدية التابعة لجامعة ⁨Massey University⁩ في حرم ⁨Albany⁩ (⁨Auckland⁩)، وتقدّم برنامجًا للغة الإنجليزية العامة مدته 5 أسابيع ووحدة للغة الإنجليزية للأغراض الأكاديمية مدتها 10 أسابيع، إلى جانب برامج السنة التأسيسية والدبلوم.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "massey-university-college-english-auckland",
       "citySlug": "auckland",
       "originalAccreditations": [],
@@ -27611,64 +27459,22 @@
         "commit": "e00b277d608ec3cd1962d2f62c51539a7b61fa73",
         "file": "data/catalogue/schools.c2.json",
         "originalSlug": "massey-university-college-english-auckland",
-        "originalIndex": 7
+        "originalIndex": 7,
+        "fixes": [
+          "course \"General English\": priceCovers, intakeNote; https://college.massey.ac.nz/fees-key-dates read 2026-11-15 (robots allows it): 'General English NZ$499 (per week)', 'Registration fee NZ$400', 'All fees are inclusive of GST'; programme page intakes 'Jan, Feb, Mar, Apr, May, Jul, Aug, Oct, Nov' [2026-11-15]",
+          "course \"English for Academic Purposes (10-week module)\": priceCovers; https://college.massey.ac.nz/fees-key-dates read 2026-11-15: 'English for Academic Purposes ** NZ$6,288', registration fee NZ$400 [2026-11-15]",
+          "accommodation \"Homestay (2026)\": priceCovers; https://college.massey.ac.nz/fees-key-dates read 2026-11-15: Homestay NZ$400 per week (2026 table) [2026-11-15]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-15]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails the importer's own validation: courses.0.priceTiers.0.weeks: Invalid input: expected string, received undefined; courses.0.priceTiers.0.priceMinor: Invalid input: expected number, received undefined; courses.0.priceTiers.1.weeks: Invalid input: expected string, received undefined; +5 more",
+      "loadStatus": "ready",
+      "loadStatusReason": "2 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
       "issues": [
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
           "path": "accreditationEntries",
           "message": "No accreditation or registration is evidenced on an accreditor's register; only school claims, if any."
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.priceTiers.0.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.priceTiers.0.priceMinor: Invalid input: expected number, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.priceTiers.1.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.priceTiers.1.priceMinor: Invalid input: expected number, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.1.priceTiers.0.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.1.priceTiers.0.priceMinor: Invalid input: expected number, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.1.priceTiers.1.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.1.priceTiers.1.priceMinor: Invalid input: expected number, received undefined"
         }
       ]
     },
@@ -27697,18 +27503,9 @@
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceTiers": [
-            {
-              "year": 2026,
-              "pricePerWeek": 546
-            },
-            {
-              "year": 2027,
-              "pricePerWeek": 564
-            }
-          ],
+          "priceTiers": [],
           "priceNote": null,
-          "priceCovers": "NZ$546 per week (2026 fees) and NZ$564 per week (2027 table). Page: study for a minimum of three weeks to six months; pay for four weeks and get the fifth week free. Application fee (English only) NZ$220. GST wording not found on the page.",
+          "priceCovers": "Extra: application fee NZ$220 (English programmes only).\n\nNZ$546 a week (2026) and NZ$564 a week (2027). Study for a minimum of three weeks to six months; pay for four weeks and get the fifth week free. The page does not say whether GST is included.",
           "enrolmentFeeMinor": 22000,
           "enrolmentFeeLabel": "Application Fee (English only): NZ$220 (printed as 'Appliation Fee' in 2026 list)",
           "feeYear": 2026,
@@ -27734,18 +27531,9 @@
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": true,
-          "priceTiers": [
-            {
-              "year": 2026,
-              "pricePerWeek": 417
-            },
-            {
-              "year": 2027,
-              "pricePerWeek": 430
-            }
-          ],
+          "priceTiers": [],
           "priceNote": null,
-          "priceCovers": "NZ$417 per week (2026); NZ$430 per week (2027). 15 hours per week.",
+          "priceCovers": "Extra: application fee NZ$220 (English programmes only).\n\nNZ$417 a week (2026); NZ$430 a week (2027). 15 hours a week.",
           "enrolmentFeeMinor": 22000,
           "enrolmentFeeLabel": "Application Fee (English only): NZ$220",
           "feeYear": 2026,
@@ -27771,18 +27559,9 @@
           "currency": "NZD",
           "priceUnit": "per_course",
           "priceIsFrom": true,
-          "priceTiers": [
-            {
-              "year": 2026,
-              "total": 6480
-            },
-            {
-              "year": 2027,
-              "total": 6804
-            }
-          ],
+          "priceTiers": [],
           "priceNote": null,
-          "priceCovers": "NZ$6,480 per 10-week block (2026) and NZ$6,804 (2027).",
+          "priceCovers": "Extra: application fee NZ$220 (English programmes only).\n\nNZ$6,480 per 10-week block (2026) and NZ$6,804 (2027).",
           "enrolmentFeeMinor": 22000,
           "enrolmentFeeLabel": "Application Fee (English only): NZ$220",
           "feeYear": 2026,
@@ -27805,7 +27584,7 @@
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "NZ$392 per week (individual) and NZ$378 per week (group) in 2026; homestay placement fee NZ$490; the 2027 table prints NZ$406.",
+          "priceCovers": "NZ$392 a week for an individual and NZ$378 a week in a group (2026). A homestay placement fee of NZ$490 is separate. The 2027 table prints NZ$406 a week for an individual.",
           "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
@@ -27835,6 +27614,8 @@
       },
       "candidateReady": true,
       "notReadyReason": null,
+      "summaryAr": "الكلية التمهيدية التابعة لجامعة ⁨Waikato⁩، وتعرض صفحة الرسوم فيها أسعارًا أسبوعية للغة الإنجليزية العامة بدوام كامل (23 ساعة) وبدوام جزئي (15 ساعة) وكتلة للإنجليزية الأكاديمية مدتها 10 أسابيع، لعامي 2026 و2027.",
+      "summaryArStatus": "machine-drafted, needs native read",
       "id": "university-of-waikato-college-english",
       "citySlug": "hamilton",
       "originalAccreditations": [],
@@ -27845,88 +27626,23 @@
         "commit": "e00b277d608ec3cd1962d2f62c51539a7b61fa73",
         "file": "data/catalogue/schools.c2.json",
         "originalSlug": "university-of-waikato-college-english",
-        "originalIndex": 8
+        "originalIndex": 8,
+        "fixes": [
+          "course \"General English (full time, 23 hours per week)\": priceCovers; https://college.waikato.ac.nz/admissions/fees/ read 2026-11-15 (robots allows it): '2026 International Tuition Fees: General English (full time) $546', '2027 ... $564', 'Appliation Fee (English only) $220' / 'Application Fee (English only) $220' [2026-11-15]",
+          "course \"General English (part time, 15 hours per week)\": priceCovers; https://college.waikato.ac.nz/admissions/fees/ read 2026-11-15: part time $417 (2026), $430 (2027) [2026-11-15]",
+          "course \"Certificate of Attainment in English Language / Academic English (per 10-week block)\": priceCovers; https://college.waikato.ac.nz/admissions/fees/ read 2026-11-15: Academic English (CAEL/CAAE) per block $6,480 (2026), $6,804 (2027) [2026-11-15]",
+          "accommodation \"Homestay, individual, per week (2026)\": priceCovers; https://college.waikato.ac.nz/admissions/fees/ read 2026-11-15: Homestay Fee (weekly) - individual $392; group $378; Homestay Placement Fee $490 [2026-11-15]",
+          "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-15]"
+        ]
       },
-      "loadStatus": "needs-review",
-      "loadStatusReason": "Fails the importer's own validation: courses.0.priceTiers.0.weeks: Invalid input: expected string, received undefined; courses.0.priceTiers.0.priceMinor: Invalid input: expected number, received undefined; courses.0.priceTiers.1.weeks: Invalid input: expected string, received undefined; +9 more",
+      "loadStatus": "ready",
+      "loadStatusReason": "3 course prices read from the school's own pages and marked VERIFIED; identity VERIFIED; no accreditation verified (school claims, if any, are labelled as claims).",
       "issues": [
         {
           "severity": "warning",
           "code": "no-accreditation-evidence",
           "path": "accreditationEntries",
           "message": "No accreditation or registration is evidenced on an accreditor's register; only school claims, if any."
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.priceTiers.0.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.priceTiers.0.priceMinor: Invalid input: expected number, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.priceTiers.1.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.0.priceTiers.1.priceMinor: Invalid input: expected number, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.1.priceTiers.0.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.1.priceTiers.0.priceMinor: Invalid input: expected number, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.1.priceTiers.1.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.1.priceTiers.1.priceMinor: Invalid input: expected number, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.2.priceTiers.0.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.2.priceTiers.0.priceMinor: Invalid input: expected number, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.2.priceTiers.1.weeks: Invalid input: expected string, received undefined"
-        },
-        {
-          "severity": "error",
-          "code": "importer-contract",
-          "path": "(importer)",
-          "message": "courses.2.priceTiers.1.priceMinor: Invalid input: expected number, received undefined"
         }
       ]
     },
@@ -28017,7 +27733,7 @@
         "originalIndex": 9
       },
       "loadStatus": "needs-review",
-      "loadStatusReason": "Fails validation: 1 × fee-year-missing: A priced course needs the year its fee belongs to (feeYear), read from the school's page.",
+      "loadStatusReason": "The page prints SGD 650 (incl. GST) for one week with no year or date and no application fee amount, and an earlier snippet showed SGD 545, so the figure is undated and has changed (data/catalogue/sources/NOTES-C2.md)",
       "issues": [
         {
           "severity": "error",

@@ -103,5 +103,20 @@
     "loadStatus": "needs-review",
     "reason": "The prices page (read 2026-11-09, 'Maltalingua Adult Prices 2026') prints TOTALS by length (General English 20 lessons: 1 week EUR 234, 2 weeks 450, 3 weeks 675 ... 12 weeks 2,544, 24+ weeks 4,968), not per-week rates; the per-week tiers in the research (225, 219, 216, 212) are divisions the research session made, and the accommodation has five date bands (twin apartment EUR 196 to 273 a week) of which only the lowest is stored. Same pattern as Patricks and SLI. Missing: a decision on how to store totals-by-length ladders, or per-week rates printed by the school",
     "source": "maltalingua.com/prices/ re-read 2026-11-09"
+  },
+  "tafe-sa-english-language-centre": {
+    "loadStatus": "needs-review",
+    "reason": "The only price the page offers new applicants is a promotion (AUD 325 a week for applications up to Term 4 2027, new applicants only, up to 40 weeks); the published rate of AUD 415 is named only inside the deferral conditions, so the list price the quote should use is not printed as a price",
+    "source": "tafesa.edu.au/campaigns/elicos read 2026-11-15; data/catalogue/sources/NOTES-C2.md"
+  },
+  "scu-college-general-english-gold-coast": {
+    "loadStatus": "needs-review",
+    "reason": "The 2026 price (AUD 460 a week) is stated only for courses of 15 weeks or less; the line for 16 weeks or more is a 2025 figure, so the lowest 2026 tier is unknown, and the page shows '$' only (AUD assumed)",
+    "source": "data/catalogue/sources/NOTES-C2.md"
+  },
+  "lsbf-singapore-weekly-general-english": {
+    "loadStatus": "needs-review",
+    "reason": "The page prints SGD 650 (incl. GST) for one week with no year or date and no application fee amount, and an earlier snippet showed SGD 545, so the figure is undated and has changed",
+    "source": "data/catalogue/sources/NOTES-C2.md"
   }
 }

@@ -881,6 +881,190 @@
           "priceMinor": 46000
         }
       ]
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "title": "Intensive General English (Beginner to Advanced)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 51000
+        },
+        {
+          "weeks": "5-12",
+          "priceMinor": 50000
+        },
+        {
+          "weeks": "13-17",
+          "priceMinor": 49000
+        },
+        {
+          "weeks": "18-24",
+          "priceMinor": 48000
+        },
+        {
+          "weeks": "25-36",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "37+",
+          "priceMinor": 45000
+        }
+      ]
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "title": "General English (Part-Time)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 48500
+        },
+        {
+          "weeks": "5-12",
+          "priceMinor": 45500
+        },
+        {
+          "weeks": "13-17",
+          "priceMinor": 44500
+        }
+      ]
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "title": "Intensive General English (Beginner to Advanced)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 55000
+        },
+        {
+          "weeks": "5-12",
+          "priceMinor": 52500
+        },
+        {
+          "weeks": "13-17",
+          "priceMinor": 50000
+        },
+        {
+          "weeks": "18-24",
+          "priceMinor": 48000
+        },
+        {
+          "weeks": "25-36",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "37+",
+          "priceMinor": 45000
+        }
+      ]
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "title": "General English (Part-Time)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 48500
+        },
+        {
+          "weeks": "5-12",
+          "priceMinor": 45500
+        },
+        {
+          "weeks": "13-17",
+          "priceMinor": 44500
+        }
+      ]
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "title": "Intensive General English (Beginner to Advanced)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 55000
+        },
+        {
+          "weeks": "5-12",
+          "priceMinor": 52500
+        },
+        {
+          "weeks": "13-17",
+          "priceMinor": 50000
+        },
+        {
+          "weeks": "18-24",
+          "priceMinor": 48000
+        },
+        {
+          "weeks": "25-36",
+          "priceMinor": 47000
+        },
+        {
+          "weeks": "37+",
+          "priceMinor": 45000
+        }
+      ]
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "title": "General English (Part-Time)",
+      "tiers": [
+        {
+          "weeks": "1-4",
+          "priceMinor": 48500
+        },
+        {
+          "weeks": "5-12",
+          "priceMinor": 45500
+        },
+        {
+          "weeks": "13-17",
+          "priceMinor": 44500
+        }
+      ]
+    },
+    {
+      "slug": "adelaide-university-english-language-centre",
+      "title": "General English for Academic Purposes (GEAP)",
+      "tiers": []
+    },
+    {
+      "slug": "rmit-university-pathways-english-language",
+      "title": "General English",
+      "tiers": []
+    },
+    {
+      "slug": "rmit-university-pathways-english-language",
+      "title": "IELTS Preparation",
+      "tiers": []
+    },
+    {
+      "slug": "massey-university-college-english-auckland",
+      "title": "General English",
+      "tiers": []
+    },
+    {
+      "slug": "massey-university-college-english-auckland",
+      "title": "English for Academic Purposes (10-week module)",
+      "tiers": []
+    },
+    {
+      "slug": "university-of-waikato-college-english",
+      "title": "General English (full time, 23 hours per week)",
+      "tiers": []
+    },
+    {
+      "slug": "university-of-waikato-college-english",
+      "title": "General English (part time, 15 hours per week)",
+      "tiers": []
+    },
+    {
+      "slug": "university-of-waikato-college-english",
+      "title": "Certificate of Attainment in English Language / Academic English (per 10-week block)",
+      "tiers": []
     }
   ],
   "accreditationSources": [
@@ -1039,6 +1223,69 @@
       "sourceUrl": "https://www.unitar.my/programmes/undergraduate/foundation/",
       "evidence": "page text lists 'Foundation in Arts (R/0011/3/0188) (06/31) (MQA/FA 14660)'",
       "checkedOn": "2026-11-02"
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "body": "CRICOS provider number 02663M",
+      "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
+      "evidence": "price list text contains 'CRICOS Provider Number: 02663M' (footer, 'Information correct at time of printing (August 2026)')",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "body": "CRICOS course code (Intensive General English) 076222B",
+      "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
+      "evidence": "price list table row 'Intensive General English - Beginner to Advanced 076222B'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "body": "CRICOS provider number 02663M",
+      "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
+      "evidence": "price list text contains 'CRICOS Provider Number: 02663M' (footer, 'Information correct at time of printing (August 2026)')",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "body": "CRICOS course code (Intensive General English) 076222B",
+      "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
+      "evidence": "price list table row 'Intensive General English - Beginner to Advanced 076222B'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "body": "CRICOS provider number 02663M",
+      "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
+      "evidence": "price list text contains 'CRICOS Provider Number: 02663M' (footer, 'Information correct at time of printing (August 2026)')",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "body": "CRICOS course code (Intensive General English) 076222B",
+      "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
+      "evidence": "price list table row 'Intensive General English - Beginner to Advanced 076222B'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "adelaide-university-english-language-centre",
+      "body": "CRICOS course code (GEAP) 115633M",
+      "sourceUrl": "https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/",
+      "evidence": "page text contains 'CRICOS Code: 115633M' under the 2026 and 2027 GEAP intake dates",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "rmit-university-pathways-english-language",
+      "body": "CRICOS provider code (RMIT UP) 01912G",
+      "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english",
+      "evidence": "page text contains 'RMIT UP (CRICOS Provider No. 01912G)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "rmit-university-pathways-english-language",
+      "body": "CRICOS course code (General English / English Language Pathways) 120098J",
+      "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english",
+      "evidence": "page text contains 'English Language Pathways (CRICOS course code 120098J)'",
+      "checkedOn": "2026-11-15"
     }
   ],
   "urlUpgrades": [
@@ -3619,6 +3866,260 @@
       },
       "evidence": "start dates: DCU price list https://english.dcu.ie/wp-content/uploads/2026/DCUIA_Pricelist_.pdf read 2026-11-11: 'IELTS Exam Preparation Programme: January, March, May, June, August, October 2027 ... (8-week duration)'",
       "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "title": "Intensive General English (Beginner to Advanced)",
+      "set": {
+        "priceCovers": "Extra: application fee AUD 260 (once per application) and a resource fee that depends on length (AUD 195 for 1 to 8 weeks, 285 for 9 to 17, 375 for 18 to 24 and 450 for 25 weeks or more, once).\n\nWeekly price for the Melbourne campus by length of booking: 1 to 4 weeks AUD 510, 5 to 12 weeks AUD 500, 13 to 17 weeks AUD 490, 18 to 24 weeks AUD 480, 25 to 36 weeks AUD 470 and 37 weeks or more AUD 450; the price shown is the lowest. This is the school's 2026 adult price list (information correct at August 2026); a 2027 list is also published. Hours per week are not printed. All fees are in Australian dollars and may change at any time."
+      },
+      "expect": {
+        "priceCovers": "AUD per week by length of booking; both the 2026 list (information correct at August 2026) and the 2027 list (information correct at October 2026) are printed. 2026 tiers (weeks:AUD) 1-4:510, 5-12:500, 13-17:490, 18-24:480, 25-36:470, 37-+:450; 2027 tiers 1-4:520, 5-12:510, 13-17:490, 18-24:480, 25-36:470, 37-+:450. Stored amount is the lowest 2026 tier (37+ weeks). Application fee (once per application), resource fee by length (2026: 1-8 wks AUD 195, 9-17 AUD 285, 18-24 AUD 375, 25+ AUD 450). Hours per week are not printed on the price list. All fees stated to be in Australian dollars and subject to change at any time."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "title": "General English (Part-Time)",
+      "set": {
+        "priceCovers": "Extra: application fee AUD 260 (once per application) and the same length-based resource fee as the full-time course.\n\nWeekly price by length of booking, the same on all three campuses: 1 to 4 weeks AUD 485, 5 to 12 weeks AUD 455 and 13 to 17 weeks AUD 445; the price shown is the lowest. 2026 adult price list (information correct at August 2026)."
+      },
+      "expect": {
+        "priceCovers": "AUD per week; 2026 tiers: 1-4 wks 485, 5-12 wks 455, 13-17 wks 445; 2027 tiers: 495, 465, 450. Stored amount is the lowest 2026 tier. Same application and resource fees as the full-time course."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "title": "Intensive General English (Beginner to Advanced)",
+      "set": {
+        "priceCovers": "Extra: application fee AUD 260 (once per application) and a resource fee that depends on length (AUD 195 for 1 to 8 weeks, 285 for 9 to 17, 375 for 18 to 24 and 450 for 25 weeks or more, once).\n\nWeekly price for the Brisbane campus by length of booking: 1 to 4 weeks AUD 550, 5 to 12 weeks AUD 525, 13 to 17 weeks AUD 500, 18 to 24 weeks AUD 480, 25 to 36 weeks AUD 470 and 37 weeks or more AUD 450; the price shown is the lowest. This is the school's 2026 adult price list (information correct at August 2026); a 2027 list is also published. Hours per week are not printed. All fees are in Australian dollars and may change at any time."
+      },
+      "expect": {
+        "priceCovers": "AUD per week by length of booking; both the 2026 list (information correct at August 2026) and the 2027 list (information correct at October 2026) are printed. 2026 tiers (weeks:AUD) 1-4:550, 5-12:525, 13-17:500, 18-24:480, 25-36:470, 37-+:450; 2027 tiers 1-4:560, 5-12:535, 13-17:500, 18-24:480, 25-36:470, 37-+:450. Stored amount is the lowest 2026 tier (37+ weeks). Application fee (once per application), resource fee by length (2026: 1-8 wks AUD 195, 9-17 AUD 285, 18-24 AUD 375, 25+ AUD 450). Hours per week are not printed on the price list. All fees stated to be in Australian dollars and subject to change at any time."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "title": "General English (Part-Time)",
+      "set": {
+        "priceCovers": "Extra: application fee AUD 260 (once per application) and the same length-based resource fee as the full-time course.\n\nWeekly price by length of booking, the same on all three campuses: 1 to 4 weeks AUD 485, 5 to 12 weeks AUD 455 and 13 to 17 weeks AUD 445; the price shown is the lowest. 2026 adult price list (information correct at August 2026)."
+      },
+      "expect": {
+        "priceCovers": "AUD per week; 2026 tiers: 1-4 wks 485, 5-12 wks 455, 13-17 wks 445; 2027 tiers: 495, 465, 450. Stored amount is the lowest 2026 tier. Same application and resource fees as the full-time course."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "title": "Intensive General English (Beginner to Advanced)",
+      "set": {
+        "priceCovers": "Extra: application fee AUD 260 (once per application) and a resource fee that depends on length (AUD 195 for 1 to 8 weeks, 285 for 9 to 17, 375 for 18 to 24 and 450 for 25 weeks or more, once).\n\nWeekly price for the Gold Coast campus by length of booking: 1 to 4 weeks AUD 550, 5 to 12 weeks AUD 525, 13 to 17 weeks AUD 500, 18 to 24 weeks AUD 480, 25 to 36 weeks AUD 470 and 37 weeks or more AUD 450; the price shown is the lowest. This is the school's 2026 adult price list (information correct at August 2026); a 2027 list is also published. Hours per week are not printed. All fees are in Australian dollars and may change at any time."
+      },
+      "expect": {
+        "priceCovers": "AUD per week by length of booking; both the 2026 list (information correct at August 2026) and the 2027 list (information correct at October 2026) are printed. 2026 tiers (weeks:AUD) 1-4:550, 5-12:525, 13-17:500, 18-24:480, 25-36:470, 37-+:450; 2027 tiers 1-4:560, 5-12:535, 13-17:500, 18-24:480, 25-36:470, 37-+:450. Stored amount is the lowest 2026 tier (37+ weeks). Application fee (once per application), resource fee by length (2026: 1-8 wks AUD 195, 9-17 AUD 285, 18-24 AUD 375, 25+ AUD 450). Hours per week are not printed on the price list. All fees stated to be in Australian dollars and subject to change at any time."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "title": "General English (Part-Time)",
+      "set": {
+        "priceCovers": "Extra: application fee AUD 260 (once per application) and the same length-based resource fee as the full-time course.\n\nWeekly price by length of booking, the same on all three campuses: 1 to 4 weeks AUD 485, 5 to 12 weeks AUD 455 and 13 to 17 weeks AUD 445; the price shown is the lowest. 2026 adult price list (information correct at August 2026)."
+      },
+      "expect": {
+        "priceCovers": "AUD per week; 2026 tiers: 1-4 wks 485, 5-12 wks 455, 13-17 wks 445; 2027 tiers: 495, 465, 450. Stored amount is the lowest 2026 tier. Same application and resource fees as the full-time course."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "adelaide-university-english-language-centre",
+      "title": "General English for Academic Purposes (GEAP)",
+      "set": {
+        "priceCovers": "AUD 630 a week in 2026 and AUD 655 a week in 2027, as the page's two fee tables print them (the price shown is the 2026 fee). Enrolment is in five-week blocks. Overseas Student Health Cover for student-visa holders is separate. The page gives no enrolment fee and does not say how many hours a week the course runs.",
+        "intakes": [
+          {
+            "startsOn": "2026-11-16",
+            "placesNote": "Orientation and start date"
+          },
+          {
+            "startsOn": "2027-01-04",
+            "placesNote": "Orientation and start date"
+          },
+          {
+            "startsOn": "2027-02-15",
+            "placesNote": "Orientation and start date"
+          },
+          {
+            "startsOn": "2027-03-22",
+            "placesNote": "Orientation and start date"
+          },
+          {
+            "startsOn": "2027-05-03",
+            "placesNote": "Orientation and start date"
+          },
+          {
+            "startsOn": "2027-06-07",
+            "placesNote": "Orientation and start date"
+          },
+          {
+            "startsOn": "2027-07-19",
+            "placesNote": "Orientation and start date"
+          },
+          {
+            "startsOn": "2027-08-23",
+            "placesNote": "Orientation and start date"
+          },
+          {
+            "startsOn": "2027-10-05",
+            "placesNote": "Orientation and start date"
+          },
+          {
+            "startsOn": "2027-11-15",
+            "placesNote": "Orientation and start date"
+          }
+        ]
+      },
+      "expect": {
+        "priceCovers": "'Course fee: AUD$630 per week' under the 2026 GEAP fees heading and 'AUD$655 per week' under the 2027 GEAP fees heading. Enrolment must be in five-week blocks. Overseas Student Health Cover is required for student-visa holders and is separate. CRICOS course code 115633M. Hours per week and any enrolment fee are not stated on the page."
+      },
+      "evidence": "https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/ (robots allows it) read 2026-11-15: '2026 GEAP fees: Course fee: AUD$630 per week.', '2027 GEAP fees: Course fee: AUD$655 per week.', 'Enrolment for GEAP must be in five-week blocks', the 2026 and 2027 GEAP intake dates tables (Orientation and Start date: Monday, 16 November; 2027: 4 Jan, 15 Feb, 22 Mar, 3 May, 7 Jun, 19 Jul, 23 Aug, 5 Oct, 15 Nov)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "rmit-university-pathways-english-language",
+      "title": "General English",
+      "set": {
+        "priceCovers": "Extra: enrolment fee AU$260.\n\n2026: tuition AU$545 per week of study. 20 hours of scheduled classes per week; the Beginner level takes 5 weeks (100 hours) and the other levels 10 weeks (200 hours).",
+        "intakes": [
+          {
+            "startsOn": "2027-01-05",
+            "endsOn": "2027-03-12"
+          },
+          {
+            "startsOn": "2027-02-08",
+            "endsOn": "2027-04-16"
+          },
+          {
+            "startsOn": "2027-03-15",
+            "endsOn": "2027-05-28"
+          },
+          {
+            "startsOn": "2027-04-26",
+            "endsOn": "2027-07-02"
+          },
+          {
+            "startsOn": "2027-05-31",
+            "endsOn": "2027-08-13"
+          },
+          {
+            "startsOn": "2027-07-12",
+            "endsOn": "2027-09-17"
+          },
+          {
+            "startsOn": "2027-08-16",
+            "endsOn": "2027-11-05"
+          },
+          {
+            "startsOn": "2027-10-04",
+            "endsOn": "2027-12-10"
+          },
+          {
+            "startsOn": "2027-11-08",
+            "endsOn": "2028-02-11"
+          },
+          {
+            "startsOn": "2027-12-13",
+            "endsOn": "2028-02-25",
+            "placesNote": "Special 10-week summer course for students starting an award pathway"
+          }
+        ]
+      },
+      "expect": {
+        "priceCovers": "2026: tuition AU$545 per week of study, enrolment fee AU$260. 20 hours of scheduled classes per week; Beginner level 5 weeks (100 hours), other levels 10 weeks (200 hours). CRICOS course code 120098J."
+      },
+      "evidence": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english (robots allows it) read 2026-11-15: '2026 fees: Tuition fees per week of study: AU$545, Enrolment fee: AU$260', '2027 important dates' table (Intake 1 start Tuesday, 5 January 2027 ... Intake 10* start Monday, 13 December, special 10-week summer course)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "rmit-university-pathways-english-language",
+      "title": "IELTS Preparation",
+      "set": {
+        "priceCovers": "Extra: enrolment fee AU$260.\n\n2026: AU$545 a week; the apply page also prints 2027 tuition of AU$565 a week. 20 hours a week; there are two levels of 200 hours (10 weeks) each. CRICOS course code 120099H."
+      },
+      "expect": {
+        "priceCovers": "2026: AU$545 per week, enrolment fee AU$260; the apply page also prints 2027 tuition AU$565 per week. 20 hours per week; each of two levels is 200 hours (10 weeks). CRICOS 120099H."
+      },
+      "evidence": "rmit.edu.au IELTS preparation and apply pages read 2026-11-15: '2026 fees ... AU$545', enrolment fee AU$260, 2027 AU$565",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "massey-university-college-english-auckland",
+      "title": "General English",
+      "set": {
+        "priceCovers": "Extra: registration fee NZ$400 and a textbook material fee of NZ$80 per 10-week block (2026).\n\nNZ$499 a week for 2026 (applications received on or after 26 September 2025) and again for 2027 (applications received on or after 21 September 2026); fees include GST. A 5-week programme. A Student Services levy and insurance may also apply; the levy is printed for the English for Academic Purposes module only. Hours per week are not stated.",
+        "intakeNote": "Intakes in January, February, March, April, May, July, August, October and November, as the programme page lists them; the page gives months, not days."
+      },
+      "expect": {
+        "priceCovers": "NZ$499 per week stated for 2026 (applications received on or after 26 September 2025) and again for 2027 (applications received on or after 21 September 2026); fees are stated inclusive of GST. The programme page gives duration 5 weeks and intakes Jan, Feb, Mar, Apr, May, Jul, Aug, Oct, Nov. Textbook material fee NZ$80 per 10-week block (2026). A Student Services levy and insurance may also apply (EAP levy figures printed; General English levy not stated)."
+      },
+      "evidence": "https://college.massey.ac.nz/fees-key-dates read 2026-11-15 (robots allows it): 'General English NZ$499 (per week)', 'Registration fee NZ$400', 'All fees are inclusive of GST'; programme page intakes 'Jan, Feb, Mar, Apr, May, Jul, Aug, Oct, Nov'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "massey-university-college-english-auckland",
+      "title": "English for Academic Purposes (10-week module)",
+      "set": {
+        "priceCovers": "Extra: registration fee NZ$400 and a Student Services levy of NZ$291 (2026) or NZ$308 (2027) for the 10-week module.\n\nNZ$6,288 for the 10-week module in 2026 and NZ$6,800 in 2027, including GST. 30 hours of study a week: 20 hours of classroom teaching and 10 hours of self-study."
+      },
+      "expect": {
+        "priceCovers": "NZ$6,288 for the 10-week module (2026) and NZ$6,800 (2027), inclusive of GST. EAP 1 page: 30 hours of study a week, 20 hours of classroom instruction and 10 hours of self-study. Student Services levy NZ$291 (2026) / NZ$308 (2027) for EAP 10 weeks."
+      },
+      "evidence": "https://college.massey.ac.nz/fees-key-dates read 2026-11-15: 'English for Academic Purposes ** NZ$6,288', registration fee NZ$400",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "university-of-waikato-college-english",
+      "title": "General English (full time, 23 hours per week)",
+      "set": {
+        "priceCovers": "Extra: application fee NZ$220 (English programmes only).\n\nNZ$546 a week (2026) and NZ$564 a week (2027). Study for a minimum of three weeks to six months; pay for four weeks and get the fifth week free. The page does not say whether GST is included."
+      },
+      "expect": {
+        "priceCovers": "NZ$546 per week (2026 fees) and NZ$564 per week (2027 table). Page: study for a minimum of three weeks to six months; pay for four weeks and get the fifth week free. Application fee (English only) NZ$220. GST wording not found on the page."
+      },
+      "evidence": "https://college.waikato.ac.nz/admissions/fees/ read 2026-11-15 (robots allows it): '2026 International Tuition Fees: General English (full time) $546', '2027 ... $564', 'Appliation Fee (English only) $220' / 'Application Fee (English only) $220'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "university-of-waikato-college-english",
+      "title": "General English (part time, 15 hours per week)",
+      "set": {
+        "priceCovers": "Extra: application fee NZ$220 (English programmes only).\n\nNZ$417 a week (2026); NZ$430 a week (2027). 15 hours a week."
+      },
+      "expect": {
+        "priceCovers": "NZ$417 per week (2026); NZ$430 per week (2027). 15 hours per week."
+      },
+      "evidence": "https://college.waikato.ac.nz/admissions/fees/ read 2026-11-15: part time $417 (2026), $430 (2027)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "university-of-waikato-college-english",
+      "title": "Certificate of Attainment in English Language / Academic English (per 10-week block)",
+      "set": {
+        "priceCovers": "Extra: application fee NZ$220 (English programmes only).\n\nNZ$6,480 per 10-week block (2026) and NZ$6,804 (2027)."
+      },
+      "expect": {
+        "priceCovers": "NZ$6,480 per 10-week block (2026) and NZ$6,804 (2027)."
+      },
+      "evidence": "https://college.waikato.ac.nz/admissions/fees/ read 2026-11-15: Academic English (CAEL/CAAE) per block $6,480 (2026), $6,804 (2027)",
+      "checkedOn": "2026-11-15"
     }
   ],
   "accommodationFields": [
@@ -4529,6 +5030,174 @@
       },
       "evidence": "process wording removed from the note 2026-11-12; no figure or date changed",
       "checkedOn": "2026-11-12"
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "name": "Single Homestay, full board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 350 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 350 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "name": "Single Homestay, half board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 350 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 350 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "name": "Twin-Share Homestay, full board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 350 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 350 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "name": "Twin-Share Homestay, half board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 350 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 350 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "name": "Single Homestay, full board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "name": "Single Homestay, half board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "name": "Twin-Share Homestay, full board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "name": "Twin-Share Homestay, half board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "name": "Single Homestay, full board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "name": "Single Homestay, half board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "name": "Twin-Share Homestay, full board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "name": "Twin-Share Homestay, half board (2026)",
+      "set": {
+        "priceCovers": "Weekly price per person on the 2026 list. An accommodation placement fee of AUD 300 (once, including a change of homestay) is separate."
+      },
+      "expect": {
+        "priceCovers": "AUD per week per person; accommodation placement fee AUD 300 (one time) is separate (2026 list)."
+      },
+      "evidence": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf (robots allows it) read 2026-11-15: 'Course Fees' table columns Brisbane / Gold Coast / Melbourne, 'Service/Other Fees', 'Student Accommodation Placement Fee * + $300 OTC $300 OTC $350 OTC' (+ Including change of homestay), 'Information correct at time of printing (August 2026)'",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "massey-university-college-english-auckland",
+      "name": "Homestay (2026)",
+      "set": {
+        "priceCovers": "NZ$400 a week, paid directly to the homestay provider (2026 table). A homestay administration fee of NZ$385 (once) and 2 weeks of board in advance, NZ$800, are separate."
+      },
+      "expect": {
+        "priceCovers": "NZ$400 per week paid directly to the homestay provider (2026 table); homestay administration fee NZ$385 one-off and 2 weeks advance board NZ$800 are separate."
+      },
+      "evidence": "https://college.massey.ac.nz/fees-key-dates read 2026-11-15: Homestay NZ$400 per week (2026 table)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "university-of-waikato-college-english",
+      "name": "Homestay, individual, per week (2026)",
+      "set": {
+        "priceCovers": "NZ$392 a week for an individual and NZ$378 a week in a group (2026). A homestay placement fee of NZ$490 is separate. The 2027 table prints NZ$406 a week for an individual."
+      },
+      "expect": {
+        "priceCovers": "NZ$392 per week (individual) and NZ$378 per week (group) in 2026; homestay placement fee NZ$490; the 2027 table prints NZ$406."
+      },
+      "evidence": "https://college.waikato.ac.nz/admissions/fees/ read 2026-11-15: Homestay Fee (weekly) - individual $392; group $378; Homestay Placement Fee $490",
+      "checkedOn": "2026-11-15"
     }
   ],
   "rowFields": [
@@ -4945,6 +5614,69 @@
       },
       "evidence": "Arabic summary translated from this row's own English summary (summaryEn) only, drafted by Claude on 2026-11-11: no new fact, school and city names kept in Latin script, Western digits, every hedge of the English kept; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
       "checkedOn": "2026-11-11"
+    },
+    {
+      "slug": "browns-english-melbourne",
+      "set": {
+        "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية لها فروع في ⁨Melbourne⁩ و⁨Brisbane⁩ و⁨Gold Coast⁩. تعرض قائمة أسعارها المنشورة للبالغين رسومًا أسبوعية بحسب مدة الحجز لفرع ⁨Melbourne⁩، وخيار اللغة الإنجليزية العامة بدوام جزئي، وأسعار الإقامة لدى عائلة مضيفة والشقق الطلابية.",
+        "summaryArStatus": "machine-drafted, needs native read"
+      },
+      "evidence": "Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-brisbane",
+      "set": {
+        "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية لها فروع في ⁨Melbourne⁩ و⁨Brisbane⁩ و⁨Gold Coast⁩. تعرض قائمة أسعارها المنشورة للبالغين رسومًا أسبوعية بحسب مدة الحجز لفرع ⁨Brisbane⁩، وخيار اللغة الإنجليزية العامة بدوام جزئي، وأسعار الإقامة لدى عائلة مضيفة والشقق الطلابية.",
+        "summaryArStatus": "machine-drafted, needs native read"
+      },
+      "evidence": "Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "browns-english-gold-coast",
+      "set": {
+        "summaryAr": "مدرسة خاصة لتعليم اللغة الإنجليزية لها فروع في ⁨Melbourne⁩ و⁨Brisbane⁩ و⁨Gold Coast⁩. تعرض قائمة أسعارها المنشورة للبالغين رسومًا أسبوعية بحسب مدة الحجز لفرع ⁨Gold Coast⁩، وخيار اللغة الإنجليزية العامة بدوام جزئي، وأسعار الإقامة لدى عائلة مضيفة والشقق الطلابية.",
+        "summaryArStatus": "machine-drafted, needs native read"
+      },
+      "evidence": "Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "adelaide-university-english-language-centre",
+      "set": {
+        "summaryAr": "مركز للغة الإنجليزية تابع لجامعة في وسط مدينة ⁨Adelaide⁩ يقدّم اللغة الإنجليزية العامة للأغراض الأكاديمية بخمسة مستويات، مع تخصصات اختيارية (مهارات الحياة، الثقافة الأسترالية، الاستعداد الأكاديمي، التحضير للاختبارات). التسجيل في دفعات مدة كل منها خمسة أسابيع.",
+        "summaryArStatus": "machine-drafted, needs native read"
+      },
+      "evidence": "Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "rmit-university-pathways-english-language",
+      "set": {
+        "summaryAr": "دورات اللغة الإنجليزية (الإنجليزية العامة والإنجليزية الأكاديمية والتحضير لاختبار ⁨IELTS⁩) التي تقدمها ⁨RMIT University Pathways⁩ في ⁨Melbourne⁩. تُدرَّس الدورات 20 ساعة أسبوعيًا في مستويات مدتها 10 أسابيع (5 أسابيع للمستوى المبتدئ)، بمواعيد التحاق محددة.",
+        "summaryArStatus": "machine-drafted, needs native read"
+      },
+      "evidence": "Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "massey-university-college-english-auckland",
+      "set": {
+        "summaryAr": "الكلية التمهيدية التابعة لجامعة ⁨Massey University⁩ في حرم ⁨Albany⁩ (⁨Auckland⁩)، وتقدّم برنامجًا للغة الإنجليزية العامة مدته 5 أسابيع ووحدة للغة الإنجليزية للأغراض الأكاديمية مدتها 10 أسابيع، إلى جانب برامج السنة التأسيسية والدبلوم.",
+        "summaryArStatus": "machine-drafted, needs native read"
+      },
+      "evidence": "Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
+      "checkedOn": "2026-11-15"
+    },
+    {
+      "slug": "university-of-waikato-college-english",
+      "set": {
+        "summaryAr": "الكلية التمهيدية التابعة لجامعة ⁨Waikato⁩، وتعرض صفحة الرسوم فيها أسعارًا أسبوعية للغة الإنجليزية العامة بدوام كامل (23 ساعة) وبدوام جزئي (15 ساعة) وكتلة للإنجليزية الأكاديمية مدتها 10 أسابيع، لعامي 2026 و2027.",
+        "summaryArStatus": "machine-drafted, needs native read"
+      },
+      "evidence": "Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md)",
+      "checkedOn": "2026-11-15"
     }
   ]
 }
