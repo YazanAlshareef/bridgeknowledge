@@ -238,19 +238,6 @@
      "feeYear": 2026
     },
     {
-     "name": "Single Homestay, full board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 49500,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 380 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
-    },
-    {
      "name": "Single Homestay, half board (2026)",
      "accommodationType": "homestay",
      "priceAmountMinor": 43500,
@@ -262,19 +249,6 @@
      "checkedOn": "2026-11-11",
      "confidence": "VERIFIED",
      "feeYear": 2026
-    },
-    {
-     "name": "Single Homestay, half board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 45000,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 380 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
     },
     {
      "name": "Twin-Share Homestay, full board (2026)",
@@ -290,19 +264,6 @@
      "feeYear": 2026
     },
     {
-     "name": "Twin-Share Homestay, full board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 46000,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 380 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
-    },
-    {
      "name": "Twin-Share Homestay, half board (2026)",
      "accommodationType": "homestay",
      "priceAmountMinor": 40500,
@@ -314,19 +275,6 @@
      "checkedOn": "2026-11-11",
      "confidence": "VERIFIED",
      "feeYear": 2026
-    },
-    {
-     "name": "Twin-Share Homestay, half board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 42500,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 380 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
     }
    ],
    "studentLife": [],
@@ -600,19 +548,6 @@
      "feeYear": 2026
     },
     {
-     "name": "Single Homestay, full board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 47500,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 320 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
-    },
-    {
      "name": "Single Homestay, half board (2026)",
      "accommodationType": "homestay",
      "priceAmountMinor": 39500,
@@ -624,19 +559,6 @@
      "checkedOn": "2026-11-11",
      "confidence": "VERIFIED",
      "feeYear": 2026
-    },
-    {
-     "name": "Single Homestay, half board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 40500,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 320 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
     },
     {
      "name": "Twin-Share Homestay, full board (2026)",
@@ -652,19 +574,6 @@
      "feeYear": 2026
     },
     {
-     "name": "Twin-Share Homestay, full board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 42000,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 320 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
-    },
-    {
      "name": "Twin-Share Homestay, half board (2026)",
      "accommodationType": "homestay",
      "priceAmountMinor": 31000,
@@ -676,19 +585,6 @@
      "checkedOn": "2026-11-11",
      "confidence": "VERIFIED",
      "feeYear": 2026
-    },
-    {
-     "name": "Twin-Share Homestay, half board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 35000,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 320 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
     }
    ],
    "studentLife": [],
@@ -962,19 +858,6 @@
      "feeYear": 2026
     },
     {
-     "name": "Single Homestay, full board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 48000,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 320 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
-    },
-    {
      "name": "Single Homestay, half board (2026)",
      "accommodationType": "homestay",
      "priceAmountMinor": 39000,
@@ -986,19 +869,6 @@
      "checkedOn": "2026-11-11",
      "confidence": "VERIFIED",
      "feeYear": 2026
-    },
-    {
-     "name": "Single Homestay, half board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 41000,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 320 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
     },
     {
      "name": "Twin-Share Homestay, full board (2026)",
@@ -1014,19 +884,6 @@
      "feeYear": 2026
     },
     {
-     "name": "Twin-Share Homestay, full board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 43000,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 320 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
-    },
-    {
      "name": "Twin-Share Homestay, half board (2026)",
      "accommodationType": "homestay",
      "priceAmountMinor": 34000,
@@ -1038,19 +895,6 @@
      "checkedOn": "2026-11-11",
      "confidence": "VERIFIED",
      "feeYear": 2026
-    },
-    {
-     "name": "Twin-Share Homestay, half board (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 36000,
-     "currency": "AUD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "AUD per week per person; accommodation placement fee AUD 320 (one time) is separate (2027 list).",
-     "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2027-adults.pdf",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
     }
    ],
    "studentLife": [],
@@ -1153,7 +997,7 @@
      ],
      "priceNote": "Promotional price: published (list) rate stated as $415 per week.",
      "priceCovers": "Promotional rate AUD 325 per week (10 weeks = 3,250) for new applicants whose enrolment starts up to and including Term 4, 2027, up to 40 weeks; the page says the published rate is $415. 20 hours per week. No enrolment fee, no material fee. Minimum 10 weeks if ELICOS only (no minimum when packaged with a TAFE SA award course). Currency shown as '$' only (AUD inferred).",
-     "enrolmentFeeMinor": 0,
+     "enrolmentFeeMinor": null,
      "enrolmentFeeLabel": "No enrolment fee (as printed: 'No enrolment fee. No material fee')",
      "feeYear": 2027,
      "priceEffective": "Promotion applies to applications for enrolments up to and including Term 4, 2027",
@@ -1771,24 +1615,11 @@
      "currency": "NZD",
      "priceUnit": "per_week",
      "priceIsFrom": false,
-     "priceCovers": "NZ$392 per week (individual) and NZ$378 per week (group) in 2026; homestay placement fee NZ$490.",
+     "priceCovers": "NZ$392 per week (individual) and NZ$378 per week (group) in 2026; homestay placement fee NZ$490; the 2027 table prints NZ$406.",
      "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
      "checkedOn": "2026-11-11",
      "confidence": "VERIFIED",
      "feeYear": 2026
-    },
-    {
-     "name": "Homestay, individual, per week (2027)",
-     "accommodationType": "homestay",
-     "priceAmountMinor": 40600,
-     "currency": "NZD",
-     "priceUnit": "per_week",
-     "priceIsFrom": false,
-     "priceCovers": "NZ$406 per week in the 2027 table; placement fee NZ$490.",
-     "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
-     "checkedOn": "2026-11-11",
-     "confidence": "VERIFIED",
-     "feeYear": 2027
     }
    ],
    "studentLife": [],
