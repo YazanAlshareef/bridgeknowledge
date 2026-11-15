@@ -17,7 +17,7 @@ Rows: BROWNS Melbourne, Brisbane, Gold Coast (one group, one row per city; adult
 
 ## Not ready (listed, not hidden)
 
-- SCU College (Gold Coast): the 2026 price is stated only for "15 weeks or less" (NZ-style tier text: AUD 460 a week); the 16+ week line on the page is a 2025 figure ($420), so the lowest 2026 tier is unknown.
+- SCU College (Gold Coast): the 2026 price is stated only for "15 weeks or less" (AUD 460 a week; currency "$" only, AUD inferred); the 16+ week line on the page is a 2025 figure ($420), so the lowest 2026 tier is unknown.
 - LSBF Singapore: SGD 650 (incl. GST) for one week, but the page prints no year or date and no application fee amount. A search snippet had shown SGD 545 earlier, so the figure has changed; check again before use.
 
 ## Facts to know when reading rows
