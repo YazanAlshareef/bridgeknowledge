@@ -68,9 +68,10 @@ supersedes the Better Auth choice in D-0011).
   (`signOut`, `signOutEverywhere`) and expires after 30 days (8 hours for an
   administrator, see below).
 - The cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
-- `AuthService.actorFromTokens()` is the only place a request becomes an
+- `AuthService.actorFromCarriers()` is the only place a request becomes an
   `Actor` (the cookie is tried first, then the bearer token, D-0029; it calls
-  `actorFromToken` for each).
+  `actorFromToken` for each, naming the carrier, and an administrator's session
+  is accepted from the cookie only, D-0061).
 - `admin` cannot be registered publicly, and **cannot sign in at the public form
   or get a bearer token** (D-0052): an administrator's account is answered at
   `/api/v1/auth/login` and `/api/v1/auth/token` exactly like a wrong password (same
