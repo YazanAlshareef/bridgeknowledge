@@ -4,10 +4,10 @@ Diagrams of Bridge Knowledge, written as Mermaid code so they live next to the c
 
 **The code is the source of truth.** Each diagram is drawn from the source files it lists, not from the other documents. If a diagram and the code disagree, the diagram is wrong: fix the diagram.
 
-| Diagram                                                          | What it shows                                                                    | Drawn at  |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------- |
-| [C4 container](c4-container.md)                                  | The deployable parts, who uses them, and the outside systems they call           | `e4b9b8e` |
-| [Sequence: start an application](sequence-submit-application.md) | The core money path, from the apply card to the stored quote, with every refusal | `e4b9b8e` |
+| Diagram                                                          | What it shows                                                                        | Drawn at  |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------- |
+| [C4 container](c4-container.md)                                  | The deployable parts, who uses them, and the outside systems they call               | `e4b9b8e` |
+| [Sequence: start an application](sequence-submit-application.md) | The core money path, from the apply card to the stored quote, with its main refusals | `e4b9b8e` |
 
 ## Keeping them true
 

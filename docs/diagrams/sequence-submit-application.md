@@ -25,8 +25,12 @@ sequenceDiagram
   A->>DB: look up session and user
   DB-->>A: user, or none
   A-->>R: Actor (anonymous when nobody is signed in)
+  R->>R: readJsonBody: 422 if not JSON, 413 if over 64 KiB
   R->>S: create(actor, JSON body)
   S->>S: requireUser (401), Zod parse (422), role check (403)
+  alt agent names no student or itself, or parent names a student not in guardedStudentIds
+    S-->>R: 403 forbidden
+  end
   S->>DB: BEGIN
   S->>DB: select published course and school, FOR SHARE
   DB-->>S: course row (price, weeks limits)
@@ -40,21 +44,27 @@ sequenceDiagram
     end
   end
   opt accommodationId given
-    S->>DB: select accommodation at that school
+    S->>DB: select published accommodation at that school
+    alt not found at that school
+      S-->>R: 404 not_found
+    end
   end
   S->>DB: select the course's price tiers
   S->>S: computeQuote(course, tiers, weeks)
-  alt weeks outside the course limits
+  alt weeks missing, not whole, or outside the course limits
     S-->>R: 422 validation_failed
-  else shown total differs from computed total
+  else price unit unsupported or course limits unusable
+    S-->>R: 500 internal (a catalogue fault)
+  else expectedTotalMinor sent and it differs from the computed total
     S-->>R: 409 conflict, reason quote_changed, with the new quote
   end
   S->>DB: insert application (status draft, quoted total and currency)
   S->>DB: insert status event (null to draft)
   S->>DB: insert nine journey steps
   S->>DB: COMMIT
-  S->>DB: getById: read application, journey, history
+  S->>DB: getById: select the application row (404 if missing or not a UUID)
   S->>S: assertAccess(actor, row, read)
+  S->>DB: read journey steps and history
   S-->>R: ApplicationDetail
   R-->>UI: 201 {data}
   UI->>U: go to /applications/{id}
@@ -63,10 +73,11 @@ sequenceDiagram
 
 ## Notes
 
-- **The price is locked at submission.** The quote is computed inside the transaction, against the course row it just locked. A catalogue edit has to wait for that transaction, so the stored total is the one the family could have seen. A guide price ("from" or "estimate" with no tier ladder) stores no total and the school confirms it.
+- **The price is locked at submission.** The quote is computed inside the transaction, against the course row it just locked. Only the course row is share-locked; the price tiers are read without a lock, so an edit to a tier row in the same moment is not held back by this code. A guide price ("from" or "estimate" with no tier ladder) stores no total and the school confirms it.
+- **The 409 is optional.** It happens only when the caller sends `expectedTotalMinor` and `expectedCurrency` (the web apply card always does) and the price is not a guide price. A native app or an older page may omit them, and then the server quotes and stores the price as it is now.
 - **Who may apply is checked before the price is discussed.** A revoked parent or unlinked agent gets a 403, not "the price changed".
-- **Errors have one path.** Services throw `AppError`; `withErrorHandling` in the route maps the code to a status (`unauthenticated` 401, `forbidden` 403, `not_found` 404, `conflict` 409, `validation_failed` 422, anything else 500).
-- **Simplified.** The diagram leaves out the request-guard's content-security-policy header and the exact column lists. It shows the first successful path and each refusal the code can produce.
+- **Errors have one path.** Services throw `AppError`; `withErrorHandling` in the route maps the code to a status (`unauthenticated` 401, `forbidden` 403, `not_found` 404, `conflict` 409, `payload_too_large` 413, `validation_failed` 422, `rate_limited` 429, `internal` 500, `unavailable` 503). This route as drawn does not itself use `rate_limited` or `unavailable`; those belong to other routes.
+- **Simplified.** The diagram leaves out the request-guard's content-security-policy header and the exact column lists. It shows the successful path and the refusals in `create` and in the route, but not every internal check inside `getById`.
 
 ## Drawn from
 
