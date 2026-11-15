@@ -291,3 +291,17 @@ Written 2026-11-11; CCEL, Griffith, the five ILSC campuses and UTS College were 
 - **Kensington Academy of English** (`kensington-academy-of-english-london`): 6 of 6 courses. Why: the course-fees, courses and choose-a-course pages read on 2026-11-11 say courses run all year but print no start day.
 - **Rose of York English School** (`rose-of-york-english-school-london`): 8 of 8 courses. Why: the 2026 price list and the timetable, package and booking pages read on 2026-11-11 print no start dates.
 - **Rotorua English Language Academy (RELA)** (`rotorua-english-language-academy`): 1 of 4 courses (IELTS preparation). Why: the General English page prints 'any Monday', but no page read prints an IELTS start rule.
+
+## F. Research batch c2 (2026-11-15): held rows and what the ready rows still lack
+
+**Held (needs-review), with the one fact each needs:**
+
+- **TAFE SA English Language Centre** (`tafe-sa-english-language-centre`, Adelaide): the page prints only a promotion (AUD 325 a week, new applicants, applications up to Term 4 2027). Needed: the school's list price for ELICOS stated as a price (the page names AUD 415 only inside the deferral conditions), or a decision to quote the promotion with its end date. https://www.tafesa.edu.au/campaigns/elicos
+- **SCU College (Gold Coast)** (`scu-college-general-english-gold-coast`): needed: the 2026 price for courses of 16 weeks or more (the page's line for them is a 2025 figure), and the currency printed as a code.
+- **LSBF Singapore** (`lsbf-singapore-weekly-general-english`): needed: the year the fee belongs to, and the application fee amount. The page prints SGD 650 incl. GST for one week with no date, and an earlier snippet showed SGD 545.
+
+**Not read by the researcher (c2):** University of Otago English Language Centre (403), Nelson English Centre (robots.txt blocks AI crawlers: not to be fetched), Ara (the PDF link returned an error page), British Council Singapore (connection errors), Tasmanian College of English (502), University of Canberra College (PDF not read), Victoria University Melbourne (404). Singapore has only one language school in the batch (held).
+
+**Re-read on 1 January 2027 (add to section D):** BROWNS Melbourne, Brisbane and Gold Coast (2026 price list; a 2027 list exists and was not read beyond its existence), RMIT University Pathways (2026 fees), Massey University College (2026 table, 2027 printed), University of Waikato College (2026 fees, 2027 printed), Adelaide University English Language Centre (2026 fee, 2027 printed).
+
+**Start dates not stored (add to section E):** BROWNS (2 courses on each of three campuses: the 2026 list prints no start dates), University of Waikato College (3 courses), RMIT IELTS Preparation (its apply page lists intake options per level; not stored), Massey English for Academic Purposes (no dates read; General English has a months-only note).

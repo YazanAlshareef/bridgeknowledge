@@ -39,7 +39,7 @@ hidden (archived, not deleted), and the two Vercel variables for the load were r
 **Needs a person, not code:**
 
 - [ ] **A native Arabic reader** goes through the pages and the new wording (see "Needs the human developer" below).
-- [ ] **Native Arabic read of the 42 summaries** (list in `docs/catalogue/ARABIC_REVIEW.md`). They are machine-drafted from our own
+- [ ] **Native Arabic read of the 49 summaries** (list in `docs/catalogue/ARABIC_REVIEW.md`). They are machine-drafted from our own
       English summaries, with the school and city names kept in English; mark each line `OK` or write the corrected Arabic.
 - [ ] **A lawyer** reads the privacy notice and the terms. The company (legal entity) has to exist. Contracts with schools
       are needed before showing prices or taking applications on their behalf. Use no school photo until the

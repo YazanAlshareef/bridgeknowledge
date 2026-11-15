@@ -25750,7 +25750,81 @@
           "currencyInferred": false,
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 510,
+              "year": 2026
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 500,
+              "year": 2026
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 490,
+              "year": 2026
+            },
+            {
+              "fromWeek": 18,
+              "toWeek": 24,
+              "pricePerWeek": 480,
+              "year": 2026
+            },
+            {
+              "fromWeek": 25,
+              "toWeek": 36,
+              "pricePerWeek": 470,
+              "year": 2026
+            },
+            {
+              "fromWeek": 37,
+              "toWeek": null,
+              "pricePerWeek": 450,
+              "year": 2026
+            },
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 520,
+              "year": 2027
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 510,
+              "year": 2027
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 490,
+              "year": 2027
+            },
+            {
+              "fromWeek": 18,
+              "toWeek": 24,
+              "pricePerWeek": 480,
+              "year": 2027
+            },
+            {
+              "fromWeek": 25,
+              "toWeek": 36,
+              "pricePerWeek": 470,
+              "year": 2027
+            },
+            {
+              "fromWeek": 37,
+              "toWeek": null,
+              "pricePerWeek": 450,
+              "year": 2027
+            }
+          ]
         },
         {
           "title": "General English (Part-Time)",
@@ -25791,7 +25865,45 @@
           "currencyInferred": false,
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 485,
+              "year": 2026
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 455,
+              "year": 2026
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 445,
+              "year": 2026
+            },
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 495,
+              "year": 2027
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 465,
+              "year": 2027
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 450,
+              "year": 2027
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -26069,7 +26181,81 @@
           "currencyInferred": false,
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 550,
+              "year": 2026
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 525,
+              "year": 2026
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 500,
+              "year": 2026
+            },
+            {
+              "fromWeek": 18,
+              "toWeek": 24,
+              "pricePerWeek": 480,
+              "year": 2026
+            },
+            {
+              "fromWeek": 25,
+              "toWeek": 36,
+              "pricePerWeek": 470,
+              "year": 2026
+            },
+            {
+              "fromWeek": 37,
+              "toWeek": null,
+              "pricePerWeek": 450,
+              "year": 2026
+            },
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 560,
+              "year": 2027
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 535,
+              "year": 2027
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 500,
+              "year": 2027
+            },
+            {
+              "fromWeek": 18,
+              "toWeek": 24,
+              "pricePerWeek": 480,
+              "year": 2027
+            },
+            {
+              "fromWeek": 25,
+              "toWeek": 36,
+              "pricePerWeek": 470,
+              "year": 2027
+            },
+            {
+              "fromWeek": 37,
+              "toWeek": null,
+              "pricePerWeek": 450,
+              "year": 2027
+            }
+          ]
         },
         {
           "title": "General English (Part-Time)",
@@ -26110,7 +26296,45 @@
           "currencyInferred": false,
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 485,
+              "year": 2026
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 455,
+              "year": 2026
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 445,
+              "year": 2026
+            },
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 495,
+              "year": 2027
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 465,
+              "year": 2027
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 450,
+              "year": 2027
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -26388,7 +26612,81 @@
           "currencyInferred": false,
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 550,
+              "year": 2026
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 525,
+              "year": 2026
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 500,
+              "year": 2026
+            },
+            {
+              "fromWeek": 18,
+              "toWeek": 24,
+              "pricePerWeek": 480,
+              "year": 2026
+            },
+            {
+              "fromWeek": 25,
+              "toWeek": 36,
+              "pricePerWeek": 470,
+              "year": 2026
+            },
+            {
+              "fromWeek": 37,
+              "toWeek": null,
+              "pricePerWeek": 450,
+              "year": 2026
+            },
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 560,
+              "year": 2027
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 535,
+              "year": 2027
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 500,
+              "year": 2027
+            },
+            {
+              "fromWeek": 18,
+              "toWeek": 24,
+              "pricePerWeek": 480,
+              "year": 2027
+            },
+            {
+              "fromWeek": 25,
+              "toWeek": 36,
+              "pricePerWeek": 470,
+              "year": 2027
+            },
+            {
+              "fromWeek": 37,
+              "toWeek": null,
+              "pricePerWeek": 450,
+              "year": 2027
+            }
+          ]
         },
         {
           "title": "General English (Part-Time)",
@@ -26429,7 +26727,45 @@
           "currencyInferred": false,
           "sourceUrl": "https://brownsenglish.edu.au/files/pdf/agents/price-list-2026-adults.pdf",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 485,
+              "year": 2026
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 455,
+              "year": 2026
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 445,
+              "year": 2026
+            },
+            {
+              "fromWeek": 1,
+              "toWeek": 4,
+              "pricePerWeek": 495,
+              "year": 2027
+            },
+            {
+              "fromWeek": 5,
+              "toWeek": 12,
+              "pricePerWeek": 465,
+              "year": 2027
+            },
+            {
+              "fromWeek": 13,
+              "toWeek": 17,
+              "pricePerWeek": 450,
+              "year": 2027
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -26897,6 +27233,16 @@
               "startsOn": "2027-11-15",
               "placesNote": "Orientation and start date"
             }
+          ],
+          "priceTiersOriginal": [
+            {
+              "year": 2026,
+              "pricePerWeek": 630
+            },
+            {
+              "year": 2027,
+              "pricePerWeek": 655
+            }
           ]
         }
       ],
@@ -27073,6 +27419,12 @@
               "endsOn": "2028-02-25",
               "placesNote": "Special 10-week summer course for students starting an award pathway"
             }
+          ],
+          "priceTiersOriginal": [
+            {
+              "year": 2026,
+              "pricePerWeek": 545
+            }
           ]
         },
         {
@@ -27101,7 +27453,17 @@
           "currencyInferred": false,
           "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "year": 2026,
+              "pricePerWeek": 545
+            },
+            {
+              "year": 2027,
+              "pricePerWeek": 565
+            }
+          ]
         }
       ],
       "accommodation": [],
@@ -27375,7 +27737,17 @@
           "sourceUrl": "https://college.massey.ac.nz/fees-key-dates",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
-          "intakeNote": "Intakes in January, February, March, April, May, July, August, October and November, as the programme page lists them; the page gives months, not days."
+          "intakeNote": "Intakes in January, February, March, April, May, July, August, October and November, as the programme page lists them; the page gives months, not days.",
+          "priceTiersOriginal": [
+            {
+              "year": 2026,
+              "pricePerWeek": 499
+            },
+            {
+              "year": 2027,
+              "pricePerWeek": 499
+            }
+          ]
         },
         {
           "title": "English for Academic Purposes (10-week module)",
@@ -27403,7 +27775,17 @@
           "currencyInferred": false,
           "sourceUrl": "https://college.massey.ac.nz/fees-key-dates",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "year": 2026,
+              "total": 6288
+            },
+            {
+              "year": 2027,
+              "total": 6800
+            }
+          ]
         }
       ],
       "accommodation": [
@@ -27517,7 +27899,17 @@
           "currencyInferred": false,
           "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "year": 2026,
+              "pricePerWeek": 546
+            },
+            {
+              "year": 2027,
+              "pricePerWeek": 564
+            }
+          ]
         },
         {
           "title": "General English (part time, 15 hours per week)",
@@ -27545,7 +27937,17 @@
           "currencyInferred": false,
           "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "year": 2026,
+              "pricePerWeek": 417
+            },
+            {
+              "year": 2027,
+              "pricePerWeek": 430
+            }
+          ]
         },
         {
           "title": "Certificate of Attainment in English Language / Academic English (per 10-week block)",
@@ -27573,7 +27975,17 @@
           "currencyInferred": false,
           "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
           "checkedOn": "2026-11-11",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "priceTiersOriginal": [
+            {
+              "year": 2026,
+              "total": 6480
+            },
+            {
+              "year": 2027,
+              "total": 6804
+            }
+          ]
         }
       ],
       "accommodation": [

@@ -408,7 +408,13 @@ function withTiers(
       );
     }
   }
-  return { ...course, priceTiers: fix.tiers };
+  // The batch's own tiers (a different shape, or a mix of years) are kept beside the importer's.
+  const own = Array.isArray(course.priceTiers) ? course.priceTiers : [];
+  return {
+    ...course,
+    priceTiers: fix.tiers,
+    ...(own.length > 0 ? { priceTiersOriginal: own } : {}),
+  };
 }
 
 /** Apply documented field fixes to one course or accommodation item; refuses to overwrite a value the fix does not name. */
