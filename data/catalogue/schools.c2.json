@@ -5,12 +5,12 @@
  "status": "RESEARCH DATA ONLY. Not reviewed. Nothing here may be imported until a reviewer has read it.",
  "statusNote": "New schools not in schools.merged.json. Every fact group carries sourceUrl and checkedOn. Accreditation entries are school claims (UNVERIFIED) unless a register was read. candidateReady means the row meets the validator's price/year/basis tests as far as could be judged by reading; notReadyReason says why not. priceTiers lists every length tier printed; priceAmountMinor is the lowest tier. Prices are integer minor units of the school's currency.",
  "counts": {
-  "total": 7,
-  "candidateReady": 6,
+  "total": 9,
+  "candidateReady": 8,
   "notReady": 1,
   "byCountry": {
    "au": 7,
-   "nz": 0,
+   "nz": 2,
    "sg": 0
   }
  },
@@ -1507,6 +1507,315 @@
    },
    "candidateReady": false,
    "notReadyReason": "The 16+ week tier is stated only for 2025, so the 2026 'from' price cannot be identified; the 2026 list is incomplete."
+  },
+  {
+   "slug": "massey-university-college-english-auckland",
+   "name": "Massey University College (English, Auckland)",
+   "type": "pathway_college",
+   "city": "Auckland",
+   "country": "nz",
+   "summaryEn": "The pathway college of Massey University, at the Albany (Auckland) campus, running a 5-week General English programme and a 10-week English for Academic Purposes module alongside foundation and diploma programmes.",
+   "websiteUrl": "https://college.massey.ac.nz/",
+   "yearFounded": null,
+   "yearFoundedNote": "Not recorded.",
+   "accreditations": [],
+   "accreditationClaims": [],
+   "courses": [
+    {
+     "title": "General English",
+     "courseType": "general_english",
+     "cefrLevel": null,
+     "hoursPerWeek": null,
+     "lessonsPerWeek": null,
+     "minWeeks": 5,
+     "maxWeeks": null,
+     "priceAmountMinor": 49900,
+     "currency": "NZD",
+     "priceUnit": "per_week",
+     "priceIsFrom": true,
+     "priceTiers": [
+      {
+       "year": 2026,
+       "pricePerWeek": 499
+      },
+      {
+       "year": 2027,
+       "pricePerWeek": 499
+      }
+     ],
+     "priceNote": "Hours per week not stated on the General English page.",
+     "priceCovers": "NZ$499 per week stated for 2026 (applications received on or after 26 September 2025) and again for 2027 (applications received on or after 21 September 2026); fees are stated inclusive of GST. The programme page gives duration 5 weeks and intakes Jan, Feb, Mar, Apr, May, Jul, Aug, Oct, Nov. Textbook material fee NZ$80 per 10-week block (2026). A Student Services levy and insurance may also apply (EAP levy figures printed; General English levy not stated).",
+     "enrolmentFeeMinor": 40000,
+     "enrolmentFeeLabel": "Registration fee: NZ$400 (2026 and 2027 additional-fees tables)",
+     "feeYear": 2026,
+     "priceEffective": "2026 fees (applications on or after 26 Sep 2025); 2027 fees (applications on or after 21 Sep 2026)",
+     "seasonalPrices": "No low/high season prices stated on the page read.",
+     "mandatoryFees": "Registration fee NZ$400; General English textbook material fee NZ$80 per 10-week block; page says additional fees may apply including StudentSafe University Insurance and Student Services Levy.",
+     "included": "Fees stated inclusive of GST.",
+     "startDates": "Intakes: Jan, Feb, Mar, Apr, May, Jul, Aug, Oct, Nov (programme page).",
+     "currencyInferred": false,
+     "sourceUrl": "https://college.massey.ac.nz/fees-key-dates",
+     "checkedOn": "2026-11-11",
+     "confidence": "VERIFIED"
+    },
+    {
+     "title": "English for Academic Purposes (10-week module)",
+     "courseType": "english_for_academic_purposes",
+     "cefrLevel": null,
+     "hoursPerWeek": 20,
+     "lessonsPerWeek": null,
+     "minWeeks": 10,
+     "maxWeeks": 10,
+     "priceAmountMinor": 628800,
+     "currency": "NZD",
+     "priceUnit": "per_course",
+     "priceIsFrom": true,
+     "priceTiers": [
+      {
+       "year": 2026,
+       "total": 6288
+      },
+      {
+       "year": 2027,
+       "total": 6800
+      }
+     ],
+     "priceNote": null,
+     "priceCovers": "NZ$6,288 for the 10-week module (2026) and NZ$6,800 (2027), inclusive of GST. EAP 1 page: 30 hours of study a week, 20 hours of classroom instruction and 10 hours of self-study. Student Services levy NZ$291 (2026) / NZ$308 (2027) for EAP 10 weeks.",
+     "enrolmentFeeMinor": 40000,
+     "enrolmentFeeLabel": "Registration fee: NZ$400",
+     "feeYear": 2026,
+     "priceEffective": "2026 and 2027 tables",
+     "seasonalPrices": "No low/high season prices stated on the page read.",
+     "mandatoryFees": "Student Services levy NZ$291 (2026) for EAP 10 weeks; insurance NZ$899 per year (2026).",
+     "included": "GST included.",
+     "startDates": null,
+     "currencyInferred": false,
+     "sourceUrl": "https://college.massey.ac.nz/fees-key-dates",
+     "checkedOn": "2026-11-11",
+     "confidence": "VERIFIED"
+    }
+   ],
+   "accommodation": [
+    {
+     "name": "Homestay (2026)",
+     "accommodationType": "homestay",
+     "priceAmountMinor": 40000,
+     "currency": "NZD",
+     "priceUnit": "per_week",
+     "priceIsFrom": false,
+     "priceCovers": "NZ$400 per week paid directly to the homestay provider (2026 table); homestay administration fee NZ$385 one-off and 2 weeks advance board NZ$800 are separate.",
+     "sourceUrl": "https://college.massey.ac.nz/fees-key-dates",
+     "checkedOn": "2026-11-11",
+     "confidence": "VERIFIED",
+     "feeYear": 2026
+    }
+   ],
+   "studentLife": [],
+   "registrations": [],
+   "sourceUrls": [
+    "https://college.massey.ac.nz/fees-key-dates",
+    "https://college.massey.ac.nz/general-english",
+    "https://college.massey.ac.nz/english-for-academic-purposes-1"
+   ],
+   "checkedOn": "2026-11-11",
+   "confidence": {
+    "identity": "VERIFIED",
+    "accreditations": "none stated",
+    "courses": "VERIFIED",
+    "accommodation": "VERIFIED"
+   },
+   "gaps": [
+    "Hours per week for General English not stated.",
+    "No accreditation wording or NZQA register read.",
+    "Year stated both for 2026 and 2027 pages (2027 page dated for applications from 21 Sep 2026)."
+   ],
+   "media": [],
+   "robotsAndTerms": {
+    "robots": "robots.txt disallows only ?lightbox= and a few named bots; pages read are allowed.",
+    "checkedOn": "2026-11-11"
+   },
+   "candidateReady": true,
+   "notReadyReason": null
+  },
+  {
+   "slug": "university-of-waikato-college-english",
+   "name": "University of Waikato College (English)",
+   "type": "pathway_college",
+   "city": "Hamilton",
+   "country": "nz",
+   "summaryEn": "The pathway college of the University of Waikato, whose fee page lists General English at full-time (23 hours) and part-time (15 hours) weekly rates and a 10-week Academic English block, for 2026 and 2027.",
+   "websiteUrl": "https://college.waikato.ac.nz/",
+   "yearFounded": null,
+   "yearFoundedNote": "Not recorded.",
+   "accreditations": [],
+   "accreditationClaims": [],
+   "courses": [
+    {
+     "title": "General English (full time, 23 hours per week)",
+     "courseType": "general_english",
+     "cefrLevel": null,
+     "hoursPerWeek": 23,
+     "lessonsPerWeek": null,
+     "minWeeks": 3,
+     "maxWeeks": null,
+     "priceAmountMinor": 54600,
+     "currency": "NZD",
+     "priceUnit": "per_week",
+     "priceIsFrom": true,
+     "priceTiers": [
+      {
+       "year": 2026,
+       "pricePerWeek": 546
+      },
+      {
+       "year": 2027,
+       "pricePerWeek": 564
+      }
+     ],
+     "priceNote": null,
+     "priceCovers": "NZ$546 per week (2026 fees) and NZ$564 per week (2027 table). Page: study for a minimum of three weeks to six months; pay for four weeks and get the fifth week free. Application fee (English only) NZ$220. GST wording not found on the page.",
+     "enrolmentFeeMinor": 22000,
+     "enrolmentFeeLabel": "Application Fee (English only): NZ$220 (printed as 'Appliation Fee' in 2026 list)",
+     "feeYear": 2026,
+     "priceEffective": "'2026 International Tuition Fees' and '2027 International Tuition Fees' headings",
+     "seasonalPrices": "No low/high season prices stated on the page read.",
+     "mandatoryFees": "Not clear: Student Services fees and insurance appear in the other-fees tables (not stated whether they apply to English-only study).",
+     "included": "Not stated.",
+     "startDates": "Not stated on the page read.",
+     "currencyInferred": false,
+     "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
+     "checkedOn": "2026-11-11",
+     "confidence": "VERIFIED"
+    },
+    {
+     "title": "General English (part time, 15 hours per week)",
+     "courseType": "general_english",
+     "cefrLevel": null,
+     "hoursPerWeek": 15,
+     "lessonsPerWeek": null,
+     "minWeeks": 3,
+     "maxWeeks": null,
+     "priceAmountMinor": 41700,
+     "currency": "NZD",
+     "priceUnit": "per_week",
+     "priceIsFrom": true,
+     "priceTiers": [
+      {
+       "year": 2026,
+       "pricePerWeek": 417
+      },
+      {
+       "year": 2027,
+       "pricePerWeek": 430
+      }
+     ],
+     "priceNote": null,
+     "priceCovers": "NZ$417 per week (2026); NZ$430 per week (2027). 15 hours per week.",
+     "enrolmentFeeMinor": 22000,
+     "enrolmentFeeLabel": "Application Fee (English only): NZ$220",
+     "feeYear": 2026,
+     "priceEffective": "2026 and 2027 headings",
+     "seasonalPrices": "No low/high season prices stated on the page read.",
+     "mandatoryFees": null,
+     "included": null,
+     "startDates": null,
+     "currencyInferred": false,
+     "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
+     "checkedOn": "2026-11-11",
+     "confidence": "VERIFIED"
+    },
+    {
+     "title": "Certificate of Attainment in English Language / Academic English (per 10-week block)",
+     "courseType": "english_for_academic_purposes",
+     "cefrLevel": null,
+     "hoursPerWeek": null,
+     "lessonsPerWeek": null,
+     "minWeeks": 10,
+     "maxWeeks": 10,
+     "priceAmountMinor": 648000,
+     "currency": "NZD",
+     "priceUnit": "per_course",
+     "priceIsFrom": true,
+     "priceTiers": [
+      {
+       "year": 2026,
+       "total": 6480
+      },
+      {
+       "year": 2027,
+       "total": 6804
+      }
+     ],
+     "priceNote": null,
+     "priceCovers": "NZ$6,480 per 10-week block (2026) and NZ$6,804 (2027).",
+     "enrolmentFeeMinor": 22000,
+     "enrolmentFeeLabel": "Application Fee (English only): NZ$220",
+     "feeYear": 2026,
+     "priceEffective": "2026 and 2027 headings",
+     "seasonalPrices": "No low/high season prices stated on the page read.",
+     "mandatoryFees": null,
+     "included": null,
+     "startDates": null,
+     "currencyInferred": false,
+     "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
+     "checkedOn": "2026-11-11",
+     "confidence": "VERIFIED"
+    }
+   ],
+   "accommodation": [
+    {
+     "name": "Homestay, individual, per week (2026)",
+     "accommodationType": "homestay",
+     "priceAmountMinor": 39200,
+     "currency": "NZD",
+     "priceUnit": "per_week",
+     "priceIsFrom": false,
+     "priceCovers": "NZ$392 per week (individual) and NZ$378 per week (group) in 2026; homestay placement fee NZ$490.",
+     "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
+     "checkedOn": "2026-11-11",
+     "confidence": "VERIFIED",
+     "feeYear": 2026
+    },
+    {
+     "name": "Homestay, individual, per week (2027)",
+     "accommodationType": "homestay",
+     "priceAmountMinor": 40600,
+     "currency": "NZD",
+     "priceUnit": "per_week",
+     "priceIsFrom": false,
+     "priceCovers": "NZ$406 per week in the 2027 table; placement fee NZ$490.",
+     "sourceUrl": "https://college.waikato.ac.nz/admissions/fees/",
+     "checkedOn": "2026-11-11",
+     "confidence": "VERIFIED",
+     "feeYear": 2027
+    }
+   ],
+   "studentLife": [],
+   "registrations": [],
+   "sourceUrls": [
+    "https://college.waikato.ac.nz/admissions/fees/"
+   ],
+   "checkedOn": "2026-11-11",
+   "confidence": {
+    "identity": "VERIFIED",
+    "accreditations": "none stated",
+    "courses": "VERIFIED",
+    "accommodation": "VERIFIED"
+   },
+   "gaps": [
+    "Whether prices include GST is not stated.",
+    "No accreditation wording or NZQA register read.",
+    "Start dates not read.",
+    "Page says a maximum of six months; stored as maxWeeks null."
+   ],
+   "media": [],
+   "robotsAndTerms": {
+    "robots": "robots.txt: 'User-agent: * Disallow:' (nothing disallowed).",
+    "checkedOn": "2026-11-11"
+   },
+   "candidateReady": true,
+   "notReadyReason": null
   }
  ]
 }
