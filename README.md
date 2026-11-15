@@ -8,8 +8,12 @@ to first day of class, not just a school listing.
 > (or answer four questions), open a school and a course, see a live quote, save
 > and compare, register, apply, message the school, and track a nine-stage
 > journey, in English and Arabic (right to left) on every page; parents and
-> agents link to a student who accepts. Not yet in production use: the catalogue
-> is invented demo data, and notifications, document upload and automatic
+> agents link to a student who accepts. Not open to the public yet: Production is
+> behind a private access code. The local seed (`pnpm db:seed`) is 20 invented
+> demo schools; a real catalogue of 42 reviewed schools was loaded into
+> Production on 2026-11-10 and 2026-11-11 (reported in
+> [`docs/catalogue/LOAD_RUNBOOK.md`](docs/catalogue/LOAD_RUNBOOK.md); this
+> README cannot check Production). Notifications, document upload and automatic
 > verification of school accounts are still to come. See
 > [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) for an honest account and
 > [`docs/TASKS.md`](docs/TASKS.md) for what is next.
@@ -51,7 +55,7 @@ Check it is wired up:
 
 ```bash
 curl http://localhost:3000/api/v1/health
-# {"data":{"status":"ok","checks":{"database":{"status":"ok","latencyMs":2},"migrations":{"status":"ok","applied":9,"expected":9}}}}
+# {"data":{"status":"ok","checks":{"database":{"status":"ok","latencyMs":2},"migrations":{"status":"ok","applied":27,"expected":27}}}}
 ```
 
 ## Commands
@@ -89,10 +93,12 @@ installed: `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium pnpm test:e2e`.
    `POSTGRES_URL`) by hand for another provider. `NEXT_PUBLIC_APP_URL` is
    optional: blank or unset falls back to Vercel's own deployment URL.
 2. Deploy, or redeploy. Every production build runs `pnpm vercel-build`
-   (`vercel.json`), which applies migrations and, on an empty catalogue
-   only, loads the demo schools before `next build` (D-0025). If the
-   database is missing or still a placeholder, the build stops and its log
-   says what to set.
+   (`vercel.json`), which applies migrations before `next build` (D-0025).
+   It never loads the demo schools in production (D-0054); a real catalogue
+   is loaded only when the owner has set the approval variables for that one
+   load (D-0067, `docs/catalogue/LOAD_RUNBOOK.md`). If the database is
+   missing or still a placeholder, the build stops and its log says what to
+   set.
 3. `GET /api/v1/health` should report the database and migrations as `ok`.
 
 To set up a database by hand instead: `DATABASE_URL=<string> pnpm db:migrate`
