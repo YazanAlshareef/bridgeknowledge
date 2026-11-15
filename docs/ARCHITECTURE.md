@@ -1,6 +1,8 @@
 # Architecture
 
-Last reviewed: 2026-10-07 (W10)
+Last reviewed: 2026-10-07 (W10). Corrected 2026-11-15 against `main` at `e4b9b8e`
+for the items listed in pull request #61 only; every other section keeps its
+W10 review date.
 
 ## Canonical status
 
@@ -16,7 +18,7 @@ pull request rather than build an alternative alongside it.
 | Layer                  | Choice                                 | Version           |
 | ---------------------- | -------------------------------------- | ----------------- |
 | Language               | TypeScript (strict)                    | 5.9               |
-| Web framework          | Next.js, App Router                    | 16.3              |
+| Web framework          | Next.js, App Router                    | 16.4              |
 | UI runtime             | React                                  | 19.2              |
 | Styling                | Tailwind CSS v4, CSS custom properties | 4.3               |
 | Database               | PostgreSQL                             | 16 (15+ required) |
@@ -28,9 +30,11 @@ pull request rather than build an alternative alongside it.
 | Package manager        | pnpm                                   | 10.33             |
 | Runtime                | Node.js                                | 22                |
 
-Authentication and file storage are **not chosen yet** — see
-`docs/DECISIONS.md` D-0006 and D-0007. Nothing in the codebase depends on a
-particular provider for either.
+Authentication is first-party sessions on our own Postgres (D-0017, which
+superseded the Better Auth plan in D-0011 and the deferral in D-0006). File
+storage is **not chosen yet** (D-0007): the `documents` table holds metadata
+and an opaque `storage_key`, and no upload path exists. Nothing in the
+codebase depends on a particular storage provider.
 
 ## The constraint that shaped this design
 
@@ -76,6 +80,12 @@ UI module. Breaking it fails CI.
 └─────────────────────────────────────────────────────────────┘
 ```
 
+Server-rendered pages are a second client of the service layer. A page such as
+`/schools` or `/dashboard` imports a service and calls it directly with the
+`Actor` from `currentActor()`; only browser components (for example the apply
+card, `CourseApply.tsx`) fetch `/api/v1`. Both paths reach the same services,
+so the same rules apply to each.
+
 ### Why an `Actor` parameter instead of an ambient session
 
 Every service takes an `Actor` as its first argument (`src/server/auth/context.ts`).
@@ -100,7 +110,8 @@ questions ("is this parent a verified guardian of this student?") are answered
 without a second query inside every predicate.
 
 A request becomes an `Actor` in exactly one place,
-`AuthService.actorFromTokens()` (cookie first, then bearer token, D-0029). Pages reach it through `currentActor()`
+`AuthService.actorFromCarriers()` (cookie first, then bearer token, D-0029; an
+administrator's session is accepted from the cookie only, D-0061). Pages reach it through `currentActor()`
 (`src/lib/current-actor.ts`, which reads `next/headers`); nothing else parses
 a credential.
 
@@ -140,8 +151,12 @@ a credential.
 - **Pages** (all server-rendered and dynamic): `/`, `/schools`,
   `/schools/[slug]`, the course page above, `/compare`, `/how-it-works`,
   `/dashboard`, `/school`, `/applications/[id]`, `/login`, `/register`,
-  `/admin/claims`, `/dev/design-system` (404 in production), and designed
-  `not-found`, `error` and `global-error`. Search state lives in the URL
+  `/account/privacy`, `/advisor`, `/complaints`, `/support`, `/visa`,
+  `/cookies`, `/privacy`, `/terms`, `/photo-credits`, the administrator pages
+  under `/admin` (`login`, `bootstrap`, `claims`, `agents`, `runtime`,
+  `blockers`, `support`, `complaints`, `knowledge`, `pricing`, `marketing`,
+  `student-care`, `admissions`), `/dev/design-system` (404 in production), and
+  designed `not-found`, `error` and `global-error`. Search state lives in the URL
   (`search-filters.ts` parses and writes it); money in the form is major units,
   in the URL minor units.
 - **Works without JavaScript**: every page's content and the search, finder,
@@ -395,7 +410,7 @@ request
   → read the session tokens     cookie, then Authorization: Bearer
                                 (currentActor(); sessionTokensFromRequest()
                                 in the auth routes)
-  → AuthService.actorFromTokens the first token that is a live session:
+  → AuthService.actorFromCarriers the first token that is a live session:
                                 hash, look up an unexpired, unrevoked one
   → load the user               and their scope: schoolIds,
                                 guardedStudentIds (ACTIVE guardianships only)
@@ -420,7 +435,7 @@ cookie cannot hide a valid token; logout revokes both (D-0029).
 Enforced server-side, in two layers:
 
 1. **Application layer** — pure predicates in `src/server/auth/`, unit tested,
-   fed by the `Actor` that `AuthService.actorFromTokens()` builds.
+   fed by the `Actor` that `AuthService.actorFromCarriers()` builds.
    `canAccessStudent`, `canAdministerSchool`, `canAccessApplication`, plus the
    status-transition rules in `src/server/domain/application-status.ts`.
 2. **Database layer** — constraints today; row-level security is planned but
