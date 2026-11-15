@@ -1277,9 +1277,9 @@
     },
     {
       "slug": "rmit-university-pathways-english-language",
-      "body": "CRICOS course code (General English / English Language Pathways) 120098J",
-      "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english",
-      "evidence": "page text contains 'English Language Pathways (CRICOS course code 120098J)'",
+      "body": "CRICOS course code (IELTS Preparation) 120099H",
+      "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation",
+      "evidence": "page text contains 'IELTS Preparation Program consists of 2 accredited courses (CRICOS course code 120099H) delivered by RMIT UP (CRICOS Provider No. 01912G)' (read 2026-11-15; replaces the General English code 120098J, as General English is not carried)",
       "checkedOn": "2026-11-15"
     }
   ],
@@ -4008,14 +4008,16 @@
             "startsOn": "2027-11-15",
             "placesNote": "Orientation and start date"
           }
-        ]
+        ],
+        "startDates": "Term-based intakes for 2027, from 4 January 2027 (see the intake dates listed for this course)."
       },
       "expect": {
         "priceAmountMinor": 63000,
         "feeYear": 2026,
-        "priceCovers": "'Course fee: AUD$630 per week' under the 2026 GEAP fees heading and 'AUD$655 per week' under the 2027 GEAP fees heading. Enrolment must be in five-week blocks. Overseas Student Health Cover is required for student-visa holders and is separate. CRICOS course code 115633M. Hours per week and any enrolment fee are not stated on the page."
+        "priceCovers": "'Course fee: AUD$630 per week' under the 2026 GEAP fees heading and 'AUD$655 per week' under the 2027 GEAP fees heading. Enrolment must be in five-week blocks. Overseas Student Health Cover is required for student-visa holders and is separate. CRICOS course code 115633M. Hours per week and any enrolment fee are not stated on the page.",
+        "startDates": "Term-based intakes listed for 2026 and 2027 (for example 2026 ELC Term 3 starts 16 November; 2027 ELC Term 1 starts 4 January)."
       },
-      "evidence": "https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/ (robots allows it) read 2026-11-15: '2027 GEAP fees: Course fee: AUD$655 per week.' (2026: AUD$630), 'Enrolment for GEAP must be in five-week blocks', '2027 GEAP intake dates' table (Orientation and Start date: Monday, 4 January; 15 February; 22 March; 3 May; 7 June; 19 July; 23 August; Tuesday, 5 October; Monday, 15 November). The 2026 intake of 16 November 2026 is not stored: it starts before the next load and enrolment closes 27 November 2026.",
+      "evidence": "https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/ (robots allows it) read 2026-11-15: '2027 GEAP fees: Course fee: AUD$655 per week.' (2026: AUD$630), 'Enrolment for GEAP must be in five-week blocks', '2027 GEAP intake dates' table (Orientation and Start date: Monday, 4 January; 15 February; 22 March; 3 May; 7 June; 19 July; 23 August; Tuesday, 5 October; Monday, 15 November). The 2026 intake of 16 November 2026 is not stored: it starts before the next load and enrolment closes 27 November 2026. Start-dates text no longer names the 2026 intake of 16 November (review of PR #59).",
       "checkedOn": "2026-11-15"
     },
     {
@@ -4058,16 +4060,18 @@
             "startsOn": "2027-10-04",
             "placesNote": "Level 2"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation/apply-now"
       },
       "expect": {
         "priceAmountMinor": 54500,
         "feeYear": 2026,
         "priceIsFrom": true,
         "currencyInferred": false,
-        "priceCovers": "2026: AU$545 per week, enrolment fee AU$260; the apply page also prints 2027 tuition AU$565 per week. 20 hours per week; each of two levels is 200 hours (10 weeks). CRICOS 120099H."
+        "priceCovers": "2026: AU$545 per week, enrolment fee AU$260; the apply page also prints 2027 tuition AU$565 per week. 20 hours per week; each of two levels is 200 hours (10 weeks). CRICOS 120099H.",
+        "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation"
       },
-      "evidence": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation/apply-now (robots allows it) read 2026-11-15: 'Enrolment fee = $260', '2027 tuition fees per week = $565' (no currency code), IELTS Preparation Level 1 intakes 'Intake 1, 2027 (05 January) Intake 6, 2027 (12 July)', Level 2 'Intake 3, 2027 (15 March) Intake 8, 2027 (04 October)'; the course page prints '2026 fees ... AU$545' and 'Enrolment fee: AU$260'",
+      "evidence": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation/apply-now (robots allows it) read 2026-11-15: 'Enrolment fee = $260', '2027 tuition fees per week = $565' (no currency code), IELTS Preparation Level 1 intakes 'Intake 1, 2027 (05 January) Intake 6, 2027 (12 July)', Level 2 'Intake 3, 2027 (15 March) Intake 8, 2027 (04 October)'; the course page prints '2026 fees ... AU$545' and 'Enrolment fee: AU$260' Price source: the apply-now page, where the 2027 '$565' per week is printed (the IELTS page prints only 2026 AU$545) (review of PR #59).",
       "checkedOn": "2026-11-15"
     },
     {

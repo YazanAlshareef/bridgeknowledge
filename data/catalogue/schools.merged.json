@@ -27187,7 +27187,7 @@
           "seasonalPrices": "No low/high season prices stated on the page read.",
           "mandatoryFees": "Overseas Student Health Cover for student-visa holders.",
           "included": null,
-          "startDates": "Term-based intakes listed for 2026 and 2027 (for example 2026 ELC Term 3 starts 16 November; 2027 ELC Term 1 starts 4 January).",
+          "startDates": "Term-based intakes for 2027, from 4 January 2027 (see the intake dates listed for this course).",
           "currencyInferred": false,
           "sourceUrl": "https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/",
           "checkedOn": "2026-11-11",
@@ -27306,7 +27306,7 @@
         "originalIndex": 4,
         "fixes": [
           "accreditation \"CRICOS course code (GEAP) 115633M\": source https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/; page text contains 'CRICOS Code: 115633M' under the 2026 and 2027 GEAP intake dates [2026-11-15]",
-          "course \"General English for Academic Purposes (GEAP)\": priceAmountMinor, feeYear, priceCovers, intakes; https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/ (robots allows it) read 2026-11-15: '2027 GEAP fees: Course fee: AUD$655 per week.' (2026: AUD$630), 'Enrolment for GEAP must be in five-week blocks', '2027 GEAP intake dates' table (Orientation and Start date: Monday, 4 January; 15 February; 22 March; 3 May; 7 June; 19 July; 23 August; Tuesday, 5 October; Monday, 15 November). The 2026 intake of 16 November 2026 is not stored: it starts before the next load and enrolment closes 27 November 2026. [2026-11-15]",
+          "course \"General English for Academic Purposes (GEAP)\": priceAmountMinor, feeYear, priceCovers, intakes, startDates; https://adelaide.edu.au/study/english-language-centre/general-english-for-academic-purposes/ (robots allows it) read 2026-11-15: '2027 GEAP fees: Course fee: AUD$655 per week.' (2026: AUD$630), 'Enrolment for GEAP must be in five-week blocks', '2027 GEAP intake dates' table (Orientation and Start date: Monday, 4 January; 15 February; 22 March; 3 May; 7 June; 19 July; 23 August; Tuesday, 5 October; Monday, 15 November). The 2026 intake of 16 November 2026 is not stored: it starts before the next load and enrolment closes 27 November 2026. Start-dates text no longer names the 2026 intake of 16 November (review of PR #59). [2026-11-15]",
           "row: summaryAr, summaryArStatus; Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md) [2026-11-15]"
         ]
       },
@@ -27335,9 +27335,9 @@
           "confidence": "UNVERIFIED"
         },
         {
-          "body": "CRICOS course code (General English / English Language Pathways) 120098J",
+          "body": "CRICOS course code (IELTS Preparation) 120099H",
           "kind": "claim_unverified",
-          "registrationNumber": "120098J",
+          "registrationNumber": "120099H",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
           "checkedOn": "2026-11-11",
@@ -27370,7 +27370,7 @@
           "included": null,
           "startDates": "Level 1 intakes e.g. 5 Jan 2027, 12 Jul 2027; Level 2 e.g. 28 Sep 2026, 15 Mar 2027 (apply page).",
           "currencyInferred": true,
-          "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation",
+          "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation/apply-now",
           "checkedOn": "2026-11-11",
           "confidence": "VERIFIED",
           "intakes": [
@@ -27416,8 +27416,8 @@
           "confidence": "UNVERIFIED"
         },
         {
-          "type": "CRICOS course code (General English / English Language Pathways)",
-          "code": "120098J",
+          "type": "CRICOS course code (IELTS Preparation)",
+          "code": "120099H",
           "statedBy": "school page",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
@@ -27469,13 +27469,13 @@
         },
         {
           "kind": "registration",
-          "body": "CRICOS course code (General English / English Language Pathways) 120098J",
-          "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english",
+          "body": "CRICOS course code (IELTS Preparation) 120099H",
+          "sourceUrl": "https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation",
           "checkedOn": "2026-11-11",
           "registerUrl": null,
           "registerShows": "Not checked (CRICOS register disallows automated access).",
           "claimText": null,
-          "registrationNumber": "120098J",
+          "registrationNumber": "120099H",
           "confidence": "UNVERIFIED",
           "origin": "registrations"
         }
@@ -27489,9 +27489,9 @@
         "originalIndex": 5,
         "fixes": [
           "accreditation \"CRICOS provider code (RMIT UP) 01912G\": source https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english; page text contains 'RMIT UP (CRICOS Provider No. 01912G)' [2026-11-15]",
-          "accreditation \"CRICOS course code (General English / English Language Pathways) 120098J\": source https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/general-english; page text contains 'English Language Pathways (CRICOS course code 120098J)' [2026-11-15]",
+          "accreditation \"CRICOS course code (IELTS Preparation) 120099H\": source https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation; page text contains 'IELTS Preparation Program consists of 2 accredited courses (CRICOS course code 120099H) delivered by RMIT UP (CRICOS Provider No. 01912G)' (read 2026-11-15; replaces the General English code 120098J, as General English is not carried) [2026-11-15]",
           "course \"General English\": priceAmountMinor, priceCovers; rmit.edu.au General English page read 2026-11-15: only '2026 fees: Tuition fees per week of study: AU$545' is printed; all stored intakes are 2027 starts, so the 2026 fee is not stored for them (review of PR #59). The apply page's '2027 tuition fees per week = $565' sits in a form that also lists the General English stream, so it is not taken as the General English fee [2026-11-15]",
-          "course \"IELTS Preparation\": priceAmountMinor, feeYear, priceIsFrom, currencyInferred, priceCovers, intakes; https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation/apply-now (robots allows it) read 2026-11-15: 'Enrolment fee = $260', '2027 tuition fees per week = $565' (no currency code), IELTS Preparation Level 1 intakes 'Intake 1, 2027 (05 January) Intake 6, 2027 (12 July)', Level 2 'Intake 3, 2027 (15 March) Intake 8, 2027 (04 October)'; the course page prints '2026 fees ... AU$545' and 'Enrolment fee: AU$260' [2026-11-15]",
+          "course \"IELTS Preparation\": priceAmountMinor, feeYear, priceIsFrom, currencyInferred, priceCovers, intakes, sourceUrl; https://www.rmit.edu.au/study-with-us/levels-of-study/pre-university-study/english-language/ielts-preparation/apply-now (robots allows it) read 2026-11-15: 'Enrolment fee = $260', '2027 tuition fees per week = $565' (no currency code), IELTS Preparation Level 1 intakes 'Intake 1, 2027 (05 January) Intake 6, 2027 (12 July)', Level 2 'Intake 3, 2027 (15 March) Intake 8, 2027 (04 October)'; the course page prints '2026 fees ... AU$545' and 'Enrolment fee: AU$260' Price source: the apply-now page, where the 2027 '$565' per week is printed (the IELTS page prints only 2026 AU$545) (review of PR #59). [2026-11-15]",
           "row: summaryAr, summaryArStatus, summaryEn; Arabic summary translated from this row's own English summary only, drafted by Claude on 2026-11-15: no new fact, names kept in Latin script, Western digits, no hedge added or removed; not yet read by a native speaker (docs/catalogue/ARABIC_REVIEW.md); English summary corrected 2026-11-15: no Academic English course is carried for this school (review of PR #59) [2026-11-15]"
         ]
       },
