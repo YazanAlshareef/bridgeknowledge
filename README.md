@@ -96,7 +96,8 @@ installed: `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium pnpm test:e2e`.
    (`vercel.json`), which applies migrations before `next build` (D-0025).
    It never loads the demo schools in production (D-0054); a real catalogue
    is loaded only when the owner has set the approval variables for that one
-   load (D-0067, `docs/catalogue/LOAD_RUNBOOK.md`). If the database is
+   load (`scripts/prepare-database.ts`, `docs/catalogue/LOAD_RUNBOOK.md`; the
+   decision record D-0067 still reads "Proposed"). If the database is
    missing or still a placeholder, the build stops and its log says what to
    set.
 3. `GET /api/v1/health` should report the database and migrations as `ok`.

@@ -1,7 +1,7 @@
 # Architecture
 
 Last reviewed: 2026-10-07 (W10). Corrected 2026-11-15 against `main` at `e4b9b8e`
-for the items listed in that pull request only; every other section keeps its
+for the items listed in pull request #61 only; every other section keeps its
 W10 review date.
 
 ## Canonical status
