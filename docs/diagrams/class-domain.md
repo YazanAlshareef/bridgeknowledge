@@ -14,8 +14,8 @@ classDiagram
     kind: user
     userId: string
     role: UserRole
-    schoolIds: string[]
-    guardedStudentIds: string[]
+    schoolIds: readonly string[]
+    guardedStudentIds: readonly string[]
   }
   class UserRole {
     <<enumeration>>
@@ -62,10 +62,11 @@ classDiagram
     priceCurrency: string
     priceUnit: PriceUnit
     enrolmentFeeMinor: number
+    enrolmentFeePublished?: boolean
     weeks: number or null
     minWeeks: number
     maxWeeks: number or null
-    priceBasis?: PriceBasis
+    priceBasis?: PriceBasis or null
     priceTiers?: fromWeeks and priceMinor pairs
   }
   class Quote {

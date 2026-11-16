@@ -10,7 +10,7 @@ _The PostgreSQL tables, split into domains, with their foreign keys and the rule
 - **Cardinality comes from the schema.** A foreign key column gives "many on this side". `NOT NULL` makes the parent required (`||`), a nullable column makes it optional (`|o`). A unique constraint or unique index on the foreign key column makes the child side "zero or one" (`o|`). A partial unique index is drawn as "many" because many rows can exist over time, and the index limit is written in the list under the picture.
 - **Foreign keys the schema does not have are not drawn.** Where a column looks like a reference but carries none, the notes say so.
 - **Delete behaviour** (`cascade`, `restrict`, `set null`) is in the schema but not drawn. The lists below state it only where it is relevant to an invariant.
-- **Nothing here was rendered.** The Mermaid blocks have not been viewed in a renderer.
+- **Rendering.** An independent reviewer rendered all ten blocks with Mermaid 11 in Chromium at `fd5d804` and none failed. Trigger behaviour in the lists below is read from the migration SQL, not observed on a database.
 
 ## Identity, sessions and consent links
 

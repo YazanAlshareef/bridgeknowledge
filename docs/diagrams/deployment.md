@@ -44,7 +44,7 @@ flowchart TB
   build --> prep
   prep -->|"production only"| setup
   setup -->|"migrate over the direct URL<br/>when one is set"| pg
-  setup --> cat
+  prep -->|"then, after the migrations"| cat
   cat -->|"if approved"| pg
 
   visitor -->|"HTTPS"| gate

@@ -59,6 +59,7 @@ flowchart TB
   comps --> lib
   comps -->|"constants and types"| domain
   comps -->|"types, plus site-header.tsx"| svc
+  comps -->|"type only, admin/agents/guard.ts"| auth
 
   lib -->|"current-actor.ts, read-destinations.ts,<br/>linked-students.ts"| svc
   lib -->|"current-actor.ts, read-destinations.ts"| auth
