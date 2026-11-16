@@ -74,7 +74,7 @@ export const HOW_IT_WORKS_COPY = {
     weDoNotItems: [
       "We are an independent platform, not a school or an agency, and not a government authority. We do not issue visas or give government approvals, and we cannot speed either up.",
       "We do not set or change prices. Each price is the school's own, in the currency that school bills in, and is never converted.",
-      "We do not verify accreditations. Each one is reported by the school, and is labelled that way.",
+      "Accreditations are reported by the school. Where we have checked one against the issuing body's own register, the school's page says so, with the date and a link. We do not describe any of it as an approval.",
       "We do not book flights or take payments. The flight search is a demonstration and says so. Fees are paid to the school directly.",
     ],
 
@@ -111,7 +111,7 @@ export const HOW_IT_WORKS_COPY = {
       },
       {
         q: "Are the accreditations checked?",
-        a: "Not by us. Each accreditation on a school's page is what that school reports about itself, and it's labelled that way. If an accreditation matters to your decision, confirm it with the accrediting body.",
+        a: "Only where a school's page says so. Accreditations are reported by the school. Where we have checked one against the issuing body's own register, the school's page says so, with the date and a link. If an accreditation matters to your decision, confirm it with the accrediting body.",
       },
       {
         q: "Why are prices in different currencies?",
@@ -154,7 +154,7 @@ export const HOW_IT_WORKS_COPY = {
     weDoNotItems: [
       "نحن منصة مستقلة وليست جهة حكومية، ولا معهد ولا وكالة. ما نمنح التأشيرات ولا نصدر أي موافقات حكومية، وما نقدر نسرّع أي واحد منها.",
       "ما نحدد الأسعار ولا نغيّرها. كل سعر هو سعر المعهد نفسه، بالعملة اللي يتعامل فيها، وما نحوّله لعملة ثانية.",
-      "ما نتحقق من الاعتمادات. كل اعتماد يذكره المعهد عن نفسه، ونكتبه بهالشكل.",
+      "الاعتمادات يذكرها المعهد. وحيث راجعنا جهة منها في سجل الجهة المانحة نفسه، تذكر صفحة المعهد ذلك، مع تاريخ المراجعة ورابط السجل. ولا نقدّم أيًّا منها على أنه إقرار منا.",
       "ما نحجز رحلات ولا نستلم مدفوعات. بحث الرحلات تجريبي وهو يوضح هذا، والرسوم تدفعها للمعهد مباشرة.",
     ],
 
@@ -190,8 +190,8 @@ export const HOW_IT_WORKS_COPY = {
         a: "لا. التأشيرة تصدرها حكومة البلد اللي بتدرس فيه، وما فيه منصة تقدر تمنحها أو تسرّعها. اللي نسويه إننا نوضح لك المستندات اللي يطلبها الموعد عادةً، ونخليك تتابع موعدك مع طلبك.",
       },
       {
-        q: "هل الاعتمادات موثّقة؟",
-        a: "مو من طرفنا. كل اعتماد في صفحة المعهد هو اللي يذكره المعهد عن نفسه، ونكتبه بهالشكل. إذا الاعتماد مهم في قرارك، تأكد منه عند الجهة المانحة.",
+        q: "هل يراجع بريدج نولدج الاعتمادات؟",
+        a: "فقط حيث تذكر صفحة المعهد ذلك. الاعتمادات يذكرها المعهد. وحيث راجعنا جهة منها في سجل الجهة المانحة نفسه، تذكر صفحة المعهد ذلك، مع تاريخ المراجعة ورابط السجل. وإذا كانت إحدى هذه الجهات مهمة في قرارك، فتأكد منها لدى الجهة المانحة.",
       },
       {
         q: "ليش الأسعار بعملات مختلفة؟",

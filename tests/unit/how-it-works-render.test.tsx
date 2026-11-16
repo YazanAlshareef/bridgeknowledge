@@ -94,7 +94,8 @@ describe("what the page says about Bridge Knowledge (bridge-design section 5)", 
     expect(text).toMatch(/do not issue visas/i);
     expect(text).toMatch(/never converted/i);
     expect(text).toMatch(/reported by the school/i);
-    expect(text).toMatch(/do not verify/i);
+    expect(text).toMatch(/checked one against the issuing body/i);
+    expect(text).not.toMatch(/do not verify/i);
     expect(text).toMatch(/independent/i);
     // Consent: the student decides.
     expect(text).toMatch(/student accepts/i);
@@ -105,8 +106,8 @@ describe("what the page says about Bridge Knowledge (bridge-design section 5)", 
     expect(text).toContain("جهة حكومية");
     expect(text).toContain("التأشيرات");
     expect(text).toContain("ما نحوّل");
-    expect(text).toContain("يذكره المعهد");
-    expect(text).toContain("ما نتحقق");
+    expect(text).toContain("يذكرها المعهد");
+    expect(text).toContain("راجعنا جهة منها");
     expect(text).toContain("مستقلة");
     expect(text).toContain("يوافق الطالب");
   });
@@ -163,6 +164,6 @@ describe("what the page says about Bridge Knowledge (bridge-design section 5)", 
   it("the FAQ still says visas and accreditations are not ours to grant or check", () => {
     const faq = HOW_IT_WORKS_COPY.en.faq.map((item) => item.a).join(" ");
     expect(faq).toMatch(/no platform can grant one/i);
-    expect(faq).toMatch(/Not by us/);
+    expect(faq).toMatch(/Only where a school's page says so/);
   });
 });

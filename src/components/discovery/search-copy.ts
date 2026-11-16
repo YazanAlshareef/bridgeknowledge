@@ -123,7 +123,7 @@ const EN: DiscoveryCopy = {
     title: "Find a school",
     description:
       "Search English language schools by destination, city, course type and price.",
-    lead: "Every school below is listed with the accreditations it reports and the prices it publishes. Accreditations are reported by the school; we do not verify them.",
+    lead: "Every school below is listed with the accreditations it reports and the prices it publishes. Accreditations are reported by the school. Where we have checked one against the issuing body's own register, the school's page says so, with the date and a link.",
     invalidTitle: "That search could not be run",
     fieldErrorsTitle: "Check your filters",
     newSearch: "Clear filters",
@@ -263,7 +263,7 @@ const AR: DiscoveryCopy = {
     title: "ابحث عن معهد",
     description:
       "ابحث عن معاهد اللغة الإنجليزية حسب الوجهة والمدينة ونوع الدورة والسعر.",
-    lead: "كل معهد هنا معروض مع الاعتمادات والأسعار اللي ينشرها. الاعتمادات يذكرها المعهد نفسه، ونحن ما نتحقق منها.",
+    lead: "كل معهد هنا معروض مع الاعتمادات التي يذكرها والأسعار التي ينشرها. الاعتمادات يذكرها المعهد. وحيث راجعنا جهة منها في سجل الجهة المانحة نفسه، تذكر صفحة المعهد ذلك، مع تاريخ المراجعة ورابط السجل.",
     invalidTitle: "ما قدرنا ننفذ هذا البحث",
     fieldErrorsTitle: "راجع الفلاتر",
     newSearch: "مسح الفلاتر",

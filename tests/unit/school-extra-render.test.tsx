@@ -209,8 +209,10 @@ describe("school page: accreditation", () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain("(opens in a new tab)");
     expect(html).toContain("Checked against the issuing body");
-    expect(html).toContain(SCHOOL_EXTRA_COPY.en.accreditation.kindQuality);
+    expect(html).toContain("Listed by this body");
     expect(html).not.toContain("Government registration");
+    // Quality-kind rows include verified government registers: no quality claim.
+    expect(html).not.toMatch(/quality/i);
     // A checked record is not also listed as the school's own word.
     expect(html).not.toContain("Reported by this school");
   });
@@ -274,9 +276,9 @@ describe("school page: accreditation", () => {
     const html = render([registration]);
     expect(html).toContain("00123K");
     expect(html).toContain(
-      "Government registration: permission to enrol international students, not a quality measure",
+      "Government registration: a register entry, not a quality measure",
     );
-    expect(html).not.toContain("Quality accreditation entry");
+    expect(html).not.toContain("Listed by this body");
     expect(html).toContain("Registration number");
     expect(html).toContain("5 March 2026");
     expect(html).toContain('href="https://cricos.example/00123K"');

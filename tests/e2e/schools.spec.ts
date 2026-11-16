@@ -1037,13 +1037,13 @@ test.describe("review fixes", () => {
     ).toHaveCount(0);
   });
 
-  test("one clause on accreditations, and one name for taking filters off", async ({
+  test("one sentence on accreditations, and one name for taking filters off", async ({
     page,
   }) => {
     await visit(page, "/schools?country=gb&level=B1");
     await expect(
       page.getByText(
-        "Accreditations are reported by the school; we do not verify them.",
+        "Accreditations are reported by the school. Where we have checked one against the issuing body's own register, the school's page says so, with the date and a link.",
       ),
     ).toBeVisible();
     // Chips list, panel and the alert all say "Clear filters".

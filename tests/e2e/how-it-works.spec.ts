@@ -55,7 +55,9 @@ test.describe("how it works", () => {
     await expect(does).toContainText("do not issue visas");
     await expect(does).toContainText("never converted");
     await expect(does).toContainText("reported by the school");
-    await expect(does).toContainText("do not verify accreditations");
+    await expect(does).toContainText(
+      "Where we have checked one against the issuing body's own register",
+    );
 
     const people = page.getByRole("region", {
       name: "Parents: the student decides",

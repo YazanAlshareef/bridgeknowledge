@@ -399,19 +399,11 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
   ],
   [
     "src/components/how-it-works/how-it-works-copy.ts",
-    "ما نتحقق من الاعتمادات. كل اعتماد يذكره المعهد عن نفسه، ونكتبه بهالشكل.",
-  ],
-  [
-    "src/components/how-it-works/how-it-works-copy.ts",
     "ما يبدأ الربط إلا لما يوافق الطالب. بعدها تشوف طلباته وتقدر تقدّم عنه.",
   ],
   [
     "src/components/how-it-works/how-it-works-copy.ts",
     "منصة تساعدك في قرار بهالحجم لازم تكون واضحة في حدودها.",
-  ],
-  [
-    "src/components/how-it-works/how-it-works-copy.ts",
-    "مو من طرفنا. كل اعتماد في صفحة المعهد هو اللي يذكره المعهد عن نفسه، ونكتبه بهالشكل. إذا الاعتماد مهم في قرارك، تأكد منه عند الجهة المانحة.",
   ],
   [
     "src/components/how-it-works/how-it-works-copy.ts",

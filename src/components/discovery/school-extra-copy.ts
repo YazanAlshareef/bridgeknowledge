@@ -107,10 +107,9 @@ const en: SchoolExtraCopy = {
     intro:
       "Each entry is marked as the school's own statement, or as checked against the issuing body's register.",
     checkedHeading: "Checked against the issuing body's register",
-    kindQuality:
-      "Quality accreditation entry: a quality scheme or membership body",
+    kindQuality: "Listed by this body",
     kindRegistration:
-      "Government registration: permission to enrol international students, not a quality measure",
+      "Government registration: a register entry, not a quality measure",
     registrationNumber: "Registration number",
     registerShows: "What the register shows",
     checkedOn: (date) => `Checked on ${date}`,
@@ -142,7 +141,7 @@ const en: SchoolExtraCopy = {
       },
       {
         q: "Does Bridge Knowledge check the accreditation?",
-        a: "Accreditations are reported by the school. Where we have looked an entry up in the issuing body's own register, that school's page says so, with the date and a link. We do not describe any of it as an approval.",
+        a: "Accreditations are reported by the school. Where we have checked one against the issuing body's own register, the school's page says so, with the date and a link. We do not describe any of it as an approval.",
       },
       {
         q: "Is my application sent straight to the school?",
@@ -201,9 +200,8 @@ const ar: SchoolExtraCopy = {
     intro:
       "كل جهة هنا إما يذكرها المعهد بنفسه، وإما راجعناها في سجل الجهة المانحة. ونبيّن ذلك عند كل جهة.",
     checkedHeading: "راجعناها في سجل الجهة المانحة",
-    kindQuality: "جودة التعليم: جهة معنية بالجودة، أو عضوية فيها",
-    kindRegistration:
-      "تسجيل حكومي: إذن بقبول الطلاب الدوليين، وليس مقياسًا للجودة",
+    kindQuality: "مُدرج لدى هذه الجهة",
+    kindRegistration: "تسجيل حكومي: إدخال في سجل، وليس مقياسًا للجودة",
     registrationNumber: "رقم التسجيل",
     registerShows: "ما يظهر في السجل",
     checkedOn: (date) => `تمت المراجعة في ${date}`,
@@ -234,7 +232,7 @@ const ar: SchoolExtraCopy = {
       },
       {
         q: "هل يتحقق بريدج نولدج من الاعتمادات؟",
-        a: "الاعتمادات المعروضة يذكرها المعهد. وحيث بحثنا عن جهة في سجل الجهة المانحة نفسه، تقول صفحة ذلك المعهد ذلك مع التاريخ ورابط. ولا نقدّم أيًّا منها على أنه إقرار منا.",
+        a: "الاعتمادات يذكرها المعهد. وحيث راجعنا جهة منها في سجل الجهة المانحة نفسه، تذكر صفحة المعهد ذلك، مع تاريخ المراجعة ورابط السجل. ولا نقدّم أيًّا منها على أنه إقرار منا.",
       },
       {
         q: "هل يصل طلبي إلى المعهد مباشرة؟",
