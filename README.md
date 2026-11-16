@@ -167,6 +167,14 @@ Action, so business logic cannot live there without forcing a rewrite to ship
 mobile. The boundary is enforced by ESLint and fails CI — see
 [`docs/DECISIONS.md`](docs/DECISIONS.md) D-0002.
 
+## Diagrams
+
+Mermaid diagrams drawn from the code, not from other documents: the C4 container
+view, the application-start sequence, the server modules, deployment, the
+database (ER), the domain types and the lifecycles. Start at
+[`docs/diagrams/README.md`](docs/diagrams/README.md); each diagram lists the
+source files it came from.
+
 ## Documentation
 
 | Document                                         | Contents                                                 |
