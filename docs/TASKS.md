@@ -17,16 +17,16 @@ Arabic string still waiting for a native reader.
 
 ## Owner: what you still have to do (plain words, 10 Nov 2026)
 
-**Already done** (REPORTED by the prompt writer): the real catalogue is loaded (42 schools), the 20 invented schools are
+**Already done** (REPORTED by the prompt writer): the real catalogue is loaded (49 schools after the third load), the 20 invented schools are
 hidden (archived, not deleted), and the two Vercel variables for the load were removed. A **second load** ran on 2026-11-11
-(REPORTED; fingerprint `ac7e1f4c...` at `main` `1f52aec`): Arabic summaries, seasonal estimates, intake notes and dates. Where things stand on one page:
+(REPORTED; fingerprint `ac7e1f4c...` at `main` `1f52aec`): Arabic summaries, seasonal estimates, intake notes and dates. A **third load** ran on 2026-11-16 (REPORTED by the prompt writer; fingerprint `f52c9d7f...06f52d7` at `main` `ec6a049`): 7 new schools, 49 published. Where things stand on one page:
 `docs/MVP_READINESS.md`. Your links: `docs/LINKS.md`.
 
 **Do these first (a few minutes each):**
 
 - [ ] **Look at the live site.** Open it, search for schools, open three or four school pages, and check the prices and
       dates look right. Tell the session anything that looks wrong. Do not paste a password or a code into the chat.
-- [ ] **Look at the Arabic pages too** (switch the language): the 42 summaries are machine-drafted, so read a few.
+- [ ] **Look at the Arabic pages too** (switch the language): the 49 summaries are machine-drafted, so read a few.
       Courses marked "(estimate)" are seasonal prices; the school confirms them.
 - [ ] **Then delete the Neon backup branch `before-catalogue-1106`**, but only once you are happy with the live site. It is
       a full copy of the live database, personal data included, so it should not sit there. (Once it is gone, the way back
