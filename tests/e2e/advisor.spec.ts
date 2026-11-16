@@ -70,7 +70,7 @@ test.describe("Sales Advisor page", () => {
     expect(names.every((n) => n && /^View this school: .+/.test(n))).toBe(true);
     expect(new Set(names).size).toBe(names.length);
     await expect(result).toContainText("Not known");
-    await expect(result).toContainText("not verified by us");
+    await expect(result).toContainText("what we checked is on the school page");
     await expect(result).toContainText(
       "Start dates and places left are not in our catalogue",
     );

@@ -196,10 +196,6 @@ export const KNOWN_STYLE_VIOLATIONS: readonly KnownViolation[] = [
     "مواعيد البدء والمقاعد المتبقية مو في الكتالوج. اسأل المعهد قبل ما تقرر.",
   ],
   ["src/components/advisor/advisor-copy.ts", "نحتاج شوي معلومات عشان نبدأ"],
-  [
-    "src/components/advisor/advisor-copy.ts",
-    "هذي معاهد معروضة في بريدج نولدج. العرض مو توصية من جهة رسمية، وما نتحقق مما تذكره المعاهد عن نفسها.",
-  ],
   ["src/components/advisor/advisor-copy.ts", "وش مستواك في الإنجليزي الحين؟"],
   ["src/components/advisor/advisor-copy.ts", "وش يغطي السعر"],
   ["src/components/advisor/advisor-copy.ts", "وين تبي تدرس؟"],

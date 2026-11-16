@@ -136,7 +136,7 @@ export const HOME_COPY = {
       },
       {
         title: "Accreditations, labelled honestly",
-        body: "Every accreditation shown is the school's own claim. We don't independently verify it, and we say so on every listing.",
+        body: "Accreditations are the school's own claim unless its page says we checked one against the issuing body's register, with the date and a link.",
       },
     ],
 
@@ -214,7 +214,7 @@ export const HOME_COPY = {
       },
       {
         title: "الاعتمادات بكل وضوح",
-        body: "كل اعتماد معروض هو اللي يذكره المعهد عن نفسه. ما نتحقق منه بشكل مستقل، ونوضح هذا في صفحة كل معهد.",
+        body: "الاعتمادات قول المعهد نفسه، إلا إذا ذكرت صفحته أننا راجعنا جهة منها في سجل الجهة المانحة، مع التاريخ ورابط السجل.",
       },
     ],
 

@@ -66,7 +66,8 @@ const en = {
         : `${name}: its courses do not cover the length you asked for.`,
     whyHeading: "Why it may suit you",
     unknownHeading: "Not known",
-    accreditations: "Accreditations the school lists (not verified by us)",
+    accreditations:
+      "Accreditations the school lists (what we checked is on the school page)",
     none: "none listed",
     from: "From",
     view: "View this school",
@@ -101,7 +102,7 @@ const en = {
   } satisfies Record<MissingField, string>,
   notices: {
     catalogue_listing_not_verification:
-      "These are schools listed on Bridge Knowledge. Listing is not a recommendation by an authority, and we do not verify what schools report about themselves.",
+      "These are schools listed on Bridge Knowledge. Listing is not a recommendation by an authority. We have not checked what schools report about themselves, except where a school's page says we checked an accreditation against its register.",
     start_dates_not_in_catalogue:
       "Start dates and places left are not in our catalogue. Ask the school before you decide.",
     no_currency_conversion:
@@ -187,7 +188,8 @@ const ar: AdvisorCopy = {
         : `${name}: دوراته ما تغطي المدة اللي طلبتها.`,
     whyHeading: "ليش ممكن يناسبك",
     unknownHeading: "غير معروف",
-    accreditations: "الاعتمادات اللي يذكرها المعهد (ما نتحقق منها)",
+    accreditations:
+      "الاعتمادات التي يذكرها المعهد (وما راجعناه يظهر في صفحة المعهد)",
     none: "ما ذكر شي",
     from: "من",
     view: "شوف المعهد",
@@ -220,7 +222,7 @@ const ar: AdvisorCopy = {
   },
   notices: {
     catalogue_listing_not_verification:
-      "هذي معاهد معروضة في بريدج نولدج. العرض مو توصية من جهة رسمية، وما نتحقق مما تذكره المعاهد عن نفسها.",
+      "هذه معاهد معروضة في بريدج نولدج. العرض ليس توصية من جهة رسمية. ولم نراجع ما تذكره المعاهد عن نفسها، إلا حيث تذكر صفحة المعهد أننا راجعنا جهة منها في سجل الجهة المانحة.",
     start_dates_not_in_catalogue:
       "مواعيد البدء والمقاعد المتبقية مو في الكتالوج. اسأل المعهد قبل ما تقرر.",
     no_currency_conversion:

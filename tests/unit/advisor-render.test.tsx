@@ -64,7 +64,7 @@ describe("AdvisorResultView", () => {
     expect(out).toContain('href="/schools/oak-school"');
     expect(out).toContain(ADVISOR_COPY.en.unknowns.start_dates);
     expect(out).toContain(ADVISOR_COPY.en.results.accreditations);
-    expect(out).toContain("not verified by us");
+    expect(out).toContain("what we checked is on the school page");
     expect(out).toContain("English UK");
     // Money is formatted from minor units, with its unit.
     expect(out).toMatch(/£240\.00/);
