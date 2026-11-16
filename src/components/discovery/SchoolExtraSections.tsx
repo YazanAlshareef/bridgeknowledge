@@ -186,11 +186,16 @@ export function AccreditationContent({
   const format = dateFormat(locale);
   const checked = records.filter(isChecked);
   const recordBodies = new Set(records.map((r) => r.body.trim().toLowerCase()));
-  const claims = [
+  // One entry per name, so a body with two unchecked kinds shows once.
+  const claims = new Map<string, string>();
+  for (const name of [
     ...records.filter((r) => !isChecked(r)).map((r) => r.body),
     // A name only the legacy list holds is still the school's claim.
     ...accreditations.filter((n) => !recordBodies.has(n.trim().toLowerCase())),
-  ];
+  ]) {
+    const key = name.trim().toLowerCase();
+    if (!claims.has(key)) claims.set(key, name);
+  }
 
   return (
     <div className="space-y-6">
@@ -201,15 +206,20 @@ export function AccreditationContent({
           </p>
           <p className="text-ink font-medium">{copy.checkedHeading}</p>
           <ul className="mt-2 grid gap-3 sm:grid-cols-2">
-            {checked.map((r) => {
+            {checked.map((r, i) => {
               const registerLink = safeWebsiteUrl(r.registerUrl);
               return (
                 <li
-                  key={`${r.kind}:${r.body}`}
+                  key={`${r.kind}:${r.body}:${i}`}
                   className="border-line bg-surface rounded-card shadow-card border p-4"
                 >
                   <p className="text-ink font-medium">
                     <bdi>{r.body}</bdi>
+                  </p>
+                  <p className="text-ink-muted mt-1 text-sm">
+                    {r.kind === "registration"
+                      ? copy.kindRegistration
+                      : copy.kindQuality}
                   </p>
                   <dl className="mt-2 space-y-1 text-sm">
                     {r.registrationNumber && (
@@ -249,14 +259,14 @@ export function AccreditationContent({
           </ul>
         </div>
       )}
-      {(claims.length > 0 || checked.length === 0) && (
+      {(claims.size > 0 || checked.length === 0) && (
         <div>
           <p className="text-ink font-medium">{copy.claimHeading}</p>
-          {claims.length > 0 ? (
+          {claims.size > 0 ? (
             <>
               <ul className="mt-2 flex flex-wrap gap-2">
-                {claims.map((name) => (
-                  <li key={name}>
+                {[...claims].map(([key, name]) => (
+                  <li key={key}>
                     <Badge tone="warning">
                       <bdi>{name}</bdi>
                     </Badge>

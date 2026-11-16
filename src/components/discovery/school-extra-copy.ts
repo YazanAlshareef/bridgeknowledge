@@ -36,6 +36,8 @@ export type SchoolExtraCopy = {
     heading: string;
     intro: string;
     checkedHeading: string;
+    kindQuality: string;
+    kindRegistration: string;
     registrationNumber: string;
     registerShows: string;
     checkedOn: (date: string) => string;
@@ -105,6 +107,10 @@ const en: SchoolExtraCopy = {
     intro:
       "Each entry is marked as the school's own statement, or as checked against the issuing body's register.",
     checkedHeading: "Checked against the issuing body's register",
+    kindQuality:
+      "Quality accreditation entry: a quality scheme or membership body",
+    kindRegistration:
+      "Government registration: permission to enrol international students, not a quality measure",
     registrationNumber: "Registration number",
     registerShows: "What the register shows",
     checkedOn: (date) => `Checked on ${date}`,
@@ -136,7 +142,7 @@ const en: SchoolExtraCopy = {
       },
       {
         q: "Does Bridge Knowledge check the accreditation?",
-        a: "For some schools, yes. Where we have opened the issuing body's own register we say so, with the date and a link to the entry. Everything else is what the school reports, and we label it that way.",
+        a: "Accreditations are reported by the school. Where we have looked an entry up in the issuing body's own register, that school's page says so, with the date and a link. We do not describe any of it as an approval.",
       },
       {
         q: "Is my application sent straight to the school?",
@@ -193,14 +199,17 @@ const ar: SchoolExtraCopy = {
   accreditation: {
     heading: "الاعتمادات والتسجيل",
     intro:
-      "كل جهة هنا موسومة إما بأنها قول المعهد نفسه، وإما بأننا راجعناها في سجل الجهة المانحة.",
-    checkedHeading: "راجعناه في سجل الجهة المانحة",
+      "كل جهة هنا إما يذكرها المعهد بنفسه، وإما راجعناها في سجل الجهة المانحة. ونبيّن ذلك عند كل جهة.",
+    checkedHeading: "راجعناها في سجل الجهة المانحة",
+    kindQuality: "جودة التعليم: جهة معنية بالجودة، أو عضوية فيها",
+    kindRegistration:
+      "تسجيل حكومي: إذن بقبول الطلاب الدوليين، وليس مقياسًا للجودة",
     registrationNumber: "رقم التسجيل",
     registerShows: "ما يظهر في السجل",
     checkedOn: (date) => `تمت المراجعة في ${date}`,
     registerLink: "افتح السجل",
     claimHeading: "ما ذكره هذا المعهد",
-    claimBody: "هذا قول المعهد. لم نؤكده في أي سجل، فاعتبره قول المعهد نفسه.",
+    claimBody: "هذه أقوال المعهد، ولم نراجعها في أي سجل.",
     none: "لم يذكر هذا المعهد الاعتمادات التي يحملها.",
   },
   city: {
@@ -225,7 +234,7 @@ const ar: SchoolExtraCopy = {
       },
       {
         q: "هل يتحقق بريدج نولدج من الاعتمادات؟",
-        a: "لبعض المعاهد، نعم. حيث فتحنا سجل الجهة المانحة نفسه نذكر ذلك مع التاريخ ورابط الإدخال. وما عدا ذلك فهو ما يذكره المعهد، ونكتب ذلك بوضوح.",
+        a: "الاعتمادات المعروضة يذكرها المعهد. وحيث بحثنا عن جهة في سجل الجهة المانحة نفسه، تقول صفحة ذلك المعهد ذلك مع التاريخ ورابط. ولا نقدّم أيًّا منها على أنه إقرار منا.",
       },
       {
         q: "هل يصل طلبي إلى المعهد مباشرة؟",

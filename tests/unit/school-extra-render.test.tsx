@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   AccreditationContent,
@@ -209,6 +209,8 @@ describe("school page: accreditation", () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain("(opens in a new tab)");
     expect(html).toContain("Checked against the issuing body");
+    expect(html).toContain(SCHOOL_EXTRA_COPY.en.accreditation.kindQuality);
+    expect(html).not.toContain("Government registration");
     // A checked record is not also listed as the school's own word.
     expect(html).not.toContain("Reported by this school");
   });
@@ -247,6 +249,21 @@ describe("school page: accreditation", () => {
     expect(html.match(/British Council/g)?.length).toBe(1);
   });
 
+  it("lists a body once when two unchecked records and the legacy list name it, with no duplicate-key warning", () => {
+    const errors: unknown[][] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((...a) => {
+      errors.push(a);
+    });
+    const html = render(
+      [claim, { ...claim, kind: "quality", confidence: "reported" }],
+      "en",
+      ["British Council"],
+    );
+    spy.mockRestore();
+    expect(html.match(/British Council/g)?.length).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
   it("still lists a legacy claim that no record covers", () => {
     const html = render([checked], "en", ["ELT Council Malta"]);
     expect(html).toContain("ELT Council Malta");
@@ -256,6 +273,10 @@ describe("school page: accreditation", () => {
   it("shows a checked registration with its number, as a registration and not as accreditation", () => {
     const html = render([registration]);
     expect(html).toContain("00123K");
+    expect(html).toContain(
+      "Government registration: permission to enrol international students, not a quality measure",
+    );
+    expect(html).not.toContain("Quality accreditation entry");
     expect(html).toContain("Registration number");
     expect(html).toContain("5 March 2026");
     expect(html).toContain('href="https://cricos.example/00123K"');
@@ -278,6 +299,8 @@ describe("school page: accreditation", () => {
     const copy = SCHOOL_EXTRA_COPY.ar.accreditation;
     expect(html).toContain(copy.checkedHeading);
     expect(html).toContain(copy.claimHeading);
+    expect(html).toContain(copy.kindQuality);
+    expect(html).toContain(copy.kindRegistration);
     expect(html).toContain(copy.registrationNumber);
     expect(html).toContain("(يفتح في تبويب جديد)");
     expect(html).toContain("2026");
@@ -301,6 +324,7 @@ describe("school page: accreditation", () => {
     for (const locale of ["en", "ar"] as const) {
       const faq = SCHOOL_EXTRA_COPY[locale].faq.items[1];
       expect(faq.a).not.toMatch(/^(Not yet|ليس بعد)/);
+      expect(faq.a).not.toMatch(/for some schools|لبعض المعاهد/i);
     }
   });
 });
