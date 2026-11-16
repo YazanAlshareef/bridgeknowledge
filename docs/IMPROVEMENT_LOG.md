@@ -1,0 +1,198 @@
+# Improvement log
+
+A ranked, evidence-based backlog of small improvements to BridgeKnowledge, worked one
+short cycle at a time. Started 2026-11-16 from `main` at `8fc2357`.
+
+## How this log works
+
+Each cycle has four steps. **PLAN** audits the code read-only, records baseline numbers and
+ranks the backlog; it picks the top three items. **DO** implements those items in a worktree,
+test first where a test is missing, one coherent commit per item. **CHECK** runs the quality
+gates and has a fresh session (not the one that wrote the change) read the actual diff.
+**ACT** records what happened in "Cycle history", merges only when `AGENTS.md` section 13 is
+met, and re-ranks the backlog for the next cycle.
+
+Every backlog item has an ID (IMP-nnn), the issue, evidence you can open (file:line at the
+commit above), the impact, an effort (S/M/L), a risk (low/med/high) and a status. An item
+that `docs/TASKS.md` already tracks is not re-listed unless there is new evidence. Nothing here
+is based on a guess or on a docs claim alone; where a point could not be verified it says so.
+
+## Baseline metrics
+
+Taken in the plan worktree on branch `docs/improvement-log` (based on `main` at `8fc2357`),
+Node and pnpm as pinned by the repository (`pnpm@10.33.0`).
+
+| Metric                      | Result                                            | Command                                          |
+| --------------------------- | ------------------------------------------------- | ------------------------------------------------ |
+| Install                     | exit 0 (done in 8.7 s), no upgrade                | `pnpm install --frozen-lockfile`                 |
+| Lint                        | **0 errors, 2 warnings** (exit 0)                 | `pnpm lint`                                      |
+| Typecheck                   | clean, exit 0                                     | `pnpm typecheck`                                 |
+| Unit tests                  | **3128 passed, 0 failed, 3128 total** (119 files) | `pnpm test`                                      |
+| Production dependency audit | "No known vulnerabilities found" (0 at any level) | `pnpm audit --prod --audit-level=low`            |
+| Outdated packages           | 14 listed (exit 1 is normal for `pnpm outdated`)  | `pnpm outdated`                                  |
+| CI for `main` (`8fc2357`)   | run 534 `success` (read from GitHub Actions)      | GitHub: workflow runs of `ci.yml`, branch `main` |
+| Integration, e2e, build     | **not run** (need a database or are excluded)     | not run by this cycle                            |
+
+The two lint warnings are both `no-console`: `tests/e2e/fixtures/care-fixture.ts:57` and
+`tests/e2e/fixtures/price-fixture.ts:47`.
+
+Outdated (current to latest): `next` 16.4.1 to 16.4.6, `eslint-config-next` 16.4.1 to 16.4.6,
+`react` and `react-dom` 19.2.8 to 19.3.1, `drizzle-orm` 0.45.3 to 0.45.4, `tailwindcss` and
+`@tailwindcss/postcss` 4.3.3 to 4.3.5, `vitest` and `@vitest/coverage-v8` 5.0.1 to 5.1.0,
+`@playwright/test` 1.63.0 to 1.65.1, `@axe-core/playwright` 4.13.0 to 4.14.0, `prettier`
+3.9.8 to 3.10.1, `dotenv` 18.0.3 to 18.0.10; major jumps `eslint` 9 to 10, `typescript` 5.9.3
+to 7.0.2, `postgres` 3.4.9 to 4.1.1, `@types/node` 20 to 26.
+
+File counts: 506 files under `src/` (501 `.ts` or `.tsx`, about 77,600 lines); 95 `route.ts`
+files under `src/app/api`; 46 files in `src/server/services/`; 70 files under `src/` start
+with `"use client"`; `tests/unit` 119 test files run by Vitest (3128 tests); `tests/integration`
+65 files; `tests/e2e` specs present (not counted or run).
+
+## Backlog
+
+Ranked by value for the effort and risk. "Tracked" means `docs/TASKS.md` already holds it.
+
+| ID      | Issue                                                                                                                                                                                                                                                                                       | Evidence                                                                                                                                                                                                                                                                                                                                               | Impact                                                                                                                                        | Effort | Risk | Status                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- | ---------------------------------------- |
+| IMP-001 | Four exported symbols have no caller, no test and no doc mention: `assertCanAccessApplication`, `sessionHashesMatch`, `priceUnitLabel`, `AccreditationLine`. Two are in security code (an unused authorisation assertion; an unused constant-time compare).                                 | `src/server/auth/application-access.ts:82`; `src/server/auth/session-token.ts:51`; `src/components/discovery/catalog-labels.ts:84` (its table `PRICE_UNIT_LABELS` at `:55` is used only by it); `src/components/discovery/meta-line.tsx:64`. `grep -rnw` over `src tests scripts docs` finds only the definitions.                                     | Dead security helpers invite a future caller to use the wrong one; fewer lines to review.                                                     | S      | low  | open                                     |
+| IMP-002 | Identical `escapeLike` exists twice, once private in school search and once exported from the agent services. Neither has a direct unit test (only an integration test of search covers it).                                                                                                | `src/server/services/school-search.service.ts:279` and `src/server/services/ai-agent-shared.ts:152` (same regex); used at `school-search.service.ts:339`, `price-proposal.service.ts:95`, `project-blocker.service.ts:116`, `ai-agent-execution.service.ts:1018`; integration coverage only in `tests/integration/school-search-ordering.test.ts:148`. | A fix to LIKE escaping must be made twice; user input reaches `ILIKE` in both places.                                                         | S      | low  | open                                     |
+| IMP-003 | `lowestPerCurrencyAndUnit`, the money logic behind every school card price (lowest per currency and unit, ladder minimum), has no direct unit test; no unit test imports `school-search.service` at all.                                                                                    | `src/server/services/school-search.service.ts:232`; `grep -rln "school-search.service" tests/unit` returns nothing. It is pure and already exported. Related price behaviour is covered only by database tests such as `tests/integration/school-search-price-unit.test.ts`.                                                                           | A price regression would be caught only by CI's database job; the function is pure and cheap to pin.                                          | S      | low  | open                                     |
+| IMP-004 | No automated dependency updates: `.github/` holds only `workflows/`; nothing in `docs/` mentions Dependabot or Renovate. 14 packages are behind, including `next` (5 patch releases) and `drizzle-orm`.                                                                                     | `ls .github` shows only `workflows`; `pnpm outdated` output above. CI audits production dependencies at `--audit-level=high` (`.github/workflows/ci.yml:49`). Whether the `next` patches fix security issues was not checked.                                                                                                                          | Patches arrive only when someone remembers; `pnpm audit` is clean today but only runs on pushes.                                              | S      | low  | open                                     |
+| IMP-005 | Four separate constant-time comparison implementations, one of them dead (IMP-001): a char loop, a hash-then-compare, and two `timingSafeEqual` wrappers with different length handling.                                                                                                    | `src/server/domain/agent-runtime.ts:141` (`safeEqual`, used by `src/app/api/v1/internal/worker/tick/route.ts:47`); `src/server/auth/admin-2fa.ts:329` (`sameHash`); `src/server/services/admin-auth.service.ts:235` (`sameSecret`); `src/server/auth/session-token.ts:51`.                                                                             | Security-critical code that is hard to audit as one thing; no defect found in any of the four.                                                | M      | med  | open                                     |
+| IMP-006 | Reference generator `newReference()` is copied five times; four copies use `byte % 30` over a 30-character alphabet, which is slightly biased (256 is not a multiple of 30), while `agent-task` uses unbiased `randomInt` and marketing uses a 32-character alphabet (no bias).             | `src/server/services/admissions.service.ts:110`; `complaint.service.ts:99`; `support-case.service.ts:72`; `marketing.service.ts:88`; `agent-task.service.ts:97`. Shape asserted at `tests/integration/complaints.test.ts:90`. Whether any reference is used as a credential was not checked.                                                           | Duplication, and a small uneven spread of IDs (not shown to be exploitable).                                                                  | M      | low  | open                                     |
+| IMP-007 | Two `no-console` lint warnings keep `pnpm lint` from being clean; the e2e fixtures print JSON to stdout on purpose, and the other fixtures use `console.error`, which is allowed.                                                                                                           | `tests/e2e/fixtures/care-fixture.ts:57`, `tests/e2e/fixtures/price-fixture.ts:47`; rule at `eslint.config.mjs:37`.                                                                                                                                                                                                                                     | Noise hides a future real warning.                                                                                                            | S      | low  | open                                     |
+| IMP-008 | `schools.name` search is `ILIKE '%x%'`; no btree index can serve it and no trigram index or `pg_trgm` appears in the schema or migrations. `docs/TASKS.md:952` says every filter column is indexed; the name filter is the exception.                                                       | `src/server/services/school-search.service.ts:339`; index list in `src/server/db/schema/catalog.ts` (lines 131 and 162 are the only `schools` indexes); `grep -rn trgm drizzle src/server/db` is empty. The catalogue is 42 schools, so no slowness today.                                                                                             | Sequential scan on name search once the catalogue grows.                                                                                      | M      | med  | open (new evidence against TASKS.md:952) |
+| IMP-009 | Helpers shared by every in-process agent service and the contact-sync module have no test that names them: `parseOrFail`, `assertUuid`, `requireNotStopped`, `findAgentByKey`, and `settleContactsForApproval`, `cancelContactApproval`, `withdrawContact`, `withdrawOpenContactsForTasks`. | `src/server/services/ai-agent-shared.ts:54,147` and others; `src/server/services/agent-contact-sync.ts:13,50,73,106`. Search for each name in `tests/` finds nothing. They are exercised only through approval flows in `tests/integration/ai-agents-approvals.test.ts`, with branch coverage unknown.                                                 | Failure paths (for example a withdrawn contact) may be untested; needs a coverage run with a database to say.                                 | M      | low  | open                                     |
+| IMP-010 | Very large modules: four services over 1,300 lines and several large client components.                                                                                                                                                                                                     | `src/server/services/admin-auth.service.ts` 1450 lines; `ai-agent-execution.service.ts` 1420; `school-search.service.ts` 1331; `src/components/journey/JourneyTimeline.tsx` 1102 (`"use client"` at line 1); `CourseApply.tsx` 754; `src/components/admin/agents/track/agent-track.tsx` 606.                                                           | Review and merge-conflict cost; client components of this size are candidates for splitting, but bundle size was not measured (no build run). | L      | med  | open                                     |
+| IMP-011 | Slow-path writes happen one row at a time in loops: lease recovery updates one job per iteration, abandoned-execution cleanup awaits one call per job, and the catalogue import deletes stale FAQs and sources row by row.                                                                  | `src/server/services/agent-jobs.service.ts:535` (loop with `await db().update`); `src/server/services/agent-worker.service.ts:132-140`; `src/server/services/catalogue-import.service.ts:654-655` and `:684-685`. Batch size not checked.                                                                                                              | Small today (rare paths, small data); a growing backlog would lengthen a worker tick (60 s cap, `tick/route.ts`).                             | M      | med  | open                                     |
+| IMP-012 | The documented test counts are stale and there is no current headline number: `PROJECT_STATE.md` reports 2164 and 1331 unit tests; `pnpm test` runs 3128 in 119 files today.                                                                                                                | `docs/PROJECT_STATE.md:45` ("2164 unit, 1090 integration"), `docs/PROJECT_STATE.md:272` ("1331 unit (48 files)"); baseline above.                                                                                                                                                                                                                      | A reader cannot tell what "green" means now.                                                                                                  | S      | low  | open                                     |
+| IMP-013 | Two admin audit helpers are exported and used in three services but have no test that calls them directly.                                                                                                                                                                                  | `src/server/services/admin-audit.ts:23,59`; covered only inside `tests/integration/admin-auth.test.ts` (for example `:1620`). Confirmed to exist indirectly; no unit test.                                                                                                                                                                             | Low: the indirect integration test pins the visible behaviour.                                                                                | S      | low  | open                                     |
+| IMP-014 | Address-safety checks for catalogue URLs live in `src/components/` and the API returns raw values.                                                                                                                                                                                          | `docs/TASKS.md:1043` already describes this; I re-confirmed that `src/components/discovery/school-sections.ts:27,162` holds the check.                                                                                                                                                                                                                 | Native clients get unfiltered values.                                                                                                         | M      | med  | already tracked in TASKS.md              |
+| IMP-015 | Unfiltered `/schools` document is large (124 KB RSC payload for 20 cards).                                                                                                                                                                                                                  | `docs/TASKS.md:1046`; bundle work earlier is in `docs/TASKS.md:952`. Not re-measured (no build).                                                                                                                                                                                                                                                       | Slower first view on slow networks.                                                                                                           | M      | low  | already tracked in TASKS.md              |
+| IMP-016 | `readJsonBody` ignores Content-Type; CSRF protection rests on SameSite=Lax plus the Origin check in `src/proxy.ts`.                                                                                                                                                                         | `docs/TASKS.md:298`; `src/server/http/responses.ts:60`, `src/proxy.ts:89-106` read and consistent with that note. A 64 KiB body cap exists at `responses.ts:72`.                                                                                                                                                                                       | Defence in depth only.                                                                                                                        | S      | low  | already tracked in TASKS.md              |
+
+### Checked and found clean
+
+These came back with nothing to report, so they are not backlog items:
+
+- **Physical-direction CSS** (`ml-`, `mr-`, `pl-`, `pr-`, `text-left`, `text-right`, `left-N`,
+  `right-N`, `border-l/r`, `rounded-l/r`, `float-left/right`) in `src/**/*.tsx` and `*.css`: zero
+  matches.
+- **Production dependency audit**: no known vulnerabilities.
+- **Unsafe patterns** in `src/`: no `dangerouslySetInnerHTML`, `eval` or `new Function`; no `as any`,
+  `@ts-ignore` or `@ts-expect-error`; ten `eslint-disable` lines, all on narrow `react-hooks` or
+  `no-img-element` rules.
+- **Public endpoints**: the three unauthenticated AI routes use `limitPublic`
+  (`src/server/http/public-limit.ts`); sign-in, registration, messaging, complaints, support and
+  admin sign-in use `consumeAttempt`. The worker route compares its secret in constant time
+  (`src/app/api/v1/internal/worker/tick/route.ts:47`).
+- **Security headers** are set in `next.config.ts` and a per-request CSP in `src/proxy.ts`.
+- **Skipped tests**: only `describe.skipIf`/`test.skip` guarded by environment (`tests/unit/agency-paused-copy.test.tsx:15`, several e2e).
+
+## This cycle: top 3
+
+Chosen because each is small, safe, independent of the others and keeps behaviour unchanged.
+
+1. **IMP-001, remove the four dead exports.** It deletes unused security and UI helpers
+   with zero callers, shrinks the review surface and cannot change behaviour.
+   _Proof:_ re-run `grep -rnw` for each name (zero results anywhere in `src tests scripts docs`),
+   then `pnpm typecheck`, `pnpm lint` and `pnpm test` unchanged at 3128 passed (the existing unit
+   suite is the characterization; no new test is needed because nothing is called). Also delete
+   `PRICE_UNIT_LABELS` only if no other use appears after removing `priceUnitLabel`.
+2. **IMP-002, one shared `escapeLike`.** It removes a duplicated security-relevant helper
+   that sits in front of user input to `ILIKE`. _Proof, test first:_ add a unit test
+   (for example `tests/unit/escape-like.test.ts`) that pins the current behaviour on the
+   existing implementation: `%`, `_` and `\` are each prefixed by a backslash, a backslash
+   is escaped before the others (`\%` becomes `\\\%`), plain text is unchanged. Run it green
+   against `ai-agent-shared.ts:152` first, then point `school-search.service.ts` at the one
+   copy (keeping it in `src/server/`, no `next` or `react` import) and show the test still
+   passes. The database search test `tests/integration/school-search-ordering.test.ts:148`
+   cannot run in the DO worktree without Postgres, so it must be named as pending CI and
+   not reported as passed.
+3. **IMP-003, characterization test for `lowestPerCurrencyAndUnit`.** It adds a safety net around the
+   code that produces displayed prices, with no production change. _Proof:_ a new unit test
+   (for example `tests/unit/school-price-lines.test.ts`) imports the existing export and asserts:
+   lowest amount is chosen per currency and unit separately; a ladder tier below the list price
+   wins; two currencies never merge; ordering follows `comparePriceEntries`; `tierRange` and
+   `basis` are carried. `db()` is lazy (`src/server/db/client.ts:34`) and other unit tests already
+   import services, so no database should be needed; if the import fails without
+   `DATABASE_URL`, report that instead of working around it. Expected outcome: new tests pass
+   against unchanged code.
+
+Reserve if one of the three is blocked: IMP-007 (an ESLint override for
+`tests/e2e/fixtures/**`, proof is `pnpm lint` reporting 0 warnings with the same 3128 tests).
+IMP-004 needs a repository-settings decision and is left for the owner.
+
+## Cycle history
+
+The Status column in the backlog table is the state at PLAN time; this section is where status
+changes are recorded.
+
+### Cycle 1, 2026-11-16 (PLAN on `main` at `8fc2357`, DO on `main` at `ec6a049`)
+
+Built by three builder agents in separate worktrees (test first where a test was missing), then each
+branch was checked by a separate agent that did not write it (read the diff, re-ran lint, typecheck and
+the unit tests, recomputed expectations by hand). **Nothing is merged.** Every item still needs the fresh-session review that
+`AGENTS.md` section 13 requires before merge.
+
+| Item                                                          | Result                                                 | Branch and PR                                                                                         | Checks (local unless stated)                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IMP-007, silence two intentional `no-console` warnings        | **PASS**                                               | `cycle1/imp-007-lint-fixtures`, PR #64, `8d8e7e6` (2 comment lines)                                   | lint 0 errors and **0 warnings** (was 2); typecheck clean; 3130 unit tests. CI on GitHub for #64: static, secrets, migrations and integration **success**; end-to-end was still running when this was written.                                                |
+| IMP-002, one shared `escapeLike`                              | **PASS**                                               | `cycle1/imp-002-escape-like`, PR #65, `977cb3e` (+41, -18, with 11 new unit tests written first)      | lint 0 errors, 2 existing warnings; typecheck clean; 3141 unit tests. CI on GitHub for #65: static, secrets, migrations and **integration (the Postgres search tests) success**; end-to-end still running.                                                    |
+| IMP-003, characterization test for `lowestPerCurrencyAndUnit` | **Back to backlog** (failed its check twice, narrowly) | `cycle1/imp-003-price-lines-test`, commits `50075ac` and `5779410`, **local only, not pushed, no PR** | 3144 unit tests pass; lint and typecheck clean. The check failed because a case that pins behaviour the code's own comment contradicts lacked the `characterization: current behaviour` marker (first at :77-82, fixed once; then the same shape at :88-104). |
+| IMP-001, remove four unused exports                           | **Held, needs the owner's approval**                   | not started                                                                                           | Deleting code needs the owner's yes. Evidence re-checked: each of the four names has exactly one hit, its own definition.                                                                                                                                     |
+
+**Metrics before and after** (unit tests, lint, typecheck; no integration or e2e run locally): lint warnings 2 to 0 on the IMP-007
+branch; unit tests 3130 on `main` at `ec6a049`, 3141 on the IMP-002 branch, 3144 on the unpushed IMP-003 branch; typecheck clean;
+production dependency audit "No known vulnerabilities found" (PLAN baseline). Integration and e2e: only CI has run them.
+
+**What remains on IMP-003:** one more case (`school-price-lines.test.ts`, "carries the winning course's basis and tier range", lines
+88-104) has the same shape as the marked one and needs the same marker, **and the owner should decide what a card's tier range should
+show**: today `tierRange` is built from the ladder tiers only, so for list price 30000 with tiers 22000 and 26000 the lowest price is
+22000 but the range tops out at 26000, below the list price. The `tierRangeOf` doc and the `SchoolPriceEntry.tierRange` doc support
+"tiers only"; the comment at `school-search.service.ts:246-247` says the list price is the top of the ladder. Not a defect found, a
+question about intent. The unreachable "unknown unit sorts first" case is blocked by the database: `price_unit` is a Postgres enum.
+
+**New backlog items from this cycle**
+
+| ID      | Issue                                                                                                                                                                                         | Evidence                                                                                                                                             | Effort | Risk | Status         |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- | -------------- |
+| IMP-017 | Intent of the price card's tier range is undocumented: the range ignores the list price, which the code comment calls the top of the ladder.                                                  | `src/server/services/school-search.service.ts:213-222` and `:246-247`; `src/server/services/school-search.types.ts` (the `tierRange` doc).           | S      | low  | owner decision |
+| IMP-018 | After IMP-002, public catalogue search imports a LIKE helper from `ai-agent-shared`, an agent module. A neutral module (for example `sql-like.ts`) would keep the dependency direction clean. | `src/server/services/school-search.service.ts` (the import); five importers of `escapeLike` in `src/server/services/`. One-line change per importer. | S      | low  | open           |
+
+**Lessons**
+
+1. A characterization test that pins behaviour the code's own comment contradicts must carry the `characterization: current behaviour`
+   marker. It was missed twice in one file, once per builder pass, and caught each time only by the checker. **Proposed rule for
+   `CLAUDE.md` (not added; the owner decides):** "A characterization test whose assertion contradicts a code comment or a type doc is marked
+   `// characterization: current behaviour, see report`, and the contradiction is reported, not fixed in the same change."
+2. The independent checkers earned their keep: both a real finding on IMP-003 and a clean bill on IMP-002 and IMP-007 came from agents that
+   re-ran the gates and recomputed expectations instead of trusting the builder's report.
+3. A usage-limit interruption lost unsaved agent work (only one of five files survived). Long drafting tasks should write their file early.
+
+**Next cycle, proposed order (re-ranked):** IMP-003 (finish: marker plus the owner's answer on IMP-017); IMP-012 (stale test counts in
+`docs/PROJECT_STATE.md`, docs only); IMP-001 if the owner approves the deletion; then IMP-013 or IMP-009 (missing tests). IMP-004
+(automated dependency updates) needs a repository-settings decision by the owner.
+
+## Not audited / limits
+
+- **Not run:** `pnpm build`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm db:generate`
+  (all need a database, a browser or are excluded by the task). Only unit tests, lint and
+  typecheck were run. `pnpm format:check` was not run.
+- **No coverage run**, so "untested" means "no test names the function", not "no branch is
+  exercised". IMP-009 and IMP-013 are indirectly exercised by integration tests.
+- **Dependency changes were not checked** for security content (only `pnpm audit`, which was
+  clean). No upgrade was attempted or tried in a branch.
+- **Not audited in depth:** authorisation of each of the 95 route handlers (spot-checked
+  mutating routes for body size cap, validation through services and rate limits; routes
+  without a body were not individually traced), the 21 schema files and 27 migrations, query plans (no database), the Arabic copy and its style checks, accessibility at
+  runtime (only code-level searches; the e2e axe suite was not run), visual design, bundle
+  sizes, and `scripts/` and `.github/workflows/agent-worker.yml`.
+- **Possible N+1 queries** were searched for only as awaited writes inside loops in
+  `src/server/services/`; a read N+1 in page components or `school-search.service.ts`
+  was not traced end to end.
+- **Not read:** `.env*` files and any secret; `handoff/` and `docs/AI_HANDOFF.md` beyond
+  a search for test counts; the open pull requests and other branches.
+- **Least certain items:** IMP-006 (whether the biased IDs matter depends on whether a
+  reference is ever a credential, which was not checked), IMP-008 (impact depends on the
+  catalogue growing; no query plan seen), IMP-011 (batch sizes unchecked).
