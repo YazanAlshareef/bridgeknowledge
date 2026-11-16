@@ -148,7 +148,19 @@ export function assertUuid(value: string, what: string): void {
   if (!z.uuid().safeParse(value).success) throw notFound(`${what} not found.`);
 }
 
-/** A literal for ILIKE with `%`, `_` and `\` neutralised. */
+/**
+ * Escape the metacharacters of a LIKE/ILIKE pattern.
+ *
+ * `%` matches any run of characters, `_` any single one, and `\` escapes
+ * either. Interpolating raw user input into a pattern therefore lets a visitor
+ * change what the filter MEANS rather than what it matches: `city=%` matched
+ * every city, which is the exact opposite of filtering, and `bk_order-city`
+ * quietly matched `bk-order-city`.
+ *
+ * Postgres treats `\` as the escape character for LIKE by default, so no
+ * `ESCAPE` clause is needed — but the backslash itself has to be escaped
+ * first, or `\%` typed by a user would escape the `%` we add after it.
+ */
 export function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (character) => `\\${character}`);
 }

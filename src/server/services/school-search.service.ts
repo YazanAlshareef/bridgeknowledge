@@ -53,6 +53,7 @@ import type {
   SchoolPriceEntry,
   SchoolSearchResult,
 } from "./school-search.types";
+import { escapeLike } from "./ai-agent-shared";
 import { courseHighMinor, courseLowMinor } from "./course-price-sql";
 
 /** Longest slug accepted by the by-slug reads; slugs are short identifiers. */
@@ -261,23 +262,6 @@ export function lowestPerCurrencyAndUnit(
   }
 
   return [...lowest.values()].sort(comparePriceEntries);
-}
-
-/**
- * Escape the metacharacters of a LIKE/ILIKE pattern.
- *
- * `%` matches any run of characters, `_` any single one, and `\` escapes
- * either. Interpolating raw user input into a pattern therefore lets a visitor
- * change what the filter MEANS rather than what it matches: `city=%` matched
- * every city, which is the exact opposite of filtering, and `bk_order-city`
- * quietly matched `bk-order-city`.
- *
- * Postgres treats `\` as the escape character for LIKE by default, so no
- * `ESCAPE` clause is needed — but the backslash itself has to be escaped
- * first, or `\%` typed by a user would escape the `%` we add after it.
- */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
 /**
