@@ -49,6 +49,13 @@
       "branch": "claude/catalogue-research-b2",
       "commit": "13af26dcae5b949687a390bf60a3eed52f3d19c6",
       "originalPath": "data/catalogue/schools.b2.json"
+    },
+    {
+      "key": "c2",
+      "file": "data/catalogue/sources/schools.c2.json",
+      "branch": "claude/catalogue-research-c2",
+      "commit": "e00b277d608ec3cd1962d2f62c51539a7b61fa73",
+      "originalPath": "data/catalogue/schools.c2.json"
     }
   ]
 }

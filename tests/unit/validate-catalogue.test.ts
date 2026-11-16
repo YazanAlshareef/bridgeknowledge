@@ -500,6 +500,31 @@ describe("audit rules", () => {
     ).not.toContain("newer-fees-published");
   });
 
+  it("fails a stored fee when its own note prints a newer year's fee, even with newerFeeYear unset", () => {
+    const flagged = (priceCovers: string, feeYear = 2026) =>
+      codes(
+        validateRow(row({ courses: [course({ feeYear, priceCovers })] })),
+        "error",
+      );
+    for (const text of [
+      "AUD 630 a week in 2026 and AUD 655 a week in 2027.",
+      "2026: AU$545 a week; the apply page also prints 2027 tuition of AU$565 a week.",
+      "NZ$546 a week (2026) and NZ$564 a week (2027).",
+      "2027: A$660 per week (2026: A$640).",
+    ])
+      expect(flagged(text), text).toContain("newer-fees-published");
+    // The newest year, or no newer figure, is fine.
+    expect(
+      flagged("AUD 630 a week in 2026 and AUD 655 a week in 2027.", 2027),
+    ).not.toContain("newer-fees-published");
+    expect(
+      flagged("Fees for 2027 start dates booked on or after 1 Nov 2026."),
+    ).not.toContain("newer-fees-published");
+    expect(flagged("Starts 4 January 2027. EUR 250 a week.")).not.toContain(
+      "newer-fees-published",
+    );
+  });
+
   it("fails a fee year older than the year the row was checked", () => {
     const old = course({ feeYear: 2025 });
     expect(codes(validateRow(row({ courses: [old] })), "error")).toContain(

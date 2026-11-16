@@ -698,6 +698,18 @@ describe("documented fixes", () => {
     expect(course0.priceIsFromOriginal).toBe(true);
   });
 
+  it("keeps the batch's own tiers beside the importer-shape tiers it replaces", () => {
+    const own = [{ fromWeek: 1, toWeek: 4, pricePerWeek: 185, year: 2026 }];
+    const course0 = (
+      run(tieredCourse({ priceTiers: own }), fixes()).courses as Row[]
+    )[0]!;
+    expect(course0.priceTiers).toEqual(tiers);
+    expect(course0.priceTiersOriginal).toEqual(own);
+    // A batch with no tiers of its own gets no original.
+    const plain = (run(tieredCourse(), fixes()).courses as Row[])[0]!;
+    expect("priceTiersOriginal" in plain).toBe(false);
+  });
+
   it("keeps 'from' when the stored price is already the lowest tier", () => {
     const lowest = tieredCourse({
       priceAmountMinor: 15800,
@@ -1213,6 +1225,8 @@ describe("the committed dataset", () => {
                 out.hoursPerWeek = m.hoursPerWeekOriginal;
               if ("priceCoversOriginal" in m)
                 out.priceCovers = m.priceCoversOriginal;
+              if ("priceTiersOriginal" in m)
+                out.priceTiers = m.priceTiersOriginal;
               // Undo the documented course-field fixes so the batch's own value is what is compared.
               for (const fx of fileFixes.courseFields) {
                 if (fx.slug !== merged!.slug) continue;

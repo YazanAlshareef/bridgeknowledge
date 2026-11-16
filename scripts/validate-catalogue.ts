@@ -831,6 +831,33 @@ function checkFeeYear(
       ),
     );
   }
+  if (typeof item.newerFeeYear !== "number") {
+    // The note itself prints a figure for the year after the stored one ("AUD 630 in 2026 and AUD 655 in
+    // 2027", "2027: A$660"): the stored fee is the older of two, whether or not newerFeeYear was set.
+    // Limit: it reads figures next to a year in the note; a newer fee that is only in a table is not seen.
+    const next = String(year + 1);
+    const note = [item.priceCovers, item.priceNote]
+      .filter((x) => typeof x === "string")
+      .join(" ");
+    const amountThenYear = new RegExp(
+      `${CUR}\\s?\\d[\\d,.]*(?:\\s*(?:a|per)\\s*(?:week|course|block|month)|\\s*/\\s*week)?\\s*\\(?(?:in|for|is|=)?\\s*${next}\\b`,
+      "i",
+    );
+    const yearThenAmount = new RegExp(
+      `\\b${next}\\b(?:\\s*:\\s*[A-Za-z]{0,3}|\\s+(?:fees?|tuition|price|rate|list|table)\\b[^.;()]{0,15}?)${CUR}\\s?\\d`,
+      "i",
+    );
+    if (amountThenYear.test(note) || yearThenAmount.test(note)) {
+      out.push(
+        issue(
+          "error",
+          "newer-fees-published",
+          `${path}.feeYear`,
+          `The stored fee is the ${year} one but its own note prints a ${next} fee, so the stored fee is superseded; store the ${next} fee with its year, or say why not.`,
+        ),
+      );
+    }
+  }
   if (rowYear !== null && year > rowYear + 1) {
     out.push(
       issue(
