@@ -54,6 +54,7 @@ async function add(reference: string): Promise<void> {
     systemActor("e2e-care-fixture"),
     new Date(),
   );
+  // eslint-disable-next-line no-console -- stdout is this fixture's output channel
   console.log(JSON.stringify({ opened: result.opened }));
 }
 

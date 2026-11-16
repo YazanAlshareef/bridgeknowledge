@@ -44,6 +44,7 @@ async function add(): Promise<void> {
       status: "draft",
     })
     .returning({ id: courses.id, name: courses.name });
+  // eslint-disable-next-line no-console -- stdout is this fixture's output channel
   console.log(JSON.stringify({ courseId: course.id, name: course.name }));
 }
 
