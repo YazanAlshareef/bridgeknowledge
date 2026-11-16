@@ -54,6 +54,7 @@ async function add(reference: string): Promise<void> {
     systemActor("e2e-care-fixture"),
     new Date(),
   );
+  // eslint-disable-next-line no-console -- a log line for the person running the fixture; the spec does not read it
   console.log(JSON.stringify({ opened: result.opened }));
 }
 
