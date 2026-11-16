@@ -115,7 +115,7 @@ export const HOW_IT_WORKS_COPY = {
       },
       {
         q: "Why are prices in different currencies?",
-        a: "Each school prices in the currency it bills in, and we never convert or estimate. When you apply, the price you're quoted is saved with your application, so a later change to the school's prices doesn't change what you were told.",
+        a: "Each school prices in the currency it bills in, and we never convert them. When you apply, the price you're quoted is saved with your application, so a later change to the school's prices doesn't change what you were told.",
       },
       {
         q: "Can a parent apply for their child?",
@@ -195,7 +195,7 @@ export const HOW_IT_WORKS_COPY = {
       },
       {
         q: "ليش الأسعار بعملات مختلفة؟",
-        a: "كل معهد يسعّر بالعملة اللي يتعامل فيها، وما نحوّل ولا نقدّر أي مبلغ. ولما تقدّم، السعر اللي ينعرض لك ينحفظ مع طلبك، فلو غيّر المعهد أسعاره بعدين ما يتغير اللي قيل لك.",
+        a: "كل معهد يسعّر بالعملة اللي يتعامل فيها، وما نحوّل أي مبلغ. ولما تقدّم، السعر اللي ينعرض لك ينحفظ مع طلبك، فلو غيّر المعهد أسعاره بعدين ما يتغير اللي قيل لك.",
       },
       {
         q: "هل يقدر ولي الأمر يقدّم عن ولده أو بنته؟",

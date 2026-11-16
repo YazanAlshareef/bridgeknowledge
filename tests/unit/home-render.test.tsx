@@ -396,12 +396,15 @@ describe("homepage copy", () => {
     expect(en).toMatch(/currency the school actually bills in/);
     expect(en).toMatch(/Never converted/);
     expect(en).not.toMatch(/never estimated/i);
-    expect(en).toMatch(/changes with the season, it is marked as an estimate/);
+    expect(en).toMatch(
+      /a course price changes with the season, it is marked as an estimate/,
+    );
 
     const ar = trust("ar");
     expect(ar).toContain("بالعملة");
     expect(ar).toContain("بدون تحويل");
     expect(ar).not.toContain("ولا تقدير");
+    expect(ar).toContain("سعر الدورة");
     expect(ar).toContain("تقديري");
   });
 
