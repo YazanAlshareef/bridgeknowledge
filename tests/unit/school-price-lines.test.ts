@@ -85,6 +85,9 @@ describe("lowestPerCurrencyAndUnit", () => {
     expect(entry?.lowestPriceMinor).toBe(18000);
   });
 
+  // characterization: current behaviour, see report
+  // List price 30000 is above the ladder top (27000), yet the range maxMinor is 27000,
+  // not the list price the service comment calls "the top".
   it("carries the winning course's basis and tier range, not the losers'", () => {
     const [entry] = lowestPerCurrencyAndUnit([
       row("GBP", "per_week", 25000, { priceBasis: "exact" }),
@@ -116,6 +119,9 @@ describe("lowestPerCurrencyAndUnit", () => {
     expect(entry?.basis).toBeNull();
   });
 
+  // characterization: current behaviour, see report
+  // List price 100 sits above the one-tier and flat ladders (80), so "list price is the
+  // top" would give a 80-100 range; the helper returns null (SchoolPriceEntry.tierRange: "null when no ladder").
   it("has no tier range without a ladder, with one tier, or with a flat ladder", () => {
     const ranges = [
       row("AAA", "per_week", 100),
