@@ -8,7 +8,8 @@ import { lowestPerCurrencyAndUnit } from "@/server/services/school-search.servic
  * card, school page header, shortlist). It pins CURRENT behaviour: one entry
  * per currency AND unit, the cheapest course (its ladder minimum when it has a
  * ladder), the winning course's basis and tier range, ordered by currency code
- * then unit. No database: the service module imports `db()` lazily.
+ * then unit. Importing the service module needs no database: the connection
+ * is created on the first `db()` call, not at import.
  */
 
 type Row = Parameters<typeof lowestPerCurrencyAndUnit>[0][number];
@@ -74,6 +75,9 @@ describe("lowestPerCurrencyAndUnit", () => {
     expect(entry?.lowestPriceMinor).toBe(20000);
   });
 
+  // characterization: current behaviour, see report
+  // A list price below every tier is not what the service's comments describe
+  // (list price = top of the ladder), so a data fault or a doc mismatch if it occurs.
   it("keeps the list price when it is below every ladder tier", () => {
     const [entry] = lowestPerCurrencyAndUnit([
       row("GBP", "per_week", 18000, { tiers: [20000, 26000] }),
