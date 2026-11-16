@@ -480,6 +480,8 @@ Findings from the run:
 
 ## Intake C2 (2026-11-15): research batch c2, Australia, New Zealand, Singapore
 
+**Loaded to Production 2026-11-16** (REPORTED by the prompt writer): sha256 `f52c9d7f4cb9f669817088a11d4503f4d2013e8bc63015917c402fa4a06f52d7` at `main` `ec6a049` / `90f0abc`; `MODE: APPLIED`, 7 schools created and published (49 published), 81 UPDATE lines, 1 ARCHIVE (Cork summer apartment), post-check clean.
+
 Source: `claude/catalogue-research-c2` at `e00b277` (the newer commit; it supersedes `915c195`), copied verbatim to `data/catalogue/sources/schools.c2.json` with manifest key `c2`. Ten new rows. **Result: 7 ready, 3 held** (ready 42 to 49; needs-review 54 to 57 including the three held rows; the other counts are unchanged). Every ready row's price, fee, fee year and registration code was read again on the live page on 2026-11-15 (robots.txt first, 3 s apart, no bypass); the researcher's own validator run was not relied on.
 
 **Rule applied after the review of PR #59: never store a fee for a start date it does not cover.** The first version stored 2026 fees on rows whose stored intakes all start in 2027, while the schools already print the 2027 fee; a quote for a 2027 start would have under-quoted. The rows now carry the fee for the year of their stored intakes, with that year:
