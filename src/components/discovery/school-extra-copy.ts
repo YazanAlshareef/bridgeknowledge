@@ -35,14 +35,14 @@ export type SchoolExtraCopy = {
   accreditation: {
     heading: string;
     intro: string;
-    claimLabel: string;
-    verifiedLabel: string;
-    registrationLabel: string;
+    checkedHeading: string;
+    registrationNumber: string;
+    registerShows: string;
+    checkedOn: (date: string) => string;
+    registerLink: string;
+    claimHeading: string;
     claimBody: string;
-    verifiedBody: string;
-    registrationBody: string;
     none: string;
-    listHeading: string;
   };
   city: {
     heading: string;
@@ -103,18 +103,16 @@ const en: SchoolExtraCopy = {
   accreditation: {
     heading: "Accreditation and registration",
     intro:
-      "Three different things can appear here. Only the first is shown today, because it is all we hold.",
-    claimLabel: "Reported by the school",
-    verifiedLabel: "Checked by Bridge Knowledge",
-    registrationLabel: "Registration number",
+      "Each entry is marked as the school's own statement, or as checked against the issuing body's register.",
+    checkedHeading: "Checked against the issuing body's register",
+    registrationNumber: "Registration number",
+    registerShows: "What the register shows",
+    checkedOn: (date) => `Checked on ${date}`,
+    registerLink: "Open the register entry",
+    claimHeading: "Reported by this school",
     claimBody:
-      "A body the school says accredits it. We have not checked it, so treat it as the school's own statement.",
-    verifiedBody:
-      "We checked it against the issuing body's own register, and say when. None are checked yet.",
-    registrationBody:
-      "A number the school holds on a government register, for example a CRICOS code in Australia. None are shown yet.",
+      "The school says so. We have not confirmed these against a register, so treat them as the school's own statement.",
     none: "This school has not reported any accreditation.",
-    listHeading: "Reported by this school",
   },
   city: {
     heading: "The city",
@@ -138,7 +136,7 @@ const en: SchoolExtraCopy = {
       },
       {
         q: "Does Bridge Knowledge check the accreditation?",
-        a: "Not yet. Accreditation shown is what the school reports. We label it that way on every page, and we will mark a school as checked only when we have checked the issuing body's register.",
+        a: "For some schools, yes. Where we have opened the issuing body's own register we say so, with the date and a link to the entry. Everything else is what the school reports, and we label it that way.",
       },
       {
         q: "Is my application sent straight to the school?",
@@ -195,18 +193,15 @@ const ar: SchoolExtraCopy = {
   accreditation: {
     heading: "الاعتمادات والتسجيل",
     intro:
-      "قد تظهر هنا ثلاثة أشياء مختلفة. المعروض اليوم هو الأول فقط، لأنه كل ما لدينا.",
-    claimLabel: "ذكره المعهد",
-    verifiedLabel: "راجعه فريقنا",
-    registrationLabel: "رقم التسجيل",
-    claimBody:
-      "جهة يقول المعهد إنها تعتمده. لم نتحقق منها، فاعتبرها قول المعهد نفسه.",
-    verifiedBody:
-      "تحققنا منها في سجل الجهة المانحة نفسها، ونذكر تاريخ التحقق. لم يُتحقق من أي منها بعد.",
-    registrationBody:
-      "رقم يملكه المعهد في سجل حكومي، مثل رمز ⁦CRICOS⁩ في أستراليا. لا نعرض أي رقم بعد.",
+      "كل جهة هنا موسومة إما بأنها قول المعهد نفسه، وإما بأننا راجعناها في سجل الجهة المانحة.",
+    checkedHeading: "راجعناه في سجل الجهة المانحة",
+    registrationNumber: "رقم التسجيل",
+    registerShows: "ما يظهر في السجل",
+    checkedOn: (date) => `تمت المراجعة في ${date}`,
+    registerLink: "افتح السجل",
+    claimHeading: "ما ذكره هذا المعهد",
+    claimBody: "هذا قول المعهد. لم نؤكده في أي سجل، فاعتبره قول المعهد نفسه.",
     none: "لم يذكر هذا المعهد الاعتمادات التي يحملها.",
-    listHeading: "ما ذكره هذا المعهد",
   },
   city: {
     heading: "المدينة",
@@ -230,7 +225,7 @@ const ar: SchoolExtraCopy = {
       },
       {
         q: "هل يتحقق بريدج نولدج من الاعتمادات؟",
-        a: "ليس بعد. الاعتمادات المعروضة هي ما يذكره المعهد. ونكتب ذلك في كل صفحة، ولن نعلّم معهدًا بأنه متحقق منه إلا بعد أن نراجع سجل الجهة المانحة.",
+        a: "لبعض المعاهد، نعم. حيث فتحنا سجل الجهة المانحة نفسه نذكر ذلك مع التاريخ ورابط الإدخال. وما عدا ذلك فهو ما يذكره المعهد، ونكتب ذلك بوضوح.",
       },
       {
         q: "هل يصل طلبي إلى المعهد مباشرة؟",

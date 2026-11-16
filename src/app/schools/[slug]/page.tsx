@@ -283,6 +283,7 @@ export default async function SchoolDetailPage({ params }: Props) {
           <SchoolSection id="accreditation" title={extra.accreditation.heading}>
             <AccreditationContent
               accreditations={school.accreditations}
+              records={school.accreditationRecords}
               locale={locale}
             />
           </SchoolSection>

@@ -5,9 +5,11 @@ import { buttonClassName } from "@/components/ui/button";
 import { Accordion } from "@/components/ui/accordion";
 import { Icon } from "@/components/ui/icon";
 import { TextLink } from "@/components/ui/text-link";
-import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
-import type { CourseSummary } from "@/server/services/school-search.types";
+import type {
+  AccreditationRecord,
+  CourseSummary,
+} from "@/server/services/school-search.types";
 
 import { intakeRows, requirementRows } from "./requirements";
 import { SCHOOL_EXTRA_COPY } from "./school-extra-copy";
@@ -29,11 +31,7 @@ export function RequirementsContent({
   const intakes = intakeRows(courses);
   const noDateNotes = courses.filter((c) => c.intakeNote?.trim());
   const datesLink = safeWebsiteUrl(websiteUrl);
-  const format = new Intl.DateTimeFormat(
-    // Western digits in Arabic too, like every date on the site.
-    locale === "ar" ? "ar-u-nu-latn-ca-gregory" : "en-GB",
-    { dateStyle: "long", timeZone: "UTC" },
-  );
+  const format = dateFormat(locale);
 
   return (
     <div className="space-y-6">
@@ -148,67 +146,132 @@ export function RequirementsContent({
   );
 }
 
+/** Western digits in Arabic too, like every date on the site. */
+const dateFormat = (locale: Locale) =>
+  new Intl.DateTimeFormat(
+    locale === "ar" ? "ar-u-nu-latn-ca-gregory" : "en-GB",
+    {
+      dateStyle: "long",
+      timeZone: "UTC",
+    },
+  );
+
 /**
- * Accreditation as three different things, only the first of which we hold:
- * a CLAIM by the school, a CHECK by us, and a REGISTRATION number. Never
- * "state-recognised": the platform checks nothing yet.
+ * Only a register that was opened may be called checked: `quality` or
+ * `registration` with `confidence: "verified"` (the database also demands a
+ * register URL and a date then). Everything else, including `claim_unverified`
+ * whatever its confidence, is the school's own word (SECURITY.md,
+ * product-integrity rules; `AccreditationRecord`).
+ */
+const isChecked = (r: AccreditationRecord) =>
+  (r.kind === "quality" || r.kind === "registration") &&
+  r.confidence === "verified";
+
+/**
+ * Accreditation as two different things: what we CHECKED against the issuing
+ * body's register (with the date and a link), and what the school CLAIMS.
+ * Never "state-recognised": nothing here is an approval by Bridge Knowledge.
  */
 export function AccreditationContent({
   accreditations,
+  records = [],
   locale,
 }: {
+  /** The legacy list of names the school reported. */
   accreditations: string[];
+  records?: AccreditationRecord[];
   locale: Locale;
 }) {
   const copy = SCHOOL_EXTRA_COPY[locale].accreditation;
-  const kinds = [
-    { label: copy.claimLabel, body: copy.claimBody, on: true },
-    { label: copy.verifiedLabel, body: copy.verifiedBody, on: false },
-    { label: copy.registrationLabel, body: copy.registrationBody, on: false },
+  const format = dateFormat(locale);
+  const checked = records.filter(isChecked);
+  const recordBodies = new Set(records.map((r) => r.body.trim().toLowerCase()));
+  const claims = [
+    ...records.filter((r) => !isChecked(r)).map((r) => r.body),
+    // A name only the legacy list holds is still the school's claim.
+    ...accreditations.filter((n) => !recordBodies.has(n.trim().toLowerCase())),
   ];
 
   return (
     <div className="space-y-6">
-      <p className="text-ink-muted max-w-prose text-sm">{copy.intro}</p>
-      <div>
-        <p className="text-ink font-medium">{copy.listHeading}</p>
-        {accreditations.length > 0 ? (
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {accreditations.map((name) => (
-              <li key={name}>
-                <Badge tone="warning">
-                  <bdi>{name}</bdi>
-                </Badge>
-              </li>
-            ))}
+      {checked.length > 0 && (
+        <div>
+          <p className="text-ink-muted mb-4 max-w-prose text-sm">
+            {copy.intro}
+          </p>
+          <p className="text-ink font-medium">{copy.checkedHeading}</p>
+          <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+            {checked.map((r) => {
+              const registerLink = safeWebsiteUrl(r.registerUrl);
+              return (
+                <li
+                  key={`${r.kind}:${r.body}`}
+                  className="border-line bg-surface rounded-card shadow-card border p-4"
+                >
+                  <p className="text-ink font-medium">
+                    <bdi>{r.body}</bdi>
+                  </p>
+                  <dl className="mt-2 space-y-1 text-sm">
+                    {r.registrationNumber && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-ink-muted">
+                          {copy.registrationNumber}
+                        </dt>
+                        <dd dir="ltr" className="text-ink">
+                          {r.registrationNumber}
+                        </dd>
+                      </div>
+                    )}
+                    {r.registerShows && (
+                      <div>
+                        <dt className="text-ink-muted">{copy.registerShows}</dt>
+                        <dd className="text-ink">
+                          <bdi>{r.registerShows}</bdi>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                  {r.checkedOn && (
+                    <p className="text-ink-muted mt-2 text-sm">
+                      {copy.checkedOn(format.format(new Date(r.checkedOn)))}
+                    </p>
+                  )}
+                  {registerLink && (
+                    <p className="mt-2 text-sm">
+                      <TextLink href={registerLink} external locale={locale}>
+                        {copy.registerLink}
+                      </TextLink>
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
-        ) : (
-          <p className="text-ink-muted mt-2 text-sm">{copy.none}</p>
-        )}
-      </div>
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {kinds.map((kind) => (
-          <li
-            key={kind.label}
-            className={cn(
-              "rounded-card border p-4",
-              kind.on
-                ? "border-line bg-surface shadow-card"
-                : "border-line bg-surface-sunken",
-            )}
-          >
-            <p className="text-ink flex items-center gap-2 font-medium">
-              <Icon
-                name={kind.on ? "info" : "clock"}
-                size={18}
-                className="text-ink-muted shrink-0"
-              />
-              {kind.label}
-            </p>
-            <p className="text-ink-muted mt-2 text-sm">{kind.body}</p>
-          </li>
-        ))}
-      </ul>
+        </div>
+      )}
+      {(claims.length > 0 || checked.length === 0) && (
+        <div>
+          <p className="text-ink font-medium">{copy.claimHeading}</p>
+          {claims.length > 0 ? (
+            <>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {claims.map((name) => (
+                  <li key={name}>
+                    <Badge tone="warning">
+                      <bdi>{name}</bdi>
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-ink-muted mt-2 max-w-prose text-sm">
+                {copy.claimBody}
+              </p>
+            </>
+          ) : (
+            <p className="text-ink-muted mt-2 text-sm">{copy.none}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
