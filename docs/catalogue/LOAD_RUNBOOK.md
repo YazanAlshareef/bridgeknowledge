@@ -14,6 +14,13 @@ APPLIED`, post-check clean, 42 published, 20 archived, 0 draft or demo; both var
 from the git blob. A redeploy of that file now skips. Nothing is waiting to be loaded; the next load needs new reviewed
 data and a new fingerprint.
 
+**Status (16 Nov 2026):** the third load ran on Production (REPORTED by the prompt writer: file sha256
+`f52c9d7f4cb9f669817088a11d4503f4d2013e8bc63015917c402fa4a06f52d7` at `main` `ec6a049` / `90f0abc`, PR #59; `MODE: APPLIED`, 7 new schools created and published, 49 published, 81 UPDATE
+lines, 1 ARCHIVE (the Cork summer apartment), 0 demo schools archived, post-check clean, load variables deleted). The
+fingerprint is VERIFIED from the git blob at both commits. A redeploy of that file now skips. Nothing is waiting to be
+loaded. The data file's header `status` still reads `LOADED_2026-11-10_42...`; it records what the first load was and was
+left unchanged on purpose.
+
 Read first: `docs/DECISIONS.md` D-0064. The importer is `pnpm db:import-catalogue`; it is a **dry run unless `--apply`
 is given**.
 
