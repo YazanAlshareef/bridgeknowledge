@@ -48,7 +48,7 @@ export function CreditsView({ locale }: { locale: Locale }) {
               <div className="flex justify-between gap-4">
                 <dt className="text-ink-muted">{copy.tableLicence}</dt>
                 <dd dir="ltr" lang="en" className="min-w-0 text-end">
-                  <TextLink href={photo.licenceUrl} external>
+                  <TextLink href={photo.licenceUrl} external locale={locale}>
                     {photo.licence}
                   </TextLink>
                 </dd>
@@ -56,7 +56,7 @@ export function CreditsView({ locale }: { locale: Locale }) {
               <div className="flex justify-between gap-4">
                 <dt className="text-ink-muted">{copy.tableSource}</dt>
                 <dd className="min-w-0 text-end">
-                  <TextLink href={photo.sourceUrl} external>
+                  <TextLink href={photo.sourceUrl} external locale={locale}>
                     {copy.source}
                   </TextLink>
                 </dd>
@@ -96,12 +96,12 @@ export function CreditsView({ locale }: { locale: Locale }) {
                   {photo.author}
                 </td>
                 <td className="px-4 py-3" dir="ltr" lang="en">
-                  <TextLink href={photo.licenceUrl} external>
+                  <TextLink href={photo.licenceUrl} external locale={locale}>
                     {photo.licence}
                   </TextLink>
                 </td>
                 <td className="px-4 py-3">
-                  <TextLink href={photo.sourceUrl} external>
+                  <TextLink href={photo.sourceUrl} external locale={locale}>
                     {copy.source}
                   </TextLink>
                 </td>
