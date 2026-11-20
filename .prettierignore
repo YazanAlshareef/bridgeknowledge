@@ -7,3 +7,16 @@ drizzle/meta
 playwright-report
 test-results
 data/catalogue/sources
+# Vendored from the Claude Code Templates catalogue: kept byte-for-byte
+.claude/skills/accessibility
+.claude/skills/agent-development
+.claude/skills/cc-skill-security-review
+.claude/skills/i18n-localization
+.claude/skills/mcp-builder
+.claude/skills/nextjs-best-practices
+.claude/skills/playwright-e2e-builder
+.claude/skills/postgres-best-practices
+.claude/skills/postgres-schema-design
+.claude/skills/react-best-practices
+.claude/agents/nextjs-architecture-expert.md
+.claude/agents/prompt-engineer.md

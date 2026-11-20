@@ -162,3 +162,16 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
+
+## Claude Code Templates components (MIT; some skills Apache-2.0)
+
+Ten skills under `.claude/skills/` (`accessibility`, `agent-development`,
+`cc-skill-security-review`, `i18n-localization`, `mcp-builder`,
+`nextjs-best-practices`, `playwright-e2e-builder`, `postgres-best-practices`,
+`postgres-schema-design`, `react-best-practices`) and two agents under
+`.claude/agents/` (`nextjs-architecture-expert`, `prompt-engineer`) were copied
+unchanged from the [Claude Code Templates](https://github.com/davila7/claude-code-templates)
+catalogue (aitmpl.com), each reviewed in full before it was added. They are
+development aids only and ship nothing to users. `mcp-builder` and
+`postgres-schema-design` keep their own Apache-2.0 `LICENSE.txt`; each other
+component carries its licence in its own frontmatter or in the catalogue.
