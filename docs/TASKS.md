@@ -1433,3 +1433,17 @@ Recorded, not fixed in code. Numbers are the reviewer's finding numbers (relayed
 - [ ] **Arabic native read** of the journey strings added on design-v2: the six steps in
       `src/components/how-it-works/journey-steps-copy.ts` and the progress track and
       "what happens next" lines in `src/components/application/progress-copy.ts`.
+- [ ] **Arabic native read** of the "أسعار واضحة" line on the homepage
+      (`src/components/home/home-copy.ts`, the second `why` item), reworded so it no longer
+      promises "no estimate": «كل سعر معروض بالعملة التي يحاسب بها المعهد فعلًا، بدون تحويل. وحين
+      يتغيّر سعر الدورة بحسب الموسم، يُعرض بوصفه سعرًا تقديريًا.» Written in plain Modern Standard
+      (the rest of the file is Gulf-leaning, so the register differs); «الموسم» is a new word, and
+      «تقديري» is the label `PriceLine` already shows. Nobody native has read it. The Arabic of
+      the FAQ answer in `how-it-works-copy.ts` («وما نحوّل أي مبلغ») lost its «ولا نقدّر» clause in
+      the same change; read that too.
+- [ ] **Follow-up: label accommodation estimates.** 30 catalogue rows are imported with
+      `priceVariesBySeason` and stored as price basis `estimate`: 8 courses and 22 accommodation
+      rows. Only course prices show the estimate label (`PriceLine`). Accommodation prices do not:
+      `AccommodationList.tsx` (the accommodation card), `SchoolDetailHeader.tsx` and
+      `SavedSchools.tsx` render a bare `PriceTag`. The homepage and how-it-works copy were narrowed
+      to courses until that is done.

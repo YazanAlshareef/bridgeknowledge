@@ -128,7 +128,7 @@ export const HOME_COPY = {
       },
       {
         title: "Prices you can trust",
-        body: "Every price is shown in the currency the school actually bills in. Never converted, never estimated.",
+        body: "Every price is shown in the currency the school actually bills in. Never converted. Where a course price changes with the season, it is marked as an estimate.",
       },
       {
         title: "Reviewed by the school, not a call centre",
@@ -206,7 +206,7 @@ export const HOME_COPY = {
       },
       {
         title: "أسعار واضحة",
-        body: "كل سعر معروض بالعملة اللي يتعامل فيها المعهد فعلًا، بدون تحويل ولا تقدير.",
+        body: "كل سعر معروض بالعملة التي يحاسب بها المعهد فعلًا، بدون تحويل. وحين يتغيّر سعر الدورة بحسب الموسم، يُعرض بوصفه سعرًا تقديريًا.",
       },
       {
         title: "المعهد نفسه يراجع طلبك",

@@ -386,6 +386,28 @@ describe("homepage copy", () => {
     }
   });
 
+  it("does not promise that prices are never estimated (a seasonal price is marked as an estimate)", () => {
+    const trust = (locale: Locale) =>
+      HOME_COPY[locale].why.find((item) =>
+        item.body.match(locale === "en" ? /currency/ : /بالعملة/),
+      )?.body ?? "";
+
+    const en = trust("en");
+    expect(en).toMatch(/currency the school actually bills in/);
+    expect(en).toMatch(/Never converted/);
+    expect(en).not.toMatch(/never estimated/i);
+    expect(en).toMatch(
+      /a course price changes with the season, it is marked as an estimate/,
+    );
+
+    const ar = trust("ar");
+    expect(ar).toContain("بالعملة");
+    expect(ar).toContain("بدون تحويل");
+    expect(ar).not.toContain("ولا تقدير");
+    expect(ar).toContain("سعر الدورة");
+    expect(ar).toContain("تقديري");
+  });
+
   it("uses the agreed Arabic terms", () => {
     const ar = strings(HOME_COPY.ar).join(" ");
     expect(ar).toContain("بريدج نولدج");
