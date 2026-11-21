@@ -35,7 +35,8 @@ destination tiles, not behind the headline." Everything else in that document st
      dark `bg-band` colour shows underneath while it loads.
 - The Arabic alt text and label are awaiting a native read.
 
-**Consequences.** The hero no longer draws the contour pattern or the two glows; the photograph replaces them. The scrim
+**Consequences.** The hero no longer draws the two glows; the photograph replaces them. The faint contour lines stay on
+top of the photograph. The scrim
 hides most of the photograph on purpose, so it reads as a tinted picture, not as a bright one. A brighter look needs a
 darker photograph or a re-measured scrim, not a lower opacity alone.
 
