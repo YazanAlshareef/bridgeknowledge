@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/container";
 import { FactList, type Fact } from "@/components/ui/fact-list";
 import { Heading } from "@/components/ui/heading";
 import { PriceTag } from "@/components/ui/price-tag";
+import { TextLink } from "@/components/ui/text-link";
 import { direction, type Locale } from "@/lib/locale";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
 
@@ -13,6 +14,7 @@ import { SaveSchoolButton } from "./SaveSchoolButton";
 import { SchoolTransitionTarget } from "./SchoolTransitionTarget";
 import { localisedName, schoolFacts } from "./school-facts";
 import { SCHOOL_COPY } from "./school-copy";
+import { safeWebsiteUrl } from "./school-sections";
 import { DISCOVERY_COPY } from "./search-copy";
 
 /** What the header needs to draw the save button; omit it to draw none. */
@@ -49,6 +51,7 @@ export function SchoolDetailHeader({
 }: SchoolDetailHeaderProps) {
   const copy = SCHOOL_COPY[locale];
   const card = DISCOVERY_COPY[locale].card;
+  const website = safeWebsiteUrl(school.websiteUrl);
   const cityName = localisedName(
     locale,
     school.city.nameEn,
@@ -145,6 +148,20 @@ export function SchoolDetailHeader({
                 <span className="text-band-ink">
                   {accreditationList(school.accreditations, locale)}
                 </span>
+              </p>
+            )}
+            {website && (
+              // Only ever an address `safeWebsiteUrl` allows; none, no link.
+              <p className="mt-3 text-sm">
+                <TextLink
+                  href={website}
+                  external
+                  tone="band"
+                  locale={locale}
+                  className="pointer-coarse:min-h-11"
+                >
+                  {copy.ownWebsite}
+                </TextLink>
               </p>
             )}
           </div>
