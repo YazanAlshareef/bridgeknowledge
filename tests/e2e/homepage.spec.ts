@@ -25,6 +25,33 @@ test.describe("public homepage", () => {
     await expect(journey.getByRole("listitem")).toHaveCount(9);
   });
 
+  test("has a descriptive tab title and description in each language", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle(
+      "Compare English language schools abroad · Bridge Knowledge",
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /^Compare English language schools/,
+    );
+
+    await context.addCookies([
+      { name: "bk_locale", value: "ar", url: baseURL! },
+    ]);
+    await page.goto("/");
+    await expect(page).toHaveTitle(
+      "قارن بين معاهد اللغة الإنجليزية بالخارج · بريدج نولدج",
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /^قارن بين معاهد/,
+    );
+  });
+
   // D-0030 puts the FAQ on /how-it-works and keeps it off the homepage. It
   // moved there in W7a; this is the check that it does not creep back.
   test("carries no FAQ: it moved to /how-it-works", async ({ page }) => {
