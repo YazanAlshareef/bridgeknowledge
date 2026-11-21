@@ -203,6 +203,69 @@ Decision needed from the owner and the lawyer: may Bridge Knowledge say it check
 
 **New backlog items from this cycle:** IMP-019 to IMP-025 (table above). Each is Low severity unless stated.
 
+## Gap list vs Masiratna and LSI
+
+Patterns only, written in our own words from public pages read on 2026-11-21 (robots.txt respected, a few pages per site;
+desktop hero images of both sites did not load in the capture, so desktop was not checked). Nothing here is copied, and
+nothing may be (`AGENTS.md` section 10). Status is as of 2026-11-21.
+
+| #   | Pattern seen                                                                                        | Where we stand                                                                                          | Status                               |
+| --- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| G1  | Home opens on a real photograph (both sites)                                                        | Photo hero built, London CC0, D-0070                                                                    | PR #76 open, review clean            |
+| G2  | School page has photos, a short About, key facts and a link to the school's own site, in that order | Link moved to the header and About moved up; no school photos (0 of 49); About is a 1 to 2 line summary | PR #75 open, review clean; rest open |
+| G3  | Prices and spec rows on programme cards (both sites show little or none, which is our advantage)    | Prices are already shown; "Not specified" appears for lessons a week and ages on compare                | open                                 |
+| G4  | Numbered journey of about five steps, with "what happens next" after applying                       | 9-stage timeline is dense; visa and flight demo sections show before the application exists             | open                                 |
+| G5  | Reassurance up front: independent, free to use, not a government body                               | Honest wording exists; not shown as a short block on the apply path                                     | open                                 |
+| G6  | WhatsApp or another direct channel visible everywhere                                               | No support contact decided; owner decision                                                              | owner                                |
+| G7  | Short first-step picker on the home page (residence, destination, study type)                       | Destination and course type picker exists; residence is not asked                                       | open                                 |
+| G8  | Arabic is complete and consistent, Latin names kept inline                                          | Mixed English inside Arabic pages (course names, price-list notes, "Eaquals")                           | open                                 |
+| G9  | Trust numbers with a source, a review widget and an accreditation page                              | Text-only trust cues; no invented numbers (correct); no review source exists yet                        | owner / later                        |
+| G10 | Destination tiles all carry a photo                                                                 | 15 city photos cover 21 of 49 schools; 28 show the "Illustration" tile                                  | open                                 |
+
+## Daily run 2026-11-21
+
+First run of the daily team in a Claude Code session (the earlier scheduled attempts could not reach the repository).
+
+**Audited.** Local build against a throwaway database, Playwright at 390 and 1280 px in English and Arabic, 12 page types.
+No console errors, failed requests or horizontal overflow. Of 49 published schools: own photos 0, cover image 0, About summary
+49 in both languages (about 237 characters), long description 0, website link 49, coordinates 0, contact email 0.
+
+**New backlog items (all open).**
+
+| ID      | Issue                                                                                                                         | Evidence                                                                                           | Effort |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------ |
+| IMP-026 | Per-school photos: 0 of 49. Needs open-licence campus photos with licence and author, or written school permission            | `school_images` is empty; cover image null for all 49                                              | L      |
+| IMP-027 | Long About story (80 to 150 words, English and Arabic) from each school's own page: 0 of 49                                   | `description` and `description_ar` empty for all 49; researchers must read only the school's pages | L      |
+| IMP-028 | Arabic pages carry English course names and price notes                                                                       | Arabic school and course pages in the audit screenshots                                            | M      |
+| IMP-029 | Compare page shows "Not specified" for lessons a week and ages, and an Illustration tile beside a real photo                  | `/compare` audit screenshot                                                                        | S      |
+| IMP-030 | 28 of 49 schools show the Illustration tile; add open-licence city photos for the missing cities (for example Cork, Adelaide) | `src/lib/city-photos.ts` lists 15 cities                                                           | M      |
+| IMP-031 | Apply page shows visa and flight demo sections before an application exists                                                   | apply-page audit screenshot                                                                        | S      |
+| IMP-032 | Contact email and coordinates empty for all 49 schools (map and contact blocks cannot be built yet)                           | database counts                                                                                    | M      |
+
+**Planned and built (three builders, three fresh checkers, no builder reviewed its own work).**
+
+| PR  | Change                                                                                                                                        | Review result                                                                                | CI                 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------ |
+| #74 | Descriptive, locale-aware page titles (the builder found most pages already had good titles; the home page and the Arabic brand were the gap) | No High or Medium; 3 Low                                                                     | blocked, see below |
+| #75 | School's own-website link in the school page header; About moved up                                                                           | No High or Medium; 3 Low (wording, one remaining second link)                                | blocked, see below |
+| #76 | Photographic hero (London CC0), D-0070, scrim token, credits row                                                                              | No High or Medium; 5 Low (D-0070 sentence about contour lines is wrong, srcset, target size) | blocked, see below |
+
+**Merged today:** nothing. **Deployed:** nothing.
+
+**What failed and why.** Every CI job on every run since the #73 merge (runs 569 onward, including `main`) ends in 2 to 3
+seconds with no log. Run 568 before it passed. A re-run failed the same way. This looks like a GitHub Actions runner or
+account problem (for example billing), not code; the reason could not be read from here. Nothing is merged without green CI
+on the exact head, so all three PRs wait.
+
+**Open for tomorrow.** Fix Actions (owner). Then re-run CI on #74, #75 and #76 and merge those whose heads are green. Carry
+the plainly correct Low findings into the next push that changes those files (D-0070 contour sentence and the hero srcset on
+#76; reuse the old Arabic label on #75). Then IMP-030, IMP-029, IMP-031 (small), and start IMP-026 and IMP-027 in batches of
+five schools, each from the school's own page, with the licence recorded.
+
+**Re-ranked top 10.** 1 Actions fixed and the three PRs merged; 2 IMP-027 About stories (batch 1); 3 IMP-026 photos (batch 1);
+4 IMP-030 city photos; 5 IMP-028 Arabic mixed language; 6 IMP-031 apply page demo sections; 7 IMP-029 compare gaps;
+8 G4 journey and "what happens next"; 9 IMP-032 contact and coordinates; 10 IMP-021 accreditation wording (lawyer).
+
 ## Not audited / limits
 
 - **Not run:** `pnpm build`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm db:generate`
