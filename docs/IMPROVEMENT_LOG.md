@@ -266,6 +266,39 @@ five schools, each from the school's own page, with the licence recorded.
 4 IMP-030 city photos; 5 IMP-028 Arabic mixed language; 6 IMP-031 apply page demo sections; 7 IMP-029 compare gaps;
 8 G4 journey and "what happens next"; 9 IMP-032 contact and coordinates; 10 IMP-021 accreditation wording (lawyer).
 
+## Daily run 2026-11-25
+
+**Context.** GitHub Actions has a $0 budget and the free November minutes are used up (the job never gets a runner). The owner
+chose to wait until 1 December rather than spend. Rule for the team until then: no CI probes, no pushes that start CI (use
+`[skip ci]`), work that needs no CI only. A full CI run is about 50 to 60 runner minutes, so the monthly allowance is about 50
+runs; from 1 December at most three CI-starting pushes a day, each only after `pnpm verify:all` is green locally. The "Agent
+worker tick" workflow (105 runs in total) is not the cause.
+
+**Done (no CI used).** About-story research, batch 1, branch `daily/about-batch-1` (head `8434feb`, pushed with `[skip ci]`, no
+PR): five schools, one per country (Languages International Auckland, Oxford School of English, Galway Cultural Institute, UVic
+English Language Centre, BROWNS Brisbane), each written from the school's own pages only, with English and Arabic text (Arabic
+awaiting a native read), sources and a check date recorded in `data/catalogue/about-stories/batch-1.json`. Nothing is loaded into
+the database; the importer does not read this folder.
+
+**Checks.** Two independent checkers, three fix rounds. Round 1 found 8 problems (claims taken from navigation menus, copied
+runs of six or more words, Arabic errors, missing bidi isolates, prettier). Round 2 found 2 more (footer-only facts presented as
+body facts, one Arabic mistranslation) and several small Arabic wording points. All are fixed; the last small pass (facts from
+the page footer allowed and labelled in the notes, Arabic wording) was applied after the second check and has not had a third
+review. The repository's Arabic style validator reports no problems for all five Arabic texts.
+
+**Photos.** One candidate in total (Galway Cultural Institute, CC BY-SA 4.0, author TuIrlanda). Rejected: the building shows
+"Galway Business School" lettering and nothing confirms it is the school's premises. The other four schools: no open-licence
+photograph of the school found. Photos for schools therefore still need the owner's written permission requests or other
+sources (backlog IMP-026).
+
+**Lessons.** A summarising web fetcher is not page text; mechanical checks (six-word runs, supported-by-body) found problems a
+read-through missed. Navigation menus and footers are not body text: rule written into the README.
+
+**Open for tomorrow.** Batch 2 (five more schools) only after the importer shape is agreed; the join by slug, a validator for
+`description_ar`, a gate on the Arabic native read, and the "Summary based on the school's website, checked on DATE" line are
+needed in the importer and school page (one reviewed PR, after 1 December). On 1 December: one probe of PR 77's checks, then
+re-run PRs 74, 75 and 76 once each and merge those that are green and reviewed.
+
 ## Not audited / limits
 
 - **Not run:** `pnpm build`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm db:generate`
