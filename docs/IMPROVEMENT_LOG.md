@@ -299,6 +299,35 @@ read-through missed. Navigation menus and footers are not body text: rule writte
 needed in the importer and school page (one reviewed PR, after 1 December). On 1 December: one probe of PR 77's checks, then
 re-run PRs 74, 75 and 76 once each and merge those that are green and reviewed.
 
+## Daily run 2026-11-26
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).** About-story research, batch 2, branch `daily/about-batch-2` (head `1e084ab`, pushed with `[skip ci]`, no
+PR): five more schools, written with the batch 1 lessons built in (facts from page body or footer only, real page text fetched
+with curl, mechanical six-word-run test, the repository's Arabic validator): Gateway School of English (Malta), CCEL
+(Christchurch, New Zealand), Kensington Academy of English (London), Temple University TCALC (United States) and English Path
+Toronto (Canada). File: `data/catalogue/about-stories/batch-2.json`. With batch 1, ten of the 49 live schools now have a drafted
+About story (English and Arabic, Arabic awaiting a native read), none loaded into the database yet.
+
+**Check.** One independent checker, no builder review: no High or Medium findings. Every statement in the five English texts is
+supported by the school's own pages; no six-word runs; word counts 101 to 140 (English) and 81 to 119 (Arabic); the Arabic
+validator reports no problems; JSON and prettier pass. Low points to carry into the loading change: «صفوف» could be «قاعات
+دراسية» (Gateway, Kensington), «أسرة مضيفة» versus glossary G-23 «إقامة مع عائلة» (English Path), Temple uses «مركز» for a centre
+inside a university and a native reader should confirm, "keeps classes small" is stated as fact where the other claims are
+attributed (Kensington), and the Temple text describes the whole centre while the catalogue entry names its Intensive English
+programme.
+
+**Skipped and why.** Cork English College and Mount Maunganui Language Centre (the host answers a script with a browser-check
+page; not bypassed), La Trobe College Australia (a university pathway college, not a language school), Rose of York (unusual
+robots.txt), Impact English College (robots.txt reserves rights against AI use). Ireland and Australia are not covered in batch 2.
+
+**Photos.** None found for any of the five (open-licence searches on Wikimedia Commons; the Kensington address search was
+rate-limited and did not complete, which the note says).
+
+**Open for tomorrow.** Batch 3 (more schools; Australia and Ireland need schools whose sites allow reading). Importer and school
+page change to load the stories (after 1 December). Photo permission emails for the owner to approve (not sent).
+
 ## Not audited / limits
 
 - **Not run:** `pnpm build`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm db:generate`
