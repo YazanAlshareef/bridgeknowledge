@@ -328,6 +328,39 @@ rate-limited and did not complete, which the note says).
 **Open for tomorrow.** Batch 3 (more schools; Australia and Ireland need schools whose sites allow reading). Importer and school
 page change to load the stories (after 1 December). Photo permission emails for the owner to approve (not sent).
 
+## Daily run 2026-11-27
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).**
+
+- About-story research, batch 3, branch `daily/about-batch-3` (head `f4478ec`, no PR): ILSC Sydney, Cork English College, IBAT
+  College Dublin, Rotorua English Language Academy and Adelaide University English Language Centre. Cork English College was
+  readable this time (it had answered a script with a browser-check page on 25 November); Impact English College was skipped
+  again (its robots.txt reserves rights against AI use) and Griffith English Language Institute was dropped (its pages show the
+  programme moving to a new provider, so the catalogue entry looks stale: needs a catalogue check).
+- Independent check of batch 3: 1 blocking finding (ILSC "launched 2010" is the campus launch year, not a founding year) and
+  several Low points; all fixed. The five Arabic texts pass the repository's style validator.
+- Housekeeping across batches 1 and 2 (heads `2ab5ed8` and `840c882`): Brisbane's Arabic text had dropped the "8" of "Level 8"
+  (the planned loader's validator would reject it), now restored; classroom and homestay terms aligned with the glossary; one
+  claim now attributed to the school ("says it keeps classes small"). With the three batches, 15 of the 49 live schools have a
+  drafted About story (English and Arabic, Arabic awaiting a native read), none loaded yet.
+- Planner agent's design for loading the stories: `docs/design/ABOUT_STORIES_LOAD_PLAN.md` (three small PRs, one additive
+  migration for the story's checked-on date).
+
+**Photos (new, needs an owner decision before any is loaded).** Open-licence photographs that clearly show the school's own
+building were found for two schools and verified by an independent checker: Cork English College (two geograph photographs, CC BY-SA
+2.0, N Chadwick and Kenneth Allen; which of the school's buildings is shown still needs a human check) and IBAT College Dublin
+(File:IBAT College Dublin.jpg, CC BY-SA 4.0, Kjerish). Obstacles: `docs/MVP_READINESS.md` says "photos only with written
+permission", and the `school_images` table can only record a written permission (it has no author, licence URL or source page
+field; a CC photo would fit it only awkwardly). The owner's standing order allows open-licence school photos with licence, author
+and source recorded, so a new DECISIONS record plus a small schema addition (author, licence URL, source page, basis) is needed
+first. CC BY-SA also carries attribution and share-alike duties; the lawyer should confirm. Backlog IMP-026.
+
+**Open for tomorrow.** Check batch 4 candidates (more Canada, United Kingdom, United States, New Zealand, Australia, Malta);
+Griffith catalogue entry; photo-policy decision record (draft only, owner decides); on 1 December the CI probe and the PR order
+(PR 77, 74, 75, 76, then the three loader PRs).
+
 ## Not audited / limits
 
 - **Not run:** `pnpm build`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm db:generate`
