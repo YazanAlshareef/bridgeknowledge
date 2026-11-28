@@ -361,6 +361,37 @@ first. CC BY-SA also carries attribution and share-alike duties; the lawyer shou
 Griffith catalogue entry; photo-policy decision record (draft only, owner decides); on 1 December the CI probe and the PR order
 (PR 77, 74, 75, 76, then the three loader PRs).
 
+## Daily run 2026-11-28
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).**
+
+- About-story research, batch 4, branch `daily/about-batch-4` (head `5ff6632`, no PR): London School of English, International
+  House Malta, Auckland English Academy, CU Boulder International English Center and the University of Calgary English
+  Language Program. Claims the schools make about affiliations, licences, ratings, rankings and guarantees were left out on
+  purpose. The text of each story follows what the page says, with school claims attributed.
+- Independent check of batch 4: 1 blocking finding (a Calgary Arabic course-level phrase) and several Low points; all fixed. The
+  five Arabic texts pass the repository's style validator. With batches 1 to 4, 20 of the 49 live schools have a drafted About
+  story (English and Arabic, Arabic awaiting a native read), none loaded yet; 29 remain.
+- Catalogue discrepancy found: Calgary's catalogue entry says "13-week certificate", the school's pages say 12 weeks (winter) or 13
+  (spring, fall). Fix in the catalogue, not in the story.
+
+**Griffith English Language Institute (checked, owner decision needed).** Its own pages (Navitas English) say that from October
+2026 (the FAQ: 12 October 2026) the programmes are delivered by Navitas English Services Pty Ltd (CRICOS provider 00289M) on
+behalf of Griffith University, with new Confirmations of Enrolment, new conditions and the course names General English and
+Academic English. Our entry is partly stale, not wrong: it already says "(Navitas English)" and its 2027 fees were checked on
+2026-11-08, after the switch. Gaps: the legal entity and CRICOS number are not recorded, the stored course code (0101937) may
+predate the switch, course names may need updating, and the accreditation claim is a Navitas-level claim. The catalogue should
+be updated (keep listing it). Question for the owner: does the category "university pathway language centre" still fit a
+Navitas-run programme, and which of the two domains is the canonical website?
+
+**Photos.** None found for the five batch 4 schools (open-licence Commons searches; one IH Malta query did not complete and the
+note says so).
+
+**Open for tomorrow.** Batch 5; on 1 December the CI probe (re-run PR 77's checks first), then the PR order (77, 74, 75, 76,
+then the three loader PRs); the Griffith catalogue update is a data change for a reviewed PR after 1 December.
+
 ## Not audited / limits
 
 - **Not run:** `pnpm build`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm db:generate`
