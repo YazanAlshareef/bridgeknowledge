@@ -392,6 +392,31 @@ note says so).
 **Open for tomorrow.** Batch 5; on 1 December the CI probe (re-run PR 77's checks first), then the PR order (77, 74, 75, 76,
 then the three loader PRs); the Griffith catalogue update is a data change for a reviewed PR after 1 December.
 
+## Daily run 2026-11-29
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).**
+
+- About-story research, batch 5, branch `daily/about-batch-5` (head `0ea83f5`, no PR): NZLC Auckland, UT Austin English Language
+  Center, Dalhousie English in Canada, DCU International Academy (Dublin) and Lewis School of English (Southampton).
+- Independent check: no High or Medium findings; four Low points fixed (one Dalhousie phrase that stated a list as fact, DCU's
+  student-support lines now attributed to the university's information page, two Arabic words). The five Arabic texts pass the
+  repository's style validator. With batches 1 to 5, 25 of the 49 live schools have a drafted About story (English and Arabic,
+  Arabic awaiting a native read), none loaded yet; 24 remain.
+- Catalogue data points for a reviewed data PR after 1 December: NZLC (pages say 1984) and Lewis (pages say 1976) have no founding
+  year in the catalogue; DCU's catalogue summary mentions General English, IELTS and a 25-week work-and-study programme that its
+  page bodies do not describe (menu only).
+
+**Photos.** None found for the five batch 5 schools (about 14 Commons searches).
+
+**Native-read list (Arabic wording the drafters chose).** «مركز متعدد الأديان» (DCU Inter-Faith Centre), «أكر» (acres), «برنامج
+للبالغين» (Lewis adult programme), «مركز» for a centre inside a university (CU Boulder, Adelaide, Temple), «كلية» (IBAT),
+«صندوق خيري» (London School of English), «عالٍ» in the Calgary level names, «للناشئين» (Cork juniors).
+
+**Open for tomorrow.** Batch 6. On 1 December: one probe of PR 77's checks, then PR order (77, 74, 75, 76, then the three loader
+PRs), at most three CI-starting pushes a day after a green local `pnpm verify:all`.
+
 ## Not audited / limits
 
 - **Not run:** `pnpm build`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm db:generate`
