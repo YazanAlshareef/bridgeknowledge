@@ -1,0 +1,126 @@
+[
+  {
+    "slug": "nzlc-auckland",
+    "school_name": "New Zealand Language Centres (NZLC)",
+    "country": "New Zealand",
+    "website_url": "https://nzlc.ac.nz/",
+    "source_urls": [
+      "https://nzlc.ac.nz/",
+      "https://nzlc.ac.nz/welcome-to-nzlc/",
+      "https://nzlc.ac.nz/auckland-campus/"
+    ],
+    "checked_on": "2026-11-28",
+    "about_en": "New Zealand Language Centres (NZLC) is an English language school in central Auckland, New Zealand. The school says it was established in 1984 and teaches learners of every age and background, with courses for ages 13 to 17 and for ages 16 and over, as well as English teacher training. It operates from two campuses on Queen Street, numbers 242 and 220, and reception is on Level 3 of number 242. Campus facilities include student computers, a kitchen and lounges, a vending machine and free Wi-Fi, and the Viaduct Harbour and Sky Tower are within walking distance. The school says it arranges accommodation and airport pick-up and offers activities, job preparation workshops, pronunciation workshops and study support. It can also put together study tours for groups of 8 to 100 students.",
+    "about_ar": "\u2068New Zealand Language Centres (NZLC)\u2069 معهد لتعليم اللغة الإنجليزية في وسط مدينة أوكلاند بنيوزيلندا. يذكر المعهد أنه تأسس عام 1984، وأنه يدرّس طلابًا من جميع الأعمار والخلفيات، ولديه دورات لمن تتراوح أعمارهم من 13 إلى 17 سنة ودورات لمن بلغوا 16 سنة فأكثر، إضافة إلى تدريب معلمي اللغة الإنجليزية. ويعمل من مقرّين في شارع \u2068Queen Street\u2069 برقمي 242 و220، ويقع مكتب الاستقبال في الطابق 3 من المبنى رقم 242. وتشمل مرافق المقرّين حواسيب للطلاب ومطبخًا وصالات وآلة بيع وشبكة إنترنت لاسلكية مجانية، ويمكن الوصول سيرًا على الأقدام إلى \u2068Viaduct Harbour\u2069 و\u2068Sky Tower\u2069. ويذكر المعهد أنه يرتّب السكن والاستقبال من المطار، ويقدّم أنشطة وورشًا للتحضير للعمل وورشًا للنطق ودعمًا للدراسة. ويمكنه أيضًا إعداد جولات دراسية لمجموعات من 8 إلى 100 طالب.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://nzlc.ac.nz/robots.txt) is a Yoast block with an empty Disallow, so all paths are allowed. 4 requests were made to nzlc.ac.nz, 3 pages used: the front page, /welcome-to-nzlc/ (menu label \"Why NZLC\") and /auckland-campus/. The fourth request was a menu link that returned 404 and was not used.",
+      "Facts used: \"Established in 1984\" (front-page footer blurb and the Why NZLC body); the two Queen Street campuses, reception on Level 3 of 242 Queen Street and the campus facilities list (Auckland Campus body); the walking-distance places (Auckland Campus body); the age bands 13 to 17 and 16 and over, the English teacher training line, the list of services (accommodation arrangement, airport pick-up, activities, job workshops, pronunciation workshops, study support) and the group tour sentence for 8 to 100 students (Why NZLC body). The front page says \"job preparation workshops\".",
+      "Left out on purpose: awards (PIEoneer, ST Star Hall of Fame), NZQA Category 1 rating and \"top NZQA ranking\", English New Zealand membership, CELTA and Cambridge TKT approvals, \"one of the largest\", \"award winning\", \"leading\", the NZQA statement about young learners, the Student visa working-rights paragraph, the quality-of-living ranking of Auckland, fees, testimonials and contact details.",
+      "Navigation menu only (left out): the course list (General English, evening courses, Cambridge, IELTS, business English, pathway programmes, CELTA, TESOL), the accommodation types and the packages. Course names that appear inside the Why NZLC body were not repeated either; only the two age bands and the general teacher training line are kept.",
+      "The front-page title still says \"Auckland and Wellington\", but the campus page says NZLC Wellington is permanently closed; the text covers Auckland only, as the catalogue entry does.",
+      "The catalogue has yearFounded = null; the pages say established in 1984 (and \"over 40 years\"). Worth setting after a human check.",
+      "Photos: Commons file searches 'NZLC Auckland language school' (0 hits), 'NZLC New Zealand Language Centres' (0 hits) and 'New Zealand Language Centres Queen Street Auckland' (only old books and documents) found nothing that shows this school. None found."
+    ]
+  },
+  {
+    "slug": "ut-austin-english-language-center",
+    "school_name": "University of Texas at Austin English Language Center",
+    "country": "United States",
+    "website_url": "https://global.utexas.edu/english-language-center/",
+    "source_urls": [
+      "https://global.utexas.edu/english-language-center/",
+      "https://global.utexas.edu/english-language-center/about/mission"
+    ],
+    "checked_on": "2026-11-28",
+    "about_en": "The English Language Center at the University of Texas at Austin offers English programmes in Austin, Texas, and its site is listed under Texas Global. Its mission statement says it serves current and prospective university students, visiting scholars and the dependants of international students and scholars, and that it provides teacher training for teachers of English as a foreign language. The site describes an intensive English programme for international students who hold a university degree and are preparing for a master's or doctoral programme, a programme with tailored instruction and cultural activities, short customised programmes for groups, and online courses. It also lists orientation materials, immigration advising, workshops and social activities, and reports 628 students enrolled each year from 45 countries.",
+    "about_ar": "يقدّم \u2068English Language Center\u2069 في \u2068University of Texas at Austin\u2069 برامج للغة الإنجليزية في مدينة أوستن بولاية تكساس، ويُدرج موقعه ضمن \u2068Texas Global\u2069. ويذكر بيان رسالته أنه يخدم طلاب الجامعة الحاليين والمحتملين والباحثين الزائرين والمعالين من أسر الطلاب والباحثين الدوليين، وأنه يقدّم تدريبًا لمعلمي اللغة الإنجليزية بوصفها لغة أجنبية. ويصف الموقع برنامجًا مكثفًا للغة الإنجليزية للطلاب الدوليين من حملة الشهادات الجامعية الذين يستعدون لدراسة الماجستير أو الدكتوراه، وبرنامجًا يقوم على تعليم مصمّم حسب الحاجة مع أنشطة ثقافية، وبرامج قصيرة مخصّصة للمجموعات، ودورات عبر الإنترنت. ويذكر أيضًا مواد توجيهية وإرشادًا في شؤون الهجرة وورشًا وأنشطة اجتماعية، ويفيد بأن 628 طالبًا يسجّلون فيه كل عام من 45 دولة.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://global.utexas.edu/robots.txt) is the standard Drupal file: it disallows /core/, /profiles/, /admin/, /search/, user and comment paths and similar; neither page read is affected; 2 pages read (the catalogue website_url and /about/mission).",
+      "Facts used: the programme descriptions on the front page (Academic English Program, English Language Program, Customized Programs, online courses), the \"By the Numbers\" block (628 students enrolled annually, 45 countries represented; no date is given for the figures) and the mission statement and its list of ways it pursues it (orientation materials, immigration advising, workshops, social activities, teacher training).",
+      "Left out on purpose: \"one of the world's best universities\", \"top-ranked\", \"most widely recognized\" CELTA wording, the accreditations and affiliations page, the 1:12 faculty-to-student ratio and the 17 years of average faculty experience (marketing claims), the testimonial, event listing, programme dates and prices, \"exceptional\" and \"highest quality\" wording, the Arabic-language information link. The online course titles (which include level names) are navigation or card labels and were not repeated, which also avoids the Arabic term for \"advanced\".",
+      "\"Listed under Texas Global\": the page title is \"English Language Center | Texas Global\" and the site header and footer are Texas Global's; the pages do not spell out the organisational relationship, so no relationship is claimed.",
+      "The footer shows 2400 Nueces St., Suite B, Austin, Texas 78705 under an \"English Language Center\" heading, but beside Passport Services opening hours that belong to Texas Global, so it is unclear whether it is the centre's address; it was not used. \"Austin, Texas\" rests on the university's name and that footer.",
+      "No founding year on the pages read; the catalogue has yearFounded = null. The catalogue source is the dates-and-costs page (prices), which was not read and not used.",
+      "Photos: Commons file searches 'English Language Center University of Texas Austin Nueces' (maps and old documents), 'UT Austin English Language Center' (unrelated documents) and 'English Language Center Austin' in quotes (1 unrelated Federal Register file) found nothing that shows this centre. None found."
+    ]
+  },
+  {
+    "slug": "dalhousie-english-in-canada",
+    "school_name": "Dalhousie University English in Canada (English Language Studies)",
+    "country": "Canada",
+    "website_url": "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
+    "source_urls": [
+      "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies/english-in-canada.html",
+      "https://www.dal.ca/study/faculties/open-learning-and-career-development/english-language-studies.html"
+    ],
+    "checked_on": "2026-11-28",
+    "about_en": "Dalhousie University is in Halifax, on Canada's Atlantic coast. Its English Language Studies department is listed under the Faculty of Open Learning and Career Development and runs English in Canada, a 4-week summer immersion programme that combines language classes with a sociocultural programme. Mornings focus on communication skills through podcasts, interviews and discussions, and afternoons apply English in the community. Participants need to be 19 or older. The package covers housing, either in a university residence or as a homestay, 3 meals a day, activities, excursions, airport transfers in both directions, local bus tickets and health insurance. The department also lists English for Academic Purposes, a 3-week English for Global Citizens programme, a University Bridging Program, study tours and customised training.",
+    "about_ar": "تقع \u2068Dalhousie University\u2069 في مدينة \u2068Halifax\u2069 على ساحل كندا الأطلسي. ويُدرج قسم \u2068English Language Studies\u2069 فيها ضمن \u2068Faculty of Open Learning and Career Development\u2069، ويقدّم برنامج \u2068English in Canada\u2069، وهو برنامج صيفي مدته 4 أسابيع يجمع بين دروس اللغة وبرنامج اجتماعي وثقافي. وتركّز دروس الصباح على مهارات التواصل عبر البودكاست والمقابلات والنقاشات، وتطبّق دروس ما بعد الظهر اللغة الإنجليزية في المجتمع المحلي. ويشترط أن يبلغ المشاركون 19 سنة أو أكثر. وتشمل الباقة السكن، سواء في سكن جامعي أو في إقامة مع عائلة، و3 وجبات يوميًا، والأنشطة، والرحلات، والنقل من المطار وإليه، وتذاكر الحافلات المحلية، والتأمين الصحي. ويذكر القسم أيضًا برنامج \u2068English for Academic Purposes\u2069 وبرنامج \u2068English for Global Citizens\u2069 ومدته 3 أسابيع وبرنامج \u2068University Bridging Program\u2069 والجولات الدراسية والتدريب المخصّص.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://www.dal.ca/robots.txt) disallows only */search.html?*q=*$; neither page read is affected; 2 pages read (the English in Canada page, which is the catalogue website_url, and the English Language Studies overview).",
+      "The catalogue entry is the English in Canada programme, so the text is about that programme and the department that runs it. The programme facts (morning communication skills, afternoon English in Use applied in the community, the minimum age of 19 and the list of what is included) come from the English in Canada page body; the 4-week length, the 3-week English for Global Citizens programme, and the other programmes, study tours and customised training come from the department overview body, where each is described in its own block, not only listed in the menu.",
+      "Left out on purpose: the tuition amount (a price), the Summer 2027 session dates, the Languages Canada accreditation statement, \"globally respected\", \"top-tier education\", \"results-driven\", \"one of Canada's fastest-growing cities\", the testimonial, the Dalhousie Summer Academy (marked new), the EduNova partner and the handbook link.",
+      "The overview page says English in Canada includes a university elective course in English; the English in Canada page itself does not mention an elective, so the elective is not in the text.",
+      "\"Listed under the Faculty of Open Learning and Career Development\" follows the breadcrumb and the page footer; the pages do not spell out how the department relates to the faculty beyond that. The faculty's street address in the footer (1459 Lemarchant Street) is a faculty office, not stated as the programme's location, so it is not used.",
+      "Arabic: department is rendered «قسم»; the pages do not call the programme a school. The page says the programme runs in summer and \"by the sea\"; only \"summer\" is used.",
+      "The catalogue has yearFounded = null and the pages give no founding year.",
+      "Photos: Commons file searches 'Dalhousie English Language Studies' (old books and documents), 'Dalhousie Lemarchant Street Open Learning' (0 hits) and 'Dalhousie English in Canada' with the programme name in quotes (3 unrelated documents) found nothing that shows this programme. None found."
+    ]
+  },
+  {
+    "slug": "dcu-international-academy",
+    "school_name": "DCU International Academy",
+    "country": "Ireland",
+    "website_url": "https://english.dcu.ie/",
+    "source_urls": [
+      "https://english.dcu.ie/",
+      "https://english.dcu.ie/about-dcu/"
+    ],
+    "checked_on": "2026-11-28",
+    "about_en": "DCU International Academy belongs to Dublin City University and teaches international students at the university's Glasnevin campus in north Dublin, about 5 km from the city centre. The campus covers 85 acres and has a sports centre with a swimming pool, a library, restaurants and cafes, a pharmacy, a medical centre, an inter-faith centre, a theatre and more than 1,400 ensuite residence bedrooms. The Academy's site describes a 4-week International Summer School for international students, junior residential programmes in summer, and customised partner programmes for university, government and institutional groups that include tuition, accommodation and transfers. Counsellors for students are on hand face to face on weekdays, and a 24-hour telephone service gives help outside office hours.",
+    "about_ar": "\u2068DCU International Academy\u2069 تابعة لـ\u2068Dublin City University\u2069 وتدرّس طلابًا دوليين في حرم الجامعة في \u2068Glasnevin\u2069 شمال مدينة دبلن، على بعد نحو 5 كيلومترات من وسط المدينة. وتبلغ مساحة الحرم 85 أكرًا، وفيه مجمّع رياضي مع مسبح، ومكتبة، ومطاعم ومقاهٍ، وصيدلية، وعيادة طبية، ومركز متعدد الأديان، ومسرح، وأكثر من 1,400 غرفة نوم مع حمام خاص في السكن الجامعي. ويصف موقع الأكاديمية برنامج \u2068International Summer School\u2069 مدته 4 أسابيع للطلاب الدوليين، وبرامج سكنية صيفية للناشئين، وبرامج شراكة مخصّصة لمجموعات جامعية وحكومية ومؤسسية تشمل التدريس والسكن والنقل. ويتوفر مرشدون للطلاب حضوريًا في أيام الأسبوع، وخدمة هاتفية على مدار 24 ساعة للمساعدة خارج أوقات الدوام.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://english.dcu.ie/robots.txt) disallows only /accommodation/become-host-family; neither page read is affected; 2 pages read (the front page and /about-dcu/).",
+      "The \"Information About DCU\" page describes Dublin City University, not the Academy. It was used only for what it says applies to the Academy: Glasnevin as the main campus where all International Academy students are based, the 85-acre campus, the facilities list, the student counsellors and the 24-hour telephone service. The 1,400+ ensuite bedrooms are from that page (the front page says a \"1,400-bed campus residence\"). \"Part of Dublin City University\" and the 4-week summer school, junior residential programmes and partner programmes are from the front page body.",
+      "Left out on purpose: the Times Higher Education ranking (284th) and \"top ranked\" or \"Top 300\" wording, \"flagship\", \"award winning\", Ireland's safety, friendliness and peace rankings, the list of famous visitors, the DCU-wide figures (200 degree programmes, 20,000 students, 100,000 alumni, partner count), news items and prices.",
+      "Navigation menu only (left out): pathway programmes, International Foundation Year, pre-sessional, semester and year abroad, work and study, general English and IELTS courses, Erasmus+, host family and residence accommodation. The catalogue summary mentions short-term General English, IELTS and a 25-week work-and-study programme; none of these is described in the body of the pages read, so they are not in the text.",
+      "Arabic: «مركز متعدد الأديان» renders \"Inter-Faith Centre\", a centre inside the university (it needs the native reader's check); \"sports centre\" is «مجمّع رياضي» and \"medical centre\" is «عيادة طبية»; \"acres\" is «أكر» (not «فدان», which is a different unit). \"Juniors\" is «الناشئين», as in the Cork batch.",
+      "No founding year for the Academy on the pages read; the catalogue has yearFounded = null.",
+      "Photos: Commons file searches 'DCU International Academy' (one file of a person, Phil-Nana-Dcu.jpg, otherwise unrelated documents), 'DCU Glasnevin Invent Building' (0 hits) and 'International Academy DCU' with the phrase in quotes (a different school in the United States) found nothing that shows this Academy. None found."
+    ]
+  },
+  {
+    "slug": "lewis-school-of-english-southampton",
+    "school_name": "Lewis School of English",
+    "country": "United Kingdom",
+    "website_url": "https://lewis-school.co.uk/",
+    "source_urls": [
+      "https://lewis-school.co.uk/",
+      "https://lewis-school.co.uk/about-us/our-company/",
+      "https://lewis-school.co.uk/about-us/southampton-school/"
+    ],
+    "checked_on": "2026-11-28",
+    "about_en": "Lewis School of English is a language school at 30-33 Palmerston Road in the centre of Southampton in the United Kingdom. The school says it was established in 1976 and welcomes students from over 50 countries a year. Its programmes include an adult school for ages 16 and over that is open all year, junior programmes with summer centres in Winchester and Southampton, teacher training and online courses. The school occupies four buildings from the 18th century that have patios in their gardens, opposite a park and next to Southampton Solent University. It lists 15 classrooms, 8 PCs in a computer room, a mini library, a coffee room with a mini kitchen, a prayer room, a garden with table tennis and free Wi-Fi.",
+    "about_ar": "\u2068Lewis School of English\u2069 معهد لغات يقع في العنوان \u206830-33 Palmerston Road\u2069 في وسط مدينة \u2068Southampton\u2069 بالمملكة المتحدة. يذكر المعهد أنه تأسس عام 1976 وأنه يستقبل طلابًا من أكثر من 50 دولة كل عام. وتشمل برامجه قسمًا للبالغين لمن بلغوا 16 سنة فأكثر ومفتوحًا طوال العام، وبرامج للناشئين مع مراكز صيفية في \u2068Winchester\u2069 و\u2068Southampton\u2069، وتدريبًا للمعلمين، ودورات عبر الإنترنت. ويشغل المعهد أربعة مبانٍ من القرن 18 لها باحات في حدائقها، قبالة حديقة عامة وبجوار \u2068Southampton Solent University\u2069. ويذكر أن لديه 15 قاعة دراسية، و8 أجهزة حاسوب في قاعة للحاسوب، ومكتبة صغيرة، وغرفة قهوة فيها مطبخ صغير، ومصلى، وحديقة فيها طاولة تنس، وشبكة إنترنت لاسلكية مجانية.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://lewis-school.co.uk/robots.txt) disallows /wp-content/uploads/wpforms/ for all crawlers and blocks AdsBot only; none of the 3 pages read is affected. 3 pages read: the front page, /about-us/our-company/ and /about-us/southampton-school/.",
+      "Facts used: \"Established in 1976\", the over-50-countries line, the four 18th-century buildings with garden patios, the location opposite a park and next to Southampton Solent University, the facilities list (15 classrooms, computer room with 8 PCs and a mini library, coffee room with mini kitchen, prayer room, garden with table tennis, free Wi-Fi) and the address, all from the Southampton School page body; the business areas (Adult School for ages 16+ open all year, junior programmes with summer centres in Winchester and Southampton, teacher training, online courses) from the Our Company page body. The company page also says \"since 1976\".",
+      "The Adult School is rendered «قسم للبالغين» (a section for adults), not «مدرسة», to keep «معهد» for the whole school (glossary G-21).",
+      "Left out on purpose: \"boutique\", \"50 years\" and the 50th anniversary (relative to the date of writing), \"trust\", \"experts in our field\", \"unmatched\" and similar wording, the accreditation page, prices and fees, the student statistics (29 nationalities in 2024 and 393 students in 2019 for adults; over 1,200 junior students from about 20 countries), the age breakdown, directions to the station and shops, contact details, company registration and director. Theatre Express and the school integration programme are in the Our Company body but were left out for length.",
+      "The school states \"over 50 countries every year\" in one place while its adult statistics show 29 nationalities for 2024 and its junior line says about 20 countries; these cover different groups, so \"over 50\" is kept as the school's own claim, attributed with \"says\".",
+      "Navigation menu only (left out): the adult course names (General English, IELTS, combination, 1:1), CertTESOL, accommodation, social programme and fee pages.",
+      "The catalogue has yearFounded = null; the pages say 1976. Worth setting after a human check.",
+      "Photos: Commons file searches 'Lewis School of English Southampton' (old books about Southampton, New York), 'Palmerston Road Southampton Lewis School' (old documents) and 'Lewis School of English' in quotes (0 hits) found nothing that shows this school. None found."
+    ]
+  }
+]
