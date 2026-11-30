@@ -417,6 +417,35 @@ then the three loader PRs); the Griffith catalogue update is a data change for a
 **Open for tomorrow.** Batch 6. On 1 December: one probe of PR 77's checks, then PR order (77, 74, 75, 76, then the three loader
 PRs), at most three CI-starting pushes a day after a green local `pnpm verify:all`.
 
+## Daily run 2026-11-30
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).**
+
+- About-story research, batch 6, branch `daily/about-batch-6` (head `5c56717`, no PR): Rose of York (London), International House
+  London, University of Auckland English Language Academy and the University of Ottawa English Intensive Program. Only four
+  schools, because the rest of the live list are other campuses of schools already covered or pre-sessional pathway entries.
+- Independent check: no High findings, no factual errors. One Medium (Ottawa: school claims about levels, terms and the credit
+  course were not attributed) and several Low wording points, all fixed. The four Arabic texts passed the repository's style
+  validator in the researcher's and the checker's runs; after the fixes I re-checked by script that isolates are balanced and
+  numbers match in English and Arabic. With batches 1 to 6, 29 of the 49 live schools have a drafted About story, none loaded yet;
+  20 remain, and by the strict rules most of those are pathway entries or extra campuses (owner call needed on whether they get a
+  story).
+- Rose of York gives conflicting founding dates on its own pages ("since 1989", "early 1980s", "over 30 years"); the draft says only
+  "over 30 years", attributed to the school.
+
+**Photos.** International House London: one banner photo (CC BY-SA 3.0, uploaded by an account named after the school; human check).
+Rose of York: one candidate that shows the school's former Hallam Street site, not the current Oxford Street address, so it must not
+be shown as the current building. None found for Auckland and Ottawa (Commons searches were rate-limited).
+
+**Native-read list (additions).** «أكاديمية» (Auckland, a deliberate departure from the glossary word «معهد»), «برنامج» and
+«برامج» for programmes (Auckland, Ottawa; glossary G-20), «الاتصال المؤسسي» (organizational communication), «الأشخاص المحرومين»
+(International House Trust), «يومًا تعريفيًا» (Integration Day), «الناشئين» (young learners).
+
+**Open for tomorrow.** On 1 December: one probe of PR 77's checks, then PR order (77, 74, 75, 76, then the three loader PRs), at most
+three CI-starting pushes a day after a green local `pnpm verify:all`.
+
 ## Not audited / limits
 
 - **Not run:** `pnpm build`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm db:generate`
