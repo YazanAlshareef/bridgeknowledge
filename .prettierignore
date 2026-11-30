@@ -20,3 +20,5 @@ data/catalogue/sources
 .claude/skills/react-best-practices
 .claude/agents/nextjs-architecture-expert.md
 .claude/agents/prompt-engineer.md
+# Vendored from LottieFiles/motion-design-skill (MIT): kept as published, except the local rule block at the top of SKILL.md
+.claude/skills/motion-design/
