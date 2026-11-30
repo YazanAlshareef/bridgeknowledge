@@ -76,6 +76,13 @@ adds), Scratch, Git, Report, STUCK. Report in this shape every time:
 | Git delivery policy       | `CLAUDE.md`, heading "Git delivery policy"                                                                  |
 | Architecture ruling       | `docs/DECISIONS.md` D-0010; roles by what can be verified: D-0013                                           |
 
+**ARABIC_CHECK_CMD** (use until a check script exists; replace `<batch.json>`
+with the file. A line ending in `null` means no ERROR rule broke):
+
+```bash
+pnpm exec tsx -e "import {checkString} from './tests/unit/arabic-style-check'; import {readFileSync} from 'node:fs'; for (const s of JSON.parse(readFileSync(process.argv[1],'utf8'))) console.log(s.slug, JSON.stringify(checkString(s.slug, s.about_ar)))" <batch.json>
+```
+
 Wrong references found by the audit (finding F9), so nobody repeats them:
 
 - `docs/catalogue/ARABIC_GLOSSARY.md` does not exist. The glossary is
@@ -110,9 +117,7 @@ RULES: read robots.txt first and obey it. Wait at least 3 seconds between reques
   six or more words copied. Attribute the school's own claims ("says it ...").
   Arabic: one glossary term per concept; isolate every Latin run with U+2068 and
   U+2069; mark it "awaiting native read". Check every Arabic text with
-  (until a check script exists; name this command in your report):
-  pnpm exec tsx -e "import {checkString} from './tests/unit/arabic-style-check'; import {readFileSync} from 'node:fs'; for (const s of JSON.parse(readFileSync(process.argv[1],'utf8'))) console.log(s.slug, JSON.stringify(checkString(s.slug, s.about_ar)))" <batch.json>
-  A line ending in null means no ERROR rule broke.
+  ARABIC_CHECK_CMD (defined in "Real paths to use"); name it in your report.
   A site that blocks scripts or reserves rights against AI use is skipped and
   named in the notes, never bypassed.
 SCRATCH: <session scratchpad>/researcher-<YYYYMMDD>-<task>/ (outside the repo)
@@ -135,7 +140,7 @@ INPUTS: <branch, file, school slugs>; the rules the author followed: <path>.
 RULES: fetch your own copy of every source page (do not use the author's saved
   pages). Check each statement against the page body. Check word counts, six-word
   runs shared with the page, digits equal in English and Arabic, balanced isolates,
-  checkString on the Arabic (the command in the researcher template), slug exists in the catalogue. Use the repository's
+  ARABIC_CHECK_CMD on the Arabic, slug exists in the catalogue. Use the repository's
   check script if `ls scripts/` shows one; otherwise say which checks you did by
   hand. List Arabic wording you doubt for the native reader; do not rewrite it.
   Rank findings High, Medium, Low, each with file, field and the page it contradicts.

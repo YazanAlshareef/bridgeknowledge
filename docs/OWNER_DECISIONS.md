@@ -55,7 +55,8 @@ Seeded on 2026-11-30 from two places:
 - **Raised:** 2026-11-30. **Review by:** 2026-12-07. **Status:** open.
 - **Question:** May the team use this rule: Sonnet for everything that writes
   or judges; Haiku only for fetch-and-save, watchers and log updates; Opus only
-  when the lead asks for a risky plan?
+  when the lead asks for a risky plan? (Haiku is the cheapest model, Opus the
+  most expensive.)
 - **Recommended answer:** Yes, and record it as a decision. Anything factual
   (school facts, prices, Arabic) never uses Haiku and always gets an
   independent checker. No saving is claimed: Haiku was $0.45 and Opus $9.92 of
@@ -96,9 +97,9 @@ Seeded on 2026-11-30 from two places:
 - **Raised:** 2026-11-30. **Review by:** 2026-12-07. **Status:** open.
 - **Question:** Should every sub-agent prompt carry a turn budget, with a stop
   and report at the limit?
-- **Recommended answer:** Yes. For About stories, about 15 turns per school
-  (75 for a batch of five), or start at 120 per batch and measure for three
-  runs, then adjust. One researcher ran to 207 turns.
+- **Recommended answer:** Yes. For About stories, start at 120 turns per batch and
+  measure for three runs, then adjust. (About 15 turns per school is a target
+  once the check script exists.) One researcher ran to 207 turns.
 - **Source:** audit B7, finding F17.
 
 ### OD-018 Reading rules for sub-agents
@@ -218,8 +219,8 @@ Seeded on 2026-11-30 from two places:
 - **Recommended answer:** Three groups.
   1. Schools skipped for access, not content (for example Mount Maunganui
      Language Centre, which blocks scripts, and Impact English College, which
-     reserves rights against AI use): no story, by the research rules. I did
-     not check that both are among the 20.
+     reserves rights against AI use): no story, by the research rules. The lead
+     has not checked that both are among the 20.
   2. Extra campuses: the campus page links to the main school's story and gets
      its own text only from its own pages.
   3. Pathway entries: a story only if the entry has its own page body to write

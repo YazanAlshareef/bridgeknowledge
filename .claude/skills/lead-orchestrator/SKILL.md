@@ -25,8 +25,9 @@ This skill adds steps. It removes none. In particular:
   Sub-agents always use `[skip ci]` unless the lead says otherwise; only the
   lead removes it, on a final commit. Never start or re-run CI to "see what
   happens". The monthly allowance is only about 50 full CI runs (about 50 to
-  60 runner minutes each), so a cap of 3 a day is too high on average; the
-  lead chooses the cap.
+  60 runner minutes each), so a cap of 3 a day is too high on average. Never
+  above 3 CI-starting pushes a day, and the lead lowers it to fit the month;
+  going higher needs the owner's yes.
 - No force-push. No secret. Only real, licensed material. Never invent a fact.
 - A builder never reviews its own work. Merging follows the merge gate, and the
   owner decides.

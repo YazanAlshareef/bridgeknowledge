@@ -41,9 +41,10 @@ git log --since=midnight --format='%h %an %s' --all | head -50    # who wrote wh
 
 Line 3 needs the CI minutes rule in force, as the lead stated it in the day's
 prompt. Until 1 December 2026 the rule was: no CI-starting push, `[skip ci]` on
-every commit. After that the lead chooses a daily cap and only pushes after a
-green local `pnpm verify:all`. The allowance is only about 50 full CI runs a
-month, so a cap of three a day is too high on average (see
+every commit. After that the lead chooses a daily cap, never above 3
+CI-starting pushes a day, lowers it to fit the month (going higher needs the
+owner's yes), and only pushes after a green local `pnpm verify:all`. The allowance is only about 50 full CI runs a
+month, so three a day is too high on average (see
 `docs/agents/PROMPT_TEMPLATES.md`, "CI minutes rule"). The rule is recorded in
 `docs/IMPROVEMENT_LOG.md`, "Daily run 2026-11-25" (on branch
 `origin/daily/log-2026-11-21`).
