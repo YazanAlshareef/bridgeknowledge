@@ -10,6 +10,9 @@ as a rule. Nothing here changes `AGENTS.md` section 11 (who does what).
 
 ## The one rule about models
 
+- **Sonnet for everything that writes or judges.** Haiku only for
+  fetch-and-save, watchers and log updates. Opus only when the lead asks for a
+  risky plan. This is the proposal in `docs/OWNER_DECISIONS.md`, OD-003.
 - **Mechanical jobs may use a cheaper model.** Fetching a page and saving its
   text, running a script, updating a log, watching a run, listing photo
   candidates.
@@ -24,23 +27,23 @@ as a rule. Nothing here changes `AGENTS.md` section 11 (who does what).
 
 ## Roles
 
-| Role                  | What it does                                          | Agent type (see below)                              | Needs a shell | Model (recommended)                  |
-| --------------------- | ----------------------------------------------------- | --------------------------------------------------- | ------------- | ------------------------------------ |
-| Lead                  | Plans, spawns, reads reports, synthesises             | the main session                                    | yes           | Sonnet (Opus for a risky plan)       |
-| Planner               | Writes a plan, no code                                | general-purpose, or `backend-architect` for backend | no            | Opus for large or risky, else Sonnet |
-| Builder (backend)     | Services, routes, schema, migrations                  | `backend-developer`                                 | yes           | Sonnet                               |
-| Builder (interface)   | Pages, components, copy layout                        | `frontend-developer`                                | yes           | Sonnet                               |
-| Builder (docs, skill) | Documents and skills                                  | general-purpose                                     | yes           | Sonnet                               |
-| Researcher            | Writes facts from the school's own pages              | general-purpose                                     | yes           | Sonnet (facts)                       |
-| Page fetcher          | Only saves page text and hashes                       | general-purpose, running a script                   | yes           | Haiku (mechanical)                   |
-| Independent checker   | Re-fetches sources, finds what is wrong               | general-purpose                                     | yes           | Sonnet, never lower for facts        |
-| Fixer                 | Applies a numbered list                               | general-purpose                                     | yes           | Sonnet (Haiku only for typos)        |
-| Code reviewer         | Reads a diff, reports findings                        | `code-reviewer`                                     | no            | Sonnet                               |
-| Access reviewer       | Who can read or change what                           | `authz-reviewer`                                    | yes           | Sonnet (Opus for large auth change)  |
-| Interface reviewer    | Arabic, RTL, accessibility, tokens, in a real browser | `rtl-a11y-reviewer`                                 | inherits      | Sonnet                               |
-| Security reviewer     | Dependency, secret and config checks                  | general-purpose with a shell (see F10 below)        | yes           | Opus                                 |
-| Live watcher          | Watches one run or limit                              | general-purpose                                     | yes           | Haiku                                |
-| Process auditor       | Reads transcripts and history, reports                | general-purpose                                     | yes           | Sonnet                               |
+| Role                  | What it does                                                                | Agent type (see below)                                               | Needs a shell | Model (recommended)                                    |
+| --------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------- | ------------------------------------------------------ |
+| Lead                  | Plans, spawns, reads reports, synthesises                                   | the main session                                                     | yes           | Sonnet                                                 |
+| Planner               | Writes a plan, no code                                                      | general-purpose, or `backend-architect` for backend                  | no            | Sonnet (Opus only when the lead asks for a risky plan) |
+| Builder (backend)     | Services, routes, schema, migrations                                        | `backend-developer`                                                  | yes           | Sonnet                                                 |
+| Builder (interface)   | Pages, components, copy layout                                              | `frontend-developer`                                                 | yes           | Sonnet                                                 |
+| Builder (docs, skill) | Documents and skills                                                        | general-purpose                                                      | yes           | Sonnet                                                 |
+| Researcher            | Writes facts from the school's own pages                                    | general-purpose                                                      | yes           | Sonnet (facts)                                         |
+| Page fetcher          | Only saves page text and hashes                                             | general-purpose, running a script (script not built yet; use `curl`) | yes           | Haiku (mechanical)                                     |
+| Independent checker   | Re-fetches sources, finds what is wrong                                     | general-purpose                                                      | yes           | Sonnet, never lower for facts                          |
+| Fixer                 | Applies a numbered list                                                     | general-purpose                                                      | yes           | Sonnet                                                 |
+| Code reviewer         | Fetches the branch, diffs `origin/main...origin/<branch>`, reports findings | general-purpose (needs a shell)                                      | yes           | Sonnet                                                 |
+| Access reviewer       | Who can read or change what                                                 | `authz-reviewer`                                                     | yes           | Sonnet                                                 |
+| Interface reviewer    | Arabic, RTL, accessibility, tokens, in a real browser                       | `rtl-a11y-reviewer`                                                  | inherits      | Sonnet                                                 |
+| Security reviewer     | Dependency, secret and config checks                                        | general-purpose with a shell (see F10 below)                         | yes           | Sonnet (Opus only when the lead asks for a risky plan) |
+| Live watcher          | Watches one run or limit                                                    | general-purpose                                                      | yes           | Haiku                                                  |
+| Process auditor       | Reads transcripts and history, reports                                      | general-purpose                                                      | yes           | Sonnet                                                 |
 
 "Needs a shell" means the job has to run `git`, `pnpm`, `curl` or a script. The
 column on agent types comes from the `tools:` line in each
@@ -73,9 +76,14 @@ Rules for choosing a type:
 3. **`WebFetch` summarises; it is not page text.** Do not use `content-marketer`
    or `seo-specialist` (or any `WebFetch` call) to collect school facts. Save the
    real page with `curl` or the page helper (`ls scripts/`).
-4. **`rtl-a11y-reviewer` and `authz-reviewer` review; they do not build.** They
+4. **`code-reviewer` has no shell.** Use it only on a diff the lead pastes into
+   the prompt, and label that review "findings only, does not satisfy
+   `AGENTS.md` section 13 step 2". The step 2 review reads the real remote diff
+   (`git fetch`, then `git diff origin/main...origin/<branch>`), which needs a
+   shell: use a general-purpose agent.
+5. **`rtl-a11y-reviewer` and `authz-reviewer` review; they do not build.** They
    did not write the change, which is what makes them independent.
-5. **Check every file path in a prompt with `test -e` before sending.** Audit
+6. **Check every file path in a prompt with `test -e` before sending.** Audit
    finding F9: a checker prompt named `docs/catalogue/ARABIC_GLOSSARY.md` (the
    real file is `docs/ARABIC_GLOSSARY.md`) and "AGENTS.md section 10" for Arabic
    rules (section 10 is Design; Arabic rules are in `docs/ARABIC_STYLE.md`).
@@ -93,9 +101,12 @@ Rules for choosing a type:
   35 M cache-read tokens, batch 4 researcher 194 turns and 32 M, batch 6
   checker 146 turns and 18 M. A script for the repeated checks and a page helper
   remove most of those turns; they do not remove the checker.
-- Haiku jobs on 16 November (checkers), the log update and the photo search
-  finished without rework, except one IMP-003 checker retry. That supports Haiku
-  for mechanical work only. It is not evidence for facts or Arabic.
+- Haiku jobs (the log update, the photo search) finished without rework. Haiku
+  checkers on 16 November did too, except one IMP-003 retry, but checking is
+  judging, so this map does not use Haiku for it. None of this is evidence
+  for facts or Arabic.
+- **No saving is claimed from routing models.** Haiku was $0.45 and Opus $9.92
+  of the $640.87. The real cost is the long lead session (OD-001).
 - A turn budget in every prompt (for example 80 turns for a researcher, 40 for
   a checker, then stop and report) is audit item B7 and is an owner question
   (OD-007). Until it is answered, the lead may still write a budget into a prompt.
@@ -103,5 +114,5 @@ Rules for choosing a type:
 ## What this map does not do
 
 It does not allow a builder to review its own work, a cheaper model to replace
-an independent checker, a push that starts CI before 1 December 2026, or a merge
+an independent checker, a push that breaks the CI minutes rule in force, or a merge
 without the gate in `AGENTS.md` section 13.

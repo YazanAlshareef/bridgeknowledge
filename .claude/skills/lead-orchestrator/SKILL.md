@@ -11,16 +11,22 @@ agents. Source: the lead-skill proposal in `docs/design/AGENT_WORKFLOW_AUDIT.md`
 `docs/agents/PROMPT_TEMPLATES.md`; roles and models from
 `docs/agents/ROLE_MAP.md`; short role cards from `docs/agents/BRIEFING_CARDS.md`.
 
-An outside "chief-of-staff" skill (MIT licence) inspired four ideas here. It is
-not installed, not copied and not needed. Nothing below depends on it.
+An outside "chief-of-staff" skill inspired four ideas here (the lead read its
+LICENSE file: MIT, Copyright 2025 Alireza Rezvani). It is not installed, not
+copied and not needed. Nothing below depends on it.
 
 ## Rules that never bend
 
 This skill adds steps. It removes none. In particular:
 
 - `AGENTS.md` sections 8, 11, 12 and 13, and the `CLAUDE.md` "Git delivery policy".
-- No push that starts CI before 1 December 2026; `[skip ci]` on every commit.
-  Never start or re-run CI to "see what happens".
+- Follow the CI minutes rule in force, stated in the lead's daily prompt (until
+  1 December 2026: no CI-starting push, and `[skip ci]` on every commit).
+  Sub-agents always use `[skip ci]` unless the lead says otherwise; only the
+  lead removes it, on a final commit. Never start or re-run CI to "see what
+  happens". The monthly allowance is only about 50 full CI runs (about 50 to
+  60 runner minutes each), so a cap of 3 a day is too high on average; the
+  lead chooses the cap.
 - No force-push. No secret. Only real, licensed material. Never invent a fact.
 - A builder never reviews its own work. Merging follows the merge gate, and the
   owner decides.
@@ -28,7 +34,7 @@ This skill adds steps. It removes none. In particular:
 
 ## 1. Pre-flight (before any agent is launched)
 
-Do these by hand, or run `scripts/agent-preflight.sh` if `ls scripts/` shows it.
+Do these by hand. Run `scripts/agent-preflight.sh` only if it is on `origin/main` and has been reviewed.
 A wall found now costs one command. A wall found by an agent costs a whole run.
 
 1. **Access walls.** `curl -sI <url>`: a 302 to a login (a Vercel-protected
@@ -43,7 +49,7 @@ A wall found now costs one command. A wall found by an agent costs a whole run.
    about 3 seconds is a runner or budget problem: read its annotations, do not
    re-run. Confirm the CI minutes rule for today's date.
 4. **Branch and scratch.** The branch exists; the scratch folder name
-   `<role>-<YYYYMMDD>-<task>` is unused; two agents never share a folder.
+   `<role>-<YYYYMMDD>-<task>` (inside the session scratchpad, outside the repository) is unused; two agents never share a folder.
 5. **Agent type.** A job that runs commands gets a type with a shell
    (`docs/agents/ROLE_MAP.md`).
 6. **Owner queue.** Read `docs/OWNER_DECISIONS.md`; list entries past review date.
@@ -60,19 +66,19 @@ Start at 1. Add 1 for each that is true:
 - affects users or a commitment the owner made;
 - raises a legal or licence question.
 
-| Score  | Use                                                                                              |
-| ------ | ------------------------------------------------------------------------------------------------ |
-| 1 to 2 | One agent, plus the normal independent checker.                                                  |
-| 3      | Two roles in parallel. The lead synthesises.                                                     |
-| 4 to 5 | A panel of at most 5 roles, one turn each. No role sees another's answer before writing its own. |
+| Score     | Use                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| 1 to 2    | One agent, plus the normal independent checker.                                                  |
+| 3         | Two roles in parallel. The lead synthesises.                                                     |
+| 4 or more | A panel of at most 5 roles, one turn each. No role sees another's answer before writing its own. |
 
 Roles to draw from: builder, researcher, independent checker, `authz-reviewer`,
 `rtl-a11y-reviewer`, planner, watcher, process auditor. Never more than 5.
 
 Worked cases: the IMP-003 characterization test scores 1 to 2 (one builder, one
 checker). The two-links plan (a public and a staff address, plus faster
-sign-in) scores 4 to 5 (security, hard to undo, owner commitment, roles likely
-to disagree). The photo licence policy scores 4 to 5 (legal, hard to undo,
+sign-in) scores 4 or more (security, hard to undo, owner commitment, roles likely
+to disagree). The photo licence policy scores 4 or more (legal, hard to undo,
 owner commitment, Arabic credits).
 
 ## 3. Loop prevention
@@ -81,8 +87,9 @@ owner commitment, Arabic credits).
   of sub-agents. Sub-agents do not spawn.
 - No A asks B asks A. A question from an agent goes back to the lead.
 - A panel that cannot agree is **not** re-run. The disagreement goes to the owner.
-- One fix round, then a fresh checker. A second fix round means a check that
-  should be a script: write that down for the retrospective.
+- A second fix round is the limit. If the fresh checker still finds High or
+  Medium, stop and send it to the owner as a decision. A second round also
+  means a check that should be a script: note it for the retrospective.
 - Every prompt carries a turn limit and a stop condition. One watcher per thing.
 - The lead does not answer a duplicate notification with a new turn. Read it
   once, note it, wait.

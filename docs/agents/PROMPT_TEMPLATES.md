@@ -3,7 +3,7 @@
 Reusable prompts for the lead session. The standing rules are written **once**,
 in the block below. Every prompt starts with that block, unchanged. The daily
 prompt then only fills the `<variables>` of one template. Target: a filled
-prompt under 2,500 characters.
+prompt under about 3,500 characters.
 
 Source: `docs/design/AGENT_WORKFLOW_AUDIT.md` (on branch
 `origin/daily/workflow-audit`), plan item A3. Where a rule comes from a project
@@ -13,9 +13,9 @@ file, the file and section are named, so nobody has to re-read the whole file.
 
 ```text
 STANDING RULES (Bridge Knowledge). Break none of them; if one blocks you, stop and say so.
-R1 CI: do not push anything that starts CI before 1 December 2026, and put [skip ci]
-   in every commit message. Never start or re-run CI yourself. From 1 December the lead
-   decides (at most three CI-starting pushes a day, each after a green pnpm verify:all).
+R1 CI: follow the CI minutes rule the lead states in this prompt. Always put [skip ci]
+   in every commit message unless the lead says otherwise; only the lead removes it,
+   on a final commit. Never start or re-run CI yourself.
 R2 Git: never force-push. Never run `git checkout -- .`, `git reset --hard` or
    `git clean`. Never touch another agent's branch or uncommitted work.
 R3 Secrets: never read, print or commit a secret, a .env file or a token.
@@ -29,11 +29,25 @@ R7 Reviews: a builder never reviews its own work. A reviewer reports findings wi
    file and line, never an approval (AGENTS.md section 12).
 R8 Paths: before you write a file path, section or decision number in any file or
    report, check it exists (`ls`, `git ls-files`, `grep -n '^## D-0010' docs/DECISIONS.md`).
-R9 Scratch: work only in your own folder, scratchpad/<role>-<YYYYMMDD>-<task>/.
-   Never read or write another agent's folder. Never use generic names like pages/.
+R9 Scratch: work only in your own folder inside the session scratchpad directory,
+   which is OUTSIDE the repository: <scratchpad>/<role>-<YYYYMMDD>-<task>/. Never
+   `git add` it. Never read or write another agent's folder. No generic names like pages/.
 R10 Save early: write your output file in the first 20 minutes, then improve it.
     Commit and push before you report.
 ```
+
+## CI minutes rule (the lead writes it into each daily prompt)
+
+The rule changes with the date and the money, so it is **not** part of the
+standing block. The lead states the rule in force at the top of each prompt.
+Until 1 December 2026 it is: nothing that starts CI, and `[skip ci]` on every
+commit. Sub-agents always use `[skip ci]`.
+
+After that the lead chooses a daily cap. Arithmetic to choose it with: a full
+CI run takes about 50 to 60 runner minutes and the monthly allowance is about
+50 such runs (`docs/IMPROVEMENT_LOG.md`, "Daily run 2026-11-25", on branch
+`origin/daily/log-2026-11-21`). A cap of three CI-starting pushes a day would
+use up the month in about 17 days, so three a day is too high as an average.
 
 ## Fixed layout of every template
 
@@ -95,10 +109,13 @@ RULES: read robots.txt first and obey it. Wait at least 3 seconds between reques
   Facts only from the page body or footer, never from menus. Own words; no run of
   six or more words copied. Attribute the school's own claims ("says it ...").
   Arabic: one glossary term per concept; isolate every Latin run with U+2068 and
-  U+2069; run checkString on every Arabic text; mark it "awaiting native read".
+  U+2069; mark it "awaiting native read". Check every Arabic text with
+  (until a check script exists; name this command in your report):
+  pnpm exec tsx -e "import {checkString} from './tests/unit/arabic-style-check'; import {readFileSync} from 'node:fs'; for (const s of JSON.parse(readFileSync(process.argv[1],'utf8'))) console.log(s.slug, JSON.stringify(checkString(s.slug, s.about_ar)))" <batch.json>
+  A line ending in null means no ERROR rule broke.
   A site that blocks scripts or reserves rights against AI use is skipped and
   named in the notes, never bypassed.
-SCRATCH: scratchpad/researcher-<YYYYMMDD>-<task>/
+SCRATCH: <session scratchpad>/researcher-<YYYYMMDD>-<task>/ (outside the repo)
 GIT: branch <name> from origin/main; commit with [skip ci]; push; git ls-remote.
 STOP: after <80> turns, stop and report what you have.
 REPORT: standard shape, plus per school: pages read, anything left out and why.
@@ -118,11 +135,11 @@ INPUTS: <branch, file, school slugs>; the rules the author followed: <path>.
 RULES: fetch your own copy of every source page (do not use the author's saved
   pages). Check each statement against the page body. Check word counts, six-word
   runs shared with the page, digits equal in English and Arabic, balanced isolates,
-  checkString on the Arabic, slug exists in the catalogue. Use the repository's
+  checkString on the Arabic (the command in the researcher template), slug exists in the catalogue. Use the repository's
   check script if `ls scripts/` shows one; otherwise say which checks you did by
   hand. List Arabic wording you doubt for the native reader; do not rewrite it.
   Rank findings High, Medium, Low, each with file, field and the page it contradicts.
-SCRATCH: scratchpad/checker-<YYYYMMDD>-<task>/
+SCRATCH: <session scratchpad>/checker-<YYYYMMDD>-<task>/ (outside the repo)
 GIT: read only. Do not edit the branch.
 REPORT: findings list (or "no High or Medium found" plus what you checked), Not checked.
 ```
@@ -140,7 +157,7 @@ RULES: one finding, one small change. No refactor, no extra edits. If an item is
   unclear or you think it is wrong, do not guess: report it as NOT APPLIED with
   your reason. Re-run the same check that found the problem and show the result.
   The same agent does not check its own fixes: the lead sends them to a checker.
-SCRATCH: scratchpad/fixer-<YYYYMMDD>-<task>/
+SCRATCH: <session scratchpad>/fixer-<YYYYMMDD>-<task>/ (outside the repo)
 GIT: commit with [skip ci]; push; git ls-remote.
 REPORT: per item APPLIED or NOT APPLIED, the command that proves it, commit hash.
 ```
@@ -158,7 +175,7 @@ RULES: test first where a test is missing, and watch it fail. Run pnpm verify:al
   before pushing; pnpm test:e2e if src/app/ changed; pnpm db:generate must show no
   drift. Do not weaken a test, a lint rule, auth or CI to get green. Name in the
   report every check you could not run and why (for example no database).
-SCRATCH: scratchpad/builder-<YYYYMMDD>-<task>/
+SCRATCH: <session scratchpad>/builder-<YYYYMMDD>-<task>/ (outside the repo)
 GIT: branch <name> from origin/main; fetch first; commit with [skip ci] and the
   trailers from your session reminder; push -u; git ls-remote. No PR unless the
   lead asked for one.
@@ -181,7 +198,7 @@ RULES: say what you checked and what you did not. Give two options at most, one
   recommended, with the cost of each in plain English. Mark every guess as a guess.
   Split the work into small separate branches. Name who builds and who reviews each
   (a reviewer is never the builder).
-SCRATCH: scratchpad/planner-<YYYYMMDD>-<task>/
+SCRATCH: <session scratchpad>/planner-<YYYYMMDD>-<task>/ (outside the repo)
 GIT: commit the plan file with [skip ci]; push; git ls-remote.
 REPORT: the plan summary, ONE decision for the owner if any (yes/no or two
   choices), Not checked.
@@ -202,7 +219,7 @@ INPUTS: run `git fetch origin` then `git diff origin/main...origin/<branch>`. Re
 RULES: each finding gives file, line, what is wrong, what you expect. If you cannot
   run the branch, say so and report findings only (AGENTS.md section 12). Check
   that the feature is wired in, not only that files exist. Do not edit tracked files.
-SCRATCH: scratchpad/reviewer-<YYYYMMDD>-<task>/
+SCRATCH: <session scratchpad>/reviewer-<YYYYMMDD>-<task>/ (outside the repo)
 GIT: read only.
 REPORT: findings ranked High, Medium, Low; what you ran with results; Not checked.
 ```
@@ -221,7 +238,7 @@ RULES: before you start a monitor, list the monitors already running; never run 
   site rate limit. Stop at the stop condition or after <N> checks, whichever is
   first. Report only a change, not "still waiting". Never push, re-run or fix.
   If the page needs a login or answers with a redirect to one, stop and say so.
-SCRATCH: scratchpad/watcher-<YYYYMMDD>-<task>/ (one log file)
+SCRATCH: <session scratchpad>/watcher-<YYYYMMDD>-<task>/ (outside the repo; one log file)
 REPORT: what changed and when, the last raw output you saw, Not checked.
 ```
 

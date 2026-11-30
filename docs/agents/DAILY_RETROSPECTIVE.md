@@ -39,10 +39,13 @@ git log --since=midnight --format='%h %s' origin/daily/<branch>   # [skip ci] in
 git log --since=midnight --format='%h %an %s' --all | head -50    # who wrote what
 ```
 
-Line 3 needs the CI rule that is in force. At the time of writing: no push that
-starts CI before 1 December 2026; from 1 December at most three CI-starting
-pushes a day, each only after a green local `pnpm verify:all`. The rule is
-recorded in `docs/IMPROVEMENT_LOG.md`, "Daily run 2026-11-25" (on branch
+Line 3 needs the CI minutes rule in force, as the lead stated it in the day's
+prompt. Until 1 December 2026 the rule was: no CI-starting push, `[skip ci]` on
+every commit. After that the lead chooses a daily cap and only pushes after a
+green local `pnpm verify:all`. The allowance is only about 50 full CI runs a
+month, so a cap of three a day is too high on average (see
+`docs/agents/PROMPT_TEMPLATES.md`, "CI minutes rule"). The rule is recorded in
+`docs/IMPROVEMENT_LOG.md`, "Daily run 2026-11-25" (on branch
 `origin/daily/log-2026-11-21`).
 
 ## Owner-decision queue
@@ -67,10 +70,15 @@ Rules for the queue:
 
 ### Template for a new entry
 
-Copy this row into the table in `docs/OWNER_DECISIONS.md` and fill it in:
+Add it to `docs/OWNER_DECISIONS.md` under the right heading, and fill it in:
 
 ```text
-| OD-<next number> | <YYYY-MM-DD raised> | <Question, plain English, one sentence> | <Recommended answer and why, one or two sentences> | <YYYY-MM-DD review by> | open | <where it came from: file and heading or audit item> |
+### OD-<next number> <Short title>
+
+- **Raised:** <YYYY-MM-DD>. **Review by:** <YYYY-MM-DD>. **Status:** open.
+- **Question:** <plain English, one or two sentences, answerable yes or no or by a choice of two>
+- **Recommended answer:** <what the team would choose, and why, in one or two sentences>
+- **Source:** <file and heading, or audit item, so the owner can look>
 ```
 
 Field guide:
@@ -88,7 +96,7 @@ Field guide:
 ### Day-start check (the lead)
 
 ```bash
-grep -n '| open ' docs/OWNER_DECISIONS.md   # every open entry
+grep -n 'Status:\*\* open' docs/OWNER_DECISIONS.md   # every open entry
 date +%F                                       # compare with each "Review by"
 ```
 
