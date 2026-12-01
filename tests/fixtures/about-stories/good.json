@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "harbour-lane-english-academy-testford",
+    "school_name": "Harbour Lane English Academy",
+    "country": "United Kingdom",
+    "website_url": "https://www.harbourlane.example/",
+    "source_urls": [
+      "https://www.harbourlane.example/",
+      "https://www.harbourlane.example/about/"
+    ],
+    "checked_on": "2026-11-29",
+    "about_en": "Harbour Lane English Academy is a school teaching English in the town of Testford, United Kingdom, with its address on Quay Street. The school says it has taught English to adults for over 20 years and that its building has 12 classrooms and a small library. Its website describes general English courses, exam preparation and business English, and a course for juniors aged 12 to 16. The school says its teachers plan each course around the syllabus and around what students need. The site also offers an online level test and a page on how to book a course.",
+    "about_ar": "⁨Harbour Lane English Academy⁩ معهد لتعليم اللغة الإنجليزية في بلدة ⁨Testford⁩ بالمملكة المتحدة، وعنوانه في ⁨Quay Street⁩. يذكر المعهد أنه يعلّم الإنجليزية للبالغين منذ أكثر من 20 عامًا، وأن مبناه يضم 12 قاعة دراسية ومكتبة صغيرة. ويصف موقعه دورات اللغة الإنجليزية العامة والتحضير للاختبارات والإنجليزية للأعمال، ودورة للناشئين من عمر 12 إلى 16 عامًا. ويقول المعهد إن معلميه يخططون كل دورة وفق المنهج الدراسي وحسب احتياجات الطلاب. ويتيح الموقع أيضًا اختبارًا عبر الإنترنت لتحديد المستوى وصفحة توضح كيفية حجز الدورة.",
+    "about_ar_status": "awaiting native read",
+    "notes": ["Synthetic fixture. Not a real school."]
+  }
+]

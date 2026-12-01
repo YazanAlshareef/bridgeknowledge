@@ -1,0 +1,659 @@
+/**
+ * The About-story gate (agent workflow audit, item A1).
+ *
+ *   pnpm exec tsx scripts/about-story-check.ts <batch.json> [--pages <dir>]
+ *                 [--allow <phrase>]... [--schools <file>] [--json]
+ *
+ * Checks every story in a batch file with the mechanical rules that each
+ * researcher and checker used to re-write by hand: word counts, Arabic style
+ * (`checkString`), bidi isolates, digits, required keys, URLs, the catalogue
+ * slug, and the six-word copy test against saved page text. It says nothing
+ * about whether a story is true or well written; a person still reads it.
+ *
+ * Exit code: 0 all stories pass, 1 at least one story fails, 2 bad usage.
+ */
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { checkString } from "../tests/unit/arabic-style-check";
+
+export const EN_MIN_WORDS = 80;
+export const EN_MAX_WORDS = 150;
+/** Arabic runs shorter than English; real batches sit at 0.80 to 0.99. */
+export const AR_MIN_RATIO = 0.6;
+export const AR_MAX_RATIO = 1.3;
+export const AR_ABSOLUTE_MIN_WORDS = 40;
+export const COPY_RUN_WORDS = 6;
+
+const REQUIRED_STRINGS = [
+  "slug",
+  "school_name",
+  "country",
+  "website_url",
+  "checked_on",
+  "about_en",
+  "about_ar",
+  "about_ar_status",
+] as const;
+
+export type ProblemCode =
+  | "not-an-object"
+  | "missing-key"
+  | "en-words"
+  | "ar-words"
+  | "ar-style"
+  | "isolate-balance"
+  | "latin-outside-isolate"
+  | "numbers"
+  | "checked-on"
+  | "url-https"
+  | "url-host"
+  | "slug-unknown"
+  | "slug-duplicate"
+  | "copy-run";
+
+export type Problem = { code: ProblemCode; message: string };
+
+export type StoryResult = {
+  slug: string;
+  ok: boolean;
+  problems: Problem[];
+  enWords: number | null;
+  arWords: number | null;
+};
+
+export type PageText = { name: string; text: string };
+
+export type CheckContext = {
+  knownSlugs: ReadonlySet<string>;
+  /** Today as YYYY-MM-DD (UTC). `checked_on` may not be later than this. */
+  today: string;
+  /** Saved page text to run the copy test against. Omit to skip that test. */
+  pages?: readonly PageText[];
+  /** Extra phrases (an address, say) that may be copied from a page. */
+  allow?: readonly string[];
+};
+
+// ---------------------------------------------------------------------------
+// Small text helpers
+// ---------------------------------------------------------------------------
+
+const BIDI_MARKS = /[​-‏‪-‮⁦-⁩]/g;
+const ISOLATE_OPEN = "⁨";
+const ISOLATE_CLOSE = "⁩";
+
+/** Whitespace-separated words that carry a letter or a digit. */
+export function countWords(text: string): number {
+  return text
+    .replace(BIDI_MARKS, "")
+    .split(/\s+/)
+    .filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+/** True when every U+2068 has a matching U+2069 and none closes early. */
+export function isolatesBalanced(text: string): boolean {
+  let depth = 0;
+  for (const ch of text) {
+    if (ch === ISOLATE_OPEN) depth += 1;
+    else if (ch === ISOLATE_CLOSE) {
+      depth -= 1;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0;
+}
+
+/** Latin words that sit outside every U+2068 ... U+2069 pair. */
+export function latinOutsideIsolates(text: string): string[] {
+  let rest = text;
+  const pair = new RegExp(
+    `${ISOLATE_OPEN}[^${ISOLATE_OPEN}${ISOLATE_CLOSE}]*${ISOLATE_CLOSE}`,
+    "g",
+  );
+  for (let previous = ""; previous !== rest;) {
+    previous = rest;
+    rest = rest.replace(pair, " ");
+  }
+  return rest.match(/[A-Za-z]+/g) ?? [];
+}
+
+/** Digit groups as numbers: Arabic-Indic digits folded, thousands commas dropped. */
+export function numbersIn(text: string): string[] {
+  const folded = text
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/٫/g, ".")
+    .replace(/(\d)[,٬](?=\d{3}(?!\d))/g, "$1");
+  return folded.match(/\d+(?:\.\d+)?/g) ?? [];
+}
+
+function multisetDifference(from: string[], minus: string[]): string[] {
+  const left = [...minus];
+  const out: string[] = [];
+  for (const item of from) {
+    const i = left.indexOf(item);
+    if (i >= 0) left.splice(i, 1);
+    else out.push(item);
+  }
+  return out;
+}
+
+function validIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+function hostOf(url: URL): string {
+  return url.hostname.toLowerCase().replace(/^www\./, "");
+}
+
+// ---------------------------------------------------------------------------
+// Six-word copy test
+// ---------------------------------------------------------------------------
+
+/** Lower-case words with punctuation gone; curly apostrophes folded. */
+export function tokenise(text: string): string[] {
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .split(/[^\p{L}\p{N}']+/u)
+    .map((t) => t.replace(/^'+|'+$/g, ""))
+    .filter((t) => t !== "");
+}
+
+const BREAK = "\u0000";
+
+/** Replace each occurrence of an allowed phrase with one break token. */
+function maskPhrases(tokens: string[], phrases: string[][]): string[] {
+  const out: string[] = [];
+  let i = 0;
+  while (i < tokens.length) {
+    const hit = phrases.find(
+      (p) => p.length > 0 && p.every((w, k) => tokens[i + k] === w),
+    );
+    if (hit) {
+      out.push(BREAK);
+      i += hit.length;
+    } else {
+      out.push(tokens[i]);
+      i += 1;
+    }
+  }
+  return out;
+}
+
+export type CopiedRun = { words: string; file: string; length: number };
+
+/**
+ * Every run of `COPY_RUN_WORDS` or more consecutive words that `story` shares
+ * with a page. The school name and any `allow` phrase are masked out of both
+ * sides first, so the name itself never counts.
+ */
+export function copiedRuns(
+  story: string,
+  schoolName: string,
+  pages: readonly PageText[],
+  allow: readonly string[] = [],
+): CopiedRun[] {
+  const phrases = [schoolName, ...allow]
+    .map(tokenise)
+    .filter((p) => p.length > 0)
+    // Longest first, so a long phrase is not cut short by a name inside it.
+    .sort((a, b) => b.length - a.length);
+  const storyTokens = maskPhrases(tokenise(story), phrases);
+  const marked = new Array<string | null>(storyTokens.length).fill(null);
+
+  for (const page of pages) {
+    const pageTokens = maskPhrases(tokenise(page.text), phrases);
+    const grams = new Set<string>();
+    for (let i = 0; i + COPY_RUN_WORDS <= pageTokens.length; i += 1) {
+      const gram = pageTokens.slice(i, i + COPY_RUN_WORDS);
+      if (!gram.includes(BREAK)) grams.add(gram.join(" "));
+    }
+    for (let i = 0; i + COPY_RUN_WORDS <= storyTokens.length; i += 1) {
+      const gram = storyTokens.slice(i, i + COPY_RUN_WORDS);
+      if (gram.includes(BREAK) || !grams.has(gram.join(" "))) continue;
+      for (let k = i; k < i + COPY_RUN_WORDS; k += 1) marked[k] ??= page.name;
+    }
+  }
+
+  const runs: CopiedRun[] = [];
+  let start = -1;
+  for (let i = 0; i <= marked.length; i += 1) {
+    if (i < marked.length && marked[i] !== null) {
+      if (start < 0) start = i;
+    } else if (start >= 0) {
+      runs.push({
+        words: storyTokens.slice(start, i).join(" "),
+        file: marked[start] as string,
+        length: i - start,
+      });
+      start = -1;
+    }
+  }
+  return runs;
+}
+
+// ---------------------------------------------------------------------------
+// One story
+// ---------------------------------------------------------------------------
+
+function shorten(text: string, max = 90): string {
+  return text.length > max ? `${text.slice(0, max - 3)}...` : text;
+}
+
+export function checkStory(story: unknown, ctx: CheckContext): StoryResult {
+  const problems: Problem[] = [];
+  const add = (code: ProblemCode, message: string) =>
+    problems.push({ code, message });
+
+  if (typeof story !== "object" || story === null || Array.isArray(story)) {
+    add("not-an-object", "This entry is not an object.");
+    return {
+      slug: "(unnamed)",
+      ok: false,
+      problems,
+      enWords: null,
+      arWords: null,
+    };
+  }
+  const s = story as Record<string, unknown>;
+  const slug = isNonEmptyString(s.slug) ? s.slug : "(no slug)";
+
+  const missing: string[] = REQUIRED_STRINGS.filter(
+    (k) => !isNonEmptyString(s[k]),
+  );
+  const sources = s.source_urls;
+  const sourcesOk =
+    Array.isArray(sources) &&
+    sources.length > 0 &&
+    sources.every(isNonEmptyString);
+  if (!sourcesOk) missing.push("source_urls");
+  if (missing.length > 0) {
+    add(
+      "missing-key",
+      `Missing or empty: ${missing.join(", ")}. Every story needs slug, school_name, country, website_url, source_urls, checked_on, about_en, about_ar and about_ar_status.`,
+    );
+  }
+
+  const en = isNonEmptyString(s.about_en) ? s.about_en : null;
+  const ar = isNonEmptyString(s.about_ar) ? s.about_ar : null;
+  const enWords = en ? countWords(en) : null;
+  const arWords = ar ? countWords(ar) : null;
+
+  if (enWords !== null && (enWords < EN_MIN_WORDS || enWords > EN_MAX_WORDS)) {
+    add(
+      "en-words",
+      `The English is ${enWords} words; it must be ${EN_MIN_WORDS} to ${EN_MAX_WORDS}.`,
+    );
+  }
+  if (arWords !== null) {
+    // The ratio only means something when the English is itself in range;
+    // otherwise one short English text would fail twice.
+    const enUsable =
+      enWords !== null && enWords >= EN_MIN_WORDS && enWords <= EN_MAX_WORDS;
+    const low = enUsable
+      ? Math.max(AR_ABSOLUTE_MIN_WORDS, Math.ceil(enWords * AR_MIN_RATIO))
+      : AR_ABSOLUTE_MIN_WORDS;
+    const high = enUsable ? Math.floor(enWords * AR_MAX_RATIO) : Infinity;
+    if (arWords < low || arWords > high) {
+      add(
+        "ar-words",
+        `The Arabic is ${arWords} words against ${enWords ?? "no"} in English; expected about ${low} to ${Number.isFinite(high) ? high : "more"} (60% to 130% of the English).`,
+      );
+    }
+  }
+
+  if (ar) {
+    const finding = checkString(slug, ar);
+    const rules = (finding?.rules ?? []).filter(
+      (r) => r !== "english-leftover",
+    );
+    if (rules.length > 0) {
+      add(
+        "ar-style",
+        `The Arabic breaks the style list: ${rules.join(", ")} (see docs/ARABIC_STYLE.md).`,
+      );
+    }
+    if (!isolatesBalanced(ar)) {
+      add(
+        "isolate-balance",
+        "The Arabic has unbalanced U+2068/U+2069 isolates: every U+2068 needs a closing U+2069.",
+      );
+    } else {
+      const latin = latinOutsideIsolates(ar);
+      if (latin.length > 0) {
+        add(
+          "latin-outside-isolate",
+          `Latin text outside an isolate in the Arabic: ${latin.slice(0, 6).join(", ")}${latin.length > 6 ? ", ..." : ""}.`,
+        );
+      }
+    }
+  }
+
+  if (en && ar) {
+    const enNumbers = numbersIn(en);
+    const arNumbers = numbersIn(ar);
+    const onlyEn = multisetDifference(enNumbers, arNumbers);
+    const onlyAr = multisetDifference(arNumbers, enNumbers);
+    if (onlyEn.length > 0 || onlyAr.length > 0) {
+      const parts = [
+        onlyEn.length > 0 ? `only in the English: ${onlyEn.join(", ")}` : "",
+        onlyAr.length > 0 ? `only in the Arabic: ${onlyAr.join(", ")}` : "",
+      ].filter(Boolean);
+      add(
+        "numbers",
+        `The numbers differ between English and Arabic (${parts.join("; ")}).`,
+      );
+    }
+  }
+
+  if (isNonEmptyString(s.checked_on)) {
+    if (!validIsoDate(s.checked_on)) {
+      add(
+        "checked-on",
+        `checked_on "${s.checked_on}" is not an ISO date (YYYY-MM-DD).`,
+      );
+    } else if (s.checked_on > ctx.today) {
+      add(
+        "checked-on",
+        `checked_on ${s.checked_on} is in the future (today is ${ctx.today}).`,
+      );
+    }
+  }
+
+  const urlProblems = checkUrls(
+    isNonEmptyString(s.website_url) ? s.website_url : null,
+    sourcesOk ? (sources as string[]) : [],
+  );
+  for (const p of urlProblems) add(p.code, p.message);
+
+  if (isNonEmptyString(s.slug) && !ctx.knownSlugs.has(s.slug)) {
+    add(
+      "slug-unknown",
+      `The slug "${s.slug}" is not in data/catalogue/schools.merged.json.`,
+    );
+  }
+
+  if (ctx.pages && en && isNonEmptyString(s.school_name)) {
+    for (const run of copiedRuns(en, s.school_name, ctx.pages, ctx.allow)) {
+      add(
+        "copy-run",
+        `${run.length} words in a row are copied from ${run.file}: "${shorten(run.words)}".`,
+      );
+    }
+  }
+
+  return { slug, ok: problems.length === 0, problems, enWords, arWords };
+}
+
+function checkUrls(website: string | null, sources: string[]): Problem[] {
+  const problems: Problem[] = [];
+  const parse = (label: string, raw: string): URL | null => {
+    try {
+      return new URL(raw);
+    } catch {
+      problems.push({
+        code: "url-https",
+        message: `${label} "${raw}" is not a valid URL.`,
+      });
+      return null;
+    }
+  };
+  const site = website ? parse("website_url", website) : null;
+  if (site && site.protocol !== "https:") {
+    problems.push({
+      code: "url-https",
+      message: `website_url must be https (it is ${site.protocol.replace(":", "")}).`,
+    });
+  }
+  for (const raw of sources) {
+    const url = parse("source_urls entry", raw);
+    if (!url) continue;
+    if (url.protocol !== "https:") {
+      problems.push({
+        code: "url-https",
+        message: `Source URL ${raw} must be https.`,
+      });
+    }
+    if (site && hostOf(url) !== hostOf(site)) {
+      problems.push({
+        code: "url-host",
+        message: `Source URL ${raw} is on ${url.hostname}, not the school's website host ${site.hostname}.`,
+      });
+    }
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------------------
+// A batch
+// ---------------------------------------------------------------------------
+
+export function storiesOf(batch: unknown): unknown[] | null {
+  if (Array.isArray(batch)) return batch;
+  if (typeof batch === "object" && batch !== null) {
+    const stories = (batch as { stories?: unknown }).stories;
+    if (Array.isArray(stories)) return stories;
+  }
+  return null;
+}
+
+export function checkBatch(batch: unknown, ctx: CheckContext): StoryResult[] {
+  const stories = storiesOf(batch) ?? [];
+  const results = stories.map((story) => checkStory(story, ctx));
+  const seen = new Map<string, number>();
+  for (const r of results) seen.set(r.slug, (seen.get(r.slug) ?? 0) + 1);
+  for (const r of results) {
+    if ((seen.get(r.slug) ?? 0) > 1 && r.slug !== "(no slug)") {
+      r.problems.push({
+        code: "slug-duplicate",
+        message: `The slug "${r.slug}" appears ${seen.get(r.slug)} times in this batch.`,
+      });
+      r.ok = false;
+    }
+  }
+  return results;
+}
+
+export function formatReport(file: string, results: StoryResult[]): string[] {
+  const lines = [`${file}: ${results.length} stories`];
+  for (const r of results) {
+    const counts =
+      r.enWords !== null || r.arWords !== null
+        ? ` (English ${r.enWords ?? "?"} words, Arabic ${r.arWords ?? "?"} words)`
+        : "";
+    lines.push(`${r.ok ? "PASS" : "FAIL"} ${r.slug}${counts}`);
+    for (const p of r.problems) lines.push(`  - [${p.code}] ${p.message}`);
+  }
+  const failed = results.filter((r) => !r.ok).length;
+  lines.push(
+    failed === 0
+      ? `Result: all ${results.length} stories pass the mechanical checks. A person still has to read them.`
+      : `Result: ${failed} of ${results.length} stories fail.`,
+  );
+  return lines;
+}
+
+// ---------------------------------------------------------------------------
+// Command line
+// ---------------------------------------------------------------------------
+
+const USAGE =
+  "Usage: pnpm exec tsx scripts/about-story-check.ts <batch.json> [--pages <dir>] [--allow <phrase>]... [--schools <file>] [--json]";
+
+export type Args = {
+  file: string;
+  pages: string | null;
+  allow: string[];
+  schools: string | null;
+  json: boolean;
+};
+
+export function parseArgs(argv: string[]): Args | string {
+  const args: Args = {
+    file: "",
+    pages: null,
+    allow: [],
+    schools: null,
+    json: false,
+  };
+  for (let i = 0; i < argv.length; i += 1) {
+    const a = argv[i];
+    const value = () => {
+      i += 1;
+      return argv[i];
+    };
+    if (a === "--pages") args.pages = value() ?? "";
+    else if (a === "--allow") args.allow.push(value() ?? "");
+    else if (a === "--schools") args.schools = value() ?? "";
+    else if (a === "--json") args.json = true;
+    else if (a.startsWith("--")) return `Unknown option ${a}.`;
+    else if (args.file === "") args.file = a;
+    else return `Unexpected extra argument ${a}.`;
+  }
+  if (args.file === "") return "No batch file given.";
+  if (args.pages === "" || args.allow.includes("") || args.schools === "") {
+    return "An option is missing its value.";
+  }
+  return args;
+}
+
+export type Deps = {
+  readText: (path: string) => string;
+  /** Page text files (.txt, .md) under a directory, recursively. */
+  listPages: (dir: string) => PageText[];
+  out: (line: string) => void;
+  err: (line: string) => void;
+  today: () => string;
+  defaultSchoolsPath: string;
+};
+
+function listPageFiles(dir: string): PageText[] {
+  const found: PageText[] = [];
+  const walk = (current: string) => {
+    for (const name of readdirSync(current).sort()) {
+      const full = join(current, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (/\.(txt|md)$/i.test(name)) {
+        found.push({
+          name: full.slice(dir.length).replace(/^[/\\]+/, "") || name,
+          text: readFileSync(full, "utf8"),
+        });
+      }
+    }
+  };
+  walk(dir);
+  return found;
+}
+
+export const realDeps: Deps = {
+  readText: (path) => readFileSync(path, "utf8"),
+  listPages: listPageFiles,
+  out: (line) => process.stdout.write(`${line}\n`),
+  err: (line) => console.error(line),
+  today: () => new Date().toISOString().slice(0, 10),
+  defaultSchoolsPath: fileURLToPath(
+    new URL("../data/catalogue/schools.merged.json", import.meta.url),
+  ),
+};
+
+export function run(argv: string[], deps: Deps = realDeps): number {
+  const args = parseArgs(argv);
+  if (typeof args === "string") {
+    deps.err(`${args}\n${USAGE}`);
+    return 2;
+  }
+
+  let batch: unknown;
+  try {
+    batch = JSON.parse(deps.readText(args.file));
+  } catch (error) {
+    deps.err(`Cannot read ${args.file} as JSON: ${(error as Error).message}`);
+    return 2;
+  }
+  if (storiesOf(batch) === null) {
+    deps.err(
+      `${args.file} is not a list of stories (an array, or an object with a "stories" array).`,
+    );
+    return 2;
+  }
+
+  let knownSlugs: Set<string>;
+  const schoolsPath = args.schools ?? deps.defaultSchoolsPath;
+  try {
+    const catalogue = JSON.parse(deps.readText(schoolsPath)) as {
+      schools?: { slug?: string }[];
+    };
+    knownSlugs = new Set(
+      (catalogue.schools ?? [])
+        .map((s) => s.slug)
+        .filter((x): x is string => !!x),
+    );
+  } catch (error) {
+    deps.err(
+      `Cannot read the school catalogue ${schoolsPath}: ${(error as Error).message}`,
+    );
+    return 2;
+  }
+
+  let pages: PageText[] | undefined;
+  if (args.pages !== null) {
+    try {
+      pages = deps.listPages(args.pages);
+    } catch (error) {
+      deps.err(
+        `Cannot read the pages folder ${args.pages}: ${(error as Error).message}`,
+      );
+      return 2;
+    }
+    if (pages.length === 0) {
+      deps.err(
+        `No .txt or .md page files in ${args.pages}, so the copy test cannot run.`,
+      );
+      return 2;
+    }
+  }
+
+  const results = checkBatch(batch, {
+    knownSlugs,
+    today: deps.today(),
+    pages,
+    allow: args.allow,
+  });
+
+  if (args.json) {
+    deps.out(
+      JSON.stringify(
+        {
+          file: args.file,
+          copyTest: pages
+            ? { pageFiles: pages.map((p) => p.name) }
+            : "skipped (no --pages)",
+          ok: results.every((r) => r.ok),
+          results,
+        },
+        null,
+        2,
+      ),
+    );
+  } else {
+    for (const line of formatReport(args.file, results)) deps.out(line);
+    if (!pages) deps.out("Copy test: skipped (no --pages folder given).");
+    else deps.out(`Copy test: compared against ${pages.length} page file(s).`);
+  }
+  return results.every((r) => r.ok) ? 0 : 1;
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  process.exitCode = run(process.argv.slice(2));
+}
