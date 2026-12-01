@@ -1,10 +1,35 @@
 /**
- * Shared, network-free helpers for the two agent tools that touch other
- * people's websites: `save-page-text.ts` (A2) and `agent-preflight.ts` (A6).
+ * Shared helpers for the two agent tools that touch other people's websites:
+ * `save-page-text.ts` (A2) and `agent-preflight.ts` (A6).
  *
- * Everything here is a pure function or takes its `fetch`, clock and sleep as
- * arguments, so the unit tests never open a connection.
+ * Safety rules enforced here, once, for both tools:
+ *   - every request target is checked by `assertPublicTarget` (no private,
+ *     loopback or metadata addresses, no userinfo, no odd ports) before it is
+ *     sent, for the start URL, every redirect hop and every robots.txt URL;
+ *   - the real fetch (`createSafeFetch`) resolves the name itself and refuses
+ *     private answers at connect time, so a DNS answer that changes between
+ *     the check and the connection cannot reach a private address;
+ *   - every request has a 15 second timeout, and every body is read through
+ *     `readCapped`, which stops at a byte cap even with no Content-Length;
+ *   - robots.txt and HTML are parsed by linear scanners, not backtracking
+ *     regular expressions.
+ *
+ * Everything takes its `fetch`, `lookup`, clock and sleep as arguments, so the
+ * unit tests never open a connection.
  */
+import * as dns from "node:dns";
+import * as http from "node:http";
+import * as https from "node:https";
+import { isIP } from "node:net";
+import { Readable } from "node:stream";
+import {
+  chmodSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
 
 /** The product token a robots.txt group may name us by. */
 export const ROBOTS_PRODUCT_TOKEN = "bridgeknowledge";
@@ -12,10 +37,418 @@ export const ROBOTS_PRODUCT_TOKEN = "bridgeknowledge";
 /** Minimum gap between two requests to one host, in milliseconds. */
 export const MIN_HOST_GAP_MS = 3000;
 
+/** Every request, headers and body together, is cut off after this long. */
+export const FETCH_TIMEOUT_MS = 15_000;
+
+export const MAX_ROBOTS_BYTES = 512 * 1024;
+export const MAX_RULE_CHARS = 2048;
+const MAX_MATCH_CHARS = 4096;
+
 export type FetchLike = (
   input: string,
   init?: RequestInit,
 ) => Promise<Response>;
+
+// ---------------------------------------------------------------------------
+// Target safety (SSRF)
+// ---------------------------------------------------------------------------
+
+export type Resolved = { address: string; family: number };
+export type Lookup = (host: string) => Promise<Resolved[]>;
+
+export class UnsafeTargetError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UnsafeTargetError";
+  }
+}
+
+/** All addresses a name resolves to (A and AAAA), as the operating system sees them. */
+export const systemLookup: Lookup = async (host) => {
+  const found = await dns.promises.lookup(host, { all: true, verbatim: true });
+  return found.map((f) => ({ address: f.address, family: f.family }));
+};
+
+/** An IPv6 address as eight 16-bit groups, or null if it is not valid IPv6. */
+export function parseIPv6(input: string): number[] | null {
+  let text = input.replace(/^\[|\]$/g, "");
+  const zone = text.indexOf("%");
+  if (zone >= 0) text = text.slice(0, zone);
+  if (isIP(text) !== 6) return null;
+  // A dotted IPv4 tail becomes two hex groups.
+  const dotted = text.match(/^(.*:)(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (dotted) {
+    const [a, b, c, d] = dotted.slice(2).map(Number);
+    text = `${dotted[1]}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const missing = 8 - head.length - tail.length;
+  if (halves.length === 1 ? missing !== 0 : missing < 1) return null;
+  const groups = [
+    ...head,
+    ...Array(halves.length === 2 ? missing : 0).fill("0"),
+    ...tail,
+  ];
+  const numbers = groups.map((g) => Number.parseInt(g, 16));
+  return numbers.length === 8 && numbers.every((n) => n >= 0 && n <= 0xffff)
+    ? numbers
+    : null;
+}
+
+function isPrivateIPv4(a: number, b: number, c: number): boolean {
+  return (
+    a === 0 || // "this" network, 0.0.0.0
+    a === 10 ||
+    (a === 100 && b >= 64 && b <= 127) || // carrier-grade NAT
+    a === 127 ||
+    (a === 169 && b === 254) || // link-local, cloud metadata
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 0 && c === 0) ||
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224 // multicast, reserved, broadcast
+  );
+}
+
+/** True for any address a polite public crawler must never connect to. */
+export function isPrivateAddress(address: string): boolean {
+  const kind = isIP(address.replace(/^\[|\]$/g, "").replace(/%.*$/, ""));
+  if (kind === 4) {
+    const [a, b, c] = address.split(".").map(Number);
+    return isPrivateIPv4(a, b, c);
+  }
+  const g = parseIPv6(address);
+  if (!g) return true; // not an address we can read: do not connect
+  const v4 = (hi: number, lo: number) =>
+    isPrivateIPv4(hi >> 8, hi & 255, lo >> 8);
+  const zeros = (n: number) => g.slice(0, n).every((x) => x === 0);
+  if (zeros(7) && g[7] <= 1) return true; // :: and ::1
+  if (zeros(5) && g[5] === 0xffff) return v4(g[6], g[7]); // IPv4-mapped
+  if (zeros(6)) return v4(g[6], g[7]); // IPv4-compatible
+  if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) {
+    return v4(g[6], g[7]); // NAT64 well-known prefix
+  }
+  if (g[0] === 0x2002) return v4(g[1], g[2]); // 6to4 embeds an IPv4 address
+  if (g[0] === 0x2001 && g[1] === 0) return true; // Teredo
+  if ((g[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
+  if ((g[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
+  if ((g[0] & 0xff00) === 0xff00) return true; // multicast
+  return false;
+}
+
+export type TargetOptions = {
+  lookup?: Lookup;
+  /** Ports allowed besides the scheme default. Empty by default. */
+  allowPorts?: readonly number[];
+};
+
+/**
+ * Throws `UnsafeTargetError` unless `raw` is an http(s) URL with no userinfo,
+ * a standard port (or an explicitly allowed one), and a host whose every
+ * address is public. IP-literal hosts are checked directly; names are
+ * resolved and rejected if ANY answer is private.
+ */
+export async function assertPublicTarget(
+  raw: string,
+  options: TargetOptions = {},
+): Promise<URL> {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new UnsafeTargetError(`"${raw.slice(0, 80)}" is not a valid URL`);
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new UnsafeTargetError(`${url.protocol} URLs are not allowed`);
+  }
+  if (url.username !== "" || url.password !== "") {
+    throw new UnsafeTargetError(
+      "URLs with a user name or password are not allowed",
+    );
+  }
+  if (
+    url.port !== "" &&
+    !(options.allowPorts ?? []).includes(Number(url.port))
+  ) {
+    throw new UnsafeTargetError(`port ${url.port} is not allowed`);
+  }
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (host === "" || host === "localhost" || host.endsWith(".localhost")) {
+    throw new UnsafeTargetError(`${host || "empty host"} is a local name`);
+  }
+  const literal = host.replace(/^\[|\]$/g, "");
+  if (isIP(literal) !== 0) {
+    if (isPrivateAddress(literal)) {
+      throw new UnsafeTargetError(
+        `${literal} is a private or reserved address`,
+      );
+    }
+    return url;
+  }
+  let answers: Resolved[];
+  try {
+    answers = await (options.lookup ?? systemLookup)(host);
+  } catch (error) {
+    throw new UnsafeTargetError(
+      `${host} could not be resolved (${describeError(error)})`,
+    );
+  }
+  if (answers.length === 0) {
+    throw new UnsafeTargetError(`${host} did not resolve to any address`);
+  }
+  const bad = answers.find((a) => isPrivateAddress(a.address));
+  if (bad) {
+    throw new UnsafeTargetError(
+      `${host} resolves to ${bad.address}, a private or reserved address`,
+    );
+  }
+  return url;
+}
+
+/**
+ * The real fetch for the tools. It speaks http/https itself so that the name
+ * is resolved by `safeLookup` at connect time: every answer is checked and a
+ * private one refuses the connection. It never follows redirects (the callers
+ * do, hop by hop), sends no cookies and ignores Set-Cookie, and does not use
+ * HTTP(S)_PROXY settings.
+ */
+export function createSafeFetch(lookup: Lookup = systemLookup): FetchLike {
+  const safeLookup = (
+    hostname: string,
+    options: { all?: boolean; family?: number },
+    callback: (...args: unknown[]) => void,
+  ) => {
+    lookup(hostname).then(
+      (answers) => {
+        const bad = answers.find((a) => isPrivateAddress(a.address));
+        if (bad || answers.length === 0) {
+          callback(
+            new UnsafeTargetError(
+              bad
+                ? `${hostname} resolves to ${bad.address}, a private or reserved address`
+                : `${hostname} did not resolve to any address`,
+            ),
+          );
+          return;
+        }
+        if (options.all) callback(null, answers);
+        else callback(null, answers[0].address, answers[0].family);
+      },
+      (error) => callback(error),
+    );
+  };
+
+  return (input, init) =>
+    new Promise<Response>((resolve, reject) => {
+      const url = new URL(input);
+      const transport = url.protocol === "https:" ? https : http;
+      const headers: Record<string, string> = { "accept-encoding": "identity" };
+      new Headers(init?.headers).forEach((value, key) => {
+        if (key.toLowerCase() !== "cookie") headers[key] = value;
+      });
+      const request = transport.request(
+        url,
+        {
+          method: init?.method ?? "GET",
+          headers,
+          lookup: safeLookup as never,
+          signal: init?.signal ?? undefined,
+        },
+        (res) => {
+          const out = new Headers();
+          for (const [key, value] of Object.entries(res.headers)) {
+            if (key === "set-cookie" || value === undefined) continue;
+            try {
+              out.set(key, Array.isArray(value) ? value.join(", ") : value);
+            } catch {
+              // A header the Headers class refuses is not one we need.
+            }
+          }
+          const status = res.statusCode ?? 0;
+          const empty = status === 204 || status === 205 || status === 304;
+          resolve(
+            new Response(
+              empty ? null : (Readable.toWeb(res) as unknown as BodyInit),
+              {
+                status,
+                headers: out,
+              },
+            ),
+          );
+        },
+      );
+      request.on("error", reject);
+      request.end();
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Polite fetching: guard, throttle, timeout
+// ---------------------------------------------------------------------------
+
+export type HostThrottle = {
+  /** Resolves when it is polite to send the next request to `host`. */
+  wait: (host: string) => Promise<void>;
+};
+
+/**
+ * An in-memory throttle. `now` and `sleep` are injected so a test can run it
+ * on a fake clock. A remembered time in the future (a bad clock, a tampered
+ * file) is ignored, and the wait never exceeds one gap.
+ */
+export function createHostThrottle(options: {
+  now: () => number;
+  sleep: (ms: number) => Promise<void>;
+  gapMs?: number;
+  /** Optional persistence, so two CLI runs seconds apart still honour the gap. */
+  load?: (host: string) => number | null;
+  save?: (host: string, at: number) => void;
+}): HostThrottle {
+  const gap = options.gapMs ?? MIN_HOST_GAP_MS;
+  const last = new Map<string, number>();
+  return {
+    wait: async (host) => {
+      let previous = last.get(host) ?? options.load?.(host) ?? null;
+      if (previous !== null && previous > options.now()) previous = null;
+      if (previous !== null) {
+        const remaining = Math.min(gap, previous + gap - options.now());
+        if (remaining > 0) await options.sleep(remaining);
+      }
+      const at = options.now();
+      last.set(host, at);
+      options.save?.(host, at);
+    },
+  };
+}
+
+/**
+ * Last-request times kept in a private folder (mode 0700, under the user's
+ * own cache directory), so a second command a moment later still waits.
+ * Symlinks are refused. Limit: two commands started at the same instant can
+ * both read the old time and both go; run one fetch per host at a time.
+ */
+export function fileThrottleStore(dir: string) {
+  const fileFor = (host: string) =>
+    join(
+      dir,
+      `${host
+        .toLowerCase()
+        .replace(/[^a-z0-9.-]/g, "_")
+        .slice(0, 100)}.txt`,
+    );
+  const isSymlink = (path: string) => {
+    try {
+      return lstatSync(path).isSymbolicLink();
+    } catch {
+      return false;
+    }
+  };
+  return {
+    load: (host: string): number | null => {
+      try {
+        const file = fileFor(host);
+        if (isSymlink(dir) || isSymlink(file)) return null;
+        const value = Number(readFileSync(file, "utf8"));
+        return Number.isFinite(value) ? value : null;
+      } catch {
+        return null;
+      }
+    },
+    save: (host: string, at: number): void => {
+      try {
+        if (isSymlink(dir)) return;
+        mkdirSync(dir, { recursive: true, mode: 0o700 });
+        chmodSync(dir, 0o700);
+        const file = fileFor(host);
+        if (isSymlink(file)) return;
+        writeFileSync(file, String(at), { encoding: "utf8", mode: 0o600 });
+      } catch {
+        // The throttle still works inside this run.
+      }
+    },
+  };
+}
+
+const signals = new WeakMap<Response, AbortSignal>();
+
+export type PoliteOptions = {
+  fetch: FetchLike;
+  throttle: HostThrottle;
+  lookup?: Lookup;
+  allowPorts?: readonly number[];
+  timeoutMs?: number;
+};
+
+/**
+ * Wrap a fetch so that every request is target-checked, throttled per host and
+ * given a timeout. Throws `UnsafeTargetError` before anything is sent.
+ */
+export function politeFetcher(options: PoliteOptions): FetchLike {
+  return async (url, init) => {
+    const target = await assertPublicTarget(url, options);
+    await options.throttle.wait(target.host);
+    const signal = AbortSignal.timeout(options.timeoutMs ?? FETCH_TIMEOUT_MS);
+    const response = await options.fetch(url, { ...init, signal });
+    signals.set(response, signal);
+    return response;
+  };
+}
+
+/**
+ * Read at most `maxBytes` of a response body. Works when Content-Length is
+ * missing or chunked: it counts bytes as they arrive and cancels the stream at
+ * the cap. If the request's timeout fires while the body is stalled, it throws.
+ */
+export async function readCapped(
+  response: Response,
+  maxBytes: number,
+): Promise<{ text: string; truncated: boolean }> {
+  if (!response.body) return { text: "", truncated: false };
+  const reader = response.body.getReader();
+  const signal = signals.get(response);
+  let stop: (() => void) | null = null;
+  const aborted = signal
+    ? new Promise<never>((_, reject) => {
+        stop = () => reject(signal.reason ?? new Error("aborted"));
+        if (signal.aborted) stop();
+        else signal.addEventListener("abort", stop, { once: true });
+      })
+    : null;
+  aborted?.catch(() => {});
+
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  let truncated = false;
+  try {
+    for (;;) {
+      const next = await (aborted
+        ? Promise.race([reader.read(), aborted])
+        : reader.read());
+      if (next.done) break;
+      chunks.push(next.value);
+      total += next.value.byteLength;
+      if (total > maxBytes) {
+        truncated = true;
+        break;
+      }
+    }
+  } finally {
+    if (stop) signal?.removeEventListener("abort", stop);
+    reader.cancel().catch(() => {});
+  }
+  const bytes = new Uint8Array(Math.min(total, maxBytes));
+  let offset = 0;
+  for (const chunk of chunks) {
+    if (offset >= bytes.length) break;
+    const part = chunk.subarray(0, bytes.length - offset);
+    bytes.set(part, offset);
+    offset += part.length;
+  }
+  return { text: new TextDecoder().decode(bytes), truncated };
+}
 
 // ---------------------------------------------------------------------------
 // robots.txt
@@ -30,20 +463,65 @@ export type Robots = {
   decidedBy: (pathAndQuery: string) => string | null;
 };
 
-function patternToRegExp(pattern: string): RegExp {
-  const anchored = pattern.endsWith("$");
-  const body = anchored ? pattern.slice(0, -1) : pattern;
-  const source = body
-    .split("*")
-    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-    .join(".*");
-  return new RegExp(`^${source}${anchored ? "$" : ""}`);
+const UNRESERVED = /[A-Za-z0-9\-._~]/;
+
+/** Decode %XX escapes of unreserved characters and upper-case the rest. */
+export function normalisePercent(text: string): string {
+  return text.replace(/%([0-9a-fA-F]{2})/g, (match, hex: string) => {
+    const ch = String.fromCharCode(Number.parseInt(hex, 16));
+    return UNRESERVED.test(ch) ? ch : `%${hex.toUpperCase()}`;
+  });
 }
 
 /**
- * Parse a robots.txt body. The group that names `bridgeknowledge` wins over
- * the `*` group; within a group the longest matching pattern wins and Allow
- * beats Disallow on a tie (the usual crawler reading of RFC 9309).
+ * Whether `text` starts with `pattern`, where `*` matches any run of
+ * characters and a trailing `$` means "ends here". Linear in the common case
+ * and never worse than pattern length times text length: it backtracks only to
+ * the most recent `*`, so a pattern such as "*a*a*a*b" cannot blow up.
+ */
+export function globMatch(pattern: string, text: string): boolean {
+  const anchored = pattern.endsWith("$");
+  const pat = anchored ? pattern.slice(0, -1) : pattern;
+  let p = 0;
+  let t = 0;
+  let star = -1;
+  let mark = 0;
+  for (;;) {
+    if (p === pat.length) {
+      if (!anchored || t === text.length) return true;
+      if (star < 0) return false;
+      p = star + 1;
+      mark += 1;
+      t = mark;
+      if (t > text.length) return false;
+      continue;
+    }
+    if (pat[p] === "*") {
+      star = p;
+      p += 1;
+      mark = t;
+      continue;
+    }
+    if (t < text.length && pat[p] === text[t]) {
+      p += 1;
+      t += 1;
+      continue;
+    }
+    if (star >= 0 && mark < text.length) {
+      p = star + 1;
+      mark += 1;
+      t = mark;
+      continue;
+    }
+    return false;
+  }
+}
+
+/**
+ * Parse a robots.txt body. The group that names `bridgeknowledge` exactly
+ * wins over the `*` group; within a group the longest matching pattern wins
+ * and Allow beats Disallow on a tie (the usual crawler reading of RFC 9309).
+ * Empty User-agent values and rules longer than 2 KB are skipped.
  */
 export function parseRobots(
   body: string,
@@ -62,6 +540,7 @@ export function parseRobots(
     const field = line.slice(0, colon).trim().toLowerCase();
     const value = line.slice(colon + 1).trim();
     if (field === "user-agent") {
+      if (value === "") continue;
       if (!current || !lastWasAgent) {
         current = { agents: [], rules: [] };
         groups.push(current);
@@ -72,24 +551,26 @@ export function parseRobots(
       lastWasAgent = false;
       if (!current) continue;
       // An empty Disallow means "nothing is disallowed"; it adds no rule.
-      if (value === "") continue;
-      current.rules.push({ allow: field === "allow", pattern: value });
+      if (value === "" || value.length > MAX_RULE_CHARS) continue;
+      current.rules.push({
+        allow: field === "allow",
+        pattern: normalisePercent(value),
+      });
     } else {
       lastWasAgent = false;
     }
   }
 
   const token = productToken.toLowerCase();
-  const named = groups.filter((g) =>
-    g.agents.some((a) => a !== "*" && token.includes(a)),
-  );
+  const named = groups.filter((g) => g.agents.includes(token));
   const star = groups.filter((g) => g.agents.includes("*"));
   const chosen = (named.length > 0 ? named : star).flatMap((g) => g.rules);
 
   const decide = (pathAndQuery: string): RobotsRule | null => {
+    const subject = normalisePercent(pathAndQuery).slice(0, MAX_MATCH_CHARS);
     let best: RobotsRule | null = null;
     for (const rule of chosen) {
-      if (!patternToRegExp(rule.pattern).test(pathAndQuery)) continue;
+      if (!globMatch(rule.pattern, subject)) continue;
       if (
         !best ||
         rule.pattern.length > best.pattern.length ||
@@ -127,8 +608,8 @@ export type RobotsFile =
 
 /**
  * Fetch `<origin>/robots.txt`. 404 and 410 mean "no rules". Any other failure
- * is `unknown`: the caller decides whether that stops it (save-page-text
- * refuses, the pre-flight only reports).
+ * is `unknown`: the caller decides whether that stops it. An unsafe target is
+ * not "unknown": `UnsafeTargetError` is rethrown. At most 512 KB is read.
  */
 export async function loadRobots(
   origin: string,
@@ -139,7 +620,7 @@ export async function loadRobots(
   let response: Response;
   try {
     // Redirects are followed by hand (3 at most) so each hop goes through the
-    // caller's throttled fetcher.
+    // caller's guarded fetcher.
     let target = robotsUrl;
     for (let hop = 0; ; hop += 1) {
       response = await fetcher(target, {
@@ -158,6 +639,7 @@ export async function loadRobots(
       target = new URL(location, target).href;
     }
   } catch (error) {
+    if (error instanceof UnsafeTargetError) throw error;
     return {
       state: "unknown",
       note: `could not fetch ${robotsUrl}: ${describeError(error)}`,
@@ -172,7 +654,15 @@ export async function loadRobots(
       note: `robots.txt answered HTTP ${response.status}`,
     };
   }
-  return { state: "rules", robots: parseRobots(await response.text()) };
+  try {
+    const { text } = await readCapped(response, MAX_ROBOTS_BYTES);
+    return { state: "rules", robots: parseRobots(text) };
+  } catch (error) {
+    return {
+      state: "unknown",
+      note: `could not read ${robotsUrl}: ${describeError(error)}`,
+    };
+  }
 }
 
 /** Whether `url` may be fetched under an already loaded robots.txt. */
@@ -201,43 +691,6 @@ export async function robotsVerdict(
 }
 
 // ---------------------------------------------------------------------------
-// One request per host per three seconds
-// ---------------------------------------------------------------------------
-
-export type HostThrottle = {
-  /** Resolves when it is polite to send the next request to `host`. */
-  wait: (host: string) => Promise<void>;
-};
-
-/**
- * An in-memory throttle. `now` and `sleep` are injected so a test can run it
- * on a fake clock. Only the last request time per host is remembered.
- */
-export function createHostThrottle(options: {
-  now: () => number;
-  sleep: (ms: number) => Promise<void>;
-  gapMs?: number;
-  /** Optional persistence, so two CLI runs seconds apart still honour the gap. */
-  load?: (host: string) => number | null;
-  save?: (host: string, at: number) => void;
-}): HostThrottle {
-  const gap = options.gapMs ?? MIN_HOST_GAP_MS;
-  const last = new Map<string, number>();
-  return {
-    wait: async (host) => {
-      const previous = last.get(host) ?? options.load?.(host) ?? null;
-      if (previous !== null) {
-        const remaining = previous + gap - options.now();
-        if (remaining > 0) await options.sleep(remaining);
-      }
-      const at = options.now();
-      last.set(host, at);
-      options.save?.(host, at);
-    },
-  };
-}
-
-// ---------------------------------------------------------------------------
 // HTML to text, challenge and login detection
 // ---------------------------------------------------------------------------
 
@@ -248,37 +701,45 @@ const NAMED_ENTITIES: Record<string, string> = {
   quot: '"',
   apos: "'",
   nbsp: " ",
-  ndash: "–",
-  mdash: "—",
-  lsquo: "‘",
-  rsquo: "’",
-  ldquo: "“",
-  rdquo: "”",
-  hellip: "…",
-  pound: "£",
-  euro: "€",
-  copy: "©",
-  reg: "®",
-  eacute: "é",
-  egrave: "è",
-  agrave: "à",
-  ccedil: "ç",
-  ntilde: "ñ",
-  ouml: "ö",
-  uuml: "ü",
-  auml: "ä",
+  ndash: "\u2013",
+  mdash: "\u2014",
+  lsquo: "\u2018",
+  rsquo: "\u2019",
+  ldquo: "\u201C",
+  rdquo: "\u201D",
+  hellip: "\u2026",
+  pound: "\u00A3",
+  euro: "\u20AC",
+  copy: "\u00A9",
+  reg: "\u00AE",
+  eacute: "\u00E9",
+  egrave: "\u00E8",
+  agrave: "\u00E0",
+  ccedil: "\u00E7",
+  ntilde: "\u00F1",
+  ouml: "\u00F6",
+  uuml: "\u00FC",
+  auml: "\u00E4",
 };
 
 function decodeEntities(text: string): string {
   return text.replace(
-    /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
+    /&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{1,32});/gi,
     (match, body: string) => {
       if (body[0] === "#") {
         const code =
           body[1] === "x" || body[1] === "X"
             ? Number.parseInt(body.slice(2), 16)
             : Number.parseInt(body.slice(1), 10);
-        if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return match;
+        // NUL, lone surrogates and out-of-range values are dropped.
+        if (
+          !Number.isFinite(code) ||
+          code === 0 ||
+          (code >= 0xd800 && code <= 0xdfff) ||
+          code > 0x10ffff
+        ) {
+          return "";
+        }
         return String.fromCodePoint(code);
       }
       return NAMED_ENTITIES[body.toLowerCase()] ?? match;
@@ -286,26 +747,74 @@ function decodeEntities(text: string): string {
   );
 }
 
-const BLOCK_TAGS =
-  "address|article|aside|blockquote|br|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul";
+const BLOCK_TAGS = new Set(
+  "address article aside blockquote br dd details div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section summary table tbody td tfoot th thead tr ul".split(
+    " ",
+  ),
+);
+const SKIPPED_ELEMENTS = new Set([
+  "script",
+  "style",
+  "noscript",
+  "template",
+  "svg",
+  "head",
+]);
 
 /**
  * Visible text of an HTML page: scripts, styles, comments, templates and
  * inline SVG go; block-level tags become line breaks; entities are decoded;
- * runs of spaces collapse. Not a browser: text hidden by CSS stays.
+ * runs of spaces collapse. One left-to-right scan with indexOf, so cost is
+ * linear. An unterminated comment, tag or skipped element hides the rest of
+ * the page. Not a browser: text hidden by CSS stays.
  */
 export function htmlToText(html: string): string {
-  const stripped = html
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(
-      /<(script|style|noscript|template|svg|head)\b[\s\S]*?<\/\1\s*>/gi,
-      " ",
-    )
-    .replace(/<(script|style|noscript|template|svg)\b[\s\S]*$/gi, " ")
-    .replace(new RegExp(`</?(?:${BLOCK_TAGS})\\b[^>]*>`, "gi"), "\n")
-    .replace(/<[^>]*>/g, " ");
-  return decodeEntities(stripped)
-    .replace(/[\t\f\v ​ ]+/g, " ")
+  const lower = html.toLowerCase();
+  let out = "";
+  let i = 0;
+  while (i < html.length) {
+    const lt = html.indexOf("<", i);
+    if (lt < 0) {
+      out += html.slice(i);
+      break;
+    }
+    out += html.slice(i, lt);
+    if (lower.startsWith("<!--", lt)) {
+      const end = html.indexOf("-->", lt + 4);
+      if (end < 0) break;
+      out += " ";
+      i = end + 3;
+      continue;
+    }
+    const next = html[lt + 1] ?? "";
+    const closing = next === "/";
+    const nameStart = lt + (closing ? 2 : 1);
+    const nameMatch = /^[a-z][a-z0-9-]*/.exec(
+      lower.slice(nameStart, nameStart + 40),
+    );
+    if (!nameMatch && next !== "!" && next !== "?") {
+      out += "<"; // a lone "<" in text, such as "a < b"
+      i = lt + 1;
+      continue;
+    }
+    const gt = html.indexOf(">", lt + 1);
+    if (gt < 0) break;
+    const name = nameMatch ? nameMatch[0] : "";
+    if (!closing && SKIPPED_ELEMENTS.has(name)) {
+      const close = lower.indexOf(`</${name}`, gt + 1);
+      if (close < 0) break;
+      const closeEnd = html.indexOf(">", close);
+      if (closeEnd < 0) break;
+      out += " ";
+      i = closeEnd + 1;
+      continue;
+    }
+    out += BLOCK_TAGS.has(name) ? "\n" : " ";
+    i = gt + 1;
+  }
+  return decodeEntities(out)
+    .replace(/\u0000/g, "")
+    .replace(/[\t\f\v\u00A0\u200B ]+/g, " ")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line !== "")
@@ -313,16 +822,24 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-const CHALLENGE_MARKERS: { pattern: RegExp; label: string }[] = [
+type Marker = { pattern: RegExp; label: string; weak?: boolean };
+
+const CHALLENGE_MARKERS: Marker[] = [
   { pattern: /<title>\s*just a moment/i, label: "Cloudflare challenge" },
   {
-    pattern: /cf-browser-verification|cf-chl-|challenge-platform/i,
+    pattern: /cf-browser-verification|cf-chl-/i,
+    label: "Cloudflare challenge",
+  },
+  {
+    pattern: /enable javascript and cookies to continue/i,
     label: "Cloudflare challenge",
   },
   {
     pattern: /attention required!? \|? ?cloudflare/i,
     label: "Cloudflare block page",
   },
+  // Cloudflare injects this script into ordinary pages too.
+  { pattern: /challenge-platform/i, label: "Cloudflare script", weak: true },
   {
     pattern: /checking your browser before accessing/i,
     label: "browser check page",
@@ -339,24 +856,35 @@ const CHALLENGE_MARKERS: { pattern: RegExp; label: string }[] = [
     pattern: /px-captcha|_incapsula_|incapsula incident/i,
     label: "bot-protection page",
   },
-  { pattern: /g-recaptcha|h-captcha|cf-turnstile/i, label: "captcha" },
+  { pattern: /Reference #18\.[0-9a-f]/i, label: "Akamai block page" },
+  {
+    pattern: /captcha-delivery\.com|datadome/i,
+    label: "DataDome page",
+    weak: true,
+  },
+  {
+    pattern: /g-recaptcha|h-captcha|cf-turnstile/i,
+    label: "captcha",
+    weak: true,
+  },
   {
     pattern: /please verify you are (a )?human|are you a robot/i,
     label: "human check",
+    weak: true,
   },
   { pattern: /<title>\s*access denied/i, label: "access denied page" },
 ];
 
 /**
  * A short label when a response looks like a challenge or protection page, or
- * null. A captcha widget on a long, real page is not a challenge, so the weak
- * markers only count when the visible text is short.
+ * null. Weak markers (a captcha widget, a script a CDN adds to every page)
+ * only count when the visible text is short, so a long real page is not
+ * mistaken for a challenge.
  */
 export function detectChallenge(html: string): string | null {
   const textLength = htmlToText(html).length;
-  for (const { pattern, label } of CHALLENGE_MARKERS) {
+  for (const { pattern, label, weak } of CHALLENGE_MARKERS) {
     if (!pattern.test(html)) continue;
-    const weak = label === "captcha" || label === "human check";
     if (weak && textLength > 3000) continue;
     return label;
   }
@@ -378,4 +906,14 @@ export function describeError(error: unknown): string {
       : error.message;
   }
   return String(error);
+}
+
+/** Remote text made safe to print: control and bidi characters become "?". */
+export function printable(text: string, max = 200): string {
+  return text
+    .replace(
+      /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g,
+      "?",
+    )
+    .slice(0, max);
 }

@@ -1,18 +1,37 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import {
+  checkOutputPath,
   fetchPageText,
   runSavePageText,
+  writeOutput,
   type SaveDeps,
 } from "../../scripts/save-page-text";
 import {
+  UnsafeTargetError,
+  assertPublicTarget,
   createHostThrottle,
+  createSafeFetch,
   detectChallenge,
+  fileThrottleStore,
+  globMatch,
   htmlToText,
+  isPrivateAddress,
   parseRobots,
+  printable,
+  readCapped,
   robotsVerdict,
   type FetchLike,
 } from "../../scripts/web-politeness-lib";
@@ -43,7 +62,12 @@ function fake(table: Record<string, Reply | Error>) {
   const now = () => clock;
   return {
     calls,
-    options: { fetch: fetcher, sleep, now },
+    options: {
+      fetch: fetcher,
+      sleep,
+      now,
+      lookup: async () => [{ address: "93.184.216.34", family: 4 }],
+    },
     advance: (ms: number) => {
       clock += ms;
     },
@@ -465,6 +489,7 @@ describe("runSavePageText (command line)", () => {
     const err: string[] = [];
     const deps: SaveDeps = {
       ...f.options,
+      roots: [dir],
       out: (l) => out.push(l),
       err: (l) => err.push(l),
     };
@@ -505,5 +530,690 @@ describe("runSavePageText (command line)", () => {
     expect(await runSavePageText([], deps)).toBe(2);
     expect(await runSavePageText(["https://school.example/"], deps)).toBe(2);
     expect(await runSavePageText(["a", "b", "c"], deps)).toBe(2);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Review fixes: SSRF, ReDoS, timeouts and caps, output path, throttle store
+// ---------------------------------------------------------------------------
+
+const PUBLIC = [{ address: "93.184.216.34", family: 4 }];
+
+describe("isPrivateAddress", () => {
+  it.each([
+    "127.0.0.1",
+    "127.255.255.254",
+    "10.1.2.3",
+    "172.16.0.1",
+    "172.31.255.255",
+    "192.168.1.1",
+    "169.254.169.254",
+    "0.0.0.0",
+    "100.64.0.1",
+    "224.0.0.1",
+    "255.255.255.255",
+    "::1",
+    "::",
+    "fc00::1",
+    "fd12:3456::1",
+    "fe80::1",
+    "febf::1",
+    "ff02::1",
+    "::ffff:127.0.0.1",
+    "::ffff:7f00:1",
+    "::ffff:10.0.0.1",
+    "::ffff:169.254.169.254",
+    "64:ff9b::7f00:1",
+    "2002:7f00:1::1",
+    "[::1]",
+  ])("rejects %s", (address) => {
+    expect(isPrivateAddress(address)).toBe(true);
+  });
+
+  it.each([
+    "8.8.8.8",
+    "93.184.216.34",
+    "172.15.255.255",
+    "172.32.0.1",
+    "100.63.0.1",
+    "2606:4700::1111",
+    "::ffff:8.8.8.8",
+  ])("allows %s", (address) => {
+    expect(isPrivateAddress(address)).toBe(false);
+  });
+});
+
+describe("assertPublicTarget", () => {
+  const lookup = async () => PUBLIC;
+
+  it.each([
+    "file:///etc/passwd",
+    "ftp://school.example/x",
+    "http://localhost/x",
+    "http://app.localhost/x",
+    "http://127.0.0.1/x",
+    "http://2130706433/x",
+    "http://0x7f.1/x",
+    "http://[::1]/x",
+    "http://[::ffff:127.0.0.1]/x",
+    "http://169.254.169.254/latest/meta-data/",
+    "http://10.0.0.5/x",
+    "http://0.0.0.0/x",
+    "https://user:secret@school.example/x",
+    "https://school.example:8443/x",
+    "not a url",
+  ])("refuses %s", async (url) => {
+    await expect(assertPublicTarget(url, { lookup })).rejects.toBeInstanceOf(
+      UnsafeTargetError,
+    );
+  });
+
+  it("allows a normal public URL and an explicitly allowed port", async () => {
+    await expect(
+      assertPublicTarget("https://school.example/about", { lookup }),
+    ).resolves.toBeInstanceOf(URL);
+    await expect(
+      assertPublicTarget("https://school.example:8443/", {
+        lookup,
+        allowPorts: [8443],
+      }),
+    ).resolves.toBeInstanceOf(URL);
+  });
+
+  it("refuses a name when ANY of its addresses is private", async () => {
+    const mixed = async () => [...PUBLIC, { address: "10.0.0.7", family: 4 }];
+    await expect(
+      assertPublicTarget("https://school.example/", { lookup: mixed }),
+    ).rejects.toThrow(/10\.0\.0\.7/);
+  });
+
+  it("refuses a name that does not resolve or resolves to nothing", async () => {
+    await expect(
+      assertPublicTarget("https://school.example/", {
+        lookup: async () => {
+          throw new Error("ENOTFOUND");
+        },
+      }),
+    ).rejects.toBeInstanceOf(UnsafeTargetError);
+    await expect(
+      assertPublicTarget("https://school.example/", { lookup: async () => [] }),
+    ).rejects.toBeInstanceOf(UnsafeTargetError);
+  });
+});
+
+describe("SSRF through fetchPageText", () => {
+  it("refuses a private start URL without sending anything", async () => {
+    const f = fake({});
+    const result = await fetchPageText("http://127.0.0.1/admin", f.options);
+    expect(result).toMatchObject({ ok: false, reason: "unsafe-target" });
+    expect(f.calls).toHaveLength(0);
+  });
+
+  it("refuses a redirect to the cloud metadata address", async () => {
+    const f = fake({
+      ...ROBOTS_OPEN,
+      "https://school.example/go": {
+        status: 302,
+        headers: { location: "https://169.254.169.254/latest/meta-data/" },
+      },
+    });
+    const result = await fetchPageText("https://school.example/go", f.options);
+    expect(result).toMatchObject({ ok: false, reason: "unsafe-target" });
+    expect(f.calls.map((c) => c.url).join(" ")).not.toContain("169.254");
+  });
+
+  it("refuses a redirect to a name that resolves to a private address", async () => {
+    const f = fake({
+      ...ROBOTS_OPEN,
+      "https://school.example/go": {
+        status: 302,
+        headers: { location: "https://internal.example/x" },
+      },
+    });
+    const options = {
+      ...f.options,
+      lookup: async (host: string) =>
+        host === "internal.example"
+          ? [{ address: "192.168.0.10", family: 4 }]
+          : PUBLIC,
+    };
+    const result = await fetchPageText("https://school.example/go", options);
+    expect(result).toMatchObject({ ok: false, reason: "unsafe-target" });
+    expect(f.calls.map((c) => c.url).join(" ")).not.toContain(
+      "internal.example",
+    );
+  });
+
+  it("refuses a robots.txt that redirects to a private address", async () => {
+    const f = fake({
+      "https://school.example/robots.txt": {
+        status: 301,
+        headers: { location: "http://10.0.0.1/robots.txt" },
+      },
+    });
+    const result = await fetchPageText("https://school.example/a", f.options);
+    expect(result).toMatchObject({ ok: false, reason: "unsafe-target" });
+    expect(f.calls.map((c) => c.url)).toEqual([
+      "https://school.example/robots.txt",
+    ]);
+  });
+
+  it("refuses a URL with a user name and password", async () => {
+    const f = fake({});
+    const result = await fetchPageText(
+      "https://a:b@school.example/",
+      f.options,
+    );
+    expect(result).toMatchObject({ ok: false, reason: "unsafe-target" });
+    expect(f.calls).toHaveLength(0);
+  });
+});
+
+describe("createSafeFetch", () => {
+  it("refuses at connect time when a name resolves to a private address", async () => {
+    const safe = createSafeFetch(async () => [
+      { address: "127.0.0.1", family: 4 },
+    ]);
+    await expect(safe("http://rebind.example:9/")).rejects.toThrow(
+      /private or reserved/,
+    );
+  });
+
+  it("refuses when any one of several answers is private", async () => {
+    const safe = createSafeFetch(async () => [
+      ...PUBLIC,
+      { address: "169.254.169.254", family: 4 },
+    ]);
+    await expect(safe("http://rebind.example:9/")).rejects.toThrow(
+      /169\.254\.169\.254/,
+    );
+  });
+});
+
+describe("robots.txt matching cannot be made slow", () => {
+  const timed = (fn: () => unknown) => {
+    const start = performance.now();
+    const value = fn();
+    return { ms: performance.now() - start, value };
+  };
+
+  it('finishes "*a" x30 + "b" against a long path in under 100 ms', () => {
+    const pattern = "*a".repeat(30) + "b";
+    const { ms, value } = timed(() => globMatch(pattern, "a".repeat(4000)));
+    expect(value).toBe(false);
+    expect(ms).toBeLessThan(100);
+    const robots = parseRobots(`User-agent: *\nDisallow: ${pattern}\n`);
+    const second = timed(() => robots.allows(`/${"a".repeat(5000)}`));
+    expect(second.value).toBe(true);
+    expect(second.ms).toBeLessThan(100);
+  });
+
+  it("matches wildcards and the $ anchor correctly", () => {
+    expect(globMatch("/a*b", "/axxb")).toBe(true);
+    expect(globMatch("/a*b", "/axxbzzz")).toBe(true); // prefix match
+    expect(globMatch("/a*b$", "/axxbzzz")).toBe(false);
+    expect(globMatch("/a*b$", "/axxb")).toBe(true);
+    expect(globMatch("/*.pdf$", "/x/y.pdf")).toBe(true);
+    expect(globMatch("/*.pdf$", "/x/y.pdf?a=1")).toBe(false);
+    expect(globMatch("/*a*a*b$", "/aaab")).toBe(true);
+    expect(globMatch("/*a*a*b$", "/aab")).toBe(true);
+    expect(globMatch("/*a*a*b$", "/ab")).toBe(false);
+    expect(globMatch("/x", "/")).toBe(false);
+    expect(globMatch("*", "")).toBe(true);
+    expect(globMatch("/a$", "/a")).toBe(true);
+  });
+
+  it("ignores a rule longer than 2 KB", () => {
+    const robots = parseRobots(
+      `User-agent: *\nDisallow: /${"a".repeat(3000)}\nDisallow: /blocked\n`,
+    );
+    expect(robots.allows(`/${"a".repeat(3000)}`)).toBe(true);
+    expect(robots.allows("/blocked")).toBe(false);
+  });
+
+  it("skips an empty User-agent, matches our token exactly, and normalises percent-encoding", () => {
+    const empty = parseRobots("User-agent:\nDisallow: /\n");
+    expect(empty.allows("/x")).toBe(true);
+    // "bridge" is a substring of our token but not our token.
+    const partial = parseRobots(
+      "User-agent: *\nDisallow:\n\nUser-agent: bridge\nDisallow: /\n",
+    );
+    expect(partial.allows("/x")).toBe(true);
+    const exact = parseRobots(
+      "User-agent: *\nDisallow:\n\nUser-agent: BridgeKnowledge\nDisallow: /\n",
+    );
+    expect(exact.allows("/x")).toBe(false);
+    expect(
+      parseRobots("User-agent: *\nDisallow: /%61bout\n").allows("/about"),
+    ).toBe(false);
+    expect(
+      parseRobots("User-agent: *\nDisallow: /about\n").allows("/%61bout"),
+    ).toBe(false);
+    expect(
+      parseRobots("User-agent: *\nDisallow: /a%2fb\n").allows("/a%2Fb"),
+    ).toBe(false);
+    expect(
+      parseRobots("User-agent: *\nDisallow: /a%2fb\n").allows("/a/b"),
+    ).toBe(true);
+  });
+});
+
+describe("htmlToText cannot be made slow", () => {
+  const timed = (fn: () => string) => {
+    const start = performance.now();
+    const value = fn();
+    return { ms: performance.now() - start, value };
+  };
+
+  it("handles 30,000 unterminated comments and 20,000 unterminated tags in under 100 ms", () => {
+    const a = timed(() => htmlToText(`<p>visible</p>${"<!--".repeat(30_000)}`));
+    expect(a.value).toBe("visible");
+    expect(a.ms).toBeLessThan(100);
+    const b = timed(() =>
+      htmlToText(`<p>visible</p>${"<div ".repeat(20_000)}`),
+    );
+    expect(b.value).toBe("visible");
+    expect(b.ms).toBeLessThan(100);
+    const c = timed(() => htmlToText(`<p>x</p>${"<script>".repeat(20_000)}`));
+    expect(c.ms).toBeLessThan(100);
+    const d = timed(() => htmlToText("<".repeat(100_000)));
+    expect(d.ms).toBeLessThan(100);
+  });
+
+  it("hides everything after an unterminated comment, tag or script", () => {
+    expect(htmlToText("<p>shown</p><!-- secret <p>hidden</p>")).toBe("shown");
+    expect(htmlToText("<p>shown</p><div class='a'")).toBe("shown");
+    expect(htmlToText("<p>shown</p><script>var a = 1;")).toBe("shown");
+  });
+
+  it("keeps a lone less-than sign, treats <header> as text and <head> as skipped", () => {
+    expect(htmlToText("<p>1 < 2 and 3 > 2</p>")).toBe("1 < 2 and 3 > 2");
+    expect(
+      htmlToText(
+        "<header>Top</header><head><title>T</title></head><p>Body</p>",
+      ),
+    ).toBe("Top\nBody");
+  });
+
+  it("strips NUL and lone surrogates from decoded entities, keeps real characters", () => {
+    expect(htmlToText("<p>a&#0;b&#xD800;c&#x110000;d&#x1F600;e&#65;</p>")).toBe(
+      "abcd\u{1F600}eA",
+    );
+    expect(htmlToText("<p>x\u0000y</p>")).toBe("xy");
+  });
+});
+
+describe("detectChallenge markers", () => {
+  const long = `<p>${"word ".repeat(1000)}</p>`;
+
+  it("does not call a normal page with Cloudflare's injected script a challenge", () => {
+    expect(
+      detectChallenge(
+        `<script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js"></script>${long}`,
+      ),
+    ).toBeNull();
+  });
+
+  it("still calls a nearly empty page with that script a challenge", () => {
+    expect(
+      detectChallenge(
+        '<script src="/cdn-cgi/challenge-platform/h/b/orchestrate.js"></script><p>Wait</p>',
+      ),
+    ).toMatch(/Cloudflare/);
+  });
+
+  it("recognises cf-chl, the JavaScript-and-cookies page, Akamai and DataDome", () => {
+    expect(detectChallenge('<form id="cf-chl-form"></form>')).toMatch(
+      /Cloudflare/,
+    );
+    expect(
+      detectChallenge("<p>Enable JavaScript and cookies to continue</p>"),
+    ).toMatch(/Cloudflare/);
+    expect(
+      detectChallenge(
+        "<h1>Access Denied</h1>Reference #18.2d351ab8.1557333295.a4e16ab",
+      ),
+    ).toMatch(/Akamai|access denied/i);
+    expect(
+      detectChallenge("<p>Reference #18.2d351ab8.1557333295.a4e16ab</p>"),
+    ).toBe("Akamai block page");
+    expect(
+      detectChallenge(
+        '<iframe src="https://geo.captcha-delivery.com/x"></iframe>',
+      ),
+    ).toBe("DataDome page");
+    expect(
+      detectChallenge(
+        `<script src="https://js.datadome.co/tags.js"></script>${long}`,
+      ),
+    ).toBeNull();
+  });
+});
+
+describe("readCapped and timeouts", () => {
+  const stream = (
+    pull: (
+      c: ReadableStreamDefaultController<Uint8Array>,
+    ) => void | Promise<void>,
+    cancelled?: () => void,
+  ) => new ReadableStream<Uint8Array>({ pull, cancel: () => cancelled?.() });
+
+  it("stops an endless stream at the cap, with no Content-Length", async () => {
+    let cancelled = false;
+    const chunk = new Uint8Array(64 * 1024).fill(97);
+    const response = new Response(
+      stream(
+        (c) => c.enqueue(chunk),
+        () => {
+          cancelled = true;
+        },
+      ),
+    );
+    const start = performance.now();
+    const { text, truncated } = await readCapped(response, 1_000_000);
+    expect(truncated).toBe(true);
+    expect(text.length).toBe(1_000_000);
+    expect(performance.now() - start).toBeLessThan(2000);
+    await Promise.resolve();
+    expect(cancelled).toBe(true);
+  });
+
+  it("reads a small body whole, across chunks, and decodes multi-byte text", async () => {
+    const bytes = new TextEncoder().encode(
+      "caf\u00E9 \u0645\u062F\u0631\u0633\u0629",
+    );
+    const response = new Response(
+      new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(bytes.slice(0, 4)); // splits the \u00E9
+          c.enqueue(bytes.slice(4));
+          c.close();
+        },
+      }),
+    );
+    expect(await readCapped(response, 1000)).toEqual({
+      text: "caf\u00E9 \u0645\u062F\u0631\u0633\u0629",
+      truncated: false,
+    });
+  });
+
+  it("gives up on a stalled body when the request timeout fires", async () => {
+    const f = fake({
+      ...ROBOTS_OPEN,
+    });
+    const stalled: FetchLike = async (url, init) => {
+      if (url.endsWith("/robots.txt")) return f.options.fetch(url, init);
+      return new Response(
+        stream(() => new Promise<void>(() => {})),
+        {
+          headers: { "content-type": "text/html" },
+        },
+      );
+    };
+    const start = performance.now();
+    const result = await fetchPageText("https://school.example/slow", {
+      ...f.options,
+      fetch: stalled,
+      timeoutMs: 50,
+    });
+    expect(result).toMatchObject({ ok: false, reason: "network" });
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
+
+  it("treats a stalled robots.txt as unreadable, so nothing else is fetched", async () => {
+    const calls: string[] = [];
+    const stalled: FetchLike = async (url) => {
+      calls.push(url);
+      return new Response(stream(() => new Promise<void>(() => {})));
+    };
+    const result = await fetchPageText("https://school.example/a", {
+      ...fake({}).options,
+      fetch: stalled,
+      timeoutMs: 50,
+    });
+    expect(result).toMatchObject({ ok: false, reason: "robots-unknown" });
+    expect(calls).toEqual(["https://school.example/robots.txt"]);
+  });
+
+  it("refuses a page over 1 MB, whether sized or endless", async () => {
+    const big = fake({
+      ...ROBOTS_OPEN,
+      "https://school.example/big": { body: `<p>${"x".repeat(1_100_000)}</p>` },
+    });
+    expect(
+      await fetchPageText("https://school.example/big", big.options),
+    ).toMatchObject({
+      ok: false,
+      reason: "too-large",
+    });
+    const chunk = new Uint8Array(64 * 1024).fill(120);
+    const endless: FetchLike = async (url, init) =>
+      url.endsWith("/robots.txt")
+        ? big.options.fetch(url, init)
+        : new Response(
+            stream((c) => c.enqueue(chunk)),
+            {
+              headers: { "content-type": "text/html" },
+            },
+          );
+    expect(
+      await fetchPageText("https://school.example/endless", {
+        ...big.options,
+        fetch: endless,
+      }),
+    ).toMatchObject({ ok: false, reason: "too-large" });
+  });
+
+  it("reads at most 512 KB of robots.txt", async () => {
+    const rules = `User-agent: *\n${"# padding\n".repeat(70_000)}Disallow: /late\n`;
+    const f = fake({
+      "https://school.example/robots.txt": {
+        body: rules,
+        headers: { "content-type": "text/plain" },
+      },
+      "https://school.example/late": { body: PAGE_HTML },
+    });
+    // The Disallow line sits past the 512 KB cut, so it is never read.
+    expect(
+      (await fetchPageText("https://school.example/late", f.options)).ok,
+    ).toBe(true);
+  });
+
+  it("passes an abort signal to every request", async () => {
+    const f = fake({
+      ...ROBOTS_OPEN,
+      "https://school.example/about/": { body: PAGE_HTML },
+    });
+    await fetchPageText("https://school.example/about/", f.options);
+    expect(f.calls.length).toBe(2);
+    for (const call of f.calls)
+      expect(call.init?.signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe("output path rules", () => {
+  const made: string[] = [];
+  const tmp = (prefix: string) => {
+    const d = mkdtempSync(join(tmpdir(), prefix));
+    made.push(d);
+    return d;
+  };
+  afterAll(() => {
+    for (const d of made) rmSync(d, { recursive: true, force: true });
+  });
+
+  it("accepts a new file inside the allowed folder, refuses outside and '..'", () => {
+    const root = tmp("bk-root-");
+    const outside = tmp("bk-outside-");
+    expect(checkOutputPath(join(root, "a", "b.txt"), [root], false)).toBe(
+      join(root, "a", "b.txt"),
+    );
+    expect(() =>
+      checkOutputPath(join(outside, "x.txt"), [root], false),
+    ).toThrow(/allowed folder/);
+    expect(() => checkOutputPath(`${root}/a/../b.txt`, [root], false)).toThrow(
+      /\.\./,
+    );
+    expect(() => checkOutputPath(`${root}/../x.txt`, [root], false)).toThrow(
+      /\.\./,
+    );
+    expect(() => checkOutputPath(root, [root], false)).toThrow();
+    expect(() => checkOutputPath(join(root, "x.txt"), [], false)).toThrow(
+      /none is set/,
+    );
+  });
+
+  it("refuses a symlinked folder that leads out of the allowed folder", () => {
+    const root = tmp("bk-root-");
+    const outside = tmp("bk-outside-");
+    symlinkSync(outside, join(root, "escape"));
+    expect(() =>
+      checkOutputPath(join(root, "escape", "x.txt"), [root], false),
+    ).toThrow(/symlink/);
+    expect(() =>
+      checkOutputPath(join(root, "escape", "deeper", "x.txt"), [root], false),
+    ).toThrow(/symlink/);
+  });
+
+  it("refuses a symlinked file, even with --overwrite", () => {
+    const root = tmp("bk-root-");
+    const outside = tmp("bk-outside-");
+    writeFileSync(join(outside, "victim.txt"), "keep me");
+    symlinkSync(join(outside, "victim.txt"), join(root, "link.txt"));
+    expect(() => checkOutputPath(join(root, "link.txt"), [root], true)).toThrow(
+      /symlink/,
+    );
+    expect(readFileSync(join(outside, "victim.txt"), "utf8")).toBe("keep me");
+  });
+
+  it("will not replace an existing file without --overwrite, and writes private files", () => {
+    const root = tmp("bk-root-");
+    const path = join(root, "sub", "page.txt");
+    writeOutput(checkOutputPath(path, [root], false), "one\n", false);
+    expect(statSync(path).mode & 0o777).toBe(0o600);
+    expect(statSync(join(root, "sub")).mode & 0o777).toBe(0o700);
+    expect(() => checkOutputPath(path, [root], false)).toThrow(
+      /already exists/,
+    );
+    expect(() => writeOutput(path, "two\n", false)).toThrow(/EEXIST/);
+    expect(readFileSync(path, "utf8")).toBe("one\n");
+    writeOutput(checkOutputPath(path, [root], true), "two\n", true);
+    expect(readFileSync(path, "utf8")).toBe("two\n");
+  });
+
+  it("the command line refuses a bad path before fetching anything", async () => {
+    const root = tmp("bk-root-");
+    const f = fake({
+      ...ROBOTS_OPEN,
+      "https://school.example/a": { body: PAGE_HTML },
+    });
+    const err: string[] = [];
+    const deps: SaveDeps = {
+      ...f.options,
+      roots: [root],
+      out: () => {},
+      err: (l) => err.push(l),
+    };
+    expect(
+      await runSavePageText(
+        ["https://school.example/a", "/etc/bk-should-not-exist.txt"],
+        deps,
+      ),
+    ).toBe(1);
+    expect(f.calls).toHaveLength(0);
+    expect(err.join("\n")).toContain("output-path");
+    // --scratch adds an allowed folder; a flag cannot be another flag's value.
+    const other = tmp("bk-scratch-");
+    expect(
+      await runSavePageText(
+        ["https://school.example/a", join(other, "p.txt"), "--scratch", other],
+        deps,
+      ),
+    ).toBe(0);
+    expect(
+      await runSavePageText(
+        ["https://school.example/a", "x", "--scratch", "--overwrite"],
+        deps,
+      ),
+    ).toBe(2);
+    expect(
+      await runSavePageText(["https://school.example/a", "x", "--wat"], deps),
+    ).toBe(2);
+  });
+});
+
+describe("throttle persistence", () => {
+  const made: string[] = [];
+  afterAll(() => {
+    for (const d of made) rmSync(d, { recursive: true, force: true });
+  });
+  const tmp = () => {
+    const d = mkdtempSync(join(tmpdir(), "bk-throttle-"));
+    made.push(d);
+    return d;
+  };
+
+  it("keeps the last time in a private folder, so a second run still waits", async () => {
+    const f = fake({});
+    const dir = join(tmp(), "state");
+    const store = fileThrottleStore(dir);
+    const first = createHostThrottle({
+      ...f.options,
+      load: store.load,
+      save: store.save,
+    });
+    await first.wait("school.example");
+    expect(statSync(dir).mode & 0o777).toBe(0o700);
+    expect(statSync(join(dir, "school.example.txt")).mode & 0o777).toBe(0o600);
+
+    // A new process: a new throttle object over the same store.
+    const second = createHostThrottle({
+      ...f.options,
+      load: store.load,
+      save: store.save,
+    });
+    const before = f.options.now();
+    await second.wait("school.example");
+    expect(f.options.now() - before).toBe(3000);
+  });
+
+  it("refuses to use a symlinked state folder", () => {
+    const real = tmp();
+    const link = join(tmp(), "link");
+    symlinkSync(real, link);
+    const store = fileThrottleStore(link);
+    store.save("school.example", 123);
+    expect(store.load("school.example")).toBeNull();
+    expect(readdirSync(real)).toEqual([]);
+  });
+
+  it("ignores a stored time in the future and never waits more than one gap", async () => {
+    const f = fake({});
+    const start = f.options.now();
+    const future = createHostThrottle({
+      ...f.options,
+      load: () => start + 10 ** 9,
+    });
+    await future.wait("a.example");
+    expect(f.options.now() - start).toBe(0);
+    const recent = createHostThrottle({
+      ...f.options,
+      load: () => f.options.now() - 1,
+    });
+    await recent.wait("b.example");
+    expect(f.options.now() - start).toBe(2999);
+  });
+
+  it("ignores garbage in the state file", () => {
+    const dir = tmp();
+    writeFileSync(join(dir, "school.example.txt"), "not a number");
+    expect(fileThrottleStore(dir).load("school.example")).toBeNull();
+  });
+});
+
+describe("printable", () => {
+  it("replaces control and bidi characters in remote text", () => {
+    expect(printable("a\u001B[31mred\u0007\nb\u202Ec")).toBe("a?[31mred??b?c");
+    expect(printable("x".repeat(500), 10)).toHaveLength(10);
   });
 });

@@ -14,20 +14,33 @@
 import { execFile } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import {
+  UnsafeTargetError,
+  assertPublicTarget,
   createHostThrottle,
+  createSafeFetch,
   describeError,
   detectChallenge,
-  htmlToText,
   loadRobots,
   looksLikeLoginUrl,
+  politeFetcher,
+  printable,
+  readCapped,
   verdictFor,
   type FetchLike,
   type HostThrottle,
+  type Lookup,
   type RobotsFile,
 } from "./web-politeness-lib";
 
 export const USER_AGENT = "BridgeKnowledge-Preflight/1.0 (read-only check)";
+export const MAX_BODY_BYTES = 200_000;
 const BUDGET_SYMPTOM_MAX_SECONDS = 5;
+
+/** owner/name as GitHub allows it, never "." or ".." for either part. */
+export function isRepoName(repo: string): boolean {
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) return false;
+  return repo.split("/").every((part) => part !== "." && part !== "..");
+}
 
 export type UrlReport = {
   url: string;
@@ -46,14 +59,27 @@ export type PreflightDeps = {
   now: () => number;
   exec: (cmd: string, args: string[]) => Promise<ExecResult>;
   out: (line: string) => void;
+  lookup?: Lookup;
+  timeoutMs?: number;
 };
 
-type UrlDeps = Pick<PreflightDeps, "fetch" | "sleep" | "now"> & {
+type UrlDeps = Pick<
+  PreflightDeps,
+  "fetch" | "sleep" | "now" | "lookup" | "timeoutMs"
+> & {
   throttle?: HostThrottle;
   robotsCache?: Map<string, RobotsFile>;
 };
 
 export async function checkUrl(url: string, deps: UrlDeps): Promise<UrlReport> {
+  const report = (r: Partial<UrlReport>): UrlReport => ({
+    url,
+    status: null,
+    login: null,
+    robots: "unknown",
+    note: "",
+    ...r,
+  });
   let target: URL;
   try {
     target = new URL(url);
@@ -61,94 +87,81 @@ export async function checkUrl(url: string, deps: UrlDeps): Promise<UrlReport> {
       throw new Error("not http");
     }
   } catch {
-    return {
-      url,
-      status: null,
-      login: null,
-      robots: "unknown",
-      note: `${url} is not a valid URL`,
-    };
+    return report({ note: "not a valid URL" });
   }
-  const throttle =
-    deps.throttle ?? createHostThrottle({ now: deps.now, sleep: deps.sleep });
+  const polite = politeFetcher({
+    fetch: deps.fetch,
+    throttle:
+      deps.throttle ?? createHostThrottle({ now: deps.now, sleep: deps.sleep }),
+    lookup: deps.lookup,
+    timeoutMs: deps.timeoutMs,
+  });
   const cache = deps.robotsCache ?? new Map<string, RobotsFile>();
-  const politeFetch: FetchLike = async (u, init) => {
-    await throttle.wait(new URL(u).host);
-    return deps.fetch(u, init);
-  };
 
-  let robotsFile = cache.get(target.origin);
-  if (!robotsFile) {
-    robotsFile = await loadRobots(target.origin, politeFetch, USER_AGENT);
-    cache.set(target.origin, robotsFile);
-  }
-  const verdict = verdictFor(robotsFile, url);
-  const robots =
-    verdict.state === "allowed"
-      ? "allows"
-      : verdict.state === "disallowed"
-        ? "disallows"
-        : "unknown";
-
-  let response: Response;
   try {
-    response = await politeFetch(url, {
+    // Before anything is sent, even robots.txt.
+    await assertPublicTarget(url, { lookup: deps.lookup });
+    let robotsFile = cache.get(target.origin);
+    if (!robotsFile) {
+      robotsFile = await loadRobots(target.origin, polite, USER_AGENT);
+      cache.set(target.origin, robotsFile);
+    }
+    const verdict = verdictFor(robotsFile, url);
+    const robots =
+      verdict.state === "allowed"
+        ? "allows"
+        : verdict.state === "disallowed"
+          ? "disallows"
+          : "unknown";
+    // Only read pages the site allows robots to read.
+    if (verdict.state !== "allowed") {
+      return report({ robots, note: `not fetched: robots (${verdict.note})` });
+    }
+
+    const response = await polite(url, {
       method: "GET",
       headers: { "user-agent": USER_AGENT, accept: "text/html,*/*;q=0.5" },
       redirect: "manual",
       credentials: "omit",
     });
-  } catch (error) {
-    return {
-      url,
-      status: null,
-      login: null,
-      robots,
-      note: `request failed: ${describeError(error)}`,
-    };
-  }
 
-  const reasons: string[] = [];
-  const location = response.headers.get("location");
-  if (location && looksLikeLoginUrl(location)) {
-    reasons.push(`redirects to ${location}`);
+    const reasons: string[] = [];
+    const location = response.headers.get("location");
+    if (location && looksLikeLoginUrl(location)) {
+      reasons.push(`redirects to ${location}`);
+    }
+    if (response.status === 401 || response.status === 403) {
+      reasons.push(`HTTP ${response.status}`);
+    }
+    let body = "";
+    try {
+      body = (await readCapped(response, MAX_BODY_BYTES)).text;
+    } catch {
+      // A body we cannot read adds no evidence either way.
+    }
+    const challenge = body ? detectChallenge(body) : null;
+    if (challenge) reasons.push(challenge);
+    return report({
+      status: response.status,
+      login: reasons.length > 0 ? reasons.join("; ") : null,
+      robots,
+      note:
+        location && reasons.length === 0
+          ? `redirects to ${location}`
+          : verdict.note,
+    });
+  } catch (error) {
+    if (error instanceof UnsafeTargetError) {
+      return report({ note: `refused: ${error.message}` });
+    }
+    return report({ note: `request failed: ${describeError(error)}` });
   }
-  if (response.status === 401 || response.status === 403) {
-    reasons.push(`HTTP ${response.status}`);
-  }
-  let body = "";
-  try {
-    body = (await response.text()).slice(0, 200_000);
-  } catch {
-    // A body we cannot read adds no evidence either way.
-  }
-  const challenge = body ? detectChallenge(body) : null;
-  if (
-    challenge &&
-    /vercel|challenge|access denied|bot|browser/i.test(challenge)
-  ) {
-    reasons.push(challenge);
-  } else if (
-    /protected by vercel|vercel authentication/i.test(htmlToText(body))
-  ) {
-    reasons.push("Vercel protection text");
-  }
-  return {
-    url,
-    status: response.status,
-    login: reasons.length > 0 ? reasons.join("; ") : null,
-    robots,
-    note:
-      location && reasons.length === 0
-        ? `redirects to ${location}`
-        : verdict.note,
-  };
 }
 
 export function formatUrlReport(r: UrlReport): string {
   const status = r.status === null ? "no response" : `HTTP ${r.status}`;
-  const login = r.login ? `YES (${r.login})` : "no";
-  return `${r.url} | ${status} | login/protection: ${login} | robots: ${r.robots}${r.note ? ` | ${r.note}` : ""}`;
+  const login = r.login ? `YES (${printable(r.login)})` : "no";
+  return `${printable(r.url)} | ${status} | login/protection: ${login} | robots: ${r.robots}${r.note ? ` | ${printable(r.note)}` : ""}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -182,7 +195,7 @@ async function ghJson<T>(
       : `could not run gh: ${describeError(error)}`;
   }
   if (result.code !== 0) {
-    return `could not read ${path}: ${result.stderr.trim().slice(0, 120) || `gh exited ${result.code}`}`;
+    return `could not read ${path}: ${printable(result.stderr.trim(), 120) || `gh exited ${result.code}`}`;
   }
   try {
     return JSON.parse(result.stdout) as T;
@@ -195,8 +208,10 @@ export async function ciReport(
   repo: string,
   exec: PreflightDeps["exec"],
 ): Promise<string[]> {
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
-    return [`CI: "${repo}" is not owner/name, so CI health was not checked.`];
+  if (!isRepoName(repo)) {
+    return [
+      `CI: "${printable(repo, 60)}" is not owner/name, so CI health was not checked.`,
+    ];
   }
   const runs = await ghJson<RunsResponse>(
     exec,
@@ -235,7 +250,7 @@ export async function ciReport(
       if (index === 0) latestSymptom = true;
     }
     lines.push(
-      `  run ${run.id} (${run.name ?? "workflow"}): ${run.conclusion ?? run.status ?? "unknown"} in ${seconds === null ? "?" : `${seconds}s`}, ${steps === null ? "steps unknown" : `${steps} steps`}${symptom ? " <- budget symptom" : ""}`,
+      `  run ${Number(run.id)} (${printable(run.name ?? "workflow", 60)}): ${printable(String(run.conclusion ?? run.status ?? "unknown"), 30)} in ${seconds === null ? "?" : `${seconds}s`}, ${steps === null ? "steps unknown" : `${steps} steps`}${symptom ? " <- budget symptom" : ""}`,
     );
   }
   const head = latestSymptom
@@ -302,7 +317,7 @@ if (
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   runPreflight(process.argv.slice(2), {
-    fetch: (url, init) => fetch(url, init),
+    fetch: createSafeFetch(),
     sleep: (ms) => new Promise<void>((done) => setTimeout(done, ms)),
     now: () => Date.now(),
     exec: (cmd, args) =>

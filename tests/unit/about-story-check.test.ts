@@ -1,4 +1,12 @@
-import { readFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   checkBatch,
@@ -9,6 +17,7 @@ import {
   latinOutsideIsolates,
   numbersIn,
   parseArgs,
+  realDeps,
   run,
   type CheckContext,
   type Deps,
@@ -165,22 +174,24 @@ describe("about-story-check: details of each rule", () => {
 
 describe("about-story-check: helpers", () => {
   it("counts words without counting bidi marks or bare punctuation", () => {
-    expect(countWords("⁨Rose of York⁩ is - a school.")).toBe(6);
+    expect(countWords("\u2068Rose of York\u2069 is - a school.")).toBe(6);
     expect(countWords("")).toBe(0);
   });
 
   it("checks isolate balance", () => {
-    expect(isolatesBalanced("a ⁨B⁩ c")).toBe(true);
-    expect(isolatesBalanced("a ⁨B c")).toBe(false);
-    expect(isolatesBalanced("a B⁩ c ⁨")).toBe(false);
-    expect(isolatesBalanced("⁨a ⁨B⁩⁩")).toBe(true);
+    expect(isolatesBalanced("a \u2068B\u2069 c")).toBe(true);
+    expect(isolatesBalanced("a \u2068B c")).toBe(false);
+    expect(isolatesBalanced("a B\u2069 c \u2068")).toBe(false);
+    expect(isolatesBalanced("\u2068a \u2068B\u2069\u2069")).toBe(true);
   });
 
   it("finds Latin outside isolates only", () => {
-    expect(latinOutsideIsolates("مدرسة ⁨Oxford Street⁩ و London")).toEqual([
-      "London",
-    ]);
-    expect(latinOutsideIsolates("مدرسة ⁨A ⁨B⁩ C⁩")).toEqual([]);
+    expect(
+      latinOutsideIsolates("مدرسة \u2068Oxford Street\u2069 و London"),
+    ).toEqual(["London"]);
+    expect(latinOutsideIsolates("مدرسة \u2068A \u2068B\u2069 C\u2069")).toEqual(
+      [],
+    );
     expect(latinOutsideIsolates("مدرسة 12 عامًا")).toEqual([]);
   });
 
@@ -269,7 +280,7 @@ describe("about-story-check: command line", () => {
 
   it("accepts an object with a stories array", () => {
     const { deps } = makeDeps();
-    expect(run(["wrapped.json"], deps)).toBe(0);
+    expect(run(["wrapped.json", "--no-copy-test"], deps)).toBe(0);
   });
 
   it("exits 1 and prints a readable line per problem for a bad batch", () => {
@@ -285,7 +296,7 @@ describe("about-story-check: command line", () => {
 
   it("prints JSON when asked", () => {
     const { deps, out } = makeDeps();
-    expect(run(["good.json", "--json"], deps)).toBe(0);
+    expect(run(["good.json", "--json", "--no-copy-test"], deps)).toBe(0);
     const parsed = JSON.parse(out.join("\n"));
     expect(parsed.ok).toBe(true);
     expect(parsed.copyTest).toContain("skipped");
@@ -296,7 +307,7 @@ describe("about-story-check: command line", () => {
 
   it("says the copy test was skipped when there is no --pages", () => {
     const { deps, out } = makeDeps();
-    run(["good.json"], deps);
+    run(["good.json", "--no-copy-test"], deps);
     expect(out.join("\n")).toContain("Copy test: skipped");
   });
 
@@ -306,6 +317,9 @@ describe("about-story-check: command line", () => {
       ["good.json", "--wat"],
       ["good.json", "--pages"],
       ["good.json", "extra.json"],
+      ["good.json", "--pages", "--json"],
+      ["good.json", "--ok-number", "no-colon"],
+      ["good.json", "--pages", "p", "--no-copy-test"],
       ["missing.json"],
       ["broken.json"],
       ["not-stories.json"],
@@ -322,6 +336,35 @@ describe("about-story-check: command line", () => {
     expect(err.join("\n")).toContain("copy test cannot run");
   });
 
+  it("exits 1 and says COPY TEST NOT RUN when --pages is missing", () => {
+    const { deps, out } = makeDeps();
+    expect(run(["good.json"], deps)).toBe(1);
+    expect(out.join("\n")).toContain("COPY TEST NOT RUN");
+    const json = makeDeps();
+    expect(run(["good.json", "--json"], json.deps)).toBe(1);
+    expect(JSON.parse(json.out.join("\n"))).toMatchObject({
+      copyTest: "NOT RUN",
+      ok: false,
+    });
+  });
+
+  it("exits 2 for an empty batch, in either shape", () => {
+    files["empty.json"] = "[]";
+    files["empty-wrapped.json"] = JSON.stringify({ stories: [] });
+    for (const file of ["empty.json", "empty-wrapped.json"]) {
+      const { deps, err } = makeDeps();
+      expect(run([file, "--no-copy-test"], deps), file).toBe(2);
+      expect(err.join("\n")).toContain("no stories");
+    }
+  });
+
+  it("prints the rules for --help, including the 80-word minimum", () => {
+    const { deps, out } = makeDeps();
+    expect(run(["--help"], deps)).toBe(0);
+    expect(out.join("\n")).toMatch(/English 80 to 150 words/);
+    expect(out.join("\n")).toContain("shorter is fine");
+  });
+
   it("parses repeated --allow flags", () => {
     expect(
       parseArgs(["b.json", "--allow", "a b", "--allow", "c d"]),
@@ -329,5 +372,80 @@ describe("about-story-check: command line", () => {
       file: "b.json",
       allow: ["a b", "c d"],
     });
+  });
+});
+
+describe("about-story-check: waived numbers, dates and files", () => {
+  // Arabic writes "12 classrooms" as a word; English keeps the digits.
+  const withWord = {
+    ...good,
+    about_ar: (good.about_ar as string).replace(
+      "12 قاعة دراسية",
+      "اثنتا عشرة قاعة دراسية",
+    ),
+  };
+
+  it("fails a number written as a word, until it is waived on purpose", () => {
+    expect(codesOf(withWord)).toEqual(["numbers"]);
+    const viaKey = checkStory({ ...withWord, numbers_ok: ["12"] }, ctx);
+    expect(viaKey.problems).toEqual([]);
+    expect(viaKey.waivedNumbers).toEqual(["12"]);
+    const viaFlag = checkStory(withWord, {
+      ...ctx,
+      okNumbers: { [good.slug as string]: ["12"] },
+    });
+    expect(viaFlag.problems).toEqual([]);
+    expect(viaFlag.waivedNumbers).toEqual(["12"]);
+  });
+
+  it("does not let a waiver hide a different number", () => {
+    const wrong = bad.find((s) => s.slug === "bad-numbers-differ");
+    expect(codesOf({ ...wrong, numbers_ok: ["12"] })).toEqual(["numbers"]);
+    expect(codesOf({ ...good, numbers_ok: "12" })).toEqual(["numbers"]);
+    expect(codesOf({ ...good, numbers_ok: ["twelve"] })).toEqual(["numbers"]);
+  });
+
+  it("prints the waiver in the report so it is never silent", () => {
+    const files: Record<string, string> = {
+      "w.json": JSON.stringify([{ ...withWord, numbers_ok: ["12"] }]),
+      "schools.json": JSON.stringify({ schools: [{ slug: good.slug }] }),
+    };
+    const out: string[] = [];
+    const code = run(["w.json", "--no-copy-test"], {
+      readText: (path) => files[path],
+      listPages: () => [],
+      out: (l) => out.push(l),
+      err: () => {},
+      today: () => "2026-11-30",
+      defaultSchoolsPath: "schools.json",
+    });
+    expect(code).toBe(0);
+    expect(out.join("\n")).toContain("numbers waived on purpose");
+  });
+
+  it("accepts a checked_on of tomorrow (timezones) but not the day after", () => {
+    expect(codesOf({ ...good, checked_on: "2026-12-01" })).toEqual([]);
+    expect(codesOf({ ...good, checked_on: "2026-12-02" })).toEqual([
+      "checked-on",
+    ]);
+  });
+
+  it("counts any Latin-script letter outside an isolate, accents included", () => {
+    expect(latinOutsideIsolates("مدرسة café")).toEqual(["café"]);
+  });
+
+  it("skips symlinks when listing page files", () => {
+    const dir = mkdtempSync(join(tmpdir(), "bk-pages-"));
+    const outside = mkdtempSync(join(tmpdir(), "bk-outside-"));
+    try {
+      writeFileSync(join(dir, "real.txt"), "real page text");
+      writeFileSync(join(outside, "secret.txt"), "not a page");
+      symlinkSync(join(outside, "secret.txt"), join(dir, "link.txt"));
+      symlinkSync(outside, join(dir, "linked-dir"));
+      expect(realDeps.listPages(dir).map((p) => p.name)).toEqual(["real.txt"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(outside, { recursive: true, force: true });
+    }
   });
 });

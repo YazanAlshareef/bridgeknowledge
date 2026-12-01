@@ -10,9 +10,30 @@
  * slug, and the six-word copy test against saved page text. It says nothing
  * about whether a story is true or well written; a person still reads it.
  *
- * Exit code: 0 all stories pass, 1 at least one story fails, 2 bad usage.
+ * Other options:
+ *   --no-copy-test        run without --pages on purpose. Without either
+ *                         option the run prints "COPY TEST NOT RUN" and exits 1.
+ *   --ok-number <slug>:<n>  waive one number that differs because one side
+ *                         writes it as a word (Levels 6 and 7 as
+ *                         السادس والسابع, "2 weeks" as أسبوعان). The same can be
+ *                         written in the story as "numbers_ok": ["6", "7"].
+ *                         A waiver is printed in the report, never silent.
+ *   --help                print the rules and exit 0.
+ *
+ * Rules enforced (the numbers are the rule; there is no "shorter is fine"):
+ *   English 80 to 150 words. The about-batch-1 README says shorter is fine,
+ *   but this gate fails under 80 words; follow the gate unless the owner
+ *   changes the rule, in which case change EN_MIN_WORDS and this note.
+ *   Arabic 60% to 130% of the English word count (and at least 40 words).
+ *
+ * `checked_on` may be today or tomorrow (UTC) so a researcher a timezone ahead
+ * is not failed.
+ *
+ * Exit code: 0 all stories pass and the copy test ran (or was waived with
+ * --no-copy-test), 1 a story fails or the copy test was not run, 2 bad usage
+ * or an unreadable or empty batch.
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkString } from "../tests/unit/arabic-style-check";
@@ -60,27 +81,31 @@ export type StoryResult = {
   problems: Problem[];
   enWords: number | null;
   arWords: number | null;
+  /** Numbers the batch deliberately exempted from the English/Arabic match. */
+  waivedNumbers: string[];
 };
 
 export type PageText = { name: string; text: string };
 
 export type CheckContext = {
   knownSlugs: ReadonlySet<string>;
-  /** Today as YYYY-MM-DD (UTC). `checked_on` may not be later than this. */
+  /** Today as YYYY-MM-DD (UTC). `checked_on` may not be later than tomorrow. */
   today: string;
   /** Saved page text to run the copy test against. Omit to skip that test. */
   pages?: readonly PageText[];
   /** Extra phrases (an address, say) that may be copied from a page. */
   allow?: readonly string[];
+  /** Numbers waived per slug from the command line (`--ok-number slug:n`). */
+  okNumbers?: Readonly<Record<string, readonly string[]>>;
 };
 
 // ---------------------------------------------------------------------------
 // Small text helpers
 // ---------------------------------------------------------------------------
 
-const BIDI_MARKS = /[​-‏‪-‮⁦-⁩]/g;
-const ISOLATE_OPEN = "⁨";
-const ISOLATE_CLOSE = "⁩";
+const BIDI_MARKS = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g;
+const ISOLATE_OPEN = "\u2068";
+const ISOLATE_CLOSE = "\u2069";
 
 /** Whitespace-separated words that carry a letter or a digit. */
 export function countWords(text: string): number {
@@ -118,7 +143,7 @@ export function latinOutsideIsolates(text: string): string[] {
     previous = rest;
     rest = rest.replace(pair, " ");
   }
-  return rest.match(/[A-Za-z]+/g) ?? [];
+  return rest.match(/\p{Script=Latin}+/gu) ?? [];
 }
 
 /** Digit groups as numbers: Arabic-Indic digits folded, thousands commas dropped. */
@@ -146,6 +171,12 @@ function validIsoDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const d = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+function addDay(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
 }
 
 function hostOf(url: URL): string {
@@ -261,6 +292,7 @@ export function checkStory(story: unknown, ctx: CheckContext): StoryResult {
       problems,
       enWords: null,
       arWords: null,
+      waivedNumbers: [],
     };
   }
   const s = story as Record<string, unknown>;
@@ -337,11 +369,38 @@ export function checkStory(story: unknown, ctx: CheckContext): StoryResult {
     }
   }
 
+  const waived = new Set<string>();
+  const declared = s.numbers_ok;
+  if (declared !== undefined) {
+    const valid =
+      Array.isArray(declared) &&
+      declared.every(
+        (n) =>
+          (typeof n === "string" || typeof n === "number") &&
+          /^\d+(\.\d+)?$/.test(String(n)),
+      );
+    if (valid)
+      for (const n of declared as (string | number)[]) waived.add(String(n));
+    else {
+      add(
+        "numbers",
+        'numbers_ok must be a list of plain numbers, for example ["6", "7"].',
+      );
+    }
+  }
+  for (const n of ctx.okNumbers?.[slug] ?? []) waived.add(n);
+  const waivedNumbers: string[] = [];
+
   if (en && ar) {
     const enNumbers = numbersIn(en);
     const arNumbers = numbersIn(ar);
-    const onlyEn = multisetDifference(enNumbers, arNumbers);
-    const onlyAr = multisetDifference(arNumbers, enNumbers);
+    const rawOnlyEn = multisetDifference(enNumbers, arNumbers);
+    const rawOnlyAr = multisetDifference(arNumbers, enNumbers);
+    const onlyEn = rawOnlyEn.filter((n) => !waived.has(n));
+    const onlyAr = rawOnlyAr.filter((n) => !waived.has(n));
+    for (const n of [...rawOnlyEn, ...rawOnlyAr]) {
+      if (waived.has(n) && !waivedNumbers.includes(n)) waivedNumbers.push(n);
+    }
     if (onlyEn.length > 0 || onlyAr.length > 0) {
       const parts = [
         onlyEn.length > 0 ? `only in the English: ${onlyEn.join(", ")}` : "",
@@ -349,7 +408,7 @@ export function checkStory(story: unknown, ctx: CheckContext): StoryResult {
       ].filter(Boolean);
       add(
         "numbers",
-        `The numbers differ between English and Arabic (${parts.join("; ")}).`,
+        `The numbers differ between English and Arabic (${parts.join("; ")}). If one side writes the number as a word, waive it with numbers_ok or --ok-number.`,
       );
     }
   }
@@ -360,10 +419,10 @@ export function checkStory(story: unknown, ctx: CheckContext): StoryResult {
         "checked-on",
         `checked_on "${s.checked_on}" is not an ISO date (YYYY-MM-DD).`,
       );
-    } else if (s.checked_on > ctx.today) {
+    } else if (s.checked_on > addDay(ctx.today)) {
       add(
         "checked-on",
-        `checked_on ${s.checked_on} is in the future (today is ${ctx.today}).`,
+        `checked_on ${s.checked_on} is in the future (today is ${ctx.today}; tomorrow is allowed for timezones).`,
       );
     }
   }
@@ -390,7 +449,14 @@ export function checkStory(story: unknown, ctx: CheckContext): StoryResult {
     }
   }
 
-  return { slug, ok: problems.length === 0, problems, enWords, arWords };
+  return {
+    slug,
+    ok: problems.length === 0,
+    problems,
+    enWords,
+    arWords,
+    waivedNumbers,
+  };
 }
 
 function checkUrls(website: string | null, sources: string[]): Problem[] {
@@ -471,6 +537,11 @@ export function formatReport(file: string, results: StoryResult[]): string[] {
         : "";
     lines.push(`${r.ok ? "PASS" : "FAIL"} ${r.slug}${counts}`);
     for (const p of r.problems) lines.push(`  - [${p.code}] ${p.message}`);
+    if (r.waivedNumbers.length > 0) {
+      lines.push(
+        `  - numbers waived on purpose (numbers_ok / --ok-number): ${r.waivedNumbers.join(", ")}`,
+      );
+    }
   }
   const failed = results.filter((r) => !r.ok).length;
   lines.push(
@@ -486,7 +557,26 @@ export function formatReport(file: string, results: StoryResult[]): string[] {
 // ---------------------------------------------------------------------------
 
 const USAGE =
-  "Usage: pnpm exec tsx scripts/about-story-check.ts <batch.json> [--pages <dir>] [--allow <phrase>]... [--schools <file>] [--json]";
+  "Usage: pnpm exec tsx scripts/about-story-check.ts <batch.json> (--pages <dir> | --no-copy-test) [--allow <phrase>]... [--ok-number <slug>:<n>]... [--schools <file>] [--json] [--help]";
+
+const HELP = [
+  USAGE,
+  "",
+  "Rules checked for every story:",
+  "  English 80 to 150 words (the about-batch-1 README says shorter is fine; this gate fails under 80, follow the gate).",
+  "  Arabic 60% to 130% of the English word count, at least 40 words.",
+  "  Arabic passes the style list (tests/unit/arabic-style-check.ts).",
+  "  U+2068/U+2069 isolates balanced; no Latin letters outside isolates.",
+  "  The same numbers in English and Arabic (waive one with numbers_ok or --ok-number).",
+  "  Keys: slug, school_name, country, website_url, source_urls, checked_on, about_en, about_ar, about_ar_status.",
+  "  checked_on is an ISO date, not after tomorrow (UTC).",
+  "  website_url and every source URL are https, on the website's host.",
+  "  The slug is in data/catalogue/schools.merged.json.",
+  "  No run of 6 or more words copied from the saved page text in --pages.",
+  "",
+  "Without --pages the copy test does not run: the tool says COPY TEST NOT RUN and exits 1 unless you pass --no-copy-test.",
+  "Exit code: 0 pass, 1 a story fails or the copy test was not run, 2 bad usage or an empty or unreadable batch.",
+].join("\n");
 
 export type Args = {
   file: string;
@@ -494,6 +584,9 @@ export type Args = {
   allow: string[];
   schools: string | null;
   json: boolean;
+  noCopyTest: boolean;
+  help: boolean;
+  okNumbers: Record<string, string[]>;
 };
 
 export function parseArgs(argv: string[]): Args | string {
@@ -503,24 +596,44 @@ export function parseArgs(argv: string[]): Args | string {
     allow: [],
     schools: null,
     json: false,
+    noCopyTest: false,
+    help: false,
+    okNumbers: {},
   };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
-    const value = () => {
+    const takesValue = ["--pages", "--allow", "--schools", "--ok-number"];
+    let value = "";
+    if (takesValue.includes(a)) {
+      const next = argv[i + 1];
+      if (next === undefined || next === "" || next.startsWith("--")) {
+        return `The option ${a} is missing its value.`;
+      }
+      value = next;
       i += 1;
-      return argv[i];
-    };
-    if (a === "--pages") args.pages = value() ?? "";
-    else if (a === "--allow") args.allow.push(value() ?? "");
-    else if (a === "--schools") args.schools = value() ?? "";
-    else if (a === "--json") args.json = true;
+    }
+    if (a === "--pages") args.pages = value;
+    else if (a === "--allow") args.allow.push(value);
+    else if (a === "--schools") args.schools = value;
+    else if (a === "--ok-number") {
+      const cut = value.lastIndexOf(":");
+      const slug = value.slice(0, cut);
+      const n = value.slice(cut + 1);
+      if (cut <= 0 || !/^\d+(\.\d+)?$/.test(n)) {
+        return `--ok-number needs <slug>:<number>, for example ilsc-sydney:6 (got "${value}").`;
+      }
+      (args.okNumbers[slug] ??= []).push(n);
+    } else if (a === "--json") args.json = true;
+    else if (a === "--no-copy-test") args.noCopyTest = true;
+    else if (a === "--help" || a === "-h") args.help = true;
     else if (a.startsWith("--")) return `Unknown option ${a}.`;
     else if (args.file === "") args.file = a;
     else return `Unexpected extra argument ${a}.`;
   }
+  if (args.help) return args;
   if (args.file === "") return "No batch file given.";
-  if (args.pages === "" || args.allow.includes("") || args.schools === "") {
-    return "An option is missing its value.";
+  if (args.pages !== null && args.noCopyTest) {
+    return "Give --pages or --no-copy-test, not both.";
   }
   return args;
 }
@@ -540,7 +653,9 @@ function listPageFiles(dir: string): PageText[] {
   const walk = (current: string) => {
     for (const name of readdirSync(current).sort()) {
       const full = join(current, name);
-      if (statSync(full).isDirectory()) walk(full);
+      const info = lstatSync(full);
+      if (info.isSymbolicLink()) continue; // never follow a link out of the folder
+      if (info.isDirectory()) walk(full);
       else if (/\.(txt|md)$/i.test(name)) {
         found.push({
           name: full.slice(dir.length).replace(/^[/\\]+/, "") || name,
@@ -570,6 +685,10 @@ export function run(argv: string[], deps: Deps = realDeps): number {
     deps.err(`${args}\n${USAGE}`);
     return 2;
   }
+  if (args.help) {
+    deps.out(HELP);
+    return 0;
+  }
 
   let batch: unknown;
   try {
@@ -582,6 +701,11 @@ export function run(argv: string[], deps: Deps = realDeps): number {
     deps.err(
       `${args.file} is not a list of stories (an array, or an object with a "stories" array).`,
     );
+    return 2;
+  }
+
+  if ((storiesOf(batch) ?? []).length === 0) {
+    deps.err(`${args.file} contains no stories, so there is nothing to check.`);
     return 2;
   }
 
@@ -626,7 +750,12 @@ export function run(argv: string[], deps: Deps = realDeps): number {
     today: deps.today(),
     pages,
     allow: args.allow,
+    okNumbers: args.okNumbers,
   });
+
+  const copyTestRan = pages !== undefined;
+  const copyTestOk = copyTestRan || args.noCopyTest;
+  const allPass = results.every((r) => r.ok);
 
   if (args.json) {
     deps.out(
@@ -635,8 +764,10 @@ export function run(argv: string[], deps: Deps = realDeps): number {
           file: args.file,
           copyTest: pages
             ? { pageFiles: pages.map((p) => p.name) }
-            : "skipped (no --pages)",
-          ok: results.every((r) => r.ok),
+            : args.noCopyTest
+              ? "skipped on purpose (--no-copy-test)"
+              : "NOT RUN",
+          ok: allPass && copyTestOk,
           results,
         },
         null,
@@ -645,10 +776,17 @@ export function run(argv: string[], deps: Deps = realDeps): number {
     );
   } else {
     for (const line of formatReport(args.file, results)) deps.out(line);
-    if (!pages) deps.out("Copy test: skipped (no --pages folder given).");
-    else deps.out(`Copy test: compared against ${pages.length} page file(s).`);
+    if (pages) {
+      deps.out(`Copy test: compared against ${pages.length} page file(s).`);
+    } else if (args.noCopyTest) {
+      deps.out("Copy test: skipped on purpose (--no-copy-test).");
+    } else {
+      deps.out(
+        "COPY TEST NOT RUN: no --pages folder was given, so copied text was not looked for. Save the pages with save-page-text.ts and pass --pages <dir>, or pass --no-copy-test to skip it on purpose.",
+      );
+    }
   }
-  return results.every((r) => r.ok) ? 0 : 1;
+  return allPass && copyTestOk ? 0 : 1;
 }
 
 if (

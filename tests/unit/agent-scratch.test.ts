@@ -1,11 +1,13 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { fileURLToPath } from "node:url";
+import { afterAll, describe, expect, it } from "vitest";
 
-const SCRIPT = new URL("../../scripts/agent-scratch.sh", import.meta.url)
-  .pathname;
+const SCRIPT = fileURLToPath(
+  new URL("../../scripts/agent-scratch.sh", import.meta.url),
+);
 const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
 
 const run = (args: string[], env: Record<string, string> = {}) =>
@@ -15,7 +17,16 @@ const run = (args: string[], env: Record<string, string> = {}) =>
   });
 
 describe("agent-scratch.sh", () => {
-  const base = mkdtempSync(join(tmpdir(), "bk-scratch-"));
+  const made: string[] = [];
+  const freshBase = () => {
+    const base = mkdtempSync(join(tmpdir(), "bk-scratch-"));
+    made.push(base);
+    return base;
+  };
+  afterAll(() => {
+    for (const d of made) rmSync(d, { recursive: true, force: true });
+  });
+  const base = freshBase();
 
   it("creates and prints <base>/<label>-<date>, and prints nothing else", () => {
     const r = run(["researcher-batch7", base]);
@@ -56,5 +67,14 @@ describe("agent-scratch.sh", () => {
     expect(run([]).status).toBe(2);
     expect(run(["", base]).status).toBe(2);
     expect(run(["...", base]).status).toBe(2);
+  });
+
+  it("creates the base and the folder private (mode 700)", () => {
+    const parent = freshBase();
+    const newBase = join(parent, "not-yet-there");
+    const r = run(["private-one", newBase]);
+    expect(r.status).toBe(0);
+    expect(statSync(newBase).mode & 0o777).toBe(0o700);
+    expect(statSync(r.stdout.trim()).mode & 0o777).toBe(0o700);
   });
 });

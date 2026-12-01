@@ -34,5 +34,6 @@ dir="${base%/}/${safe}-$(date -u +%Y%m%d)"
 if [ -d "$dir" ]; then
   echo "Note: $dir already exists; another agent may be using it." >&2
 fi
-mkdir -p "$dir"
+# Private folders (mode 700): only the owner can read another agent's scratch.
+(umask 077; mkdir -p "$base" "$dir")
 printf '%s\n' "$dir"

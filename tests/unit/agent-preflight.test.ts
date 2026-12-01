@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   checkUrl,
   ciReport,
+  formatUrlReport,
+  isRepoName,
   parsePreflightArgs,
   runPreflight,
   type PreflightDeps,
@@ -35,6 +37,7 @@ function fake(table: Record<string, Reply | Error>) {
         clock += ms;
       },
       now: () => clock,
+      lookup: async () => [{ address: "93.184.216.34", family: 4 }],
     },
   };
 }
@@ -230,6 +233,134 @@ describe("ciReport", () => {
       "not owner/name",
     );
     expect(calls.calls).toHaveLength(0);
+  });
+});
+
+describe("preflight review fixes", () => {
+  it("does not GET a page whose robots.txt disallows it or cannot be read", async () => {
+    const f = fake({
+      ...ROBOTS("a.example", "User-agent: *\nDisallow: /\n"),
+      "https://a.example/": { body: "<p>secret</p>" },
+      "https://b.example/robots.txt": { status: 500 },
+      "https://b.example/": { body: "<p>x</p>" },
+    });
+    const a = await checkUrl("https://a.example/", f.base);
+    expect(a).toMatchObject({ status: null, robots: "disallows" });
+    expect(a.note).toContain("not fetched: robots");
+    const b = await checkUrl("https://b.example/", f.base);
+    expect(b).toMatchObject({ status: null, robots: "unknown" });
+    expect(b.note).toContain("not fetched: robots");
+    expect(f.calls.map((c) => c.url)).not.toContain("https://a.example/");
+    expect(f.calls.map((c) => c.url)).not.toContain("https://b.example/");
+  });
+
+  it("reports any challenge label, not only a few", async () => {
+    const f = fake({
+      ...ROBOTS("a.example"),
+      "https://a.example/akamai": {
+        status: 200,
+        body: "<p>Reference #18.2d351ab8.1557333295.a4e16ab</p>",
+      },
+      "https://a.example/cf": {
+        status: 503,
+        body: "<p>Enable JavaScript and cookies to continue</p>",
+      },
+      "https://a.example/dd": {
+        body: '<iframe src="https://geo.captcha-delivery.com/x"></iframe>',
+      },
+    });
+    expect(
+      (await checkUrl("https://a.example/akamai", f.base)).login,
+    ).toContain("Akamai");
+    expect((await checkUrl("https://a.example/cf", f.base)).login).toContain(
+      "Cloudflare",
+    );
+    expect((await checkUrl("https://a.example/dd", f.base)).login).toContain(
+      "DataDome",
+    );
+  });
+
+  it("does not flag Cloudflare's injected script on a normal long page", async () => {
+    const page = `<script src="/cdn-cgi/challenge-platform/x.js"></script><p>${"word ".repeat(1000)}</p>`;
+    const f = fake({
+      ...ROBOTS("a.example"),
+      "https://a.example/": { body: page },
+    });
+    expect((await checkUrl("https://a.example/", f.base)).login).toBeNull();
+  });
+
+  it("refuses private targets without sending a request", async () => {
+    const f = fake({});
+    for (const url of [
+      "http://127.0.0.1/",
+      "http://169.254.169.254/latest/meta-data/",
+      "http://[::1]/",
+      "https://user:pw@a.example/",
+    ]) {
+      const r = await checkUrl(url, f.base);
+      expect(r.status, url).toBeNull();
+      expect(r.note, url).toContain("refused");
+    }
+    expect(f.calls).toHaveLength(0);
+  });
+
+  it("refuses a name that resolves to a private address", async () => {
+    const f = fake({});
+    const r = await checkUrl("https://intranet.example/", {
+      ...f.base,
+      lookup: async () => [{ address: "10.1.1.1", family: 4 }],
+    });
+    expect(r.note).toContain("refused");
+    expect(f.calls).toHaveLength(0);
+  });
+
+  it("gives up on a stalled page body when the timeout fires", async () => {
+    const fetcher: FetchLike = async (url) =>
+      url.endsWith("/robots.txt")
+        ? new Response("User-agent: *\n", { status: 200 })
+        : new Response(
+            new ReadableStream({ pull: () => new Promise(() => {}) }),
+            {
+              status: 200,
+            },
+          );
+    const start = performance.now();
+    const r = await checkUrl("https://a.example/", {
+      ...fake({}).base,
+      fetch: fetcher,
+      timeoutMs: 50,
+    });
+    expect(r.status).toBe(200);
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
+
+  it("accepts only real owner/name repo names", () => {
+    expect(isRepoName("YazanAlshareef/bridgeknowledge")).toBe(true);
+    expect(isRepoName("a.b/c_d-e")).toBe(true);
+    for (const bad of [
+      "./x",
+      "x/..",
+      "../x",
+      "a/b/c",
+      "a b/c",
+      "a/b;ls",
+      "",
+      "a",
+      "a/",
+    ]) {
+      expect(isRepoName(bad), bad).toBe(false);
+    }
+  });
+
+  it("strips control characters from remote text before printing", () => {
+    const line = formatUrlReport({
+      url: "https://a.example/",
+      status: 302,
+      login: "redirects to https://x.example/login\u001B[2J",
+      robots: "allows",
+      note: "evil\u0007\u202Etext",
+    });
+    expect(line).not.toMatch(/[\u0000-\u001F\u007F-\u009F\u202E]/);
   });
 });
 
