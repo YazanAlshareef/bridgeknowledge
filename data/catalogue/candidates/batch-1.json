@@ -59,18 +59,6 @@
       "nameAr": null
     },
     {
-      "countryCode": "au",
-      "slug": "perth",
-      "nameEn": "Perth",
-      "nameAr": null
-    },
-    {
-      "countryCode": "ie",
-      "slug": "galway",
-      "nameEn": "Galway",
-      "nameAr": null
-    },
-    {
       "countryCode": "nz",
       "slug": "wellington",
       "nameEn": "Wellington",
@@ -94,11 +82,9 @@
       "citySlug": "brighton",
       "region": null,
       "country": "gb",
-      "address": "2 The Drive, Hove, BN3 3JA",
       "websiteUrl": "https://www.isehove.com/en/",
       "summaryEn": "Family-run adult English school in Hove, next to Brighton, with small morning classes in general English and IELTS from beginner to advanced, plus Cambridge First and one-to-one options and a separate programme for teenagers.",
       "yearFounded": null,
-      "agesNote": null,
       "accreditations": [
         {
           "body": "UK Department for Education provider register (UKPRN)",
@@ -121,19 +107,19 @@
       ],
       "accreditationEntries": [
         {
-          "kind": "registration",
+          "kind": "claim",
           "body": "UK Department for Education provider register (UKPRN)",
           "sourceUrl": "https://www.isehove.com/en/",
           "checkedOn": "2026-11-30",
           "registerUrl": null,
           "registerShows": null,
-          "claimText": "The school's home page states it is a registered provider with the UK Department for Education, UKPRN 10043776.",
+          "claimText": "The home page gives the school's UK Department for Education provider reference, UKPRN 10043776.",
           "registrationNumber": "10043776",
           "confidence": "UNVERIFIED",
           "origin": "accreditationClaims"
         },
         {
-          "kind": "registration",
+          "kind": "claim",
           "body": "Cambridge English teacher-training centre",
           "sourceUrl": "https://www.isehove.com/en/",
           "checkedOn": "2026-11-30",
@@ -149,7 +135,7 @@
         {
           "title": "General English, 15 hours (20 lessons) a week",
           "courseType": "general_english",
-          "cefrLevel": "A0",
+          "cefrLevel": null,
           "hoursPerWeek": 15,
           "lessonsPerWeek": 20,
           "minWeeks": 1,
@@ -160,11 +146,12 @@
           "priceIsFrom": false,
           "priceCovers": "Reported by the school: 'from GBP 160 per week' for the 15-hour course, plus a GBP 200 registration fee on all adult courses (level test, welcome pack, books). The fees page ('Price guide 2027') prints a table in which longer bookings cost less per week; its columns are only 2, 4, 6, 8, 10, 12, 24, 36 and 44 weeks, so it was not turned into week-range tiers. The stored weekly price is the short-booking rate and is not the lowest rate. Mon-Fri 09:30-12:30.",
           "enrolmentFeeMinor": 20000,
-          "sourceUrl": "https://www.isehove.com/en/page.php?id=129",
+          "sourceUrl": "https://www.isehove.com/en/page.php?id=160",
           "checkedOn": "2026-11-30",
           "confidence": "VERIFIED",
           "feeYear": 2027,
-          "ageNote": "Adult courses welcome students aged 16 and over; classes A0 to C1, maximum 15 per class."
+          "ageNote": "Levels run from complete beginner (A0) to advanced (C1). The page gives 16 as the youngest age for adult classes; classes hold at most 15 students.",
+          "ageMin": 16
         },
         {
           "title": "IELTS preparation (morning classes)",
@@ -178,7 +165,7 @@
           "currency": null,
           "priceUnit": null,
           "priceIsFrom": false,
-          "priceCovers": "Home page: IELTS classes run every morning 09:30-12:30. The fees page says most course types (General English, IELTS, Cambridge) cost the same, but gives no IELTS-only price, so no price is stored.",
+          "priceCovers": "Home page: IELTS classes run every morning 09:30-12:30. The fees page says most course types (General English, IELTS, Cambridge) cost the same, but gives no IELTS-only price, so no price is stored. The IELTS page itself (page.php?id=145) returned HTTP 502 when re-checked, so the IELTS course rests on the home page text only.",
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.isehove.com/en/page.php?id=145",
           "checkedOn": "2026-11-30",
@@ -219,7 +206,8 @@
         "file": "data/catalogue/candidates/batch-1.json",
         "originalSlug": "ise-hove-intensive-school-of-english",
         "originalIndex": 0
-      }
+      },
+      "addressText": "2 The Drive, Hove, BN3 3JA"
     },
     {
       "slug": "brighton-language-college-blc-international",
@@ -231,14 +219,12 @@
       "citySlug": "brighton",
       "region": null,
       "country": "gb",
-      "address": "7 Old Steine, Brighton, BN1 1EJ",
       "websiteUrl": "https://brightonlc.co.uk/",
       "summaryEn": "Independent school in central Brighton facing the Royal Pavilion, running general English and IELTS preparation courses in several weekly lesson loads, with Cambridge exam classes, junior programmes and a student residence.",
       "yearFounded": 1995,
-      "agesNote": null,
       "accreditations": [
         {
-          "body": "British Council accreditation (English UK scheme)",
+          "body": "British Council (accreditation for the teaching of English in the UK)",
           "kind": "claim_unverified",
           "registrationNumber": null,
           "registerUrl": null,
@@ -268,12 +254,12 @@
       "accreditationEntries": [
         {
           "kind": "claim",
-          "body": "British Council accreditation (English UK scheme)",
+          "body": "British Council (accreditation for the teaching of English in the UK)",
           "sourceUrl": "https://brightonlc.co.uk/",
           "checkedOn": "2026-11-30",
           "registerUrl": null,
           "registerShows": null,
-          "claimText": "The home page says the school is accredited by the British Council for the teaching of English in the UK.",
+          "claimText": "The home page says the British Council has accredited the school for English teaching in the UK.",
           "registrationNumber": null,
           "confidence": "UNVERIFIED",
           "origin": "accreditationClaims"
@@ -321,7 +307,8 @@
           "sourceUrl": "https://brightonlc.co.uk/general-english-courses/",
           "checkedOn": "2026-11-30",
           "confidence": "VERIFIED",
-          "ageNote": "Minimum age 16 (average age 23 per the page). Class size 10, maximum 16."
+          "ageNote": "Minimum age 16 (average age 23 per the page). Class size 10, maximum 16.",
+          "ageMin": 16
         },
         {
           "title": "IELTS Preparation 20 (course code I20)",
@@ -340,7 +327,8 @@
           "sourceUrl": "https://brightonlc.co.uk/ielts-preparation-courses/",
           "checkedOn": "2026-11-30",
           "confidence": "VERIFIED",
-          "ageNote": "Minimum age 16 for this load (18 on the 32-lesson load)."
+          "ageNote": "Minimum age 16 for this load (18 on the 32-lesson load).",
+          "ageMin": 16
         }
       ],
       "accommodation": [],
@@ -362,9 +350,9 @@
       "media": [],
       "siteStatus": "reachable",
       "excluded": false,
-      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. The school's own site states 'since 1995'. A 2027 fee PDF exists at /wp-content/uploads/2026/11/BLCI-Fees-2027.pdf per the prices page.",
+      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. The school's own site states 'since 1995'. A 2027 fee PDF exists at /wp-content/uploads/2026/11/BLCI-Fees-2027.pdf per the prices page. The 2026 and 2027 fee PDFs were not read (cookie redirect loop), so this row has no prices.",
       "robotsAndTerms": {
-        "robots": "robots.txt: wp-admin and trackbacks disallowed only. Fee PDF path answers with a cookie-gated redirect loop; not bypassed.",
+        "robots": "robots.txt: /wp-*.php, xmlrpc.php, trackbacks, /cgi-bin/ and /wp-admin/ disallowed; /wp-content/uploads/ allowed. The 2027 fee PDF under /wp-content/uploads/ answers with a cookie-gated redirect loop; not bypassed, not read.",
         "terms": "No terms page read for AI/reuse wording (terms are a PDF that was not fetched).",
         "checkedOn": "2026-11-30"
       },
@@ -377,7 +365,8 @@
         "file": "data/catalogue/candidates/batch-1.json",
         "originalSlug": "brighton-language-college-blc-international",
         "originalIndex": 1
-      }
+      },
+      "addressText": "7 Old Steine, Brighton, BN1 1EJ"
     },
     {
       "slug": "vanwest-college-vancouver",
@@ -389,14 +378,21 @@
       "citySlug": "vancouver",
       "region": "British Columbia",
       "country": "ca",
-      "address": "200-1016 Nelson St, Vancouver, B.C. V6E 1H8",
       "websiteUrl": "https://vanwest.com/",
       "summaryEn": "Private college in downtown Vancouver (with a second campus in Kelowna) teaching English at eight levels, with 20, 25 or 30 lessons a week, plus other English programmes and post-secondary programmes.",
       "yearFounded": null,
-      "agesNote": null,
       "accreditations": [
         {
           "body": "PTIRU (British Columbia Private Training Institutions Regulatory Unit) approval",
+          "kind": "claim_unverified",
+          "registrationNumber": null,
+          "registerUrl": null,
+          "registerShows": null,
+          "checkedOn": "2026-11-30",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "Designated Learning Institution (DLI) number, Vancouver campus (as printed by the school)",
           "kind": "claim_unverified",
           "registrationNumber": "O19283891072",
           "registerUrl": null,
@@ -407,13 +403,25 @@
       ],
       "accreditationEntries": [
         {
-          "kind": "registration",
+          "kind": "claim",
           "body": "PTIRU (British Columbia Private Training Institutions Regulatory Unit) approval",
           "sourceUrl": "https://vanwest.com/english/general-english/",
           "checkedOn": "2026-11-30",
           "registerUrl": null,
           "registerShows": null,
-          "claimText": "The page says the ESL programme is approved by PTIRU and gives the Vancouver DLI number O19283891072.",
+          "claimText": "The page says the school's ESL programme is approved by PTIRU, the British Columbia private-training regulator.",
+          "registrationNumber": null,
+          "confidence": "UNVERIFIED",
+          "origin": "accreditationClaims"
+        },
+        {
+          "kind": "claim",
+          "body": "Designated Learning Institution (DLI) number, Vancouver campus (as printed by the school)",
+          "sourceUrl": "https://vanwest.com/english/general-english/",
+          "checkedOn": "2026-11-30",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The page prints DLI number O19283891072 for the Vancouver campus.",
           "registrationNumber": "O19283891072",
           "confidence": "UNVERIFIED",
           "origin": "accreditationClaims"
@@ -564,7 +572,8 @@
         "file": "data/catalogue/candidates/batch-1.json",
         "originalSlug": "vanwest-college-vancouver",
         "originalIndex": 2
-      }
+      },
+      "addressText": "200-1016 Nelson St, Vancouver, B.C. V6E 1H8"
     },
     {
       "slug": "cisl-converse-international-school-of-languages-san-diego",
@@ -576,11 +585,9 @@
       "citySlug": "san-diego",
       "region": "California",
       "country": "us",
-      "address": "636 Broadway, Suite 210, San Diego, CA 92101",
       "websiteUrl": "https://cisl.edu/",
       "summaryEn": "Language school in downtown San Diego teaching adults (18+) in small classes: standard and business English, an intensive option with afternoon electives, IELTS and Cambridge preparation, private lessons, plus separate junior camps.",
       "yearFounded": 1972,
-      "agesNote": null,
       "accreditations": [
         {
           "body": "Commission on English Language Program Accreditation (CEA)",
@@ -619,7 +626,7 @@
           "currency": "USD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Reported by the school in its '2027 Adult Program Price List' (effective through December 2027): USD 390 a week for 1-2 weeks, 375 for 3-7, 370 for 8-12, 350 for 13-24, 335 for 25+. Application fee USD 160, non-refundable. 20 lessons of 50 minutes, Mon-Fri 9:00-12:40; 4 weeks minimum for F-1 student-visa students. Orientation, books and activities are listed as included.",
+          "priceCovers": "Reported by the school in its '2027 Adult Program Price List' (effective through December 2027): USD 390 a week for 1-2 weeks, 375 for 3-7, 370 for 8-12, 350 for 13-24, 335 for 25+. Application fee USD 160, non-refundable. 20 lessons of 50 minutes, Mon-Fri 9:00-12:40; F-1 student-visa students must book at least four weeks. Orientation, books and activities are listed as included.",
           "enrolmentFeeMinor": 16000,
           "sourceUrl": "https://cisl.edu/cms/api/media/file/cisl-2027-digital-price-guide-20261014.pdf",
           "checkedOn": "2026-11-30",
@@ -647,7 +654,8 @@
               "priceMinor": 33500
             }
           ],
-          "ageNote": "Adult programmes: minimum age 18 per the 2027 price guide; juniors have separate camps."
+          "ageNote": "Adult programmes: minimum age 18 per the 2027 price guide; juniors have separate camps.",
+          "ageMin": 18
         },
         {
           "title": "Intensive English, 28 lessons a week (F-1 visa course)",
@@ -655,13 +663,13 @@
           "cefrLevel": null,
           "hoursPerWeek": null,
           "lessonsPerWeek": 28,
-          "minWeeks": 4,
+          "minWeeks": 3,
           "maxWeeks": null,
           "priceAmountMinor": 45000,
           "currency": "USD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Reported by the school in the 2027 price list: USD 450 a week for 3-7 weeks, 445 for 8-12, 425 for 13-24, 410 for 25+ (marked 'F-1': not offered for 1-2 weeks). Standard English plus an afternoon elective. Application fee USD 160.",
+          "priceCovers": "Reported by the school in the 2027 price list: USD 450 a week for 3-7 weeks, 445 for 8-12, 425 for 13-24, 410 for 25+ (marked 'F-1': not offered for 1-2 weeks). Standard English plus an afternoon elective. Application fee USD 160. The first printed band is 3-7 weeks; the school's other pages say F-1 visa courses need at least four weeks, so the real minimum for visa students is 4.",
           "enrolmentFeeMinor": 16000,
           "sourceUrl": "https://cisl.edu/cms/api/media/file/cisl-2027-digital-price-guide-20261014.pdf",
           "checkedOn": "2026-11-30",
@@ -684,26 +692,28 @@
               "weeks": "25+",
               "priceMinor": 41000
             }
-          ]
+          ],
+          "ageMin": 18
         },
         {
-          "title": "IELTS preparation, 20 lessons a week (4, 8 or 12 weeks)",
+          "title": "IELTS preparation, 20 lessons a week (4-week course)",
           "courseType": "ielts_preparation",
           "cefrLevel": null,
           "hoursPerWeek": null,
           "lessonsPerWeek": 20,
           "minWeeks": 4,
-          "maxWeeks": 12,
+          "maxWeeks": 4,
           "priceAmountMinor": 150000,
           "currency": "USD",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Reported by the school in the 2027 price list: USD 1,500 for 4 weeks, USD 2,960 for 8 weeks, USD 4,440 for 12 weeks (printed start dates in the list: 14 June and 25 October for the 4-week course). Stored price is the 4-week course.",
+          "priceCovers": "Reported by the school in the 2027 price list: USD 1,500 for the 4-week course (stored). The same list prints USD 2,960 for 8 weeks and USD 4,440 for 12 weeks, which are not stored as separate courses. Printed start dates: 14 June and 25 October for the 4-week course. Application fee USD 160.",
           "enrolmentFeeMinor": 16000,
           "sourceUrl": "https://cisl.edu/cms/api/media/file/cisl-2027-digital-price-guide-20261014.pdf",
           "checkedOn": "2026-11-30",
           "confidence": "VERIFIED",
-          "feeYear": 2027
+          "feeYear": 2027,
+          "ageMin": 18
         }
       ],
       "accommodation": [],
@@ -725,7 +735,7 @@
       "media": [],
       "siteStatus": "reachable",
       "excluded": false,
-      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. Founded 1972 per the school's About page. Homestay and residence prices exist in the same PDF and were not stored. Check that the CEA period matches the register by hand.",
+      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. Founded 1972 per the school's About page. Homestay and residence prices exist in the same PDF and were not stored. Check that the CEA period matches the register by hand. The school's 2026 price list (archive link on its dates-and-prices page) is stated to stay online only until 30 November 2026, so the 2027 list is the current one.",
       "robotsAndTerms": {
         "robots": "robots.txt: Allow /. The price PDF is served from /cms/api/media/file/.",
         "terms": "Terms page not read for AI/reuse wording.",
@@ -740,7 +750,8 @@
         "file": "data/catalogue/candidates/batch-1.json",
         "originalSlug": "cisl-converse-international-school-of-languages-san-diego",
         "originalIndex": 3
-      }
+      },
+      "addressText": "636 Broadway, Suite 210, San Diego, CA 92101"
     },
     {
       "slug": "milner-international-college-of-english-perth",
@@ -752,11 +763,9 @@
       "citySlug": "perth",
       "region": "Western Australia",
       "country": "au",
-      "address": "379 Hay Street, Perth WA 6000",
       "websiteUrl": "https://www.milner.wa.edu.au/",
       "summaryEn": "Perth city English college offering General English (day and evening, full-time and part-time), IELTS preparation and Cambridge exam preparation, plus CELTA teacher training; start any Monday.",
       "yearFounded": 1984,
-      "agesNote": null,
       "accreditations": [
         {
           "body": "CRICOS provider registration (Australian Government)",
@@ -779,7 +788,7 @@
       ],
       "accreditationEntries": [
         {
-          "kind": "registration",
+          "kind": "claim",
           "body": "CRICOS provider registration (Australian Government)",
           "sourceUrl": "https://www.milner.wa.edu.au/",
           "checkedOn": "2026-11-30",
@@ -791,7 +800,7 @@
           "origin": "accreditationClaims"
         },
         {
-          "kind": "registration",
+          "kind": "claim",
           "body": "CRICOS course registration, General English",
           "sourceUrl": "https://www.milner.wa.edu.au/courses/general-english/",
           "checkedOn": "2026-11-30",
@@ -807,10 +816,10 @@
         {
           "title": "General English, full-time (20 hours a week)",
           "courseType": "general_english",
-          "cefrLevel": "A1",
+          "cefrLevel": null,
           "hoursPerWeek": 20,
           "lessonsPerWeek": null,
-          "minWeeks": 1,
+          "minWeeks": null,
           "maxWeeks": null,
           "priceAmountMinor": null,
           "currency": null,
@@ -839,7 +848,8 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.milner.wa.edu.au/courses/general-english/",
           "checkedOn": "2026-11-30",
-          "confidence": "VERIFIED"
+          "confidence": "VERIFIED",
+          "ageNote": "Age range not stated on the pages read."
         }
       ],
       "accommodation": [],
@@ -874,7 +884,8 @@
         "file": "data/catalogue/candidates/batch-1.json",
         "originalSlug": "milner-international-college-of-english-perth",
         "originalIndex": 4
-      }
+      },
+      "addressText": "379 Hay Street, Perth WA 6000"
     },
     {
       "slug": "bridge-mills-galway-language-centre",
@@ -886,11 +897,9 @@
       "citySlug": "galway",
       "region": "Galway",
       "country": "ie",
-      "address": "The Bridge Mills, Galway, H91 R1WF",
       "websiteUrl": "https://www.galwaylanguage.com/",
       "summaryEn": "Adult English school in a former mill in Galway city centre, running general English and IELTS group classes, Cambridge exam preparation, business English, one-to-one tuition and year-long courses; it joined the International House network in 2025.",
       "yearFounded": 1987,
-      "agesNote": null,
       "accreditations": [
         {
           "body": "Eaquals",
@@ -903,6 +912,15 @@
         },
         {
           "body": "QQI (Quality and Qualifications Ireland)",
+          "kind": "claim_unverified",
+          "registrationNumber": null,
+          "registerUrl": null,
+          "registerShows": null,
+          "checkedOn": "2026-11-30",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "body": "International House World Organisation (membership)",
           "kind": "claim_unverified",
           "registrationNumber": null,
           "registerUrl": null,
@@ -935,6 +953,18 @@
           "registrationNumber": null,
           "confidence": "UNVERIFIED",
           "origin": "accreditationClaims"
+        },
+        {
+          "kind": "claim",
+          "body": "International House World Organisation (membership)",
+          "sourceUrl": "https://www.galwaylanguage.com/",
+          "checkedOn": "2026-11-30",
+          "registerUrl": null,
+          "registerShows": null,
+          "claimText": "The school's home page says it joined the International House World Organisation in 2025 and trades as Bridge Mills Galway Language Centre, International House Galway.",
+          "registrationNumber": null,
+          "confidence": "UNVERIFIED",
+          "origin": "accreditationClaims"
         }
       ],
       "courses": [
@@ -950,7 +980,7 @@
           "currency": "EUR",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Reported by the school in its '2027 Summary of Course Fees' (revised June 2026): EUR 235 a week, 20 lessons of 45 minutes, Monday to Friday 09:00-12:15, maximum 16 per group, start any Monday. Registration fee EUR 65 and a course book fee EUR 65 are extra. The 30-lesson course (EUR 315 a week) runs April to September only; the list says fees are reviewed in March, June and September 2027. The same table covers IELTS group classes.",
+          "priceCovers": "Reported by the school in its '2027 Summary of Course Fees' (revised June 2026): EUR 235 a week, 20 lessons of 45 minutes, Monday to Friday 09:00-12:15, maximum 16 per group, start any Monday. A registration fee of EUR 65 and a course book fee of EUR 65 are extra. The 30-lesson course (EUR 315 a week) runs April to September only. The list says fees get a further review in three months of 2027 (March, June, September). The same table covers IELTS group classes.",
           "enrolmentFeeMinor": 6500,
           "sourceUrl": "https://www.galwaylanguage.com/wp-content/uploads/2026/06/Courses-and-Prices-2027-BMGLC.pdf",
           "checkedOn": "2026-11-30",
@@ -965,13 +995,13 @@
           "hoursPerWeek": null,
           "lessonsPerWeek": 20,
           "minWeeks": 25,
-          "maxWeeks": 33,
+          "maxWeeks": 25,
           "priceAmountMinor": 405000,
           "currency": "EUR",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Reported by the school: EUR 4,050 for the morning EG20 year-long course (afternoon course EUR 3,250). Insurance EUR 195 and Protection for Learners EUR 95 for 8 months are listed as extra.",
-          "enrolmentFeeMinor": null,
+          "priceCovers": "Reported by the school: EUR 4,050 for the morning EG20 year-long course (the afternoon course is EUR 3,250). The course is 25 weeks of tuition plus 8 holiday weeks; the holiday weeks are not counted in min/max weeks. The EUR 65 registration fee is printed once at the top of the fee list, not per course, so it is stored here on the assumption that it applies; ask the school to confirm. Insurance EUR 195 and Protection for Learners EUR 95 for 8 months are listed as extra.",
+          "enrolmentFeeMinor": 6500,
           "sourceUrl": "https://www.galwaylanguage.com/wp-content/uploads/2026/06/Courses-and-Prices-2027-BMGLC.pdf",
           "checkedOn": "2026-11-30",
           "confidence": "VERIFIED",
@@ -996,7 +1026,7 @@
       "media": [],
       "siteStatus": "reachable",
       "excluded": false,
-      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. Founded 1987 per the home page. The 2027 list is dated June 2026 and says fees are reviewed during 2027, so recheck before showing.",
+      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. Founded 1987 per the home page. The 2027 list is dated June 2026 and says fees are reviewed during 2027, so recheck before showing. Naming is an owner decision (see README): the school is now a member of the International House World Organisation and is not described as independent anywhere in this row.",
       "robotsAndTerms": {
         "robots": "robots.txt: wp-admin only for general crawlers; named SEO/scraper bots are blocked, not generic clients.",
         "terms": "No terms page read for AI/reuse wording.",
@@ -1011,7 +1041,8 @@
         "file": "data/catalogue/candidates/batch-1.json",
         "originalSlug": "bridge-mills-galway-language-centre",
         "originalIndex": 5
-      }
+      },
+      "addressText": "The Bridge Mills, Galway, H91 R1WF"
     },
     {
       "slug": "english-teaching-college-wellington",
@@ -1023,11 +1054,9 @@
       "citySlug": "wellington",
       "region": null,
       "country": "nz",
-      "address": "Level 2, 204 Willis Street, Te Aro, Wellington",
       "websiteUrl": "https://www.etc.ac.nz/",
       "summaryEn": "Language school with campuses in Wellington, Lower Hutt, Palmerston North and Auckland, teaching general and academic English and exam preparation (IELTS, Cambridge, TOEIC), plus a childcare-training English programme.",
       "yearFounded": null,
-      "agesNote": null,
       "accreditations": [
         {
           "body": "NZQA (New Zealand Qualifications Authority) registration",
@@ -1055,10 +1084,10 @@
       ],
       "courses": [
         {
-          "title": "English study programme, full-time (25 hours a week label)",
+          "title": "English study programme, full-time (25 hours labelled, 20 class hours)",
           "courseType": "general_english",
           "cefrLevel": null,
-          "hoursPerWeek": 25,
+          "hoursPerWeek": 20,
           "lessonsPerWeek": null,
           "minWeeks": 1,
           "maxWeeks": null,
@@ -1066,7 +1095,7 @@
           "currency": "NZD",
           "priceUnit": "per_week",
           "priceIsFrom": false,
-          "priceCovers": "Reported by the school in its 2027 international price list: NZD 480 a week for 1-12 weeks, 470 for 13-24, 440 for 25-40, 420 for 41+. Footnote: full-time is 20 hours of classes plus 5 hours self-study available, so the 25-hour label is not all classroom time. Enrolment fee NZD 300, non-refundable. All prices in NZ dollars including 15% GST, 'accurate as of 27/10/2026' per the PDF. Insurance is compulsory for international students and is extra (1 month NZD 96 for ages 18-55). The same table is printed for General English, Academic English, English Skills, IELTS and FCE/CAE preparation.",
+          "priceCovers": "Reported by the school in its 2027 international price list: NZD 480 a week for 1-12 weeks, 470 for 13-24, 440 for 25-40, 420 for 41+. The list labels the course 25 hrs a week; a footnote says 20 of those are class hours and 5 are self-study time, so 20 is stored as the weekly class hours. Enrolment fee NZD 300, non-refundable. All prices in NZ dollars including 15% GST, accurate as of 27/10/2026 per the PDF. Insurance is compulsory for international students and is extra (1 month NZD 96 for ages 18-55). The same table is printed for General English, Academic English, English Skills, IELTS and FCE/CAE preparation.",
           "enrolmentFeeMinor": 30000,
           "sourceUrl": "https://www.etc.ac.nz/wp-content/uploads/2026/11/ETC-International-Student-Price-List-2027.pdf",
           "checkedOn": "2026-11-30",
@@ -1159,7 +1188,8 @@
         "file": "data/catalogue/candidates/batch-1.json",
         "originalSlug": "english-teaching-college-wellington",
         "originalIndex": 6
-      }
+      },
+      "addressText": "Level 2, 204 Willis Street, Te Aro, Wellington"
     },
     {
       "slug": "bli-montreal-english",
@@ -1171,11 +1201,9 @@
       "citySlug": "montreal",
       "region": "Quebec",
       "country": "ca",
-      "address": "Suite 400, 70 Rue Notre-Dame Ouest, Montreal (postal code not on the pages read)",
       "websiteUrl": "https://bli.ca/",
       "summaryEn": "Language school in Old Montreal teaching English and French; the English programme runs at twelve levels with 18 to 42 lessons a week, up to 16 per class, with exam preparation, a bilingual programme and evening courses.",
       "yearFounded": 1976,
-      "agesNote": null,
       "accreditations": [
         {
           "body": "Languages Canada accreditation",
@@ -1231,7 +1259,7 @@
       ],
       "checkedOn": "2026-11-30",
       "confidence": {
-        "identity": "VERIFIED",
+        "identity": "VERIFIED (first read only; site unreachable on re-check)",
         "accreditations": "UNVERIFIED (school claims only)",
         "courses": "UNVERIFIED (no price read)",
         "accommodation": "UNVERIFIED (not read)",
@@ -1240,14 +1268,14 @@
       "media": [],
       "siteStatus": "reachable",
       "excluded": false,
-      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. BLI also runs Quebec City (French) and Mexico City; only the Montreal English programme is described here. Founded 1976 per the school's home page ('since 1976'). The school states it is not a Designated Learning Institution (programmes up to 6 months).",
+      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. BLI also runs Quebec City (French) and Mexico City; only the Montreal English programme is described here. Founded 1976 per the school's home page ('since 1976'). The school states it is not a Designated Learning Institution (programmes up to 6 months). Re-check note: the site was unreachable (502) when an independent checker tried it on 2026-11-30.",
       "robotsAndTerms": {
         "robots": "robots.txt: empty file (nothing disallowed).",
         "terms": "No terms page read for AI/reuse wording.",
         "checkedOn": "2026-11-30"
       },
       "loadStatus": "waiting-for-price-list",
-      "loadStatusReason": "No published price on the pages read (quote or calculator only); needs a written price list from the school.",
+      "loadStatusReason": "UNVERIFIED by a second reader: bli.ca returned HTTP 502 on every request on 2026-11-30 when re-checked, so re-check before any use. No published price on the pages read (quote or calculator only); needs a written price list from the school.",
       "provenance": {
         "batch": "candidates-1",
         "branch": "daily/schools-candidates-1",
@@ -1255,7 +1283,8 @@
         "file": "data/catalogue/candidates/batch-1.json",
         "originalSlug": "bli-montreal-english",
         "originalIndex": 7
-      }
+      },
+      "addressText": "Suite 400, 70 Rue Notre-Dame Ouest, Montreal (postal code not on the pages read)"
     }
   ]
 }
