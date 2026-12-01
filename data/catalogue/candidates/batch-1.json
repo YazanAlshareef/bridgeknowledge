@@ -1000,8 +1000,8 @@
           "currency": "EUR",
           "priceUnit": "per_course",
           "priceIsFrom": false,
-          "priceCovers": "Reported by the school: EUR 4,050 for the morning EG20 year-long course (the afternoon course is EUR 3,250). The course is 25 weeks of tuition plus 8 holiday weeks; the holiday weeks are not counted in min/max weeks. The EUR 65 registration fee is printed once at the top of the fee list, not per course, so it is stored here on the assumption that it applies; ask the school to confirm. Insurance EUR 195 and Protection for Learners EUR 95 for 8 months are listed as extra.",
-          "enrolmentFeeMinor": 6500,
+          "priceCovers": "Reported by the school: EUR 4,050 for the morning EG20 year-long course (the afternoon course is EUR 3,250). The course is 25 weeks of tuition plus 8 holiday weeks; the holiday weeks are not counted in min/max weeks. The fee list prints one registration charge (65 euros) once at the top, not per course, and does not say whether it applies to this course or is inside the 4,050 euros, so no fee is stored here; ask the school. Insurance EUR 195 and Protection for Learners EUR 95 for 8 months are listed as extra.",
+          "enrolmentFeeMinor": null,
           "sourceUrl": "https://www.galwaylanguage.com/wp-content/uploads/2026/06/Courses-and-Prices-2027-BMGLC.pdf",
           "checkedOn": "2026-11-30",
           "confidence": "VERIFIED",
@@ -1246,7 +1246,7 @@
           "enrolmentFeeMinor": null,
           "sourceUrl": "https://bli.ca/english-courses-in-montreal/",
           "checkedOn": "2026-11-30",
-          "confidence": "VERIFIED",
+          "confidence": "UNVERIFIED",
           "ageNote": "Adult programme; juniors and families have separate programmes."
         }
       ],
@@ -1259,11 +1259,11 @@
       ],
       "checkedOn": "2026-11-30",
       "confidence": {
-        "identity": "VERIFIED (first read only; site unreachable on re-check)",
+        "identity": "UNVERIFIED (read once on 2026-11-30; site returned 502 on every re-check)",
         "accreditations": "UNVERIFIED (school claims only)",
-        "courses": "UNVERIFIED (no price read)",
+        "courses": "UNVERIFIED (read once on 2026-11-30; site returned 502 on every re-check; no price)",
         "accommodation": "UNVERIFIED (not read)",
-        "yearFounded": "VERIFIED"
+        "yearFounded": "UNVERIFIED (read once on 2026-11-30; site returned 502 on every re-check)"
       },
       "media": [],
       "siteStatus": "reachable",

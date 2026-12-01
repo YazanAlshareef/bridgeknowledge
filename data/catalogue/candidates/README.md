@@ -6,7 +6,7 @@ has to merge a row into the merged file (and a person has to read it) before it 
 
 `batch-1.json` has the same wrapper and row shape as `schools.merged.json` (`version`, `countries`, `cities`, `schools`), so
 `pnpm catalogue:validate data/catalogue/candidates/batch-1.json` runs on it. Result on 2026-11-30: 8 rows, 0 violations, 3
-row errors (all `fee-year-missing`, VanWest) and 5 warnings (`no-accreditation-evidence`).
+row errors (`fee-year-missing`, VanWest), 1 row error (`identity-unverified`, BLI) and 8 warnings (`no-accreditation-evidence`, every row).
 
 ## What the fields mean
 
@@ -64,8 +64,10 @@ Checked with `parseCatalogueFile` (`src/server/domain/catalogue-import.ts`) on 2
   (ISE Hove, Brighton Language College, Milner, BLI). The cause is one rule: a course with `null` price, currency or unit fails
   `courseSchema`. **Unpriced courses must be dropped from a row before it can go ready**, and a row with no priced course is not
   ready (ISE keeps its priced General English course only; Brighton, Milner and BLI have none).
-- Validator on the file: 8 rows, 0 violations, 3 row errors (`fee-year-missing`, VanWest) and 8 warnings
-  (`no-accreditation-evidence`, every row).
+- Milner's course `minWeeks` is null for full-time (the page states the one-week minimum only for part-time). The importer
+  stores null as 1 (`minWeeks ?? 1`), so set it deliberately when merging.
+- Validator on the file: 8 rows, 0 violations, 3 row errors (`fee-year-missing`, VanWest), 1 row error (`identity-unverified`,
+  BLI, deliberate: the site was unreachable on re-check) and 8 warnings (`no-accreditation-evidence`, every row).
 
 ## Not read or not used
 
