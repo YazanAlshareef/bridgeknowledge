@@ -1026,7 +1026,7 @@
       "media": [],
       "siteStatus": "reachable",
       "excluded": false,
-      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. Founded 1987 per the home page. The 2027 list is dated June 2026 and says fees are reviewed during 2027, so recheck before showing. Naming is an owner decision (see README): the school is now a member of the International House World Organisation and is not described as independent anywhere in this row.",
+      "notes": "Candidate from research batch candidates-1 (2026-11-30): not read by a second person yet, not part of the load file. Founded 1987 per the home page. The 2027 list is dated June 2026 and says fees are reviewed during 2027, so recheck before showing. Naming is an owner decision (see README): the school is now a member of the International House World Organisation.",
       "robotsAndTerms": {
         "robots": "robots.txt: wp-admin only for general crawlers; named SEO/scraper bots are blocked, not generic clients.",
         "terms": "No terms page read for AI/reuse wording.",
