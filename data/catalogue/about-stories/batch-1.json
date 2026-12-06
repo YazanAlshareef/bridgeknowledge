@@ -1,0 +1,118 @@
+[
+  {
+    "slug": "languages-international-auckland",
+    "school_name": "Languages International",
+    "country": "New Zealand",
+    "website_url": "https://www.languages.ac.nz/",
+    "source_urls": ["https://www.languages.ac.nz/about-us/"],
+    "checked_on": "2026-11-24",
+    "about_en": "Languages International is a private English language school in Albert Park, Auckland, New Zealand. The school says it has welcomed students on its English courses since 1978. It works from historic premises close to downtown Auckland on foot, directly opposite the University of Auckland. It runs courses in English and courses for training teachers. Support for students includes one-to-one counselling with teachers, progress tests at regular intervals and a learning centre with study materials. A student services team gives information, advice and practical help, and each student meets a counsellor who speaks their language on the first day and can ask for that counsellor's help during the course. The school arranges accommodation before arrival and also organises a social, sporting and cultural programme.",
+    "about_ar": "\u2068Languages International\u2069 معهد خاص لتعليم اللغة الإنجليزية يقع في حي \u2068Albert Park\u2069 في مدينة أوكلاند بنيوزيلندا. يذكر المعهد أنه يستقبل الطلاب في دوراته للغة الإنجليزية منذ عام 1978. ويعمل من مبانٍ تاريخية قريبة من وسط المدينة يمكن الوصول إليها سيرًا على الأقدام، وتقع مقابل جامعة أوكلاند مباشرة. ويقدّم دورات في اللغة الإنجليزية ودورات لتدريب المعلمين. ويشمل دعم الطلاب إرشادًا فرديًا مع المعلمين، واختبارات تقدّم على فترات منتظمة، ومركز تعلّم فيه مواد للدراسة. ويقدّم فريق الخدمات الطلابية المعلومات والمشورة والمساعدة العملية، ويلتقي كل طالب في يومه الأول بمرشد يتحدث لغته ويمكنه طلب مساعدته خلال الدورة. ويرتّب المعهد السكن قبل الوصول، وينظّم برنامجًا اجتماعيًا ورياضيًا وثقافيًا.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://www.languages.ac.nz/robots.txt) allows all paths; 1 page read.",
+      "Only the About page was read. It gives no student numbers, no campus size and no founding story beyond \"since 1978\"; the text says only what the page states.",
+      "1978 matches yearFounded in the catalogue. The page also calls the school the oldest private English school in New Zealand; that is a superlative and was left out.",
+      "Second pass: every statement that rests only on the site's navigation menu was removed: the list of courses (General English, university and pathway English, business English, Cambridge, IELTS and OET preparation), the teacher-training programmes CELTA and DELTA, and the accommodation types. The text keeps only what the page body says: English language courses and teacher-training courses in general, the Learning Centre, testing and one-to-one counselling, counsellors, accommodation arranged before arrival, the social programme, location and 1978.",
+      "Left out on purpose: accreditation and membership claims (English New Zealand, IALC, NZQA category, awards), contact details, testimonial.",
+      "The only postal address on the page is a PO Box, so no street address is given in the text; \"Albert Park\" and \"opposite the University of Auckland\" are the page's own location statements.",
+      "Photos: Commons searches \"Languages International Auckland\" and \"\\\"Languages International\\\" Albert Park\" returned nothing that shows this school (one unrelated Kaplan school photo, different school). None found.",
+      "Third pass: \"has taught students\" now follows the page (\"welcoming students for English courses ... since 1978\", reworded); the Student Services bullet (information, advice and practical help) and the Counsellors bullet (a counsellor who speaks the student's language, met on the first day, available during the course) are stated separately, as the page does."
+    ]
+  },
+  {
+    "slug": "oxford-school-of-english",
+    "school_name": "Oxford School of English",
+    "country": "United Kingdom",
+    "website_url": "https://www.oxfordschoolofenglish.com/",
+    "source_urls": ["https://www.oxfordschoolofenglish.com/about-us"],
+    "checked_on": "2026-11-24",
+    "about_en": "Oxford School of English is a language school at 14 Friars Entry in the centre of Oxford, England. Its About page describes courses for IELTS and Cambridge exam preparation, business English and academic study. The school says its classes are small and that it uses a personal tutorial system. Students are said to come from more than 75 countries. For accommodation, it offers homestay with British families that it has vetted, and a self-catered apartment residence. The page also mentions a dedicated support team and a social programme. The school states that it is not connected with the University of Oxford or Oxford University Press.",
+    "about_ar": "\u2068Oxford School of English\u2069 معهد لغات يقع في \u206814 Friars Entry\u2069 في وسط مدينة أكسفورد بإنجلترا. وتصف صفحة المعهد دورات للتحضير لاختباري آيلتس وكامبريدج، وإنجليزية الأعمال، والدراسة الأكاديمية. ويذكر المعهد أن صفوفه صغيرة وأنه يعتمد نظام دروس إرشادية فردية. ويُذكر أن طلابه يأتون من أكثر من 75 دولة. أما السكن فيوفر المعهد إقامة مع أسر بريطانية يتحقق منها، أو شقة ذاتية الخدمة. وتذكر الصفحة أيضًا فريق دعم مخصصًا وبرنامجًا اجتماعيًا. ويوضح المعهد أنه لا يرتبط بجامعة أكسفورد ولا بمطبعة جامعة أكسفورد (\u2068Oxford University Press\u2069).",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://www.oxfordschoolofenglish.com/robots.txt) blocks only /wp-admin/ (with admin-ajax.php allowed); 1 page read.",
+      "The About page gives no founding year (it says \"over 20 years\" in one place and \"23 years\" in another, which are relative to the date of writing), so no year is in the text.",
+      "Left out on purpose because they are marketing or accreditation claims: British Council accreditation and inspection results, \"100%\" IELTS target claim, 98% Cambridge pass rate, Google rating claim, \"leading\" wording, claimed teacher backgrounds, the 35,000-learner figure.",
+      "Removed (navigation menu only): the \"services for students under 18\" clause (a \"U18 Students\" menu label), the full course list (General English, academic year programme, professional English, teacher refresher courses, junior summer school) and the student handbook. Kept: IELTS and Cambridge preparation, business English and academic study (named in the page body), small classes and tutorial system, the vetted homestay and apartment residence, the support team and the social programme (all in the page body).",
+      "\"More than 75 countries\" is the page's own claim about its students and is written as \"said to come\". The existing catalogue summary mentions about 400 host families; that figure is not on the About page read here and was not used.",
+      "The page says the school is not connected with the University of Oxford or Oxford University Press; that statement is kept because it is useful to students. The name run is shared with the page and is a name, not prose.",
+      "Photos: Commons search \"Oxford School of English\" gave only unrelated Oxford photos. Search \"Friars Entry\" Oxford gave street scenes (e.g. geograph 1416215, 1457202, 1457207, CC BY-SA 2.0) of the alley; their descriptions do not mention the school and none can be said to show the school building. None found.",
+      "Third pass: \"14 Friars Entry\" and the sentence that the educational services are \"in no way connected to or associated with the University of Oxford or Oxford University Press\" are stated in the site footer of the About page, not the body; they are kept because they are plainly stated on the school's own page. The page says only \"a unique tutorial system\" / \"personalised tutorial system\" and \"small class sizes\", with no further detail on how tutorials run, so the text does not describe them further."
+    ]
+  },
+  {
+    "slug": "galway-cultural-institute",
+    "school_name": "Galway Cultural Institute (GBS & English School)",
+    "country": "Ireland",
+    "website_url": "https://www.gci.ie/",
+    "source_urls": ["https://www.gci.ie/about-us/"],
+    "checked_on": "2026-11-24",
+    "about_en": "Galway Cultural Institute is an English language school in Salthill, Galway, Ireland. Its building on the Salthill promenade has views of the Atlantic Ocean along the Wild Atlantic Way. It says it has run English programmes since 1989 and describes itself as an independent Irish company that operates a single centre, outside any chain, franchise or multinational group. It is also the English language division of Galway Business School, which offers business, enterprise and digital-skills programmes. The school says its English teaching concentrates on preparation for academic study, routes to exams and practical communication, and that its students come from over 30 countries each year.",
+    "about_ar": "\u2068Galway Cultural Institute\u2069 معهد لتعليم اللغة الإنجليزية في \u2068Salthill\u2069 بمدينة غالوي في أيرلندا. يقع مبناه على كورنيش \u2068Salthill\u2069 ويُطلّ على المحيط الأطلسي ضمن مسار \u2068Wild Atlantic Way\u2069. يذكر المعهد أنه يقدّم برامج اللغة الإنجليزية منذ عام 1989، ويصف نفسه بأنه شركة أيرلندية مستقلة تدير مركزًا واحدًا، خارج أي سلسلة أو امتياز تجاري أو مجموعة متعددة الجنسيات. وهو أيضًا قسم اللغة الإنجليزية في \u2068Galway Business School\u2069 التي تقدّم برامج في الأعمال وريادة الأعمال والمهارات الرقمية. ويذكر المعهد أن تعليمه للإنجليزية يركّز على الإعداد للدراسة الأكاديمية ومسارات الاختبارات والتواصل العملي، وأن طلابه يأتون كل عام من أكثر من 30 دولة.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://www.gci.ie/robots.txt) disallows only */?date=, some library-style paths and /messages; /about-us/ is not affected; 1 page read.",
+      "1989 matches yearFounded in the catalogue. The page says the school has had several earlier homes before its current building.",
+      "The page calls the facilities \"bright, modern and fully equipped\" with no detail; this is not repeated. Prices on the page (course fees) were left out.",
+      "Left out on purpose: EAQUALS / IALC / QQI recognition statements.",
+      "Removed (navigation menu only): \"including adults and school groups\", \"tailored group programmes\", the course list (General English, Cambridge and IELTS preparation, Academic English, English for professionals, one-to-one lessons, summer courses, online courses) and the accommodation line (residential stays, host families). Kept: the focus on academic preparation, exam pathways and real-world communication, which the page body states (reworded).",
+      "Photos: search \"Galway Cultural Institute\" found one file, REJECTED: https://commons.wikimedia.org/wiki/File:Galway-Cultural-Institute.jpg (licence CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0; author TuIrlanda; credit \"Own work\"; 1313 x 1057 px; taken 2017-12-12; Commons description \"Galway Cultural Institute\"). The building in the picture carries \"Galway Business School\" lettering, and nothing read confirms that it is the Salthill premises of this school, so the identity is unverified. Searches \"Galway Business School\" returned nothing. No photo candidate.",
+      "The rejected file was previewed once (a single 800 px thumbnail kept outside the repo in a scratch folder) only to see what it shows. Nothing was added to the repo."
+    ]
+  },
+  {
+    "slug": "uvic-english-language-centre",
+    "school_name": "English Language Centre, University of Victoria",
+    "country": "Canada",
+    "website_url": "https://continuingstudies.uvic.ca/elc",
+    "source_urls": [
+      "https://continuingstudies.uvic.ca/elc",
+      "https://continuingstudies.uvic.ca/help-centre/about/elc"
+    ],
+    "checked_on": "2026-11-24",
+    "about_en": "The English Language Centre (ELC) is listed under Continuing Studies at the University of Victoria in Victoria, British Columbia, Canada. It is housed in the Continuing Studies Building at 3800 Finnerty Road on the university campus. The centre teaches customised group programmes, teacher training, academic preparation and intensive English, and some of its programmes prepare students for University of Victoria degrees, diplomas and certificates. Its site says learners come from more than 30 countries and that programmes start almost every month. Facilities include 27 classrooms, computer labs, an atrium lounge and study space, and a learning centre. Instructors are described as trained in TESOL, and students can join pronunciation workshops, conversation clubs and cultural evenings, or stay with local host families.",
+    "about_ar": "\u2068English Language Centre (ELC)\u2069 مدرج ضمن \u2068Continuing Studies\u2069 في \u2068University of Victoria\u2069 بمدينة فيكتوريا في كولومبيا البريطانية بكندا. ويقع في مبنى \u2068Continuing Studies Building\u2069 على العنوان \u20683800 Finnerty Road\u2069 داخل حرم الجامعة. يدرّس المركز برامج مخصّصة للمجموعات، وتدريب المعلمين، والتحضير الأكاديمي، والإنجليزية المكثفة، ويهيّئ بعض برامجه الطلاب للدراسة في درجات ودبلومات وشهادات الجامعة. ويذكر موقعه أن المتعلمين يأتون من أكثر من 30 دولة وأن البرامج تبدأ في معظم أشهر السنة. وتشمل المرافق 27 قاعة دراسية ومختبرات حاسوب وصالة في ردهة مع مساحة للدراسة ومركزًا للتعلّم. ويوصف المدرّسون بأنهم مدرَّبون في تدريس اللغة الإنجليزية لغير الناطقين بها (\u2068TESOL\u2069)، ويمكن للطلاب المشاركة في ورش النطق ونوادي المحادثة والأمسيات الثقافية، أو الإقامة مع أسر مضيفة محلية.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://continuingstudies.uvic.ca/robots.txt) disallows only /explore/, /enews/ confirmation pages, /srs/, /upload/, /account/, /Umbraco/, /wp-login/, /thank-you/ and one health-professional path; neither page read is affected; 2 pages read.",
+      "No founding year is stated. The history page says the centre has delivered English programmes at UVic \"for 56 years\", which depends on the date it was written, so no year or count of years is in the text.",
+      "Possible discrepancy with the catalogue: the catalogue summary says the 12-week Intensive English runs in January, April and September; the ELC front page read now says a 12-week programme begins in January or April, and the About page says programmes begin almost every month. The text uses \"almost every month\" only.",
+      "The 27 classrooms, computer labs, atrium lounge and learning centre come from the About page. \"Nearly 2,000 students a year\", awards, the Languages Canada accreditation and a planned 2027 teen programme were left out on purpose.",
+      "Photos: Commons searches \"Continuing Studies Building University of Victoria\", \"English Language Centre University of Victoria\" and \"Finnerty Road University of Victoria building\" returned nothing showing this centre or its building. None found. (A photo of the wider UVic campus would not show this school.)",
+      "Removed after the independent check: \"part of Continuing Studies\" is now \"listed under Continuing Studies\" (the page shows the centre under the Continuing Studies site and menu, and does not state an organisational relationship). The list of programme types is reordered so that it does not repeat the page's own sequence.",
+      "Menu-only check: nothing removed. The programme types, 27 classrooms, computer labs, atrium lounge, learning centre, TESOL-trained instructors, pronunciation workshops, conversation clubs, culture night, homestay and the 30+ countries are in the body of the two pages read. The Continuing Studies Building and the street address \"3800 Finnerty Road\" come from the site footer (the About body also says the ELC is in the Continuing Studies Building). The footer shows \"2nd Floor | Continuing Studies Building\" next to a \"Visit Registration\" link, but the pages do not clearly tie the second floor to registration, so the registration-on-the-second-floor clause was dropped. The Arabic no longer says \"central\" for the atrium (the page says only \"atrium student lounge and study space\")."
+    ]
+  },
+  {
+    "slug": "browns-english-brisbane",
+    "school_name": "BROWNS English Language School (Brisbane)",
+    "country": "Australia",
+    "website_url": "https://brownsenglish.edu.au/",
+    "source_urls": [
+      "https://brownsenglish.edu.au/about-us/",
+      "https://brownsenglish.edu.au/about-us/our-history/"
+    ],
+    "checked_on": "2026-11-24",
+    "about_en": "BROWNS English Language School is an English school, Australian owned and operated, founded in 2003 by the siblings Richard and Niesha Brown. Its first students arrived at the Gold Coast campus in 2004. A Brisbane campus opened in 2009, a new one followed in 2022, and a Melbourne campus opened in 2024. The Brisbane campus is on Level 8 of 102 Adelaide Street. The school says its past students come from more than 100 countries. Its history page records an IELTS preparation programme launched in 2005, a barista programme that combines English with real-world skills in 2014, and high school and primary school preparation programmes in 2015 and 2017.",
+    "about_ar": "\u2068BROWNS English Language School\u2069 معهد لتعليم اللغة الإنجليزية، مملوك ومُدار أستراليًا، أسّسه الشقيقان \u2068Richard\u2069 و\u2068Niesha Brown\u2069 عام 2003. وصل أول طلابه إلى فرع \u2068Gold Coast\u2069 عام 2004، وافتُتح فرع \u2068Brisbane\u2069 عام 2009 ثم فرع جديد عام 2022، وفرع \u2068Melbourne\u2069 عام 2024. ويقع فرع \u2068Brisbane\u2069 في الطابق 8 من المبنى رقم 102 في شارع \u2068Adelaide Street\u2069. ويذكر المعهد أن طلابه السابقين يأتون من أكثر من 100 دولة. وتسجّل صفحة تاريخه برنامجًا للتحضير لاختبار آيلتس أُطلق عام 2005، وبرنامجًا لتدريب الباريستا يجمع بين الإنجليزية والمهارات العملية عام 2014، وبرنامجين للتحضير للمدرسة الثانوية والمدرسة الابتدائية عامي 2015 و2017.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://brownsenglish.edu.au/robots.txt) has no Disallow rules and no crawler restrictions; 2 pages read.",
+      "Chosen instead of Impact English College (Melbourne): its robots.txt reserves rights against AI use (ai-train=no and a block on ClaudeBot and anthropic-ai), so it was not read.",
+      "The About and history pages are group-wide, not Brisbane-only. The same text could suit the Melbourne and Gold Coast rows with the campus sentence changed; only the Brisbane row was written.",
+      "Discrepancy with the catalogue: the catalogue has yearFounded = null for BROWNS; the About page says it was founded in 2003 by siblings Richard and Niesha Brown, and the history page repeats 2003. Worth setting after a human check.",
+      "Inconsistency on the school's own pages: the About page says 3,500+ students and the history page says over 35,000 students, both from more than 100 countries. The text gives only the country figure (\"more than 100\"), not a student count.",
+      "The Brisbane address (Level 8, 102 Adelaide Street) comes from the campus list in the site footer of both pages read, not from the About body; it is kept because it is plainly stated on the school's own page. The history page says new Brisbane and Gold Coast campuses opened in 2022 without giving building details, so it is not stated whether the footer address is that new campus.",
+      "Left out on purpose: awards, \"most awarded\" wording, ABN/RTO/CRICOS numbers, partner logo list, pathway count.",
+      "\"demi pair\" is the school's own programme name and is not explained on the page read.",
+      "Photos: Commons search \"BROWNS English Language School\" returned only unrelated books and a school-days picture. None found.",
+      "Removed (navigation menu only): the course list (Intensive General English, academic English, private lessons, study tours), the study-and-work options (internships, volunteering, demi pair), junior programmes as a menu item, and the accommodation line (student accommodation per city, homestay); earlier also \"private\" (not on the pages read). Kept: the IELTS (2005), barista (2014), High School Preparation (2015) and Primary School Preparation (2017) programmes, which the history page body records, so primary and high school are really talked about in the body."
+    ]
+  }
+]

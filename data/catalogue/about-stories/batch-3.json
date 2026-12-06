@@ -1,0 +1,145 @@
+[
+  {
+    "slug": "ilsc-sydney",
+    "school_name": "ILSC Sydney",
+    "country": "Australia",
+    "website_url": "https://www.ilsc.com/",
+    "source_urls": [
+      "https://www.ilsc.com/language-schools/destinations/australia/city/sydney",
+      "https://www.ilsc.com/why-choose-ilsc"
+    ],
+    "checked_on": "2026-11-26",
+    "about_en": "ILSC Sydney is an English language school in the central business district of Sydney, Australia, on Levels 6 and 7 of 540 George Street. The school's campus information says the campus opened in 2010, and gives a minimum age of 16, a maximum of 18 students per class and a capacity of 576 students. It lists 32 classrooms, a computer lab, a mobile computer lab, two student lounges, a library, a kitchen area, a café, a prayer room, a ping pong table and high-speed Wi-Fi. The school also lists a free job club and student advising. For accommodation, it says students can stay with a homestay family or live independently, and that it can connect them with student residences or apartments.",
+    "about_ar": "\u2068ILSC Sydney\u2069 معهد لتعليم اللغة الإنجليزية في منطقة الأعمال المركزية بمدينة سيدني في أستراليا، في الطابقين السادس والسابع من المبنى رقم 540 في شارع \u2068George Street\u2069. تذكر معلومات مقر المعهد أن المقر بدأ عام 2010، وتورد حدًا أدنى للعمر هو 16 عامًا، وحدًا أقصى هو 18 طالبًا في المجموعة الدراسية الواحدة، وطاقة استيعابية تبلغ 576 طالبًا. وتورد 32 قاعة دراسية، ومختبر حاسوب، ومختبر حاسوب متنقلًا، وصالتين للطلاب، ومكتبة، ومنطقة مطبخ، ومقهى، ومصلى، وطاولة تنس طاولة، وشبكة \u2068Wi-Fi\u2069 عالية السرعة. ويذكر المعهد أيضًا ناديًا مجانيًا للبحث عن عمل وخدمة إرشاد للطلاب. وفي ما يخص السكن، يقول إن الطلاب يمكنهم الإقامة مع عائلة أو العيش باستقلالية، وإنه يستطيع ربطهم بسكن طلابي أو بشقق.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://www.ilsc.com/robots.txt) allows all paths except /language-schools/pricing-tables/, /bildungsurlaub, /_hcms/preview/ and HubSpot preference paths; none of those was fetched. 3 pages fetched with plain curl: the home page (only to find the Sydney page), the Sydney destination page and the Why Choose ILSC page. Only the Sydney page is used for facts.",
+      "Facts from the page body (campus section of the Sydney page, headed 'Campus info'): campus launch year 2010, minimum age 16, maximum 18 students per class, capacity 576 students, the facilities list (32 classrooms, 1 computer lab, 1 mobile computer lab, 2 student lounges, library, kitchen area, cafe, ping pong table, prayer room, high-speed Wi-Fi), the free Job Club and Student Advising, the homestay and independent-living accommodation paragraph, and the 'Where to Find Us' address block (540 George Street, Level 6 & 7, Sydney NSW 2000). The Sydney CBD location is stated in the body (\"centrally located in the Sydney CBD\"). 'Launched: 2010' is the CAMPUS launch year, so the text says only that the campus opened in 2010 per its campus information; it is not a school founding year, and the catalogue has no yearFounded for this entry.",
+      "Left out on purpose: 'work up to 24 hours per week with a Student Visa' (a visa claim), the CRICOS course codes and the course-by-course list (the page body lists them, but they are programme labels and codes), Café Work Skills class, '160+ university partner schools', the Sydney city and attractions marketing (population, beaches, Opera House and so on), the student testimonial (a quote), all navigation labels, the registration and company text in the footer (ILSC (Brisbane) Pty Ltd trading as ILSC-Sydney, RTO and CRICOS numbers) and every approval, accreditation and 'quality assurance' claim on the Why Choose ILSC page.",
+      "The Why Choose ILSC page is group-wide marketing (10 language schools, instructor qualifications, awards, NPS) and none of it is used. The group name is not stated as owner of the Sydney school in the body text read, so no group claim is made.",
+      "Arabic: «مقر المعهد» is used for the campus (the page says campus); «المجموعة الدراسية» for a class group and «قاعة دراسية» for classroom; homestay is «إقامة مع عائلة»; residence is «سكن طلابي».",
+      "Photos: Commons search \"ILSC Sydney\" (namespace File) returned 0 hits. None found."
+    ]
+  },
+  {
+    "slug": "cork-english-college",
+    "school_name": "Cork English College",
+    "country": "Ireland",
+    "website_url": "https://corkenglishcollege.com/",
+    "source_urls": ["https://corkenglishcollege.com/about-us/"],
+    "checked_on": "2026-11-26",
+    "about_en": "Cork English College is an English language school in Cork, Ireland. The school says it is family-run and that it began in 1978 as international junior summer camps at Douglas Community School, a site it still uses for juniors in summer, and that in its early days it was called Language Activity Holidays. In 1994 it opened its first adult centre, on St Patricks Quay, and took the name Cork English College. It later bought a building on St Patricks Hill and then its main building, located on St Patricks Bridge, now its headquarters. The school says it has three historic buildings in central Cork for adult students, plus two summer sites for juniors in the suburbs. It says it arranges the course, airport transfers, accommodation, social activities and excursions.",
+    "about_ar": "\u2068Cork English College\u2069 معهد لتعليم اللغة الإنجليزية في مدينة \u2068Cork\u2069 بأيرلندا. يذكر المعهد أنه معهد عائلي وأنه بدأ عام 1978 على شكل مخيمات صيفية دولية للناشئين في \u2068Douglas Community School\u2069، وهو موقع لا يزال يستخدمه للناشئين في الصيف، وأنه كان يُسمّى في بداياته \u2068Language Activity Holidays\u2069. وفي عام 1994 افتتح أول مركز له للبالغين، في \u2068St Patricks Quay\u2069، واتخذ اسم \u2068Cork English College\u2069. ثم اشترى لاحقًا مبنى في \u2068St Patricks Hill\u2069 ثم مبناه الرئيسي الواقع في \u2068St Patricks Bridge\u2069، وهو الآن مقره الرئيسي. ويذكر المعهد أن لديه ثلاثة مبانٍ تاريخية في وسط \u2068Cork\u2069 للطلاب البالغين، إضافة إلى موقعين صيفيين للناشئين في الضواحي. ويقول إنه ينظم الدورة والنقل من المطار وإليه والسكن والأنشطة الاجتماعية والرحلات.",
+    "about_ar_status": "awaiting native read",
+    "photos": [
+      {
+        "commons_page_url": "https://commons.wikimedia.org/wiki/File:Cork_English_College_-_geograph.org.uk_-_6039506.jpg",
+        "licence": "CC BY-SA 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "author": "N Chadwick",
+        "credit": "Geograph Britain and Ireland",
+        "size_px": "1024 x 681",
+        "date": "2018-07-27",
+        "commons_description": "Cork English College",
+        "shows_school": "Yes. The picture was opened and shows a corner building with the lettering 'Cork English College' above the ground floor and on the left-hand doorway. A human check is still needed before use (which of the school's three buildings it is, and the share-alike attribution requirement)."
+      },
+      {
+        "commons_page_url": "https://commons.wikimedia.org/wiki/File:Cork_English_College_-_geograph.org.uk_-_4180009.jpg",
+        "licence": "CC BY-SA 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "author": "Kenneth Allen",
+        "credit": "Geograph Britain and Ireland",
+        "size_px": "640 x 480",
+        "date": "2014-09-19",
+        "commons_description": "Cork English College",
+        "shows_school": "Yes, as a weaker candidate. An independent checker opened it: it shows the same corner building as the other Cork file, but the school sign is small and the road dominates the frame. The file title and Commons description also name the school. Which of the school's buildings is shown still needs a human check."
+      }
+    ],
+    "notes": [
+      "robots.txt (https://corkenglishcollege.com/robots.txt) allows all paths (empty Disallow). Batch 2 skipped this host because it answered a script with a browser-check page; this time plain curl with an honest user agent received the real page (HTTP 200, no challenge text), so it was read. 2 pages fetched: the home page (only to find the About link) and /about-us/.",
+      "Facts from the About page body: founded 1978 (matches yearFounded 1978 in the catalogue), family-run, started as international junior summer camps at Douglas Community School (still a summer junior centre), early name Language Activity Holidays, first adult centre on St Patricks Quay in 1994 when it became Cork English College, second building on St Patricks Hill, main building on St Patricks Bridge now its HQ, three historic buildings in the centre of Cork City and two summer junior centres in the suburbs, and the sentence that it arranges the course, airport transfers, accommodation, social activities and excursions.",
+      "Left out on purpose: the founder's and the current head's names (personal names); 'recognised by the Department of Education and Skills', 'fully accredited', memberships (Quality English, Marketing English in Ireland, Select Ireland) and 'Official Testing Centre' (approval and accreditation claims); 'award-winning' and the 'Best Language School' awards; 'premier' and 'leading' (home page); 'exam experts' and the line about preparing and delivering the Cambridge, IELTS, OET and TOEIC exams (the delivery wording is an approval-type claim, so the whole line, exam names included, is left out); the 'close to 90,000 students', review score and 'in numbers' figures; student numbers per building (over 300 adults, over 700 juniors); the mission statement and the Cork marketing paragraph; testimonials (quotes); all navigation labels (course lists).",
+      "The catalogue summary for this school mentions class sizes from the course page, which was not among the pages read; nothing about class size is stated in the text.",
+      "Arabic: «مركز» is used here only for the school's own centres (summer junior centre, adult centre), not for the school itself, which is «معهد»; «الناشئين» renders 'junior' (the glossary has no junior entry; G-20 is 'course', so the term is the checker's suggestion and needs the native reader). 'Family-run' is attributed to the school ('says'), as the page states it about itself.",
+      "Photos: Commons search \"Cork English College\" (namespace File) returned 2 files, both geograph photographs under CC BY-SA 2.0 with a named author. File 6039506 was opened and clearly shows the school's signage. File 4180009 could not be opened by the drafter because of Commons rate limiting; an independent checker then opened it and ACCEPTED it as a weaker candidate (same corner building, small sign, road dominates the frame). Both are kept. Which of the school's three buildings is shown in each still needs a human check."
+    ]
+  },
+  {
+    "slug": "ibat-college-dublin-english",
+    "school_name": "IBAT College Dublin: English Language School",
+    "country": "Ireland",
+    "website_url": "https://www.ibat.ie/english-language-courses",
+    "source_urls": [
+      "https://www.ibat.ie/english-language-courses",
+      "https://www.ibat.ie/about-us"
+    ],
+    "checked_on": "2026-11-26",
+    "about_en": "IBAT College Dublin is a college in Dublin, Ireland. It says it has operated since 2004, that it currently offers awards in business, IT and English language, and that it has two campuses in central Dublin. The college says Global University Systems acquired it in 2016. For its English language courses, the website says there is no minimum level needed to enter, but students take an online placement test beforehand so they can be put in a suitable class. It says each class has a maximum of 15 students and that students can start on any Monday. It also says it offers an airport pick-up service, with prices and availability to be requested from its admissions team.",
+    "about_ar": "\u2068IBAT College Dublin\u2069 كلية في دبلن بأيرلندا. تذكر الكلية أنها تعمل منذ عام 2004، وأنها تقدّم حاليًا مؤهلات في مجالات الأعمال وتقنية المعلومات واللغة الإنجليزية، وأن لها مقرّين في وسط دبلن. وتذكر أن شركة \u2068Global University Systems\u2069 استحوذت عليها عام 2016. وفي دورات اللغة الإنجليزية يذكر الموقع أنه لا يُشترط مستوى أدنى للالتحاق، لكن الطلاب يجرون اختبار تحديد مستوى عبر الإنترنت مسبقًا ليوضعوا في مجموعة دراسية مناسبة. ويقول إن الحد الأقصى في المجموعة الواحدة 15 طالبًا، وإن بإمكان الطلاب البدء في أي يوم اثنين. كما يذكر أنه يقدّم خدمة استقبال من المطار، وأن الأسعار والتوفر تُطلب من فريق القبول لديه.",
+    "about_ar_status": "awaiting native read",
+    "photos": [
+      {
+        "commons_page_url": "https://commons.wikimedia.org/wiki/File:IBAT_College_Dublin.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "Kjerish",
+        "credit": "Own work",
+        "size_px": "3024 x 4032",
+        "date": "2022-10-08",
+        "commons_description": "IBAT College Dublin is a private for-profit higher education institution located in Dublin, Ireland.",
+        "shows_school": "Yes. The picture was opened and shows an entrance with a sign reading 'ibat COLLEGE DUBLIN'. It is a photo of one of the college's two campuses (not stated which). A human check is still needed before use (share-alike attribution requirement)."
+      }
+    ],
+    "notes": [
+      "robots.txt (https://www.ibat.ie/robots.txt) blocks /wp-admin/ (admin-ajax.php allowed), /wp-includes/, /wp-content/plugins/, /wp-content/cache/ and /cgi-bin/; no page read is under those paths. 2 pages fetched with plain curl: the English language courses page (the catalogue website_url) and /about-us.",
+      "IBAT is a third-level college for business, IT and English, not only a language school; the catalogue entry names the college's English Language School, so the text is about the college and states the English-course facts from the courses page (minimum level, online placement test, maximum class size, Monday starts, airport pick-up). The English-course facts come from the FAQ section of the body of the courses page. In Arabic the word «كلية» (college) is used, not «معهد», because the page describes a college; the catalogue lists it as a language school. Glossary G-21 literally says «معهد» for every listed school, so «كلية» (IBAT, a third-level college) is a deliberate departure from it; a native reader and the glossary owner should confirm.",
+      "Facts from the page body: 'Since commencement in 2004', 'we provide ... awards in the fields of Business, IT, and English Language', 'two campuses placed in the heart of central Dublin', 'In 2016, IBAT Dublin was acquired by Global University Systems', 'There is no minimum level required to enter our English classes ... online placement test in advance', 'Maximum of 15 Students per class', 'any Monday of any month', 'We offer airport pick-up service ... get in touch with our admissions team to know more about prices and availability'.",
+      "Left out on purpose: 'Ireland's leading enterprise-focused third level institution' and 'one of Europe's largest' (superlatives and rankings); 'Expert Tutors ... at the very top of their game' and other marketing adjectives; the Quality Assurance and 'in conjunction with our learning partners' wording (an approval claim); the 400 enterprise links and 60 countries figures; the visa, insurance, bank account and immigration FAQ answers (including euro amounts and the holiday rules); personal contact emails and the phone number; all navigation labels.",
+      "The 2016 acquisition by Global University Systems is stated as the college's own claim ('says').",
+      "Photos: Commons search \"IBAT College\" (namespace File) returned 2 files: File:IBAT College Dublin.jpg (CC BY-SA 4.0, author Kjerish, listed above) and File:IBAT College Dublin - logo 2018.jpg (a logo; not listed because it is not a picture of the school)."
+    ]
+  },
+  {
+    "slug": "rotorua-english-language-academy",
+    "school_name": "Rotorua English Language Academy (RELA)",
+    "country": "New Zealand",
+    "website_url": "https://rela.co.nz/",
+    "source_urls": [
+      "https://rela.co.nz/",
+      "https://rela.co.nz/about-rela/the-school/"
+    ],
+    "checked_on": "2026-11-26",
+    "about_en": "Rotorua English Language Academy (RELA) is an English language school in Rotorua, New Zealand. It says it has taught English since 1993. The school says it takes students of many ages, often from 15 to over 70, and describes its approach as communicative: students are encouraged to communicate in English and not only to study how it works. It offers general English classes in the morning, with flexible afternoon classes, and preparation for IELTS and Cambridge exams. The school says a class has at most 16 students, with an average of 8, and that students receive a leaving report or certificate. Extras it lists include free Wi-Fi, a job support club, three hours of self-study guided by a tutor after classes at no cost, a Wednesday after-school activity and a Friday afternoon activity.",
+    "about_ar": "\u2068Rotorua English Language Academy\u2069 (\u2068RELA\u2069) معهد لتعليم اللغة الإنجليزية في \u2068Rotorua\u2069 بنيوزيلندا. يذكر المعهد أنه يدرّس اللغة الإنجليزية منذ عام 1993. ويقول إنه يقبل طلابًا من أعمار متعددة، وغالبًا ما تتراوح أعمارهم بين 15 وأكثر من 70 عامًا، ويصف أسلوبه بأنه تواصلي: يُشجَّع الطلاب على التواصل بالإنجليزية وليس على دراسة آلية عملها فقط. ويقدّم حصصًا للغة الإنجليزية العامة في الصباح، وحصصًا مرنة بعد الظهر، وتحضيرًا لاختبارات \u2068IELTS\u2069 و\u2068Cambridge\u2069. ويذكر المعهد أن عدد الطلاب في المجموعة الواحدة لا يزيد على 16، بمتوسط 8، وأن الطلاب يحصلون على تقرير أو شهادة عند إتمام البرنامج. ومن الإضافات التي يذكرها شبكة \u2068Wi-Fi\u2069 مجانية، ونادٍ لدعم البحث عن عمل، وثلاث ساعات من الدراسة الذاتية بإشراف مدرس بعد الدوام دون مقابل، ونشاط بعد الدوام يوم الأربعاء ونشاط بعد ظهر الجمعة.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://rela.co.nz/robots.txt) allows all paths (empty Disallow). 2 pages fetched with plain curl: the home page and /about-rela/the-school/.",
+      "Facts from the page body (The School page): 'an English language tuition provider since 1993' (matches yearFounded 1993 in the catalogue), students 'aged from 15-70+', CLT (Communicative Language Teaching) environment encouraging students 'to use the language, not only to analyse the language', morning General English classes, flexible afternoon classes, exam preparation for IELTS, Cambridge B2 First and C1 Advanced, 'Maximum 16 students in a class, the average is 8', leaving report or leaving certificate, and the Extras list (3 hours of free tutor-guided self-study after school, free Wi-Fi, Job Support Club, Wednesday after-school activity, Friday afternoon activity).",
+      "Left out on purpose: 'Category One' and the NZQA rating, membership of English New Zealand and 'Category 1 is the highest rating' (accreditation and superlative claims, including the NZQA work-rights statement); 'quality is of greatest importance', 'extremely dedicated', 'high standards' and other marketing adjectives; the staff-selection and qualification claims; the goals and philosophy paragraphs beyond the communicative approach; the 'Friday activities are amazing' marketing list; hour-based course labels (the extras line about Friday activities for full-time intensive students is left general); all navigation labels (course names, enrolment, homestay, living pages). No address is read, so none is given.",
+      "Arabic: «مجموعة دراسية» for a class group; «تقرير أو شهادة عند إتمام البرنامج» renders the page's 'leaving report or leaving certificate on completion of their programme'.",
+      "'Rotorua, New Zealand' rests on the school's name and its home page (title 'Study English in New Zealand at Rotorua English Language Academy', 'in the heart of Rotorua'); the page text read gives no street address.",
+      "Photos: Commons search \"Rotorua English Language Academy\" (namespace File) returned 0 hits. None found."
+    ]
+  },
+  {
+    "slug": "adelaide-university-english-language-centre",
+    "school_name": "Adelaide University English Language Centre",
+    "country": "Australia",
+    "website_url": "https://adelaide.edu.au/study/english-language-centre/",
+    "source_urls": ["https://adelaide.edu.au/study/english-language-centre/"],
+    "checked_on": "2026-11-26",
+    "about_en": "The English Language Centre (ELC) is part of Adelaide University, in the city of Adelaide, Australia. The centre says it has been running English courses for over 30 years. It offers English programs aimed at international students and professionals, and training courses for teachers around the world. Two programs are listed for students: the Pre-enrolment English Program, for those who have not yet met the minimum English requirements of an Adelaide University degree, and General English for Academic Purposes, which can be taken for professional development, for credit towards a degree at the student's home university, or as a route into a degree at Adelaide University. The page lists two addresses for the centre: Level 11 at 115 Grenfell Street (City Campus East) and Level 3 of the Catherine Helen Spence Building (City Campus West).",
+    "about_ar": "\u2068English Language Centre\u2069 (\u2068ELC\u2069) مركز تابع لـ\u2068Adelaide University\u2069 في مدينة \u2068Adelaide\u2069 بأستراليا. يذكر المركز أنه يدير دورات في اللغة الإنجليزية منذ أكثر من 30 عامًا. ويقدّم برامج في اللغة الإنجليزية موجهة إلى الطلاب الدوليين والمهنيين، ودورات تدريبية للمعلمين حول العالم. ويُذكر للطلاب برنامجان: \u2068Pre-enrolment English Program\u2069 للطلاب الذين لم يستوفوا بعد الحد الأدنى من متطلبات اللغة الإنجليزية لدرجة في \u2068Adelaide University\u2069، و\u2068General English for Academic Purposes\u2069 الذي يمكن دراسته للتطوير المهني، أو للحصول على رصيد نحو درجة علمية في جامعة الطالب في بلده، أو كطريق إلى درجة علمية في \u2068Adelaide University\u2069. وتورد الصفحة عنوانين للمركز: الطابق 11 في 115 \u2068Grenfell Street\u2069 (\u2068City Campus East\u2069) والطابق 3 من مبنى \u2068Catherine Helen Spence Building\u2069 (\u2068City Campus West\u2069).",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://adelaide.edu.au/robots.txt) allows all paths (empty Disallow). 1 page fetched with plain curl: the English Language Centre page (the catalogue website_url); it states the facts used, so no further page was fetched.",
+      "Facts from the page body: 'The English Language Centre (ELC) at Adelaide University', programs for international students and professionals and teacher training courses for educators worldwide, the PEP and GEAP descriptions, 'delivering ... English language programs for more than 30 years', and the two campus addresses in the 'Contact us' block (Level 11/115 Grenfell St, Adelaide City Campus East; Level 3 Catherine Helen Spence Building, Adelaide City Campus West). The page's own wording 'Adelaide University' is used as the university's name.",
+      "The catalogue lists this as a university pathway language centre, so «مركز» (centre) is used in Arabic for the language centre inside a university, as allowed, rather than «معهد». Glossary G-21 literally says «معهد» for every listed school, so «مركز» (a centre inside a university) is a deliberate departure from it; a native reader and the glossary owner should confirm.",
+      "Left out on purpose: 'Trusted expertise', 'high-quality', 'ideal preparation', 'experienced teachers', 'passionate teachers' and the other marketing adjectives; the 'Quality teaching / Valuable connections / Tangible results' list; the Teaching Development Centre's course names (EMI, CLIL, TESOL) and delivery modes; the footer university provider and CRICOS numbers and the acknowledgement of country; all navigation labels. The catalogue summary mentions five-week blocks and five levels, which are not on the page read and are not used.",
+      "Photos: Commons search '\"Adelaide University\" \"English Language Centre\"' (namespace File) returned 0 hits. None found."
+    ]
+  }
+]

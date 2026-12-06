@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  aboutStoryFixes,
   buildFile,
   mergeSources,
   normalizeAccreditations,
+  readAboutStories,
   toImporterAccreditation,
   type Fixes,
   type Override,
@@ -1350,5 +1352,108 @@ describe("the committed dataset", () => {
       readFileSync("data/catalogue/schools.merged.json", "utf8"),
     ) as unknown;
     expect(onDisk).toEqual(JSON.parse(JSON.stringify(built.file)));
+  });
+});
+
+describe("About stories folded into rows", () => {
+  const story = (over: Row = {}): Row => ({
+    slug: "example-school",
+    school_name: "Example School",
+    country: "Ireland",
+    website_url: "https://www.example-school.ie/",
+    source_urls: ["https://www.example-school.ie/about"],
+    checked_on: "2026-11-24",
+    about_en: "A school in Dublin.",
+    about_ar: "مدرسة في ⁨Dublin⁩.",
+    about_ar_status: "awaiting native read",
+    photos: [{ url: "https://commons.wikimedia.org/wiki/File:X.jpg" }],
+    notes: "robots.txt allowed",
+    ...over,
+  });
+  const merge = (
+    batches: { batch: string; stories: Row[] }[],
+    schools: Row[] = [school({ summaryAr: undefined })],
+  ) =>
+    mergeSources(
+      [source("a", schools)],
+      {},
+      {
+        courseTiers: [],
+        accreditationSources: [],
+        urlUpgrades: [],
+        courseFields: [],
+        accommodationFields: [],
+        rowFields: aboutStoryFixes(batches),
+      },
+    );
+
+  it("sets the five description fields and nothing else from the story", () => {
+    const out = merge([{ batch: "batch-1", stories: [story()] }]).rows[0]!;
+    expect(out).toMatchObject({
+      descriptionEn: "A school in Dublin.",
+      descriptionAr: "مدرسة في ⁨Dublin⁩.",
+      descriptionArStatus: "awaiting native read",
+      descriptionCheckedOn: "2026-11-24",
+      descriptionSourceUrls: ["https://www.example-school.ie/about"],
+    });
+    expect((out.provenance as Row).fixes).toEqual([
+      expect.stringContaining("About story, batch-1"),
+    ]);
+  });
+
+  it("does not copy photos or notes", () => {
+    const out = merge([{ batch: "batch-1", stories: [story()] }]).rows[0]!;
+    for (const key of ["photos", "notes", "about_en", "school_name"])
+      expect(key in out, key).toBe(false);
+    expect(JSON.stringify(out)).not.toContain("commons.wikimedia.org");
+  });
+
+  it("fails on a slug that is not in the dataset", () => {
+    expect(() =>
+      merge([
+        { batch: "batch-1", stories: [story({ slug: "no-such-school" })] },
+      ]),
+    ).toThrow(/matches nothing/);
+  });
+
+  it("fails when the row already has a description, and when two batches tell the same school", () => {
+    expect(() =>
+      merge(
+        [{ batch: "batch-1", stories: [story()] }],
+        [school({ descriptionEn: "Written by hand." })],
+      ),
+    ).toThrow(/descriptionEn is already/);
+    expect(() =>
+      merge([
+        { batch: "batch-1", stories: [story()] },
+        { batch: "batch-2", stories: [story()] },
+      ]),
+    ).toThrow(/already/);
+  });
+
+  it("refuses a story with a missing field or no source", () => {
+    expect(() =>
+      aboutStoryFixes([{ batch: "b", stories: [story({ about_en: "" })] }]),
+    ).toThrow(/about_en/);
+    expect(() =>
+      aboutStoryFixes([{ batch: "b", stories: [story({ source_urls: [] })] }]),
+    ).toThrow(/source_urls/);
+  });
+
+  it("is deterministic", () => {
+    const batches = [{ batch: "batch-1", stories: [story()] }];
+    expect(merge(batches)).toEqual(merge(batches));
+  });
+
+  it("leaves the committed dataset alone by default; the stories fold only when asked", () => {
+    expect(readAboutStories().flatMap((b) => b.stories)).toHaveLength(29);
+    expect(buildFile().file.schools.some((r) => "descriptionEn" in r)).toBe(
+      false,
+    );
+    const withStories = buildFile(".", { aboutStories: true }).file;
+    expect(
+      withStories.schools.filter((r) => "descriptionEn" in r),
+    ).toHaveLength(29);
+    expect(buildFile(".", { aboutStories: true }).file).toEqual(withStories);
   });
 });

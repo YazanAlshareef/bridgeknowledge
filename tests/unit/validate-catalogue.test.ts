@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  arabicLineProblems,
   blockedReason,
   collectIssues,
   countByCountry,
+  descriptionProblems,
   editorWordProblems,
   expiredPeriodProblems,
   summaryArProblems,
@@ -2174,5 +2176,134 @@ describe("fourth review", () => {
         ),
       ).toContain("checked-on-old");
     });
+  });
+});
+
+describe("About story of a ready row", () => {
+  const story = (over: Row = {}): Row =>
+    row({
+      descriptionEn: "A language school in Dublin, 20 hours a week.",
+      descriptionAr: "مدرسة لغات في ⁨Dublin⁩ بمعدل 20 ساعة أسبوعيًا.",
+      descriptionArStatus: "awaiting native read",
+      descriptionCheckedOn: "2026-11-24",
+      descriptionSourceUrls: ["https://www.example-school.ie/about-us/"],
+      ...over,
+    });
+  const TODAY = "2026-12-01";
+  const problems = (over: Row = {}) =>
+    descriptionProblems(story(over), TODAY).join(" | ");
+
+  it("accepts a complete story, and a row with none", () => {
+    expect(descriptionProblems(story(), TODAY)).toEqual([]);
+    expect(descriptionProblems(row(), TODAY)).toEqual([]);
+    expect(validateDataset([story()] as never[]).violations).toEqual([]);
+  });
+
+  it("fails a number the Arabic drops or adds", () => {
+    expect(
+      problems({
+        descriptionAr: "مدرسة لغات في ⁨Dublin⁩ أسبوعيًا.",
+      }),
+    ).toMatch(/descriptionAr numbers/);
+  });
+
+  it("fails Latin letters outside the isolates, and unbalanced isolates", () => {
+    expect(
+      problems({
+        descriptionAr: "مدرسة لغات في Dublin بمعدل 20 ساعة أسبوعيًا.",
+      }),
+    ).toMatch(/Latin letters outside/);
+    expect(
+      problems({
+        descriptionAr:
+          "مدرسة لغات في ⁨Dublin بمعدل 20 ساعة أسبوعيًا ومعها كلمات كثيرة.",
+      }),
+    ).toMatch(/unbalanced isolates/);
+    expect(
+      problems({
+        descriptionAr:
+          "مدرسة لغات في Dublin⁩ بمعدل 20 ساعة أسبوعيًا ومعها كلمات كثيرة.",
+      }),
+    ).toMatch(/unbalanced isolates/);
+  });
+
+  it("fails a source address that is not on the school's own site, or not https", () => {
+    expect(
+      problems({ descriptionSourceUrls: ["https://other-site.com/about"] }),
+    ).toMatch(/not on the school's own site/);
+    expect(
+      problems({ descriptionSourceUrls: ["http://www.example-school.ie/a"] }),
+    ).toMatch(/not an https address/);
+    // www. is ignored in both directions.
+    expect(
+      problems({ descriptionSourceUrls: ["https://example-school.ie/a"] }),
+    ).toBe("");
+  });
+
+  it("fails a date in the future, or one that is not a real ISO date", () => {
+    expect(problems({ descriptionCheckedOn: "2026-12-02" })).toMatch(/future/);
+    expect(problems({ descriptionCheckedOn: "2026-02-30" })).toMatch(
+      /not an ISO date/,
+    );
+    expect(problems({ descriptionCheckedOn: "24/11/2026" })).toMatch(
+      /not an ISO date/,
+    );
+    expect(problems({ descriptionCheckedOn: TODAY })).toBe("");
+  });
+
+  it("fails a partial set: all five fields come together", () => {
+    for (const key of [
+      "descriptionEn",
+      "descriptionAr",
+      "descriptionArStatus",
+      "descriptionCheckedOn",
+      "descriptionSourceUrls",
+    ])
+      expect(problems({ [key]: undefined }), key).toMatch(
+        new RegExp(`all five.*${key}`),
+      );
+    expect(problems({ descriptionSourceUrls: [] })).toMatch(
+      /descriptionSourceUrls/,
+    );
+  });
+
+  it("fails a missing or blank descriptionArStatus", () => {
+    expect(problems({ descriptionArStatus: undefined })).toMatch(
+      /descriptionArStatus/,
+    );
+    expect(problems({ descriptionArStatus: "  " })).toMatch(
+      /descriptionArStatus/,
+    );
+  });
+
+  it("is a dataset violation on a ready row, and a claim word needs the English to make it", () => {
+    const bad = story({ descriptionCheckedOn: "2999-01-01" });
+    expect(validateDataset([bad] as never[]).violations.join(" ")).toMatch(
+      /descriptionCheckedOn/,
+    );
+    expect(
+      problems({
+        descriptionAr: "مدرسة لغات رسمية في ⁨Dublin⁩ بمعدل 20 ساعة أسبوعيًا.",
+      }),
+    ).toMatch(/claim word/);
+  });
+
+  it("reads descriptionEn for editor words", () => {
+    expect(
+      editorWordProblems(
+        story({ descriptionEn: "A school; the dataset was extracted." }),
+      ).join(" "),
+    ).toMatch(/descriptionEn uses editor word/);
+  });
+});
+
+describe("arabicLineProblems", () => {
+  it("names the field it checks, and summaryArProblems is the same check on summaryAr", () => {
+    expect(arabicLineProblems("", "x", "descriptionAr")).toEqual([
+      "descriptionAr is missing or empty",
+    ]);
+    expect(summaryArProblems({ summaryAr: "", summaryEn: "x" })).toEqual([
+      "summaryAr is missing or empty",
+    ]);
   });
 });
