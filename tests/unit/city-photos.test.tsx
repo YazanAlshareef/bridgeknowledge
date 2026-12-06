@@ -5,14 +5,22 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { CityCard } from "@/components/ui/city-card";
-import { CITY_PHOTOS } from "@/lib/city-photos";
+import { CountryBanner } from "@/components/home/CountryBanner";
+import { CITY_PHOTOS, type CityPhoto } from "@/lib/city-photos";
+import { COUNTRY_PHOTOS, countryPhoto } from "@/lib/country-photos";
 
 const ALLOWED = /^(CC0|CC BY(-SA)? \d\.\d)$/;
 const MAX_FILE = 150 * 1024;
-const MAX_TOTAL = 2.5 * 1024 * 1024;
+// 15 existing city photos plus 22 cities and 7 countries at <= 70 KB each.
+const MAX_TOTAL = 4 * 1024 * 1024;
 
 describe("city photos: licence, files and words", () => {
-  const entries = Object.entries(CITY_PHOTOS);
+  const entries = [
+    ...Object.entries(CITY_PHOTOS),
+    ...Object.entries(COUNTRY_PHOTOS).map(
+      ([c, p]) => [`country ${c}`, p] as const,
+    ),
+  ];
 
   it("has at least twelve cities", () => {
     expect(entries.length).toBeGreaterThanOrEqual(12);
@@ -50,7 +58,7 @@ describe("city photos: licence, files and words", () => {
     });
   }
 
-  it("keeps the repository's photo weight under 2.5 MB in total", () => {
+  it("keeps the repository's photo weight under 4 MB in total", () => {
     const total = entries.reduce(
       (n, [, p]) => n + statSync(join(process.cwd(), "public", p.file)).size,
       0,
@@ -90,5 +98,56 @@ describe("CityCard with and without a photo", () => {
     const html = render("galway");
     expect(html).not.toContain("<img");
     expect(html).toContain("Illustration");
+  });
+});
+
+describe("CountryBanner with and without a photo", () => {
+  const photo: CityPhoto = {
+    file: "/photos/countries/xx.webp",
+    width: 960,
+    height: 540,
+    author: "A Photographer",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Example.jpg",
+    retrieved: "2026-12-06",
+    alt: { en: "A calm coast in daylight", ar: "ساحل هادئ في وضح النهار" },
+  };
+
+  it("renders nothing for a country with no photograph", () => {
+    expect(countryPhoto("zz")).toBeUndefined();
+    const html = renderToStaticMarkup(
+      <CountryBanner code="zz" countryName="Nowhere" locale="en" />,
+    );
+    expect(html).toBe("");
+  });
+
+  it("shows the photo lazily with alt text and a credit line", () => {
+    const html = renderToStaticMarkup(
+      <CountryBanner
+        code="xx"
+        countryName="Examplia"
+        locale="en"
+        photo={photo}
+      />,
+    );
+    expect(html).toContain('src="/photos/countries/xx.webp"');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('width="960"');
+    expect(html).toContain('alt="A calm coast in daylight"');
+    expect(html).toContain("Photo of Examplia by A Photographer, CC BY 4.0");
+  });
+
+  it("isolates the Latin names in the Arabic credit", () => {
+    const html = renderToStaticMarkup(
+      <CountryBanner
+        code="xx"
+        countryName="إكسامبليا"
+        locale="ar"
+        photo={photo}
+      />,
+    );
+    expect(html).toContain("ساحل هادئ");
+    expect(html).toContain("\u2066A Photographer\u2069");
   });
 });

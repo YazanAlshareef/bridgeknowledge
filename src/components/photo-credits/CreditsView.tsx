@@ -2,13 +2,25 @@ import { Container } from "@/components/ui/container";
 import { Eyebrow, Heading } from "@/components/ui/heading";
 import { TextLink } from "@/components/ui/text-link";
 import { CITY_PHOTOS } from "@/lib/city-photos";
+import { COUNTRY_PHOTOS } from "@/lib/country-photos";
 import { HERO_PHOTO } from "@/lib/hero-photo";
 import type { Locale } from "@/lib/locale";
 
 import { CREDITS_COPY } from "./credits-copy";
 
 /** "new-york" -> "New York": the slug is the only city name this page needs. */
+const COUNTRY_NAMES: Record<string, string> = {
+  au: "Australia",
+  ca: "Canada",
+  gb: "United Kingdom",
+  ie: "Ireland",
+  mt: "Malta",
+  nz: "New Zealand",
+  us: "United States",
+};
+const LABEL_OVERRIDES: Record<string, string> = { "st-julians": "St Julian's" };
 function cityLabel(slug: string): string {
+  if (LABEL_OVERRIDES[slug]) return LABEL_OVERRIDES[slug];
   return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
@@ -23,9 +35,18 @@ export function CreditsView({ locale }: { locale: Locale }) {
       label: cityLabel(slug),
       lang: "en" as const,
     }));
+  const countries = Object.entries(COUNTRY_PHOTOS)
+    .map(([code, photo]) => ({
+      slug: `country-${code}`,
+      photo,
+      label: COUNTRY_NAMES[code] ?? code.toUpperCase(),
+      lang: "en" as const,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
   // The homepage banner is a photograph of London; its row is in the reader's language.
   const rows = [
     ...cities,
+    ...countries,
     { slug: "home-hero", photo: HERO_PHOTO, label: copy.heroRow, lang: locale },
   ];
 
