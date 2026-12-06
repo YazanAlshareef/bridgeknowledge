@@ -8,6 +8,27 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0071 — Open the site to the public and to search engines before the legal rows are done
+
+**Status:** Accepted on 6 Dec 2026 by the owner, who chose it on a decision card after being told the readiness list in
+`docs/MVP_READINESS.md` part B says to wait. Supersedes, for timing only, the rule in D-0053 and part B that the gate and
+the noindex switch stay on until every row in part B is done. The mechanism of D-0053 is unchanged.
+
+**Decided.**
+
+- Once the custom domain is live and the database role passwords have been rotated, Production gets
+  `SITE_ACCESS_GATE=off` and `SITE_INDEXING=on` (exact values), with `NEXT_PUBLIC_APP_URL` set to the custom domain, and
+  is redeployed. The redeploy is required: the `X-Robots-Tag` header is read in `next.config.ts` at build time, and
+  `NEXT_PUBLIC_APP_URL` is inlined into the build.
+- No code changes. Both switches stay environment variables, so closing the site again is the reverse change plus a
+  redeploy.
+
+**Costs and accepted risks.** The public will see what part B still lists as not done: privacy notice, terms and cookie
+pages that are drafts not yet reviewed by a lawyer, no legal entity behind them, school prices shown without signed
+contracts, an interface not yet read by a native Arabic speaker, no email (no password reset), and no error or uptime
+monitoring. Search engines will index the pages as they are. The owner accepted these on 6 Dec 2026. The Gemini agents
+stay off; this decision does not turn them on, and no real student text goes to a provider until its own rows are done.
+
 ## D-0069 — `lowestPriceMinor` means the cheapest ladder rate, not the list price
 
 **Status:** Proposed on 11 Nov 2026 by Builder 4, branch `claude/real-data-fixes`. Records the API consequence of D-0068.
