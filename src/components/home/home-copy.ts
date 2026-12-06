@@ -24,6 +24,8 @@ import type { CourseType, JourneyStage } from "@/server/domain/enums";
  * "What happens after you choose" — end-to-end tests find the page by them.
  */
 export interface HomeCopy {
+  /** The browser-tab title; `brandedTitle` adds the brand after it. */
+  metaTitle: string;
   eyebrow: string;
   title: string;
   lead: string;
@@ -74,6 +76,7 @@ export interface HomeCopy {
 
 export const HOME_COPY = {
   en: {
+    metaTitle: "Compare English language schools abroad",
     eyebrow: "Bridge Knowledge",
     title: "Study English abroad, without guessing your way through it.",
     lead: "Compare English language schools, apply in a few steps, and follow every stage afterwards, from your offer to your first day of class.",
@@ -153,6 +156,8 @@ export const HOME_COPY = {
   },
 
   ar: {
+    // Awaiting a native read (docs/TASKS.md).
+    metaTitle: "قارن بين معاهد اللغة الإنجليزية بالخارج",
     eyebrow: "بريدج نولدج",
     title: "ادرس الإنجليزي بالخارج، وأنت فاهم كل خطوة.",
     lead: "قارن بين معاهد اللغة الإنجليزية، وقدّم طلبك بخطوات بسيطة، وتابع كل مرحلة بعدها من عرض القبول إلى أول يوم دراسة.",

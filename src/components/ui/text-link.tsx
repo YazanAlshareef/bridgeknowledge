@@ -25,11 +25,14 @@ export function TextLink({
   children,
   external = false,
   locale = "en",
+  tone = "default",
   className,
   ...rest
 }: Omit<ComponentPropsWithoutRef<typeof Link>, "href" | "target" | "rel"> & {
   href: string;
   external?: boolean;
+  /** `band` is for a link on an ink band, where cobalt is too faint. */
+  tone?: "default" | "band";
   /** Language of the "opens in a new tab" note. Only used when `external`. */
   locale?: Locale;
 }) {
@@ -37,7 +40,10 @@ export function TextLink({
     <Link
       href={href}
       className={cn(
-        "text-accent hover:text-accent-hover underline decoration-1 underline-offset-4 hover:decoration-2",
+        tone === "band"
+          ? "text-band-ink hover:text-band-accent"
+          : "text-accent hover:text-accent-hover",
+        "underline decoration-1 underline-offset-4 hover:decoration-2",
         external && "inline-flex items-center gap-1",
         className,
       )}
