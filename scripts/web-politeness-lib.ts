@@ -29,10 +29,18 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 
 /** The product token a robots.txt group may name us by. */
 export const ROBOTS_PRODUCT_TOKEN = "bridgeknowledge";
+
+/** Every name a robots.txt group may use for us (our two user agents and the product). */
+export const ROBOTS_PRODUCT_TOKENS: readonly string[] = [
+  "bridgeknowledge",
+  "bridgeknowledge-pagetext",
+  "bridgeknowledge-preflight",
+];
 
 /** Minimum gap between two requests to one host, in milliseconds. */
 export const MIN_HOST_GAP_MS = 3000;
@@ -41,8 +49,11 @@ export const MIN_HOST_GAP_MS = 3000;
 export const FETCH_TIMEOUT_MS = 15_000;
 
 export const MAX_ROBOTS_BYTES = 512 * 1024;
-export const MAX_RULE_CHARS = 2048;
-const MAX_MATCH_CHARS = 4096;
+export const MAX_RULE_CHARS = 512;
+export const MAX_MATCH_CHARS = 1024;
+export const MAX_RULES_PER_GROUP = 1000;
+/** Character comparisons one robots decision may spend before it gives up. */
+export const MATCH_STEP_BUDGET = 200_000;
 
 export type FetchLike = (
   input: string,
@@ -107,8 +118,11 @@ function isPrivateIPv4(a: number, b: number, c: number): boolean {
     (a === 169 && b === 254) || // link-local, cloud metadata
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 0 && c === 0) ||
+    (a === 192 && b === 0 && c === 2) || // documentation
     (a === 192 && b === 168) ||
     (a === 198 && (b === 18 || b === 19)) ||
+    (a === 198 && b === 51 && c === 100) || // documentation
+    (a === 203 && b === 0 && c === 113) || // documentation
     a >= 224 // multicast, reserved, broadcast
   );
 }
@@ -128,6 +142,11 @@ export function isPrivateAddress(address: string): boolean {
   if (zeros(7) && g[7] <= 1) return true; // :: and ::1
   if (zeros(5) && g[5] === 0xffff) return v4(g[6], g[7]); // IPv4-mapped
   if (zeros(6)) return v4(g[6], g[7]); // IPv4-compatible
+  // ::ffff:0:a.b.c.d, IPv4-translated (SIIT)
+  if (zeros(4) && g[4] === 0xffff && g[5] === 0) return v4(g[6], g[7]);
+  if (g[0] === 0x64 && g[1] === 0xff9b && g[2] === 1) return true; // 64:ff9b:1::/48
+  if (g[0] === 0x2001 && g[1] === 0x0db8) return true; // documentation
+  if ((g[0] & 0xffc0) === 0xfec0) return true; // fec0::/10 site-local
   if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) {
     return v4(g[6], g[7]); // NAT64 well-known prefix
   }
@@ -209,13 +228,31 @@ export async function assertPublicTarget(
 }
 
 /**
- * The real fetch for the tools. It speaks http/https itself so that the name
- * is resolved by `safeLookup` at connect time: every answer is checked and a
- * private one refuses the connection. It never follows redirects (the callers
- * do, hop by hop), sends no cookies and ignores Set-Cookie, and does not use
- * HTTP(S)_PROXY settings.
+ * The real fetch for the tools. It speaks http/https itself, with its own
+ * explicit agents (so no proxy setting in the environment, such as
+ * NODE_USE_ENV_PROXY, can route it round the guard), and resolves names
+ * itself at connect time: every answer is checked and a private one refuses
+ * the connection. An IP-literal host is checked before connecting. It never
+ * follows redirects (the callers do, hop by hop), sends no cookies and
+ * ignores Set-Cookie.
  */
 export function createSafeFetch(lookup: Lookup = systemLookup): FetchLike {
+  return createGuardedFetch(lookup, isPrivateAddress);
+}
+
+const httpAgent = new http.Agent({ keepAlive: false });
+const httpsAgent = new https.Agent({ keepAlive: false });
+
+/**
+ * The connect step behind `createSafeFetch`, with the address check as a
+ * parameter so a test can reach a loopback server. It is exported only for
+ * tests: nothing on the command line or in the environment can select a
+ * different check, and the tools call `createSafeFetch`.
+ */
+export function createGuardedFetch(
+  lookup: Lookup,
+  isBlocked: (address: string) => boolean,
+): FetchLike {
   const safeLookup = (
     hostname: string,
     options: { all?: boolean; family?: number },
@@ -223,7 +260,7 @@ export function createSafeFetch(lookup: Lookup = systemLookup): FetchLike {
   ) => {
     lookup(hostname).then(
       (answers) => {
-        const bad = answers.find((a) => isPrivateAddress(a.address));
+        const bad = answers.find((a) => isBlocked(a.address));
         if (bad || answers.length === 0) {
           callback(
             new UnsafeTargetError(
@@ -244,7 +281,15 @@ export function createSafeFetch(lookup: Lookup = systemLookup): FetchLike {
   return (input, init) =>
     new Promise<Response>((resolve, reject) => {
       const url = new URL(input);
-      const transport = url.protocol === "https:" ? https : http;
+      const literal = url.hostname.replace(/^\[|\]$/g, "");
+      if (isIP(literal) !== 0 && isBlocked(literal)) {
+        reject(
+          new UnsafeTargetError(`${literal} is a private or reserved address`),
+        );
+        return;
+      }
+      const secure = url.protocol === "https:";
+      const transport = secure ? https : http;
       const headers: Record<string, string> = { "accept-encoding": "identity" };
       new Headers(init?.headers).forEach((value, key) => {
         if (key.toLowerCase() !== "cookie") headers[key] = value;
@@ -254,6 +299,7 @@ export function createSafeFetch(lookup: Lookup = systemLookup): FetchLike {
         {
           method: init?.method ?? "GET",
           headers,
+          agent: secure ? httpsAgent : httpAgent,
           lookup: safeLookup as never,
           signal: init?.signal ?? undefined,
         },
@@ -272,10 +318,7 @@ export function createSafeFetch(lookup: Lookup = systemLookup): FetchLike {
           resolve(
             new Response(
               empty ? null : (Readable.toWeb(res) as unknown as BodyInit),
-              {
-                status,
-                headers: out,
-              },
+              { status, headers: out },
             ),
           );
         },
@@ -372,6 +415,24 @@ export function fileThrottleStore(dir: string) {
   };
 }
 
+/** The folder both tools keep per-host request times in. */
+export function defaultThrottleDir(): string {
+  return join(homedir(), ".cache", "bridgeknowledge-page-text-throttle");
+}
+
+/**
+ * The throttle both command-line tools use, so a pre-flight and a page save
+ * a moment apart still keep the 3-second gap on one host.
+ */
+export function createPersistentThrottle(
+  now: () => number,
+  sleep: (ms: number) => Promise<void>,
+  dir: string = defaultThrottleDir(),
+): HostThrottle {
+  const store = fileThrottleStore(dir);
+  return createHostThrottle({ now, sleep, load: store.load, save: store.save });
+}
+
 const signals = new WeakMap<Response, AbortSignal>();
 
 export type PoliteOptions = {
@@ -456,12 +517,25 @@ export async function readCapped(
 
 type RobotsRule = { allow: boolean; pattern: string };
 
+export type RobotsDecision =
+  | { state: "allowed" | "disallowed"; rule: string | null }
+  | { state: "unknown"; rule: null; note: string };
+
 export type Robots = {
-  /** True when no rule disallows this path (path includes the query string). */
+  /** The decision for a path (with query string); `unknown` fails closed. */
+  decide: (pathAndQuery: string) => RobotsDecision;
+  /** True only when `decide` says allowed: unknown counts as not allowed. */
   allows: (pathAndQuery: string) => boolean;
   /** The rule that decided, for messages. */
   decidedBy: (pathAndQuery: string) => string | null;
 };
+
+export class RobotsBudgetError extends Error {
+  constructor() {
+    super("robots.txt is too complex to check safely");
+    this.name = "RobotsBudgetError";
+  }
+}
 
 const UNRESERVED = /[A-Za-z0-9\-._~]/;
 
@@ -473,13 +547,33 @@ export function normalisePercent(text: string): string {
   });
 }
 
+/** Non-ASCII characters as UTF-8 percent escapes (a lone surrogate becomes U+FFFD). */
+export function encodeNonAscii(text: string): string {
+  let out = "";
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) as number;
+    if (cp < 0x80) out += ch;
+    else if (cp >= 0xd800 && cp <= 0xdfff) out += "%EF%BF%BD";
+    else out += encodeURIComponent(ch);
+  }
+  return out;
+}
+
+/** The form in which rules and paths are compared. */
+const canonical = (text: string) => normalisePercent(encodeNonAscii(text));
+
 /**
  * Whether `text` starts with `pattern`, where `*` matches any run of
- * characters and a trailing `$` means "ends here". Linear in the common case
- * and never worse than pattern length times text length: it backtracks only to
- * the most recent `*`, so a pattern such as "*a*a*a*b" cannot blow up.
+ * characters and a trailing `$` means "ends here". It backtracks only to the
+ * most recent `*`, and every loop step is charged to `budget` (when given):
+ * past the budget it throws `RobotsBudgetError`, so one hostile robots.txt
+ * cannot hold the process.
  */
-export function globMatch(pattern: string, text: string): boolean {
+export function globMatch(
+  pattern: string,
+  text: string,
+  budget?: { left: number },
+): boolean {
   const anchored = pattern.endsWith("$");
   const pat = anchored ? pattern.slice(0, -1) : pattern;
   let p = 0;
@@ -487,6 +581,7 @@ export function globMatch(pattern: string, text: string): boolean {
   let star = -1;
   let mark = 0;
   for (;;) {
+    if (budget && (budget.left -= 1) < 0) throw new RobotsBudgetError();
     if (p === pat.length) {
       if (!anchored || t === text.length) return true;
       if (star < 0) return false;
@@ -518,21 +613,28 @@ export function globMatch(pattern: string, text: string): boolean {
 }
 
 /**
- * Parse a robots.txt body. The group that names `bridgeknowledge` exactly
- * wins over the `*` group; within a group the longest matching pattern wins
- * and Allow beats Disallow on a tie (the usual crawler reading of RFC 9309).
- * Empty User-agent values and rules longer than 2 KB are skipped.
+ * Parse a robots.txt body. A group that names one of our tokens exactly wins
+ * over the `*` group; within a group the longest matching pattern wins and
+ * Allow beats Disallow on a tie (the usual crawler reading of RFC 9309).
+ * Empty User-agent values are skipped. A group with a rule longer than 512
+ * characters, or more than 1000 rules, is not trusted: every decision under
+ * it is `unknown`, as is a path longer than 1024 characters or a match that
+ * overruns the step budget.
  */
 export function parseRobots(
   body: string,
-  productToken: string = ROBOTS_PRODUCT_TOKEN,
+  productTokens: readonly string[] = ROBOTS_PRODUCT_TOKENS,
 ): Robots {
-  type Group = { agents: string[]; rules: RobotsRule[] };
+  type Group = {
+    agents: string[];
+    rules: RobotsRule[];
+    incomplete: string | null;
+  };
   const groups: Group[] = [];
   let current: Group | null = null;
   let lastWasAgent = false;
 
-  for (const rawLine of body.split(/\r?\n/)) {
+  for (const rawLine of body.split(/\r\n|\r|\n/)) {
     const line = rawLine.replace(/#.*$/, "").trim();
     if (!line) continue;
     const colon = line.indexOf(":");
@@ -542,7 +644,7 @@ export function parseRobots(
     if (field === "user-agent") {
       if (value === "") continue;
       if (!current || !lastWasAgent) {
-        current = { agents: [], rules: [] };
+        current = { agents: [], rules: [], incomplete: null };
         groups.push(current);
       }
       current.agents.push(value.toLowerCase());
@@ -551,48 +653,69 @@ export function parseRobots(
       lastWasAgent = false;
       if (!current) continue;
       // An empty Disallow means "nothing is disallowed"; it adds no rule.
-      if (value === "" || value.length > MAX_RULE_CHARS) continue;
-      current.rules.push({
-        allow: field === "allow",
-        pattern: normalisePercent(value),
-      });
+      if (value === "") continue;
+      if (value.length > MAX_RULE_CHARS) {
+        current.incomplete = `a robots.txt rule is longer than ${MAX_RULE_CHARS} characters`;
+      } else if (current.rules.length >= MAX_RULES_PER_GROUP) {
+        current.incomplete = `a robots.txt group has more than ${MAX_RULES_PER_GROUP} rules`;
+      } else {
+        current.rules.push({
+          allow: field === "allow",
+          pattern: canonical(value),
+        });
+      }
     } else {
       lastWasAgent = false;
     }
   }
 
-  const token = productToken.toLowerCase();
-  const named = groups.filter((g) => g.agents.includes(token));
+  const tokens = productTokens.map((t) => t.toLowerCase());
+  const named = groups.filter((g) => g.agents.some((a) => tokens.includes(a)));
   const star = groups.filter((g) => g.agents.includes("*"));
-  const chosen = (named.length > 0 ? named : star).flatMap((g) => g.rules);
+  const used = named.length > 0 ? named : star;
+  const rules = used.flatMap((g) => g.rules);
+  const incomplete = used.find((g) => g.incomplete)?.incomplete ?? null;
 
-  const decide = (pathAndQuery: string): RobotsRule | null => {
-    const subject = normalisePercent(pathAndQuery).slice(0, MAX_MATCH_CHARS);
-    let best: RobotsRule | null = null;
-    for (const rule of chosen) {
-      if (!globMatch(rule.pattern, subject)) continue;
-      if (
-        !best ||
-        rule.pattern.length > best.pattern.length ||
-        (rule.pattern.length === best.pattern.length && rule.allow)
-      ) {
-        best = rule;
-      }
+  const decide = (pathAndQuery: string): RobotsDecision => {
+    if (incomplete) return { state: "unknown", rule: null, note: incomplete };
+    const subject = canonical(pathAndQuery);
+    if (subject.length > MAX_MATCH_CHARS) {
+      return {
+        state: "unknown",
+        rule: null,
+        note: `the path is longer than ${MAX_MATCH_CHARS} characters`,
+      };
     }
-    return best;
+    const budget = { left: MATCH_STEP_BUDGET };
+    let best: RobotsRule | null = null;
+    try {
+      for (const rule of rules) {
+        if (!globMatch(rule.pattern, subject, budget)) continue;
+        if (
+          !best ||
+          rule.pattern.length > best.pattern.length ||
+          (rule.pattern.length === best.pattern.length && rule.allow)
+        ) {
+          best = rule;
+        }
+      }
+    } catch (error) {
+      if (error instanceof RobotsBudgetError) {
+        return { state: "unknown", rule: null, note: error.message };
+      }
+      throw error;
+    }
+    if (!best) return { state: "allowed", rule: null };
+    return {
+      state: best.allow ? "allowed" : "disallowed",
+      rule: `${best.allow ? "Allow" : "Disallow"}: ${best.pattern}`,
+    };
   };
 
   return {
-    allows: (p) => {
-      const rule = decide(p);
-      return rule ? rule.allow : true;
-    },
-    decidedBy: (p) => {
-      const rule = decide(p);
-      return rule
-        ? `${rule.allow ? "Allow" : "Disallow"}: ${rule.pattern}`
-        : null;
-    },
+    decide,
+    allows: (p) => decide(p).state === "allowed",
+    decidedBy: (p) => decide(p).rule,
   };
 }
 
@@ -670,13 +793,19 @@ export function verdictFor(file: RobotsFile, url: string): RobotsVerdict {
   if (file.state === "none") return { state: "allowed", note: file.note };
   if (file.state === "unknown") return { state: "unknown", note: file.note };
   const target = new URL(url);
-  const pathAndQuery = `${target.pathname}${target.search}`;
-  if (file.robots.allows(pathAndQuery)) {
+  const decision = file.robots.decide(`${target.pathname}${target.search}`);
+  if (decision.state === "allowed") {
     return { state: "allowed", note: "robots.txt allows this path" };
+  }
+  if (decision.state === "unknown") {
+    return {
+      state: "unknown",
+      note: `robots.txt could not be applied safely (${decision.note})`,
+    };
   }
   return {
     state: "disallowed",
-    note: `robots.txt disallows this path (${file.robots.decidedBy(pathAndQuery)})`,
+    note: `robots.txt disallows this path (${decision.rule})`,
   };
 }
 
@@ -762,11 +891,36 @@ const SKIPPED_ELEMENTS = new Set([
 ]);
 
 /**
+ * Index of the ">" that ends the tag starting before `from`, skipping a
+ * quoted attribute value (`title="x>y"`), or -1 if there is none.
+ */
+function findTagEnd(html: string, from: number): number {
+  let i = from;
+  while (i < html.length) {
+    const ch = html[i];
+    if (ch === ">") return i;
+    if (ch === '"' || ch === "'") {
+      let k = i - 1;
+      while (k >= from && /\s/.test(html[k])) k -= 1;
+      if (html[k] === "=") {
+        const close = html.indexOf(ch, i + 1);
+        if (close < 0) return -1;
+        i = close + 1;
+        continue;
+      }
+    }
+    i += 1;
+  }
+  return -1;
+}
+
+/**
  * Visible text of an HTML page: scripts, styles, comments, templates and
  * inline SVG go; block-level tags become line breaks; entities are decoded;
- * runs of spaces collapse. One left-to-right scan with indexOf, so cost is
- * linear. An unterminated comment, tag or skipped element hides the rest of
- * the page. Not a browser: text hidden by CSS stays.
+ * runs of spaces collapse. One left-to-right scan, so cost is linear. An
+ * unterminated comment, tag, script or style hides the rest of the page (as a
+ * browser would); a <head> with no </head> hides nothing. Not a browser: text
+ * hidden by CSS stays.
  */
 export function htmlToText(html: string): string {
   const lower = html.toLowerCase();
@@ -780,10 +934,18 @@ export function htmlToText(html: string): string {
     }
     out += html.slice(i, lt);
     if (lower.startsWith("<!--", lt)) {
-      const end = html.indexOf("-->", lt + 4);
-      if (end < 0) break;
+      let end: number;
+      if (html.startsWith(">", lt + 4))
+        end = lt + 5; // "<!-->" is an empty comment
+      else if (html.startsWith("->", lt + 4))
+        end = lt + 6; // so is "<!--->"
+      else {
+        const close = html.indexOf("-->", lt + 4);
+        if (close < 0) break;
+        end = close + 3;
+      }
       out += " ";
-      i = end + 3;
+      i = end;
       continue;
     }
     const next = html[lt + 1] ?? "";
@@ -797,12 +959,20 @@ export function htmlToText(html: string): string {
       i = lt + 1;
       continue;
     }
-    const gt = html.indexOf(">", lt + 1);
+    const gt = findTagEnd(html, lt + 1);
     if (gt < 0) break;
     const name = nameMatch ? nameMatch[0] : "";
     if (!closing && SKIPPED_ELEMENTS.has(name)) {
       const close = lower.indexOf(`</${name}`, gt + 1);
-      if (close < 0) break;
+      if (close < 0) {
+        if (name === "head") {
+          // No </head>: browsers close it implicitly, so the page is not hidden.
+          out += " ";
+          i = gt + 1;
+          continue;
+        }
+        break;
+      }
       const closeEnd = html.indexOf(">", close);
       if (closeEnd < 0) break;
       out += " ";
@@ -822,7 +992,17 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-type Marker = { pattern: RegExp; label: string; weak?: boolean };
+/**
+ * `weak`: only counts when the page has under 3,000 characters of text.
+ * `short`: only counts on a thin page (under 300 characters, no <main> or
+ * <article>), because a real page can say "access denied" or "protected by".
+ */
+type Marker = {
+  pattern: RegExp;
+  label: string;
+  weak?: boolean;
+  short?: boolean;
+};
 
 const CHALLENGE_MARKERS: Marker[] = [
   { pattern: /<title>\s*just a moment/i, label: "Cloudflare challenge" },
@@ -838,8 +1018,6 @@ const CHALLENGE_MARKERS: Marker[] = [
     pattern: /attention required!? \|? ?cloudflare/i,
     label: "Cloudflare block page",
   },
-  // Cloudflare injects this script into ordinary pages too.
-  { pattern: /challenge-platform/i, label: "Cloudflare script", weak: true },
   {
     pattern: /checking your browser before accessing/i,
     label: "browser check page",
@@ -851,6 +1029,7 @@ const CHALLENGE_MARKERS: Marker[] = [
   {
     pattern: /protected by vercel|vercel authentication/i,
     label: "Vercel protection page",
+    short: true,
   },
   {
     pattern: /px-captcha|_incapsula_|incapsula incident/i,
@@ -872,7 +1051,11 @@ const CHALLENGE_MARKERS: Marker[] = [
     label: "human check",
     weak: true,
   },
-  { pattern: /<title>\s*access denied/i, label: "access denied page" },
+  {
+    pattern: /<title>\s*access denied/i,
+    label: "access denied page",
+    short: true,
+  },
 ];
 
 /**
@@ -883,19 +1066,51 @@ const CHALLENGE_MARKERS: Marker[] = [
  */
 export function detectChallenge(html: string): string | null {
   const textLength = htmlToText(html).length;
-  for (const { pattern, label, weak } of CHALLENGE_MARKERS) {
+  const thin = textLength < 300 && !/<(main|article)\b/i.test(html);
+  for (const { pattern, label, weak, short } of CHALLENGE_MARKERS) {
     if (!pattern.test(html)) continue;
     if (weak && textLength > 3000) continue;
+    if (short && !thin) continue;
     return label;
   }
   return null;
 }
 
-/** A Location header or page that points at a sign-in step. */
+const LOGIN_SEGMENTS = new Set([
+  "login",
+  "log-in",
+  "signin",
+  "sign-in",
+  "sso",
+  "sso-api", // Vercel's protected-preview redirect
+  "oauth",
+  "oauth2",
+  "authenticate",
+  "authorize",
+  "auth",
+  "saml",
+  "adfs",
+]);
+const LOGIN_HOST_LABELS = new Set(["login", "signin", "sso", "auth", "oauth"]);
+
+/**
+ * A Location that points at a sign-in step: a whole path segment such as
+ * /login or /sso-api, or a host such as login.example.com. Ordinary paths
+ * like /session-info or /accounts/ are not flagged.
+ */
 export function looksLikeLoginUrl(location: string): boolean {
-  return /(^|[/.?=&-])(log-?in|sign-?in|sso|auth(enticate)?|oauth|session|accounts?)([/.?=&-]|$)/i.test(
-    location,
-  );
+  let url: URL;
+  try {
+    url = new URL(location, "https://relative.invalid/");
+  } catch {
+    return false;
+  }
+  const labels = url.hostname.toLowerCase().split(".");
+  if (labels.length > 2 && LOGIN_HOST_LABELS.has(labels[0])) return true;
+  return url.pathname
+    .toLowerCase()
+    .split("/")
+    .some((segment) => LOGIN_SEGMENTS.has(segment));
 }
 
 export function describeError(error: unknown): string {
@@ -912,7 +1127,7 @@ export function describeError(error: unknown): string {
 export function printable(text: string, max = 200): string {
   return text
     .replace(
-      /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g,
+      /[\u0000-\u001F\u007F-\u009F\u061C\u200B-\u200F\u2028\u2029\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g,
       "?",
     )
     .slice(0, max);

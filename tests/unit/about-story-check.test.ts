@@ -16,6 +16,7 @@ import {
   isolatesBalanced,
   latinOutsideIsolates,
   numbersIn,
+  pagesFor,
   parseArgs,
   realDeps,
   run,
@@ -30,7 +31,11 @@ const read = (name: string) => readFileSync(new URL(name, FIXTURES), "utf8");
 const good = JSON.parse(read("good.json"))[0] as Record<string, unknown>;
 const bad = JSON.parse(read("bad-stories.json")) as Record<string, unknown>[];
 const pageText = read("pages/harbour-lane-about.txt");
-const pages: PageText[] = [{ name: "harbour-lane-about.txt", text: pageText }];
+// One saved page per story, named after its slug, as the copy test requires.
+const pages: PageText[] = [good, ...bad].map((s) => ({
+  name: `${s.slug as string}.txt`,
+  text: pageText,
+}));
 
 /** Every fixture slug is "in the catalogue" except the one built to be unknown. */
 const knownSlugs = new Set(
@@ -96,7 +101,7 @@ describe("about-story-check: one bad fixture per rule", () => {
   it("names the copied words and the page they came from", () => {
     const story = bad.find((s) => s.slug === "bad-copy-run");
     const message = checkStory(story, ctx).problems[0].message;
-    expect(message).toContain("harbour-lane-about.txt");
+    expect(message).toContain("bad-copy-run.txt");
     expect(message).toContain("classes cover everyday english");
   });
 });
@@ -153,12 +158,16 @@ describe("about-story-check: details of each rule", () => {
   it("lets the school name be copied, and any --allow phrase", () => {
     const text = "Harbour Lane English Academy Quay Street Testford open daily";
     const story = { ...good, about_en: `${good.about_en} ${text}` };
-    const withPage: CheckContext = { ...ctx, pages: [{ name: "p.txt", text }] };
+    const ownPage = `${good.slug as string}.txt`;
+    const withPage: CheckContext = {
+      ...ctx,
+      pages: [{ name: ownPage, text }],
+    };
     // 9 words are shared; the name masks 4, which leaves a run of 5.
     expect(codesOf(story, withPage)).not.toContain("copy-run");
     const more = " and then some more words here";
     const story2 = { ...story, about_en: `${story.about_en}${more}` };
-    const pages2 = [{ name: "p.txt", text: `${text}${more}` }];
+    const pages2 = [{ name: ownPage, text: `${text}${more}` }];
     expect(codesOf(story2, { ...withPage, pages: pages2 })).toContain(
       "copy-run",
     );
@@ -275,7 +284,9 @@ describe("about-story-check: command line", () => {
     expect(out.join("\n")).toContain(
       "PASS harbour-lane-english-academy-testford",
     );
-    expect(out.join("\n")).toContain("compared against 1 page file(s)");
+    expect(out.join("\n")).toContain(
+      `compared against ${pages.length} page file(s)`,
+    );
   });
 
   it("accepts an object with a stories array", () => {
@@ -447,5 +458,74 @@ describe("about-story-check: waived numbers, dates and files", () => {
       rmSync(dir, { recursive: true, force: true });
       rmSync(outside, { recursive: true, force: true });
     }
+  });
+});
+
+describe("about-story-check: one page file per story", () => {
+  const slug = good.slug as string;
+
+  it("fails a story that has no saved page text", () => {
+    const others = pages.filter((p) => p.name !== `${slug}.txt`);
+    const result = checkStory(good, { ...ctx, pages: others });
+    expect(result.problems.map((p) => p.code)).toEqual(["no-page-text"]);
+    expect(result.problems[0].message).toContain(`${slug}.txt`);
+  });
+
+  it("compares a story only with its own pages, not another story's", () => {
+    const copied = bad.find((s) => s.slug === "bad-copy-run") as {
+      about_en: string;
+    };
+    // Another school's page holds the copied sentence; this story's own page does not.
+    const other = { name: "some-other-school.txt", text: copied.about_en };
+    const own = { name: `${slug}.txt`, text: "Nothing in common here at all." };
+    const ofCopy = checkStory(
+      { ...good, about_en: copied.about_en },
+      { ...ctx, pages: [other, own] },
+    );
+    expect(ofCopy.problems.map((p) => p.code)).toEqual([]);
+  });
+
+  it("matches <slug>.txt, <slug>.md, <slug>.<name>.txt and files inside a <slug>/ folder", () => {
+    const names = (list: string[]) =>
+      pagesFor(
+        slug,
+        list.map((name) => ({ name, text: "" })),
+      ).map((p) => p.name);
+    expect(
+      names([
+        `${slug}.txt`,
+        `${slug}.md`,
+        `${slug}.about.txt`,
+        `${slug}/home.txt`,
+        `batch-7/${slug}.txt`,
+        `${slug}-two.txt`,
+        `${slug}.pdf`,
+        "other.txt",
+      ]),
+    ).toEqual([
+      `${slug}.txt`,
+      `${slug}.md`,
+      `${slug}.about.txt`,
+      `${slug}/home.txt`,
+      `batch-7/${slug}.txt`,
+    ]);
+  });
+
+  it("reports no-page-text on the command line and exits 1", () => {
+    const files: Record<string, string> = {
+      "good.json": JSON.stringify([good]),
+      "schools.json": JSON.stringify({ schools: [{ slug }] }),
+    };
+    const out: string[] = [];
+    const code = run(["good.json", "--pages", "pages"], {
+      readText: (path) => files[path],
+      listPages: () => [{ name: "unrelated.txt", text: "x" }],
+      out: (l) => out.push(l),
+      err: () => {},
+      today: () => "2026-11-30",
+      defaultSchoolsPath: "schools.json",
+    });
+    expect(code).toBe(1);
+    expect(out.join("\n")).toContain("[no-page-text]");
   });
 });

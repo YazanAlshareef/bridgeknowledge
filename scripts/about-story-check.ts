@@ -1,7 +1,8 @@
 /**
  * The About-story gate (agent workflow audit, item A1).
  *
- *   pnpm exec tsx scripts/about-story-check.ts <batch.json> [--pages <dir>]
+ *   pnpm exec tsx scripts/about-story-check.ts <batch.json>
+ *                 (--pages <dir> | --no-copy-test)
  *                 [--allow <phrase>]... [--schools <file>] [--json]
  *
  * Checks every story in a batch file with the mechanical rules that each
@@ -10,9 +11,15 @@
  * slug, and the six-word copy test against saved page text. It says nothing
  * about whether a story is true or well written; a person still reads it.
  *
+ * The copy test is not optional. --pages <dir> must hold one saved page-text
+ * file per story, named <slug>.txt or <slug>.md (several pages: <slug>.about.txt,
+ * <slug>.home.txt, or files inside a <slug>/ folder). A story with no page file
+ * fails with "no-page-text"; a story is compared only with its own pages.
+ *
  * Other options:
- *   --no-copy-test        run without --pages on purpose. Without either
- *                         option the run prints "COPY TEST NOT RUN" and exits 1.
+ *   --no-copy-test        skip the copy test on purpose. Without --pages or
+ *                         this option the run prints "COPY TEST NOT RUN" and
+ *                         exits 1.
  *   --ok-number <slug>:<n>  waive one number that differs because one side
  *                         writes it as a word (Levels 6 and 7 as
  *                         السادس والسابع, "2 weeks" as أسبوعان). The same can be
@@ -71,7 +78,8 @@ export type ProblemCode =
   | "url-host"
   | "slug-unknown"
   | "slug-duplicate"
-  | "copy-run";
+  | "copy-run"
+  | "no-page-text";
 
 export type Problem = { code: ProblemCode; message: string };
 
@@ -91,7 +99,7 @@ export type CheckContext = {
   knownSlugs: ReadonlySet<string>;
   /** Today as YYYY-MM-DD (UTC). `checked_on` may not be later than tomorrow. */
   today: string;
-  /** Saved page text to run the copy test against. Omit to skip that test. */
+  /** Saved page text, one or more files per story named after its slug. Omit to skip the copy test. */
   pages?: readonly PageText[];
   /** Extra phrases (an address, say) that may be copied from a page. */
   allow?: readonly string[];
@@ -217,6 +225,23 @@ function maskPhrases(tokens: string[], phrases: string[][]): string[] {
     }
   }
   return out;
+}
+
+/**
+ * The saved pages that belong to `slug`: `<slug>.txt`, `<slug>.md`,
+ * `<slug>.<anything>.txt|md`, or any .txt/.md inside a folder named `<slug>`.
+ */
+export function pagesFor(slug: string, pages: readonly PageText[]): PageText[] {
+  return pages.filter((page) => {
+    const parts = page.name.replace(/\\/g, "/").split("/");
+    const file = parts[parts.length - 1];
+    return (
+      parts.slice(0, -1).includes(slug) ||
+      file === `${slug}.txt` ||
+      file === `${slug}.md` ||
+      (file.startsWith(`${slug}.`) && /\.(txt|md)$/i.test(file))
+    );
+  });
 }
 
 export type CopiedRun = { words: string; file: string; length: number };
@@ -441,11 +466,19 @@ export function checkStory(story: unknown, ctx: CheckContext): StoryResult {
   }
 
   if (ctx.pages && en && isNonEmptyString(s.school_name)) {
-    for (const run of copiedRuns(en, s.school_name, ctx.pages, ctx.allow)) {
+    const own = isNonEmptyString(s.slug) ? pagesFor(s.slug, ctx.pages) : [];
+    if (own.length === 0) {
       add(
-        "copy-run",
-        `${run.length} words in a row are copied from ${run.file}: "${shorten(run.words)}".`,
+        "no-page-text",
+        `No saved page text for this story: save it as ${slug}.txt (or ${slug}.md) in the pages folder with save-page-text.ts, so the copy test has something to compare with.`,
       );
+    } else {
+      for (const run of copiedRuns(en, s.school_name, own, ctx.allow)) {
+        add(
+          "copy-run",
+          `${run.length} words in a row are copied from ${run.file}: "${shorten(run.words)}".`,
+        );
+      }
     }
   }
 
@@ -572,9 +605,9 @@ const HELP = [
   "  checked_on is an ISO date, not after tomorrow (UTC).",
   "  website_url and every source URL are https, on the website's host.",
   "  The slug is in data/catalogue/schools.merged.json.",
-  "  No run of 6 or more words copied from the saved page text in --pages.",
+  "  No run of 6 or more words copied from the saved page text: --pages <dir> needs <slug>.txt (or <slug>.md) for every story; a story with none fails.",
   "",
-  "Without --pages the copy test does not run: the tool says COPY TEST NOT RUN and exits 1 unless you pass --no-copy-test.",
+  "The copy test is required: without --pages the tool says COPY TEST NOT RUN and exits 1, unless you pass --no-copy-test to skip it on purpose.",
   "Exit code: 0 pass, 1 a story fails or the copy test was not run, 2 bad usage or an empty or unreadable batch.",
 ].join("\n");
 

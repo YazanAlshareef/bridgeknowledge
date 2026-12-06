@@ -9,11 +9,13 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { homedir, tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   checkOutputPath,
+  defaultOutputRoots,
+  isSafeRoot,
   fetchPageText,
   runSavePageText,
   writeOutput,
@@ -29,8 +31,10 @@ import {
   globMatch,
   htmlToText,
   isPrivateAddress,
+  looksLikeLoginUrl,
   parseRobots,
   printable,
+  RobotsBudgetError,
   readCapped,
   robotsVerdict,
   type FetchLike,
@@ -743,7 +747,7 @@ describe("robots.txt matching cannot be made slow", () => {
     expect(value).toBe(false);
     expect(ms).toBeLessThan(100);
     const robots = parseRobots(`User-agent: *\nDisallow: ${pattern}\n`);
-    const second = timed(() => robots.allows(`/${"a".repeat(5000)}`));
+    const second = timed(() => robots.allows(`/${"a".repeat(1000)}`));
     expect(second.value).toBe(true);
     expect(second.ms).toBeLessThan(100);
   });
@@ -763,12 +767,15 @@ describe("robots.txt matching cannot be made slow", () => {
     expect(globMatch("/a$", "/a")).toBe(true);
   });
 
-  it("ignores a rule longer than 2 KB", () => {
+  it("does not trust a group with a rule over 512 characters, or a path over 1024", () => {
     const robots = parseRobots(
-      `User-agent: *\nDisallow: /${"a".repeat(3000)}\nDisallow: /blocked\n`,
+      `User-agent: *\nDisallow: /${"a".repeat(600)}\nDisallow: /blocked\n`,
     );
-    expect(robots.allows(`/${"a".repeat(3000)}`)).toBe(true);
-    expect(robots.allows("/blocked")).toBe(false);
+    expect(robots.decide("/blocked").state).toBe("unknown");
+    expect(robots.allows("/blocked")).toBe(false); // fails closed
+    const ok = parseRobots("User-agent: *\nDisallow: /blocked\n");
+    expect(ok.decide(`/${"a".repeat(1100)}`).state).toBe("unknown");
+    expect(ok.decide("/blocked").state).toBe("disallowed");
   });
 
   it("skips an empty User-agent, matches our token exactly, and normalises percent-encoding", () => {
@@ -854,12 +861,13 @@ describe("detectChallenge markers", () => {
     ).toBeNull();
   });
 
-  it("still calls a nearly empty page with that script a challenge", () => {
+  it("never calls Cloudflare's injected script a challenge, even on a short page", () => {
+    const script =
+      '<script src="/cdn-cgi/challenge-platform/h/b/orchestrate.js"></script>';
+    expect(detectChallenge(`${script}<p>Wait</p>`)).toBeNull();
     expect(
-      detectChallenge(
-        '<script src="/cdn-cgi/challenge-platform/h/b/orchestrate.js"></script><p>Wait</p>',
-      ),
-    ).toMatch(/Cloudflare/);
+      detectChallenge(`${script}<p>${"word ".repeat(500)}</p>`),
+    ).toBeNull();
   });
 
   it("recognises cf-chl, the JavaScript-and-cookies page, Akamai and DataDome", () => {
@@ -1050,7 +1058,7 @@ describe("output path rules", () => {
     );
     expect(() =>
       checkOutputPath(join(outside, "x.txt"), [root], false),
-    ).toThrow(/allowed folder/);
+    ).toThrow(/system temp folder/);
     expect(() => checkOutputPath(`${root}/a/../b.txt`, [root], false)).toThrow(
       /\.\./,
     );
@@ -1059,7 +1067,7 @@ describe("output path rules", () => {
     );
     expect(() => checkOutputPath(root, [root], false)).toThrow();
     expect(() => checkOutputPath(join(root, "x.txt"), [], false)).toThrow(
-      /none is set/,
+      /system temp folder/,
     );
   });
 
@@ -1122,20 +1130,28 @@ describe("output path rules", () => {
     ).toBe(1);
     expect(f.calls).toHaveLength(0);
     expect(err.join("\n")).toContain("output-path");
-    // --scratch adds an allowed folder; a flag cannot be another flag's value.
+    // There is no --scratch, and AGENT_SCRATCH_BASE does not widen the roots.
     const other = tmp("bk-scratch-");
     expect(
       await runSavePageText(
         ["https://school.example/a", join(other, "p.txt"), "--scratch", other],
         deps,
       ),
-    ).toBe(0);
-    expect(
-      await runSavePageText(
-        ["https://school.example/a", "x", "--scratch", "--overwrite"],
-        deps,
-      ),
     ).toBe(2);
+    const saved = process.env.AGENT_SCRATCH_BASE;
+    process.env.AGENT_SCRATCH_BASE = other;
+    try {
+      expect(
+        await runSavePageText(
+          ["https://school.example/a", join(other, "p.txt")],
+          deps,
+        ),
+      ).toBe(1);
+    } finally {
+      if (saved === undefined) delete process.env.AGENT_SCRATCH_BASE;
+      else process.env.AGENT_SCRATCH_BASE = saved;
+    }
+    expect(existsSync(join(other, "p.txt"))).toBe(false);
     expect(
       await runSavePageText(["https://school.example/a", "x", "--wat"], deps),
     ).toBe(2);
@@ -1215,5 +1231,273 @@ describe("printable", () => {
   it("replaces control and bidi characters in remote text", () => {
     expect(printable("a\u001B[31mred\u0007\nb\u202Ec")).toBe("a?[31mred??b?c");
     expect(printable("x".repeat(500), 10)).toHaveLength(10);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Second review: robots budget, output roots, challenge markers, HTML edges
+// ---------------------------------------------------------------------------
+
+describe("robots decisions have a step budget and fail closed", () => {
+  const timed = <T>(fn: () => T) => {
+    const start = performance.now();
+    const value = fn();
+    return { ms: performance.now() - start, value };
+  };
+
+  it("answers unknown at once for 346 rules of '*' + 1500 a + 'b' (over the rule cap)", () => {
+    const rule = `Disallow: *${"a".repeat(1500)}b\n`;
+    const body = `User-agent: *\n${rule.repeat(346)}`;
+    expect(body.length).toBeGreaterThan(500_000);
+    const robots = parseRobots(body);
+    const { ms, value } = timed(() => robots.decide(`/${"a".repeat(1000)}`));
+    expect(value.state).toBe("unknown");
+    expect(ms).toBeLessThan(200);
+  });
+
+  it("gives up with unknown when rules under the cap still cost too much", () => {
+    const rule = `Disallow: *${"a".repeat(400)}b\n`;
+    const robots = parseRobots(`User-agent: *\n${rule.repeat(346)}`);
+    const { ms, value } = timed(() => robots.decide(`/${"a".repeat(1000)}`));
+    expect(value.state).toBe("unknown");
+    expect(robots.allows(`/${"a".repeat(1000)}`)).toBe(false);
+    expect(ms).toBeLessThan(200);
+  });
+
+  it("throws RobotsBudgetError from globMatch once the budget is spent", () => {
+    expect(() =>
+      globMatch("*a".repeat(30) + "b", "a".repeat(1000), { left: 1000 }),
+    ).toThrow(RobotsBudgetError);
+    expect(globMatch("/a*b", "/axxb", { left: 1000 })).toBe(true);
+  });
+
+  it("treats more than 1000 rules in the chosen group as unknown", () => {
+    const body = `User-agent: *\n${"Disallow: /x\n".repeat(1001)}`;
+    expect(parseRobots(body).decide("/y").state).toBe("unknown");
+    const fine = `User-agent: *\n${"Disallow: /x\n".repeat(1000)}`;
+    expect(parseRobots(fine).decide("/y").state).toBe("allowed");
+  });
+
+  it("makes the page fetch stop with robots-unknown, so nothing is fetched", async () => {
+    const rule = `Disallow: *${"a".repeat(400)}b\n`;
+    const f = fake({
+      "https://school.example/robots.txt": {
+        body: `User-agent: *\n${rule.repeat(346)}`,
+        headers: { "content-type": "text/plain" },
+      },
+      [`https://school.example/${"a".repeat(1000)}`]: { body: PAGE_HTML },
+    });
+    const result = await fetchPageText(
+      `https://school.example/${"a".repeat(1000)}`,
+      f.options,
+    );
+    expect(result).toMatchObject({ ok: false, reason: "robots-unknown" });
+    expect(f.calls).toHaveLength(1);
+  });
+
+  it("does not silently shorten a long path: unknown, not allowed", async () => {
+    const f = fake({
+      ...ROBOTS_OPEN,
+      [`https://school.example/${"a".repeat(1200)}`]: { body: PAGE_HTML },
+    });
+    const result = await fetchPageText(
+      `https://school.example/${"a".repeat(1200)}`,
+      f.options,
+    );
+    expect(result).toMatchObject({ ok: false, reason: "robots-unknown" });
+  });
+});
+
+describe("robots groups, tokens and encodings", () => {
+  it("honours a group that names either of our user agents or the product", () => {
+    for (const agent of [
+      "BridgeKnowledge-PageText",
+      "BridgeKnowledge-Preflight",
+      "bridgeknowledge",
+    ]) {
+      const robots = parseRobots(
+        `User-agent: *\nDisallow:\n\nUser-agent: ${agent}\nDisallow: /\n`,
+      );
+      expect(robots.allows("/x"), agent).toBe(false);
+    }
+  });
+
+  it("splits lines on CRLF, LF and bare CR", () => {
+    for (const eol of ["\r\n", "\n", "\r"]) {
+      const robots = parseRobots(`User-agent: *${eol}Disallow: /x${eol}`);
+      expect(robots.allows("/x"), JSON.stringify(eol)).toBe(false);
+    }
+  });
+
+  it("percent-encodes non-ASCII characters in rules and paths before matching", () => {
+    const robots = parseRobots("User-agent: *\nDisallow: /caf\u00E9\n");
+    expect(robots.allows("/caf%C3%A9")).toBe(false);
+    expect(robots.allows("/caf\u00E9")).toBe(false);
+    expect(robots.allows("/cafe")).toBe(true);
+    const encoded = parseRobots("User-agent: *\nDisallow: /caf%c3%a9\n");
+    expect(encoded.allows("/caf\u00E9")).toBe(false);
+  });
+});
+
+describe("output roots cannot be widened", () => {
+  const made: string[] = [];
+  afterAll(() => {
+    for (const d of made) rmSync(d, { recursive: true, force: true });
+  });
+  const tmp = () => {
+    const d = mkdtempSync(join(tmpdir(), "bk-roots-"));
+    made.push(d);
+    return d;
+  };
+
+  it.each([
+    ["/"],
+    ["/root"],
+    ["/etc"],
+    ["/usr"],
+    [homedir()],
+    [dirname(homedir())],
+  ])("refuses %s as a root", (root) => {
+    expect(isSafeRoot(root)).toBe(false);
+    expect(() =>
+      checkOutputPath(join(root, "bk-never", "x.txt"), [root], false),
+    ).toThrow(/system temp folder/);
+  });
+
+  it("refuses /etc/cron.d/x.txt even when '/' is offered as a root", () => {
+    expect(() => checkOutputPath("/etc/cron.d/x.txt", ["/"], true)).toThrow(
+      /system temp folder/,
+    );
+  });
+
+  it("accepts the temp folder and folders inside it, and ./tmp", () => {
+    const inside = tmp();
+    expect(isSafeRoot(inside)).toBe(true);
+    expect(isSafeRoot(tmpdir())).toBe(true);
+    expect(isSafeRoot(join(process.cwd(), "tmp"))).toBe(true);
+    expect(defaultOutputRoots()).toEqual([
+      tmpdir(),
+      join(process.cwd(), "tmp"),
+    ]);
+  });
+
+  it("needs at least three path segments, so a file directly under /tmp is refused", () => {
+    expect(() =>
+      checkOutputPath(join(tmpdir(), "bk-direct.txt"), [tmpdir()], false),
+    ).toThrow(/three folders deep/);
+  });
+});
+
+describe("challenge markers that need a thin page", () => {
+  const long = `<p>${"word ".repeat(300)}</p>`;
+
+  it("flags 'Protected by Vercel' and an Access Denied title only on a thin page", () => {
+    expect(detectChallenge("<p>Protected by Vercel</p>")).toBe(
+      "Vercel protection page",
+    );
+    expect(detectChallenge("<title>Access Denied</title><p>No.</p>")).toBe(
+      "access denied page",
+    );
+  });
+
+  it("does not flag them on a page with real text, <main> or <article>", () => {
+    expect(
+      detectChallenge(`<footer>Protected by Vercel</footer>${long}`),
+    ).toBeNull();
+    expect(detectChallenge("<title>Access Denied</title>" + long)).toBeNull();
+    expect(
+      detectChallenge("<main><p>Protected by Vercel is our topic.</p></main>"),
+    ).toBeNull();
+    expect(
+      detectChallenge(
+        "<article><p>Why Access Denied pages matter.</p></article>",
+      ),
+    ).toBeNull();
+  });
+
+  it("still flags the strong markers on any page", () => {
+    expect(detectChallenge(`<title>Just a moment...</title>${long}`)).toMatch(
+      /Cloudflare/,
+    );
+    expect(detectChallenge(`<p>Vercel Security Checkpoint</p>${long}`)).toMatch(
+      /Vercel/,
+    );
+  });
+});
+
+describe("htmlToText edge cases", () => {
+  it("does not hide the page when <head> has no </head>", () => {
+    expect(
+      htmlToText("<head><title>T</title><body><p>Shown</p></body>"),
+    ).toContain("Shown");
+  });
+
+  it("treats <!--> and <!---> as empty comments", () => {
+    expect(htmlToText("<p>a</p><!--><p>visible</p>")).toBe("a\nvisible");
+    expect(htmlToText("<p>a</p><!---><p>visible</p>")).toBe("a\nvisible");
+    expect(htmlToText("<p>a</p><!-- c --><p>b</p>")).toBe("a\nb");
+  });
+
+  it("does not leak the rest of a tag whose attribute contains '>'", () => {
+    expect(htmlToText('<a title="x>y">link</a>')).toBe("link");
+    expect(htmlToText("<a title='x>y' href=z>link</a>")).toBe("link");
+    expect(htmlToText("<p>1 > 0</p>")).toBe("1 > 0");
+  });
+
+  it("drops the rest of the page on an unterminated quoted attribute, quickly", () => {
+    expect(htmlToText('<p>shown</p><a title="never closed>hidden')).toBe(
+      "shown",
+    );
+    const start = performance.now();
+    htmlToText(`<p>x</p>${'<a title="'.repeat(20_000)}`);
+    expect(performance.now() - start).toBeLessThan(100);
+  });
+});
+
+describe("address ranges, printable and login URLs", () => {
+  it.each([
+    "::ffff:0:7f00:1",
+    "::ffff:0:10.0.0.1",
+    "fec0::1",
+    "64:ff9b:1::1",
+    "192.0.2.5",
+    "198.51.100.7",
+    "203.0.113.9",
+    "2001:db8::1",
+  ])("rejects %s", (address) => {
+    expect(isPrivateAddress(address)).toBe(true);
+  });
+
+  it("still allows a public address inside the IPv4-translated form", () => {
+    expect(isPrivateAddress("::ffff:0:8.8.8.8")).toBe(false);
+  });
+
+  it("strips Arabic letter mark, BOM, word joiners and line separators", () => {
+    const text = "a\u061Cb\uFEFFc\u2060d\u2064e\u2028f\u2029g";
+    expect(printable(text)).toBe("a?b?c?d?e?f?g");
+  });
+
+  it("flags real login steps but not ordinary paths", () => {
+    for (const yes of [
+      "https://vercel.com/login?next=/x",
+      "https://vercel.com/sso-api?url=https%3A%2F%2Fx",
+      "/sign-in",
+      "https://login.example.com/",
+      "https://x.example/auth/callback",
+      "https://x.example/oauth2/authorize",
+    ]) {
+      expect(looksLikeLoginUrl(yes), yes).toBe(true);
+    }
+    for (const no of [
+      "/session-info",
+      "/accounts/",
+      "/author/jane",
+      "/login-help-faq",
+      "https://login.com/",
+      "https://www.example.com/about",
+      "https://www.example.com/",
+    ]) {
+      expect(looksLikeLoginUrl(no), no).toBe(false);
+    }
   });
 });

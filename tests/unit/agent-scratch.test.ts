@@ -1,5 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -76,5 +83,46 @@ describe("agent-scratch.sh", () => {
     expect(r.status).toBe(0);
     expect(statSync(newBase).mode & 0o777).toBe(0o700);
     expect(statSync(r.stdout.trim()).mode & 0o777).toBe(0o700);
+  });
+
+  it("defaults to ~/.cache/bridgeknowledge/agent-scratch under HOME", () => {
+    const home = freshBase();
+    const r = run(["by-default"], { HOME: home });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe(
+      `${home}/.cache/bridgeknowledge/agent-scratch/by-default-${today}\n`,
+    );
+    expect(statSync(r.stdout.trim()).mode & 0o777).toBe(0o700);
+  });
+
+  it("refuses a base that is a symlink, and a label folder that is a symlink", () => {
+    const real = freshBase();
+    const parent = freshBase();
+    symlinkSync(real, join(parent, "linked-base"));
+    const viaLink = run(["x", join(parent, "linked-base")]);
+    expect(viaLink.status).toBe(2);
+    expect(viaLink.stderr).toContain("symlink");
+
+    const goodBase = freshBase();
+    symlinkSync(real, join(goodBase, `trap-${today}`));
+    const trap = run(["trap", goodBase]);
+    expect(trap.status).toBe(2);
+    expect(trap.stderr).toContain("symlink");
+    expect(existsSync(join(real, "x"))).toBe(false);
+  });
+
+  it("never creates a folder directly under /, and refuses / and relative bases", () => {
+    const name = `/bk-scratch-must-not-exist-${process.pid}`;
+    expect(run(["x", name]).status).toBe(2);
+    expect(existsSync(name)).toBe(false);
+    expect(run(["x", "/"]).status).toBe(2);
+    expect(run(["x", "relative/dir"]).status).toBe(2);
+    expect(run(["x"], { HOME: "" }).status).toBe(2);
+  });
+
+  it("allows an existing folder you own, such as one made by mkdir", () => {
+    const own = freshBase();
+    mkdirSync(join(own, "sub"), { mode: 0o755 });
+    expect(run(["ok", join(own, "sub")]).status).toBe(0);
   });
 });

@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   checkUrl,
@@ -8,7 +11,11 @@ import {
   runPreflight,
   type PreflightDeps,
 } from "../../scripts/agent-preflight";
-import type { FetchLike } from "../../scripts/web-politeness-lib";
+import { fetchPageText } from "../../scripts/save-page-text";
+import {
+  createPersistentThrottle,
+  type FetchLike,
+} from "../../scripts/web-politeness-lib";
 
 type Reply = {
   status?: number;
@@ -418,5 +425,60 @@ describe("parsePreflightArgs and runPreflight", () => {
     });
     expect(code).toBe(0);
     expect(out.join("\n")).toContain("Usage");
+  });
+});
+
+describe("preflight and page saving share one throttle", () => {
+  it("makes a save within 3 s of a pre-flight wait on the same host", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "bk-shared-throttle-"));
+    try {
+      let clock = 5_000_000;
+      const sleep = async (ms: number) => {
+        clock += ms;
+      };
+      const now = () => clock;
+      const calls: { url: string; at: number }[] = [];
+      const table: Record<string, string> = {
+        "https://a.example/robots.txt": "User-agent: *\nDisallow:\n",
+        "https://a.example/": "<p>Hello there, this is a school page.</p>",
+      };
+      const fetcher: FetchLike = async (url) => {
+        calls.push({ url, at: clock });
+        return new Response(table[url] ?? "", {
+          status: table[url] === undefined ? 404 : 200,
+          headers: { "content-type": "text/html" },
+        });
+      };
+      const lookup = async () => [{ address: "93.184.216.34", family: 4 }];
+
+      // The pre-flight command, with its own throttle object over the shared folder.
+      const out: string[] = [];
+      await runPreflight(["--urls", "https://a.example/"], {
+        fetch: fetcher,
+        sleep,
+        now,
+        lookup,
+        throttle: createPersistentThrottle(now, sleep, dir),
+        exec: async () => ({ code: 1, stdout: "", stderr: "" }),
+        out: (l) => out.push(l),
+      });
+      const lastPreflightRequest = calls[calls.length - 1].at;
+
+      // A separate save-page-text command a moment later: new objects, same folder.
+      const result = await fetchPageText("https://a.example/", {
+        fetch: fetcher,
+        sleep,
+        now,
+        lookup,
+        throttle: createPersistentThrottle(now, sleep, dir),
+      });
+      expect(result.ok).toBe(true);
+      const firstSaveRequest = calls[2].at;
+      expect(firstSaveRequest - lastPreflightRequest).toBeGreaterThanOrEqual(
+        3000,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

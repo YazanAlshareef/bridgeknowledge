@@ -10,7 +10,13 @@
 # and never read another agent's folder.
 #
 # The scratchpad is, in order: the second argument, $AGENT_SCRATCH_BASE, then
-# ${TMPDIR:-/tmp}/agent-scratch. Pass the session scratchpad from your prompt.
+# $HOME/.cache/bridgeknowledge/agent-scratch. Pass the session scratchpad from
+# your prompt. This script is the only tool that trusts $AGENT_SCRATCH_BASE;
+# save-page-text.ts ignores it and writes only under the system temp folder or
+# ./tmp.
+#
+# Folders are created private (mode 700). The script refuses a base that is a
+# symlink or is not owned by you, and never creates a folder directly under "/".
 # If the folder already exists, the path is still printed, with a warning on
 # stderr: two agents sharing a label share a folder, so give each its own.
 set -euo pipefail
@@ -28,12 +34,44 @@ if [ -z "$safe" ]; then
   exit 2
 fi
 
-base="${2:-${AGENT_SCRATCH_BASE:-${TMPDIR:-/tmp}/agent-scratch}}"
-dir="${base%/}/${safe}-$(date -u +%Y%m%d)"
+default_base="${HOME:-}/.cache/bridgeknowledge/agent-scratch"
+base="${2:-${AGENT_SCRATCH_BASE:-$default_base}}"
+base="${base%/}"
+if [ -z "$base" ] || [ "$base" = "/.cache/bridgeknowledge/agent-scratch" ]; then
+  echo "No scratchpad folder: pass one, set AGENT_SCRATCH_BASE, or set HOME." >&2
+  exit 2
+fi
+case "$base" in
+  /*) ;;
+  *) echo "The scratchpad folder must be an absolute path: $base" >&2; exit 2 ;;
+esac
+# Never a folder directly under "/" (so never "/" itself or "/tmp-like" top levels we would create).
+parent="$(dirname "$base")"
+if [ "$parent" = "/" ] && [ ! -d "$base" ]; then
+  echo "Refusing to create a folder directly under /: $base" >&2
+  exit 2
+fi
+
+owner_of() { stat -c %u "$1" 2>/dev/null || stat -f %u "$1"; }
+check_folder() {
+  if [ -L "$1" ]; then
+    echo "Refusing a symlink: $1" >&2
+    exit 2
+  fi
+  if [ -e "$1" ] && [ "$(owner_of "$1")" != "$(id -u)" ]; then
+    echo "Refusing a folder you do not own: $1" >&2
+    exit 2
+  fi
+}
+check_folder "$base"
+
+dir="$base/${safe}-$(date -u +%Y%m%d)"
+check_folder "$dir"
 
 if [ -d "$dir" ]; then
   echo "Note: $dir already exists; another agent may be using it." >&2
 fi
 # Private folders (mode 700): only the owner can read another agent's scratch.
-(umask 077; mkdir -p "$base" "$dir")
+(umask 077; mkdir -p -m 700 "$base"; mkdir -p -m 700 "$dir")
+check_folder "$base"
 printf '%s\n' "$dir"

@@ -2,7 +2,7 @@
  * Save the visible text of one web page to a file (agent workflow audit, A2).
  *
  *   pnpm exec tsx scripts/save-page-text.ts <url> <output-file>
- *                 [--scratch <dir>] [--overwrite]
+ *                 [--overwrite]
  *
  * A researcher saves the page text once and a checker saves its own copy, so
  * the six-word copy test in `about-story-check.ts` compares against the page
@@ -24,9 +24,13 @@
  *   - at most 3 redirects, none that drop from https to http;
  *   - it stops, with a message and no retry, on HTTP 429 or a challenge page.
  *
- * The output file must lie under an allowed folder: $AGENT_SCRATCH_BASE, the
- * folder given with --scratch, or ./tmp. No ".." segments, no symlinks, and an
- * existing file is never replaced unless --overwrite is given.
+ * The output file must lie inside the system temp folder (os.tmpdir(), which
+ * holds the session scratchpad) or ./tmp, at least three path segments deep.
+ * There is no option and no environment variable that widens this:
+ * $AGENT_SCRATCH_BASE is trusted by agent-scratch.sh only and is ignored here,
+ * and "/" or the home folder can never be an allowed root. No ".." segments,
+ * no symlinks, and an existing file is never replaced unless --overwrite is
+ * given.
  *
  * Exit code: 0 saved, 1 refused or failed, 2 bad usage.
  */
@@ -41,18 +45,17 @@ import {
   realpathSync,
   writeSync,
 } from "node:fs";
-import { homedir } from "node:os";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { homedir, tmpdir } from "node:os";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  MIN_HOST_GAP_MS,
   UnsafeTargetError,
   assertPublicTarget,
   createHostThrottle,
+  createPersistentThrottle,
   createSafeFetch,
   describeError,
   detectChallenge,
-  fileThrottleStore,
   htmlToText,
   loadRobots,
   politeFetcher,
@@ -325,27 +328,73 @@ const within = (root: string, path: string) => {
   return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
 };
 
+export type PathContext = { tmpdir: string; cwd: string; home: string };
+
+const realOrResolved = (path: string) => {
+  try {
+    return realpathSync(path);
+  } catch {
+    return resolve(path);
+  }
+};
+
+/** The folders an output file may go under: the temp folder and ./tmp. */
+export function defaultOutputRoots(
+  ctx: PathContext = { tmpdir: tmpdir(), cwd: process.cwd(), home: homedir() },
+): string[] {
+  return [ctx.tmpdir, join(ctx.cwd, "tmp")];
+}
+
+/**
+ * A root is safe only if it is the temp folder or ./tmp, or inside one of
+ * them, and is neither "/" nor the home folder nor a folder that contains it.
+ */
+export function isSafeRoot(
+  root: string,
+  ctx: PathContext = { tmpdir: tmpdir(), cwd: process.cwd(), home: homedir() },
+): boolean {
+  const r = realOrResolved(root);
+  const home = realOrResolved(ctx.home);
+  if (
+    r === sep ||
+    r === home ||
+    home.startsWith(r.endsWith(sep) ? r : r + sep)
+  ) {
+    return false;
+  }
+  return [ctx.tmpdir, join(ctx.cwd, "tmp")]
+    .map(realOrResolved)
+    .some((allowed) => r === allowed || within(allowed, r));
+}
+
 /**
  * The absolute path to write, or throws. The path must lie strictly inside one
- * of `roots` (which must exist), contain no ".." segment, and reach the root
- * through no symlink; an existing file is refused unless `overwrite`.
+ * of `roots` that is a safe root (see `isSafeRoot`) and exists, be at least
+ * three segments deep, contain no ".." segment, and reach the root through no
+ * symlink; an existing file is refused unless `overwrite`.
  */
 export function checkOutputPath(
   target: string,
   roots: readonly string[],
   overwrite: boolean,
+  ctx?: PathContext,
 ): string {
   if (target.split(/[\\/]/).includes("..")) {
     throw new Error('the output path may not contain ".."');
   }
   const absolute = resolve(target);
   const root = roots
-    .filter((r) => existsSync(r))
+    .filter((r) => existsSync(r) && isSafeRoot(r, ctx))
     .map((r) => resolve(r))
     .find((r) => within(r, absolute));
   if (!root) {
     throw new Error(
-      `the output path must be inside an allowed folder ($AGENT_SCRATCH_BASE, --scratch <dir>, or ./tmp): ${roots.length === 0 ? "none is set" : roots.join(", ")}`,
+      `the output path must be inside the system temp folder or ./tmp (${defaultOutputRoots(ctx).join(", ")}), and never under "/" or your home folder`,
+    );
+  }
+  if (absolute.split(sep).filter(Boolean).length < 3) {
+    throw new Error(
+      "the output path must be at least three folders deep, such as /tmp/agent/page.txt",
     );
   }
   // Nearest ancestor that exists, resolved through symlinks, must stay in the root.
@@ -401,37 +450,29 @@ export function writeOutput(
 // ---------------------------------------------------------------------------
 
 const USAGE =
-  "Usage: pnpm exec tsx scripts/save-page-text.ts <url> <output-file> [--scratch <dir>] [--overwrite]";
+  "Usage: pnpm exec tsx scripts/save-page-text.ts <url> <output-file> [--overwrite]";
 
 export type SaveDeps = FetchOptions & {
   out: (line: string) => void;
   err: (line: string) => void;
-  /** Folders the output file may be under (usually $AGENT_SCRATCH_BASE and ./tmp). */
+  /** Folders the output file may be under (the temp folder and ./tmp); each must also be a safe root. */
   roots: readonly string[];
 };
 
 export function parseSaveArgs(argv: string[]): {
   url: string;
   target: string;
-  scratch: string | null;
   overwrite: boolean;
 } | null {
   const positional: string[] = [];
-  let scratch: string | null = null;
   let overwrite = false;
-  for (let i = 0; i < argv.length; i += 1) {
-    const a = argv[i];
+  for (const a of argv) {
     if (a === "--overwrite") overwrite = true;
-    else if (a === "--scratch") {
-      const value = argv[i + 1];
-      if (value === undefined || value.startsWith("--")) return null;
-      scratch = value;
-      i += 1;
-    } else if (a.startsWith("--")) return null;
+    else if (a.startsWith("--")) return null;
     else positional.push(a);
   }
   if (positional.length !== 2) return null;
-  return { url: positional[0], target: positional[1], scratch, overwrite };
+  return { url: positional[0], target: positional[1], overwrite };
 }
 
 export async function runSavePageText(
@@ -445,11 +486,7 @@ export async function runSavePageText(
   }
   let path: string;
   try {
-    path = checkOutputPath(
-      args.target,
-      [...deps.roots, ...(args.scratch ? [args.scratch] : [])],
-      args.overwrite,
-    );
+    path = checkOutputPath(args.target, deps.roots, args.overwrite);
   } catch (error) {
     deps.err(`REFUSED [output-path] ${describeError(error)}`);
     return 1;
@@ -480,23 +517,12 @@ if (
   const now = () => Date.now();
   const sleep = (ms: number) =>
     new Promise<void>((done) => setTimeout(done, ms));
-  const store = fileThrottleStore(
-    join(homedir(), ".cache", "bridgeknowledge-page-text-throttle"),
-  );
   runSavePageText(process.argv.slice(2), {
     fetch: createSafeFetch(),
     now,
     sleep,
-    throttle: createHostThrottle({
-      now,
-      sleep,
-      gapMs: MIN_HOST_GAP_MS,
-      load: store.load,
-      save: store.save,
-    }),
-    roots: [process.env.AGENT_SCRATCH_BASE, join(process.cwd(), "tmp")].filter(
-      (r): r is string => !!r,
-    ),
+    throttle: createPersistentThrottle(now, sleep),
+    roots: defaultOutputRoots(),
     out: (line) => process.stdout.write(`${line}\n`),
     err: (line) => console.error(line),
   }).then((code) => {

@@ -17,6 +17,7 @@ import {
   UnsafeTargetError,
   assertPublicTarget,
   createHostThrottle,
+  createPersistentThrottle,
   createSafeFetch,
   describeError,
   detectChallenge,
@@ -61,6 +62,8 @@ export type PreflightDeps = {
   out: (line: string) => void;
   lookup?: Lookup;
   timeoutMs?: number;
+  /** Per-host throttle; the command line shares it with save-page-text.ts. */
+  throttle?: HostThrottle;
 };
 
 type UrlDeps = Pick<
@@ -297,7 +300,8 @@ export async function runPreflight(
     deps.out(USAGE);
     return 0;
   }
-  const throttle = createHostThrottle({ now: deps.now, sleep: deps.sleep });
+  const throttle =
+    deps.throttle ?? createHostThrottle({ now: deps.now, sleep: deps.sleep });
   const robotsCache = new Map<string, RobotsFile>();
   for (const url of urls) {
     deps.out(
@@ -320,6 +324,10 @@ if (
     fetch: createSafeFetch(),
     sleep: (ms) => new Promise<void>((done) => setTimeout(done, ms)),
     now: () => Date.now(),
+    throttle: createPersistentThrottle(
+      () => Date.now(),
+      (ms) => new Promise<void>((done) => setTimeout(done, ms)),
+    ),
     exec: (cmd, args) =>
       new Promise<ExecResult>((resolve, reject) => {
         execFile(
