@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { cn } from "@/lib/cn";
 import { cityPhoto } from "@/lib/city-photos";
 import type { Locale } from "@/lib/locale";
@@ -12,7 +14,7 @@ const COPY: Record<
     illustration: string;
     label: (city: string, country: string) => string;
     photoLabel: (city: string, country: string, alt: string) => string;
-    credit: (author: string, licence: string) => string;
+    credit: (author: string, licence: string) => ReactNode;
   }
 > = {
   en: {
@@ -25,9 +27,17 @@ const COPY: Record<
     illustration: "رسم توضيحي",
     label: (city, country) => `رسم توضيحي: ${city}، ${country}`,
     photoLabel: (city, country, alt) => `صورة: ${city}، ${country}. ${alt}`,
-    // The author and licence are names, kept in Latin letters and isolated.
-    credit: (author, licence) =>
-      `صورة للمدينة: \u2066${author}\u2069، \u2066${licence}\u2069`,
+    // The author and licence are names, kept in Latin letters. <bdi> isolates
+    // each, so the Arabic comma between them stays on its own side; the
+    // licence is one unit and never breaks across lines.
+    credit: (author, licence) => (
+      <>
+        صورة للمدينة: <bdi lang="en">{author}</bdi>،{" "}
+        <bdi lang="en" className="whitespace-nowrap">
+          {licence}
+        </bdi>
+      </>
+    ),
   },
 };
 

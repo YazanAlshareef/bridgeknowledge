@@ -70,6 +70,8 @@ export interface DiscoveryCopy {
     range: (from: number, to: number) => string;
     sortLabel: string;
     sortApply: string;
+    /** Under the sort control while no currency is chosen: why the price orders are off. */
+    sortNeedsCurrencyHint: string;
     priceSortNote: (currency: string) => string;
   };
   card: {
@@ -192,6 +194,8 @@ const EN: DiscoveryCopy = {
       from === to ? `Showing ${from}` : `Showing ${from}–${to}`,
     sortLabel: "Sort by",
     sortApply: "Sort",
+    sortNeedsCurrencyHint:
+      "Price sorting needs a currency. Choose one in Filters.",
     priceSortNote: (currency) =>
       `Sorted by price in ${currency}, showing only schools that price in ${currency}. Amounts are never converted between currencies.`,
   },
@@ -332,6 +336,8 @@ const AR: DiscoveryCopy = {
       from === to ? `عرض ${from}` : `عرض ${from} إلى ${to}`,
     sortLabel: "ترتيب النتائج",
     sortApply: "رتّب",
+    sortNeedsCurrencyHint:
+      "الترتيب حسب السعر يحتاج عملة. اختر عملة من «الفلاتر».",
     priceSortNote: (currency) =>
       `الترتيب حسب السعر بـ ${currency}، ويعرض المعاهد اللي تسعّر بـ ${currency} فقط. المبالغ ما تتحوّل بين العملات.`,
   },

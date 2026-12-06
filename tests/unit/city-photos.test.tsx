@@ -86,6 +86,21 @@ describe("CityCard with and without a photo", () => {
     expect(html).toContain("أفق مدينة لندن");
   });
 
+  it("isolates the Latin author and licence in <bdi> in the Arabic credit, so the comma stays put", () => {
+    const html = render("brighton", "ar");
+    expect(html).toMatch(/<bdi[^>]*>Arild Vågen<\/bdi>،/);
+    expect(html).toMatch(/<bdi[^>]*>CC BY-SA 4\.0<\/bdi>/);
+    // The licence is not split across two lines; the markup, not a control
+    // character, does the isolating.
+    expect(html).not.toMatch(/[\u2066-\u2069]/);
+  });
+
+  it("leaves the English credit as plain text", () => {
+    const html = render("brighton");
+    expect(html).toContain("Photo of the city by Arild Vågen, CC BY-SA 4.0");
+    expect(html).not.toContain("<bdi");
+  });
+
   it("keeps the illustration for a city with no photo", () => {
     const html = render("galway");
     expect(html).not.toContain("<img");

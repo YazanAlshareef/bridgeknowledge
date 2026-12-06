@@ -4,6 +4,7 @@
  * anywhere in `src/` and is missing from here, so adding a set without adding
  * it here is not possible to do quietly.
  */
+import { LOGIN_CONTEXT } from "@/app/login/login-copy";
 import { ADMIN_AUTH_COPY } from "@/components/admin/auth/admin-auth-copy";
 import { ADMIN_SUPPORT_COPY } from "@/components/admin/support/admin-support-copy";
 import { ADMISSIONS_COPY } from "@/components/admissions/admissions-copy";
@@ -128,6 +129,11 @@ export const COPY_SETS: RegisteredCopySet[] = [
     name: "AUTH_COPY",
     file: "src/components/auth/auth-copy.ts",
     set: AUTH_COPY,
+  },
+  {
+    name: "LOGIN_CONTEXT",
+    file: "src/app/login/login-copy.ts",
+    set: LOGIN_CONTEXT,
   },
   {
     name: "CARE_COPY",
