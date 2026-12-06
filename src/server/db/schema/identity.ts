@@ -53,6 +53,12 @@ export const users = pgTable(
      */
     termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
     termsVersion: text("terms_version"),
+    /**
+     * When this person proved they receive mail at `email`, by opening a
+     * verification link or completing a password reset (D-0073). Null until
+     * then. Nothing is gated on it yet; it records a fact the site can use.
+     */
+    emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
   },
   (table) => [
     // Case-insensitive uniqueness: Foo@x.com and foo@x.com are one account.

@@ -203,6 +203,249 @@ Decision needed from the owner and the lawyer: may Bridge Knowledge say it check
 
 **New backlog items from this cycle:** IMP-019 to IMP-025 (table above). Each is Low severity unless stated.
 
+## Gap list vs Masiratna and LSI
+
+Patterns only, written in our own words from public pages read on 2026-11-21 (robots.txt respected, a few pages per site;
+desktop hero images of both sites did not load in the capture, so desktop was not checked). Nothing here is copied, and
+nothing may be (`AGENTS.md` section 10). Status is as of 2026-11-21.
+
+| #   | Pattern seen                                                                                        | Where we stand                                                                                          | Status                               |
+| --- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| G1  | Home opens on a real photograph (both sites)                                                        | Photo hero built, London CC0, D-0070                                                                    | PR #76 open, review clean            |
+| G2  | School page has photos, a short About, key facts and a link to the school's own site, in that order | Link moved to the header and About moved up; no school photos (0 of 49); About is a 1 to 2 line summary | PR #75 open, review clean; rest open |
+| G3  | Prices and spec rows on programme cards (both sites show little or none, which is our advantage)    | Prices are already shown; "Not specified" appears for lessons a week and ages on compare                | open                                 |
+| G4  | Numbered journey of about five steps, with "what happens next" after applying                       | 9-stage timeline is dense; visa and flight demo sections show before the application exists             | open                                 |
+| G5  | Reassurance up front: independent, free to use, not a government body                               | Honest wording exists; not shown as a short block on the apply path                                     | open                                 |
+| G6  | WhatsApp or another direct channel visible everywhere                                               | No support contact decided; owner decision                                                              | owner                                |
+| G7  | Short first-step picker on the home page (residence, destination, study type)                       | Destination and course type picker exists; residence is not asked                                       | open                                 |
+| G8  | Arabic is complete and consistent, Latin names kept inline                                          | Mixed English inside Arabic pages (course names, price-list notes, "Eaquals")                           | open                                 |
+| G9  | Trust numbers with a source, a review widget and an accreditation page                              | Text-only trust cues; no invented numbers (correct); no review source exists yet                        | owner / later                        |
+| G10 | Destination tiles all carry a photo                                                                 | 15 city photos cover 21 of 49 schools; 28 show the "Illustration" tile                                  | open                                 |
+
+## Daily run 2026-11-21
+
+First run of the daily team in a Claude Code session (the earlier scheduled attempts could not reach the repository).
+
+**Audited.** Local build against a throwaway database, Playwright at 390 and 1280 px in English and Arabic, 12 page types.
+No console errors, failed requests or horizontal overflow. Of 49 published schools: own photos 0, cover image 0, About summary
+49 in both languages (about 237 characters), long description 0, website link 49, coordinates 0, contact email 0.
+
+**New backlog items (all open).**
+
+| ID      | Issue                                                                                                                         | Evidence                                                                                           | Effort |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------ |
+| IMP-026 | Per-school photos: 0 of 49. Needs open-licence campus photos with licence and author, or written school permission            | `school_images` is empty; cover image null for all 49                                              | L      |
+| IMP-027 | Long About story (80 to 150 words, English and Arabic) from each school's own page: 0 of 49                                   | `description` and `description_ar` empty for all 49; researchers must read only the school's pages | L      |
+| IMP-028 | Arabic pages carry English course names and price notes                                                                       | Arabic school and course pages in the audit screenshots                                            | M      |
+| IMP-029 | Compare page shows "Not specified" for lessons a week and ages, and an Illustration tile beside a real photo                  | `/compare` audit screenshot                                                                        | S      |
+| IMP-030 | 28 of 49 schools show the Illustration tile; add open-licence city photos for the missing cities (for example Cork, Adelaide) | `src/lib/city-photos.ts` lists 15 cities                                                           | M      |
+| IMP-031 | Apply page shows visa and flight demo sections before an application exists                                                   | apply-page audit screenshot                                                                        | S      |
+| IMP-032 | Contact email and coordinates empty for all 49 schools (map and contact blocks cannot be built yet)                           | database counts                                                                                    | M      |
+
+**Planned and built (three builders, three fresh checkers, no builder reviewed its own work).**
+
+| PR  | Change                                                                                                                                        | Review result                                                                                | CI                 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------ |
+| #74 | Descriptive, locale-aware page titles (the builder found most pages already had good titles; the home page and the Arabic brand were the gap) | No High or Medium; 3 Low                                                                     | blocked, see below |
+| #75 | School's own-website link in the school page header; About moved up                                                                           | No High or Medium; 3 Low (wording, one remaining second link)                                | blocked, see below |
+| #76 | Photographic hero (London CC0), D-0070, scrim token, credits row                                                                              | No High or Medium; 5 Low (D-0070 sentence about contour lines is wrong, srcset, target size) | blocked, see below |
+
+**Merged today:** nothing. **Deployed:** nothing.
+
+**What failed and why.** Every CI job on every run since the #73 merge (runs 569 onward, including `main`) ends in 2 to 3
+seconds with no log. Run 568 before it passed. A re-run failed the same way. This looks like a GitHub Actions runner or
+account problem (for example billing), not code; the reason could not be read from here. Nothing is merged without green CI
+on the exact head, so all three PRs wait.
+
+**Open for tomorrow.** Fix Actions (owner). Then re-run CI on #74, #75 and #76 and merge those whose heads are green. Carry
+the plainly correct Low findings into the next push that changes those files (D-0070 contour sentence and the hero srcset on
+#76; reuse the old Arabic label on #75). Then IMP-030, IMP-029, IMP-031 (small), and start IMP-026 and IMP-027 in batches of
+five schools, each from the school's own page, with the licence recorded.
+
+**Re-ranked top 10.** 1 Actions fixed and the three PRs merged; 2 IMP-027 About stories (batch 1); 3 IMP-026 photos (batch 1);
+4 IMP-030 city photos; 5 IMP-028 Arabic mixed language; 6 IMP-031 apply page demo sections; 7 IMP-029 compare gaps;
+8 G4 journey and "what happens next"; 9 IMP-032 contact and coordinates; 10 IMP-021 accreditation wording (lawyer).
+
+## Daily run 2026-11-25
+
+**Context.** GitHub Actions has a $0 budget and the free November minutes are used up (the job never gets a runner). The owner
+chose to wait until 1 December rather than spend. Rule for the team until then: no CI probes, no pushes that start CI (use
+`[skip ci]`), work that needs no CI only. A full CI run is about 50 to 60 runner minutes, so the monthly allowance is about 50
+runs; from 1 December at most three CI-starting pushes a day, each only after `pnpm verify:all` is green locally. The "Agent
+worker tick" workflow (105 runs in total) is not the cause.
+
+**Done (no CI used).** About-story research, batch 1, branch `daily/about-batch-1` (head `8434feb`, pushed with `[skip ci]`, no
+PR): five schools, one per country (Languages International Auckland, Oxford School of English, Galway Cultural Institute, UVic
+English Language Centre, BROWNS Brisbane), each written from the school's own pages only, with English and Arabic text (Arabic
+awaiting a native read), sources and a check date recorded in `data/catalogue/about-stories/batch-1.json`. Nothing is loaded into
+the database; the importer does not read this folder.
+
+**Checks.** Two independent checkers, three fix rounds. Round 1 found 8 problems (claims taken from navigation menus, copied
+runs of six or more words, Arabic errors, missing bidi isolates, prettier). Round 2 found 2 more (footer-only facts presented as
+body facts, one Arabic mistranslation) and several small Arabic wording points. All are fixed; the last small pass (facts from
+the page footer allowed and labelled in the notes, Arabic wording) was applied after the second check and has not had a third
+review. The repository's Arabic style validator reports no problems for all five Arabic texts.
+
+**Photos.** One candidate in total (Galway Cultural Institute, CC BY-SA 4.0, author TuIrlanda). Rejected: the building shows
+"Galway Business School" lettering and nothing confirms it is the school's premises. The other four schools: no open-licence
+photograph of the school found. Photos for schools therefore still need the owner's written permission requests or other
+sources (backlog IMP-026).
+
+**Lessons.** A summarising web fetcher is not page text; mechanical checks (six-word runs, supported-by-body) found problems a
+read-through missed. Navigation menus and footers are not body text: rule written into the README.
+
+**Open for tomorrow.** Batch 2 (five more schools) only after the importer shape is agreed; the join by slug, a validator for
+`description_ar`, a gate on the Arabic native read, and the "Summary based on the school's website, checked on DATE" line are
+needed in the importer and school page (one reviewed PR, after 1 December). On 1 December: one probe of PR 77's checks, then
+re-run PRs 74, 75 and 76 once each and merge those that are green and reviewed.
+
+## Daily run 2026-11-26
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).** About-story research, batch 2, branch `daily/about-batch-2` (head `1e084ab`, pushed with `[skip ci]`, no
+PR): five more schools, written with the batch 1 lessons built in (facts from page body or footer only, real page text fetched
+with curl, mechanical six-word-run test, the repository's Arabic validator): Gateway School of English (Malta), CCEL
+(Christchurch, New Zealand), Kensington Academy of English (London), Temple University TCALC (United States) and English Path
+Toronto (Canada). File: `data/catalogue/about-stories/batch-2.json`. With batch 1, ten of the 49 live schools now have a drafted
+About story (English and Arabic, Arabic awaiting a native read), none loaded into the database yet.
+
+**Check.** One independent checker, no builder review: no High or Medium findings. Every statement in the five English texts is
+supported by the school's own pages; no six-word runs; word counts 101 to 140 (English) and 81 to 119 (Arabic); the Arabic
+validator reports no problems; JSON and prettier pass. Low points to carry into the loading change: «صفوف» could be «قاعات
+دراسية» (Gateway, Kensington), «أسرة مضيفة» versus glossary G-23 «إقامة مع عائلة» (English Path), Temple uses «مركز» for a centre
+inside a university and a native reader should confirm, "keeps classes small" is stated as fact where the other claims are
+attributed (Kensington), and the Temple text describes the whole centre while the catalogue entry names its Intensive English
+programme.
+
+**Skipped and why.** Cork English College and Mount Maunganui Language Centre (the host answers a script with a browser-check
+page; not bypassed), La Trobe College Australia (a university pathway college, not a language school), Rose of York (unusual
+robots.txt), Impact English College (robots.txt reserves rights against AI use). Ireland and Australia are not covered in batch 2.
+
+**Photos.** None found for any of the five (open-licence searches on Wikimedia Commons; the Kensington address search was
+rate-limited and did not complete, which the note says).
+
+**Open for tomorrow.** Batch 3 (more schools; Australia and Ireland need schools whose sites allow reading). Importer and school
+page change to load the stories (after 1 December). Photo permission emails for the owner to approve (not sent).
+
+## Daily run 2026-11-27
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).**
+
+- About-story research, batch 3, branch `daily/about-batch-3` (head `f4478ec`, no PR): ILSC Sydney, Cork English College, IBAT
+  College Dublin, Rotorua English Language Academy and Adelaide University English Language Centre. Cork English College was
+  readable this time (it had answered a script with a browser-check page on 25 November); Impact English College was skipped
+  again (its robots.txt reserves rights against AI use) and Griffith English Language Institute was dropped (its pages show the
+  programme moving to a new provider, so the catalogue entry looks stale: needs a catalogue check).
+- Independent check of batch 3: 1 blocking finding (ILSC "launched 2010" is the campus launch year, not a founding year) and
+  several Low points; all fixed. The five Arabic texts pass the repository's style validator.
+- Housekeeping across batches 1 and 2 (heads `2ab5ed8` and `840c882`): Brisbane's Arabic text had dropped the "8" of "Level 8"
+  (the planned loader's validator would reject it), now restored; classroom and homestay terms aligned with the glossary; one
+  claim now attributed to the school ("says it keeps classes small"). With the three batches, 15 of the 49 live schools have a
+  drafted About story (English and Arabic, Arabic awaiting a native read), none loaded yet.
+- Planner agent's design for loading the stories: `docs/design/ABOUT_STORIES_LOAD_PLAN.md` (three small PRs, one additive
+  migration for the story's checked-on date).
+
+**Photos (new, needs an owner decision before any is loaded).** Open-licence photographs that clearly show the school's own
+building were found for two schools and verified by an independent checker: Cork English College (two geograph photographs, CC BY-SA
+2.0, N Chadwick and Kenneth Allen; which of the school's buildings is shown still needs a human check) and IBAT College Dublin
+(File:IBAT College Dublin.jpg, CC BY-SA 4.0, Kjerish). Obstacles: `docs/MVP_READINESS.md` says "photos only with written
+permission", and the `school_images` table can only record a written permission (it has no author, licence URL or source page
+field; a CC photo would fit it only awkwardly). The owner's standing order allows open-licence school photos with licence, author
+and source recorded, so a new DECISIONS record plus a small schema addition (author, licence URL, source page, basis) is needed
+first. CC BY-SA also carries attribution and share-alike duties; the lawyer should confirm. Backlog IMP-026.
+
+**Open for tomorrow.** Check batch 4 candidates (more Canada, United Kingdom, United States, New Zealand, Australia, Malta);
+Griffith catalogue entry; photo-policy decision record (draft only, owner decides); on 1 December the CI probe and the PR order
+(PR 77, 74, 75, 76, then the three loader PRs).
+
+## Daily run 2026-11-28
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).**
+
+- About-story research, batch 4, branch `daily/about-batch-4` (head `5ff6632`, no PR): London School of English, International
+  House Malta, Auckland English Academy, CU Boulder International English Center and the University of Calgary English
+  Language Program. Claims the schools make about affiliations, licences, ratings, rankings and guarantees were left out on
+  purpose. The text of each story follows what the page says, with school claims attributed.
+- Independent check of batch 4: 1 blocking finding (a Calgary Arabic course-level phrase) and several Low points; all fixed. The
+  five Arabic texts pass the repository's style validator. With batches 1 to 4, 20 of the 49 live schools have a drafted About
+  story (English and Arabic, Arabic awaiting a native read), none loaded yet; 29 remain.
+- Catalogue discrepancy found: Calgary's catalogue entry says "13-week certificate", the school's pages say 12 weeks (winter) or 13
+  (spring, fall). Fix in the catalogue, not in the story.
+
+**Griffith English Language Institute (checked, owner decision needed).** Its own pages (Navitas English) say that from October
+2026 (the FAQ: 12 October 2026) the programmes are delivered by Navitas English Services Pty Ltd (CRICOS provider 00289M) on
+behalf of Griffith University, with new Confirmations of Enrolment, new conditions and the course names General English and
+Academic English. Our entry is partly stale, not wrong: it already says "(Navitas English)" and its 2027 fees were checked on
+2026-11-08, after the switch. Gaps: the legal entity and CRICOS number are not recorded, the stored course code (0101937) may
+predate the switch, course names may need updating, and the accreditation claim is a Navitas-level claim. The catalogue should
+be updated (keep listing it). Question for the owner: does the category "university pathway language centre" still fit a
+Navitas-run programme, and which of the two domains is the canonical website?
+
+**Photos.** None found for the five batch 4 schools (open-licence Commons searches; one IH Malta query did not complete and the
+note says so).
+
+**Open for tomorrow.** Batch 5; on 1 December the CI probe (re-run PR 77's checks first), then the PR order (77, 74, 75, 76,
+then the three loader PRs); the Griffith catalogue update is a data change for a reviewed PR after 1 December.
+
+## Daily run 2026-11-29
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).**
+
+- About-story research, batch 5, branch `daily/about-batch-5` (head `0ea83f5`, no PR): NZLC Auckland, UT Austin English Language
+  Center, Dalhousie English in Canada, DCU International Academy (Dublin) and Lewis School of English (Southampton).
+- Independent check: no High or Medium findings; four Low points fixed (one Dalhousie phrase that stated a list as fact, DCU's
+  student-support lines now attributed to the university's information page, two Arabic words). The five Arabic texts pass the
+  repository's style validator. With batches 1 to 5, 25 of the 49 live schools have a drafted About story (English and Arabic,
+  Arabic awaiting a native read), none loaded yet; 24 remain.
+- Catalogue data points for a reviewed data PR after 1 December: NZLC (pages say 1984) and Lewis (pages say 1976) have no founding
+  year in the catalogue; DCU's catalogue summary mentions General English, IELTS and a 25-week work-and-study programme that its
+  page bodies do not describe (menu only).
+
+**Photos.** None found for the five batch 5 schools (about 14 Commons searches).
+
+**Native-read list (Arabic wording the drafters chose).** «مركز متعدد الأديان» (DCU Inter-Faith Centre), «أكر» (acres), «برنامج
+للبالغين» (Lewis adult programme), «مركز» for a centre inside a university (CU Boulder, Adelaide, Temple), «كلية» (IBAT),
+«صندوق خيري» (London School of English), «عالٍ» in the Calgary level names, «للناشئين» (Cork juniors).
+
+**Open for tomorrow.** Batch 6. On 1 December: one probe of PR 77's checks, then PR order (77, 74, 75, 76, then the three loader
+PRs), at most three CI-starting pushes a day after a green local `pnpm verify:all`.
+
+## Daily run 2026-11-30
+
+**Rule in force.** No GitHub Actions budget until 1 December: no CI probes, every push carries `[skip ci]`.
+
+**Done (no CI used).**
+
+- About-story research, batch 6, branch `daily/about-batch-6` (head `5c56717`, no PR): Rose of York (London), International House
+  London, University of Auckland English Language Academy and the University of Ottawa English Intensive Program. Only four
+  schools, because the rest of the live list are other campuses of schools already covered or pre-sessional pathway entries.
+- Independent check: no High findings, no factual errors. One Medium (Ottawa: school claims about levels, terms and the credit
+  course were not attributed) and several Low wording points, all fixed. The four Arabic texts passed the repository's style
+  validator in the researcher's and the checker's runs; after the fixes I re-checked by script that isolates are balanced and
+  numbers match in English and Arabic. With batches 1 to 6, 29 of the 49 live schools have a drafted About story, none loaded yet;
+  20 remain, and by the strict rules most of those are pathway entries or extra campuses (owner call needed on whether they get a
+  story).
+- Rose of York gives conflicting founding dates on its own pages ("since 1989", "early 1980s", "over 30 years"); the draft says only
+  "over 30 years", attributed to the school.
+
+**Photos.** International House London: one banner photo (CC BY-SA 3.0, uploaded by an account named after the school; human check).
+Rose of York: one candidate that shows the school's former Hallam Street site, not the current Oxford Street address, so it must not
+be shown as the current building. None found for Auckland and Ottawa (Commons searches were rate-limited).
+
+**Native-read list (additions).** «أكاديمية» (Auckland, a deliberate departure from the glossary word «معهد»), «برنامج» and
+«برامج» for programmes (Auckland, Ottawa; glossary G-20), «الاتصال المؤسسي» (organizational communication), «الأشخاص المحرومين»
+(International House Trust), «يومًا تعريفيًا» (Integration Day), «الناشئين» (young learners).
+
+**Open for tomorrow.** On 1 December: one probe of PR 77's checks, then PR order (77, 74, 75, 76, then the three loader PRs), at most
+three CI-starting pushes a day after a green local `pnpm verify:all`.
+
 ## Not audited / limits
 
 - **Not run:** `pnpm build`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm db:generate`

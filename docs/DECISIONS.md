@@ -40,6 +40,115 @@ host (none do today).
 
 ---
 
+## D-0073 — Transactional email through Resend, behind two environment variables
+
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-aar442`. Not yet reviewed (AGENTS.md section 13).
+Numbered 0073 because open PRs #76, #78 and #79 already use D-0070, D-0071 and D-0072; renumber whichever merges later.
+
+**Decided.**
+
+- **Provider:** Resend, called with `fetch` (`src/server/email/transport.ts`), no SDK. On when `RESEND_API_KEY` (starts
+  `re_`) and `EMAIL_FROM` are both set; `EMAIL_REPLY_TO` is optional. Read by `emailSettings()` in `src/lib/env.ts`, never
+  by `serverEnv()`, so a missing or mistyped mail setting cannot take the site down.
+- **Without a provider:** development prints each message, link included, to the server console; tests capture it in
+  memory; production sends nothing and prints nothing (a reset link in a log is a credential in a log). The flows still
+  answer, and the configuration job raises a **high** finding (`config:email`) in production.
+- **Sending never throws.** Every email is a side effect of something already done. Routes schedule it with Next's
+  `after()`, so a slow provider never slows a request, and a failure is a security-log line naming the kind of mail,
+  never the recipient.
+- **Links.** A 256-bit random token in the URL **fragment** (`/reset-password#token=…`, `/verify-email#token=…`), so it
+  never reaches a server log or a Referer. Only its SHA-256 is stored, in `email_tokens` (migration 0027). Spent in the
+  same `UPDATE` that checks it is unspent and unexpired. One live link per purpose per account; a new one retires the
+  old. A link is refused if the account's email changed since it was sent. Reset: 60 minutes. Verification: 48 hours. The
+  verification page confirms on a button press, not on load, so a mail scanner opening the link cannot spend it.
+- **Password reset** (`POST /api/v1/auth/password-reset`, then `…/password-reset/confirm`): the same `202` whether or
+  not the address has an account, and the token and email are made after the response, so timing says nothing either.
+  Limited per address (10/hour) and per email (3/hour), both counted for unknown addresses too. Completing it ends every
+  session, retires other reset links, marks the address verified and emails a "your password was changed" notice.
+  Administrators, suspended and deactivated accounts are answered the same and sent nothing: administrators recover out of
+  band (D-0052).
+- **Verification** records `users.email_verified_at`. Registration sends the link. **Nothing is gated on it yet:** sign-in
+  and every feature work unverified, and `users.status` stays `active` (D-0017's gap 1 is narrowed, not closed). Whether
+  an unverified account should lose anything is the owner's call.
+- **Notices:** an application's status changed, and a new message on an application (at most one per person per
+  application per 30 minutes). Recipients are exactly the people `canAccessApplication` lets read it, asked per person,
+  minus whoever made the change, and only at a **verified** address. The email says only that something changed, with a
+  link; never a status, a school, a name or a message.
+
+**Why Resend.** One HTTPS call, per-request idempotency keys, a free tier that covers a pilot, and EU or US regions.
+UNVERIFIED here: their current pricing, region choice and data-processing terms; the owner checks those before a real
+address is used (docs/TASKS.md "Choose a transactional email provider" asks for exactly that review). Swapping provider
+is one file: `transport.ts`.
+
+**Consequences.** Mail processes personal data (an address and the fact of an account) through a third party, so the
+privacy notice needs to name the provider before launch. Notices have no per-person opt-out yet; they are limited to
+service messages about the person's own applications. The sending domain needs SPF and DKIM set up in Resend or mail
+lands in spam.
+
+---
+
+## D-0072 — Server error reporting over Sentry's HTTP API, an external uptime monitor, and a restore check
+
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-hdp6kx`. Numbered 0072 because open PRs #76 and #78
+use D-0070 and D-0071.
+
+**Decided.**
+
+- **Error reports** go to Sentry when `SENTRY_DSN` is set, and nowhere when it is not. They are sent by a small
+  reporter (`src/server/observability/error-reporter.ts`) that posts one envelope to Sentry's ingest API with `fetch`,
+  not by the `@sentry/nextjs` SDK. Two entry points: Next.js's `onRequestError` hook (`src/instrumentation.ts`: page
+  renders, route handlers, server actions, the proxy) and `withErrorHandling` (API routes, which catch their own errors
+  and so never reach the hook; reported for unhandled throws and `AppError("internal")` only).
+- **What is sent is fixed in code and tested:** error type, message through `redactText`, stack frames, method, path
+  without query or fragment, route pattern, Next's `digest`, environment and commit. No headers, cookies, body, query
+  string or user. A Drizzle query error is replaced by "database query failed" and its Postgres code, and its cause chain
+  is not followed (the driver error can repeat the values). 30 reports a minute per instance; 2-second timeout; never
+  throws.
+- **Browser errors are not reported** for now.
+- **Uptime** is an external monitor on `/api/v1/health` sending the access code as HTTP Basic credentials. The health
+  route stays behind the gate (D-0053) and no new exemption is added.
+- **Backups:** `docs/BACKUP_RESTORE.md` is the runbook; `pnpm db:restore-check` reads a database in a READ ONLY
+  transaction (counts and dates only) and judges whether it is a usable copy, optionally against an earlier reading.
+
+**Why not the SDK.** It wraps `next.config.ts`, adds client bundles that the nonce-based CSP would have to allow, uploads
+source maps with an auth token at build time, and collects request data by default that `docs/SECURITY.md` keeps out of
+logs. The server-side need is one HTTP call whose payload this project controls. Revisit when browser errors or
+performance tracing are wanted; superseding this record then is expected.
+
+**Why not exempt `/api/v1/health` from the gate.** It would be the first public route while the site is private, and its
+body includes catalogue counts. Monitors can send credentials.
+
+**Consequences.** No new dependency. Stack frames point at compiled `.next` chunks, not source lines, because no source
+maps are uploaded; the route pattern and the message are usually enough. Errors thrown in the browser stay invisible
+until a later decision. The owner must create the Sentry project, set `SENTRY_DSN` and set up the monitor
+(`docs/MONITORING.md`); the Neon console restore steps are documented from Neon's docs and proved only by the owner's
+first drill.
+
+---
+
+## D-0071 — Open the site to the public and to search engines before the legal rows are done
+
+**Status:** Accepted on 6 Dec 2026 by the owner, who chose it on a decision card after being told the readiness list in
+`docs/MVP_READINESS.md` part B says to wait. Supersedes, for timing only, the rule in D-0053 and part B that the gate and
+the noindex switch stay on until every row in part B is done. The mechanism of D-0053 is unchanged.
+
+**Decided.**
+
+- Once the custom domain is live and the database role passwords have been rotated, Production gets
+  `SITE_ACCESS_GATE=off` and `SITE_INDEXING=on` (exact values), with `NEXT_PUBLIC_APP_URL` set to the custom domain, and
+  is redeployed. The redeploy is required: the `X-Robots-Tag` header is read in `next.config.ts` at build time, and
+  `NEXT_PUBLIC_APP_URL` is inlined into the build.
+- No code changes. Both switches stay environment variables, so closing the site again is the reverse change plus a
+  redeploy.
+
+**Costs and accepted risks.** The public will see what part B still lists as not done: privacy notice, terms and cookie
+pages that are drafts not yet reviewed by a lawyer, no legal entity behind them, school prices shown without signed
+contracts, an interface not yet read by a native Arabic speaker, no email (no password reset), and no error or uptime
+monitoring. Search engines will index the pages as they are. The owner accepted these on 6 Dec 2026. The Gemini agents
+stay off; this decision does not turn them on, and no real student text goes to a provider until its own rows are done.
+
+---
+
 ## D-0070 — The homepage hero may carry a photograph, under conditions
 
 **Status:** Proposed on 21 Nov 2026 by Builder, branch `daily/hero-photo`, at the owner's direction.
