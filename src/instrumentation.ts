@@ -5,7 +5,7 @@ import { reportError } from "@/server/observability/error-reporter";
 /**
  * Next.js calls this for every error it catches on the server: a page or
  * layout that failed to render, a route handler or server action that threw,
- * and the proxy (D-0071). API routes wrapped in `withErrorHandling` catch
+ * and the proxy (D-0072). API routes wrapped in `withErrorHandling` catch
  * their own errors and report them there, so they do not arrive twice.
  *
  * Next.js has already logged the error by the time this runs; this only

@@ -4,7 +4,7 @@ import { errorReportingConfig, type ErrorReportingConfig } from "@/lib/env";
 import { redactText } from "@/server/security/redact";
 
 /**
- * Server error reporting (D-0071).
+ * Server error reporting (D-0072).
  *
  * Sends an unexpected server error to Sentry over its plain HTTP ingest API, so
  * a fault in production is seen by someone instead of sitting in a log nobody

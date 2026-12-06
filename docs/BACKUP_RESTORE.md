@@ -2,7 +2,7 @@
 
 How to get the database back after a bad deploy, a bad data load or a deleted
 row, and how to prove a restore works **before** you need one. Decision record:
-D-0071.
+D-0072.
 
 The live database is Neon, connected to Vercel (`docs/LINKS.md`). Every
 production deploy runs migrations on it (`pnpm vercel-build`, D-0025).

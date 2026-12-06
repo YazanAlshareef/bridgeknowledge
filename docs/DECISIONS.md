@@ -8,10 +8,10 @@ entry that says so rather than editing history.
 
 ---
 
-## D-0071 — Server error reporting over Sentry's HTTP API, an external uptime monitor, and a restore check
+## D-0072 — Server error reporting over Sentry's HTTP API, an external uptime monitor, and a restore check
 
-**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-hdp6kx`. Numbered 0071 because the open PR #76 uses
-D-0070.
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-hdp6kx`. Numbered 0072 because open PRs #76 and #78
+use D-0070 and D-0071.
 
 **Decided.**
 

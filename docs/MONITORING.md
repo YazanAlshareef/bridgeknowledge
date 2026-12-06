@@ -1,7 +1,7 @@
 # Monitoring: error reports and an uptime check
 
 Two things tell someone the live site is broken before a visitor does. Both
-need a one-time setup by the owner; the code side is done (D-0071).
+need a one-time setup by the owner; the code side is done (D-0072).
 
 ## 1. Error reports (Sentry)
 

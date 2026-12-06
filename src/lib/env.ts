@@ -303,7 +303,7 @@ export function workerSecret(): string | undefined {
 }
 
 /**
- * Where server errors are reported (D-0071). Off unless `SENTRY_DSN` is set to
+ * Where server errors are reported (D-0072). Off unless `SENTRY_DSN` is set to
  * an https URL: without it nothing leaves the server and errors only reach the
  * host's logs, as before. The DSN is not a secret in Sentry's model (it can
  * only send events), but it is kept server-side anyway: only the server

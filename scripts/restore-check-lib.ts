@@ -1,6 +1,6 @@
 /**
  * What `pnpm db:restore-check` reads from a database, and how two readings
- * are compared (docs/BACKUP_RESTORE.md, D-0071).
+ * are compared (docs/BACKUP_RESTORE.md, D-0072).
  *
  * The question a restore drill has to answer is "is the copy whole?", and a
  * person can only answer it with numbers: are all the tables there, are all
