@@ -8,6 +8,53 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0071 — Transactional email through Resend, behind two environment variables
+
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-aar442`. Not yet reviewed (AGENTS.md section 13).
+Numbered 0071 because open PR #76 already uses D-0070; renumber whichever merges second.
+
+**Decided.**
+
+- **Provider:** Resend, called with `fetch` (`src/server/email/transport.ts`), no SDK. On when `RESEND_API_KEY` (starts
+  `re_`) and `EMAIL_FROM` are both set; `EMAIL_REPLY_TO` is optional. Read by `emailSettings()` in `src/lib/env.ts`, never
+  by `serverEnv()`, so a missing or mistyped mail setting cannot take the site down.
+- **Without a provider:** development prints each message, link included, to the server console; tests capture it in
+  memory; production sends nothing and prints nothing (a reset link in a log is a credential in a log). The flows still
+  answer, and the configuration job raises a **high** finding (`config:email`) in production.
+- **Sending never throws.** Every email is a side effect of something already done. Routes schedule it with Next's
+  `after()`, so a slow provider never slows a request, and a failure is a security-log line naming the kind of mail,
+  never the recipient.
+- **Links.** A 256-bit random token in the URL **fragment** (`/reset-password#token=…`, `/verify-email#token=…`), so it
+  never reaches a server log or a Referer. Only its SHA-256 is stored, in `email_tokens` (migration 0027). Spent in the
+  same `UPDATE` that checks it is unspent and unexpired. One live link per purpose per account; a new one retires the
+  old. A link is refused if the account's email changed since it was sent. Reset: 60 minutes. Verification: 48 hours. The
+  verification page confirms on a button press, not on load, so a mail scanner opening the link cannot spend it.
+- **Password reset** (`POST /api/v1/auth/password-reset`, then `…/password-reset/confirm`): the same `202` whether or
+  not the address has an account, and the token and email are made after the response, so timing says nothing either.
+  Limited per address (10/hour) and per email (3/hour), both counted for unknown addresses too. Completing it ends every
+  session, retires other reset links, marks the address verified and emails a "your password was changed" notice.
+  Administrators, suspended and deactivated accounts are answered the same and sent nothing: administrators recover out of
+  band (D-0052).
+- **Verification** records `users.email_verified_at`. Registration sends the link. **Nothing is gated on it yet:** sign-in
+  and every feature work unverified, and `users.status` stays `active` (D-0017's gap 1 is narrowed, not closed). Whether
+  an unverified account should lose anything is the owner's call.
+- **Notices:** an application's status changed, and a new message on an application (at most one per person per
+  application per 30 minutes). Recipients are exactly the people `canAccessApplication` lets read it, asked per person,
+  minus whoever made the change, and only at a **verified** address. The email says only that something changed, with a
+  link; never a status, a school, a name or a message.
+
+**Why Resend.** One HTTPS call, per-request idempotency keys, a free tier that covers a pilot, and EU or US regions.
+UNVERIFIED here: their current pricing, region choice and data-processing terms; the owner checks those before a real
+address is used (docs/TASKS.md "Choose a transactional email provider" asks for exactly that review). Swapping provider
+is one file: `transport.ts`.
+
+**Consequences.** Mail processes personal data (an address and the fact of an account) through a third party, so the
+privacy notice needs to name the provider before launch. Notices have no per-person opt-out yet; they are limited to
+service messages about the person's own applications. The sending domain needs SPF and DKIM set up in Resend or mail
+lands in spam.
+
+---
+
 ## D-0069 — `lowestPriceMinor` means the cheapest ladder rate, not the list price
 
 **Status:** Proposed on 11 Nov 2026 by Builder 4, branch `claude/real-data-fixes`. Records the API consequence of D-0068.
