@@ -8,7 +8,9 @@ import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
+import { VerifyEmailNotice } from "@/components/auth/AccountEmailForms";
 import { currentActor } from "@/lib/current-actor";
+import { AccountEmailService } from "@/server/services/account-email.service";
 import type { Locale } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
 import type { ApplicationStatus } from "@/server/domain/enums";
@@ -26,6 +28,7 @@ export const dynamic = "force-dynamic";
 const applicationService = new ApplicationService();
 const messagingService = new MessagingService();
 const schoolClaims = new SchoolClaimsService();
+const accountEmail = new AccountEmailService();
 
 const COPY = {
   en: {
@@ -175,6 +178,7 @@ export default async function SchoolDashboardPage() {
   }
 
   const applications = await applicationService.listForActor(actor);
+  const needsVerification = await accountEmail.needsVerification(actor);
   const unread = await messagingService.unreadCounts(
     actor,
     applications.map((application) => application.id),
@@ -189,6 +193,12 @@ export default async function SchoolDashboardPage() {
             ? copy.none
             : copy.count(applications.length)}
         </p>
+
+        {needsVerification && (
+          <div className="mt-6">
+            <VerifyEmailNotice locale={locale} />
+          </div>
+        )}
 
         <div className="mt-10 space-y-12">
           {GROUPS.map((group) => {

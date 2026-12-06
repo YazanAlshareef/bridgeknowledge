@@ -117,3 +117,53 @@ export const rateLimitBuckets = pgTable(
     index("rate_limit_buckets_reset_idx").on(table.resetAt),
   ],
 );
+
+/** What a single-use emailed link may do (D-0073). */
+export const EMAIL_TOKEN_PURPOSES = [
+  "password_reset",
+  "email_verification",
+] as const;
+export type EmailTokenPurpose = (typeof EMAIL_TOKEN_PURPOSES)[number];
+
+/**
+ * Single-use links sent by email: password reset and email verification.
+ *
+ * The same reasoning as `sessions`: the link carries a random token and only
+ * its SHA-256 hash is stored, so a dump of this table resets nobody's
+ * password. A row is spent by setting `used_at`, in the same statement that
+ * checks it is unspent and unexpired, so two clicks cannot both succeed.
+ *
+ * `email` is the address the link was sent to. A verification link proves
+ * that address and no other: if the account's email has changed since, the
+ * link is refused.
+ */
+export const emailTokens = pgTable(
+  "email_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    purpose: text("purpose").$type<EmailTokenPurpose>().notNull(),
+    /** SHA-256 of the token in the link, hex. Never the token itself. */
+    tokenHash: text("token_hash").notNull().unique(),
+    email: text("email").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "email_tokens_purpose_valid",
+      sql`${table.purpose} in ('password_reset', 'email_verification')`,
+    ),
+    check(
+      "email_tokens_expiry_after_creation",
+      sql`${table.expiresAt} > ${table.createdAt}`,
+    ),
+    index("email_tokens_user_purpose_idx").on(table.userId, table.purpose),
+    index("email_tokens_expires_idx").on(table.expiresAt),
+  ],
+);
