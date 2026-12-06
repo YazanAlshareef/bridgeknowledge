@@ -9,6 +9,8 @@ import { currentLocale } from "@/lib/locale-server";
 import { safeReturnPath } from "@/lib/safe-return-path";
 import { NO_INDEX } from "@/lib/seo";
 
+import { loginContext } from "./login-copy";
+
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: AUTH_COPY[await currentLocale()].signInTitle,
@@ -36,6 +38,7 @@ export default async function LoginPage({ searchParams }: Props) {
         locale={locale}
         mode="login"
         title={copy.signInTitle}
+        lead={loginContext(next, locale)}
         below={
           <AuthSwitch
             prompt={copy.noAccount}

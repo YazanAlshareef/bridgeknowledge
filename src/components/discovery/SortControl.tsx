@@ -28,7 +28,8 @@ import {
  *
  * A price sort needs a currency (the API refuses one without), so those two
  * options are disabled until a currency is among the filters, and the reason
- * is said in text.
+ * is said in text, under the control (its accessible description), because on
+ * a phone the filters that hold the currency are behind a button.
  */
 export function SortControl({
   values,
@@ -70,7 +71,8 @@ export function SortControl({
         label={copy.results.sortLabel}
         name="sort"
         value={values.sort}
-        wrapperClassName="min-w-48"
+        hint={needsCurrency ? copy.results.sortNeedsCurrencyHint : undefined}
+        wrapperClassName="max-w-64 min-w-48"
         onChange={(event) => {
           const next = event.target.value as SortOrder;
           const href = buildSearchHref(withSort(values, next));
