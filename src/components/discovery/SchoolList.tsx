@@ -46,7 +46,7 @@ export function SchoolList({
           returnTo: saving.returnTo,
         };
         return (
-          <li key={school.id} className="min-w-0">
+          <li key={school.id} data-reveal className="min-w-0">
             <SchoolCard
               school={school}
               locale={locale}

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
 import { BusyGuard } from "@/components/ui/busy-guard";
+import { RevealObserver } from "@/components/visual/RevealObserver";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
 import { SkipLink } from "@/components/ui/skip-link";
@@ -109,6 +110,7 @@ export default async function RootLayout({
       <body className="bg-paper text-ink flex min-h-full flex-col">
         <ToastProvider locale={locale}>
           <BusyGuard />
+          <RevealObserver />
           {/* First in the tab order, before the header. Every page's <main>
               is the target: id="main" and tabIndex={-1}. */}
           <SkipLink locale={locale} />

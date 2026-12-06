@@ -8,6 +8,44 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0076 — Restrained scroll reveals and card hover lift (partly replaces D-0043)
+
+**Status:** Accepted. Decided by the co-owner on 2026-12-06 in the project thread: "Yes, restrained scroll reveals:
+photos and section headings ease in once as you scroll, plus card hover lift and photo zoom." Partly supersedes
+D-0043 (items 1 and 2, as set out below); D-0043's body is not edited. Branch `wt/motion`, not yet reviewed (AGENTS.md
+section 13). Numbered 0076 because open PRs on `claude/project-thread-6t6dwo` and `claude/project-thread-amfg1m` already
+use D-0074 and D-0075; renumber whichever merges later.
+
+**Context.** D-0043 (the owner, Oct 2026) deleted the `Reveal` scroll fade and banned hover fades. The co-owner has now
+asked for a small, restrained version of both. D-0045 had already narrowed D-0043 for two scroll-linked effects; this
+record narrows it further.
+
+**Decided.**
+
+1. **One-time reveal.** Section headings (`SectionHeading`), the home city tiles, the home school rows and the `/schools`
+   result cards carry `data-reveal`. Each eases in once as it scrolls into view: `translate` of at most 12px plus
+   `opacity`, 320 ms, `ease-emphasised`. It never replays, and never leaves.
+2. **Never hides what it should not.** The hidden state (`bk-reveal-ready`) is added by script only
+   (`src/components/visual/RevealObserver.tsx`, `reveal.ts`), never by the server or by CSS alone. So with no script, no
+   `IntersectionObserver`, or `prefers-reduced-motion: reduce`, everything is simply there. Only an element wholly below
+   the viewport at scan time is hidden: what is in view at load, or scrolled past, is left alone. The page is scanned
+   again on a path or query change. The hero, forms, admin and the headline mask (D-0034) are not part of this.
+3. **Hover and keyboard-focus lift.** A link card (`.bk-lift`: the school card, the home city tile) rises about 2px
+   (`translate`), and its photo (`.bk-zoom`) scales to about 1.03, 320 ms, `ease-emphasised`, only under
+   `(hover: hover) and (pointer: fine)` and `no-preference`. An arrow icon that ends a link card may nudge 3px along the
+   inline axis (mirrored by `--bk-flip`, 200 ms). Transform only; no shadow is added.
+4. **What stands from D-0043.** A hover colour or border change is still instant (item 2 for colour); no fade on hover.
+   Items 3 (solid header) and 4 (no em dash) are untouched. Item 1 (no `Reveal`) is replaced by this record's rule 1 and
+   2: the old component and its `bk-reveal` CSS stay deleted.
+5. All of D-0034 stands: tokens only, `transform`/`translate`/`scale`/`opacity` only, slide directions through
+   `--bk-flip`. `tests/unit/motion-tokens.test.ts` still scans for raw values.
+
+**Costs.** One small client component and about 40 lines of CSS. A reveal is a script-applied hidden state, which is the
+risk D-0034 guarded against; the position test and the reduced-motion and no-IntersectionObserver exits are covered by
+`tests/unit/reveal.test.ts` and `tests/e2e/motion.spec.ts`.
+
+---
+
 ## D-0075 — The admin area gets its own address; the public address does not serve it
 
 **Status:** Proposed on 6 Dec 2026 by Claude Code, branch `claude/project-thread-amfg1m`. The owner asked for "two separate
@@ -1721,7 +1759,8 @@ details, not yet given), a retention schedule, and a legal review. All are on
 ## D-0043 — No scroll-reveal and no hover fades; solid header
 
 **Status:** Accepted. Supersedes the scroll-reveal part of D-0034 (items on
-`Reveal`); the rest of D-0034 stands.
+`Reveal`); the rest of D-0034 stands. Partly superseded by D-0076 (restrained scroll reveals and
+card hover lift).
 **Date:** 2026-10-10
 
 ### Decision

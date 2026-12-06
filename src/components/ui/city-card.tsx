@@ -113,7 +113,7 @@ export function CityCard({
           aria-hidden="true"
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 -z-10 size-full object-cover"
+          className="bk-zoom absolute inset-0 -z-10 size-full object-cover"
         />
       ) : (
         <ContourPattern
