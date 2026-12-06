@@ -119,6 +119,7 @@ only; make each one with the recipes in C1, never paste a value in a chat):
 | `CRON_SECRET`                       | yes     | 32 or more random characters, for the scheduler.                                                      |
 | `ADMIN_BOOTSTRAP_TOKEN`             | once    | Only to create the first administrator in Production; remove it afterwards.                           |
 | `SITE_INDEXING`, `SITE_ACCESS_GATE` | **no**  | Leave both unset. They are the two launch switches.                                                   |
+| `ADMIN_HOST`                        | later   | The separate admin address, without `https://` (D-0075). Steps: `docs/ADMIN_HOST.md`.                 |
 
 **What happens when you deploy, in order.**
 
