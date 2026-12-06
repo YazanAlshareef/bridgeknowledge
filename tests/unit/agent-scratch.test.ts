@@ -127,14 +127,32 @@ describe("agent-scratch.sh", () => {
     expect(run(["ok", join(own, "sub")]).status).toBe(0);
   });
 
-  it("tightens an existing base you own that others could write to (mode 777)", () => {
-    const open = freshBase();
-    chmodSync(open, 0o777);
-    const r = run(["tight", open]);
+  it("refuses a base others can write to without the sticky bit, and leaves its mode alone", () => {
+    for (const mode of [0o777, 0o775, 0o757]) {
+      const open = freshBase();
+      chmodSync(open, mode);
+      const r = run(["loose", open]);
+      expect(r.status, mode.toString(8)).toBe(2);
+      expect(r.stderr).toContain("sticky");
+      expect(statSync(open).mode & 0o7777).toBe(mode);
+    }
+  });
+
+  it("accepts a sticky world-writable base like /tmp and never changes its mode", () => {
+    const sticky = freshBase();
+    chmodSync(sticky, 0o1777);
+    const r = run(["in-sticky", sticky]);
     expect(r.status).toBe(0);
-    expect(r.stderr).toContain("tightened");
-    expect(statSync(open).mode & 0o777).toBe(0o700);
+    expect(r.stderr).toBe("");
+    expect(statSync(sticky).mode & 0o7777).toBe(0o1777);
     expect(statSync(r.stdout.trim()).mode & 0o777).toBe(0o700);
+  });
+
+  it("leaves a readable base (755) alone too", () => {
+    const readable = freshBase();
+    chmodSync(readable, 0o755);
+    expect(run(["in-755", readable]).status).toBe(0);
+    expect(statSync(readable).mode & 0o777).toBe(0o755);
   });
 
   it("tightens an existing label folder with mode 755 too", () => {

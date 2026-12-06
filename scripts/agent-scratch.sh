@@ -16,8 +16,10 @@
 # ./tmp.
 #
 # Folders are created private (mode 700). The script refuses a base that is a
-# symlink or is not owned by you, tightens an existing one you own to 700 when
-# others can read or write it, and never creates a folder directly under "/".
+# symlink, is not owned by you or root, or is group/world writable without the
+# sticky bit. It never changes a base's mode (so /tmp is safe to pass); only the
+# label folder it makes is tightened to 700. It never creates a folder directly
+# under "/".
 # If the folder already exists, the path is still printed, with a warning on
 # stderr: two agents sharing a label share a folder, so give each its own.
 set -euo pipefail
@@ -55,30 +57,42 @@ fi
 
 owner_of() { stat -c %u "$1" 2>/dev/null || stat -f %u "$1"; }
 mode_of() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
+# check_folder <path> base|dir. A base may be shared ground such as /tmp, so its
+# mode is never changed: it is only refused. The label folder is ours: tightened.
 check_folder() {
   if [ -L "$1" ]; then
     echo "Refusing a symlink: $1" >&2
     exit 2
   fi
-  if [ -e "$1" ] && [ "$(owner_of "$1")" != "$(id -u)" ]; then
+  [ -e "$1" ] || return 0
+  owner="$(owner_of "$1")"
+  if [ "$owner" != "$(id -u)" ] && { [ "$2" = dir ] || [ "$owner" != 0 ]; }; then
     echo "Refusing a folder you do not own: $1" >&2
     exit 2
   fi
-  # A folder you own that others can read or write is tightened to 700.
-  if [ -d "$1" ] && [ $(( 0$(mode_of "$1") & 077 )) -ne 0 ]; then
+  mode=$((0$(mode_of "$1")))
+  if [ ! -d "$1" ]; then
+    return 0
+  elif [ "$2" = base ]; then
+    # Group/world writable without the sticky bit (01000) lets others swap our folders.
+    if [ $((mode & 022)) -ne 0 ] && [ $((mode & 01000)) -eq 0 ]; then
+      echo "Refusing $1: group or world writable without the sticky bit. chmod it yourself or pass another folder." >&2
+      exit 2
+    fi
+  elif [ $((mode & 077)) -ne 0 ]; then
     chmod 700 "$1"
     echo "Note: tightened $1 to mode 700 (it was readable or writable by others)." >&2
   fi
 }
-check_folder "$base"
+check_folder "$base" base
 
 dir="$base/${safe}-$(date -u +%Y%m%d)"
-check_folder "$dir"
+check_folder "$dir" dir
 
 if [ -d "$dir" ]; then
   echo "Note: $dir already exists; another agent may be using it." >&2
 fi
 # Private folders (mode 700): only the owner can read another agent's scratch.
 (umask 077; mkdir -p -m 700 "$base"; mkdir -p -m 700 "$dir")
-check_folder "$base"
+check_folder "$base" base
 printf '%s\n' "$dir"

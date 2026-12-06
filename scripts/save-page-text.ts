@@ -358,11 +358,25 @@ const FIXED_ROOTS = [
   "/private/var/folders",
 ];
 
-/** The folders an output file may go under, in the form the user sees them. */
+/** True when `cwd` is inside a git checkout (a `.git` folder or file at or above it). */
+function inGitRepo(cwd: string): boolean {
+  for (let dir = realOrResolved(cwd); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, ".git"))) return true;
+    if (dirname(dir) === dir) return false;
+  }
+}
+
+/**
+ * The folders an output file may go under, in the form the user sees them.
+ * ./tmp counts only inside the repository: otherwise the current folder alone
+ * (say /var/www/html) would pick a writable root.
+ */
 export function defaultOutputRoots(
   ctx: PathContext = defaultContext(),
 ): string[] {
-  return [...FIXED_ROOTS, join(ctx.cwd, "tmp")];
+  return inGitRepo(ctx.cwd)
+    ? [...FIXED_ROOTS, join(ctx.cwd, "tmp")]
+    : [...FIXED_ROOTS];
 }
 
 const underOrEqual = (base: string, path: string) =>
@@ -391,14 +405,15 @@ export function isSafeRoot(
       return false;
     }
   }
-  const cwdTmp = join(ctx.cwd, "tmp");
-  const realCwdTmp = join(realOrResolved(ctx.cwd), "tmp");
-  const lexicallyAllowed = [...FIXED_ROOTS, cwdTmp].some((base) =>
-    underOrEqual(base, written),
-  );
-  const reallyAllowed = [...FIXED_ROOTS, realCwdTmp].some((base) =>
-    underOrEqual(base, real),
-  );
+  const repo = inGitRepo(ctx.cwd);
+  const lexicallyAllowed = [
+    ...FIXED_ROOTS,
+    ...(repo ? [join(ctx.cwd, "tmp")] : []),
+  ].some((base) => underOrEqual(base, written));
+  const reallyAllowed = [
+    ...FIXED_ROOTS,
+    ...(repo ? [join(realOrResolved(ctx.cwd), "tmp")] : []),
+  ].some((base) => underOrEqual(base, real));
   return lexicallyAllowed && reallyAllowed;
 }
 
@@ -441,6 +456,17 @@ export function checkOutputPath(
     throw new Error(
       "the output path goes through a symlink out of the allowed folder",
     );
+  }
+  // Every existing folder below the root must be ours (or root's): another user
+  // could otherwise pre-create /tmp/agent and swap what is inside it.
+  const me = process.getuid?.();
+  if (me !== undefined) {
+    for (let d = realAncestor; d !== realRoot; d = dirname(d)) {
+      const owner = lstatSync(d).uid;
+      if (owner !== me && owner !== 0) {
+        throw new Error(`the output folder ${d} is owned by another user`);
+      }
+    }
   }
   if (existsSync(absolute) || isLink(absolute)) {
     if (isLink(absolute)) throw new Error("the output file is a symlink");

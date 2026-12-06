@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  chownSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -1622,6 +1623,7 @@ describe("output roots are fixed paths, not $TMPDIR", () => {
 
   it("refuses a ./tmp that is a symlink to somewhere else", () => {
     const cwd = tmpFolder("bk-cwd-");
+    mkdirSync(join(cwd, ".git"));
     symlinkSync("/usr/lib", join(cwd, "tmp"));
     const ctx = { cwd, home: homedir() };
     expect(isSafeRoot(join(cwd, "tmp"), ctx)).toBe(false);
@@ -1637,13 +1639,65 @@ describe("output roots are fixed paths, not $TMPDIR", () => {
 
   it("accepts a real ./tmp, and refuses a symlinked folder inside /tmp that leads out", () => {
     const cwd = tmpFolder("bk-cwd-");
+    mkdirSync(join(cwd, ".git"));
     mkdirSync(join(cwd, "tmp"));
     const ctx = { cwd, home: homedir() };
     expect(isSafeRoot(join(cwd, "tmp"), ctx)).toBe(true);
+    expect(defaultOutputRoots(ctx)).toContain(join(cwd, "tmp"));
     const out = tmpFolder("bk-linkout-");
     symlinkSync("/etc", join(out, "etc-link"));
     expect(isSafeRoot(join(out, "etc-link"))).toBe(false);
   });
+
+  // The cwd must be outside /tmp, /var/tmp etc. (those roots allow it anyway).
+  it.skipIf(!existsSync("/dev/shm"))(
+    "refuses ./tmp when the cwd is not in a git repo, accepts it from a repo subfolder",
+    () => {
+      const repo = mkdtempSync(join("/dev/shm", "bk-repo-"));
+      made.push(repo);
+      mkdirSync(join(repo, ".git"));
+      const sub = join(repo, "sub");
+      mkdirSync(join(sub, "tmp"), { recursive: true });
+      expect(isSafeRoot(join(sub, "tmp"), { cwd: sub, home: homedir() })).toBe(
+        true,
+      );
+
+      // Like `cd /var/www/html && mkdir tmp`: the cwd alone must not pick a root.
+      const plain = mkdtempSync(join("/dev/shm", "bk-nogit-"));
+      made.push(plain);
+      mkdirSync(join(plain, "tmp"));
+      const ctx = { cwd: plain, home: homedir() };
+      expect(isSafeRoot(join(plain, "tmp"), ctx)).toBe(false);
+      expect(defaultOutputRoots(ctx)).not.toContain(join(plain, "tmp"));
+      expect(() =>
+        checkOutputPath(
+          join(plain, "tmp", "a", "x.txt"),
+          [join(plain, "tmp")],
+          false,
+          ctx,
+        ),
+      ).toThrow(/must be inside/);
+    },
+  );
+
+  it.skipIf(process.getuid?.() !== 0)(
+    "refuses a folder below the root that another user owns",
+    () => {
+      const out = tmpFolder("bk-owner-");
+      const mine = join(out, "mine");
+      const theirs = join(out, "theirs");
+      mkdirSync(join(mine, "sub"), { recursive: true });
+      mkdirSync(join(theirs, "sub"), { recursive: true });
+      chownSync(theirs, 54321, 54321);
+      chownSync(mine, 0, 0);
+      expect(
+        checkOutputPath(join(mine, "sub", "x.txt"), [out], false),
+      ).toContain("mine");
+      expect(() =>
+        checkOutputPath(join(theirs, "sub", "x.txt"), [out], false),
+      ).toThrow(/owned by another user/);
+    },
+  );
 
   it("still refuses the previously refused roots", () => {
     for (const root of [
