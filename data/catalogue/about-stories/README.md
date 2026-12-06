@@ -8,6 +8,13 @@ catalogue importer does not read this folder. A later, reviewed change will
 decide how and whether these texts are loaded. The Arabic text still needs a
 native reader.
 
+**Canonical copies.** The files in this folder on the branch
+`daily/about-stories-load-1` are now the canonical stories. The
+`daily/about-batch-N` branches are superseded: five Arabic texts were corrected
+here (the digits 6 and 7 for ILSC Sydney, the digit 2 for Calgary, and Wi-Fi
+and one programme name written in Arabic), so do not copy a file back from
+those branches.
+
 ## Folding the stories into a merged file (later, by the owner's decision)
 
 Nothing reads this folder on its own: not the importer, not the deploy. Only
