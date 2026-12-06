@@ -110,10 +110,10 @@ export function DestinationExplorer({
             {cities.map((city) => {
               const name = isAr ? (city.nameAr ?? city.nameEn) : city.nameEn;
               return (
-                <li key={city.id} className="min-w-0">
+                <li key={city.id} data-reveal className="min-w-0">
                   <Link
                     href={`/schools?country=${selected.code}&city=${city.slug}`}
-                    className="group block"
+                    className="group bk-lift block"
                   >
                     {/* The card is a picture with its words in it; the link is
                         named "Brighton, United Kingdom, 1 school", not by the
@@ -136,7 +136,7 @@ export function DestinationExplorer({
                         </VisuallyHidden>
                         {copy.schoolCount(city.schoolCount)}
                       </span>
-                      <Icon name="arrow-right" size={18} />
+                      <Icon name="arrow-right" size={18} className="bk-arrow" />
                     </span>
                   </Link>
                 </li>
@@ -154,6 +154,7 @@ export function DestinationExplorer({
               {schools.map((school) => (
                 <li
                   key={school.id}
+                  data-reveal
                   className="border-line flex flex-col gap-2 border-b py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-8"
                 >
                   <div className="min-w-0">
