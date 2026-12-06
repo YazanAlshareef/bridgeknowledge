@@ -101,6 +101,8 @@ installed: `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium pnpm test:e2e`.
    missing or still a placeholder, the build stops and its log says what to
    set.
 3. `GET /api/v1/health` should report the database and migrations as `ok`.
+4. Error reports and an uptime check: `docs/MONITORING.md`. Backups and
+   restore: `docs/BACKUP_RESTORE.md`.
 
 To set up a database by hand instead: `DATABASE_URL=<string> pnpm db:migrate`
 and `DATABASE_URL=<string> pnpm db:seed`.

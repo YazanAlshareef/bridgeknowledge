@@ -23,6 +23,7 @@ import {
 import {
   dailyTokenLimitIsInvalid,
   publicEnv,
+  emailSettings,
   securityLogKey,
   serverEnv,
   vercelEnvironment,
@@ -114,6 +115,19 @@ export const checkConfiguration: JobHandler = {
           "medium",
           "The public app URL is not set",
           "NEXT_PUBLIC_APP_URL resolves to localhost in production, so links in emails and metadata would be wrong.",
+        );
+      }
+      const mail = emailSettings();
+      if (mail.mode === "disabled") {
+        await raise(
+          "config:email",
+          "high",
+          mail.reason === "invalid"
+            ? "Email settings are invalid"
+            : "Email is not configured",
+          mail.reason === "invalid"
+            ? "RESEND_API_KEY, EMAIL_FROM or EMAIL_REPLY_TO is set but not usable, so no email is sent: no password reset, no verification, no notices. Check the key starts with re_ and the sender is an address on a domain verified in Resend."
+            : "RESEND_API_KEY and EMAIL_FROM are not set, so no email is sent: no password reset, no verification, no notices.",
         );
       }
       if (!securityLogKey()) {
