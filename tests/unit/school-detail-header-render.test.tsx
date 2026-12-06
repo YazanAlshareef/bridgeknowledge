@@ -226,3 +226,55 @@ describe("SchoolDetailHeader identity", () => {
     expect(html).toContain("كل المعاهد");
   });
 });
+
+describe("SchoolDetailHeader own-website link", () => {
+  const withSite = (websiteUrl: string | null) => ({
+    ...bareSchool,
+    websiteUrl,
+  });
+
+  it("links the school's own website near the name, in a new tab, with the note", () => {
+    const html = header(withSite("https://school.example/"));
+
+    expect(html).toContain("School&#x27;s own website");
+    expect(html).toContain('href="https://school.example/"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain("(opens in a new tab)");
+    // Inside the header, after the name.
+    expect(html.indexOf("School&#x27;s own website")).toBeGreaterThan(
+      html.indexOf("</h1>"),
+    );
+  });
+
+  it("says the same in Arabic, with the Arabic new-tab note", () => {
+    const html = header(withSite("https://school.example/"), "ar");
+
+    expect(html).toContain("الموقع الخاص بالمعهد");
+    expect(html).toContain("(يفتح في تبويب جديد)");
+    expect(html).not.toContain("own website");
+  });
+
+  it("draws nothing when there is no address, or one that is not safe to link", () => {
+    for (const url of [
+      null,
+      "javascript:alert(1)",
+      "data:text/html,x",
+      "https://user:pw@evil.test/",
+      "not a url",
+    ]) {
+      const html = header(withSite(url));
+      expect(html, String(url)).not.toContain("own website");
+      expect(html, String(url)).not.toContain("_blank");
+      expect(html, String(url)).not.toContain("javascript:");
+    }
+  });
+
+  it("uses band colours, not the paper-surface link colour", () => {
+    const html = header(withSite("https://school.example/"));
+    const link = html.match(/<a[^>]*school\.example[^>]*>/)?.[0] ?? "";
+
+    expect(link).toContain("text-band-ink");
+    expect(link).not.toContain("text-accent");
+  });
+});

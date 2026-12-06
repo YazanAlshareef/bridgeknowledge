@@ -8,6 +8,40 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0070 — The homepage hero may carry a photograph, under conditions
+
+**Status:** Proposed on 21 Nov 2026 by Builder, branch `daily/hero-photo`, at the owner's direction.
+
+**Supersedes** only one rule in `docs/design/V2_DIRECTION.md` (Shared rules, Hero): "Photo of the city appears in
+destination tiles, not behind the headline." Everything else in that document stands, including the photo policy tiers.
+
+**Decided.**
+
+- The hero may have a real photograph behind the headline and the search form. Today it is `Thames at sunrise, London.jpg`
+  by Pierre Blaché, CC0 1.0, from Wikimedia Commons, recorded in `src/lib/hero-photo.ts`.
+- Conditions, all of which stay true for any later photograph:
+  1. Real only: an open-licence photograph (CC0, CC BY or CC BY-SA, enforced by `tests/unit/hero-photo.test.tsx`) or one
+     the owner supplies. Never an illustration, a render or a generated image presented as a photograph.
+  2. Honest on its face: a visible label that says what it is ("Photo of London, UK"), and a visible credit that links to
+     `/photo-credits`, where the photograph is listed with its licence. A CC0 photograph needs neither by law; we show both
+     anyway.
+  3. Readable text: the photograph sits under a `hero-scrim` tint (`--bk-hero-scrim`, a value for each colour mode).
+     Its opacity is set so band text keeps 4.5:1 over the brightest possible pixel, pure white, measured in
+     `tests/unit/hero-photo.test.tsx`. A change to the scrim, the band text colours or the opacity that breaks the measure
+     fails the build.
+  4. Replaceable by the owner: swapping it is two webp files in `public/photos/hero` (1280 and 1920 wide, at most 250 KB
+     each) and one edit to `src/lib/hero-photo.ts`.
+  5. Cheap and stable: the photograph is preloaded, fills the band (it adds no layout and cannot shift the page), and the
+     dark `bg-band` colour shows underneath while it loads.
+- The Arabic alt text and label are awaiting a native read.
+
+**Consequences.** The hero no longer draws the two glows; the photograph replaces them. The faint contour lines stay on
+top of the photograph. The scrim
+hides most of the photograph on purpose, so it reads as a tinted picture, not as a bright one. A brighter look needs a
+darker photograph or a re-measured scrim, not a lower opacity alone.
+
+---
+
 ## D-0069 — `lowestPriceMinor` means the cheapest ladder rate, not the list price
 
 **Status:** Proposed on 11 Nov 2026 by Builder 4, branch `claude/real-data-fixes`. Records the API consequence of D-0068.

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CreditsView } from "@/components/photo-credits/CreditsView";
 import { CITY_PHOTOS } from "@/lib/city-photos";
+import { HERO_PHOTO } from "@/lib/hero-photo";
 
 // The same string text-link.tsx writes for Arabic readers.
 const AR_OPENS_IN_NEW_TAB = "(يفتح في تبويب جديد)";
@@ -14,8 +15,9 @@ describe("CreditsView external links in Arabic", () => {
     html.match(/<a [^>]*target="_blank"[^>]*>[\s\S]*?<\/a>/g) ?? [];
 
   it("renders the external links (licence and original, in table and card)", () => {
-    // Two external links per city, each rendered once in the card list and once in the table.
-    expect(externalLinks.length).toBe(4 * Object.keys(CITY_PHOTOS).length);
+    // Two external links per photograph (every city, and the homepage banner), each rendered once in the card list and once in the table.
+    const photos = Object.keys(CITY_PHOTOS).length + [HERO_PHOTO].length;
+    expect(externalLinks.length).toBe(4 * photos);
   });
 
   it("announces every external link in Arabic, never in English", () => {

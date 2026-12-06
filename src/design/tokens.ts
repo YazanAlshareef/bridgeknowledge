@@ -57,6 +57,10 @@ export const color = {
   "band-muted": { light: "#A9C4C0", dark: "#A9C4C0" },
   "band-line": { light: "#1F4744", dark: "#2B5652" },
   "band-accent": { light: "#F2B84B", dark: "#F2B84B" }, // links and focus ring on a band
+  // The tint over the hero photograph (D-0070): darker than the band, so a
+  // modest opacity keeps band text at 4.5:1 over a white pixel
+  // (tests/unit/hero-photo.test.tsx).
+  "hero-scrim": { light: "#061F1D", dark: "#04201E" },
 
   // Status. The -subtle tints are backgrounds; `ink` must be AA on them.
   success: { light: "#157347", dark: "#5BD08F" },
