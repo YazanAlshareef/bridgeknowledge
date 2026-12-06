@@ -72,8 +72,9 @@ export interface SchoolCopy {
   };
   about: {
     heading: string;
-    website: string;
   };
+  /** The link to the school's own site, in the page header. */
+  ownWebsite: string;
   apply: {
     applyingFor: string;
     myself: string;
@@ -181,8 +182,8 @@ const EN: SchoolCopy = {
   },
   about: {
     heading: "About the school",
-    website: "School website",
   },
+  ownWebsite: "School's own website",
   apply: {
     applyingFor: "Applying for",
     myself: "Myself",
@@ -302,8 +303,9 @@ const AR: SchoolCopy = {
   },
   about: {
     heading: "عن المعهد",
-    website: "موقع المعهد",
   },
+  // Awaiting a native read (BLK-013).
+  ownWebsite: "الموقع الخاص بالمعهد",
   apply: {
     applyingFor: "التقديم عن",
     myself: "نفسي",

@@ -189,15 +189,10 @@ export default async function SchoolDetailPage({ params }: Props) {
         label={copy.nav.label}
         items={[
           // The order of the sections on the page.
-          ...sections
-            .filter((id) => id !== "about")
-            .map((id) => ({ id, label: copy.nav[id] })),
+          ...sections.map((id) => ({ id, label: copy.nav[id] })),
           { id: "requirements", label: extra.nav.requirements },
           { id: "accreditation", label: extra.nav.accreditation },
           { id: "city", label: extra.nav.city },
-          ...(sections.includes("about")
-            ? [{ id: "about", label: copy.nav.about }]
-            : []),
           { id: "faq", label: extra.nav.faq },
         ]}
         offset="top-16"
@@ -236,6 +231,15 @@ export default async function SchoolDetailPage({ params }: Props) {
           <SchoolSection id="overview" title={copy.overview.heading}>
             <OverviewContent school={school} locale={locale} />
           </SchoolSection>
+
+          {sections.includes("about") && (
+            <SchoolSection id="about" title={copy.about.heading}>
+              <AboutContent school={school} locale={locale} />
+              <div className="mt-6">
+                <LinksContent websiteUrl={school.websiteUrl} locale={locale} />
+              </div>
+            </SchoolSection>
+          )}
 
           {sections.includes("courses") && (
             <SchoolSection
@@ -307,15 +311,6 @@ export default async function SchoolDetailPage({ params }: Props) {
               locale={locale}
             />
           </SchoolSection>
-
-          {sections.includes("about") && (
-            <SchoolSection id="about" title={copy.about.heading}>
-              <AboutContent school={school} locale={locale} />
-              <div className="mt-6">
-                <LinksContent websiteUrl={school.websiteUrl} locale={locale} />
-              </div>
-            </SchoolSection>
-          )}
 
           <SchoolSection id="faq" title={extra.faq.heading}>
             <FaqContent locale={locale} />
