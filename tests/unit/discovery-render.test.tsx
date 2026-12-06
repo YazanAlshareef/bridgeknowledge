@@ -301,7 +301,7 @@ describe("FilterPanel", () => {
     expect(html).toContain('href="/schools"');
   });
 
-  it("gives the sidebar heading an opaque surface and a divider, so the form scrolls under it cleanly", () => {
+  it("gives the sidebar heading an opaque surface and a divider that separates it from the scrolled form", () => {
     const html = renderToStaticMarkup(<FilterPanel {...props} />);
     const heading = html.match(/<h2 class="([^"]*)">Filters<\/h2>/);
     expect(heading).not.toBeNull();

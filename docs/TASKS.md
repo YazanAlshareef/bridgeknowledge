@@ -1246,6 +1246,14 @@ lived only in the wave reports, so they are copied here.
   cities in `scripts/seed-catalogue.ts` (for example "سليمة" for Sliema; the
   common spelling may be "سليما"). These are development data and will be
   replaced with the real catalogue.
+- **Visitor-facing fixes, `daily/ux-polish-1` (2026-12-06), new Arabic for the
+  native read** (both written for the "white Saudi" voice; both use glossary
+  G-45 «الفلاتر», which is still "needs native read"): the sign-in context line
+  shown when the visitor came from the saved-schools page, "سجّل دخولك لعرض
+  المعاهد المحفوظة ومقارنتها." (`src/app/login/login-copy.ts`), and the hint
+  under the sort control while no currency is chosen, "الترتيب حسب السعر يحتاج
+  عملة. اختر عملة من «الفلاتر»." (`results.sortNeedsCurrencyHint` in
+  `src/components/discovery/search-copy.ts`).
 - School-written text (names, descriptions) and the notes on an application are
   shown in the language they were written in; that is by design.
 
