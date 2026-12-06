@@ -278,6 +278,36 @@ test.describe("M4: the menus enter", () => {
       await page.context().close();
     });
 
+    test(`a menu near the edge is placed in the same microtask as the click, before any task or paint, ${locale}`, async ({
+      browser,
+      baseURL,
+    }) => {
+      const page = await openPage(browser, baseURL, {
+        locale,
+        viewport: PHONE,
+      });
+      await page.goto("/dev/design-system");
+      await page.waitForLoadState("networkidle");
+      const flipped = await page.evaluate(
+        async (side) => {
+          const menu = document.querySelector<HTMLElement>(
+            "main details:has(> .bk-menu-panel)",
+          )!;
+          menu.setAttribute("style", `position:fixed;top:120px;${side}:4px`);
+          const panel = menu.querySelector<HTMLElement>(".bk-menu-panel")!;
+          const before = panel.hasAttribute("data-flipped");
+          menu.querySelector("summary")!.click();
+          // One microtask, no await on a task or a frame: a `toggle` listener
+          // (a queued task) cannot have run by now, an observer of `open` has.
+          await Promise.resolve();
+          return { before, after: panel.hasAttribute("data-flipped") };
+        },
+        locale === "en" ? "left" : "right",
+      );
+      expect(flipped).toEqual({ before: false, after: true });
+      await page.context().close();
+    });
+
     test(`with reduced motion the phone menu has no animation, ${locale}`, async ({
       browser,
       baseURL,

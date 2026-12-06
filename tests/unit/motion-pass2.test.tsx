@@ -15,7 +15,6 @@ import { MobileNav } from "@/components/ui/mobile-nav";
 import { PasswordInput } from "@/components/ui/password-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Sheet } from "@/components/ui/sheet";
-import { ToastProvider } from "@/components/ui/toast";
 import { motion } from "@/design/tokens";
 
 import { findRawMotion } from "./motion-scan";
@@ -225,25 +224,31 @@ describe("M2: press feedback on the controls that had none", () => {
     );
   });
 
-  it("the password toggle presses", () => {
+  it("the password toggle presses: PRESSABLE is in the button's own className, not only imported", () => {
     // Drawn only after hydration, so check the source rather than server HTML.
-    expect(read("src/components/ui/password-input.tsx")).toContain("PRESSABLE");
+    expect(read("src/components/ui/password-input.tsx")).toMatch(
+      /aria-pressed=\{shown\}[\s\S]*?className=\{cn\(\s*"[^"]*",\s*PRESSABLE,?\s*\)\}/,
+    );
     expect(
       render(<PasswordInput locale="en" label="Password" name="p" />),
     ).not.toContain("scale-97");
   });
 
-  it("the toast dismiss button presses", () => {
+  it("the toast dismiss button presses: PRESSABLE is in the button's own className", () => {
     expect(read("src/components/ui/toast.tsx")).toMatch(
-      /PRESSABLE[\s\S]{0,400}onClick=\{dismissFromButton\}|onClick=\{dismissFromButton\}[\s\S]{0,400}PRESSABLE/,
+      /onClick=\{dismissFromButton\}\s*className=\{cn\(\s*"[^"]*",\s*PRESSABLE,?\s*\)\}/,
     );
-    expect(
-      render(
-        <ToastProvider locale="en">
-          <p>x</p>
-        </ToastProvider>,
-      ),
-    ).toBeTruthy();
+  });
+
+  it("a disabled chip does not shrink", () => {
+    const html = render(
+      <FilterChip name="a" disabled>
+        A
+      </FilterChip>,
+    );
+    expect(html).toContain("disabled");
+    expect(html).not.toContain("scale-97");
+    expect(html).not.toContain("transition-[scale]");
   });
 
   it("a link or a menu row does not press (a full-width row should not shrink)", () => {

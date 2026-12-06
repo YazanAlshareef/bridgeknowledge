@@ -49,7 +49,9 @@ export function FilterChip({
       className={cn(
         CHIP_BASE,
         CHIP_SIZE[size],
-        PRESSABLE,
+        // A disabled chip is not pressable (`:active` on the label would still
+        // match while the pointer is down on its disabled input).
+        !rest.disabled && PRESSABLE,
         "group border-control-border bg-surface text-ink hover:bg-surface-sunken relative",
         "has-checked:bg-accent-subtle has-checked:border-accent",
         "has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
