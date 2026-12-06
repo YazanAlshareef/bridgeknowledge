@@ -37,6 +37,39 @@ export const REGISTRATION_LIMIT: RateLimit = {
   message: "Too many new accounts from this network. Try again later.",
 };
 
+/**
+ * Password reset requests (D-0073). Per address AND per email, both counted on
+ * every request whether or not the account exists, so the answer and the
+ * limit say nothing about which addresses are registered. The per-email limit
+ * stops someone filling a stranger's inbox; it cannot lock anyone out, because
+ * a reset already sent stays valid.
+ */
+export const PASSWORD_RESET_ADDRESS_LIMIT: RateLimit = {
+  limit: 10,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many reset requests from this network. Try again later.",
+};
+
+export const PASSWORD_RESET_EMAIL_LIMIT: RateLimit = {
+  limit: 3,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many reset requests. Try again later.",
+};
+
+/** Attempts to use a link token, per address: guessing one is hopeless, but no reason to let anyone try fast. */
+export const EMAIL_TOKEN_ADDRESS_LIMIT: RateLimit = {
+  limit: 20,
+  windowMs: 15 * 60 * 1000,
+  message: "Too many attempts. Try again later.",
+};
+
+/** Verification emails a signed-in person may ask for again. */
+export const VERIFICATION_RESEND_LIMIT: RateLimit = {
+  limit: 3,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many verification emails. Try again later.",
+};
+
 /** Messages per sender, across all their threads. */
 export const MESSAGE_LIMIT: RateLimit = {
   limit: 30,

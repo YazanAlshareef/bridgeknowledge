@@ -9,6 +9,7 @@ import { DestinationExplorer } from "@/components/home/DestinationExplorer";
 import { FinderSection } from "@/components/home/FinderSection";
 import { GuidedFinder } from "@/components/home/GuidedFinder";
 import { Hero } from "@/components/home/Hero";
+import { HERO_PHOTO } from "@/lib/hero-photo";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { WhySection } from "@/components/home/WhySection";
 import { FINDER_COPY } from "@/components/home/finder-copy";
@@ -130,6 +131,24 @@ describe("Hero", () => {
     expect(html).toMatch(/<svg[^>]*aria-hidden="true"/);
     expect(html).not.toContain("<canvas");
   });
+
+  it.each(LOCALES)(
+    "has a real photograph behind it, described, labelled and credited (%s)",
+    (locale) => {
+      const html = render(<Hero locale={locale} catalogue={catalogue} />);
+      expect(html).toMatch(
+        /<img[^>]*src="\/photos\/hero\/thames-sunrise-1920\.webp"/,
+      );
+      expect(html).toContain("thames-sunrise-1280.webp 1200w");
+      expect(html).toMatch(/<img[^>]*fetchPriority="high"/);
+      expect(html).toContain(HERO_PHOTO.alt[locale]);
+      expect(html).toContain(HERO_PHOTO.label[locale]);
+      expect(html).toContain(HERO_PHOTO.author);
+      expect(html).toMatch(/<a[^>]*href="\/photo-credits"/);
+      // Tinted, so the words stay readable (measured in hero-photo.test.tsx).
+      expect(html).toContain("bg-hero-scrim");
+    },
+  );
 
   it("is a plain GET form to /schools using the API's parameter names", () => {
     const html = render(<Hero locale="en" catalogue={catalogue} />);

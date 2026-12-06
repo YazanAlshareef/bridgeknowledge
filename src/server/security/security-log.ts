@@ -27,7 +27,14 @@ export type SecurityEvent =
   | "admin_bootstrap_used"
   | "sign_out_everywhere"
   | "claim_decided"
-  | "data_request_created";
+  | "data_request_created"
+  | "password_reset_requested"
+  | "password_reset_rate_limited"
+  | "password_reset_completed"
+  | "password_reset_refused"
+  | "email_verified"
+  | "email_send_failed"
+  | "email_not_sent";
 
 export interface SecurityEventFields {
   /** The account concerned. Logged as a short digest, never the id itself. */

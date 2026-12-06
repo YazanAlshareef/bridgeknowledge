@@ -303,6 +303,35 @@ export function workerSecret(): string | undefined {
 }
 
 /**
+ * Where server errors are reported (D-0072). Off unless `SENTRY_DSN` is set to
+ * an https URL: without it nothing leaves the server and errors only reach the
+ * host's logs, as before. The DSN is not a secret in Sentry's model (it can
+ * only send events), but it is kept server-side anyway: only the server
+ * reports. `environment` and `release` label each report so a fault can be
+ * tied to a deploy; both come from variables Vercel sets on its own.
+ */
+export interface ErrorReportingConfig {
+  dsn: string;
+  environment: string;
+  release: string | undefined;
+}
+
+export function errorReportingConfig(
+  env: Record<string, string | undefined> = process.env,
+): ErrorReportingConfig | undefined {
+  const dsn = blankToUndefined(env.SENTRY_DSN)?.trim();
+  if (!dsn || !dsn.startsWith("https://")) return undefined;
+  return {
+    dsn,
+    environment:
+      blankToUndefined(env.VERCEL_ENV) ??
+      blankToUndefined(env.NODE_ENV) ??
+      "development",
+    release: blankToUndefined(env.VERCEL_GIT_COMMIT_SHA),
+  };
+}
+
+/**
  * The key that encrypts administrators' authenticator secrets and keys their
  * recovery-code hashes (`ADMIN_2FA_KEY`): 32 random bytes, base64. Undefined
  * when it is missing, malformed OR obviously not random, and administrator sign-in then FAILS CLOSED
@@ -424,3 +453,50 @@ export function isProductionEnvironment(
 export const publicEnv: PublicEnv = publicEnvSchema.parse({
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
 });
+
+/**
+ * How transactional email leaves this process (D-0073).
+ *
+ * - `resend`: `RESEND_API_KEY` (starts `re_`) and `EMAIL_FROM` (an address, or
+ *   `Name <address>`) are both set. Mail is sent through Resend's HTTP API.
+ * - `log`: neither is set and this is not production. Development prints the
+ *   message (with its link) to the server console so the flows can be tried
+ *   without a provider; tests capture it in memory.
+ * - `disabled`: production without both variables, or a key without a sender.
+ *   Nothing is sent and nothing is printed: a reset link in a production log is
+ *   a credential in a log. The flows still answer, so the site does not break.
+ *
+ * Separate from `serverEnv()` so a missing or mistyped mail setting can never
+ * take the site down. Read on every call so tests can swap it.
+ */
+export type EmailSettings =
+  | { mode: "resend"; apiKey: string; from: string; replyTo?: string }
+  | { mode: "log" }
+  | { mode: "disabled"; reason: "not_configured" | "invalid" };
+
+const EMAIL_FROM_PATTERN =
+  /^(?:[^<>\r\n]{1,100} <[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/;
+
+export function emailSettings(
+  env: Record<string, string | undefined> = process.env,
+): EmailSettings {
+  const apiKey = blankToUndefined(env.RESEND_API_KEY)?.trim();
+  const from = blankToUndefined(env.EMAIL_FROM)?.trim();
+  const replyTo = blankToUndefined(env.EMAIL_REPLY_TO)?.trim();
+
+  if (!apiKey && !from) {
+    return isProductionEnvironment(env)
+      ? { mode: "disabled", reason: "not_configured" }
+      : { mode: "log" };
+  }
+  if (
+    !apiKey ||
+    !/^re_[A-Za-z0-9_]{8,}$/.test(apiKey) ||
+    !from ||
+    !EMAIL_FROM_PATTERN.test(from) ||
+    (replyTo !== undefined && !EMAIL_FROM_PATTERN.test(replyTo))
+  ) {
+    return { mode: "disabled", reason: "invalid" };
+  }
+  return { mode: "resend", apiKey, from, ...(replyTo ? { replyTo } : {}) };
+}
