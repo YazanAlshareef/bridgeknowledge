@@ -286,6 +286,8 @@ Only a person can do these, and several block launch.
       deletion rules for cases and agent events; legal review of consent wording.
 - [ ] Native Arabic read of `src/components/support/support-copy.ts` and
       `src/components/admin/support/admin-support-copy.ts` (`ar`).
+- [ ] Native Arabic read of the page-title strings: the brand and description in `src/lib/site-metadata.ts` and
+      `metaTitle` in `src/components/home/home-copy.ts` (`ar`).
 - [ ] **Known gaps from the independent review (2026-10-10), not fixed:**
       account deletion will hit CHECKs that require a named decider
       (`ai_agent_approvals`, `knowledge_articles`) while their foreign keys say
