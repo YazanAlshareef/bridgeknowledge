@@ -303,6 +303,35 @@ export function workerSecret(): string | undefined {
 }
 
 /**
+ * Where server errors are reported (D-0072). Off unless `SENTRY_DSN` is set to
+ * an https URL: without it nothing leaves the server and errors only reach the
+ * host's logs, as before. The DSN is not a secret in Sentry's model (it can
+ * only send events), but it is kept server-side anyway: only the server
+ * reports. `environment` and `release` label each report so a fault can be
+ * tied to a deploy; both come from variables Vercel sets on its own.
+ */
+export interface ErrorReportingConfig {
+  dsn: string;
+  environment: string;
+  release: string | undefined;
+}
+
+export function errorReportingConfig(
+  env: Record<string, string | undefined> = process.env,
+): ErrorReportingConfig | undefined {
+  const dsn = blankToUndefined(env.SENTRY_DSN)?.trim();
+  if (!dsn || !dsn.startsWith("https://")) return undefined;
+  return {
+    dsn,
+    environment:
+      blankToUndefined(env.VERCEL_ENV) ??
+      blankToUndefined(env.NODE_ENV) ??
+      "development",
+    release: blankToUndefined(env.VERCEL_GIT_COMMIT_SHA),
+  };
+}
+
+/**
  * The key that encrypts administrators' authenticator secrets and keys their
  * recovery-code hashes (`ADMIN_2FA_KEY`): 32 random bytes, base64. Undefined
  * when it is missing, malformed OR obviously not random, and administrator sign-in then FAILS CLOSED

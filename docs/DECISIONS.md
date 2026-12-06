@@ -8,6 +8,45 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0072 — Server error reporting over Sentry's HTTP API, an external uptime monitor, and a restore check
+
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-hdp6kx`. Numbered 0072 because open PRs #76 and #78
+use D-0070 and D-0071.
+
+**Decided.**
+
+- **Error reports** go to Sentry when `SENTRY_DSN` is set, and nowhere when it is not. They are sent by a small
+  reporter (`src/server/observability/error-reporter.ts`) that posts one envelope to Sentry's ingest API with `fetch`,
+  not by the `@sentry/nextjs` SDK. Two entry points: Next.js's `onRequestError` hook (`src/instrumentation.ts`: page
+  renders, route handlers, server actions, the proxy) and `withErrorHandling` (API routes, which catch their own errors
+  and so never reach the hook; reported for unhandled throws and `AppError("internal")` only).
+- **What is sent is fixed in code and tested:** error type, message through `redactText`, stack frames, method, path
+  without query or fragment, route pattern, Next's `digest`, environment and commit. No headers, cookies, body, query
+  string or user. A Drizzle query error is replaced by "database query failed" and its Postgres code, and its cause chain
+  is not followed (the driver error can repeat the values). 30 reports a minute per instance; 2-second timeout; never
+  throws.
+- **Browser errors are not reported** for now.
+- **Uptime** is an external monitor on `/api/v1/health` sending the access code as HTTP Basic credentials. The health
+  route stays behind the gate (D-0053) and no new exemption is added.
+- **Backups:** `docs/BACKUP_RESTORE.md` is the runbook; `pnpm db:restore-check` reads a database in a READ ONLY
+  transaction (counts and dates only) and judges whether it is a usable copy, optionally against an earlier reading.
+
+**Why not the SDK.** It wraps `next.config.ts`, adds client bundles that the nonce-based CSP would have to allow, uploads
+source maps with an auth token at build time, and collects request data by default that `docs/SECURITY.md` keeps out of
+logs. The server-side need is one HTTP call whose payload this project controls. Revisit when browser errors or
+performance tracing are wanted; superseding this record then is expected.
+
+**Why not exempt `/api/v1/health` from the gate.** It would be the first public route while the site is private, and its
+body includes catalogue counts. Monitors can send credentials.
+
+**Consequences.** No new dependency. Stack frames point at compiled `.next` chunks, not source lines, because no source
+maps are uploaded; the route pattern and the message are usually enough. Errors thrown in the browser stay invisible
+until a later decision. The owner must create the Sentry project, set `SENTRY_DSN` and set up the monitor
+(`docs/MONITORING.md`); the Neon console restore steps are documented from Neon's docs and proved only by the owner's
+first drill.
+
+---
+
 ## D-0071 — Open the site to the public and to search engines before the legal rows are done
 
 **Status:** Accepted on 6 Dec 2026 by the owner, who chose it on a decision card after being told the readiness list in
@@ -28,6 +67,8 @@ pages that are drafts not yet reviewed by a lawyer, no legal entity behind them,
 contracts, an interface not yet read by a native Arabic speaker, no email (no password reset), and no error or uptime
 monitoring. Search engines will index the pages as they are. The owner accepted these on 6 Dec 2026. The Gemini agents
 stay off; this decision does not turn them on, and no real student text goes to a provider until its own rows are done.
+
+---
 
 ## D-0070 — The homepage hero may carry a photograph, under conditions
 
