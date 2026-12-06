@@ -38,6 +38,8 @@ surfaces), `accent-2-subtle`; gradients `bg-grad-hero`, `bg-grad-warm`,
   drawn as inline SVG using `currentColor` tints), headline, the search form as
   the single solid action. Photo of the city appears in destination tiles, not
   behind the headline (text contrast stays measurable).
+  _Update, D-0070: the hero may now carry a photograph under a measured tint, with a visible label and credit; see
+  `docs/DECISIONS.md` D-0070. The sentence above is kept as written._
 - **Cards.** `rounded-card`, 1px `line` border plus `shadow-card` (a soft, tinted
   lift), replacing border-only. On hover (pointer devices only) the card lifts
   2px and the border takes the accent. Fees and verified marks use
