@@ -253,16 +253,16 @@ start a transition check the preference first and do nothing.
 **What moves, and why** (each is a state change or a place change, none is
 ornament):
 
-| Where                              | Motion                                                                                                                                            | Purpose                     |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `/schools` filter and sort changes | Results cross-fade (View Transition `bk-results`, 120 ms, `standard`); the rest of the page swaps at once                                         | Preventing a jarring change |
-| School card to school page         | Card picture and name morph into the page's picture and heading (names from the school id, 320 ms, `emphasised`)                                  | Spatial consistency         |
-| Homepage and how-it-works headline | Words rise out of a line mask once (320 ms, `emphasised`, stagger of `fast`/3 per word)                                                           | The one first-time moment   |
-| School card and course card        | Card cue and arrow, only under `(hover: hover)` and on keyboard focus; the cue is decoration                                                      | Feedback                    |
-| Buttons                            | Press: `scale` 97%, 120 ms, `standard`                                                                                                            | Feedback                    |
-| Toast                              | In from 8px below (200 ms), out the same way (120 ms); stays 6 s, pauses on hover and focus; a repeat restarts and moves to the end, never stacks | State indication            |
-| Dialog                             | Fades and scales from 95% (200 ms), out at 120 ms; backdrop fades                                                                                 | Spatial consistency         |
-| Sheet                              | Slides from the bottom on a phone, from the inline end from `sm` (so from the left in Arabic), 320 ms in, 200 ms out                              | Spatial consistency         |
+| Where                              | Motion                                                                                                                                                    | Purpose                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `/schools` filter and sort changes | Results cross-fade (View Transition `bk-results`, 120 ms, `standard`); the rest of the page swaps at once                                                 | Preventing a jarring change |
+| School card to school page         | Card picture and name morph into the page's picture and heading (names from the school id, 320 ms, `emphasised`)                                          | Spatial consistency         |
+| Homepage and how-it-works headline | Words rise out of a line mask once (320 ms, `emphasised`, stagger of `fast`/3 per word)                                                                   | The one first-time moment   |
+| School card and course card        | Card cue and arrow, only under `(hover: hover)` and on keyboard focus; the cue is decoration                                                              | Feedback                    |
+| Buttons                            | Press: `scale` 97%, 120 ms, `standard`; none under reduced motion                                                                                         | Feedback                    |
+| Toast                              | In from 8px below (200 ms), out the same way (120 ms); stays 6 s, pauses on hover and focus; a repeat restarts and moves to the end, never stacks         | State indication            |
+| Dialog                             | Fades and scales from 95% (200 ms), out at 120 ms; the backdrop fades in over 200 ms and out in the same 120 ms as the panel                              | Spatial consistency         |
+| Sheet                              | Slides from the bottom on a phone, from the inline end from `sm` (so from the left in Arabic), 320 ms in, 200 ms out; the backdrop fades 200 ms both ways | Spatial consistency         |
 
 **Never animated:** anything opened by the keyboard many times a day, a
 control in the first viewport on load, a price or a count (no counter ticks up),
@@ -307,7 +307,12 @@ element's own computed `transition-duration` (0 under reduced motion, so it
 closes at once), then calls `close()`, releases the scroll lock and returns
 focus. Opening again mid-exit cancels the exit. `onClosed` says when it is
 really gone: a caller that needs the page to stop being inert (move focus,
-raise a toast) waits for it. A dialog that its caller unmounts to close
+raise a toast) waits for it. The hook waits only for the panel, so the backdrop
+must not be slower than its panel on the way out: `.bk-overlay` fades it over
+`base` (a Sheet's own exit), and a Dialog, whose exit is `fast`, also has
+`.bk-overlay-fast`, which sets the backdrop's closing duration to `fast`
+(`globals.css`; it is unlayered, so a `duration-*` utility could not do it). A
+dialog that its caller unmounts to close
 (`{asking && <Dialog open />}`) closes at once and has no exit.
 
 **One primary action per screen.** On `/` the header's "Create account" is

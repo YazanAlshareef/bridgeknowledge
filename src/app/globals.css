@@ -827,6 +827,17 @@ html.bk-vt-results::view-transition-new(root) {
 }
 
 /*
+ * The hook waits only for the panel's own exit (use-modal-dialog.ts reads the
+ * dialog's computed duration), so a backdrop that fades slower than its panel
+ * is cut off by close(). A Dialog's exit is `fast`; a Sheet's is `base`, which
+ * is the backdrop's own, so only the Dialog needs this. In this stylesheet
+ * because its rules are unlayered and beat a `duration-*` utility.
+ */
+.bk-overlay-fast[data-closing]::backdrop {
+  transition-duration: var(--bk-duration-fast);
+}
+
+/*
  * Card cues. A card (`.bk-cue-host`) shows what its link does when the pointer
  * is over it or its link has KEYBOARD focus: `.bk-cue` fades and slides in,
  * `.bk-nudge` moves a little. Both are decoration for something already on the
