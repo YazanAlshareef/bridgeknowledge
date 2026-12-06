@@ -1,3 +1,5 @@
+import { after } from "next/server";
+
 import { currentActor } from "@/lib/current-actor";
 import {
   jsonCreated,
@@ -6,10 +8,12 @@ import {
   withErrorHandling,
 } from "@/server/http/responses";
 import { MessagingService } from "@/server/services/messaging.service";
+import { NotificationService } from "@/server/services/notification.service";
 
 export const dynamic = "force-dynamic";
 
 const messagingService = new MessagingService();
+const notifications = new NotificationService();
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -31,8 +35,16 @@ export const POST = withErrorHandling(
   async (request: Request, { params }: Context) => {
     const { id } = await params;
     const actor = await currentActor();
-    return jsonCreated(
-      await messagingService.send(actor, id, await readJsonBody(request)),
+    const thread = await messagingService.send(
+      actor,
+      id,
+      await readJsonBody(request),
     );
+    // After the response, so a slow mail provider never delays the message.
+    if (actor.kind === "user") {
+      const senderId = actor.userId;
+      after(() => notifications.newMessage(id, senderId));
+    }
+    return jsonCreated(thread);
   },
 );

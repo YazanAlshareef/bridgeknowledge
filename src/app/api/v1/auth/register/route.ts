@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { cookies } from "next/headers";
 
 import { currentLocale, setLocaleCookie } from "@/lib/locale-server";
@@ -16,11 +17,13 @@ import {
   REGISTRATION_LIMIT,
 } from "@/server/security/rate-limit";
 import { logSecurityEvent } from "@/server/security/security-log";
+import { AccountEmailService } from "@/server/services/account-email.service";
 import { AuthService } from "@/server/services/auth.service";
 
 export const dynamic = "force-dynamic";
 
 const auth = new AuthService();
+const accountEmail = new AccountEmailService();
 
 export const POST = withErrorHandling(async (request: Request) => {
   // Per client address, when the platform reports one. Without an address
@@ -54,6 +57,11 @@ export const POST = withErrorHandling(async (request: Request) => {
   );
   // The account's language, so it follows the account to this browser.
   await setLocaleCookie(session.preferredLocale);
+
+  // The verification email goes after the response (D-0073): registration
+  // must not wait on, or fail because of, a mail provider.
+  const userId = session.userId;
+  after(() => accountEmail.sendVerification(userId));
 
   // The token is set as an httpOnly cookie and deliberately NOT echoed in the
   // body: a token in a JSON response is a token script can read, which is the

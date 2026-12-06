@@ -225,6 +225,10 @@
   --bk-band-muted: #a9c4c0;
   --bk-band-line: #1f4744;
   --bk-band-accent: #f2b84b;
+  /* The tint over the hero photograph (D-0070). Darker than the band so a
+     modest opacity keeps band text at 4.5:1 over even a white pixel
+     (tests/unit/hero-photo.test.tsx). */
+  --bk-hero-scrim: #061f1d;
 
   /* Status */
   --bk-success: #157347;
@@ -287,6 +291,7 @@
     --bk-band-muted: #a9c4c0;
     --bk-band-line: #2b5652;
     --bk-band-accent: #f2b84b;
+    --bk-hero-scrim: #04201e;
 
     --bk-success: #5bd08f;
     --bk-warning: #f2c063;
@@ -328,6 +333,7 @@
   --color-band-muted: var(--bk-band-muted);
   --color-band-line: var(--bk-band-line);
   --color-band-accent: var(--bk-band-accent);
+  --color-hero-scrim: var(--bk-hero-scrim);
 
   --color-success: var(--bk-success);
   --color-warning: var(--bk-warning);

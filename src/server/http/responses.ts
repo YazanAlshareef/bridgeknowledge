@@ -4,6 +4,7 @@ import {
   validationFailed,
   type AppErrorCode,
 } from "@/server/errors";
+import { reportError } from "@/server/observability/error-reporter";
 
 /**
  * HTTP adapter for the service layer.
@@ -156,11 +157,13 @@ export function withErrorHandling<Args extends unknown[]>(
         // the generic sentence and nothing else, and no personal data is in it.
         if (caught.code === "internal") {
           console.error("[api] internal error", describeForLog(caught));
+          await reportError(caught, apiContext(args[0]));
         }
         return jsonError(caught);
       }
 
       console.error("[api] unhandled error", describeForLog(caught));
+      await reportError(caught, apiContext(args[0]));
       return Response.json(
         {
           error: {
@@ -172,6 +175,22 @@ export function withErrorHandling<Args extends unknown[]>(
       );
     }
   };
+}
+
+/** Method and path of the request a route handler was given, when it was one. */
+function apiContext(first: unknown): {
+  kind: string;
+  method?: string;
+  path?: string;
+} {
+  if (!(first instanceof Request)) return { kind: "api" };
+  let path: string | undefined;
+  try {
+    path = new URL(first.url).pathname;
+  } catch {
+    path = undefined;
+  }
+  return { kind: "api", method: first.method, path };
 }
 
 /**

@@ -1,7 +1,12 @@
-import { ContourPattern } from "@/components/ui/contour-pattern";
+import { getImageProps } from "next/image";
+import Link from "next/link";
+import { preload } from "react-dom";
+
 import { Container } from "@/components/ui/container";
+import { ContourPattern } from "@/components/ui/contour-pattern";
 import { Eyebrow } from "@/components/ui/heading";
 import { MaskedHeading } from "@/components/visual/MaskedHeading";
+import { HERO_PHOTO } from "@/lib/hero-photo";
 import type { Locale } from "@/lib/locale";
 import type { DestinationsResult } from "@/server/services/destinations.types";
 
@@ -9,7 +14,8 @@ import { HeroSearch } from "./HeroSearch";
 import { HOME_COPY } from "./home-copy";
 
 /**
- * The homepage's opening: an ink band, the one `h1`, and the search.
+ * The homepage's opening: a photograph under an ink tint, the one `h1`, and
+ * the search.
  *
  * The homepage's job is to start a school search, so the search is the first
  * thing after the headline, not a marketing panel beside it. The band is dark
@@ -17,14 +23,25 @@ import { HOME_COPY } from "./home-copy";
  * by itself (`bg-band`); the search sits on a light panel that resets the ring
  * to the accent (`data-surface`).
  *
- * The backdrop is the static contour drawing that CityCard also uses: no
- * canvas, no script, no photograph. It is decorative (`aria-hidden`), placed
- * behind the content, and seeded by a fixed string so it never changes between
- * renders.
+ * The backdrop is a real photograph (D-0070, `src/lib/hero-photo.ts`) under a
+ * `hero-scrim` tint. The tint's opacity is justified by
+ * `tests/unit/hero-photo.test.tsx`, which measures band text over the
+ * brightest possible photo pixel. The photograph is described (`alt`),
+ * labelled on its face and credited with a link to the photo credits page.
+ * `fill` means it takes no layout of its own, so it cannot shift the page, and
+ * it is preloaded because it is the largest paint. `bg-band bg-grad-hero`
+ * stays underneath as the colour shown while it loads.
  *
  * "Study English abroad" stays in the English headline: end-to-end tests find
  * the page by it.
  */
+
+/** Serve the two files we made rather than the image optimiser's: the smallest that is wide enough. */
+function heroLoader({ width }: { width: number }): string {
+  const { files } = HERO_PHOTO;
+  return (files.find((f) => f.width >= width) ?? files[files.length - 1]).file;
+}
+
 export function Hero({
   locale,
   catalogue,
@@ -33,17 +50,33 @@ export function Hero({
   catalogue: DestinationsResult;
 }) {
   const copy = HOME_COPY[locale];
+  const photo = HERO_PHOTO;
+  const { props: image } = getImageProps({
+    src: photo.files[photo.files.length - 1].file,
+    alt: photo.alt[locale],
+    fill: true,
+    sizes: "100vw",
+    loader: heroLoader,
+    fetchPriority: "high",
+    loading: "eager",
+    className: "-z-10 object-cover",
+  });
+  // The <img> is eager and high priority; this is the early hint that lets the
+  // browser start the fetch before it has parsed the markup.
+  preload(image.src, {
+    as: "image",
+    imageSrcSet: image.srcSet,
+    imageSizes: image.sizes,
+    fetchPriority: "high",
+  });
 
   return (
     <section className="bg-band bg-grad-hero text-band-ink relative isolate overflow-hidden">
-      {/* Decorative glows from the second accent and the accent (v2): faint, behind the words. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- the optimiser is bypassed on purpose (heroLoader) */}
+      <img {...image} alt={image.alt} />
       <div
         aria-hidden="true"
-        className="bg-accent-2/20 pointer-events-none absolute -end-24 -top-24 -z-10 hidden size-96 rounded-full blur-3xl md:block"
-      />
-      <div
-        aria-hidden="true"
-        className="bg-accent/25 pointer-events-none absolute -start-32 -bottom-40 -z-10 hidden size-96 rounded-full blur-3xl md:block"
+        className="bg-hero-scrim pointer-events-none absolute inset-0 -z-10 opacity-80"
       />
       <ContourPattern
         seed="bridge-knowledge-hero"
@@ -65,6 +98,27 @@ export function Hero({
         <div className="mt-10 lg:mt-14">
           <HeroSearch locale={locale} catalogue={catalogue} />
         </div>
+
+        <p className="text-band-muted mt-8 text-xs leading-relaxed">
+          <span>{photo.label[locale]}</span>
+          <span aria-hidden="true"> · </span>
+          <Link
+            href="/photo-credits"
+            className="hover:text-band-ink underline underline-offset-4"
+          >
+            {locale === "ar" ? (
+              <>
+                {"الصورة: "}
+                <bdi>{photo.author}</bdi>
+                {" ("}
+                <bdi>{photo.licence}</bdi>
+                {")"}
+              </>
+            ) : (
+              `Photo: ${photo.author} (${photo.licence})`
+            )}
+          </Link>
+        </p>
       </Container>
     </section>
   );

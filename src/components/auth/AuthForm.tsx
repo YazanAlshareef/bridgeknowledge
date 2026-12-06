@@ -383,6 +383,17 @@ export function AuthForm({
         error={fieldErrors.password}
       />
 
+      {!isRegister && (
+        <p className="-mt-2 text-sm">
+          <TextLink
+            href="/forgot-password"
+            className="inline-flex min-h-6 items-center pointer-coarse:min-h-11"
+          >
+            {copy.forgotPassword}
+          </TextLink>
+        </p>
+      )}
+
       {isRegister && (
         <div>
           <label className={CHOICE_ROW_CLASS}>
