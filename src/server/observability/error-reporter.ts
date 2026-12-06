@@ -1,5 +1,3 @@
-import { randomUUID } from "node:crypto";
-
 import { errorReportingConfig, type ErrorReportingConfig } from "@/lib/env";
 import { redactText } from "@/server/security/redact";
 
@@ -235,7 +233,7 @@ export async function reportError(
     if (sentInWindow >= PER_MINUTE) return "rate_limited";
     sentInWindow += 1;
 
-    const eventId = randomUUID().replace(/-/g, "");
+    const eventId = globalThis.crypto.randomUUID().replace(/-/g, "");
     const event = buildEvent(error, context, config, now, eventId);
     const body = [
       JSON.stringify({
