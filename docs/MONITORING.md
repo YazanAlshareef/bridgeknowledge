@@ -83,6 +83,13 @@ allowance. A dedicated monitor is the reliable option.
 `SITE_ACCESS_CODE`, change it in the monitor too, or it will alert. When the
 gate is switched off at launch, remove the credentials from the monitor.
 
+## 2a. Agent watchdog on `/api/v1/agents/watch` (D-0074)
+
+Add a second monitor, set up the same way as the health check above (same access code while the gate is on). It answers
+`{"data":{"status":"ok"}}` (or `attention`, `off`) with HTTP 200, and HTTP 503 with `down` only when the agents are
+switched on and the worker has not run for over two hours. Alert on the status code. While `AI_AGENTS_ENABLED` is not
+`true` it answers `off` with 200, so it stays quiet until the agents are switched on. The reasons are on `/admin/agents`.
+
 ## 3. What to do when something fires
 
 1. Open `/api/v1/health` and read `checks` (the table in `README.md`,

@@ -42,8 +42,7 @@ host (none do today).
 
 ## D-0074 — One agent watch verdict, and a watchdog address for an uptime monitor
 
-**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-6t6dwo`. Number chosen after D-0070 to D-0073 on open
-branches; renumber this one on collision.
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-6t6dwo`. Follows D-0073.
 
 **Context.** The owner asked for a dashboard to watch agents "that are continuously working and not stopping". The
 Control Room (D-0036) and the runtime page (D-0046) already show every figure, but over two pages, and only to someone
