@@ -18,7 +18,7 @@ import {
 import { PASSWORD_MIN_LENGTH } from "./auth-validation";
 
 /**
- * The three forms an email link leads to (D-0071). Each posts to the API and
+ * The three forms an email link leads to (D-0073). Each posts to the API and
  * shows the outcome in place; none of them ever sees a session token.
  *
  * The link's token travels in the URL fragment (`#token=…`), which the browser

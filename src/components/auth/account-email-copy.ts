@@ -2,7 +2,7 @@ import { ARABIC_NOUNS, arabicCount } from "@/lib/arabic-count";
 import type { Locale } from "@/lib/locale";
 
 /**
- * Words for the pages an email link opens (D-0071): asking for a password
+ * Words for the pages an email link opens (D-0073): asking for a password
  * reset, choosing a new password, and confirming an email address. The
  * Arabic needs the same native read as the rest of the site.
  */

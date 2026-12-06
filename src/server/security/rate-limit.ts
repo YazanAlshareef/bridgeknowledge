@@ -38,7 +38,7 @@ export const REGISTRATION_LIMIT: RateLimit = {
 };
 
 /**
- * Password reset requests (D-0071). Per address AND per email, both counted on
+ * Password reset requests (D-0073). Per address AND per email, both counted on
  * every request whether or not the account exists, so the answer and the
  * limit say nothing about which addresses are registered. The per-email limit
  * stops someone filling a stranger's inbox; it cannot lock anyone out, because

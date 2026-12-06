@@ -55,7 +55,7 @@ export const users = pgTable(
     termsVersion: text("terms_version"),
     /**
      * When this person proved they receive mail at `email`, by opening a
-     * verification link or completing a password reset (D-0071). Null until
+     * verification link or completing a password reset (D-0073). Null until
      * then. Nothing is gated on it yet; it records a fact the site can use.
      */
     emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),

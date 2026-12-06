@@ -118,7 +118,7 @@ export const rateLimitBuckets = pgTable(
   ],
 );
 
-/** What a single-use emailed link may do (D-0071). */
+/** What a single-use emailed link may do (D-0073). */
 export const EMAIL_TOKEN_PURPOSES = [
   "password_reset",
   "email_verification",

@@ -15,7 +15,7 @@ import {
 } from "@/server/services/auth.service";
 
 /**
- * Password reset and email verification (D-0071), against a real database.
+ * Password reset and email verification (D-0073), against a real database.
  *
  * Mostly the refusals: a link that works twice, a link for an address the
  * account no longer has, an answer that tells a stranger whether an address

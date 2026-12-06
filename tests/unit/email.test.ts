@@ -12,7 +12,7 @@ import {
 import { sendEmail, testOutbox } from "@/server/email/transport";
 
 /**
- * Transactional email (D-0071): which provider mode a deployment is in, what
+ * Transactional email (D-0073): which provider mode a deployment is in, what
  * goes over the wire to Resend, and what every message says.
  */
 

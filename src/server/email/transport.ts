@@ -2,7 +2,7 @@ import { emailSettings, isDevelopment, type EmailSettings } from "@/lib/env";
 import { logSecurityEvent } from "@/server/security/security-log";
 
 /**
- * The one way an email leaves this application (D-0071).
+ * The one way an email leaves this application (D-0073).
  *
  * Resend's HTTP API, called with `fetch`: no SDK dependency for one POST.
  * Without a provider the message is printed in development, captured in

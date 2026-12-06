@@ -21,7 +21,7 @@ import { consumeAttempt } from "@/server/security/rate-limit";
 import { logSecurityEvent } from "@/server/security/security-log";
 
 /**
- * Email notices about an application (D-0071): its status changed, or a new
+ * Email notices about an application (D-0073): its status changed, or a new
  * message arrived. Called after the change is committed.
  *
  * Who gets one is answered by the same predicate that decides who may READ

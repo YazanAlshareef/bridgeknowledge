@@ -33,7 +33,7 @@ import { logSecurityEvent } from "@/server/security/security-log";
 import { emailSchema, passwordSchema } from "@/server/services/auth.service";
 
 /**
- * Password reset and email verification by emailed link (D-0071).
+ * Password reset and email verification by emailed link (D-0073).
  *
  * The link carries a 256-bit random token in its fragment (`#token=…`), so it
  * is never sent to the server in a request line, never in an access log and

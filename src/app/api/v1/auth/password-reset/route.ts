@@ -14,7 +14,7 @@ const accountEmail = new AccountEmailService();
 
 /**
  * Ask for a password reset link: `{ email }`. Always the same answer, whether
- * or not the address has an account (D-0071); the email itself is made and
+ * or not the address has an account (D-0073); the email itself is made and
  * sent after the response, so the timing says nothing either.
  */
 export const POST = withErrorHandling(async (request: Request) => {

@@ -19,7 +19,7 @@ import { ApplicationService } from "@/server/services/application.service";
 import { NotificationService } from "@/server/services/notification.service";
 
 /**
- * Who is emailed about an application (D-0071): the people who may read it,
+ * Who is emailed about an application (D-0073): the people who may read it,
  * with a confirmed address, except whoever made the change. The negative
  * cases matter most: an email is a copy of the fact that something happened,
  * sent to an inbox the platform cannot take back.

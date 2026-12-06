@@ -426,7 +426,7 @@ export const publicEnv: PublicEnv = publicEnvSchema.parse({
 });
 
 /**
- * How transactional email leaves this process (D-0071).
+ * How transactional email leaves this process (D-0073).
  *
  * - `resend`: `RESEND_API_KEY` (starts `re_`) and `EMAIL_FROM` (an address, or
  *   `Name <address>`) are both set. Mail is sent through Resend's HTTP API.

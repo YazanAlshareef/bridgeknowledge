@@ -8,10 +8,10 @@ entry that says so rather than editing history.
 
 ---
 
-## D-0071 — Transactional email through Resend, behind two environment variables
+## D-0073 — Transactional email through Resend, behind two environment variables
 
 **Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-aar442`. Not yet reviewed (AGENTS.md section 13).
-Numbered 0071 because open PR #76 already uses D-0070; renumber whichever merges second.
+Numbered 0073 because open PRs #76, #78 and #79 already use D-0070, D-0071 and D-0072; renumber whichever merges later.
 
 **Decided.**
 

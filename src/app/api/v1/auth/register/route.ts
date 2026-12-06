@@ -58,7 +58,7 @@ export const POST = withErrorHandling(async (request: Request) => {
   // The account's language, so it follows the account to this browser.
   await setLocaleCookie(session.preferredLocale);
 
-  // The verification email goes after the response (D-0071): registration
+  // The verification email goes after the response (D-0073): registration
   // must not wait on, or fail because of, a mail provider.
   const userId = session.userId;
   after(() => accountEmail.sendVerification(userId));

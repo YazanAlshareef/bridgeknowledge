@@ -246,7 +246,7 @@ Only a person can do these, and several block launch.
 - [ ] **Choose a transactional email provider.** Needed for notifications,
       password reset and email verification. It processes personal data, so
       it falls under the same transfer analysis. Code is built for Resend
-      (D-0071); still to do: confirm Resend's terms and region, verify a
+      (D-0073); still to do: confirm Resend's terms and region, verify a
       sending domain, set `RESEND_API_KEY` and `EMAIL_FROM` in Production,
       and name the provider in the privacy notice.
 - [ ] **Business details for the legal pages** (skipped on request, 2026-10-10,
@@ -669,10 +669,10 @@ Deferred from the W0 design-system reviews; each names the wave that owns it.
 - [ ] Data export and erasure (PDPL): requests are recorded and answered
       (D-0044); a tool that does the erasing and the export is not built
 - [ ] A change-password form (signed in). Password reset by email is built
-      (D-0071) and ends every session.
+      (D-0073) and ends every session.
 - [ ] Decide whether an unverified email address should limit anything
-      (D-0071: today nothing is gated on `email_verified_at`).
-- [ ] A per-person opt-out for application notice emails (D-0071).
+      (D-0073: today nothing is gated on `email_verified_at`).
+- [ ] A per-person opt-out for application notice emails (D-0073).
 - [ ] Native Arabic read of the legal pages, the Privacy requests page and the
       registration consent strings (`legal-copy.ts`, `privacy-copy.ts`,
       `auth-copy.ts`: `agree*`, `termsRequired`, `childNote`)

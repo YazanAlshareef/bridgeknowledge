@@ -3,7 +3,7 @@ import type { ProductLocale } from "@/server/domain/locale";
 
 /**
  * The words of every email this application sends, in English and Arabic
- * (D-0071). Pure functions: no database, no clock, no environment, so a unit
+ * (D-0073). Pure functions: no database, no clock, no environment, so a unit
  * test can read every message.
  *
  * Rules the copy keeps:
