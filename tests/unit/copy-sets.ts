@@ -16,6 +16,7 @@ import { SCHOOL_EXTRA_COPY } from "@/components/discovery/school-extra-copy";
 import { PROGRESS_COPY } from "@/components/application/progress-copy";
 import { JOURNEY_STEPS_COPY } from "@/components/how-it-works/journey-steps-copy";
 import { APPLICATION_COPY } from "@/components/application/application-copy";
+import { ACCOUNT_EMAIL_COPY } from "@/components/auth/account-email-copy";
 import { AUTH_COPY } from "@/components/auth/auth-copy";
 import { CARE_COPY } from "@/components/admin/student-care/care-copy";
 import { COMPARE_COPY } from "@/components/discovery/compare-copy";
@@ -112,6 +113,11 @@ export const COPY_SETS: RegisteredCopySet[] = [
     name: "APPLICATION_COPY",
     file: "src/components/application/application-copy.ts",
     set: APPLICATION_COPY,
+  },
+  {
+    name: "ACCOUNT_EMAIL_COPY",
+    file: "src/components/auth/account-email-copy.ts",
+    set: ACCOUNT_EMAIL_COPY,
   },
   {
     name: "AUTH_COPY",
