@@ -16,7 +16,8 @@
 # ./tmp.
 #
 # Folders are created private (mode 700). The script refuses a base that is a
-# symlink or is not owned by you, and never creates a folder directly under "/".
+# symlink or is not owned by you, tightens an existing one you own to 700 when
+# others can read or write it, and never creates a folder directly under "/".
 # If the folder already exists, the path is still printed, with a warning on
 # stderr: two agents sharing a label share a folder, so give each its own.
 set -euo pipefail
@@ -53,6 +54,7 @@ if [ "$parent" = "/" ] && [ ! -d "$base" ]; then
 fi
 
 owner_of() { stat -c %u "$1" 2>/dev/null || stat -f %u "$1"; }
+mode_of() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
 check_folder() {
   if [ -L "$1" ]; then
     echo "Refusing a symlink: $1" >&2
@@ -61,6 +63,11 @@ check_folder() {
   if [ -e "$1" ] && [ "$(owner_of "$1")" != "$(id -u)" ]; then
     echo "Refusing a folder you do not own: $1" >&2
     exit 2
+  fi
+  # A folder you own that others can read or write is tightened to 700.
+  if [ -d "$1" ] && [ $(( 0$(mode_of "$1") & 077 )) -ne 0 ]; then
+    chmod 700 "$1"
+    echo "Note: tightened $1 to mode 700 (it was readable or writable by others)." >&2
   fi
 }
 check_folder "$base"

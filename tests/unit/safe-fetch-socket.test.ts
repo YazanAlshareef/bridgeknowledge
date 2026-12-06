@@ -6,6 +6,7 @@
  * the environment.
  */
 import { execFile } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
@@ -238,4 +239,34 @@ describe("an environment proxy cannot route round the guard", () => {
       });
     }
   }, 40_000);
+});
+
+describe("createGuardedFetch is for tests only", () => {
+  it("is used by no script except web-politeness-lib.ts itself", () => {
+    const scripts = fileURLToPath(new URL("../../scripts/", import.meta.url));
+    const users: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(ts|tsx|mts|js|mjs|cjs|sh)$/.test(entry.name)) {
+          if (readFileSync(full, "utf8").includes("createGuardedFetch")) {
+            users.push(entry.name);
+          }
+        }
+      }
+    };
+    walk(scripts);
+    expect(users).toEqual(["web-politeness-lib.ts"]);
+  });
+
+  it("the command-line tools build their fetch with createSafeFetch", () => {
+    for (const name of ["save-page-text.ts", "agent-preflight.ts"]) {
+      const source = readFileSync(
+        fileURLToPath(new URL(`../../scripts/${name}`, import.meta.url)),
+        "utf8",
+      );
+      expect(source, name).toContain("createSafeFetch()");
+    }
+  });
 });

@@ -1,6 +1,8 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -11,6 +13,7 @@ import {
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   checkOutputPath,
@@ -486,7 +489,7 @@ describe("fetchPageText", () => {
 });
 
 describe("runSavePageText (command line)", () => {
-  const dir = mkdtempSync(join(tmpdir(), "bk-save-page-"));
+  const dir = mkdtempSync(join("/tmp", "bk-save-page-"));
   const makeDeps = (table: Record<string, Reply | Error>) => {
     const f = fake(table);
     const out: string[] = [];
@@ -1042,7 +1045,7 @@ describe("readCapped and timeouts", () => {
 describe("output path rules", () => {
   const made: string[] = [];
   const tmp = (prefix: string) => {
-    const d = mkdtempSync(join(tmpdir(), prefix));
+    const d = mkdtempSync(join("/tmp", prefix));
     made.push(d);
     return d;
   };
@@ -1058,7 +1061,7 @@ describe("output path rules", () => {
     );
     expect(() =>
       checkOutputPath(join(outside, "x.txt"), [root], false),
-    ).toThrow(/system temp folder/);
+    ).toThrow(/inside \/tmp, \/var\/tmp or \.\/tmp/);
     expect(() => checkOutputPath(`${root}/a/../b.txt`, [root], false)).toThrow(
       /\.\./,
     );
@@ -1067,7 +1070,7 @@ describe("output path rules", () => {
     );
     expect(() => checkOutputPath(root, [root], false)).toThrow();
     expect(() => checkOutputPath(join(root, "x.txt"), [], false)).toThrow(
-      /system temp folder/,
+      /inside \/tmp, \/var\/tmp or \.\/tmp/,
     );
   });
 
@@ -1345,7 +1348,7 @@ describe("output roots cannot be widened", () => {
     for (const d of made) rmSync(d, { recursive: true, force: true });
   });
   const tmp = () => {
-    const d = mkdtempSync(join(tmpdir(), "bk-roots-"));
+    const d = mkdtempSync(join("/tmp", "bk-roots-"));
     made.push(d);
     return d;
   };
@@ -1361,29 +1364,34 @@ describe("output roots cannot be widened", () => {
     expect(isSafeRoot(root)).toBe(false);
     expect(() =>
       checkOutputPath(join(root, "bk-never", "x.txt"), [root], false),
-    ).toThrow(/system temp folder/);
+    ).toThrow(/inside \/tmp, \/var\/tmp or \.\/tmp/);
   });
 
   it("refuses /etc/cron.d/x.txt even when '/' is offered as a root", () => {
     expect(() => checkOutputPath("/etc/cron.d/x.txt", ["/"], true)).toThrow(
-      /system temp folder/,
+      /inside \/tmp, \/var\/tmp or \.\/tmp/,
     );
   });
 
-  it("accepts the temp folder and folders inside it, and ./tmp", () => {
+  it("accepts /tmp, folders inside it, and ./tmp, from a fixed list", () => {
     const inside = tmp();
     expect(isSafeRoot(inside)).toBe(true);
-    expect(isSafeRoot(tmpdir())).toBe(true);
+    expect(isSafeRoot("/tmp")).toBe(true);
     expect(isSafeRoot(join(process.cwd(), "tmp"))).toBe(true);
     expect(defaultOutputRoots()).toEqual([
-      tmpdir(),
+      "/tmp",
+      "/var/tmp",
+      "/var/folders",
+      "/private/tmp",
+      "/private/var/tmp",
+      "/private/var/folders",
       join(process.cwd(), "tmp"),
     ]);
   });
 
   it("needs at least three path segments, so a file directly under /tmp is refused", () => {
     expect(() =>
-      checkOutputPath(join(tmpdir(), "bk-direct.txt"), [tmpdir()], false),
+      checkOutputPath("/tmp/bk-direct.txt", ["/tmp"], false),
     ).toThrow(/three folders deep/);
   });
 });
@@ -1496,6 +1504,220 @@ describe("address ranges, printable and login URLs", () => {
       "https://login.com/",
       "https://www.example.com/about",
       "https://www.example.com/",
+    ]) {
+      expect(looksLikeLoginUrl(no), no).toBe(false);
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Third review: no quadratic HTML, fixed output roots, robots only when needed
+// ---------------------------------------------------------------------------
+
+describe("htmlToText stays linear on repeated openers", () => {
+  const under200 = (name: string, html: string) => {
+    const start = performance.now();
+    htmlToText(html);
+    const ms = performance.now() - start;
+    expect(ms, name).toBeLessThan(200);
+  };
+
+  it.each([
+    ["<head> x160000", "<head>".repeat(160_000)],
+    ["<head>x x140000", "<head>x".repeat(140_000)],
+    ["<script> x160000", "<script>".repeat(160_000)],
+    ["<style> x160000", "<style>".repeat(160_000)],
+    ["<title> x160000", "<title>".repeat(160_000)],
+    ["<noscript> x160000", "<noscript>".repeat(160_000)],
+    ["<template> x160000", "<template>".repeat(160_000)],
+    ["<svg> x160000", "<svg>".repeat(160_000)],
+    ["<textarea> x160000", "<textarea>".repeat(160_000)],
+    ["<!-- x250000", "<!--".repeat(250_000)],
+    ['<a title=" x20000', '<a title="'.repeat(20_000)],
+  ])("%s finishes under 200 ms", (name, html) => {
+    under200(name, `<p>start</p>${html}`);
+  });
+
+  it("also keeps detectChallenge fast on those inputs", () => {
+    const start = performance.now();
+    detectChallenge("<head>".repeat(160_000));
+    expect(performance.now() - start).toBeLessThan(400);
+  });
+
+  it("still shows the page after a head that is never closed, and skips a closed one", () => {
+    expect(htmlToText("<head><title>T</title><p>Shown</p>")).toContain("Shown");
+    expect(htmlToText("<head><p>Hidden</p></head><p>Shown</p>")).toBe("Shown");
+    expect(htmlToText("<head><meta><head><p>Both open</p>")).toContain(
+      "Both open",
+    );
+  });
+});
+
+describe("output roots are fixed paths, not $TMPDIR", () => {
+  const made: string[] = [];
+  afterAll(() => {
+    for (const d of made) rmSync(d, { recursive: true, force: true });
+  });
+  const tmpFolder = (prefix: string) => {
+    const d = mkdtempSync(join("/tmp", prefix));
+    made.push(d);
+    return d;
+  };
+  const SAVE = fileURLToPath(
+    new URL("../../scripts/save-page-text.ts", import.meta.url),
+  );
+  const REPO = fileURLToPath(new URL("../../", import.meta.url));
+
+  /** Run the path check in a child process whose TMPDIR points somewhere hostile. */
+  const inChild = (tmpdirValue: string, targets: string[]) => {
+    const code = `
+      const m = await import(${JSON.stringify(SAVE)});
+      const results = {};
+      results.roots = m.defaultOutputRoots();
+      for (const target of ${JSON.stringify(targets)}) {
+        try {
+          m.checkOutputPath(target, m.defaultOutputRoots(), true);
+          results[target] = "accepted";
+        } catch (error) {
+          results[target] = "refused";
+        }
+      }
+      console.log(JSON.stringify(results));
+    `;
+    const out = execFileSync(
+      process.execPath,
+      ["--import", "tsx", "--input-type=module", "-e", code],
+      {
+        cwd: REPO,
+        timeout: 30_000,
+        encoding: "utf8",
+        env: {
+          PATH: process.env.PATH ?? "",
+          NODE_ENV: "test",
+          TMPDIR: tmpdirValue,
+        },
+      },
+    );
+    return JSON.parse(out.trim().split("\n").pop() as string) as Record<
+      string,
+      string | string[]
+    >;
+  };
+
+  it.each([
+    ["/etc", "/etc/a/b.txt"],
+    ["/root/.ssh", "/root/.ssh/authorized_keys"],
+    ["/usr/lib", "/usr/lib/x/y.txt"],
+    ["/root/.cache", "/root/.cache/x/y.txt"],
+    ["/home", "/home/user/.bashrc"],
+  ])("TMPDIR=%s does not make %s writable", (tmpdirValue, target) => {
+    const marker = join("/tmp", `bk-ok-${process.pid}`, "page.txt");
+    mkdirSync(dirname(marker), { recursive: true });
+    made.push(dirname(marker));
+    const result = inChild(tmpdirValue, [target, marker]);
+    expect(result[target]).toBe("refused");
+    expect(result[marker]).toBe("accepted"); // /tmp still works
+    expect(result.roots).not.toContain(tmpdirValue);
+  });
+
+  it("refuses a ./tmp that is a symlink to somewhere else", () => {
+    const cwd = tmpFolder("bk-cwd-");
+    symlinkSync("/usr/lib", join(cwd, "tmp"));
+    const ctx = { cwd, home: homedir() };
+    expect(isSafeRoot(join(cwd, "tmp"), ctx)).toBe(false);
+    expect(() =>
+      checkOutputPath(
+        join(cwd, "tmp", "authorized_keys"),
+        defaultOutputRoots(ctx),
+        true,
+        ctx,
+      ),
+    ).toThrow();
+  });
+
+  it("accepts a real ./tmp, and refuses a symlinked folder inside /tmp that leads out", () => {
+    const cwd = tmpFolder("bk-cwd-");
+    mkdirSync(join(cwd, "tmp"));
+    const ctx = { cwd, home: homedir() };
+    expect(isSafeRoot(join(cwd, "tmp"), ctx)).toBe(true);
+    const out = tmpFolder("bk-linkout-");
+    symlinkSync("/etc", join(out, "etc-link"));
+    expect(isSafeRoot(join(out, "etc-link"))).toBe(false);
+  });
+
+  it("still refuses the previously refused roots", () => {
+    for (const root of [
+      "/",
+      "/root",
+      "/etc",
+      "/usr",
+      homedir(),
+      dirname(homedir()),
+    ]) {
+      expect(isSafeRoot(root), root).toBe(false);
+    }
+  });
+});
+
+describe("robots.txt is 'unknown' only when a rule could matter", () => {
+  const longPath = `/${"a".repeat(1200)}`;
+
+  it("allows any path when there is no Disallow rule at all", () => {
+    expect(parseRobots("").decide(longPath).state).toBe("allowed");
+    expect(
+      parseRobots("User-agent: *\nDisallow:\n").decide(longPath).state,
+    ).toBe("allowed");
+    const onlyAllow = `User-agent: *\n${"Allow: /x\n".repeat(1100)}`;
+    expect(parseRobots(onlyAllow).decide(longPath).state).toBe("allowed");
+    expect(parseRobots(onlyAllow).allows("/anything")).toBe(true);
+  });
+
+  it("is unknown for a long path only when a Disallow rule exists", () => {
+    expect(
+      parseRobots("User-agent: *\nDisallow: /x\n").decide(longPath).state,
+    ).toBe("unknown");
+  });
+
+  it("treats dropped Allow rules as unknown only when a Disallow exists too", () => {
+    const manyAllows = "Allow: /x\n".repeat(1001);
+    expect(parseRobots(`User-agent: *\n${manyAllows}`).decide("/y").state).toBe(
+      "allowed",
+    );
+    expect(
+      parseRobots(`User-agent: *\nDisallow: /z\n${manyAllows}`).decide("/y")
+        .state,
+    ).toBe("unknown");
+  });
+
+  it("ignores the size of groups we do not use", () => {
+    const body = `User-agent: SomeoneElse\n${"Disallow: /x\n".repeat(5000)}\nUser-agent: *\nDisallow: /secret\n`;
+    const robots = parseRobots(body);
+    expect(robots.decide("/open").state).toBe("allowed");
+    expect(robots.decide("/secret").state).toBe("disallowed");
+  });
+
+  it("lets a page on a site with no robots.txt through, however long the path", async () => {
+    const url = `https://school.example${longPath}`;
+    const f = fake({ [url]: { body: PAGE_HTML } });
+    expect((await fetchPageText(url, f.options)).ok).toBe(true);
+  });
+});
+
+describe("login URL spellings", () => {
+  it("flags /users/sign_in, /signin.aspx and /wp-login.php", () => {
+    for (const yes of [
+      "https://gitlab.example/users/sign_in",
+      "https://x.example/signin.aspx",
+      "https://x.example/wp-login.php?redirect_to=%2F",
+      "/Account/Login.aspx",
+    ]) {
+      expect(looksLikeLoginUrl(yes), yes).toBe(true);
+    }
+    for (const no of [
+      "/sign-up",
+      "/signing-day",
+      "/login-help-faq",
+      "/blog/log",
     ]) {
       expect(looksLikeLoginUrl(no), no).toBe(false);
     }

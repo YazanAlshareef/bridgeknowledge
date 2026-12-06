@@ -477,7 +477,10 @@ describe("about-story-check: one page file per story", () => {
     };
     // Another school's page holds the copied sentence; this story's own page does not.
     const other = { name: "some-other-school.txt", text: copied.about_en };
-    const own = { name: `${slug}.txt`, text: "Nothing in common here at all." };
+    const own = {
+      name: `${slug}.txt`,
+      text: "Nothing in common here at all. ".repeat(12),
+    };
     const ofCopy = checkStory(
       { ...good, about_en: copied.about_en },
       { ...ctx, pages: [other, own] },
@@ -527,5 +530,31 @@ describe("about-story-check: one page file per story", () => {
     });
     expect(code).toBe(1);
     expect(out.join("\n")).toContain("[no-page-text]");
+  });
+
+  it("fails a page file with fewer than 50 words, such as an empty one", () => {
+    const stubs = [
+      "",
+      "   \n",
+      "Just a few words from a page.",
+      "word ".repeat(49),
+    ];
+    for (const text of stubs) {
+      const others = pages.filter((p) => p.name !== `${slug}.txt`);
+      const result = checkStory(good, {
+        ...ctx,
+        pages: [...others, { name: `${slug}.txt`, text }],
+      });
+      expect(
+        result.problems.map((p) => p.code),
+        JSON.stringify(text),
+      ).toEqual(["page-too-short"]);
+      expect(result.problems[0].message).toContain(`${slug}.txt`);
+    }
+    const exactly = checkStory(good, {
+      ...ctx,
+      pages: [{ name: `${slug}.txt`, text: "word ".repeat(50) }],
+    });
+    expect(exactly.problems).toEqual([]);
   });
 });

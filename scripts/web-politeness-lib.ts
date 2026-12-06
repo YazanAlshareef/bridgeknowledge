@@ -628,7 +628,8 @@ export function parseRobots(
   type Group = {
     agents: string[];
     rules: RobotsRule[];
-    incomplete: string | null;
+    /** Why a rule was left out, kept per kind: a dropped Allow only matters if a Disallow exists. */
+    dropped: { allow: string | null; disallow: string | null };
   };
   const groups: Group[] = [];
   let current: Group | null = null;
@@ -644,7 +645,11 @@ export function parseRobots(
     if (field === "user-agent") {
       if (value === "") continue;
       if (!current || !lastWasAgent) {
-        current = { agents: [], rules: [], incomplete: null };
+        current = {
+          agents: [],
+          rules: [],
+          dropped: { allow: null, disallow: null },
+        };
         groups.push(current);
       }
       current.agents.push(value.toLowerCase());
@@ -654,13 +659,16 @@ export function parseRobots(
       if (!current) continue;
       // An empty Disallow means "nothing is disallowed"; it adds no rule.
       if (value === "") continue;
+      const kind = field === "allow" ? "allow" : "disallow";
       if (value.length > MAX_RULE_CHARS) {
-        current.incomplete = `a robots.txt rule is longer than ${MAX_RULE_CHARS} characters`;
+        current.dropped[kind] =
+          `a robots.txt rule is longer than ${MAX_RULE_CHARS} characters`;
       } else if (current.rules.length >= MAX_RULES_PER_GROUP) {
-        current.incomplete = `a robots.txt group has more than ${MAX_RULES_PER_GROUP} rules`;
+        current.dropped[kind] =
+          `a robots.txt group has more than ${MAX_RULES_PER_GROUP} rules`;
       } else {
         current.rules.push({
-          allow: field === "allow",
+          allow: kind === "allow",
           pattern: canonical(value),
         });
       }
@@ -674,9 +682,21 @@ export function parseRobots(
   const star = groups.filter((g) => g.agents.includes("*"));
   const used = named.length > 0 ? named : star;
   const rules = used.flatMap((g) => g.rules);
-  const incomplete = used.find((g) => g.incomplete)?.incomplete ?? null;
+  // Only Disallow rules can block. A dropped Disallow always makes the group
+  // untrustworthy; a dropped Allow only matters when some Disallow exists.
+  const hasDisallow = rules.some((r) => !r.allow);
+  const incomplete =
+    used.find((g) => g.dropped.disallow)?.dropped.disallow ??
+    (hasDisallow ? used.find((g) => g.dropped.allow)?.dropped.allow : null) ??
+    null;
+  const blockers = rules.filter((r) => !r.allow);
 
   const decide = (pathAndQuery: string): RobotsDecision => {
+    // No Disallow rule at all (an empty robots.txt, or only Allow rules):
+    // nothing can block, whatever the path.
+    if (blockers.length === 0 && !incomplete) {
+      return { state: "allowed", rule: null };
+    }
     if (incomplete) return { state: "unknown", rule: null, note: incomplete };
     const subject = canonical(pathAndQuery);
     if (subject.length > MAX_MATCH_CHARS) {
@@ -924,6 +944,7 @@ function findTagEnd(html: string, from: number): number {
  */
 export function htmlToText(html: string): string {
   const lower = html.toLowerCase();
+  const missingClose = new Set<string>();
   let out = "";
   let i = 0;
   while (i < html.length) {
@@ -963,7 +984,13 @@ export function htmlToText(html: string): string {
     if (gt < 0) break;
     const name = nameMatch ? nameMatch[0] : "";
     if (!closing && SKIPPED_ELEMENTS.has(name)) {
-      const close = lower.indexOf(`</${name}`, gt + 1);
+      // A closing tag that is missing once is missing for the rest of the
+      // page, so it is searched for once per tag name, never once per tag.
+      let close = -1;
+      if (!missingClose.has(name)) {
+        close = lower.indexOf(`</${name}`, gt + 1);
+        if (close < 0) missingClose.add(name);
+      }
       if (close < 0) {
         if (name === "head") {
           // No </head>: browsers close it implicitly, so the page is not hidden.
@@ -1090,6 +1117,7 @@ const LOGIN_SEGMENTS = new Set([
   "auth",
   "saml",
   "adfs",
+  "wp-login",
 ]);
 const LOGIN_HOST_LABELS = new Set(["login", "signin", "sso", "auth", "oauth"]);
 
@@ -1110,6 +1138,10 @@ export function looksLikeLoginUrl(location: string): boolean {
   return url.pathname
     .toLowerCase()
     .split("/")
+    .map((segment) =>
+      // sign_in, signin.aspx, wp-login.php: same step, other spellings.
+      segment.replace(/\.(php|aspx?|jsp|html?)$/, "").replace(/_/g, "-"),
+    )
     .some((segment) => LOGIN_SEGMENTS.has(segment));
 }
 

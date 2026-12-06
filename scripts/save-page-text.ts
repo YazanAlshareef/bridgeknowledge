@@ -24,13 +24,15 @@
  *   - at most 3 redirects, none that drop from https to http;
  *   - it stops, with a message and no retry, on HTTP 429 or a challenge page.
  *
- * The output file must lie inside the system temp folder (os.tmpdir(), which
- * holds the session scratchpad) or ./tmp, at least three path segments deep.
- * There is no option and no environment variable that widens this:
- * $AGENT_SCRATCH_BASE is trusted by agent-scratch.sh only and is ignored here,
- * and "/" or the home folder can never be an allowed root. No ".." segments,
- * no symlinks, and an existing file is never replaced unless --overwrite is
- * given.
+ * The output file must lie inside one of the fixed folders /tmp, /var/tmp
+ * (on macOS also /var/folders and the /private/... forms) or ./tmp under the
+ * current folder, at least three path segments deep. These paths are written
+ * into the code: $TMPDIR is not read, there is no option, and no environment
+ * variable widens them ($AGENT_SCRATCH_BASE is trusted by agent-scratch.sh
+ * only and is ignored here). A root that is a symlink leading anywhere else
+ * (./tmp pointing at /usr/lib) is refused, and "/" or the home folder can
+ * never be a root. No ".." segments, no symlinks in the file path, and an
+ * existing file is never replaced unless --overwrite is given.
  *
  * Exit code: 0 saved, 1 refused or failed, 2 bad usage.
  */
@@ -45,7 +47,7 @@ import {
   realpathSync,
   writeSync,
 } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -328,7 +330,12 @@ const within = (root: string, path: string) => {
   return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
 };
 
-export type PathContext = { tmpdir: string; cwd: string; home: string };
+export type PathContext = { cwd: string; home: string };
+
+const defaultContext = (): PathContext => ({
+  cwd: process.cwd(),
+  home: homedir(),
+});
 
 const realOrResolved = (path: string) => {
   try {
@@ -338,33 +345,61 @@ const realOrResolved = (path: string) => {
   }
 };
 
-/** The folders an output file may go under: the temp folder and ./tmp. */
+/**
+ * The only places an output file may go: these fixed paths (never read from
+ * $TMPDIR or any other variable) and ./tmp under the current folder.
+ */
+const FIXED_ROOTS = [
+  "/tmp",
+  "/var/tmp",
+  "/var/folders",
+  "/private/tmp",
+  "/private/var/tmp",
+  "/private/var/folders",
+];
+
+/** The folders an output file may go under, in the form the user sees them. */
 export function defaultOutputRoots(
-  ctx: PathContext = { tmpdir: tmpdir(), cwd: process.cwd(), home: homedir() },
+  ctx: PathContext = defaultContext(),
 ): string[] {
-  return [ctx.tmpdir, join(ctx.cwd, "tmp")];
+  return [...FIXED_ROOTS, join(ctx.cwd, "tmp")];
 }
 
+const underOrEqual = (base: string, path: string) =>
+  path === base || path.startsWith(base.endsWith(sep) ? base : base + sep);
+
 /**
- * A root is safe only if it is the temp folder or ./tmp, or inside one of
- * them, and is neither "/" nor the home folder nor a folder that contains it.
+ * A root is safe only if, written as given, it is one of the fixed roots (or
+ * ./tmp), or inside one, AND it really is there: a symlink that leads out
+ * (./tmp pointing at /usr/lib, say) is refused because its real path is not
+ * under a fixed root. "/", the home folder and any folder containing it are
+ * never safe.
  */
 export function isSafeRoot(
   root: string,
-  ctx: PathContext = { tmpdir: tmpdir(), cwd: process.cwd(), home: homedir() },
+  ctx: PathContext = defaultContext(),
 ): boolean {
-  const r = realOrResolved(root);
+  const written = resolve(root);
+  const real = realOrResolved(written);
   const home = realOrResolved(ctx.home);
-  if (
-    r === sep ||
-    r === home ||
-    home.startsWith(r.endsWith(sep) ? r : r + sep)
-  ) {
-    return false;
+  for (const candidate of [written, real]) {
+    if (
+      candidate === sep ||
+      candidate === home ||
+      underOrEqual(candidate, home)
+    ) {
+      return false;
+    }
   }
-  return [ctx.tmpdir, join(ctx.cwd, "tmp")]
-    .map(realOrResolved)
-    .some((allowed) => r === allowed || within(allowed, r));
+  const cwdTmp = join(ctx.cwd, "tmp");
+  const realCwdTmp = join(realOrResolved(ctx.cwd), "tmp");
+  const lexicallyAllowed = [...FIXED_ROOTS, cwdTmp].some((base) =>
+    underOrEqual(base, written),
+  );
+  const reallyAllowed = [...FIXED_ROOTS, realCwdTmp].some((base) =>
+    underOrEqual(base, real),
+  );
+  return lexicallyAllowed && reallyAllowed;
 }
 
 /**
@@ -389,7 +424,7 @@ export function checkOutputPath(
     .find((r) => within(r, absolute));
   if (!root) {
     throw new Error(
-      `the output path must be inside the system temp folder or ./tmp (${defaultOutputRoots(ctx).join(", ")}), and never under "/" or your home folder`,
+      `the output path must be inside /tmp, /var/tmp or ./tmp (${defaultOutputRoots(ctx).join(", ")}), and never under "/" or your home folder`,
     );
   }
   if (absolute.split(sep).filter(Boolean).length < 3) {

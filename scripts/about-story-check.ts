@@ -14,7 +14,9 @@
  * The copy test is not optional. --pages <dir> must hold one saved page-text
  * file per story, named <slug>.txt or <slug>.md (several pages: <slug>.about.txt,
  * <slug>.home.txt, or files inside a <slug>/ folder). A story with no page file
- * fails with "no-page-text"; a story is compared only with its own pages.
+ * fails with "no-page-text"; a page file under 50 words fails with
+ * "page-too-short" (save the whole page, not a stub); a story is compared only
+ * with its own pages.
  *
  * Other options:
  *   --no-copy-test        skip the copy test on purpose. Without --pages or
@@ -52,6 +54,8 @@ export const AR_MIN_RATIO = 0.6;
 export const AR_MAX_RATIO = 1.3;
 export const AR_ABSOLUTE_MIN_WORDS = 40;
 export const COPY_RUN_WORDS = 6;
+/** A saved page file with fewer words than this is not a saved page (an empty file would pass the copy test). */
+export const MIN_PAGE_WORDS = 50;
 
 const REQUIRED_STRINGS = [
   "slug",
@@ -79,7 +83,8 @@ export type ProblemCode =
   | "slug-unknown"
   | "slug-duplicate"
   | "copy-run"
-  | "no-page-text";
+  | "no-page-text"
+  | "page-too-short";
 
 export type Problem = { code: ProblemCode; message: string };
 
@@ -473,6 +478,15 @@ export function checkStory(story: unknown, ctx: CheckContext): StoryResult {
         `No saved page text for this story: save it as ${slug}.txt (or ${slug}.md) in the pages folder with save-page-text.ts, so the copy test has something to compare with.`,
       );
     } else {
+      for (const page of own) {
+        const words = countWords(page.text);
+        if (words < MIN_PAGE_WORDS) {
+          add(
+            "page-too-short",
+            `${page.name} has only ${words} words (at least ${MIN_PAGE_WORDS} are needed): save the whole page text, not a stub.`,
+          );
+        }
+      }
       for (const run of copiedRuns(en, s.school_name, own, ctx.allow)) {
         add(
           "copy-run",

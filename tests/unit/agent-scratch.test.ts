@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
@@ -124,5 +125,24 @@ describe("agent-scratch.sh", () => {
     const own = freshBase();
     mkdirSync(join(own, "sub"), { mode: 0o755 });
     expect(run(["ok", join(own, "sub")]).status).toBe(0);
+  });
+
+  it("tightens an existing base you own that others could write to (mode 777)", () => {
+    const open = freshBase();
+    chmodSync(open, 0o777);
+    const r = run(["tight", open]);
+    expect(r.status).toBe(0);
+    expect(r.stderr).toContain("tightened");
+    expect(statSync(open).mode & 0o777).toBe(0o700);
+    expect(statSync(r.stdout.trim()).mode & 0o777).toBe(0o700);
+  });
+
+  it("tightens an existing label folder with mode 755 too", () => {
+    const b = freshBase();
+    const first = run(["again", b]).stdout.trim();
+    chmodSync(first, 0o755);
+    const second = run(["again", b]);
+    expect(second.status).toBe(0);
+    expect(statSync(first).mode & 0o777).toBe(0o700);
   });
 });
