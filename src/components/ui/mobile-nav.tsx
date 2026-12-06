@@ -144,8 +144,19 @@ export function MobileNav({
         aria-label={label}
         className="text-ink hover:bg-surface-sunken rounded-control group-open:bg-surface-sunken relative inline-flex size-11 list-none items-center justify-center [&::-webkit-details-marker]:hidden"
       >
-        <Icon name="menu" className="group-open:hidden" />
-        <Icon name="x" className="hidden group-open:block" />
+        {/* The two icons sit on top of each other and trade places by opacity
+            and a quarter turn (120 ms), not by `display`, so the swap is not a
+            cut. Both are decorative, so a screen reader hears neither. */}
+        <span className="relative inline-flex size-5">
+          <Icon
+            name="menu"
+            className="ease-standard absolute inset-0 transition-[opacity,rotate] duration-120 group-open:rotate-90 group-open:opacity-0 motion-reduce:transition-none"
+          />
+          <Icon
+            name="x"
+            className="ease-standard absolute inset-0 -rotate-90 opacity-0 transition-[opacity,rotate] duration-120 group-open:rotate-0 group-open:opacity-100 motion-reduce:transition-none"
+          />
+        </span>
         {indicator && (
           <span
             aria-hidden="true"
@@ -153,7 +164,7 @@ export function MobileNav({
           />
         )}
       </summary>
-      <div className="bg-paper border-line fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto overscroll-contain border-t">
+      <div className="bk-nav-panel bg-paper border-line fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto overscroll-contain border-t">
         {children}
       </div>
     </details>

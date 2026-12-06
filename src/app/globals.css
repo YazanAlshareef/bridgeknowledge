@@ -821,6 +821,51 @@ html.bk-vt-results::view-transition-new(root) {
 }
 
 /*
+ * The hook waits only for the panel's own exit (use-modal-dialog.ts reads the
+ * dialog's computed duration), so a backdrop that fades slower than its panel
+ * is cut off by close(). A Dialog's exit is `fast`; a Sheet's is `base`, which
+ * is the backdrop's own, so only the Dialog needs this. In this stylesheet
+ * because its rules are unlayered and beat a `duration-*` utility.
+ */
+.bk-overlay-fast[data-closing]::backdrop {
+  transition-duration: var(--bk-duration-fast);
+}
+
+/*
+ * Menu entrance (M4). The panel of a `Menu` (`.bk-menu-panel`) and of the phone
+ * menu (`.bk-nav-panel`) fade in and settle 4px (menu) or 8px (phone menu) down
+ * from where they hang. `opacity` and `translate` only, on the block axis, which
+ * is vertical in English and in Arabic alike, so there is no `--bk-flip`. The rule
+ * is keyed on `details[open]`: every open starts it afresh, a closed menu has
+ * nothing to restart, and the exit is not animated. Nothing is hidden at rest and
+ * nothing here applies without `no-preference`, so a person who asked for less
+ * motion gets the panel exactly as it was.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes bk-menu-in {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  @keyframes bk-nav-in {
+    from {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+
+  details[open] > .bk-menu-panel {
+    animation: bk-menu-in var(--bk-duration-fast) var(--bk-ease-standard);
+  }
+
+  details[open] > .bk-nav-panel {
+    animation: bk-nav-in var(--bk-duration-base) var(--bk-ease-standard);
+  }
+}
+
+/*
  * Card cues. A card (`.bk-cue-host`) shows what its link does when the pointer
  * is over it or its link has KEYBOARD focus: `.bk-cue` fades and slides in,
  * `.bk-nudge` moves a little. Both are decoration for something already on the

@@ -1,10 +1,12 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
+import { PRESSABLE } from "./button";
 import { switchLocale, warmFonts } from "./locale-switch";
 import { SITE_COPY } from "./site-copy";
 
@@ -37,6 +39,9 @@ export function LocaleToggle({
   const target: Locale = locale === "ar" ? "en" : "ar";
   const copy = SITE_COPY[locale];
   const switching = useRef(false);
+  // The same fact as `switching`, for the button to show: the tap was heard
+  // while the fonts and the server answer (up to a second) are on their way.
+  const [busy, setBusy] = useState(false);
   const warmed = useRef(false);
 
   // Ask for the other language's fonts as soon as the visitor shows interest,
@@ -66,6 +71,7 @@ export function LocaleToggle({
         event.preventDefault();
         if (switching.current) return;
         switching.current = true;
+        setBusy(true);
         void switchLocale(target, {
           fonts: document.fonts,
           post: async (next) => {
@@ -81,6 +87,7 @@ export function LocaleToggle({
           wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
         }).finally(() => {
           switching.current = false;
+          setBusy(false);
         });
       }}
       onPointerEnter={warm}
@@ -95,16 +102,21 @@ export function LocaleToggle({
         // A tooltip rather than aria-label: the accessible name stays the
         // visible word, which is what voice-control users say to click it.
         title={copy.switchLanguageAria}
-        className={
+        // The base rule gives a busy control the `progress` cursor, and
+        // BusyGuard ignores a second tap; neither needs `disabled`, which
+        // would drop keyboard focus.
+        aria-busy={busy || undefined}
+        className={cn(
           // On an English page the word is Arabic. It is drawn in the device's
           // own Arabic face rather than the Plex Arabic webfont: one word is not
           // worth a 45 KB download on every English page.
-          (target === "ar" ? "font-system-arabic " : "") +
-          (onBand
+          target === "ar" && "font-system-arabic",
+          onBand
             ? "border-band-line text-band-ink hover:bg-band-line"
-            : "border-line-strong text-ink hover:bg-surface-sunken") +
-          " rounded-control inline-flex min-h-11 items-center border px-3 text-sm font-medium"
-        }
+            : "border-line-strong text-ink hover:bg-surface-sunken",
+          "rounded-control inline-flex min-h-11 items-center border px-3 text-sm font-medium",
+          PRESSABLE,
+        )}
       >
         {copy.switchLanguage}
       </button>

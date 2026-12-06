@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   useEffect,
   useRef,
-  useState,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
@@ -47,9 +46,6 @@ export function Menu({
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  // Set when the panel, on the edge `align` asks for, would run off the
-  // screen: it then opens on the other edge instead.
-  const [flipped, setFlipped] = useState(false);
 
   useEffect(() => {
     const details = ref.current;
@@ -64,6 +60,11 @@ export function Menu({
     // not depend on the edge it hangs from, so one measurement settles it.
     // `max-w-[calc(100vw-2rem)]` on the panel is the backstop for a panel
     // wider than the screen.
+    //
+    // The result is `data-flipped` on the panel, set on the element itself and
+    // not through React state: a state update made outside a React event is
+    // rendered in a later task, after the browser has painted the panel at the
+    // wrong edge for a frame, which a panel with an entrance would show.
     const place = () => {
       const panel = panelRef.current;
       if (!details.open || !panel) return;
@@ -78,9 +79,13 @@ export function Menu({
         viewportWidth: window.innerWidth,
         margin: 8,
       });
-      setFlipped(chosen !== preferred);
+      panel.toggleAttribute("data-flipped", chosen !== preferred);
     };
-    const onToggle = place;
+    // The browser fires `toggle` as a queued task AFTER it has changed `open`,
+    // so the first frame of an open menu can be painted before that listener
+    // runs. A MutationObserver on `open` runs as a microtask, before any paint.
+    const observer = new MutationObserver(place);
+    observer.observe(details, { attributes: true, attributeFilter: ["open"] });
 
     const close = (refocus: boolean) => {
       if (!details.open) return;
@@ -106,14 +111,13 @@ export function Menu({
       if (next && !details.contains(next)) close(false);
     };
 
-    details.addEventListener("toggle", onToggle);
     window.addEventListener("resize", place);
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     details.addEventListener("click", onClick);
     details.addEventListener("focusout", onFocusOut);
     return () => {
-      details.removeEventListener("toggle", onToggle);
+      observer.disconnect();
       window.removeEventListener("resize", place);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
@@ -136,8 +140,11 @@ export function Menu({
         ref={panelRef}
         data-surface
         className={cn(
-          "border-line bg-surface rounded-card shadow-overlay absolute z-30 mt-2 max-w-[calc(100vw-2rem)] min-w-48 border p-1",
-          (align === "end") !== flipped ? "end-0" : "start-0",
+          "bk-menu-panel border-line bg-surface rounded-card shadow-overlay absolute z-30 mt-2 max-w-[calc(100vw-2rem)] min-w-48 border p-1",
+          // `data-flipped` (set by the effect above) hangs it from the other edge.
+          align === "end"
+            ? "end-0 data-flipped:start-0 data-flipped:end-auto"
+            : "start-0 data-flipped:start-auto data-flipped:end-0",
           panelClassName,
         )}
       >

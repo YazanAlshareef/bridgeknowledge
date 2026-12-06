@@ -15,9 +15,20 @@ export type ButtonSize = "sm" | "md" | "lg";
  */
 const DIM = "disabled:not-aria-busy:opacity-60";
 
-/** Shared with IconButton and the save heart: the press, in one place. */
+/**
+ * Shared with IconButton and the save heart: the press, in one place. The
+ * reduced-motion override repeats `not-aria-busy`: without it the rule has less
+ * specificity than the press it cancels, and the press still shrinks.
+ */
 export const PRESS =
-  "active:not-disabled:not-aria-busy:scale-97 motion-reduce:active:not-disabled:scale-100";
+  "active:not-disabled:not-aria-busy:scale-97 motion-reduce:active:not-disabled:not-aria-busy:scale-100";
+
+/**
+ * The press for a control that transitions nothing else: the same 97%, with its
+ * own `scale` transition. Chips, the segmented control, the language switch,
+ * the password toggle and a toast's dismiss button wear it.
+ */
+export const PRESSABLE = `transition-[scale] duration-120 ease-standard ${PRESS}`;
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   // `forced-colors:border`: Windows high contrast removes the fill, and a

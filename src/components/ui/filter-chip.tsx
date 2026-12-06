@@ -4,6 +4,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
+import { PRESSABLE } from "./button";
 import { Icon } from "./icon";
 
 const CHIP_BASE =
@@ -48,6 +49,7 @@ export function FilterChip({
       className={cn(
         CHIP_BASE,
         CHIP_SIZE[size],
+        PRESSABLE,
         "group border-control-border bg-surface text-ink hover:bg-surface-sunken relative",
         "has-checked:bg-accent-subtle has-checked:border-accent",
         "has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
@@ -103,6 +105,7 @@ export function RemovableChip({
   const classes = cn(
     CHIP_BASE,
     CHIP_SIZE.sm,
+    PRESSABLE,
     "border-accent bg-accent-subtle text-ink hover:bg-surface-sunken",
     className,
   );

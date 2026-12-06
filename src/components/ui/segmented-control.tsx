@@ -1,5 +1,6 @@
 import { cn } from "@/lib/cn";
 
+import { PRESSABLE } from "./button";
 import { LABEL_CLASS } from "./field";
 
 export interface SegmentedOption {
@@ -46,7 +47,7 @@ export function SegmentedControl({
       <legend className={hideLegend ? "sr-only" : LABEL_CLASS}>{legend}</legend>
       <div className="bg-surface-sunken border-control-border rounded-control inline-flex max-w-full border p-1">
         {options.map((option) => (
-          <label key={option.value} className="relative flex">
+          <label key={option.value} className={cn("relative flex", PRESSABLE)}>
             <input
               type="radio"
               name={name}

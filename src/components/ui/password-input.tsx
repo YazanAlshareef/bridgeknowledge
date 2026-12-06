@@ -2,8 +2,10 @@
 
 import { useState, type ComponentPropsWithoutRef } from "react";
 
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
+import { PRESSABLE } from "./button";
 import { FORM_COPY } from "./form-copy";
 import { Icon } from "./icon";
 import { Input } from "./input";
@@ -49,7 +51,10 @@ export function PasswordInput({
             type="button"
             aria-pressed={shown}
             onClick={() => setShown((value) => !value)}
-            className="text-ink hover:bg-surface-sunken aria-pressed:bg-accent-subtle rounded-e-control absolute inset-y-0 end-0 inline-flex min-w-11 items-center justify-center gap-1.5 px-3 text-sm font-medium"
+            className={cn(
+              "text-ink hover:bg-surface-sunken aria-pressed:bg-accent-subtle rounded-e-control absolute inset-y-0 end-0 inline-flex min-w-11 items-center justify-center gap-1.5 px-3 text-sm font-medium",
+              PRESSABLE,
+            )}
           >
             <Icon name={shown ? "eye-off" : "eye"} size={18} />
             <span>{FORM_COPY[locale].show}</span>

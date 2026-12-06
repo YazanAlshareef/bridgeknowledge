@@ -55,7 +55,9 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(
-        "bk-overlay bg-surface text-ink rounded-panel shadow-sheet backdrop:bg-band/60 m-auto w-[min(32rem,calc(100vw-2rem))] max-w-none border-0 p-0",
+        // `bk-overlay-fast`: the backdrop leaves in the panel's 120 ms, not
+        // its own 200 ms (globals.css).
+        "bk-overlay bk-overlay-fast bg-surface text-ink rounded-panel shadow-sheet backdrop:bg-band/60 m-auto w-[min(32rem,calc(100vw-2rem))] max-w-none border-0 p-0",
         // Fades and scales in from @starting-style (from 95%, never from
         // nothing) and back out through `data-closing`, which the hook sets
         // when `open` goes false and holds for the transition's own duration

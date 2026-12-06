@@ -15,6 +15,7 @@ import { motion } from "@/design/tokens";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/locale";
 
+import { PRESSABLE } from "./button";
 import { Icon, type IconName } from "./icon";
 
 export type ToastTone = "neutral" | "success" | "danger";
@@ -406,7 +407,10 @@ function ToastItem({
         type="button"
         aria-label={dismissLabel}
         onClick={dismissFromButton}
-        className="hover:bg-band-line rounded-control inline-flex size-11 shrink-0 items-center justify-center"
+        className={cn(
+          "hover:bg-band-line rounded-control inline-flex size-11 shrink-0 items-center justify-center",
+          PRESSABLE,
+        )}
       >
         <Icon name="x" size={18} />
       </button>

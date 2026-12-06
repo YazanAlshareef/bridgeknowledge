@@ -151,6 +151,10 @@ test.describe("header", () => {
       panel.getByRole("link", { name: "Find a school" }),
     ).toBeVisible();
     // Fills the screen under the 64px header, not just the header's height.
+    // Measured once the entrance (it settles 8px down, 200 ms) has finished.
+    await expect
+      .poll(() => panel.evaluate((el) => el.getAnimations().length))
+      .toBe(0);
     const box = await panel.boundingBox();
     expect(box!.y).toBeGreaterThanOrEqual(63);
     expect(box!.height).toBeGreaterThan(PHONE.height - 80);
