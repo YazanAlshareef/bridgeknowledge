@@ -1543,6 +1543,14 @@ describe("About stories must describe the school they are joined to", () => {
     );
   });
 
+  it("fails closed when the row's country code has no known name", () => {
+    const batches = [{ batch: "batch-1", stories: [story("grp-adelaide")] }];
+    const rows = [{ ...a, slug: "grp-adelaide", country: "zz" }];
+    expect(() => assertAboutStoriesMatch(batches, rows)).toThrow(
+      /country is "Ireland".*"zz"/,
+    );
+  });
+
   it("fails when the school row is not ready", () => {
     expect(() =>
       run([story("grp-adelaide")], {

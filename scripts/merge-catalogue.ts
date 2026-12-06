@@ -935,7 +935,9 @@ export function assertAboutStoriesMatch(
       if (story.website_url !== row.websiteUrl)
         differs("website_url", story.website_url, row.websiteUrl);
       const country = COUNTRIES[String(row.country)]?.nameEn;
-      if (country !== undefined && story.country !== country)
+      // A country code we have no name for cannot be checked: fail closed.
+      if (country === undefined) differs("country", story.country, row.country);
+      else if (story.country !== country)
         differs("country", story.country, country);
       if (row.loadStatus !== "ready")
         throw new Error(
