@@ -8,7 +8,7 @@ entry that says so rather than editing history.
 
 ---
 
-## D-0074 — The admin area gets its own address; the public address does not serve it
+## D-0075 — The admin area gets its own address; the public address does not serve it
 
 **Status:** Proposed on 6 Dec 2026 by Claude Code, branch `claude/project-thread-amfg1m`. The owner asked for "two separate
 links, one for the admins ... and one for the public interface" (also an earlier ask for two Vercel links, customers vs

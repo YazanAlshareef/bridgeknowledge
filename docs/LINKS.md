@@ -16,7 +16,7 @@ nobody has opened it.
    catalogue load, `catalogue.publishedSchools` and `catalogue.archivedSchools` (two whole numbers; the owner reported
    42 and 20 on 2026-11-10, with the database and migrations `ok`).
 3. **Administrator sign-in:** https://bridgeknowledge-nine.vercel.app/admin/login (the path VERIFIED in the code; the
-   host VERIFIED as above). Then email, password and the code from your authenticator app. Once `ADMIN_HOST` is set (D-0074,
+   host VERIFIED as above). Then email, password and the code from your authenticator app. Once `ADMIN_HOST` is set (D-0075,
    [`docs/ADMIN_HOST.md`](ADMIN_HOST.md)), the admin area moves to that address and this link answers "page not found".
 4. **The catalogue-load runbook:** https://github.com/YazanAlshareef/bridgeknowledge/blob/main/docs/catalogue/LOAD_RUNBOOK.md
    (path VERIFIED on `main`).

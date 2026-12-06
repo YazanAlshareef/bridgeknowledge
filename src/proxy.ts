@@ -16,7 +16,7 @@ import { isSameOriginRequest } from "@/server/http/responses";
  *
  * 0. **The access gate** (D-0053): a shared code in front of the whole site
  *    while it is in Vercel production and not yet launched.
- * 0b. **The admin host** (D-0074): with `ADMIN_HOST` set, the admin area
+ * 0b. **The admin host** (D-0075): with `ADMIN_HOST` set, the admin area
  *    answers only on that address and the public address answers 404 for it.
  * 1. **Content-Security-Policy with a per-request nonce.** Next.js reads the
  *    nonce from the policy on the request and stamps it on its own scripts, so

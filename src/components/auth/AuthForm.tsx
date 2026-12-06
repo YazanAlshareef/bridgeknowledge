@@ -45,7 +45,7 @@ export interface AuthFormProps {
   locale?: Locale;
   /**
    * Whether to point administrators at /admin/login. Off when the admin area
-   * has its own address (D-0074): the public site does not advertise it.
+   * has its own address (D-0075): the public site does not advertise it.
    */
   showAdminLink?: boolean;
 }

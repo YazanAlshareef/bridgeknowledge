@@ -6,7 +6,7 @@ import { proxy } from "@/proxy";
 import { routeForHost } from "@/server/http/admin-host";
 
 /**
- * The admin area on its own address (D-0074). Routing, not the lock: the tests
+ * The admin area on its own address (D-0075). Routing, not the lock: the tests
  * check that each host answers for its own half and refers the other half on.
  */
 

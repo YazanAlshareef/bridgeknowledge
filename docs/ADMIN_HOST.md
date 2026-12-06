@@ -1,6 +1,6 @@
 # The admin link and the public link
 
-One website, two addresses (D-0074):
+One website, two addresses (D-0075):
 
 | Address                                                         | Who it is for | What it shows                                                                             |
 | --------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
