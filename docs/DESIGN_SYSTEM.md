@@ -348,7 +348,8 @@ are read aloud by their Unicode name). To add one, add its path to
 for checking mirroring on any page. It is where a primitive is looked at in a
 real browser at 390 and 1440 px, and where `tests/e2e/design-system.spec.ts`
 drives the dialog, sheet, tabs, menu and toast by keyboard. It returns 404
-when `VERCEL_ENV` is `production`, and is `noindex` everywhere else. When
+on every Vercel deployment (production and preview), is served locally and by
+the e2e server, and is `noindex`. When
 you add or change a primitive, add it there.
 
 ### `src/components/ui/` — primitives

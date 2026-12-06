@@ -21,6 +21,8 @@ import {
 import type { CountryOption } from "@/server/services/destinations.types";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
+import { checkString } from "./arabic-style-check";
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
 }));
@@ -299,6 +301,18 @@ describe("FilterPanel", () => {
     expect(html).toContain('href="/schools"');
   });
 
+  it("gives the sidebar heading an opaque surface and a divider that separates it from the scrolled form", () => {
+    const html = renderToStaticMarkup(<FilterPanel {...props} />);
+    const heading = html.match(/<h2 class="([^"]*)">Filters<\/h2>/);
+    expect(heading).not.toBeNull();
+    const tokens = heading![1].split(" ");
+    expect(tokens).toContain("bg-surface");
+    expect(tokens).toContain("border-b");
+    expect(tokens).toContain("border-line");
+    // Tokens only: no raw colour on the heading.
+    expect(heading![1]).not.toMatch(/#|\[/);
+  });
+
   it("shows the sidebar form without a script, on every screen", () => {
     // Done in the stylesheet with `@media (scripting: none)`, not an inline
     // <style> in a <noscript>: the site's Content-Security-Policy refuses an
@@ -471,6 +485,61 @@ describe("ResultsHeader", () => {
     expect(one).toContain("1 school<");
     // One page: "Showing 1" under "1 school" says nothing, so it is not there.
     expect(one).not.toContain("Showing");
+  });
+
+  it("says why price sorting is unavailable, tied to the sort select, until a currency is chosen", () => {
+    const html = renderToStaticMarkup(
+      <ResultsHeader
+        total={3}
+        page={1}
+        pageSize={20}
+        values={f()}
+        locale="en"
+      />,
+    );
+    const hint = DISCOVERY_COPY.en.results.sortNeedsCurrencyHint;
+    expect(hint).toBe("Price sorting needs a currency. Choose one in Filters.");
+    expect(html).toContain(hint);
+    const describedBy = html.match(
+      /<select[^>]*aria-describedby="([^"]+)"/,
+    )?.[1];
+    expect(describedBy).toBeTruthy();
+    expect(html).toMatch(new RegExp(`id="${describedBy}"[^>]*>${hint}<`));
+    // The money rule is unchanged: the price options stay disabled.
+    expect(html).toMatch(/<option value="price_asc" disabled/);
+  });
+
+  it("drops the sort hint once a currency is chosen", () => {
+    const html = renderToStaticMarkup(
+      <ResultsHeader
+        total={3}
+        page={1}
+        pageSize={20}
+        values={f({ currency: "GBP" })}
+        locale="en"
+      />,
+    );
+    expect(html).not.toContain(DISCOVERY_COPY.en.results.sortNeedsCurrencyHint);
+    expect(html).not.toMatch(/<select[^>]*aria-describedby/);
+    expect(html).not.toMatch(/<option value="price_asc" disabled/);
+  });
+
+  it("says it in Arabic in the project's voice", () => {
+    const hint = DISCOVERY_COPY.ar.results.sortNeedsCurrencyHint;
+    expect(
+      checkString("src/components/discovery/search-copy.ts", hint),
+    ).toBeNull();
+    expect(hint).not.toMatch(/[A-Za-z0-9٠-٩]/);
+    const html = renderToStaticMarkup(
+      <ResultsHeader
+        total={3}
+        page={1}
+        pageSize={20}
+        values={f()}
+        locale="ar"
+      />,
+    );
+    expect(html).toContain(hint);
   });
 
   it("uses the Arabic count forms", () => {

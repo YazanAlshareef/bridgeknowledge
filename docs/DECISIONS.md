@@ -46,6 +46,66 @@ risk D-0034 guarded against; the position test and the reduced-motion and no-Int
 
 ---
 
+## D-0075 — The admin area gets its own address; the public address does not serve it
+
+**Status:** Proposed on 6 Dec 2026 by Claude Code, branch `claude/project-thread-amfg1m`. The owner asked for "two separate
+links, one for the admins ... and one for the public interface" (also an earlier ask for two Vercel links, customers vs
+staff). Builds on D-0052 (admin sign-in) and D-0053 (access gate); changes neither.
+
+**Decided.**
+
+- One deployment, two host names. `ADMIN_HOST` (server-only, comma-separated, a bare host) names the admin address.
+- On any other host, `/admin` and below render the site's 404 page, and `/api/v1/admin/...` and `/api/v1/admin-auth/...`
+  answer `404 {"error":{"code":"not_found"}}`. Matched on the percent-decoded path.
+- On the admin host: `/` redirects to `/admin/claims`; admin pages, every `/api/` route, build files and files with an
+  extension are served; any other page redirects (307) to the same path on `NEXT_PUBLIC_APP_URL`. Every response is
+  `X-Robots-Tag: noindex, nofollow` and `robots.txt` disallows everything.
+- Unset `ADMIN_HOST` means no split: local, tests and previews behave as before.
+- The public sign-in form hides its "administrator? sign in here" link when the site is split.
+- Applied in `src/proxy.ts` after the access gate and before the CSP and cross-site checks, which still apply on both
+  hosts. The rule itself is pure, in `src/server/http/admin-host.ts`.
+
+**Why not two Vercel projects.** Two projects mean two builds, two sets of secrets and two deploys to keep in step, for
+one codebase and one database. A host rule in the proxy gives the same two links with none of that.
+
+**Not a security boundary.** Both names reach the same deployment, and anyone can send any `Host` header. Admin access is
+still decided by the administrator's session, password and second factor on the server (D-0052, `Actor` checks). The
+split removes the admin sign-in from the public site and keeps it out of search; it does not replace either.
+
+**Consequences.** Admin sessions are host-only cookies, so an admin signs in once more on the new address. A native app
+that calls an admin API must use the admin host. Emails or jobs that link to `/admin/...` must build the link on the admin
+host (none do today).
+
+---
+
+## D-0074 — One agent watch verdict, and a watchdog address for an uptime monitor
+
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-6t6dwo`. Follows D-0073.
+
+**Context.** The owner asked for a dashboard to watch agents "that are continuously working and not stopping". The
+Control Room (D-0036) and the runtime page (D-0046) already show every figure, but over two pages, and only to someone
+looking at them. Checked on 6 Dec: the GitHub Actions "every 5 minutes" worker schedule ran 11 times between 1 and 6
+December and failed on every run from 24 to 30 November; the Vercel Hobby cron runs once a day. The agents therefore
+cannot work continuously today, and nothing tells anyone when the worker goes quiet.
+
+**Decided.**
+
+- `src/server/domain/agent-watch.ts` turns figures the runtime already records into one level: `ok`, `attention`,
+  `down` or `off`, with the reasons. `down` means the agents are on and the worker has stopped or never run. `off`
+  means `AI_AGENTS_ENABLED` is not true; the other reasons are still listed so the owner sees what would stop them.
+- The Control Room shows the verdict and the reasons first, above the track, and links to the runtime page.
+- `GET /api/v1/agents/watch` answers `{ "status": <level> }` and nothing else, with 503 only for `down`, so an uptime
+  monitor alerts on a stopped worker without anyone watching a screen. It reveals no counts and no reasons, as
+  `/api/v1/health` reveals no detail. It sits behind the access gate like every page; the monitor sends the code while
+  the gate is on.
+- No migration: every figure comes from existing tables.
+
+**Consequences.** One more public address (one word, no detail). The thresholds are the runtime's (15 minutes and 2
+hours, D-0046) plus a 30-minute backlog and a 15-minute schedule grace. The fix for the scheduler itself (an external
+5-minute caller, or Vercel Pro) is an owner choice and is not part of this record.
+
+---
+
 ## D-0073 — Transactional email through Resend, behind two environment variables
 
 **Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-aar442`. Not yet reviewed (AGENTS.md section 13).

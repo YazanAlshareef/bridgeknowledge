@@ -155,7 +155,7 @@ a credential.
   `/cookies`, `/privacy`, `/terms`, `/photo-credits`, the administrator pages
   under `/admin` (`login`, `bootstrap`, `claims`, `agents`, `runtime`,
   `blockers`, `support`, `complaints`, `knowledge`, `pricing`, `marketing`,
-  `student-care`, `admissions`), `/dev/design-system` (404 in production), and
+  `student-care`, `admissions`), `/dev/design-system` (404 on every Vercel deployment; served locally and by the e2e server), and
   designed `not-found`, `error` and `global-error`. Search state lives in the URL
   (`search-filters.ts` parses and writes it); money in the form is major units,
   in the URL minor units.

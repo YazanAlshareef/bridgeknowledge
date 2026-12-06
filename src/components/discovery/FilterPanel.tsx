@@ -143,7 +143,7 @@ export function FilterPanel({
       </div>
 
       <div className="bk-filters-desktop border-line bg-surface rounded-card hidden flex-col overflow-hidden border lg:flex lg:max-h-[calc(100dvh-8rem)]">
-        <h2 className="text-h3 shrink-0 px-5 pt-5 font-semibold rtl:tracking-normal">
+        <h2 className="text-h3 border-line bg-surface shrink-0 border-b px-5 py-4 font-semibold rtl:tracking-normal">
           {copy.panel.title}
         </h2>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
