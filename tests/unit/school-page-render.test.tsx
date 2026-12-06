@@ -255,6 +255,16 @@ describe("schoolSections (tabs)", () => {
       "overview",
       "about",
     ]);
+    // About comes straight after the overview, before the course and price
+    // lists, so what the school says about itself is read first.
+    expect(
+      schoolSections(
+        schoolWith([course()], {
+          summary: "A school.",
+          accommodations: [accommodation()],
+        }),
+      ),
+    ).toEqual(["overview", "about", "courses", "accommodation"]);
     expect(
       schoolSections({
         ...bareSchool,
@@ -444,28 +454,17 @@ describe("OverviewContent and AboutContent", () => {
     expect(html).toContain("no courses listed yet");
   });
 
-  it("links the website only when it is http or https, in a new tab", () => {
+  it("does not carry a website link: it lives in the page header", () => {
     const html = renderToStaticMarkup(
       <AboutContent
         locale="en"
-        school={{
-          summary: "Short.",
-          description: "Long.",
-          websiteUrl: "https://example.test/",
-        }}
+        school={{ summary: "Short.", description: "Long." }}
       />,
     );
-    expect(html).toContain('href="https://example.test/"');
-    expect(html).toContain('target="_blank"');
-    expect(html).toContain('rel="noopener noreferrer"');
-
-    const bad = renderToStaticMarkup(
-      <AboutContent
-        locale="en"
-        school={{ summary: "S", description: null, websiteUrl: "javascript:x" }}
-      />,
-    );
-    expect(bad).not.toContain("href=");
+    expect(html).toContain("Short.");
+    expect(html).toContain("Long.");
+    expect(html).not.toContain("href=");
+    expect(html).not.toContain("_blank");
   });
 
   it("safeWebsiteUrl accepts http(s) only", () => {

@@ -3,14 +3,13 @@ import { buttonClassName } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/heading";
 import { PriceTag } from "@/components/ui/price-tag";
 import { StickyActionBar } from "@/components/ui/sticky-action-bar";
-import { TextLink } from "@/components/ui/text-link";
 import { direction, intlLocale, type Locale } from "@/lib/locale";
 import type { SchoolDetailResult } from "@/server/services/school-search.types";
 
 import { courseTypeLabel } from "./catalog-labels";
 import { priceTagUnit } from "./price-list";
 import { SCHOOL_COPY } from "./school-copy";
-import { barPrice, safeWebsiteUrl } from "./school-sections";
+import { barPrice } from "./school-sections";
 import { DISCOVERY_COPY } from "./search-copy";
 import { SchoolProse } from "./SchoolProse";
 
@@ -84,21 +83,18 @@ export function OverviewContent({
 }
 
 /**
- * What the school wrote about itself: its one-line summary, its description,
- * its website. All of it is the school's own text and is isolated (`<bdi>`),
- * since it is usually English on an Arabic page.
+ * What the school wrote about itself: its one-line summary and its
+ * description, in the visitor's language when the school has written it
+ * (`SchoolProse`). Its website is linked from the page header, not here.
  */
 export function AboutContent({
   school,
   locale,
 }: {
-  school: Pick<SchoolDetailResult, "summary" | "description" | "websiteUrl"> &
+  school: Pick<SchoolDetailResult, "summary" | "description"> &
     Partial<Pick<SchoolDetailResult, "summaryAr" | "descriptionAr">>;
   locale: Locale;
 }) {
-  const copy = SCHOOL_COPY[locale].about;
-  const website = safeWebsiteUrl(school.websiteUrl);
-
   return (
     <div className="max-w-prose space-y-4">
       <SchoolProse
@@ -113,13 +109,6 @@ export function AboutContent({
         locale={locale}
         className="text-ink-muted leading-relaxed whitespace-pre-line"
       />
-      {website && (
-        <p>
-          <TextLink href={website} external locale={locale}>
-            {copy.website}
-          </TextLink>
-        </p>
-      )}
     </div>
   );
 }
