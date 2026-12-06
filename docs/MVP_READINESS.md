@@ -49,7 +49,7 @@ emails to the schools that are waiting.
 | Native Arabic read of the interface                               | not done, owner-only | Listed in `docs/TASKS.md`; several strings still wait for a native reader.                                                                                        |
 | Email (password reset, verification, notices)                     | not done             | No provider is connected. Today there is no password reset by email and no verification.                                                                          |
 | Payments                                                          | not done, on purpose | There are none: the site takes no money and holds no card details.                                                                                                |
-| Search engines allowed in (SEO / indexing)                        | not done, on purpose | Off by decision. Turn on `SITE_INDEXING` and switch the gate off only when every row here is done.                                                                |
+| Search engines allowed in (SEO / indexing)                        | decided, owner sets  | D-0071: the owner chose on 6 Dec 2026 to open the site now. Set `SITE_ACCESS_GATE=off`, `SITE_INDEXING=on`, redeploy.                                             |
 | Error monitoring and an uptime monitor                            | not done             | None exists. A monitor on `/api/v1/health` must send the access code while the gate is on (accepted limit 9).                                                     |
 | Tested backup restore                                             | not done, owner-only | Neon offers restore; nobody has tested one (VERIFIED in `docs/PRODUCTION_READINESS.md`). Test it on a branch before real data.                                    |
 | Vercel Pro                                                        | not done, owner-only | REPORTED: the project is on Hobby, which is for non-commercial use. A commercial site needs a paid plan (UNVERIFIED here which plan terms apply; check Vercel).   |
@@ -68,7 +68,7 @@ emails to the schools that are waiting.
 
 - **Show partners privately:** the real catalogue (49 schools) is loaded and the demo schools are hidden. What remains is
   owner-side checking (an administrator sign-in, the live site) and a native Arabic read.
-- **Public launch:** a long owner-and-professional list, none of it code. Do not set `SITE_INDEXING` or switch the gate off
-  until every row in B is done.
+- **Public launch:** a long owner-and-professional list, none of it code. The owner chose on 6 Dec 2026 (D-0071) to open
+  the site and allow indexing before these rows are done; the remaining rows still apply and are still open.
 - The code's own checks (tests, CI, security reviews) are green; that says the software does what we wrote, not that the
   business is ready.
