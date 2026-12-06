@@ -614,7 +614,9 @@ describe("SchoolList", () => {
       <SchoolList schools={[school, { ...school, id: "id-2", slug: "s-2" }]} />,
     );
     expect(html).toContain('aria-label="School results"');
-    expect(html.match(/<li class="min-w-0">/g)).toHaveLength(2);
+    expect(html.match(/<li data-reveal="true" class="min-w-0">/g)).toHaveLength(
+      2,
+    );
   });
 });
 
