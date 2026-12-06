@@ -1,8 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isDevelopment, siteAccessGate } from "@/lib/env";
+import {
+  adminHosts,
+  isDevelopment,
+  publicEnv,
+  siteAccessGate,
+} from "@/lib/env";
 import { THEME_COOKIE, themeFromQuery } from "@/lib/theme-preview";
 import { checkAccess } from "@/server/http/access-gate";
+import { routeForHost } from "@/server/http/admin-host";
 import { isSameOriginRequest } from "@/server/http/responses";
 
 /**
@@ -10,6 +16,8 @@ import { isSameOriginRequest } from "@/server/http/responses";
  *
  * 0. **The access gate** (D-0053): a shared code in front of the whole site
  *    while it is in Vercel production and not yet launched.
+ * 0b. **The admin host** (D-0074): with `ADMIN_HOST` set, the admin area
+ *    answers only on that address and the public address answers 404 for it.
  * 1. **Content-Security-Policy with a per-request nonce.** Next.js reads the
  *    nonce from the policy on the request and stamps it on its own scripts, so
  *    a script an attacker injects (no nonce) does not run. `strict-dynamic`
@@ -30,6 +38,49 @@ export function proxy(request: NextRequest): NextResponse | Response {
   const refused = checkAccess(request, siteAccessGate());
   if (refused) return refused;
 
+  const route = routeForHost({
+    host: request.headers.get("host") ?? request.nextUrl.host,
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+    adminHosts: adminHosts(),
+    publicOrigin: publicEnv.NEXT_PUBLIC_APP_URL,
+  });
+  switch (route.kind) {
+    case "not-found-api":
+      return NextResponse.json(
+        { error: { code: "not_found", message: "Not found." } },
+        { status: 404 },
+      );
+    case "not-found-page":
+      // A path no route matches, so Next renders the site's own 404 page with
+      // a 404 status, under the same script policy as any other page.
+      return withContentSecurityPolicy(request, NOT_FOUND_PATH);
+    case "redirect":
+      return NextResponse.redirect(new URL(route.location, request.url), 307);
+    case "robots-disallow":
+      return new Response("User-agent: *\nDisallow: /\n", {
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "x-robots-tag": "noindex, nofollow",
+        },
+      });
+    case "pass":
+      return route.adminHost
+        ? noIndex(routeRequest(request))
+        : routeRequest(request);
+  }
+}
+
+/** Nothing on the admin host is for search engines, whatever SITE_INDEXING says. */
+function noIndex<T extends NextResponse | Response>(response: T): T {
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
+
+/** No page lives here; rewriting to it renders `not-found.tsx` with a 404. */
+const NOT_FOUND_PATH = "/_bk/not-found";
+
+function routeRequest(request: NextRequest): NextResponse | Response {
   const { pathname } = request.nextUrl;
 
   // v2 palette preview (docs/design/V2_DIRECTION.md): `?theme=a|b|off` stores
@@ -106,7 +157,10 @@ function isSameSiteWrite(request: Request): boolean {
   return isSameOriginRequest(request);
 }
 
-function withContentSecurityPolicy(request: NextRequest): NextResponse {
+function withContentSecurityPolicy(
+  request: NextRequest,
+  rewriteTo?: string,
+): NextResponse {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = isDevelopment();
 
@@ -135,7 +189,11 @@ function withContentSecurityPolicy(request: NextRequest): NextResponse {
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", policy);
 
-  const response = NextResponse.next({ request: { headers } });
+  const response = rewriteTo
+    ? NextResponse.rewrite(new URL(rewriteTo, request.url), {
+        request: { headers },
+      })
+    : NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
   return response;
 }

@@ -5,6 +5,7 @@ import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthShell, AuthSwitch } from "@/components/auth/AuthShell";
 import { AUTH_COPY } from "@/components/auth/auth-copy";
 import { currentActor } from "@/lib/current-actor";
+import { adminHosts } from "@/lib/env";
 import { currentLocale } from "@/lib/locale-server";
 import { safeReturnPath } from "@/lib/safe-return-path";
 import { NO_INDEX } from "@/lib/seo";
@@ -44,7 +45,12 @@ export default async function LoginPage({ searchParams }: Props) {
           />
         }
       >
-        <AuthForm mode="login" redirectTo={next} locale={locale} />
+        <AuthForm
+          mode="login"
+          redirectTo={next}
+          locale={locale}
+          showAdminLink={adminHosts().length === 0}
+        />
       </AuthShell>
     </main>
   );

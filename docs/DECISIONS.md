@@ -8,6 +8,38 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0074 — The admin area gets its own address; the public address does not serve it
+
+**Status:** Proposed on 6 Dec 2026 by Claude Code, branch `claude/project-thread-amfg1m`. The owner asked for "two separate
+links, one for the admins ... and one for the public interface" (also an earlier ask for two Vercel links, customers vs
+staff). Builds on D-0052 (admin sign-in) and D-0053 (access gate); changes neither.
+
+**Decided.**
+
+- One deployment, two host names. `ADMIN_HOST` (server-only, comma-separated, a bare host) names the admin address.
+- On any other host, `/admin` and below render the site's 404 page, and `/api/v1/admin/...` and `/api/v1/admin-auth/...`
+  answer `404 {"error":{"code":"not_found"}}`. Matched on the percent-decoded path.
+- On the admin host: `/` redirects to `/admin/claims`; admin pages, every `/api/` route, build files and files with an
+  extension are served; any other page redirects (307) to the same path on `NEXT_PUBLIC_APP_URL`. Every response is
+  `X-Robots-Tag: noindex, nofollow` and `robots.txt` disallows everything.
+- Unset `ADMIN_HOST` means no split: local, tests and previews behave as before.
+- The public sign-in form hides its "administrator? sign in here" link when the site is split.
+- Applied in `src/proxy.ts` after the access gate and before the CSP and cross-site checks, which still apply on both
+  hosts. The rule itself is pure, in `src/server/http/admin-host.ts`.
+
+**Why not two Vercel projects.** Two projects mean two builds, two sets of secrets and two deploys to keep in step, for
+one codebase and one database. A host rule in the proxy gives the same two links with none of that.
+
+**Not a security boundary.** Both names reach the same deployment, and anyone can send any `Host` header. Admin access is
+still decided by the administrator's session, password and second factor on the server (D-0052, `Actor` checks). The
+split removes the admin sign-in from the public site and keeps it out of search; it does not replace either.
+
+**Consequences.** Admin sessions are host-only cookies, so an admin signs in once more on the new address. A native app
+that calls an admin API must use the admin host. Emails or jobs that link to `/admin/...` must build the link on the admin
+host (none do today).
+
+---
+
 ## D-0069 — `lowestPriceMinor` means the cheapest ladder rate, not the list price
 
 **Status:** Proposed on 11 Nov 2026 by Builder 4, branch `claude/real-data-fixes`. Records the API consequence of D-0068.
