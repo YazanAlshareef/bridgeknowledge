@@ -11,9 +11,9 @@ native reader.
 **Canonical copies.** The files in this folder on the branch
 `daily/about-stories-load-1` are now the canonical stories. The
 `daily/about-batch-N` branches are superseded: five Arabic texts were corrected
-here (the digits 6 and 7 for ILSC Sydney, the digit 2 for Calgary, and Wi-Fi
-and one programme name written in Arabic), so do not copy a file back from
-those branches.
+here (digits, Wi-Fi and one programme name written in Arabic, a street name
+dropped from IH Malta, and two claims at BROWNS and Galway now attributed to
+the school), so do not copy a file back from those branches.
 
 ## Folding the stories into a merged file (later, by the owner's decision)
 
@@ -30,7 +30,17 @@ There is no default output path. Writing the result over
 next approved load (D-0067) then re-applies the whole file, so do that only as
 part of the planned load (`docs/design/ABOUT_STORIES_LOAD_PLAN.md`), never by
 accident. The merge copies `slug`, `about_en`, `about_ar`, `about_ar_status`,
-`checked_on` and `source_urls`; `photos` and `notes` are never copied.
+`checked_on` and `source_urls`; `photos` and `notes` are never copied. A story
+must match its school row (same name, website and country, and the row must be
+`ready`) or the merge stops. The output file is written only when the dataset
+has no violations.
+
+**For the data PR that does the load.** This PR deliberately leaves out the
+plan's "regenerated merged file". The merge writes `JSON.stringify` output,
+which is byte-different from the committed, Prettier-formatted
+`schools.merged.json`: run `pnpm exec prettier --write` on the regenerated file
+before computing its sha256 (D-0067), and compute the fingerprint from the
+formatted bytes that will be committed.
 
 ## Fields (each batch is an array of objects)
 

@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   aboutStoryFixes,
+  assertAboutStoriesMatch,
   buildFile,
+  cli,
   mergeSources,
   normalizeAccreditations,
   readAboutStories,
@@ -1455,5 +1457,145 @@ describe("About stories folded into rows", () => {
       withStories.schools.filter((r) => "descriptionEn" in r),
     ).toHaveLength(29);
     expect(buildFile(".", { aboutStories: true }).file).toEqual(withStories);
+    // The 29 stories as folded pass every dataset check (the trust boundary).
+    expect(validateDataset(withStories.schools).violations).toEqual([]);
+  });
+});
+
+describe("About stories must describe the school they are joined to", () => {
+  const campus = (slug: string, name: string, site: string): Row =>
+    school({
+      slug,
+      name,
+      websiteUrl: site,
+      summaryAr: undefined,
+      sourceUrls: [`${site}fees`],
+      courses: [course({ sourceUrl: `${site}fees` })],
+    });
+  const a = campus(
+    "grp-adelaide",
+    "Group Adelaide",
+    "https://adelaide.grp.com/",
+  );
+  const b = campus(
+    "grp-brisbane",
+    "Group Brisbane",
+    "https://brisbane.grp.com/",
+  );
+  const story = (slug: string, over: Row = {}): Row => ({
+    slug,
+    school_name: slug === "grp-adelaide" ? "Group Adelaide" : "Group Brisbane",
+    country: "Ireland",
+    website_url:
+      slug === "grp-adelaide"
+        ? "https://adelaide.grp.com/"
+        : "https://brisbane.grp.com/",
+    source_urls: ["https://adelaide.grp.com/about"],
+    checked_on: "2026-11-24",
+    about_en: "A school.",
+    about_ar: "مدرسة.",
+    about_ar_status: "awaiting native read",
+    ...over,
+  });
+  const run = (stories: Row[], overrides: Record<string, Override> = {}) => {
+    const batches = [{ batch: "batch-1", stories }];
+    const merged = mergeSources([source("a", [a, b])], overrides, {
+      courseTiers: [],
+      accreditationSources: [],
+      urlUpgrades: [],
+      courseFields: [],
+      accommodationFields: [],
+      rowFields: aboutStoryFixes(batches),
+    });
+    assertAboutStoriesMatch(batches, merged.rows);
+    return merged;
+  };
+
+  it("accepts stories that match their rows", () => {
+    expect(() =>
+      run([story("grp-adelaide"), story("grp-brisbane")]),
+    ).not.toThrow();
+  });
+
+  it("fails when two campus slugs of one group are swapped", () => {
+    // Adelaide's text filed under Brisbane's slug (name and website still say Adelaide).
+    expect(() =>
+      run([
+        story("grp-brisbane", {
+          school_name: "Group Adelaide",
+          website_url: "https://adelaide.grp.com/",
+        }),
+      ]),
+    ).toThrow(
+      /batch-1\[0\] \(grp-brisbane\): school_name is "Group Adelaide".*"Group Brisbane"/,
+    );
+    // Same name, wrong website: also caught.
+    expect(() =>
+      run([
+        story("grp-brisbane", { website_url: "https://adelaide.grp.com/" }),
+      ]),
+    ).toThrow(/website_url/);
+  });
+
+  it("fails on a country that is not the row's country", () => {
+    expect(() => run([story("grp-adelaide", { country: "Malta" })])).toThrow(
+      /country is "Malta".*"Ireland"/,
+    );
+  });
+
+  it("fails when the school row is not ready", () => {
+    expect(() =>
+      run([story("grp-adelaide")], {
+        "grp-adelaide": {
+          loadStatus: "needs-review",
+          reason: "held back",
+          source: "test",
+        },
+      }),
+    ).toThrow(/not ready/);
+  });
+});
+
+describe("catalogue:merge command line", () => {
+  const quiet = () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    return () => spy.mockRestore();
+  };
+
+  it("refuses to run without --out, and writes nothing", () => {
+    const restore = quiet();
+    const write = vi.fn();
+    expect(cli([], { write })).toBe(2);
+    expect(cli(["--about-stories"], { write })).toBe(2);
+    expect(cli(["--out", "--about-stories"], { write })).toBe(2);
+    restore();
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("writes nothing when the dataset has violations", () => {
+    const restore = quiet();
+    const write = vi.fn();
+    const built = buildFile();
+    const twice = {
+      ...built,
+      file: {
+        ...built.file,
+        schools: [built.file.schools[0]!, built.file.schools[0]!],
+      },
+    };
+    expect(cli(["--out", "x.json"], { build: () => twice, write })).toBe(1);
+    restore();
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("writes the file to the path it was given when the dataset is clean", () => {
+    const write = vi.fn();
+    const out = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation(() => true);
+    expect(cli(["--out", "scratch.json"], { write })).toBe(0);
+    out.mockRestore();
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(write.mock.calls[0]![0]).toBe("scratch.json");
   });
 });

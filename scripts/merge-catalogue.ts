@@ -910,6 +910,40 @@ export function readAboutStories(
     });
 }
 
+/**
+ * A story is joined to a school by slug alone, so check it really describes that school: same name,
+ * same website, same country, and the row is `ready` (the story checks only run on ready rows, so a
+ * story on any other row would go unchecked). Run on the merged rows, after the fixes were applied.
+ */
+export function assertAboutStoriesMatch(
+  batches: { batch: string; stories: Loose[] }[],
+  rows: Loose[],
+): void {
+  const bySlug = new Map(rows.map((r) => [String(r.slug), r]));
+  for (const { batch, stories } of batches)
+    stories.forEach((story, i) => {
+      const where = `about-stories ${batch}[${i}] (${String(story.slug)})`;
+      const row = bySlug.get(String(story.slug));
+      if (!row) return; // an unknown slug already failed in the merge
+      const differs = (what: string, mine: unknown, theirs: unknown) => {
+        throw new Error(
+          `${where}: ${what} is ${JSON.stringify(mine)} in the story but ${JSON.stringify(theirs)} on the school row; the story may belong to another school`,
+        );
+      };
+      if (story.school_name !== row.name)
+        differs("school_name", story.school_name, row.name);
+      if (story.website_url !== row.websiteUrl)
+        differs("website_url", story.website_url, row.websiteUrl);
+      const country = COUNTRIES[String(row.country)]?.nameEn;
+      if (country !== undefined && story.country !== country)
+        differs("country", story.country, country);
+      if (row.loadStatus !== "ready")
+        throw new Error(
+          `${where}: the school row is "${String(row.loadStatus)}", not ready, so its story would never be checked or loaded`,
+        );
+    });
+}
+
 export interface BuildOptions {
   /**
    * Fold data/catalogue/about-stories into the rows. Off by default so the
@@ -953,15 +987,14 @@ export function buildMerged(
   } catch {
     fixes = NO_FIXES;
   }
-  if (options.aboutStories)
-    fixes = {
-      ...fixes,
-      rowFields: [
-        ...fixes.rowFields,
-        ...aboutStoryFixes(readAboutStories(root)),
-      ],
-    };
-  return mergeSources(sources, overrides, fixes);
+  if (!options.aboutStories) return mergeSources(sources, overrides, fixes);
+  const stories = readAboutStories(root);
+  const merged = mergeSources(sources, overrides, {
+    ...fixes,
+    rowFields: [...fixes.rowFields, ...aboutStoryFixes(stories)],
+  });
+  assertAboutStoriesMatch(stories, merged.rows);
+  return merged;
 }
 
 /** Names and slugs as the database seed spells them; an existing country is never altered by the importer. */
@@ -1050,8 +1083,16 @@ const say = (message: string): void => {
   process.stdout.write(`${message}\n`);
 };
 
-function main(): void {
-  const args = process.argv.slice(2);
+/** The command line. Returns the exit code; writes the output file only when the dataset has no violations. */
+export function cli(
+  args: string[],
+  deps: {
+    build?: typeof buildFile;
+    write?: (path: string, text: string) => void;
+  } = {},
+): number {
+  const build = deps.build ?? buildFile;
+  const write = deps.write ?? writeFileSync;
   const outAt = args.indexOf("--out");
   const out = outAt >= 0 ? args[outAt + 1] : undefined;
   if (!out || out.startsWith("--")) {
@@ -1061,13 +1102,20 @@ function main(): void {
         "  --out            where to write the merged file (required; there is no default)\n" +
         "  --about-stories  also fold data/catalogue/about-stories/batch-*.json into the rows",
     );
-    process.exit(2);
+    return 2;
   }
   const aboutStories = args.includes("--about-stories");
-  const { file, skipped } = buildFile(".", { aboutStories });
+  const { file, skipped } = build(".", { aboutStories });
   const rows = file.schools;
   const report = validateDataset(rows);
-  writeFileSync(out, `${JSON.stringify(file, null, 2)}\n`);
+  if (report.violations.length > 0) {
+    console.error(
+      `\nVIOLATIONS (${report.violations.length}); nothing was written to ${out}:`,
+    );
+    for (const v of report.violations) console.error(`  - ${v}`);
+    return 1;
+  }
+  write(out, `${JSON.stringify(file, null, 2)}\n`);
   say(
     `wrote ${out}: ${rows.length} rows (${skipped.length} reference row(s) resolved, not duplicated)`,
   );
@@ -1078,12 +1126,8 @@ function main(): void {
   }
   for (const s of skipped)
     say(`  skipped ${s.slug} (${s.source}): ${s.reason}`);
-  if (report.violations.length > 0) {
-    console.error(`\nVIOLATIONS (${report.violations.length}):`);
-    for (const v of report.violations) console.error(`  - ${v}`);
-    process.exit(1);
-  }
+  return 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  main();
+  process.exit(cli(process.argv.slice(2)));

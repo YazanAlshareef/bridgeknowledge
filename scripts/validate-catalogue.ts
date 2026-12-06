@@ -1644,7 +1644,21 @@ export function arabicLineProblems(
     problems.push(
       `${field} uses Arabic-Indic digits; numbers must be Western digits`,
     );
-  const nums = (t: string) => (t.match(/\d+/g) ?? []).sort().join(",");
+  if (/[\u066B\u066C]/.test(ar))
+    problems.push(
+      `${field} uses an Arabic decimal or thousands sign; write a Western "." or ","`,
+    );
+  // Whole numbers as written ("2.5" and "1,200" are one number each), compared as a multiset.
+  // Their order is left to the native read: "6 weeks, 20 hours" and "20 weeks, 6 hours" compare equal.
+  const nums = (t: string) =>
+    (
+      t
+        .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+        .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
+        .match(/\d+(?:[.,]\d+)*/g) ?? []
+    )
+      .sort()
+      .join(" ");
   const en = typeof enValue === "string" ? enValue : "";
   if (nums(ar) !== nums(en))
     problems.push(
@@ -1655,7 +1669,11 @@ export function arabicLineProblems(
   const latinRuns = [...ar.matchAll(/\u2068([^\u2069]*)\u2069/g)].map(
     (m) => m[1]!,
   );
-  if (latinRuns.some((run) => /[A-Za-z]-[A-Za-z]/.test(run)))
+  if (
+    latinRuns.some((run) =>
+      /\p{Script=Latin}[-\u2010-\u2015]\p{Script=Latin}/u.test(run),
+    )
+  )
     problems.push(
       `${field} has an English phrase with a hyphen inside the Arabic text: describe it in Arabic`,
     );
@@ -1683,11 +1701,23 @@ const DESCRIPTION_FIELDS = [
   "descriptionSourceUrls",
 ] as const;
 
+/** The Status values of docs/catalogue/ARABIC_REVIEW.md: what a story's Arabic may say about its native read. */
+export const DESCRIPTION_AR_STATUSES: readonly string[] = [
+  "awaiting native read",
+  "machine-drafted, needs native read",
+  "OK",
+  "edited",
+];
+/** Research started in 2026; an earlier date is a typo. */
+const DESCRIPTION_EARLIEST = "2026-01-01";
+
 /**
  * The About story of a row (descriptionEn/Ar and the three fields that say where it comes from).
  * A row without one is fine; a row with any of the five must have all five, in good shape:
  * a real, past ISO date, https sources on the school's own site, and Arabic that keeps every
  * Latin name inside U+2068..2069 isolates (balanced) and passes the Arabic line checks.
+ * `today` is the UTC date: a researcher east of UTC late in the evening writes tomorrow's date and is
+ * refused until UTC catches up (it fails safe).
  */
 export function descriptionProblems(
   row: Loose,
@@ -1728,18 +1758,27 @@ export function descriptionProblems(
       else if (ch === "⁩") {
         depth -= 1;
         if (depth < 0) balanced = false;
-      } else if (depth <= 0 && /[A-Za-z]/.test(ch)) outside += ch;
+      } else if (depth <= 0 && /\p{Script=Latin}/u.test(ch)) outside += ch;
     }
     if (depth !== 0) balanced = false;
     if (!balanced)
       problems.push(
         "descriptionAr has unbalanced isolates (U+2068 and U+2069 must pair up)",
       );
+    if (/[‪-‮⁦⁧]/.test(ar))
+      problems.push(
+        "descriptionAr has a bidi control character (U+202A..202E, U+2066, U+2067); only balanced U+2068..2069 isolates are allowed",
+      );
     if (outside !== "")
       problems.push(
         `descriptionAr has Latin letters outside U+2068..2069 isolates ("${outside.slice(0, 20)}"): wrap every Latin name`,
       );
   }
+  const status = text("descriptionArStatus");
+  if (status !== null && !DESCRIPTION_AR_STATUSES.includes(status))
+    problems.push(
+      `descriptionArStatus "${status}" is not one of: ${DESCRIPTION_AR_STATUSES.join("; ")}`,
+    );
   const date = text("descriptionCheckedOn");
   if (
     date === null ||
@@ -1749,6 +1788,10 @@ export function descriptionProblems(
     problems.push("descriptionCheckedOn is not an ISO date (YYYY-MM-DD)");
   else if (date > today)
     problems.push(`descriptionCheckedOn ${date} is in the future`);
+  else if (date < DESCRIPTION_EARLIEST)
+    problems.push(
+      `descriptionCheckedOn ${date} is before ${DESCRIPTION_EARLIEST}: the stories were researched in 2026`,
+    );
   const siteHost = hostOf(row.websiteUrl);
   const urls = row.descriptionSourceUrls;
   if (!Array.isArray(urls))
@@ -1757,7 +1800,11 @@ export function descriptionProblems(
     for (const u of urls) {
       const host =
         typeof u === "string" && u.startsWith("https://") ? hostOf(u) : null;
-      if (host === null)
+      if (host !== null && /^https:\/\/[^/?#]*[@:]/.test(String(u)))
+        problems.push(
+          `descriptionSourceUrls entry ${String(u)} has a user name, password or port`,
+        );
+      else if (host === null)
         problems.push(
           `descriptionSourceUrls entry ${String(u)} is not an https address`,
         );

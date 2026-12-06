@@ -36,6 +36,29 @@ describe("About stories, Arabic text", () => {
     ).toEqual([]);
   });
 
+  it("keeps the reviewed wording: street name dropped, claims attributed, no stray digit", () => {
+    const by = (slug: string) =>
+      batches
+        .flatMap((b) => b.stories)
+        .find((s) => s.slug === slug) as Story & {
+        about_en: string;
+      };
+    const ih = by("international-house-malta");
+    expect(ih.about_en + ih.about_ar).not.toMatch(/Dragunara/);
+    expect(by("browns-english-brisbane").about_en).toMatch(
+      /It describes itself as Australian owned and operated/,
+    );
+    expect(by("galway-cultural-institute").about_en).toMatch(
+      /The school says its building on the Salthill promenade has views/,
+    );
+    const calgary = by("ucalgary-english-language-program");
+    expect(calgary.about_en).toMatch(/Culture Course of two weeks/);
+    expect(calgary.about_ar).toMatch(/مدتها أسبوعان\./);
+    expect(by("adelaide-university-english-language-centre").about_ar).toMatch(
+      /قبل الالتحاق/,
+    );
+  });
+
   it("passes the Arabic style check (checkString) for every descriptionAr", () => {
     const findings = batches.flatMap((b) =>
       b.stories.flatMap((s) => {
