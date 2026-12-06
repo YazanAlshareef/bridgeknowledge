@@ -9,6 +9,7 @@ import { ADMIN_SUPPORT_COPY } from "@/components/admin/support/admin-support-cop
 import { ADMISSIONS_COPY } from "@/components/admissions/admissions-copy";
 import { ADVISOR_COPY } from "@/components/advisor/advisor-copy";
 import { AGENTS_COPY } from "@/components/admin/agents/agents-copy";
+import { AGENT_WATCH_COPY } from "@/components/admin/agents/agent-watch-copy";
 import { TRACK_COPY } from "@/components/admin/agents/track/track-copy";
 import { CREDITS_COPY } from "@/components/photo-credits/credits-copy";
 import { SCHOOL_EXTRA_COPY } from "@/components/discovery/school-extra-copy";
@@ -82,6 +83,11 @@ export const COPY_SETS: RegisteredCopySet[] = [
     name: "AGENTS_COPY",
     file: "src/components/admin/agents/agents-copy.ts",
     set: AGENTS_COPY,
+  },
+  {
+    name: "AGENT_WATCH_COPY",
+    file: "src/components/admin/agents/agent-watch-copy.ts",
+    set: AGENT_WATCH_COPY,
   },
   {
     name: "TRACK_COPY",

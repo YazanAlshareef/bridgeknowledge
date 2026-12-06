@@ -8,6 +8,35 @@ entry that says so rather than editing history.
 
 ---
 
+## D-0074 — One agent watch verdict, and a watchdog address for an uptime monitor
+
+**Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-6t6dwo`. Number chosen after D-0070 to D-0073 on open
+branches; renumber this one on collision.
+
+**Context.** The owner asked for a dashboard to watch agents "that are continuously working and not stopping". The
+Control Room (D-0036) and the runtime page (D-0046) already show every figure, but over two pages, and only to someone
+looking at them. Checked on 6 Dec: the GitHub Actions "every 5 minutes" worker schedule ran 11 times between 1 and 6
+December and failed on every run from 24 to 30 November; the Vercel Hobby cron runs once a day. The agents therefore
+cannot work continuously today, and nothing tells anyone when the worker goes quiet.
+
+**Decided.**
+
+- `src/server/domain/agent-watch.ts` turns figures the runtime already records into one level: `ok`, `attention`,
+  `down` or `off`, with the reasons. `down` means the agents are on and the worker has stopped or never run. `off`
+  means `AI_AGENTS_ENABLED` is not true; the other reasons are still listed so the owner sees what would stop them.
+- The Control Room shows the verdict and the reasons first, above the track, and links to the runtime page.
+- `GET /api/v1/agents/watch` answers `{ "status": <level> }` and nothing else, with 503 only for `down`, so an uptime
+  monitor alerts on a stopped worker without anyone watching a screen. It reveals no counts and no reasons, as
+  `/api/v1/health` reveals no detail. It sits behind the access gate like every page; the monitor sends the code while
+  the gate is on.
+- No migration: every figure comes from existing tables.
+
+**Consequences.** One more public address (one word, no detail). The thresholds are the runtime's (15 minutes and 2
+hours, D-0046) plus a 30-minute backlog and a 15-minute schedule grace. The fix for the scheduler itself (an external
+5-minute caller, or Vercel Pro) is an owner choice and is not part of this record.
+
+---
+
 ## D-0073 — Transactional email through Resend, behind two environment variables
 
 **Status:** Proposed on 6 Dec 2026, branch `claude/project-thread-aar442`. Not yet reviewed (AGENTS.md section 13).
