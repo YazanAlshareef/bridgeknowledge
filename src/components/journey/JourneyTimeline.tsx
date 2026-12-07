@@ -489,6 +489,14 @@ function StageBody({
     return <p className="text-ink-muted text-sm">{copy.schoolReadOnly}</p>;
   }
 
+  // Visa, accommodation, flight and the rest are records the applicant keeps
+  // once an application is with the school. On a draft they are not open yet,
+  // and the flight stage is a simulation: showing it beside the Submit button
+  // made a practice screen look like part of applying (IMP-031).
+  if (application.status === "draft" && APPLICANT_STAGES.has(step.stage)) {
+    return <p className="text-ink-muted text-sm">{copy.afterSubmit}</p>;
+  }
+
   switch (step.stage) {
     case "discovery":
       // Already behind them by the time an application exists — nothing to do.

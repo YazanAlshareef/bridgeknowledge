@@ -15,6 +15,7 @@ import type {
 
 import { accreditationList } from "./accreditation-list";
 import { courseTypeLabel } from "./catalog-labels";
+import { CourseName } from "./CourseName";
 import { courseFacts } from "./CourseCard";
 import { COURSE_COPY } from "./course-copy";
 import { MetaLine } from "./meta-line";
@@ -151,11 +152,19 @@ export function CourseDetailHeader({
 
         <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <Badge className="mb-3">
-              {courseTypeLabel(course.courseType, isAr)}
-            </Badge>
+            {/* In Arabic the heading's main line is this label (IMP-028). */}
+            {!isAr && (
+              <Badge className="mb-3">
+                {courseTypeLabel(course.courseType, isAr)}
+              </Badge>
+            )}
             <Heading level={1} size="h1" className="max-w-3xl">
-              <bdi>{course.name}</bdi>
+              <CourseName
+                name={course.name}
+                courseType={course.courseType}
+                locale={locale}
+                tone="band"
+              />
             </Heading>
             <MetaLine
               tone="band"
