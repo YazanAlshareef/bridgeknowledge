@@ -63,3 +63,7 @@ formatted bytes that will be committed.
 For each school: robots.txt read first and obeyed, at least 3 seconds between
 requests to one host, at most 4 pages per school. Commons searches were run at
 no more than one request per 10 seconds.
+
+## Status (2026-12-07)
+
+The data and loader step 1 are ready for review. Nothing is loaded: `schools.merged.json` is unchanged, so the live site shows none of these stories. Before any load, three things must still happen: a native Arabic reader checks the Arabic text; loader PR 2 adds migration 0027 (`description_checked_on`) and the importer; and PR 3 adds the page label.
