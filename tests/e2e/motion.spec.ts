@@ -484,6 +484,103 @@ test.describe("with motion", () => {
   });
 });
 
+test.describe("scroll reveals (D-0076)", () => {
+  const hiddenOnes = (page: Page) =>
+    page.locator("[data-reveal].bk-reveal-ready:not(.bk-reveal-in)");
+
+  test("under reduced motion nothing is ever hidden", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await openPage(browser, baseURL, { reducedMotion: "reduce" });
+    for (const path of ["/", "/how-it-works", "/schools"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      expect(await page.locator("[data-reveal]").count()).toBeGreaterThan(0);
+      expect(await page.locator(".bk-reveal-ready").count()).toBe(0);
+      const faded = await page
+        .locator("[data-reveal]")
+        .evaluateAll(
+          (els) =>
+            els.filter((el) => getComputedStyle(el).opacity !== "1").length,
+        );
+      expect(faded).toBe(0);
+    }
+    await page.context().close();
+  });
+
+  test("with JavaScript off every revealable element is there", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await openPage(browser, baseURL, { javaScriptEnabled: false });
+    for (const path of ["/", "/schools"]) {
+      await page.goto(path);
+      expect(await page.locator(".bk-reveal-ready").count()).toBe(0);
+      const faded = await page
+        .locator("[data-reveal]")
+        .evaluateAll(
+          (els) =>
+            els.filter((el) => getComputedStyle(el).opacity !== "1").length,
+        );
+      expect(faded).toBe(0);
+    }
+    await page.context().close();
+  });
+
+  test("a below-the-fold heading is hidden, then shows once scrolled to, and stays", async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await openPage(browser, baseURL);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    // The page is long: something below the fold is waiting.
+    await expect.poll(() => hiddenOnes(page).count()).toBeGreaterThan(0);
+    // Nothing in view at load was hidden.
+    const inViewHidden = await page
+      .locator("[data-reveal].bk-reveal-ready")
+      .evaluateAll(
+        (els) =>
+          els.filter((el) => el.getBoundingClientRect().top < innerHeight)
+            .length,
+      );
+    expect(inViewHidden).toBe(0);
+
+    const last = page.locator("[data-reveal]").last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toHaveClass(/bk-reveal-in/);
+    await expect
+      .poll(() => last.evaluate((el) => getComputedStyle(el).opacity))
+      .toBe("1");
+    // It plays once: scrolling away and back does not hide it again.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await last.scrollIntoViewIfNeeded();
+    expect(await last.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    await page.context().close();
+  });
+
+  test("no horizontal overflow from the lift or reveal, in Arabic at 390 and 1280", async ({
+    browser,
+    baseURL,
+  }) => {
+    for (const width of [390, 1280]) {
+      const page = await openPage(browser, baseURL, {
+        locale: "ar",
+        viewport: { width, height: 844 },
+      });
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      await page.evaluate(() =>
+        window.scrollTo(0, document.documentElement.scrollHeight),
+      );
+      await page.waitForTimeout(500);
+      expect(await overflow(page), `width ${width}`).toBeLessThanOrEqual(0);
+      await page.context().close();
+    }
+  });
+});
+
 test.describe("late scripts", () => {
   test("a headline already on screen is never hidden and replayed when the script is late", async ({
     browser,
@@ -749,7 +846,7 @@ test.describe("toasts, dialogs and sheets", () => {
         viewport: { width: 390, height: 844 },
       });
       await page.goto("/schools");
-      await hydrated(page);
+      await page.waitForLoadState("networkidle");
       const opener = page.getByRole("button", { name: /Filters|الفلاتر/ });
       await opener.click();
       await expect(page.locator("dialog[open]")).toHaveCount(1);
@@ -792,7 +889,7 @@ test.describe("hover cues and press feedback", () => {
   }) => {
     const page = await openPage(browser, baseURL);
     await page.goto("/schools");
-    await hydrated(page);
+    await page.waitForLoadState("networkidle");
     const card = page.locator("main article").first();
     const cue = card.locator(".bk-cue");
     const opacity = () => cue.evaluate((el) => getComputedStyle(el).opacity);

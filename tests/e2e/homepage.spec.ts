@@ -25,6 +25,33 @@ test.describe("public homepage", () => {
     await expect(journey.getByRole("listitem")).toHaveCount(9);
   });
 
+  test("has a descriptive tab title and description in each language", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle(
+      "Compare English language schools abroad · Bridge Knowledge",
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /^Compare English language schools/,
+    );
+
+    await context.addCookies([
+      { name: "bk_locale", value: "ar", url: baseURL! },
+    ]);
+    await page.goto("/");
+    await expect(page).toHaveTitle(
+      "قارن بين معاهد اللغة الإنجليزية بالخارج · بريدج نولدج",
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /^قارن بين معاهد/,
+    );
+  });
+
   // D-0030 puts the FAQ on /how-it-works and keeps it off the homepage. It
   // moved there in W7a; this is the check that it does not creep back.
   test("carries no FAQ: it moved to /how-it-works", async ({ page }) => {
@@ -100,7 +127,9 @@ test.describe("public homepage", () => {
       "ادرس الإنجليزي",
     );
     // The compliance line is translated too, not left behind in English.
-    await expect(page.getByText(/ليست جهة حكومية/)).toBeVisible();
+    await expect(
+      page.getByRole("contentinfo").getByText(/ليست جهة حكومية/),
+    ).toBeVisible();
 
     // The choice sticks across navigation.
     await page.goto("/");
@@ -189,11 +218,18 @@ test.describe("public homepage", () => {
     await expect(
       page.getByRole("heading", { name: "مسار طلبك" }),
     ).toBeVisible();
-    // The simulated flight search says so in Arabic as well.
+    // A draft shows no flight demo, only the note that it opens after
+    // submitting (IMP-031), in Arabic as well.
+    await expect(page.getByText("بحث رحلات تجريبي.")).toHaveCount(0);
+    await expect(
+      page.getByText("تُفتح هذه الخطوة بعد إرسال طلبك.").first(),
+    ).toBeVisible();
+
+    // Submit, and the simulated flight search says so in Arabic as well.
+    await page.getByRole("button", { name: "أرسل الطلب" }).click();
     await expect(page.getByText("بحث رحلات تجريبي.")).toBeVisible();
 
-    // Submit, then withdraw: withdrawing asks first.
-    await page.getByRole("button", { name: "أرسل الطلب" }).click();
+    // Then withdraw: withdrawing asks first.
     await page.getByRole("button", { name: "اسحب الطلب" }).click();
     await expect(page.getByText(/هل تريد سحب الطلب/)).toBeVisible();
     // Focus starts on the safe choice, so Enter does not withdraw.
@@ -1046,8 +1082,37 @@ test.describe("public homepage", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByText(/not a government authority/i)).toBeVisible();
+    await expect(
+      page.getByRole("contentinfo").getByText(/not a government authority/i),
+    ).toBeVisible();
   });
+
+  for (const locale of ["en", "ar"] as const) {
+    test(`shows a short reassurance block in plain text, no script needed (${locale})`, async ({
+      browser,
+      baseURL,
+    }) => {
+      const context = await browser.newContext({ javaScriptEnabled: false });
+      await context.addCookies([
+        { name: "bk_locale", value: locale, url: baseURL! },
+      ]);
+      const page = await context.newPage();
+      await page.goto("/");
+      const block = page.locator(
+        "section[aria-labelledby=reassurance-heading]",
+      );
+      await expect(block).toBeVisible();
+      await expect(block.getByRole("listitem")).toHaveCount(3);
+      await expect(block.getByRole("link")).toHaveAttribute(
+        "href",
+        "/how-it-works",
+      );
+      await expect(block).toContainText(
+        locale === "en" ? "not a government authority" : "ليست جهة حكومية",
+      );
+      await context.close();
+    });
+  }
 
   test("shows the journey stages without JavaScript", async ({ browser }) => {
     // The stages are scroll-revealed. The reveal must be an enhancement, so

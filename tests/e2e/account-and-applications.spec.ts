@@ -113,6 +113,15 @@ test.describe("registration through to an application", () => {
     await page.getByRole("button", { name: /start application/i }).click();
     await page.waitForURL(/\/applications\/[0-9a-f-]+/);
 
+    // A draft shows no visa or flight section at all, only the honest note
+    // that those steps open once the application is submitted (IMP-031).
+    await expect(page.getByText(/simulated flight search/i)).toHaveCount(0);
+    await expect(
+      page.getByText(/opens once you submit your application/i).first(),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Submit application" }).click();
+    await expect(page.getByText(/for review/i)).toBeVisible();
+
     // The warning has to be visible before any flight is picked — it is not
     // a disclaimer that only shows up after committing to a choice.
     await expect(page.getByText(/simulated flight search/i)).toBeVisible();

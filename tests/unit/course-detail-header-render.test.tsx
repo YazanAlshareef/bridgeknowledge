@@ -200,6 +200,12 @@ describe("CourseDetailHeader", () => {
     expect(html).toContain('dir="rtl"');
     expect(text(html)).toContain(COURSE_COPY.ar.facts.price);
     expect(text(html)).toContain("المملكة المتحدة");
-    expect(html).toContain("<bdi>General English 20</bdi>");
+    // IMP-028: the heading leads with the Arabic type label and keeps the
+    // school's English title in its own isolate as a second line.
+    const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]!;
+    expect(heading).toContain("لغة إنجليزية عامة");
+    expect(heading).toContain(
+      '<bdi dir="ltr" lang="en">General English 20</bdi>',
+    );
   });
 });

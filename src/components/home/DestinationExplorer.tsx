@@ -13,6 +13,7 @@ import type { Locale } from "@/lib/locale";
 import type { CountryOption } from "@/server/services/destinations.types";
 import type { SchoolSearchResult } from "@/server/services/school-search.types";
 
+import { CountryBanner } from "./CountryBanner";
 import { HOME_COPY } from "./home-copy";
 import { SectionHeading } from "./section-heading";
 
@@ -105,15 +106,21 @@ export function DestinationExplorer({
           </ul>
         </nav>
 
+        <CountryBanner
+          code={selected.code}
+          countryName={countryName(selected)}
+          locale={locale}
+        />
+
         {cities.length > 0 && (
           <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3">
             {cities.map((city) => {
               const name = isAr ? (city.nameAr ?? city.nameEn) : city.nameEn;
               return (
-                <li key={city.id} className="min-w-0">
+                <li key={city.id} data-reveal className="min-w-0">
                   <Link
                     href={`/schools?country=${selected.code}&city=${city.slug}`}
-                    className="group block"
+                    className="group bk-lift block"
                   >
                     {/* The card is a picture with its words in it; the link is
                         named "Brighton, United Kingdom, 1 school", not by the
@@ -136,7 +143,7 @@ export function DestinationExplorer({
                         </VisuallyHidden>
                         {copy.schoolCount(city.schoolCount)}
                       </span>
-                      <Icon name="arrow-right" size={18} />
+                      <Icon name="arrow-right" size={18} className="bk-arrow" />
                     </span>
                   </Link>
                 </li>
@@ -154,6 +161,7 @@ export function DestinationExplorer({
               {schools.map((school) => (
                 <li
                   key={school.id}
+                  data-reveal
                   className="border-line flex flex-col gap-2 border-b py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-8"
                 >
                   <div className="min-w-0">

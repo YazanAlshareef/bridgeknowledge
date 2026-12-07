@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
 import { BusyGuard } from "@/components/ui/busy-guard";
+import { RevealObserver } from "@/components/visual/RevealObserver";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
 import { SkipLink } from "@/components/ui/skip-link";
@@ -12,28 +13,15 @@ import { currentActor } from "@/lib/current-actor";
 import { publicEnv } from "@/lib/env";
 import { direction } from "@/lib/locale";
 import { currentLocale } from "@/lib/locale-server";
+import { siteMetadata } from "@/lib/site-metadata";
 import { THEME_COOKIE, themeFromCookie } from "@/lib/theme-preview";
 
 import "./globals.css";
 import "./theme-v2.css";
 
-export const metadata: Metadata = {
-  // Absolute base for Open Graph and canonical URLs, so a shared link
-  // previews with this site's own origin rather than a relative path. Falls
-  // back to Vercel's deployment URL when NEXT_PUBLIC_APP_URL is unset.
-  metadataBase: new URL(publicEnv.NEXT_PUBLIC_APP_URL),
-  title: {
-    default: "Bridge Knowledge",
-    template: "%s · Bridge Knowledge",
-  },
-  description:
-    "Find, compare and apply to English language schools, and manage the whole journey from first search to first day of class.",
-  // Each page's own address, without its query string: a filtered search is
-  // one page, not a thousand.
-  alternates: { canonical: "./" },
-  openGraph: { type: "website", siteName: "Bridge Knowledge" },
-  twitter: { card: "summary_large_image" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return siteMetadata(await currentLocale(), publicEnv.NEXT_PUBLIC_APP_URL);
+}
 
 /**
  * The Arabic webfont files, as the build serves them (content-hashed, the same
@@ -122,6 +110,7 @@ export default async function RootLayout({
       <body className="bg-paper text-ink flex min-h-full flex-col">
         <ToastProvider locale={locale}>
           <BusyGuard />
+          <RevealObserver />
           {/* First in the tab order, before the header. Every page's <main>
               is the target: id="main" and tabIndex={-1}. */}
           <SkipLink locale={locale} />

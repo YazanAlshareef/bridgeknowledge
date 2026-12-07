@@ -64,6 +64,25 @@ describe("JourneyTimeline", () => {
     expect(headings).toEqual(Object.values(STAGE_LABEL.en));
   });
 
+  it("shows no visa or flight demo on a draft, only a note that they open after submitting (IMP-031)", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html = timeline({}, "student", locale);
+      expect(html).not.toContain("Simulated flight search");
+      expect(html).not.toContain("بحث رحلات تجريبي");
+      expect(html).not.toContain("Appointment date");
+      expect(html).not.toMatch(/<form/);
+      expect(
+        html.match(new RegExp(JOURNEY_COPY[locale].afterSubmit, "g")),
+      ).toHaveLength(6);
+    }
+  });
+
+  it("shows the flight demo once the application is submitted (IMP-031)", () => {
+    const html = timeline({ status: "submitted" });
+    expect(text(html)).toContain("Simulated flight search.");
+    expect(html).not.toContain(JOURNEY_COPY.en.afterSubmit);
+  });
+
   it("marks exactly one step as current, with aria-current", () => {
     const html = timeline();
     expect(html.match(/aria-current="step"/g)).toHaveLength(1);

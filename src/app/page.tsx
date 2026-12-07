@@ -1,15 +1,29 @@
+import type { Metadata } from "next";
+
 import { CatalogueStrip } from "@/components/home/CatalogueStrip";
 import { ClosingCta } from "@/components/home/ClosingCta";
 import { CourseTypeList } from "@/components/home/CourseTypeList";
 import { DestinationExplorer } from "@/components/home/DestinationExplorer";
 import { FinderSection } from "@/components/home/FinderSection";
 import { Hero } from "@/components/home/Hero";
+import { Reassurance } from "@/components/home/Reassurance";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { WhySection } from "@/components/home/WhySection";
+import { HOME_COPY } from "@/components/home/home-copy";
 import { currentLocale } from "@/lib/locale-server";
 import { readDestinations } from "@/lib/read-destinations";
+import { brandedTitle } from "@/lib/site-metadata";
 import { anonymousActor } from "@/server/auth/context";
 import { SchoolSearchService } from "@/server/services/school-search.service";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await currentLocale();
+  const { metaTitle, lead } = HOME_COPY[locale];
+  return {
+    title: { absolute: brandedTitle(locale, metaTitle) },
+    description: lead,
+  };
+}
 
 /** Reads a live database on every request, so it must not be prerendered. */
 export const dynamic = "force-dynamic";
@@ -63,6 +77,7 @@ export default async function HomePage({ searchParams }: Props) {
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Hero locale={locale} catalogue={catalogue} />
       <FinderSection locale={locale} catalogue={catalogue} />
+      <Reassurance locale={locale} id="reassurance-heading" />
       <CatalogueStrip locale={locale} catalogue={catalogue} />
       <HowItWorks locale={locale} />
       {selected && (

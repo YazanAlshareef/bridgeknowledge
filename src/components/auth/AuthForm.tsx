@@ -43,6 +43,11 @@ export interface AuthFormProps {
   /** Where to go after success. Defaults to the dashboard. */
   redirectTo?: string;
   locale?: Locale;
+  /**
+   * Whether to point administrators at /admin/login. Off when the admin area
+   * has its own address (D-0075): the public site does not advertise it.
+   */
+  showAdminLink?: boolean;
 }
 
 /** The id of each field's control, so a message can send focus to it. */
@@ -76,6 +81,7 @@ export function AuthForm({
   mode,
   redirectTo = "/dashboard",
   locale = "en",
+  showAdminLink = true,
 }: AuthFormProps) {
   const copy = AUTH_COPY[locale];
   const router = useRouter();
@@ -383,6 +389,17 @@ export function AuthForm({
         error={fieldErrors.password}
       />
 
+      {!isRegister && (
+        <p className="-mt-2 text-sm">
+          <TextLink
+            href="/forgot-password"
+            className="inline-flex min-h-6 items-center pointer-coarse:min-h-11"
+          >
+            {copy.forgotPassword}
+          </TextLink>
+        </p>
+      )}
+
       {isRegister && (
         <div>
           <label className={CHOICE_ROW_CLASS}>
@@ -433,7 +450,7 @@ export function AuthForm({
         {pending ? copy.working : isRegister ? copy.createAccount : copy.signIn}
       </Button>
 
-      {!isRegister && (
+      {!isRegister && showAdminLink && (
         <p className="text-ink-muted text-sm">
           {copy.adminHint}{" "}
           <TextLink href="/admin/login" className="font-medium">

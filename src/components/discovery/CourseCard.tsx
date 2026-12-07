@@ -13,6 +13,7 @@ import { direction, type Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
 import { courseTypeLabel } from "./catalog-labels";
+import { CourseName } from "./CourseName";
 import { PriceNote } from "./PriceNote";
 import { SCHOOL_COPY } from "./school-copy";
 import { DISCOVERY_COPY } from "./search-copy";
@@ -81,13 +82,19 @@ export function CourseCard({
       className={cn("bk-cue-host flex min-w-0 flex-col gap-4 p-5", className)}
     >
       <div>
-        {showType && (
+        {/* On an Arabic page the heading's main line is the type label, so a
+            badge saying it again is left out (IMP-028). */}
+        {showType && !isAr && (
           <Badge className="mb-2">
             {courseTypeLabel(course.courseType, isAr)}
           </Badge>
         )}
         <Heading level={headingLevel} size="h3" className="font-semibold">
-          <bdi>{course.name}</bdi>
+          <CourseName
+            name={course.name}
+            courseType={course.courseType}
+            locale={locale}
+          />
         </Heading>
         {course.description && (
           <p className="text-ink-muted mt-2 text-sm leading-relaxed">
