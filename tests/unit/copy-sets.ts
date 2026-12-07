@@ -4,11 +4,13 @@
  * anywhere in `src/` and is missing from here, so adding a set without adding
  * it here is not possible to do quietly.
  */
+import { LOGIN_CONTEXT } from "@/app/login/login-copy";
 import { ADMIN_AUTH_COPY } from "@/components/admin/auth/admin-auth-copy";
 import { ADMIN_SUPPORT_COPY } from "@/components/admin/support/admin-support-copy";
 import { ADMISSIONS_COPY } from "@/components/admissions/admissions-copy";
 import { ADVISOR_COPY } from "@/components/advisor/advisor-copy";
 import { AGENTS_COPY } from "@/components/admin/agents/agents-copy";
+import { AGENT_WATCH_COPY } from "@/components/admin/agents/agent-watch-copy";
 import { TRACK_COPY } from "@/components/admin/agents/track/track-copy";
 import { CREDITS_COPY } from "@/components/photo-credits/credits-copy";
 import { SCHOOL_EXTRA_COPY } from "@/components/discovery/school-extra-copy";
@@ -84,6 +86,11 @@ export const COPY_SETS: RegisteredCopySet[] = [
     set: AGENTS_COPY,
   },
   {
+    name: "AGENT_WATCH_COPY",
+    file: "src/components/admin/agents/agent-watch-copy.ts",
+    set: AGENT_WATCH_COPY,
+  },
+  {
     name: "TRACK_COPY",
     file: "src/components/admin/agents/track/track-copy.ts",
     set: TRACK_COPY,
@@ -122,6 +129,11 @@ export const COPY_SETS: RegisteredCopySet[] = [
     name: "AUTH_COPY",
     file: "src/components/auth/auth-copy.ts",
     set: AUTH_COPY,
+  },
+  {
+    name: "LOGIN_CONTEXT",
+    file: "src/app/login/login-copy.ts",
+    set: LOGIN_CONTEXT,
   },
   {
     name: "CARE_COPY",

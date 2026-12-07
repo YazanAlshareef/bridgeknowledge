@@ -117,7 +117,7 @@ export function SchoolCard({
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="bk-zoom absolute inset-0 h-full w-full object-cover"
           />
         </div>
       );
@@ -144,7 +144,10 @@ export function SchoolCard({
       data-vt-card
       dir={direction(locale)}
       lang={locale}
-      className={cn("bk-cue-host flex min-w-0 flex-col md:flex-row", className)}
+      className={cn(
+        "bk-cue-host bk-lift flex min-w-0 flex-col md:flex-row",
+        className,
+      )}
     >
       <div className="p-3 md:w-64 md:shrink-0 md:p-4 md:pe-0">{media}</div>
 

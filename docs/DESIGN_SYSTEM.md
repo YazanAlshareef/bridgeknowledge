@@ -259,6 +259,8 @@ ornament):
 | School card to school page         | Card picture and name morph into the page's picture and heading (names from the school id, 320 ms, `emphasised`)                                  | Spatial consistency         |
 | Homepage and how-it-works headline | Words rise out of a line mask once (320 ms, `emphasised`, stagger of `fast`/3 per word)                                                           | The one first-time moment   |
 | School card and course card        | Card cue and arrow, only under `(hover: hover)` and on keyboard focus; the cue is decoration                                                      | Feedback                    |
+| Section headings, tiles, cards     | Below-fold ones ease up 12px and fade in once (320 ms, `emphasised`), script-applied, never under reduced motion (D-0076)                         | Pacing a long page          |
+| Link cards (school, city tile)     | Lift 2px and the photo grows to 1.03 on hover or keyboard focus, `(hover: hover)` only; colour changes stay instant                               | Feedback                    |
 | Buttons                            | Press: `scale` 97%, 120 ms, `standard`                                                                                                            | Feedback                    |
 | Toast                              | In from 8px below (200 ms), out the same way (120 ms); stays 6 s, pauses on hover and focus; a repeat restarts and moves to the end, never stacks | State indication            |
 | Dialog                             | Fades and scales from 95% (200 ms), out at 120 ms; backdrop fades                                                                                 | Spatial consistency         |
@@ -346,7 +348,8 @@ are read aloud by their Unicode name). To add one, add its path to
 for checking mirroring on any page. It is where a primitive is looked at in a
 real browser at 390 and 1440 px, and where `tests/e2e/design-system.spec.ts`
 drives the dialog, sheet, tabs, menu and toast by keyboard. It returns 404
-when `VERCEL_ENV` is `production`, and is `noindex` everywhere else. When
+on every Vercel deployment (production and preview), is served locally and by
+the e2e server, and is `noindex`. When
 you add or change a primitive, add it there.
 
 ### `src/components/ui/` — primitives
