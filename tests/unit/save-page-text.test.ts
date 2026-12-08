@@ -1596,6 +1596,9 @@ describe("output roots are fixed paths, not $TMPDIR", () => {
           PATH: process.env.PATH ?? "",
           NODE_ENV: "test",
           TMPDIR: tmpdirValue,
+          // tsx keeps its cache in $TMPDIR/tsx-<uid>; a normal user cannot
+          // create that in /etc, so the cache is off for these children.
+          TSX_DISABLE_CACHE: "1",
         },
       },
     );
