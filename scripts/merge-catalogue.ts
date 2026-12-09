@@ -1,7 +1,13 @@
 /**
  * Merge the five catalogue research batches into one reviewed dataset.
  *
- *   pnpm catalogue:merge        # writes data/catalogue/schools.merged.json
+ *   pnpm catalogue:merge --out <path> [--about-stories]
+ *
+ * There is no default output path: the committed data/catalogue/schools.merged.json
+ * is only ever replaced by naming it, because a changed file is a new fingerprint
+ * and the next load (D-0067) re-applies the whole file. `--about-stories` also
+ * folds data/catalogue/about-stories/batch-*.json into the rows (descriptionEn,
+ * descriptionAr and the three fields that say where they come from).
  *
  * Reads only committed files under data/catalogue/ (no network, no database):
  *
@@ -20,7 +26,7 @@
  * A row that fails validation is kept and set to `needs-review` with the
  * reason. Nothing is dropped.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 import {
@@ -832,7 +838,126 @@ interface Manifest {
   }[];
 }
 
-export function buildMerged(root = "."): MergeResult {
+/** One research draft of data/catalogue/about-stories/batch-N.json (only the fields the site loads). */
+export interface AboutStory {
+  slug: string;
+  about_en: string;
+  about_ar: string;
+  about_ar_status: string;
+  checked_on: string;
+  source_urls: string[];
+}
+
+/**
+ * Each story as a guarded `rowFields` fix: the five description fields are set
+ * together, an unknown slug fails (the generic "matches nothing" check), and a
+ * row that already has a description fails (no `expect` is given). `photos` and
+ * `notes` are research material and are never copied.
+ */
+export function aboutStoryFixes(
+  batches: { batch: string; stories: Loose[] }[],
+): Fixes["rowFields"] {
+  return batches.flatMap(({ batch, stories }) =>
+    stories.map((raw, i) => {
+      const where = `about-stories ${batch}[${i}]`;
+      const s = rec(raw);
+      for (const key of [
+        "slug",
+        "about_en",
+        "about_ar",
+        "about_ar_status",
+        "checked_on",
+      ] as const)
+        if (str(s[key]) === null)
+          throw new Error(`${where}: ${key} is missing or empty`);
+      if (
+        !Array.isArray(s.source_urls) ||
+        s.source_urls.length === 0 ||
+        !s.source_urls.every((u) => str(u) !== null)
+      )
+        throw new Error(`${where}: source_urls must be a non-empty list`);
+      return {
+        slug: String(s.slug),
+        set: {
+          descriptionEn: s.about_en,
+          descriptionAr: s.about_ar,
+          descriptionArStatus: s.about_ar_status,
+          descriptionCheckedOn: s.checked_on,
+          descriptionSourceUrls: s.source_urls,
+        },
+        evidence: `About story, ${batch}: written from the school's own pages`,
+        checkedOn: String(s.checked_on),
+      };
+    }),
+  );
+}
+
+/** about-stories/batch-*.json in sorted order (batch-10 after batch-9 would need padding; there are six). */
+export function readAboutStories(
+  root = ".",
+): { batch: string; stories: Loose[] }[] {
+  const dir = `${root}/data/catalogue/about-stories`;
+  return readdirSync(dir)
+    .filter((f) => /^batch-\d+\.json$/.test(f))
+    .sort()
+    .map((f) => {
+      const stories = JSON.parse(
+        readFileSync(`${dir}/${f}`, "utf8"),
+      ) as unknown;
+      if (!Array.isArray(stories))
+        throw new Error(`${dir}/${f}: expected a JSON array of stories`);
+      return { batch: f.replace(/\.json$/, ""), stories: stories as Loose[] };
+    });
+}
+
+/**
+ * A story is joined to a school by slug alone, so check it really describes that school: same name,
+ * same website, same country, and the row is `ready` (the story checks only run on ready rows, so a
+ * story on any other row would go unchecked). Run on the merged rows, after the fixes were applied.
+ */
+export function assertAboutStoriesMatch(
+  batches: { batch: string; stories: Loose[] }[],
+  rows: Loose[],
+): void {
+  const bySlug = new Map(rows.map((r) => [String(r.slug), r]));
+  for (const { batch, stories } of batches)
+    stories.forEach((story, i) => {
+      const where = `about-stories ${batch}[${i}] (${String(story.slug)})`;
+      const row = bySlug.get(String(story.slug));
+      if (!row) return; // an unknown slug already failed in the merge
+      const differs = (what: string, mine: unknown, theirs: unknown) => {
+        throw new Error(
+          `${where}: ${what} is ${JSON.stringify(mine)} in the story but ${JSON.stringify(theirs)} on the school row; the story may belong to another school`,
+        );
+      };
+      if (story.school_name !== row.name)
+        differs("school_name", story.school_name, row.name);
+      if (story.website_url !== row.websiteUrl)
+        differs("website_url", story.website_url, row.websiteUrl);
+      const country = COUNTRIES[String(row.country)]?.nameEn;
+      // A country code we have no name for cannot be checked: fail closed.
+      if (country === undefined) differs("country", story.country, row.country);
+      else if (story.country !== country)
+        differs("country", story.country, country);
+      if (row.loadStatus !== "ready")
+        throw new Error(
+          `${where}: the school row is "${String(row.loadStatus)}", not ready, so its story would never be checked or loaded`,
+        );
+    });
+}
+
+export interface BuildOptions {
+  /**
+   * Fold data/catalogue/about-stories into the rows. Off by default so the
+   * committed schools.merged.json is reproducible from what it was built from.
+   */
+  aboutStories?: boolean;
+}
+
+export function buildMerged(
+  root = ".",
+  options: BuildOptions = {},
+): MergeResult {
   const manifest = JSON.parse(
     readFileSync(`${root}/data/catalogue/sources/MANIFEST.json`, "utf8"),
   ) as Manifest;
@@ -864,7 +989,14 @@ export function buildMerged(root = "."): MergeResult {
   } catch {
     fixes = NO_FIXES;
   }
-  return mergeSources(sources, overrides, fixes);
+  if (!options.aboutStories) return mergeSources(sources, overrides, fixes);
+  const stories = readAboutStories(root);
+  const merged = mergeSources(sources, overrides, {
+    ...fixes,
+    rowFields: [...fixes.rowFields, ...aboutStoryFixes(stories)],
+  });
+  assertAboutStoriesMatch(stories, merged.rows);
+  return merged;
 }
 
 /** Names and slugs as the database seed spells them; an existing country is never altered by the importer. */
@@ -893,11 +1025,14 @@ export interface CatalogueFile {
 }
 
 /** The file the importer reads: `{ version: 1, cities, schools }`. */
-export function buildFile(root = "."): {
+export function buildFile(
+  root = ".",
+  options: BuildOptions = {},
+): {
   file: CatalogueFile;
   skipped: MergeResult["skipped"];
 } {
-  const { rows, skipped } = buildMerged(root);
+  const { rows, skipped } = buildMerged(root, options);
   const cities = new Map<string, CatalogueFile["cities"][number]>();
   for (const r of rows) {
     if (r.loadStatus !== "ready") continue;
@@ -950,25 +1085,51 @@ const say = (message: string): void => {
   process.stdout.write(`${message}\n`);
 };
 
-function main(): void {
-  const { file, skipped } = buildFile();
+/** The command line. Returns the exit code; writes the output file only when the dataset has no violations. */
+export function cli(
+  args: string[],
+  deps: {
+    build?: typeof buildFile;
+    write?: (path: string, text: string) => void;
+  } = {},
+): number {
+  const build = deps.build ?? buildFile;
+  const write = deps.write ?? writeFileSync;
+  const outAt = args.indexOf("--out");
+  const out = outAt >= 0 ? args[outAt + 1] : undefined;
+  if (!out || out.startsWith("--")) {
+    // No default path: a changed schools.merged.json is a new fingerprint (D-0067) and must be a deliberate act.
+    console.error(
+      "usage: pnpm catalogue:merge --out <path> [--about-stories]\n" +
+        "  --out            where to write the merged file (required; there is no default)\n" +
+        "  --about-stories  also fold data/catalogue/about-stories/batch-*.json into the rows",
+    );
+    return 2;
+  }
+  const aboutStories = args.includes("--about-stories");
+  const { file, skipped } = build(".", { aboutStories });
   const rows = file.schools;
   const report = validateDataset(rows);
-  writeFileSync(
-    "data/catalogue/schools.merged.json",
-    `${JSON.stringify(file, null, 2)}\n`,
-  );
+  if (report.violations.length > 0) {
+    console.error(
+      `\nVIOLATIONS (${report.violations.length}); nothing was written to ${out}:`,
+    );
+    for (const v of report.violations) console.error(`  - ${v}`);
+    return 1;
+  }
+  write(out, `${JSON.stringify(file, null, 2)}\n`);
   say(
-    `wrote data/catalogue/schools.merged.json: ${rows.length} rows (${skipped.length} reference row(s) resolved, not duplicated)`,
+    `wrote ${out}: ${rows.length} rows (${skipped.length} reference row(s) resolved, not duplicated)`,
   );
+  if (aboutStories) {
+    const folded = readAboutStories().reduce((n, b) => n + b.stories.length, 0);
+    const matched = rows.filter((r) => r.descriptionEn !== undefined).length;
+    say(`about stories: ${folded} folded, ${matched} schools carry one`);
+  }
   for (const s of skipped)
     say(`  skipped ${s.slug} (${s.source}): ${s.reason}`);
-  if (report.violations.length > 0) {
-    console.error(`\nVIOLATIONS (${report.violations.length}):`);
-    for (const v of report.violations) console.error(`  - ${v}`);
-    process.exit(1);
-  }
+  return 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  main();
+  process.exit(cli(process.argv.slice(2)));

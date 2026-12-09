@@ -1499,6 +1499,7 @@ export function editorWordProblems(row: Loose): string[] {
       );
   };
   check("summaryEn", row.summaryEn);
+  check("descriptionEn", row.descriptionEn);
   for (const kind of ["courses", "accommodation"] as const) {
     const items = Array.isArray(row[kind]) ? (row[kind] as Loose[]) : [];
     items.forEach((item, i) => {
@@ -1621,33 +1622,60 @@ const AR_CLAIM_WORDS: [RegExp, RegExp, string][] = [
  * in Western digits, and carrying exactly the numbers of the English line it was translated from.
  */
 export function summaryArProblems(row: Loose): string[] {
-  const ar = typeof row.summaryAr === "string" ? row.summaryAr.trim() : "";
-  if (ar === "") return ["summaryAr is missing or empty"];
+  return arabicLineProblems(row.summaryAr, row.summaryEn, "summaryAr");
+}
+
+/** The same checks for any Arabic line and the English line it was translated from; `field` names it in messages. */
+export function arabicLineProblems(
+  arValue: unknown,
+  enValue: unknown,
+  field: string,
+): string[] {
+  const ar = typeof arValue === "string" ? arValue.trim() : "";
+  if (ar === "") return [`${field} is missing or empty`];
   const problems: string[] = [];
   const arabic = (ar.match(/[\u0600-\u06FF]/g) ?? []).length;
   const latin = (ar.match(/[A-Za-z]/g) ?? []).length;
   if (arabic === 0 || arabic < latin)
     problems.push(
-      "summaryAr is not Arabic (a Latin copy, or mostly Latin: names may stay Latin, the sentence may not)",
+      `${field} is not Arabic (a Latin copy, or mostly Latin: names may stay Latin, the sentence may not)`,
     );
   if (/[\u0660-\u0669\u06F0-\u06F9]/.test(ar))
     problems.push(
-      "summaryAr uses Arabic-Indic digits; numbers must be Western digits",
+      `${field} uses Arabic-Indic digits; numbers must be Western digits`,
     );
-  const nums = (t: string) => (t.match(/\d+/g) ?? []).sort().join(",");
-  const en = typeof row.summaryEn === "string" ? row.summaryEn : "";
+  if (/[\u066B\u066C]/.test(ar))
+    problems.push(
+      `${field} uses an Arabic decimal or thousands sign; write a Western "." or ","`,
+    );
+  // Whole numbers as written ("2.5" and "1,200" are one number each), compared as a multiset.
+  // Their order is left to the native read: "6 weeks, 20 hours" and "20 weeks, 6 hours" compare equal.
+  const nums = (t: string) =>
+    (
+      t
+        .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+        .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
+        .match(/\d+(?:[.,]\d+)*/g) ?? []
+    )
+      .sort()
+      .join(" ");
+  const en = typeof enValue === "string" ? enValue : "";
   if (nums(ar) !== nums(en))
     problems.push(
-      `summaryAr numbers (${nums(ar) || "none"}) differ from the English summary (${nums(en) || "none"})`,
+      `${field} numbers (${nums(ar) || "none"}) differ from the English text (${nums(en) || "none"})`,
     );
   // An English phrase with a hyphen between letters ("Pre-sessional") or a quoted English title breaks
   // and mirrors when the Arabic line wraps: describe it in Arabic. Names and numeric ranges ("277-281") stay.
   const latinRuns = [...ar.matchAll(/\u2068([^\u2069]*)\u2069/g)].map(
     (m) => m[1]!,
   );
-  if (latinRuns.some((run) => /[A-Za-z]-[A-Za-z]/.test(run)))
+  if (
+    latinRuns.some((run) =>
+      /\p{Script=Latin}[-\u2010-\u2015]\p{Script=Latin}/u.test(run),
+    )
+  )
     problems.push(
-      "summaryAr has an English phrase with a hyphen inside the Arabic text: describe it in Arabic",
+      `${field} has an English phrase with a hyphen inside the Arabic text: describe it in Arabic`,
     );
   if (
     /['"“«]\s*\u2068[^\u2069]*[A-Za-z]+\s+[A-Za-z]+\s+[A-Za-z]+[^\u2069]*\u2069\s*['"”»]/.test(
@@ -1655,13 +1683,136 @@ export function summaryArProblems(row: Loose): string[] {
     )
   )
     problems.push(
-      "summaryAr has a quoted English phrase inside the Arabic text: describe it in Arabic",
+      `${field} has a quoted English phrase inside the Arabic text: describe it in Arabic`,
     );
   for (const [arabicWord, englishWord, label] of AR_CLAIM_WORDS)
     if (arabicWord.test(ar) && !englishWord.test(en))
       problems.push(
-        `summaryAr has a claim word (${label}) that the English summary does not make`,
+        `${field} has a claim word (${label}) that the English summary does not make`,
       );
+  return problems;
+}
+
+const DESCRIPTION_FIELDS = [
+  "descriptionEn",
+  "descriptionAr",
+  "descriptionArStatus",
+  "descriptionCheckedOn",
+  "descriptionSourceUrls",
+] as const;
+
+/** The Status values of docs/catalogue/ARABIC_REVIEW.md: what a story's Arabic may say about its native read. */
+export const DESCRIPTION_AR_STATUSES: readonly string[] = [
+  "awaiting native read",
+  "machine-drafted, needs native read",
+  "OK",
+  "edited",
+];
+/** Research started in 2026; an earlier date is a typo. */
+const DESCRIPTION_EARLIEST = "2026-01-01";
+
+/**
+ * The About story of a row (descriptionEn/Ar and the three fields that say where it comes from).
+ * A row without one is fine; a row with any of the five must have all five, in good shape:
+ * a real, past ISO date, https sources on the school's own site, and Arabic that keeps every
+ * Latin name inside U+2068..2069 isolates (balanced) and passes the Arabic line checks.
+ * `today` is the UTC date: a researcher east of UTC late in the evening writes tomorrow's date and is
+ * refused until UTC catches up (it fails safe).
+ */
+export function descriptionProblems(
+  row: Loose,
+  today: string = new Date().toISOString().slice(0, 10),
+): string[] {
+  const present = DESCRIPTION_FIELDS.filter(
+    (k) => row[k] !== undefined && row[k] !== null,
+  );
+  if (present.length === 0) return [];
+  const blank = (v: unknown) =>
+    v === undefined ||
+    v === null ||
+    (typeof v === "string" && v.trim() === "") ||
+    (Array.isArray(v) && v.length === 0);
+  const missing = DESCRIPTION_FIELDS.filter((k) => blank(row[k]));
+  if (missing.length > 0)
+    return [
+      `the About story must have all five description fields together; missing or empty: ${missing.join(", ")}`,
+    ];
+  const problems: string[] = [];
+  const text = (k: (typeof DESCRIPTION_FIELDS)[number]) =>
+    typeof row[k] === "string" ? (row[k] as string) : null;
+  if (text("descriptionEn") === null)
+    problems.push("descriptionEn is not text");
+  if (text("descriptionArStatus") === null)
+    problems.push("descriptionArStatus is not text");
+  const ar = text("descriptionAr");
+  if (ar === null) problems.push("descriptionAr is not text");
+  else {
+    problems.push(
+      ...arabicLineProblems(ar, row.descriptionEn, "descriptionAr"),
+    );
+    let depth = 0;
+    let balanced = true;
+    let outside = "";
+    for (const ch of ar) {
+      if (ch === "⁨") depth += 1;
+      else if (ch === "⁩") {
+        depth -= 1;
+        if (depth < 0) balanced = false;
+      } else if (depth <= 0 && /\p{Script=Latin}/u.test(ch)) outside += ch;
+    }
+    if (depth !== 0) balanced = false;
+    if (!balanced)
+      problems.push(
+        "descriptionAr has unbalanced isolates (U+2068 and U+2069 must pair up)",
+      );
+    if (/[‪-‮⁦⁧]/.test(ar))
+      problems.push(
+        "descriptionAr has a bidi control character (U+202A..202E, U+2066, U+2067); only balanced U+2068..2069 isolates are allowed",
+      );
+    if (outside !== "")
+      problems.push(
+        `descriptionAr has Latin letters outside U+2068..2069 isolates ("${outside.slice(0, 20)}"): wrap every Latin name`,
+      );
+  }
+  const status = text("descriptionArStatus");
+  if (status !== null && !DESCRIPTION_AR_STATUSES.includes(status))
+    problems.push(
+      `descriptionArStatus "${status}" is not one of: ${DESCRIPTION_AR_STATUSES.join("; ")}`,
+    );
+  const date = text("descriptionCheckedOn");
+  if (
+    date === null ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date
+  )
+    problems.push("descriptionCheckedOn is not an ISO date (YYYY-MM-DD)");
+  else if (date > today)
+    problems.push(`descriptionCheckedOn ${date} is in the future`);
+  else if (date < DESCRIPTION_EARLIEST)
+    problems.push(
+      `descriptionCheckedOn ${date} is before ${DESCRIPTION_EARLIEST}: the stories were researched in 2026`,
+    );
+  const siteHost = hostOf(row.websiteUrl);
+  const urls = row.descriptionSourceUrls;
+  if (!Array.isArray(urls))
+    problems.push("descriptionSourceUrls is not a list");
+  else
+    for (const u of urls) {
+      const host =
+        typeof u === "string" && u.startsWith("https://") ? hostOf(u) : null;
+      if (host !== null && /^https:\/\/[^/?#]*[@:]/.test(String(u)))
+        problems.push(
+          `descriptionSourceUrls entry ${String(u)} has a user name, password or port`,
+        );
+      else if (host === null)
+        problems.push(
+          `descriptionSourceUrls entry ${String(u)} is not an https address`,
+        );
+      else if (siteHost === null || host !== siteHost)
+        problems.push(
+          `descriptionSourceUrls entry ${String(u)} is not on the school's own site (${siteHost ?? "websiteUrl missing"})`,
+        );
+    }
   return problems;
 }
 
@@ -1710,6 +1861,8 @@ export function validateDataset(rows: unknown[]): DatasetReport {
         `${slug}: summaryArStatus is missing; a ready row must say whether its Arabic line has been read by a native speaker`,
       );
     for (const problem of summaryArProblems(r))
+      violations.push(`${slug}: ${problem}`);
+    for (const problem of descriptionProblems(r))
       violations.push(`${slug}: ${problem}`);
     const blocked = blockedReason(r);
     if (blocked)

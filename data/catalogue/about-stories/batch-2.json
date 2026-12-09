@@ -1,0 +1,109 @@
+[
+  {
+    "slug": "gateway-school-of-english-malta",
+    "school_name": "Gateway School of English (GSE)",
+    "country": "Malta",
+    "website_url": "https://english-malta.com/",
+    "source_urls": [
+      "https://english-malta.com/why-gateway/the-gateway-story/",
+      "https://english-malta.com/why-gateway/location-facilities/"
+    ],
+    "checked_on": "2026-11-25",
+    "about_en": "Gateway School of English (GSE) is an English language school in San Gwann, in the St Julian's area of Malta. The school says it was founded in 2002 and describes itself as a family enterprise. A company owns and manages the school and its adjacent student residence, and the company's founders and their family work hands-on at both. The school stands in a quiet residential neighbourhood, a 12 to 15 minute walk to St Julian's Bay or to Spinola Bay. Its two-level building has eight classrooms, common areas, a library, and a courtyard and gardens for breaks. Students who prefer to live close to the school can stay in the residence next door.",
+    "about_ar": "\u2068Gateway School of English\u2069 (\u2068GSE\u2069) معهد لتعليم اللغة الإنجليزية في \u2068San Gwann\u2069 بمنطقة \u2068St Julian's\u2069 في مالطا. يذكر المعهد أنه تأسس عام 2002، ويصف نفسه بأنه مشروع عائلي. وتملك شركة المعهد والسكن الطلابي المجاور له وتديرهما، ويعمل مؤسسو الشركة وأسرتهم بأنفسهم في الموقعين. ويقع المعهد في حي سكني هادئ، على بُعد مسافة مشي تتراوح بين 12 و15 دقيقة إلى خليج \u2068St Julian's\u2069 أو إلى خليج \u2068Spinola\u2069. ولمبناه طابقان فيهما ثماني قاعات دراسية، ومرافق مشتركة، ومكتبة، وفناء وحدائق للاستراحة. ويمكن للطلاب الذين يفضّلون السكن قرب المعهد الإقامة في السكن المجاور.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://english-malta.com/robots.txt) blocks only /wp-admin/ (admin-ajax.php allowed). 3 pages read: the home page (only to find the About link), The Gateway Story and Location & Facilities. Plain curl (not WebFetch) was used for every page so the real visible text was read.",
+      "Facts from the page body: 2002, family enterprise, the company that owns and manages the school and the adjacent School Residence, founders and family working hands-on, quiet residential neighbourhood, 12 to 15 minutes' walk from St Julian's Bay or Spinola Bay, semi-detached two-level building with eight classrooms, library, courtyard and gardens, adjacent residence. \"San Gwann (St. Julian's)\" is the address in the page footer; \"the St Julian's area\" is also the page's own wording for the neighbourhood.",
+      "Left out on purpose: the licence statement (\"fully licensed by the Ministry of Education\", licence number) and the claim about the ELT Council, which are approval claims; \"one of Malta's best\" and \"highest standards\" (superlatives); the company registration and VAT numbers; names of the owners, Director of Studies and assistant (personal names); the footer accreditations link; all menu labels (course names, accommodation types, student-life pages).",
+      "The catalogue's yearFounded for this school is 2002 and matches the page.",
+      "Photos: Commons searches \"Gateway School of English Malta\" and \"\\\"Gateway School of English\\\"\" returned nothing showing this school (the first returned only University of Malta and unrelated files; the second 0 hits). None found."
+    ]
+  },
+  {
+    "slug": "ccel-christchurch",
+    "school_name": "Christchurch College of English (CCEL)",
+    "country": "New Zealand",
+    "website_url": "https://www.ccel.co.nz/",
+    "source_urls": ["https://www.ccel.co.nz/about/"],
+    "checked_on": "2026-11-25",
+    "about_en": "Christchurch College of English (CCEL) is an English language college in Christchurch, New Zealand. It is on the campus of the University of Canterbury, and its address, taken from the page footer, is Solway Avenue, Ilam. The college says that thousands of international students have studied English there since 1991, some to improve their general communication and others to prepare for travel, work or further study. It says that teachers and the academic team follow each student's progress, with regular one-to-one tutorials, and that students receive support in person on campus, with a telephone line for emergencies available at any hour.",
+    "about_ar": "\u2068Christchurch College of English\u2069 (\u2068CCEL\u2069) معهد لتعليم اللغة الإنجليزية في مدينة كرايستشيرش بنيوزيلندا. ويقع داخل حرم جامعة كانتربري، وعنوانه بحسب تذييل الصفحة هو \u2068Solway Avenue\u2069 في \u2068Ilam\u2069. يذكر المعهد أن آلاف الطلاب الدوليين درسوا فيه اللغة الإنجليزية منذ عام 1991، بعضهم لتحسين تواصلهم العام وبعضهم للإعداد للسفر أو العمل أو مواصلة الدراسة. ويقول إن المعلمين والفريق الأكاديمي يتابعون تقدم كل طالب، مع دروس فردية منتظمة، وإن الطلاب يحصلون على دعم حضوري داخل الحرم، مع خط هاتفي للطوارئ متاح في أي ساعة.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://www.ccel.co.nz/robots.txt) allows all paths. 2 pages read: the home page (only to find the About link) and /about/. Plain curl was used so the real visible text was read.",
+      "Facts from the page body: since 1991, thousands of international students studying English for general communication, travel, work or study; on the University of Canterbury campus; students' progress monitored by teachers and the academic team including regular 1-1 tutorials; dedicated face-to-face support on campus and 24/7 telephone emergency back-up. The street address (Solway Avenue, Ilam) is in the page footer and is noted in the text. 1991 matches yearFounded in the catalogue.",
+      "Left out on purpose: \"official English language provider for the University of Canterbury\" and the pathway wording (a partnership/approval claim); \"rated by NZQA as having the highest level of academic quality\" (accreditation and superlative); \"99% of our students are highly satisfied\"; \"Your best STARTS here\"; \"one of the world's best places to live and study\" and the Christchurch and New Zealand marketing paragraphs; the footer link \"About Navitas\" (it does not state ownership in the text read, so none is claimed); all navigation labels (course names, accommodation, enrolment pages).",
+      "Photos: Commons search \"Christchurch College of English CCEL\" returned 0 hits. None found."
+    ]
+  },
+  {
+    "slug": "kensington-academy-of-english-london",
+    "school_name": "Kensington Academy of English",
+    "country": "United Kingdom",
+    "website_url": "https://www.kensingtonacademy.com/",
+    "source_urls": [
+      "https://www.kensingtonacademy.com/about-kensington-academy-of-english/"
+    ],
+    "checked_on": "2026-11-25",
+    "about_en": "Kensington Academy of English (KAE) is an English language school at 31 Jewry Street in the centre of London, in Zone 1, close to places like the Tower of London and the Bank of England. It belongs to the David Game College Group and says it has taught English since 1978. The school occupies a historic building that it has renovated, with spacious classrooms. It says it keeps classes small, with an average of 10 students and a maximum of 15. Lessons last at least 60 minutes and can run to 90. Before arrival, students receive a placement test to determine their level of English, and access to an e-learning area to supplement their classes.",
+    "about_ar": "\u2068Kensington Academy of English\u2069 (\u2068KAE\u2069) معهد لتعليم اللغة الإنجليزية يقع في \u206831 Jewry Street\u2069 وسط لندن، ضمن \u2068Zone 1\u2069، قرب أماكن مثل برج لندن وبنك إنجلترا. وهو جزء من مجموعة \u2068David Game College Group\u2069، ويذكر أنه يدرّس اللغة الإنجليزية منذ عام 1978. ويشغل مبنى تاريخيًا جدّده، وفيه قاعات دراسية واسعة. ويذكر أنه يُبقي الصفوف صغيرة، بمتوسط 10 طلاب وحد أقصى 15. وتستمر الحصص 60 دقيقة على الأقل، وقد تصل إلى 90. وقبل الوصول يحصل الطلاب على اختبار تحديد مستوى لمعرفة مستواهم في اللغة الإنجليزية، وعلى دخول إلى قسم للتعلم الإلكتروني ليكمّلوا به دروسهم.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://www.kensingtonacademy.com/robots.txt) blocks only /wp-admin/ (admin-ajax.php allowed) and one plugin JSON file under /wp-content/uploads/. 2 pages read: the home page (only to find the About link) and the About page. Plain curl was used so the real visible text was read.",
+      "Facts from the page body: centre of London in Zone 1 close to the Tower of London and the Bank of England (the page also names the Gherkin and the Shard; left out for brevity), part of the David Game College Group, teaching English since 1978, historic building renovated with spacious classrooms, average class size 10 and maximum 15, lessons of 60 minutes minimum and up to 90, placement test and e-learning access before arrival. \"31 Jewry Street\" is the address in the page footer. 1978 matches yearFounded in the catalogue.",
+      "Left out on purpose: accreditation by the British Council and membership of English UK, the \"96% said their English had improved\" figure, \"Excellent value for money\", \"multi-million pound\" renovation plan, the mission statement, the five student testimonials (quotes), \"great reputation\", \"experienced teaching staff\" and other marketing adjectives, comparison with other schools' lesson length, and menu labels (course lists, accommodation and transfer fees pages).",
+      "The page says the \"minimum class duration is a full 60 minutes and can go up to 90 minutes\"; the text says lessons last at least 60 minutes and can run to 90.",
+      "Photos: Commons search \"Kensington Academy of English\" returned only unrelated Kensington and academy files (a primary academy, a junior academy, Chelsea Academy, etc.), none showing this school. A second search by street address (\"31 Jewry Street\" London) could not be completed: the Commons API answered HTTP 429 on every retry. NOT fully verified; None found so far.",
+      "Attribution: the class-size statement (average 10, maximum 15) is the school's own claim on its About page (\"we deliberately keep our class sizes small\"), so the text now says \"says it keeps classes small\"."
+    ]
+  },
+  {
+    "slug": "temple-university-tcalc-ielp",
+    "school_name": "Temple University Center for American Language and Culture: Intensive English Language Program",
+    "country": "United States",
+    "website_url": "https://global.temple.edu/center-american-language-culture/",
+    "source_urls": [
+      "https://global.temple.edu/center-american-language-culture",
+      "https://global.temple.edu/center-american-language-culture/about-center"
+    ],
+    "checked_on": "2026-11-25",
+    "about_en": "The Center for American Language and Culture (TCALC) is part of Temple University and is based in Philadelphia, Pennsylvania, on the main campus of the university. The centre says it was established in 1974. It offers English teaching and academic support for international students, professionals and the university's partners, with programmes for every level of English. It runs both in-person and online options, and its programmes include intensive English courses, university pathway programmes for undergraduate and graduate study, academic English, professional English and American culture experiences. It says its classes are small. Besides Philadelphia, the page lists teaching locations in Ho Chi Minh City and Rome, and online worldwide.",
+    "about_ar": "\u2068Center for American Language and Culture\u2069 (\u2068TCALC\u2069) مركز تابع لجامعة \u2068Temple\u2069، ومقره في مدينة فيلادلفيا بولاية بنسلفانيا، في الحرم الرئيسي للجامعة. ويذكر المركز أنه تأسس عام 1974. ويقدّم تعليم اللغة الإنجليزية والدعم الأكاديمي للطلاب الدوليين والمهنيين وشركاء الجامعة، ببرامج لكل مستويات اللغة الإنجليزية. ويتيح خيارات حضورية وعبر الإنترنت، وتشمل برامجه دورات مكثفة في اللغة الإنجليزية، وبرامج تمهيدية للدراسة الجامعية والدراسات العليا، واللغة الإنجليزية الأكاديمية، واللغة الإنجليزية المهنية، وتجارب في الثقافة الأمريكية. ويذكر أن صفوفه صغيرة. وإلى جانب فيلادلفيا تذكر الصفحة مواقع تدريس في مدينة هو تشي منه وروما، وتدريسًا عبر الإنترنت حول العالم.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://global.temple.edu/robots.txt) lists only a sitemap and disallows nothing. 2 pages read, both on global.temple.edu: the centre's home page and the About the Center page. Plain curl was used so the real visible text was read.",
+      "Facts from the page body: established in 1974; English language education and academic support for international students, professionals and university partners; Philadelphia, Pennsylvania; main campus of Temple University is the home location; programmes for all proficiency levels; in-person and online programmes including intensive English, undergraduate and graduate university pathway programmes, academic English, professional English training and American culture immersion; small classes (About page); Ho Chi Minh City, Rome and worldwide online instruction (home page).",
+      "Not a standalone language school: it is a language centre inside a university, so the Arabic text says «مركز» (centre) and «تابع لجامعة», not «معهد» (glossary G-21 covers schools; a native reader should confirm the noun for a university language centre). The catalogue entry is named for the Intensive English Language Program; the About text describes the whole centre, because the About pages describe the centre, not the single programme.",
+      "Left out on purpose: membership of EnglishUSA, the home-page statistics (\"Top 50 in US public schools\", \"120+ countries\", \"10:1 student-teacher ratio\", which are about Temple University or are not tied to this centre), \"world-class\" wording, student quotes, \"experienced instructors\", the footer street address (Weiss Hall, 1701 N. 13th Street) because the text already names the campus and city, and all menu labels (programme names, housing, student employment).",
+      "Catalogue difference: the catalogue has no yearFounded for this school; the About page states 1974 and the text says \"The centre says it was established in 1974\". Nothing in the catalogue was changed.",
+      "Photos: Commons search \"Temple University Center for American Language and Culture\" returned only unrelated books and files, and \"TCALC Temple Philadelphia\" returned 0 hits. None found.",
+      "Scope: the catalogue entry names the Intensive English Language Program, but the text describes the whole Center for American Language and Culture, because the two About pages read describe the centre and not the single programme. The intensive English courses are one item in the list of programmes."
+    ]
+  },
+  {
+    "slug": "english-path-toronto",
+    "school_name": "English Path Toronto",
+    "country": "Canada",
+    "website_url": "https://www.englishpath.com/",
+    "source_urls": [
+      "https://www.englishpath.com/destinations/north-america/toronto/"
+    ],
+    "checked_on": "2026-11-25",
+    "about_en": "English Path Toronto (EP Toronto) is an international language school in downtown Toronto, Ontario, Canada, for students who are 16 or older. Its campus is at 36 Victoria Street, in a historic building a short way from the subway, and the page says it can hold up to 350 students. Facilities listed include a quiet library, a self-study area, a kitchen for students and a lounge. The page says the school's offer includes General English and Professional Certificates, and that its team gives guidance on pathways into higher education and on finding work experience. A Student Services team is on hand to help. For accommodation it names a homestay with a Canadian host family or student residences such as CASA and Dream House. The social programme includes weekend trips to places such as Niagara Falls, French Canada and New York.",
+    "about_ar": "\u2068English Path Toronto\u2069 (\u2068EP Toronto\u2069) معهد دولي لتعليم اللغات في وسط مدينة تورونتو بمقاطعة أونتاريو في كندا، للطلاب من عمر 16 عامًا فأكثر. ومقره في \u206836 Victoria Street\u2069 داخل مبنى تاريخي على مسافة قصيرة من مترو الأنفاق، وتذكر الصفحة أنه يتسع لعدد يصل إلى 350 طالبًا. ومن المرافق المذكورة مكتبة هادئة، ومنطقة للدراسة الذاتية، ومطبخ للطلاب، وصالة استراحة. وتذكر الصفحة أن برامج المعهد تشمل اللغة الإنجليزية العامة والشهادات المهنية، وأن فريقه يقدّم إرشادًا بشأن مسارات الانتقال إلى التعليم العالي ويساعد في إيجاد خبرة عمل. ويتوفر فريق لخدمات الطلاب للمساعدة. أما السكن فتذكر الصفحة الإقامة مع عائلة كندية مضيفة، أو سكنًا طلابيًا مثل \u2068CASA\u2069 و\u2068Dream House\u2069. ويشمل البرنامج الاجتماعي رحلات نهاية الأسبوع إلى أماكن مثل شلالات نياغارا وكندا الفرنسية ونيويورك.",
+    "about_ar_status": "awaiting native read",
+    "photos": "none found",
+    "notes": [
+      "robots.txt (https://www.englishpath.com/robots.txt) disallows only /cgi-bin/, a staging path, sign-on paths and /user-platform/; the pages read are allowed. 2 pages read: the English Path home page (only to find the Toronto page) and the Toronto school page. Plain curl was used so the real visible text was read.",
+      "The catalogue's website_url is the group site, www.englishpath.com. English Path is a group with schools in several countries, and the catalogue holds a separate English Path Malta entry. The Toronto text rests only on the Toronto school page, which is the school's own page on that site.",
+      "Facts from the page body (School Overview and Why study at our Toronto school): international language school, students aged 16 and over, downtown campus at 36 Victoria Street in a historic building steps from the subway, up to 350 students, quiet library, self-study area, student kitchen and lounge, General English and Professional Certificates, Pathways guidance for higher education and work experience, Student Services team, homestay with a Canadian host family or student residences such as CASA and Dream House, weekend trips to Niagara Falls, French Canada and New York.",
+      "Left out on purpose: the ETA and minimum-language-level notices, all prices (e.g. the weekly CASA Student House price), \"Canada's largest multicultural city\", \"exceptional\", \"prestigious\", \"the very best\" and other marketing adjectives, the \"capacity\" and \"campus timings\" header labels, the list of course cards (French, Spanish, Portuguese, Mandarin, evenings and Saturdays, one-to-one), which is a menu-style list, and the accommodation sub-menu labels.",
+      "Photos: Commons searches \"English Path Toronto\" (only unrelated Toronto PATH walkway files) and \"\\\"English Path\\\" Victoria Street Toronto\" (0 hits). None found."
+    ]
+  }
+]
