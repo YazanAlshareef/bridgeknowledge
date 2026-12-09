@@ -201,7 +201,12 @@ export default async function ApplicationDetailPage({ params }: Props) {
 
           {!isSchool && application.status === "draft" && (
             <div className="mt-10">
-              <Reassurance locale={locale} id="reassurance-heading" inline />
+              <Reassurance
+                locale={locale}
+                id="reassurance-heading"
+                inline
+                variant="draft"
+              />
             </div>
           )}
 
