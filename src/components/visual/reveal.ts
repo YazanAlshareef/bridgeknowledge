@@ -64,12 +64,18 @@ export function createRevealer(env: RevealEnv = browserRevealEnv()): Revealer {
         if (!entry.isIntersecting) continue;
         entry.target.classList.add(REVEAL_IN_CLASS);
         observer.unobserve(entry.target);
+        watching.delete(entry.target);
       }
     },
     // A little inside the bottom edge, so a tile does not play while only its
     // top pixel is showing.
     { threshold: 0.01, rootMargin: "0px 0px -6% 0px" },
   );
+
+  // Elements this revealer hid and is still watching, so `disconnect` can undo
+  // the hiding it can no longer reverse (StrictMode mounts, cleans up and
+  // mounts again; the second scan skips anything still marked ready).
+  const watching = new Set<Element>();
 
   return {
     scan(root) {
@@ -90,8 +96,17 @@ export function createRevealer(env: RevealEnv = browserRevealEnv()): Revealer {
         // Only now is it safe to hide: an observer exists to bring it back.
         classList.add(REVEAL_READY_CLASS);
         observer.observe(element);
+        watching.add(element);
       }
     },
-    disconnect: () => observer.disconnect(),
+    disconnect() {
+      observer.disconnect();
+      for (const element of watching) {
+        if (!element.classList.contains(REVEAL_IN_CLASS)) {
+          element.classList.remove(REVEAL_READY_CLASS);
+        }
+      }
+      watching.clear();
+    },
   };
 }
