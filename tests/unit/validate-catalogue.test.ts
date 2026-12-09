@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  arabicLineProblems,
   blockedReason,
   collectIssues,
   countByCountry,
+  descriptionProblems,
   editorWordProblems,
   expiredPeriodProblems,
   summaryArProblems,
@@ -2173,6 +2175,292 @@ describe("fourth review", () => {
           }),
         ),
       ).toContain("checked-on-old");
+    });
+  });
+});
+
+describe("About story of a ready row", () => {
+  const story = (over: Row = {}): Row =>
+    row({
+      descriptionEn: "A language school in Dublin, 20 hours a week.",
+      descriptionAr: "مدرسة لغات في ⁨Dublin⁩ بمعدل 20 ساعة أسبوعيًا.",
+      descriptionArStatus: "awaiting native read",
+      descriptionCheckedOn: "2026-11-24",
+      descriptionSourceUrls: ["https://www.example-school.ie/about-us/"],
+      ...over,
+    });
+  const TODAY = "2026-12-01";
+  const problems = (over: Row = {}) =>
+    descriptionProblems(story(over), TODAY).join(" | ");
+
+  it("accepts a complete story, and a row with none", () => {
+    expect(descriptionProblems(story(), TODAY)).toEqual([]);
+    expect(descriptionProblems(row(), TODAY)).toEqual([]);
+    expect(validateDataset([story()] as never[]).violations).toEqual([]);
+  });
+
+  it("fails a number the Arabic drops or adds", () => {
+    expect(
+      problems({
+        descriptionAr: "مدرسة لغات في ⁨Dublin⁩ أسبوعيًا.",
+      }),
+    ).toMatch(/descriptionAr numbers/);
+  });
+
+  it("fails Latin letters outside the isolates, and unbalanced isolates", () => {
+    expect(
+      problems({
+        descriptionAr: "مدرسة لغات في Dublin بمعدل 20 ساعة أسبوعيًا.",
+      }),
+    ).toMatch(/Latin letters outside/);
+    expect(
+      problems({
+        descriptionAr:
+          "مدرسة لغات في ⁨Dublin بمعدل 20 ساعة أسبوعيًا ومعها كلمات كثيرة.",
+      }),
+    ).toMatch(/unbalanced isolates/);
+    expect(
+      problems({
+        descriptionAr:
+          "مدرسة لغات في Dublin⁩ بمعدل 20 ساعة أسبوعيًا ومعها كلمات كثيرة.",
+      }),
+    ).toMatch(/unbalanced isolates/);
+  });
+
+  it("fails a source address that is not on the school's own site, or not https", () => {
+    expect(
+      problems({ descriptionSourceUrls: ["https://other-site.com/about"] }),
+    ).toMatch(/not on the school's own site/);
+    expect(
+      problems({ descriptionSourceUrls: ["http://www.example-school.ie/a"] }),
+    ).toMatch(/not an https address/);
+    // www. is ignored in both directions.
+    expect(
+      problems({ descriptionSourceUrls: ["https://example-school.ie/a"] }),
+    ).toBe("");
+  });
+
+  it("fails a date in the future, or one that is not a real ISO date", () => {
+    expect(problems({ descriptionCheckedOn: "2026-12-02" })).toMatch(/future/);
+    expect(problems({ descriptionCheckedOn: "2026-02-30" })).toMatch(
+      /not an ISO date/,
+    );
+    expect(problems({ descriptionCheckedOn: "24/11/2026" })).toMatch(
+      /not an ISO date/,
+    );
+    expect(problems({ descriptionCheckedOn: TODAY })).toBe("");
+  });
+
+  it("fails a partial set: all five fields come together", () => {
+    for (const key of [
+      "descriptionEn",
+      "descriptionAr",
+      "descriptionArStatus",
+      "descriptionCheckedOn",
+      "descriptionSourceUrls",
+    ])
+      expect(problems({ [key]: undefined }), key).toMatch(
+        new RegExp(`all five.*${key}`),
+      );
+    expect(problems({ descriptionSourceUrls: [] })).toMatch(
+      /descriptionSourceUrls/,
+    );
+  });
+
+  it("fails a missing or blank descriptionArStatus", () => {
+    expect(problems({ descriptionArStatus: undefined })).toMatch(
+      /descriptionArStatus/,
+    );
+    expect(problems({ descriptionArStatus: "  " })).toMatch(
+      /descriptionArStatus/,
+    );
+  });
+
+  it("is a dataset violation on a ready row, and a claim word needs the English to make it", () => {
+    const bad = story({ descriptionCheckedOn: "2999-01-01" });
+    expect(validateDataset([bad] as never[]).violations.join(" ")).toMatch(
+      /descriptionCheckedOn/,
+    );
+    expect(
+      problems({
+        descriptionAr: "مدرسة لغات رسمية في ⁨Dublin⁩ بمعدل 20 ساعة أسبوعيًا.",
+      }),
+    ).toMatch(/claim word/);
+  });
+
+  it("reads descriptionEn for editor words", () => {
+    expect(
+      editorWordProblems(
+        story({ descriptionEn: "A school; the dataset was extracted." }),
+      ).join(" "),
+    ).toMatch(/descriptionEn uses editor word/);
+  });
+});
+
+describe("arabicLineProblems", () => {
+  it("names the field it checks, and summaryArProblems is the same check on summaryAr", () => {
+    expect(arabicLineProblems("", "x", "descriptionAr")).toEqual([
+      "descriptionAr is missing or empty",
+    ]);
+    expect(summaryArProblems({ summaryAr: "", summaryEn: "x" })).toEqual([
+      "summaryAr is missing or empty",
+    ]);
+  });
+});
+
+describe("About story: stricter checks", () => {
+  const story = (over: Row = {}): Row =>
+    row({
+      descriptionEn: "A language school in Dublin, 20 hours a week.",
+      descriptionAr: "مدرسة لغات في ⁨Dublin⁩ بمعدل 20 ساعة أسبوعيًا.",
+      descriptionArStatus: "awaiting native read",
+      descriptionCheckedOn: "2026-11-24",
+      descriptionSourceUrls: ["https://www.example-school.ie/about-us/"],
+      ...over,
+    });
+  const TODAY = "2026-12-01";
+  const problems = (over: Row = {}) =>
+    descriptionProblems(story(over), TODAY).join(" | ");
+
+  describe("numbers are whole tokens, compared as a multiset", () => {
+    const ar = (arText: string, en: string) =>
+      arabicLineProblems(arText, en, "descriptionAr").join(" | ");
+
+    it("fails '2.5' against '5 and 2', and '1,200' against '200 and 1'", () => {
+      expect(ar("مدة 5 و2 أسبوعًا.", "A course of 2.5 weeks.")).toMatch(
+        /numbers \(2 5\) differ.*\(2\.5\)/,
+      );
+      expect(ar("رسوم 200 و1.", "A fee of 1,200.")).toMatch(
+        /numbers \(1 200\) differ.*\(1,200\)/,
+      );
+    });
+    it("accepts the same decimals and thousands, and Arabic-Indic digits are mapped", () => {
+      expect(
+        ar("مدة 2.5 أسبوعًا و1,200.", "A course of 2.5 weeks, 1,200."),
+      ).toBe("");
+      expect(ar("مدة ٢٠ أسبوعًا.", "A course of 20 weeks.")).not.toMatch(
+        /differ from/,
+      );
+    });
+    it("rejects the Arabic decimal and thousands signs", () => {
+      expect(ar("مدة 2٫5 أسبوعًا.", "A course of 2.5 weeks.")).toMatch(
+        /decimal or thousands sign/,
+      );
+      expect(ar("رسوم 1٬200.", "A fee of 1,200.")).toMatch(
+        /decimal or thousands sign/,
+      );
+    });
+    it("leaves order to the native read: swapped numbers still compare equal", () => {
+      expect(
+        ar("مدة 20 أسبوعًا و6 ساعات.", "6 weeks and 20 hours."),
+      ).not.toMatch(/numbers/);
+    });
+    it("keeps the summaryAr messages", () => {
+      expect(
+        summaryArProblems({
+          summaryEn: "Open 20 hours.",
+          summaryAr: "مفتوح 18 ساعة.",
+        }).join(" "),
+      ).toMatch(/summaryAr numbers \(18\) differ from the English text \(20\)/);
+    });
+  });
+
+  describe("hyphen rule on descriptionAr", () => {
+    const withName = (name: string) =>
+      problems({
+        descriptionAr: `مدرسة لغات في ⁨${name}⁩ بمعدل 20 ساعة أسبوعيًا.`,
+      });
+    it("catches a hyphen, a non-breaking hyphen and dashes between Latin letters inside an isolate", () => {
+      for (const dash of ["-", "‑", "–", "—"])
+        expect(withName(`Wi${dash}Fi`), JSON.stringify(dash)).toMatch(/hyphen/);
+    });
+    it("leaves a name with no hyphen, and a numeric range, alone", () => {
+      expect(withName("Dublin City")).toBe("");
+      expect(
+        problems({
+          descriptionEn:
+            "A language school at 277-281 Oxford Street, 20 hours a week.",
+          descriptionAr:
+            "مدرسة لغات في \u2068277-281 Oxford Street\u2069 بمعدل 20 ساعة أسبوعيًا.",
+        }),
+      ).toBe("");
+    });
+  });
+
+  describe("bidi controls and Latin letters", () => {
+    it("rejects bidi controls other than balanced U+2068/2069 isolates", () => {
+      for (const ch of ["‪", "‫", "‬", "‭", "‮", "⁦", "⁧"])
+        expect(
+          problems({
+            descriptionAr: `مدرسة لغات ${ch} في ⁨Dublin⁩ بمعدل 20 ساعة أسبوعيًا.`,
+          }),
+          JSON.stringify(ch),
+        ).toMatch(/bidi control/);
+    });
+    it("rejects any Latin-script letter outside the isolates, accented ones included", () => {
+      expect(
+        problems({
+          descriptionAr: "مدرسة لغات في Café بمعدل 20 ساعة أسبوعيًا.",
+        }),
+      ).toMatch(/Latin letters outside/);
+    });
+  });
+
+  describe("descriptionArStatus", () => {
+    it("accepts the ARABIC_REVIEW values and refuses anything else", () => {
+      for (const ok of [
+        "awaiting native read",
+        "machine-drafted, needs native read",
+        "OK",
+        "edited",
+      ])
+        expect(problems({ descriptionArStatus: ok }), ok).toBe("");
+      expect(problems({ descriptionArStatus: "reviewed" })).toMatch(
+        /not one of/,
+      );
+      expect(problems({ descriptionArStatus: "ok" })).toMatch(/not one of/);
+    });
+  });
+
+  describe("descriptionCheckedOn", () => {
+    it("has a floor, and today (the UTC date) is allowed", () => {
+      expect(problems({ descriptionCheckedOn: "2025-12-31" })).toMatch(
+        /before 2026-01-01/,
+      );
+      expect(problems({ descriptionCheckedOn: "2026-01-01" })).toBe("");
+      expect(problems({ descriptionCheckedOn: TODAY })).toBe("");
+    });
+  });
+
+  describe("source addresses", () => {
+    it("treats www. as the same host in either direction", () => {
+      expect(
+        problems({
+          websiteUrl: "https://example-school.ie/",
+          descriptionSourceUrls: ["https://www.example-school.ie/about"],
+        }),
+      ).toBe("");
+      expect(
+        problems({
+          websiteUrl: "https://www.example-school.ie/",
+          descriptionSourceUrls: ["https://example-school.ie/about"],
+        }),
+      ).toBe("");
+    });
+    it("rejects a subdomain, a user name, a password and a port", () => {
+      expect(
+        problems({
+          descriptionSourceUrls: ["https://apply.example-school.ie/about"],
+        }),
+      ).toMatch(/not on the school's own site/);
+      for (const u of [
+        "https://user@www.example-school.ie/about",
+        "https://user:pw@www.example-school.ie/about",
+        "https://www.example-school.ie:8443/about",
+      ])
+        expect(problems({ descriptionSourceUrls: [u] }), u).toMatch(
+          /user name, password or port/,
+        );
     });
   });
 });

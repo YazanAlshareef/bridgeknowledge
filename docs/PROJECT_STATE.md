@@ -180,7 +180,7 @@ Admissions); four are planned.
 | `/privacy`, `/terms`, `/cookies`       | The privacy notice, terms of use and cookie notice, English and Arabic (D-0044). Written from the code; no business details yet.                                                                                |
 | `/account/privacy`                     | Signed-in: ask for a copy of your data or its deletion, and read the answer. `noindex`.                                                                                                                         |
 | `/admin/claims`                        | Administrators only: pending school claims, each decision confirmed in a dialog.                                                                                                                                |
-| `/dev/design-system`                   | Every primitive, in both languages. Answers 404 when `VERCEL_ENV` is `production`; `noindex` elsewhere.                                                                                                         |
+| `/dev/design-system`                   | Every primitive, in both languages. Answers 404 on every Vercel deployment (production and preview); served locally and by the e2e server; `noindex`.                                                           |
 | `not-found`, `error`, `global-error`   | Designed 404 and failure pages, English and Arabic together on a failure (the layout may be what failed).                                                                                                       |
 
 There is no `loading.tsx` on purpose (a streamed page breaks with JavaScript off

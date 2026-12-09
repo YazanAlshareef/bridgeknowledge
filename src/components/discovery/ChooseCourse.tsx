@@ -8,6 +8,7 @@ import { direction, type Locale } from "@/lib/locale";
 import type { CourseSummary } from "@/server/services/school-search.types";
 
 import { courseTypeLabel } from "./catalog-labels";
+import { CourseName } from "./CourseName";
 import { courseHref } from "./course-page";
 import { SCHOOL_COPY } from "./school-copy";
 import { groupCourses } from "./school-sections";
@@ -69,7 +70,12 @@ export function ChooseCourse({
                     className="hover:bg-surface-sunken rounded-control -mx-2 flex min-h-11 flex-col gap-0.5 px-2 py-2"
                   >
                     <span className="text-ink font-medium">
-                      <bdi>{course.name}</bdi>
+                      <CourseName
+                        name={course.name}
+                        courseType={course.courseType}
+                        locale={locale}
+                        typeShown={group.type !== null}
+                      />
                     </span>
                     <span className="text-sm">
                       <PriceLine

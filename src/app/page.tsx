@@ -6,6 +6,7 @@ import { CourseTypeList } from "@/components/home/CourseTypeList";
 import { DestinationExplorer } from "@/components/home/DestinationExplorer";
 import { FinderSection } from "@/components/home/FinderSection";
 import { Hero } from "@/components/home/Hero";
+import { Reassurance } from "@/components/home/Reassurance";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { WhySection } from "@/components/home/WhySection";
 import { HOME_COPY } from "@/components/home/home-copy";
@@ -76,6 +77,7 @@ export default async function HomePage({ searchParams }: Props) {
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
       <Hero locale={locale} catalogue={catalogue} />
       <FinderSection locale={locale} catalogue={catalogue} />
+      <Reassurance locale={locale} id="reassurance-heading" />
       <CatalogueStrip locale={locale} catalogue={catalogue} />
       <HowItWorks locale={locale} />
       {selected && (

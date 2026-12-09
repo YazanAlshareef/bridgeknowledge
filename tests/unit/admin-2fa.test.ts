@@ -30,6 +30,18 @@ import {
 /** RFC 6238 appendix B uses this 20-byte ASCII secret for SHA-1. */
 const RFC_SECRET = Buffer.from("12345678901234567890", "ascii");
 
+/**
+ * A random key whose keyId differs from `key`'s. keyId is one byte, so a bare
+ * randomBytes(32) shares it about 1 time in 256 and the blob then reports a
+ * generic auth failure instead of a key change.
+ */
+function otherKey(key: Uint8Array): Buffer {
+  for (;;) {
+    const candidate = randomBytes(32);
+    if (keyId(candidate) !== keyId(key)) return candidate;
+  }
+}
+
 describe("hotp / totp (RFC 4226 and RFC 6238 vectors)", () => {
   it("matches the RFC 4226 appendix D values", () => {
     const expected = [
@@ -154,7 +166,7 @@ describe("encryption at rest", () => {
 
   it("refuses a wrong key, a different owner and a tampered blob", () => {
     const blob = encryptSecret(generateTotpSecret(), key, "user-1");
-    expect(() => decryptSecret(blob, randomBytes(32), "user-1")).toThrow();
+    expect(() => decryptSecret(blob, otherKey(key), "user-1")).toThrow();
     expect(() => decryptSecret(blob, key, "user-2")).toThrow();
     const parts = blob.split(".");
     parts[4] = Buffer.from("tampered").toString("base64url");
@@ -164,7 +176,7 @@ describe("encryption at rest", () => {
 
   it("says the key CHANGED, rather than failing opaquely, when another key made the blob", () => {
     const blob = encryptSecret(generateTotpSecret(), key, "user-1");
-    expect(() => decryptSecret(blob, randomBytes(32), "user-1")).toThrow(
+    expect(() => decryptSecret(blob, otherKey(key), "user-1")).toThrow(
       TwoFactorKeyChangedError,
     );
     // A tampered blob under the right key is NOT reported as a key change.

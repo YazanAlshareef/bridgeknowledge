@@ -39,7 +39,6 @@ import { AnchorTabs } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { TextLink } from "@/components/ui/text-link";
 import { direction, type Locale } from "@/lib/locale";
-import { vercelEnvironment } from "@/lib/env";
 import { currentLocale } from "@/lib/locale-server";
 import {
   color,
@@ -50,6 +49,7 @@ import {
 } from "@/design/tokens";
 
 import { OverlayDemos, TabsDemo } from "./overlay-demos";
+import { designSystemHidden } from "./visibility";
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -307,8 +307,8 @@ const TONES: BadgeTone[] = [
 ];
 
 export default async function DesignSystemPage() {
-  // Hidden on the real production deployment. Previews, local and e2e serve it.
-  if (vercelEnvironment() === "production") notFound();
+  // Hidden on every Vercel deployment, previews included. Local and e2e serve it.
+  if (designSystemHidden()) notFound();
 
   const locale = await currentLocale();
   const t = SAMPLE[locale];

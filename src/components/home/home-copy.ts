@@ -57,6 +57,12 @@ export interface HomeCopy {
   viewCountry: (country: string, count: number) => string;
   /** "3 schools", counted correctly for the language. */
   schoolCount: (count: number) => string;
+  /** Credit line under a country photograph. */
+  countryPhotoCredit: (
+    country: string,
+    author: string,
+    licence: string,
+  ) => string;
   /** Heading over the school rows for the chosen country. */
   schoolsIn: (country: string) => string;
   from: string;
@@ -120,6 +126,8 @@ export const HOME_COPY = {
     viewCountry: (country, count) =>
       `View all ${count} ${count === 1 ? "school" : "schools"} in ${country}`,
     schoolCount: (count) => `${count} ${count === 1 ? "school" : "schools"}`,
+    countryPhotoCredit: (country, author, licence) =>
+      `Photo of ${country} by ${author}, ${licence}`,
     schoolsIn: (country) => `Schools in ${country}`,
     from: "From",
 
@@ -200,6 +208,9 @@ export const HOME_COPY = {
     countriesNav: "الدول",
     viewCountry: (country, count) => `شوف كل معاهد ${country} (${count})`,
     schoolCount: (count) => arabicCount(count, ARABIC_NOUNS.school),
+    // The author and licence are names, kept in Latin letters and isolated.
+    countryPhotoCredit: (country, author, licence) =>
+      `صورة من ${country}: \u2066${author}\u2069، \u2066${licence}\u2069`,
     schoolsIn: (country) => `معاهد ${country}`,
     from: "تبدأ من",
 

@@ -64,7 +64,7 @@ export function Menu({
     // The result is `data-flipped` on the panel, set on the element itself and
     // not through React state: a state update made outside a React event is
     // rendered in a later task, after the browser has painted the panel at the
-    // wrong edge for a frame, which a panel with an entrance would show.
+    // wrong edge for a frame.
     const place = () => {
       const panel = panelRef.current;
       if (!details.open || !panel) return;
@@ -82,8 +82,8 @@ export function Menu({
       panel.toggleAttribute("data-flipped", chosen !== preferred);
     };
     // The browser fires `toggle` as a queued task AFTER it has changed `open`,
-    // so the first frame of an open menu can be painted before that listener
-    // runs. A MutationObserver on `open` runs as a microtask, before any paint.
+    // so a frame can be painted before that listener runs. A MutationObserver
+    // on `open` runs as a microtask, before any paint.
     const observer = new MutationObserver(place);
     observer.observe(details, { attributes: true, attributeFilter: ["open"] });
 

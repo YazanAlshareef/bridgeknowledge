@@ -423,6 +423,38 @@ export function siteAccessGate(
 }
 
 /**
+ * The address the admin area lives at, apart from the public site (D-0075).
+ *
+ * `ADMIN_HOST` is a bare host name such as `admin.example.com` or
+ * `bridgeknowledge-admin.vercel.app`; a pasted `https://` and a trailing slash
+ * or path are tolerated. Several hosts may be given, comma-separated, so a
+ * custom domain and its vercel.app alias can both serve the admin area.
+ *
+ * Unset or blank: no separation. Every host serves everything, as before, which
+ * is what local development, tests and preview deployments want.
+ *
+ * Read on every call, not cached, so the proxy sees the live environment.
+ */
+export function adminHosts(
+  env: Record<string, string | undefined> = process.env,
+): string[] {
+  const raw = blankToUndefined(env.ADMIN_HOST);
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((entry) =>
+      entry
+        .trim()
+        .toLowerCase()
+        .replace(/^[a-z][a-z0-9+.-]*:\/\//, "")
+        .replace(/[/?#].*$/, "")
+        .replace(/:\d+$/, "")
+        .replace(/\.$/, ""),
+    )
+    .filter((host) => host.length > 0);
+}
+
+/**
  * Whether the demo catalogue (the invented schools) may be loaded here (D-0054).
  * Never in production: Vercel production, or any process whose NODE_ENV is
  * `production` when Vercel does not say it is a preview. Connecting a production

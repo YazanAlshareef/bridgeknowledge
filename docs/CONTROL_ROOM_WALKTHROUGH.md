@@ -83,6 +83,16 @@ Never paste a value, a recovery code or an authenticator key into chat. Tell the
 5. **Tell me:** whether the advisor changed from planned to having activity; whether Integration health says a model is not
    configured (it should); and any number or sentence that looks wrong.
 
+## Is everything running? (D-0074)
+
+The top of **/admin/agents** gives one verdict: **All running**, **Running, but needs attention**, **Stopped** or
+**Switched off**, with the reasons in words. **Stopped** means the agents are switched on but no scheduler has called the
+worker for over two hours.
+
+To be told instead of having to look, point an uptime monitor at `/api/v1/agents/watch`. It answers one word and returns
+HTTP 503 only for **Stopped**. While the access gate is on, the monitor must send the access code, the same as for
+`/api/v1/health`.
+
 ## Step 4: `/admin/runtime` (named "Background work" in the menu)
 
 1. Open **/admin/runtime**.

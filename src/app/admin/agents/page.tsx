@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AgentCard } from "@/components/admin/agents/agent-card";
+import { AgentWatchPanel } from "@/components/admin/agents/agent-watch-panel";
 import { AGENTS_COPY } from "@/components/admin/agents/agents-copy";
 import { AdminNav } from "@/components/admin/agents/admin-nav";
 import {
@@ -27,6 +28,7 @@ import { AgentOrgService } from "@/server/services/agent-org.service";
 import { AiAgentApprovalService } from "@/server/services/ai-agent-approval.service";
 import { AiAgentRegistryService } from "@/server/services/ai-agent-registry.service";
 import { AiIntegrationService } from "@/server/services/ai-integration.service";
+import { AgentWatchService } from "@/server/services/agent-watch.service";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +36,7 @@ const registry = new AiAgentRegistryService();
 const org = new AgentOrgService();
 const approvalsService = new AiAgentApprovalService();
 const integrations = new AiIntegrationService();
+const watchService = new AgentWatchService();
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: AGENTS_COPY[await currentLocale()].title };
@@ -51,15 +54,16 @@ export default async function AgentControlRoomPage() {
   const format = makeFormat(locale);
 
   const loaded = await loadOrFail(async () => {
-    const [agents, overview, approvals, integrationList, roster] =
+    const [agents, overview, approvals, integrationList, roster, watch] =
       await Promise.all([
         registry.list(actor),
         registry.overview(actor),
         approvalsService.list(actor, { limit: 50 }),
         integrations.list(actor),
         org.roster(actor),
+        watchService.forAdmin(actor),
       ]);
-    return { agents, overview, approvals, integrationList, roster };
+    return { agents, overview, approvals, integrationList, roster, watch };
   });
 
   if (!loaded.ok) {
@@ -86,7 +90,8 @@ export default async function AgentControlRoomPage() {
     );
   }
 
-  const { agents, overview, approvals, integrationList, roster } = loaded.value;
+  const { agents, overview, approvals, integrationList, roster, watch } =
+    loaded.value;
   // The race track (D-0063): states come from the roster, which works them out
   // from real executions. Executive first, then leads, then task agents.
   const tierOrder = { executive: 0, lead: 1, task: 2 } as const;
@@ -172,6 +177,14 @@ export default async function AgentControlRoomPage() {
             pendingApprovals={overview.pendingApprovals}
           />
         </div>
+
+        <AgentWatchPanel
+          watch={watch}
+          locale={locale}
+          lastTickLabel={
+            watch.lastTickAt ? format.dateTime(watch.lastTickAt) : null
+          }
+        />
 
         <AgentTrack
           cars={cars}

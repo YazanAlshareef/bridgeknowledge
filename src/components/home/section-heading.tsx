@@ -29,7 +29,7 @@ export function SectionHeading({
 }) {
   const onBand = tone === "band";
   return (
-    <div className={cn("max-w-2xl", className)}>
+    <div data-reveal className={cn("max-w-2xl", className)}>
       {eyebrow && (
         <Eyebrow tone={onBand ? "band" : "muted"} className="mb-3">
           {eyebrow}

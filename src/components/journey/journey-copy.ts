@@ -19,6 +19,8 @@ export const JOURNEY_COPY = {
     saving: "Saving…",
     schoolReadOnly:
       "The applicant records this step themselves. Your decisions can open it; only they mark it done.",
+    afterSubmit:
+      "This step opens once you submit your application. Until then there is nothing to do here.",
 
     submitting: "Submitting…",
     submitApplication: "Submit application",
@@ -131,6 +133,8 @@ export const JOURNEY_COPY = {
     saving: "جارٍ الحفظ…",
     schoolReadOnly:
       "مقدّم الطلب يسجّل هذه الخطوة بنفسه. يمكنك فتح قراراتك، لكنه هو من يكملها.",
+    afterSubmit:
+      "تُفتح هذه الخطوة بعد إرسال طلبك. لا يلزمك فعل شيء هنا قبل ذلك.",
 
     submitting: "جارٍ الإرسال…",
     submitApplication: "أرسل الطلب",

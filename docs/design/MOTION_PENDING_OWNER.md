@@ -2,11 +2,10 @@
 
 Status: **DO NOT MERGE** `daily/motion-m1-m2-m4` into `main` as it stands.
 
-This branch holds three steps of `docs/design/MOTION_PLAN.md` (M1, M2, M4). Only
-M1 is safe without a decision: it fixes two defects and changes nothing the
-owner has not already ruled on. It is on its own branch, `daily/motion-m1`. What
-is left here, M2 and M4, answers two questions the plan marks **BLOCKING** and
-the owner has not answered.
+This branch holds steps of `docs/design/MOTION_PLAN.md` (M1, M2, M4). M1 is
+already on `main` (PR #91): it fixed two defects and changed nothing the owner
+had not already ruled on. What is left here, M2 and M4, answers two questions
+the plan marks **BLOCKING** and the owner has not answered.
 
 ## What M2 adds (answers Q1)
 
@@ -50,9 +49,9 @@ what was removed?
 If the owner says no to Q1, drop the `PRESSABLE` usages. If no to Q3, drop the
 keyframes, the two classes and the icon change. Neither touches the other.
 
-## Overlap with `daily/motion-m1`
+## M1 already on `main`
 
-Both branches carry the same Dialog backdrop fix, the `FlightBookingDemo` fix,
-the `PRESS` specificity fix, and the Menu edge-before-paint change (a
-`MutationObserver` on `open` setting `data-flipped`). Merge `daily/motion-m1`
-first; this branch then reduces to M2 and M4.
+M1 (the Dialog backdrop fix, the `FlightBookingDemo` fix, the `PRESS`
+specificity fix and the Menu edge-before-paint change) was merged to `main` as
+PR #91. This branch has been merged with that `main`, so what it adds over
+`main` is only M2 and M4.

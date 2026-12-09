@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/application/StatusBadge";
 import { COURSE_COPY } from "@/components/discovery/course-copy";
 import { ApplicationProgress } from "@/components/application/ApplicationProgress";
 import { PROGRESS_COPY } from "@/components/application/progress-copy";
+import { Reassurance } from "@/components/home/Reassurance";
 import { JourneyTimeline } from "@/components/journey/JourneyTimeline";
 import { MessageThread } from "@/components/journey/MessageThread";
 import { APPLICATION_STATUS_LABEL } from "@/components/journey/journey-labels";
@@ -196,6 +197,12 @@ export default async function ApplicationDetailPage({ params }: Props) {
                 {isSchool ? copy.quoteNoteSchool : copy.quoteNoteApplicant}
               </span>
             </p>
+          )}
+
+          {!isSchool && application.status === "draft" && (
+            <div className="mt-10">
+              <Reassurance locale={locale} id="reassurance-heading" inline />
+            </div>
           )}
 
           <section aria-labelledby="progress-heading" className="mt-12">
