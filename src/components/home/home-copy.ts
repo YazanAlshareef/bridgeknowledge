@@ -69,6 +69,13 @@ export interface HomeCopy {
 
   whyTitle: string;
   why: { title: string; body: string }[];
+  /** Heading of the reassurance block: it names no side, since the block mixes limits with one claim. */
+  reassuranceTitle: string;
+  /**
+   * The block's school-review line for an application not yet submitted: the
+   * same claim as `why[2].body`, in the future tense.
+   */
+  reassuranceDraftReview: string;
 
   journeyTitle: string;
   journeyLead: string;
@@ -150,6 +157,9 @@ export const HOME_COPY = {
         body: "Every accreditation shown is the school's own claim. We don't independently verify it, and we say so on every listing.",
       },
     ],
+    reassuranceTitle: "What to know before you apply",
+    reassuranceDraftReview:
+      "Once you submit, your application goes to that school's own dashboard. They review it and move it forward themselves.",
 
     journeyTitle: "What happens after you choose",
     journeyLead:
@@ -233,6 +243,9 @@ export const HOME_COPY = {
         body: "كل اعتماد معروض هو اللي يذكره المعهد عن نفسه. ما نتحقق منه بشكل مستقل، ونوضح هذا في صفحة كل معهد.",
       },
     ],
+    reassuranceTitle: "قبل ما تقدّم، اعرف هذا",
+    reassuranceDraftReview:
+      "بعد ما ترسل طلبك، يوصل مباشرة للوحة المعهد، وهم اللي يراجعونه وينقلونه للخطوة التالية.",
 
     journeyTitle: "الخطوات بعد ما تختار معهدك",
     journeyLead:

@@ -6,6 +6,9 @@ import { SITE_COPY } from "@/components/ui/site-copy";
 import { TextLink } from "@/components/ui/text-link";
 import type { Locale } from "@/lib/locale";
 
+/** `draft`: an application that has not been submitted yet. */
+export type ReassuranceVariant = "home" | "draft";
+
 /**
  * The statements this block reuses, taken from `/how-it-works` so they are the
  * same words in the same two languages (the third is the homepage's own), and
@@ -14,12 +17,18 @@ import type { Locale } from "@/lib/locale";
  * because no page in the repo says so, and it names no register, rating or
  * count.
  */
-export function reassurancePoints(locale: Locale): string[] {
+export function reassurancePoints(
+  locale: Locale,
+  variant: ReassuranceVariant = "home",
+): string[] {
   const copy = HOW_IT_WORKS_COPY[locale];
+  const home = HOME_COPY[locale];
   return [
     copy.weDoNotItems[0],
     copy.weDoNotItems[1],
-    HOME_COPY[locale].why[2]?.body,
+    // Before submission nothing has gone to the school yet, so a draft says
+    // what will happen, not what has.
+    variant === "draft" ? home.reassuranceDraftReview : home.why[2]?.body,
   ].filter((point): point is string => typeof point === "string");
 }
 
@@ -32,13 +41,15 @@ export function Reassurance({
   locale,
   id,
   inline = false,
+  variant = "home",
 }: {
   locale: Locale;
   id: string;
   inline?: boolean;
+  variant?: ReassuranceVariant;
 }) {
-  const heading = HOW_IT_WORKS_COPY[locale].doesTitle;
-  const points = reassurancePoints(locale);
+  const heading = HOME_COPY[locale].reassuranceTitle;
+  const points = reassurancePoints(locale, variant);
   const body = (
     <div className="border-line border-t pt-6">
       <Heading level={2} size="h3" id={id} className="text-ink">

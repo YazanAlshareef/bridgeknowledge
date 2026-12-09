@@ -13,6 +13,7 @@ function fakeElement(top: number) {
     element: {
       classList: {
         add: (c: string) => classes.add(c),
+        remove: (c: string) => classes.delete(c),
         contains: (c: string) => classes.has(c),
       },
       getBoundingClientRect: () => ({ top }),
@@ -131,5 +132,25 @@ describe("createRevealer", () => {
     const revealer = createRevealer(env({ IntersectionObserver: io.Ctor }));
     revealer.disconnect();
     expect(io.isDisconnected()).toBe(true);
+  });
+
+  it("un-hides what it was watching when disconnected, so a remount can scan it again", () => {
+    const io = fakeObserver();
+    const below = fakeElement(2000);
+    const shown = fakeElement(2500);
+    const first = createRevealer(env({ IntersectionObserver: io.Ctor }));
+    first.scan(root(below.element, shown.element));
+    io.fire(shown.element, true);
+    first.disconnect();
+    expect(below.classes.has(REVEAL_READY_CLASS)).toBe(false);
+    // Already revealed stays revealed.
+    expect(shown.classes.has(REVEAL_IN_CLASS)).toBe(true);
+    expect(shown.classes.has(REVEAL_READY_CLASS)).toBe(true);
+
+    const io2 = fakeObserver();
+    const second = createRevealer(env({ IntersectionObserver: io2.Ctor }));
+    second.scan(root(below.element));
+    expect(io2.observed).toEqual([below.element]);
+    expect(below.classes.has(REVEAL_READY_CLASS)).toBe(true);
   });
 });
